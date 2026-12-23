@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 19:02 UTC; every age below is as of then.
+Rendered 2026-12-23 19:03 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -67,7 +67,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **One away button per orch that both the auto mode and Slack follow**<br>• While the operator is away an orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; away is set per orch, and lym keeps that orch told across compact, distill and refresh | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) | darn · solid | starting · Seed-Child | neve |  | 43m<br>1m | slack, orch, reed, dobby |
+| T8 | **One away button per orch that both the auto mode and Slack follow**<br>• While the operator is away an orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; away is set per orch, and lym keeps that orch told across compact, distill and refresh | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) | darn · solid | starting · Open-Window | neve |  | 43m<br>1m | slack, orch, reed, dobby |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (3)
 
@@ -131,4 +131,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>30m | codex, shuttle |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>31m | codex, shuttle |
