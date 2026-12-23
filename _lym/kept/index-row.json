@@ -1,0 +1,16 @@
+{
+  "slug": "cut-gatecli-tests",
+  "handle": "T11",
+  "title": "gatecli: share live farm and hub fixtures and fold the tests that repeat a flow",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "618d86ed3f317b03c888a3f087222f274555f340",
+  "landing_time": "2026-12-23T19:22:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
