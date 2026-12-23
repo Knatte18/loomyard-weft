@@ -14,15 +14,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate**<br>• A landing gate waits 40 to 56 seconds after the farm part, mostly for tests the farm cannot run | [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 33m<br>33m | gate, farm |
-| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 3d<br>57m | gate, weaver |
+| T2 | **Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate**<br>• A landing gate waits 40 to 56 seconds after the farm part, mostly for tests the farm cannot run | [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 34m<br>34m | gate, farm |
+| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | Drift-Recheck | neve | `B [2]` | 3d<br>58m | gate, weaver |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 57m<br>57m |  |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Refuse plain git push by a run's agents, since lym pushes their commits with the secret check**<br>• A plain git push by an agent passes no secret check | [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md) | darn · solid | T5 |  |  | 53m<br>53m | process, stencil, fabric |
+| T10 | **Refuse plain git push by a run's agents, since lym pushes their commits with the secret check**<br>• A plain git push by an agent passes no secret check | [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md) | darn · solid | T5 |  |  | 54m<br>53m | process, stencil, fabric |
 
 ## Layer B (2)
 
