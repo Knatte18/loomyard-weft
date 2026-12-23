@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:31:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:31:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 gate-no-go-package
+
+- 12-23 20:31 board-write by ly:orch: changed T9 gate-no-go-package: depends_on, because script-entries shares no path with it; its four parts would hold a gate bug for nothing
+- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: released, status draft → none, because Triage release of the darn task made from note gate-no-go-package
+- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: depends_on, because Waits named by the triage listing for note gate-no-go-package over shared paths
+- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note gate-no-go-package: a bug note becomes a darn task; solid because a wrong change could let a red gate pass
+- 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
 
 ## script-entries
 
@@ -98,13 +106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:09 run-start by ly:DOBBY: started the run's first pass
 - 12-23 16:49 board-write by ly:orch: changed T27 cut-landing-pr-config: depends_on, because both change the Describe tests in internal/landingshed
 - 12-23 15:48 board-write by ly:orch: changed T27 cut-landing-pr-config: body, because fault study verdict: keep D2 with two additions
-
-## T9 gate-no-go-package
-
-- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: released, status draft → none, because Triage release of the darn task made from note gate-no-go-package
-- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: depends_on, because Waits named by the triage listing for note gate-no-go-package over shared paths
-- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note gate-no-go-package: a bug note becomes a darn task; solid because a wrong change could let a red gate pass
-- 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
 
 ## test-cut
 
