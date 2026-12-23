@@ -1,6 +1,6 @@
 # P2 Actions: board entries that run a script named in the hub config
 
-Rendered 2026-12-23 21:19 UTC; every age below is as of then.
+Rendered 2026-12-23 21:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`board-actions`](design-board-actions.md) · Age 47m · Owner `neve`
@@ -10,11 +10,11 @@ Groups the entries filed from the Sketch `script-entries`: action-entry-kind, ac
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light |  | 1 |  | 47m<br>47m | board, config, heddle, docs |
+| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | starting · Worktree-Create | neve |  | 47m<br>47m | board, config, heddle, docs |
 
 ## Layer A (1)
 

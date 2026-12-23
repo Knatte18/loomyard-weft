@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 21:19 UTC; every age below is as of then.
+Rendered 2026-12-23 21:20 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -55,11 +55,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`board-actions`](design-board-actions.md) · Age 47m · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light |  | 1 |  | 47m<br>47m | board, config, heddle, docs |
+| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | starting · Worktree-Create | neve |  | 47m<br>47m | board, config, heddle, docs |
 
 ### Layer A (1)
 
@@ -98,7 +98,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Finish the comment rewrite pilot: short again with the new points, then long**<br>• The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository<br>• `sampler: code_review false` | [`rewrite-trial-rest`](design-rewrite-trial-rest.md) | sampler | Sampler-Session | neve | `B [2]` | 2h<br>1h |  |
-| T10 | **Refuse plain git push by a run's agents, since lym pushes their commits with the secret check**<br>• A plain git push by an agent passes no secret check | [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md) | darn · solid | Darn-Write | neve |  | 3h<br>3h | process, stencil, fabric |
+| T10 | **Refuse plain git push by a run's agents, since lym pushes their commits with the secret check**<br>• A plain git push by an agent passes no secret check | [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md) | darn · solid | Darn-Write | neve | `A [1]` | 3h<br>3h | process, stencil, fabric |
 
 ### Layer A (1)
 
