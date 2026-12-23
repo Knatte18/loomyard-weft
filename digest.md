@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## cut-fabriccore-small-tables
 
+- 12-23 16:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 16:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 16:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F4 ruled: the decision record's D1, D2 and D7 ask for these removals and are their cause; with the change description's lists they stand in place of a measured cause, and no trailer is added. The ruling leaves no fixer work, round 1 has no BLOCKING finding, F1 to F3 and F5 to F8 are fixed, and the gate is green on the fixed tree.
 - 12-23 15:50 settle by ly:RELAY: relayed the answerer's answer to question #11106 to ly:cut-fabriccore-small-tables:darn, because the answerer answered within the run's records
