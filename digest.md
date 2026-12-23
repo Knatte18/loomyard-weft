@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:54:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:54:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-outputs-agents-guess-at
 
+- 12-23 17:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:54 settle by ly:RELAY: started an answerer for question #11191 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-23 17:53 settle by ly:RELAY: relayed ly:orch's answer to question #11182 to ly:gate-outputs-agents-guess-at:code-burler-fix, because the orch answered the forward of the question
 - 12-23 17:51 settle by ly:RELAY: handed question #11182 on to ly:orch, because the answerer escalated: The run's records do not answer this: the board entry and decision-record.md say nothing about merging main, `lym fabric merge-in` or #11179, and the run has no plan directory. The asker needs the parent to run `lym fabric merge-in main` for this run's worktree, which the asker reports is refused from its task session, or to name another way to merge; that is an action on the run and a view across runs, which only the orch has. As the asker reports it: the worktree is committed at HEAD 636837b2b with nothing merged, and its dry merge shows one conflict, internal/loomcli/wiring.go, to be resolved by keeping main's Webster removal plus this task's change (the marker edit in 636837b2b equals main's line, so it needs no drop). After the merge the asker waits to be told to rerun the gate.
