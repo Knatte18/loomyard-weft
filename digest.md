@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## landing-fabric-cut-redo
 
+- 12-23 07:38 settle by ly:RELAY: batched the held-turn notice #10952 of ly:landing-fabric-cut-redo:raddle, because its last question was answered at 2026-12-23T07:38:09Z and it has posted nothing since
 - 12-23 07:38 settle by ly:RELAY: relayed ly:orch's answer to question #10949 to ly:landing-fabric-cut-redo:raddle, because the orch answered the forward of the question
 - 12-23 07:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 07:35 settle by ly:RELAY: relayed ly:orch's answer to question #10941 to ly:landing-fabric-cut-redo:raddle, because the orch answered the forward of the question
