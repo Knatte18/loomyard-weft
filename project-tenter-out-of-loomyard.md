@@ -1,9 +1,9 @@
 # P2 Remove tenter from Loomyard
 
-Rendered 2026-12-22 21:49 UTC; every age below is as of then.
+Rendered 2026-12-23 06:27 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 6h · Owner `neve`
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 15h · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
@@ -17,4 +17,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | `parked` **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• **Parked**: operator, 2026-12-22: the hub is paused; starts when the operator lifts the pause<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid |  | 1 |  | 6h<br>4h | shuttle, git, cli, docs |
+| T21 | `parked` **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• **Parked**: operator, 2026-12-22: the hub is paused; starts when the operator lifts the pause<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid |  | 1 |  | 14h<br>13h | shuttle, git, cli, docs |

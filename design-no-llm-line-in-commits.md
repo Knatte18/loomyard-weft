@@ -1,6 +1,6 @@
-# Strip the Co-Authored-By line Claude adds to commits in a lym session
+# Refuse a commit that carries the Co-Authored-By line Claude adds
 
-`no-llm-line-in-commits` · Task · bug, git, shuttle · draft
+`no-llm-line-in-commits` · Task · bug, process, shuttle · draft
 
 ## Seen
 
@@ -9,48 +9,37 @@ and wrote a `Co-Authored-By` line for Claude into the commit messages.
 Lym does not add that line. Claude adds it on its own, and the operator neither asks for it nor wants it.
 
 The hub's `.claude/settings.local.json` did hold lym's `attribution` setting with an empty `commit` and `pr`.
-That setting only removes Claude Code's own instruction to add the line.
-It does not stop an agent that writes the line itself, or one told by another text to add it.
+That setting only removes Claude Code's own instruction to add the line; it does not stop an agent that writes it.
 
-A second line leaks the same way: `Claude-Session: https://claude.ai/code/session_...`.
-It stood in the first commit of the tenter repository until that history was rewritten,
-and it stands in some commits on Loomyard's own `main`, such as `96647d588`.
-The hub orch of loomyard wrote the one in tenter, following a harness reminder.
+A `Claude-Session: https://claude.ai/code/session_...` line has come into commits the same way,
+among them `96647d588` on Loomyard's own `main`.
 
-`ten:orch` then put a `commit-msg` hook in its own clone's `.git/hooks`.
-It is a workaround in one clone, and it does not catch `Claude-Session`.
-The operator wants the guard in lym, for every hub, and not in the tenter repository.
-
-## Cause
-
-Lym has its own git hooks directory (`gitexec.HooksDir`), which holds only the post-checkout hook
-(`internal/fabricengine/hook.go`).
-Only a git that lym itself starts gets `core.hooksPath` set to it.
-A plain `git commit` typed by an agent in a lym session runs the hooks of the repository, so nothing of lym sees the message.
+It shows where an agent commits straight to a branch that stays, as an orch does.
+A run's own commits are squashed at landing under lym's message.
 
 ## Wanted
 
-- A commit made in any lym session, by any role and engine, in any repository, carries no line that names an LLM as an author or links to its session.
-  That covers `Co-Authored-By` naming Claude, Anthropic, Codex or OpenAI, and `Claude-Session`.
-- The line is removed and the commit goes through; the agent is not stopped.
-- `Co-Authored-By` lines naming people stay.
-- Lym's own `Created using` block is no part of this problem: it stays exactly as it is, and this task changes nothing about it.
-- A commit the operator makes outside a lym session is untouched.
-- Nothing is written into the repository, its `.git/hooks` or its git config.
+One more row in `internal/shellguard`, built like the `--amend` row in `amend.go`:
 
-## Idea
+- It refuses a `git commit` whose command text holds a `Co-Authored-By` line naming Claude, Anthropic, Codex or OpenAI,
+  or a `Claude-Session` line, in any letter case.
+- It covers a message given with `-m`, with several `-m`, and by a heredoc in the same command.
+- Its steer tells the agent to make the same commit again without that line.
+- Its notice, in the system prompt, says that a commit message carries no such line, so most agents never write it.
+- It holds in every session lym starts, the orch included, on Claude and on Codex, as the `--amend` row does.
+- A `Co-Authored-By` line naming a person passes.
+- A command that only mentions such a line without committing, such as a `git log --grep` or a `grep`, passes.
 
-Ship a `commit-msg` hook beside the post-checkout hook in lym's own hooks directory,
-and point git at that directory through the environment of each session lym starts (`GIT_CONFIG_COUNT` and its keys).
-`core.hooksPath` replaces the repository's own hooks, so check how those keep running in a session:
-a repository's own `pre-commit` or `commit-msg` must not silently stop working.
-Check too that lym's post-checkout hook does no harm when a session's plain git runs it.
-Look at what `git commit --no-verify` does to the guard, and say in the change description what is left open.
+Lym's own `Created using` block is no part of this problem: it stays exactly as it is, and this task changes nothing about it.
 
-Prove it with a real git commit through the environment a session gets, in a repository that has a hook of its own.
+## Not wanted
+
+- No git hook, no `core.hooksPath` and no change to a repository's git config: the operator does not want commit hooks.
+- No reading of a message file. A message given with `-F <file>`, or a commit made inside a script, passes;
+  say so in the row's comment, as the `--amend` row does for what it lets through.
 
 ## Also
 
-- Check whether text lym ships tells an agent to add such a line, and remove it.
-- Session environment is also changed by `session-windows-and-env`; the two must not run at the same time if they touch the same files.
-- Once this has landed and is deployed, `ten:orch` removes its local hook in `tenter/.git/hooks/commit-msg`.
+Check whether text lym ships tells an agent to add such a line, and remove it.
+
+Once this is deployed, the loomyard orch asks `ten:orch` to remove its local `.git/hooks/commit-msg`.

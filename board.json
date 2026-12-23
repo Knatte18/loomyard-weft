@@ -756,28 +756,26 @@
       "id": 3250,
       "handle": "T7",
       "slug": "no-llm-line-in-commits",
-      "title": "Strip the Co-Authored-By line Claude adds to commits in a lym session",
+      "title": "Refuse a commit that carries the Co-Authored-By line Claude adds",
       "kind": "task",
       "labels": [
         "bug",
-        "git",
+        "process",
         "shuttle"
       ],
       "issues": [],
       "recipe": "darn",
       "depends_on": [],
       "touches": [
-        "internal/fabricengine/hook.go",
-        "internal/gitexec",
-        "internal/shuttleengine"
+        "internal/shellguard"
       ],
       "isolated": false,
-      "brief": "The attribution setting does not stop an agent that writes Co-Authored-By or Claude-Session itself; ship a commit-msg hook in lym",
-      "body": "## Seen\n\nOn 2026-12-22 the orch of the hub `ten` made commits by hand, with the operator's leave,\nand wrote a `Co-Authored-By` line for Claude into the commit messages.\nLym does not add that line. Claude adds it on its own, and the operator neither asks for it nor wants it.\n\nThe hub's `.claude/settings.local.json` did hold lym's `attribution` setting with an empty `commit` and `pr`.\nThat setting only removes Claude Code's own instruction to add the line.\nIt does not stop an agent that writes the line itself, or one told by another text to add it.\n\nA second line leaks the same way: `Claude-Session: https://claude.ai/code/session_...`.\nIt stood in the first commit of the tenter repository until that history was rewritten,\nand it stands in some commits on Loomyard's own `main`, such as `96647d588`.\nThe hub orch of loomyard wrote the one in tenter, following a harness reminder.\n\n`ten:orch` then put a `commit-msg` hook in its own clone's `.git/hooks`.\nIt is a workaround in one clone, and it does not catch `Claude-Session`.\nThe operator wants the guard in lym, for every hub, and not in the tenter repository.\n\n## Cause\n\nLym has its own git hooks directory (`gitexec.HooksDir`), which holds only the post-checkout hook\n(`internal/fabricengine/hook.go`).\nOnly a git that lym itself starts gets `core.hooksPath` set to it.\nA plain `git commit` typed by an agent in a lym session runs the hooks of the repository, so nothing of lym sees the message.\n\n## Wanted\n\n- A commit made in any lym session, by any role and engine, in any repository, carries no line that names an LLM as an author or links to its session.\n  That covers `Co-Authored-By` naming Claude, Anthropic, Codex or OpenAI, and `Claude-Session`.\n- The line is removed and the commit goes through; the agent is not stopped.\n- `Co-Authored-By` lines naming people stay.\n- Lym's own `Created using` block is no part of this problem: it stays exactly as it is, and this task changes nothing about it.\n- A commit the operator makes outside a lym session is untouched.\n- Nothing is written into the repository, its `.git/hooks` or its git config.\n\n## Idea\n\nShip a `commit-msg` hook beside the post-checkout hook in lym's own hooks directory,\nand point git at that directory through the environment of each session lym starts (`GIT_CONFIG_COUNT` and its keys).\n`core.hooksPath` replaces the repository's own hooks, so check how those keep running in a session:\na repository's own `pre-commit` or `commit-msg` must not silently stop working.\nCheck too that lym's post-checkout hook does no harm when a session's plain git runs it.\nLook at what `git commit --no-verify` does to the guard, and say in the change description what is left open.\n\nProve it with a real git commit through the environment a session gets, in a repository that has a hook of its own.\n\n## Also\n\n- Check whether text lym ships tells an agent to add such a line, and remove it.\n- Session environment is also changed by `session-windows-and-env`; the two must not run at the same time if they touch the same files.\n- Once this has landed and is deployed, `ten:orch` removes its local hook in `tenter/.git/hooks/commit-msg`.\n",
+      "brief": "One more shell guard row, like the one for git commit --amend: refuse Co-Authored-By for an LLM and Claude-Session lines",
+      "body": "## Seen\n\nOn 2026-12-22 the orch of the hub `ten` made commits by hand, with the operator's leave,\nand wrote a `Co-Authored-By` line for Claude into the commit messages.\nLym does not add that line. Claude adds it on its own, and the operator neither asks for it nor wants it.\n\nThe hub's `.claude/settings.local.json` did hold lym's `attribution` setting with an empty `commit` and `pr`.\nThat setting only removes Claude Code's own instruction to add the line; it does not stop an agent that writes it.\n\nA `Claude-Session: https://claude.ai/code/session_...` line has come into commits the same way,\namong them `96647d588` on Loomyard's own `main`.\n\nIt shows where an agent commits straight to a branch that stays, as an orch does.\nA run's own commits are squashed at landing under lym's message.\n\n## Wanted\n\nOne more row in `internal/shellguard`, built like the `--amend` row in `amend.go`:\n\n- It refuses a `git commit` whose command text holds a `Co-Authored-By` line naming Claude, Anthropic, Codex or OpenAI,\n  or a `Claude-Session` line, in any letter case.\n- It covers a message given with `-m`, with several `-m`, and by a heredoc in the same command.\n- Its steer tells the agent to make the same commit again without that line.\n- Its notice, in the system prompt, says that a commit message carries no such line, so most agents never write it.\n- It holds in every session lym starts, the orch included, on Claude and on Codex, as the `--amend` row does.\n- A `Co-Authored-By` line naming a person passes.\n- A command that only mentions such a line without committing, such as a `git log --grep` or a `grep`, passes.\n\nLym's own `Created using` block is no part of this problem: it stays exactly as it is, and this task changes nothing about it.\n\n## Not wanted\n\n- No git hook, no `core.hooksPath` and no change to a repository's git config: the operator does not want commit hooks.\n- No reading of a message file. A message given with `-F \u003cfile\u003e`, or a commit made inside a script, passes;\n  say so in the row's comment, as the `--amend` row does for what it lets through.\n\n## Also\n\nCheck whether text lym ships tells an agent to add such a line, and remove it.\n\nOnce this is deployed, the loomyard orch asks `ten:orch` to remove its local `.git/hooks/commit-msg`.\n",
       "status": "draft",
       "created": "2026-12-22T21:43:23Z",
-      "revised": "2026-12-22T21:49:02Z",
-      "profile": "solid"
+      "revised": "2026-12-23T06:27:49Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
