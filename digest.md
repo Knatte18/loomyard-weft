@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:39:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:40:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 beam-starts-pr-off
@@ -630,6 +630,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 18:40 board-write by operator: changed T7 lint-static-limits-before-commit: depends_on; changed T11 cut-gatecli-tests: depends_on; removed T8 card-gate-stale-fixer-reply
 - 12-23 18:31 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 18:30 board-write by operator: changed T26 cut-landing-gate-queue: depends_on; changed T10 run-agents-push-through-lym: depends_on; removed T25 cut-landing-finalize-flow; removed T3 secret-files-in-code-commits
 - 12-23 18:20 board-write by operator: changed T27 cut-landing-pr-config: depends_on; changed T10 run-agents-push-through-lym: depends_on; changed T1 fork-git-audit-by-result: depends_on; removed T6 code-review-skips-description
