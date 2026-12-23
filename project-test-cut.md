@@ -17,8 +17,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | Describe | neve | `A [1]` | 11h<br>2h | landing |
 
-## Enhancements (1)
+## Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **tmuxrec: remove the session-ends recording that no test outside the package plays** | [`cut-landing-pr-c-followup-fb9ab2`](design-cut-landing-pr-c-followup-fb9ab2.md) |  | 0m<br>0m | testkit |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **tmuxrec: remove the session-ends recording that no test outside the package plays** | [`cut-landing-pr-c-followup-fb9ab2`](design-cut-landing-pr-c-followup-fb9ab2.md) | darn · light |  |  |  | 0m<br>0m | testkit |
