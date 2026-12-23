@@ -1,6 +1,6 @@
 # Refuse plain git push by a run's agents, since lym pushes their commits with the secret check
 
-`run-agents-push-through-lym` · Note · enhancement, process, stencil, fabric
+`run-agents-push-through-lym` · Task · enhancement, process, stencil, fabric · draft
 
 Depends on: [`secret-files-in-code-commits`](design-secret-files-in-code-commits.md)
 
