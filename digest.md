@@ -3,6 +3,17 @@
 The important events of the 24 hours up to 2026-12-23T15:47:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## test-cut-fault-study
+
+- 12-23 15:47 landing by ly:DOBBY: test-cut-fault-study: landed as 50dcbeaf6dd6
+- 12-23 13:57 settle by ly:RELAY: relayed the answerer's answer to question #11021 to ly:test-cut-fault-study:darn, because the answerer answered within the run's records
+- 12-23 13:57 settle by ly:RELAY: batched the held-turn notice #11023 of ly:test-cut-fault-study:darn, because an answerer works on its question #11021
+- 12-23 13:56 settle by ly:RELAY: started an answerer for question #11021 from ly:test-cut-fault-study:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, because short or holds other work back
+- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
+- 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
+- 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
+
 ## T11 retro-20261223-153109
 
 - 12-23 15:47 board-write by operator: removed T11 retro-20261223-153109
@@ -289,16 +300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
-
-## test-cut-fault-study
-
-- 12-23 13:57 settle by ly:RELAY: relayed the answerer's answer to question #11021 to ly:test-cut-fault-study:darn, because the answerer answered within the run's records
-- 12-23 13:57 settle by ly:RELAY: batched the held-turn notice #11023 of ly:test-cut-fault-study:darn, because an answerer works on its question #11021
-- 12-23 13:56 settle by ly:RELAY: started an answerer for question #11021 from ly:test-cut-fault-study:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, because short or holds other work back
-- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
-- 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
 
 ## T3 scribe-skill-switch
 
