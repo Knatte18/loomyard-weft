@@ -2,6 +2,7 @@
   "current_producer": "Code-Burler-Fix",
   "state": "failed",
   "error": "shedverbs: step Code-Burler-Fix interrupted (loop-ended-by-lym); way forward: lym ended the loop on purpose, so re-run lym shed step dobby-pass-wave-followup-a0c69b --until-stop only when the run is meant to go on",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Burler-Fix",
