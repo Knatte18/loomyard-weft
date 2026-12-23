@@ -1,0 +1,1 @@
+Review segment of task `peer-one-opt-in` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/peer-one-opt-in/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept peer-one-opt-in" or "lym loom circling continue peer-one-opt-in".
