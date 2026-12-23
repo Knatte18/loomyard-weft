@@ -22,6 +22,9 @@
     "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/.lym/shuttle/2ee4e8319ca683301ad384a442fe4601/events.jsonl",
     "eventsOffset": 2284,
     "reportPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/kept/gatefix/Darn-Write-6-0/verify/report-2.md",
-    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-2.md"
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-23T13:58:43Z",
+    "verdict": "passed"
   }
 ]
