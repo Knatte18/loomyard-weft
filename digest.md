@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:51:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:58:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## landing-solo-paths-and-outage
@@ -537,7 +537,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 17:10 board-write by ly:orch: removed T7 landing-fabric-cut, because The operator decided on 2026-12-22 to revert T16 and redo the work, so the follow-up cut on top of it is moot
 - 12-22 17:04 board-write by ly:orch: changed T7 landing-fabric-cut: depends_on, because The operator wants the bench of T16 before T7 is released
-- 12-22 16:54 board-write by ly:orch: created T7 landing-fabric-cut (task), because Operator decision 2026-12-22: a follow-up task does the cutting that the restructuring in test-cut-landing-fabric prepared
 
 ## test-cut-landing-fabric
 
@@ -545,6 +544,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 16:58 board-write by operator: changed T3 secret-files-in-code-commits: depends_on; removed T23 cut-fabriccli-flows
 - 12-23 16:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 16:44 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T5 peer-join-and-roles: depends_on; removed T2 farm-faults-are-infra-faults
 - 12-23 16:39 board-write by operator: changed T20 cut-fabriccore-push-merge: depends_on; changed T3 secret-files-in-code-commits: depends_on; removed T19 cut-fabriccore-small-tables
@@ -593,6 +593,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:36 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T7 revert-landing-fabric-cut
 - 12-22 18:11 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-22 17:29 board-write by operator: changed T20 tent-out-4-sessions: depends_on; changed T21 tent-out-5-rest: depends_on; removed T16 test-cut-landing-fabric; removed T11 tent-out-1-exits
-- 12-22 16:53 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 16:52 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 

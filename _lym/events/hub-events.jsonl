@@ -9758,3 +9758,4 @@
 {"time":"2026-12-23T16:50:44.516209754Z","id":"fbbad48bf74b5b6b","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-23T16:50:44.679670218Z","id":"fc2fabf97525a9a7","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 89ae2d152a634584, 1097b99795454d5b, 31b263f7fdae3604","why":""}
 {"time":"2026-12-23T16:51:19.212918463Z","id":"be852ceed7cc4b1d","machine":"neve","actor":"ly:DOBBY","kind":"bolt-squash","what":"board squash: nothing to fold; old tip 946c67aa932e0fa90b1b347da89178c76ff7f003","why":""}
+{"time":"2026-12-23T16:58:26.744797004Z","id":"0f23f2eb30ec6cb9","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 secret-files-in-code-commits: depends_on; removed T23 cut-fabriccli-flows","why":""}
