@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T19:17:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 script-entries
+## script-entries
 
+- 12-23 19:17 run-start by ly:DOBBY: started the run's first pass
 - 12-23 19:17 board-write by ly:orch: changed T3 script-entries: released, status draft → none, because The operator said yes to starting it on 2026-12-23
 - 12-23 19:17 board-write by ly:orch: changed T3 script-entries: handle F1 → T3, kind note → task, recipe none → motif, status none → draft, because The operator said yes to starting it on 2026-12-23
 - 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
