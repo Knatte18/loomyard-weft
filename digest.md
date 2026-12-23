@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:54:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:57:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## away-for-auto-and-slack
+
+- 12-23 19:57 settle by arbiter: circling continue: Code-Bouncer round 1, because F7: accept the gap and document it: a slash command does not end the away, since lym and creel inject type bare slash commands into the pane unmarked; the fixer only states this in the help of lym slack and lym slack back, docs/overview.md and Known limits, and changes no behaviour. F8: accept the gap as Known limits already lists it; no fixer work.
+- 12-23 19:09 settle by ly:orch: decision add: One auto button in place of halts and full, because The operator decided on 2026-12-23: auto has only two states now, so it can be one button as slack is, and the four toggles then work alike.
+- 12-23 19:01 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: released, status draft → none, because The operator said yes on 2026-12-23 to starting it
+- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: handle F1 → T8, kind note → task, recipe none → darn, status none → draft, because The operator approved the feature on 2026-12-23
+- 12-23 19:01 board-write by ly:orch: changed F1 away-for-auto-and-slack: body, brief, profile none → solid, title, touches, because The operator said yes on 2026-12-23 to writing in the agreed rules, away per orch, and starting the work
+- 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
 
 ## stop-question-stale
 
@@ -96,15 +106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 19:14 board-write by ly:orch: changed P3 unattended-nights: run_settings, because The operator said on 2026-12-23 that the deploy waits for away-for-auto-and-slack, so its landing must wake the orch
 - 12-23 18:11 board-write by ly:orch: changed P3 unattended-nights: brief, title, because The operator said 2026-12-23 that this holds at any time they are away, not only overnight
-
-## away-for-auto-and-slack
-
-- 12-23 19:09 settle by ly:orch: decision add: One auto button in place of halts and full, because The operator decided on 2026-12-23: auto has only two states now, so it can be one button as slack is, and the four toggles then work alike.
-- 12-23 19:01 run-start by ly:DOBBY: started the run's first pass
-- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: released, status draft → none, because The operator said yes on 2026-12-23 to starting it
-- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: handle F1 → T8, kind note → task, recipe none → darn, status none → draft, because The operator approved the feature on 2026-12-23
-- 12-23 19:01 board-write by ly:orch: changed F1 away-for-auto-and-slack: body, brief, profile none → solid, title, touches, because The operator said yes on 2026-12-23 to writing in the agreed rules, away per orch, and starting the work
-- 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
 
 ## rewrite-trial
 
