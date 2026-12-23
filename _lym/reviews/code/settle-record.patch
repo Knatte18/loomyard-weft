@@ -1,0 +1,1596 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 903f028a0..77c17d6a6 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1105,
+ 	"internal/battencli/wire.go":              1687,
+ 	"internal/battenshed/innerrun.go":         1222,
+-	"internal/beamcli/dobbydeps.go":           1106,
++	"internal/beamcli/dobbydeps.go":           1051,
+ 	"internal/boardcli/cli.go":                1442,
+ 	"internal/boardengine/render.go":          1053,
+ 	"internal/boardengine/store.go":           1148,
+diff --git a/contracts/orchrole/role-beams.md b/contracts/orchrole/role-beams.md
+index 46cee4a17..401c3a7fc 100644
+--- a/contracts/orchrole/role-beams.md
++++ b/contracts/orchrole/role-beams.md
+@@ -56,6 +56,8 @@ It is final: no verb takes the beam back to Beam-Await, and a member filed after
+ Under `beam.pull_request: review` it opens or updates the beam's pull request,
+ and the beam's dobby lands the beam once the operator approves or merges that pull request on GitHub.
+ Under `trail` and `off` the dobby lands the beam at once.
++A recorded pull request the operator merged on GitHub into the beam's parent branch with every beam commit needs no `ready`:
++the dobby then flags and lands the beam by itself, and posts you when it cannot.
+ `lym beam land <slug>` merges the beam into its parent at once and ends that review:
+ run it only on the operator's word, whatever the beam's autonomy.
+ Follow a halted Finalize with `lym beam start <slug>`, which brings your orch back and leaves the dobby down.
+@@ -122,7 +124,7 @@ It holds four parts:
+    - A project qualifies when it is not done and no run holds it:
+      its status is no run status (`<state> · <producer>`),
+      or, for a beam, its producer is a hold-free row: Worktree-Create, Preflight, Record-Write, Beam-Up or Beam-Await.
+-   - A beam on which `lym beam ready` has run never qualifies.
++   - A beam flagged ready never qualifies, whether `lym beam ready` or its dobby flagged it.
+      That flag is the ready record `_lym/landing/beam-ready.json` under the beam's anchor,
+      committed on the beam's records branch (`<beam records branch>`, its branch name with the records suffix) with no push,
+      and it counts only when its `slug` is the beam's slug.
+@@ -133,7 +135,7 @@ It holds four parts:
+      The same read serves a one-repository hub.
+      A record found there that names the beam means the beam does not qualify.
+      Any other outcome proves nothing for a beam on another machine:
+-     ask that beam's orch with `lym creel post --expect-reply` whether `lym beam ready` ran,
++     ask that beam's orch with `lym creel post --expect-reply` whether the beam's worktree holds that ready record,
+      and ask the operator when no reply comes within ten minutes.
+      The beam qualifies only on a no.
+    - When the check fails, the move stops before the cancel:
+diff --git a/docs/overview.md b/docs/overview.md
+index c163ed7f0..dfea58a22 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1052,6 +1052,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The pawl recipe is a loom recipe whose rows are Preflight, Record-Write, Beam-Up, Beam-Await, Finalize and Beam-Down, with Beam-Await as its build row and no review round of its own.
+   At Beam-Await the beam's orch works the landing with the operator through `lym beam describe`, which records the change description the orch writes, the end result and every member pull request, never the record's added entries, and updates a recorded pull request, `lym beam pr open`, `update`, `status` and `close`, and `lym beam ready`, which is final;
+   Finalize then merges the beam into its parent, through the pull request the beam's landing record names when one is recorded, and keeps that pull request's text.
++  Once GitHub merged that pull request into the beam's parent with every beam commit, the dobby flags the beam ready by itself, and Finalize records the landing with no merge-in and no gate.
+   While a pull request is recorded, a describer agent rewrites the description after each member landing.
+   The beam's dobby spawns it and records its draft as `lym beam describe` records the orch's text.
+   A beam's Beam-Await row posts one `[beam drained]` line to its orch once the beam holds commits beyond its parent and no member, child pair or ready record stands.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index d925a4f8c..638e63d5a 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -96,9 +96,9 @@ its parent or creates one with the title and body of the change description, mar
+ a draft it finds ready for review without editing its text, and records the pull
+ request in the beam's landing record. A pull request the record names is checked
+ instead: one GitHub reports open answers already and commits the record, a closed
+-one is reopened and a merged one is left for "lym beam ready <slug>", after which
+-Finalize lands the beam. The orch runs it when the operator says so, and never
+-merges the pull request.
++one is reopened and a merged one is left as it is. The beam's dobby lands a beam
++merged into its parent with every beam commit. The orch runs it when the operator
++says so, and never merges the pull request.
+ 
+ It runs anywhere in the hub and refuses, each naming its way forward:
+   - an entry that is not an open beam project, or a beam with no pair here
+@@ -302,7 +302,7 @@ into the beam as a true merge, with no pull request, whatever the beam's own
+ ` + pullRequestName() + `, so the beam keeps the parent's commit as an ancestor. The beam's own pull request
+ reviews the merge again. The
+ beam's dobby starts it as any member, at any time. The orch runs it before
+-"lym beam ready", which refuses while the parent holds commits the beam lacks;
++"lym beam ready", which refuses while the parent holds changes the beam lacks;
+ Finalize merges the parent in again at landing.
+ 
+ The task's slug is the beam's slug and "-merge-in", numbered from -2 when a board
+@@ -844,11 +844,11 @@ func readyCmd() *cobra.Command {
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Flags the beam <slug> ready to be merged into its parent: the verb writes a
+ ready record into the beam worktree's _lym/landing directory and commits it. The
+-flag is final: no verb removes the record, only Finalize's landing, Beam-Down and
+-the retired-row move end it, and a member filed after it never starts. Once it is
+-set and nothing works under the beam, the beam's dobby asks its pawl run to land
+-it, and the landing merges the beam into its parent and removes the beam's pair.
+-Without the flag the dobby never lands the beam.
++flag is final: no verb removes it, and a member filed after it never starts. Once
++it is set and nothing works under the beam, the beam's dobby asks its pawl run to
++land it, and the landing merges the beam into its parent and removes its pair.
++Without the flag the dobby lands the beam only once its recorded pull request is
++merged on GitHub into its parent with every beam commit; it then sets the flag.
+ 
+ When the landing merges follows the beam's ` + pullRequestName() + `:
+   - trail and off: the dobby asks for the landing at once, which merges the
+@@ -856,17 +856,16 @@ When the landing merges follows the beam's ` + pullRequestName() + `:
+   - review: the verb first opens the beam's pull request, or brings the recorded
+     one to the beam's head, and the dobby then waits until the operator approves
+     or merges it on GitHub; "lym beam land <slug>", run on the operator's word,
+-    ends that wait. A beam with no commit beyond its parent, or no pull request
+-    possible on its origin, lands with none
++    ends that wait
+ 
+-The beam's orch runs it with the operator, only when the operator is satisfied;
+-dobby never does. It runs anywhere in the hub and refuses, naming the way forward:
++The beam's orch runs it with the operator, only when the operator is satisfied.
++It runs anywhere in the hub and refuses, naming the way forward:
+   - an entry that is not an open beam project with a pair here
+   - a beam another machine owns, or whose parent it owns, flagged or not
+   - a run that is not at Beam-Await
+   - open members or child pairs under the beam
+-  - a parent branch that holds commits the beam lacks, "lym beam merge-parent <slug>"
+-    brings them in
++  - a parent branch that holds changes the beam lacks, "lym beam merge-parent <slug>"
++    brings them in; a pull request merged into it with every beam commit passes
+   - a change description that is not written or fails validation
+   - a pull request that GitHub's rules demand, with none recorded
+   - a recorded pull request that is closed, at another head, in a state that
+diff --git a/internal/beamcli/deps.go b/internal/beamcli/deps.go
+index 018698131..93a2b8fc1 100644
+--- a/internal/beamcli/deps.go
++++ b/internal/beamcli/deps.go
+@@ -487,6 +487,9 @@ func hubLandDeps(prime *lymcwd.Location) landDeps {
+ 			var read parentTipFacts
+ 			for _, tip := range tips {
+ 				held, err := pair.IsAncestor(tip, head)
++				if err == nil && !held {
++					held, err = pair.HoldsWork(head, tip)
++				}
+ 				if err != nil {
+ 					return false, err
+ 				}
+diff --git a/internal/beamcli/deps_integration_test.go b/internal/beamcli/deps_integration_test.go
+index b923aea74..dea8c6ee8 100644
+--- a/internal/beamcli/deps_integration_test.go
++++ b/internal/beamcli/deps_integration_test.go
+@@ -94,6 +94,19 @@ func TestHubLandDeps_Flow(t *testing.T) {
+ 		if unmerged, err := land.ParentUnmerged("b"); unmerged || err != nil {
+ 			t.Errorf("ParentUnmerged(b) = %t, %v after the beam merged the upstream tip; want false", unmerged, err)
+ 		}
++
++		// A squash merge puts the beam's own work on the parent in a commit the beam does not hold.
++		beamTip := gitkit.Git(t, worktree, "rev-parse", "HEAD")
++		parentTip := gitkit.Git(t, other, "rev-parse", "HEAD")
++		gitkit.CommitFile(t, worktree, "squashed.txt", "squashed\n", "Beam work")
++		gitkit.CommitFile(t, other, "squashed.txt", "squashed\n", "Ship the beam (#7)")
++		gitkit.Git(t, other, "push", "origin", "HEAD:"+parentBranch)
++		if unmerged, err := land.ParentUnmerged("b"); unmerged || err != nil {
++			t.Errorf("ParentUnmerged(b) = %t, %v after the beam's own squash commit reached the origin's parent; want false", unmerged, err)
++		}
++		// The later steps need a beam that holds the origin's parent, so both sides drop the squashed work.
++		gitkit.Git(t, worktree, "reset", "--hard", beamTip)
++		gitkit.Git(t, other, "push", "--force", "origin", parentTip+":"+parentBranch)
+ 	})
+ 
+ 	// The seams `ready` judges a beam by.
+diff --git a/internal/beamcli/dobbybeamland.go b/internal/beamcli/dobbybeamland.go
+index 2fc3517e8..966993228 100644
+--- a/internal/beamcli/dobbybeamland.go
++++ b/internal/beamcli/dobbybeamland.go
+@@ -4,17 +4,86 @@
+ package beamcli
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"slices"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/battencli"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ )
+ 
++// mergeWatchInterval is how long a mergeWatch keeps a beam's reading before it asks again.
++const mergeWatchInterval = time.Minute
++
++// mergeWatch remembers, by beam, the last reading of whether GitHub merged the beam's pull request.
++// It is not safe for concurrent use.
++type mergeWatch struct {
++	now   func() time.Time
++	reads map[string]mergeRead
++}
++
++// mergeRead is one reading of a mergeWatch, with the time it was made.
++type mergeRead struct {
++	at     time.Time
++	merged bool
++	err    error
++}
++
++// merged returns the reading of the beam slug, its error included, and calls read for one only once the last is stale.
++func (w *mergeWatch) merged(slug string, read func() (bool, error)) (bool, error) {
++	last, found := w.reads[slug]
++	if !found || w.now().Sub(last.at) >= mergeWatchInterval {
++		last = mergeRead{at: w.now()}
++		last.merged, last.err = read()
++		w.reads[slug] = last
++	}
++	return last.merged, last.err
++}
++
++// landRefusals remembers, by beam, the last refused landing request, with the time it was made.
++// It is not safe for concurrent use.
++type landRefusals struct {
++	now  func() time.Time
++	last map[string]landRefusal
++}
++
++// landRefusal is one refused landing request of a landRefusals.
++type landRefusal struct {
++	at time.Time
++	// flagged reports whether the beam was flagged ready when the request was made.
++	flagged bool
++	err     error
++}
++
++// forget drops the refusal remembered for the beam slug.
++func (r *landRefusals) forget(slug string) {
++	delete(r.last, slug)
++}
++
++// ask returns the error of the landing request of the beam slug.
++// It returns the last refusal when that is within mergeWatchInterval and flagged is as it was then.
++// Otherwise it calls request.
++func (r *landRefusals) ask(slug string, flagged bool, request func() error) error {
++	if last, found := r.last[slug]; found && last.flagged == flagged && r.now().Sub(last.at) < mergeWatchInterval {
++		return last.err
++	}
++	delete(r.last, slug)
++	err := request()
++	if err != nil {
++		r.last[slug] = landRefusal{at: r.now(), flagged: flagged, err: err}
++	}
++	return err
++}
++
+ // beamPullRequestRecorded reports whether the landing record of the beam slug, kept in its worktree, holds a pull request.
+ func beamPullRequestRecorded(worktree *lymcwd.Location, slug string) (bool, error) {
+ 	record, found, err := pawlengine.ReadLanding(loomengine.BeamLandingPath(worktree), loomengine.BeamLandingLockPath(worktree), slug)
+@@ -24,14 +93,113 @@ func beamPullRequestRecorded(worktree *lymcwd.Location, slug string) (bool, erro
+ // hubLandSeams returns the CanLand, Land and DrivenBeams seams of the dobby of geom over the hub of prime.
+ // CanLand and Land read and write the landing of the beam they are asked for, the dobby's own or a driven one.
+ func hubLandSeams(prime *lymcwd.Location, geom dobbyengine.Geometry) (func(slug string) (dobbyengine.LandReading, error), func(slug string) error, func() ([]string, error)) {
+-	canLand := func(slug string) (dobbyengine.LandReading, error) { return beamLandReading(prime, slug) }
+-	askLanding := func(slug string) error {
+-		// The dobby asks for the landing only once the review is over, so no agent strand judges the call.
+-		_, err := land(hubLandDeps(prime), "", slug)
+-		return err
++	watch := &mergeWatch{now: time.Now, reads: map[string]mergeRead{}}
++	refusals := &landRefusals{now: time.Now, last: map[string]landRefusal{}}
++	canLand := func(slug string) (dobbyengine.LandReading, error) {
++		reading, err := beamLandReading(prime, slug, watch)
++		// A beam that stops passing and passes again is asked anew, not answered with the earlier refusal.
++		if err == nil && !reading.Passes {
++			refusals.forget(slug)
++		}
++		return reading, err
++	}
++	ask := func(slug string) error {
++		deps := hubLandDeps(prime)
++		flagged, err := deps.Ready(slug)
++		if err != nil {
++			return err
++		}
++		return refusals.ask(slug, flagged, func() error { return askLanding(context.Background(), deps, slug) })
+ 	}
+ 	driven := func() ([]string, error) { return drivenBeams(prime, geom) }
+-	return canLand, askLanding, driven
++	return canLand, ask, driven
++}
++
++// askLanding writes the land request of the beam slug.
++// A beam not flagged ready is flagged first when its pull request is merged into its parent with every beam commit.
++// Any other beam not flagged ready is refused.
++func askLanding(ctx context.Context, deps landDeps, slug string) error {
++	ready, err := deps.Ready(slug)
++	if err != nil {
++		return err
++	}
++	if !ready {
++		merged, err := mergedWithEveryCommit(ctx, deps, slug)
++		if err != nil {
++			return err
++		}
++		if merged {
++			if _, err := markReady(deps, slug); err != nil {
++				return err
++			}
++		}
++	}
++	// The landing is asked for only once the review is over, so no agent strand judges the call.
++	_, err = land(deps, "", slug)
++	return err
++}
++
++// beamLandReading reads whether the beam slug can land.
++// A beam can land once nothing works under it and it is flagged ready.
++// One whose pull request is merged into its parent with every beam commit needs no flag, and watch bounds that read.
++// Under beam.pull_request review, a flagged beam also waits for the operator's review of its recorded pull request,
++// and the reading then carries that pull request's address.
++// For a beam that can land, it reports the owner of its parent when another machine holds it.
++// That report also carries the subject `lym adopt` takes to move the beam.
++func beamLandReading(prime *lymcwd.Location, slug string, watch *mergeWatch) (dobbyengine.LandReading, error) {
++	deps := hubLandDeps(prime)
++	flagged, err := deps.Ready(slug)
++	ready := flagged
++	if err == nil && !ready {
++		ready, err = watch.merged(slug, func() (bool, error) { return mergedWithEveryCommit(context.Background(), deps, slug) })
++	}
++	if err != nil || !ready {
++		return dobbyengine.LandReading{}, err
++	}
++	blockers, err := battencli.ReadBeamLandBlockers(prime, slug)
++	if err != nil {
++		return dobbyengine.LandReading{}, err
++	}
++	if !blockers.Empty() {
++		return dobbyengine.LandReading{}, nil
++	}
++	// A merged pull request ends the wait for review, so only a flagged beam can wait.
++	if flagged {
++		awaits, err := reviewWait(context.Background(), deps, slug)
++		if err != nil {
++			return dobbyengine.LandReading{}, err
++		}
++		if awaits != "" {
++			return dobbyengine.LandReading{AwaitsReview: awaits}, nil
++		}
++	}
++	here, err := machinename.ReadIdentity()
++	if err != nil {
++		return dobbyengine.LandReading{}, err
++	}
++	owners, err := boardengine.ReadOwners(fabriclayout.BoardDir(prime.HubPath))
++	if err != nil {
++		return dobbyengine.LandReading{}, err
++	}
++	parentOf := func(entry string) (string, error) { return hubgeom.ParentOf(prime, entry) }
++	parent, err := parentOf(slug)
++	if err != nil {
++		return dobbyengine.LandReading{}, err
++	}
++	owner, subject := owners.Prime, boardengine.RootSubject
++	if parent != "" {
++		if owner, err = owners.Effective(parent, parentOf); err != nil {
++			return dobbyengine.LandReading{}, err
++		}
++		if subject, err = owners.AdoptSubject(parent, parentOf); err != nil {
++			return dobbyengine.LandReading{}, err
++		}
++	}
++	reading := dobbyengine.LandReading{Passes: true}
++	if boardengine.OwnedElsewhere(owner, owners.Registry, here) {
++		reading.ParentOwner, reading.ParentSubject = owner, subject
++	}
++	return reading, nil
+ }
+ 
+ // drivenBeams lists, sorted, the open root-driven beams whose tasks the dobby of geom drives and whose pair stands here.
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 174f202f8..4ceb9e604 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -993,61 +993,6 @@ func ensureSlackRelay(prime *lymcwd.Location, episodes *logger.EpisodeSet) error
+ 	return nil
+ }
+ 
+-// beamLandReading reads whether the beam slug can land.
+-// A beam can land once it is flagged ready and nothing works under it.
+-// Under beam.pull_request review, it also waits for the operator's review of its recorded pull request,
+-// and the reading then carries that pull request's address.
+-// For a beam that can land, it reports the owner of its parent when another machine holds it.
+-// That report also carries the subject `lym adopt` takes to move the beam.
+-func beamLandReading(prime *lymcwd.Location, slug string) (dobbyengine.LandReading, error) {
+-	deps := hubLandDeps(prime)
+-	ready, err := deps.Ready(slug)
+-	if err != nil || !ready {
+-		return dobbyengine.LandReading{}, err
+-	}
+-	blockers, err := battencli.ReadBeamLandBlockers(prime, slug)
+-	if err != nil {
+-		return dobbyengine.LandReading{}, err
+-	}
+-	if !blockers.Empty() {
+-		return dobbyengine.LandReading{}, nil
+-	}
+-	awaits, err := reviewWait(context.Background(), deps, slug)
+-	if err != nil {
+-		return dobbyengine.LandReading{}, err
+-	}
+-	if awaits != "" {
+-		return dobbyengine.LandReading{AwaitsReview: awaits}, nil
+-	}
+-	here, err := machinename.ReadIdentity()
+-	if err != nil {
+-		return dobbyengine.LandReading{}, err
+-	}
+-	owners, err := boardengine.ReadOwners(fabriclayout.BoardDir(prime.HubPath))
+-	if err != nil {
+-		return dobbyengine.LandReading{}, err
+-	}
+-	parentOf := func(entry string) (string, error) { return hubgeom.ParentOf(prime, entry) }
+-	parent, err := parentOf(slug)
+-	if err != nil {
+-		return dobbyengine.LandReading{}, err
+-	}
+-	owner, subject := owners.Prime, boardengine.RootSubject
+-	if parent != "" {
+-		if owner, err = owners.Effective(parent, parentOf); err != nil {
+-			return dobbyengine.LandReading{}, err
+-		}
+-		if subject, err = owners.AdoptSubject(parent, parentOf); err != nil {
+-			return dobbyengine.LandReading{}, err
+-		}
+-	}
+-	reading := dobbyengine.LandReading{Passes: true}
+-	if boardengine.OwnedElsewhere(owner, owners.Registry, here) {
+-		reading.ParentOwner, reading.ParentSubject = owner, subject
+-	}
+-	return reading, nil
+-}
+-
+ // runShedDuration reads key from the batten recipe's Run-Shed row as a count of unit.
+ // It returns fallback when the row names no count or a count that is not positive.
+ // The row's notice_probe_s is the cadence the run's own wait probes at.
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 8c941a51f..02d63a53f 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -95,11 +95,14 @@
+ // For a beam not yet flagged it refuses, in order, each naming its way forward:
+ //  1. a run not at Beam-Await;
+ //  2. open members and child pairs;
+-//  3. a parent that holds commits the beam lacks, naming `lym beam merge-parent <slug>`;
++//  3. a parent that holds changes the beam lacks, naming `lym beam merge-parent <slug>`;
+ //  4. a missing or invalid change description, naming `lym beam describe <slug>`;
+ //  5. a pull request GitHub's rules for the parent branch demand and none recorded, naming `lym beam pr open <slug>`;
+ //  6. a recorded pull request that is closed, open at another head, unmergeable or merged without every beam commit.
+ //
++// A parent commit that changes nothing in the beam, such as the beam's own squash commit, passes the third check.
++// So does any parent once the beam's recorded pull request is merged into it with every beam commit.
++//
+ // A beam whose `beam.pull_request` is `trail` passes with none recorded, since Finalize opens its own.
+ // That value is found by the per-task lookup up the board's project chain from the beam, as for any run.
+ // A beam with no commits beyond its parent also passes, since Finalize lands it with no pull request.
+@@ -115,7 +118,13 @@
+ // It posts one notice naming the pull request and `lym beam land <slug>`, which ends the wait on the operator's word.
+ // Under `trail` and `off` the dobby asks for the landing as soon as nothing works under the beam.
+ // The record names its beam because a pair forked from the beam inherits the beam's `_lym` records.
+-// The beam's orch or the operator runs it; dobby never does.
++// The beam's orch or the operator runs it.
++//
++// A beam whose recorded pull request GitHub merged into its parent branch with every beam commit needs no `ready`.
++// The dobby that lands the beam reads that state about once a minute.
++// Once nothing works under the beam, it flags the beam through the same sequence and writes the land request.
++// A refusal of that sequence is posted once as a landing the dobby could not ask for.
++// A pull request merged without a beam commit, or into another branch, leaves the beam to its orch.
+ //
+ // # describe
+ //
+@@ -155,7 +164,8 @@
+ //
+ // A beam only behind its parent opens, since GitHub merges it.
+ // A recorded pull request that GitHub reports open answers `already`, and a closed one is reopened.
+-// A merged one changes nothing and names `lym beam ready <slug>`.
++// A merged one changes nothing.
++// The beam's dobby lands a beam whose pull request is merged into its parent branch with every beam commit.
+ // With none recorded it pushes the beam branch and finds or creates the pull request from the description.
+ // It then records `Number`, `URL` and `PushedHead`.
+ // A record write that fails after a pull request stands is refused, and a re-run of `open` records it.
+@@ -223,7 +233,8 @@
+ // That includes a beam only behind its parent.
+ // The per-task lookup reads its `beam.pull_request` as `merge-in`, so it lands with no pull request by a true merge.
+ // No layer and no run_settings may set `merge-in`: the lookup answers it for a beam's merge task alone.
+-// The beam's dobby starts it as any member, and the orch runs it before `ready`, which refuses while the parent is ahead.
++// The beam's dobby starts it as any member.
++// The orch runs it before `ready`, which refuses while the parent holds changes the beam lacks.
+ // Finalize brings the parent in again at the landing.
+ //
+ // # start
+diff --git a/internal/beamcli/land.go b/internal/beamcli/land.go
+index 6a181ebff..4e5b5239e 100644
+--- a/internal/beamcli/land.go
++++ b/internal/beamcli/land.go
+@@ -63,13 +63,13 @@ import (
+ // A hub with no GitHub origin or no usable token reports that no rule requires one.
+ // Sleep waits d or until ctx ends.
+ // Now is the clock a read of a pull request's merge state keeps its retry window by.
+-// ParentUnmerged reports whether the parent branch's tip is not an ancestor of the beam's head.
++// ParentUnmerged reports whether merging the parent branch's tip into the beam's head would change the beam.
++// A tip that is an ancestor of the head changes nothing, and neither does the beam's own squash commit.
+ // It is the local tip, or the upstream tip fetched when the parent has one and the hub's push skip is unset.
+ // ParentConflicts reports whether merging either of those tips into the beam's head stops on a conflict.
+ // DescriptionFindings lists the findings of the written change description, none when it is valid.
+ // MergedLacks lists the beam commits past mergedHead that a landing of the merged pull request would lack.
+ // Each is a short object name and subject; the parent merges and records-only commits are left out.
+-// Only the pull request verbs and `ready` call them, and `merge-parent` calls ParentConflicts as well.
+ type landDeps struct {
+ 	Machine        func() (string, error)
+ 	Identity       func() (machinename.Identity, error)
+@@ -221,7 +221,8 @@ const (
+ 
+ // judgeReadyLanding refuses a beam whose landing the orch can still fix, each refusal naming its way forward.
+ // The checks run in this order:
+-// a run not at Beam-Await; open members and child pairs; a parent holding commits the beam lacks;
++// a run not at Beam-Await; open members and child pairs;
++// a parent holding changes the beam lacks, unless its pull request is merged into the parent with every beam commit;
+ // a missing or invalid description; under beam.pull_request review, the opening or update of the pull request;
+ // the pull request conditions.
+ // With no pull request recorded, GitHub's rules refuse the landing, naming `lym beam pr open`;
+@@ -236,7 +237,7 @@ func judgeReadyLanding(ctx context.Context, deps landDeps, slug string) error {
+ 	if err := deps.Refusal(slug); err != nil {
+ 		return err
+ 	}
+-	if err := judgeParentMerged(deps, verb, slug); err != nil {
++	if err := judgeParentMerged(ctx, deps, verb, slug); err != nil {
+ 		return err
+ 	}
+ 	record, err := judgeDescribed(deps, verb, slug)
+@@ -368,9 +369,41 @@ func reviewWait(ctx context.Context, deps landDeps, slug string) (string, error)
+ 	return record.PullRequest.URL, nil
+ }
+ 
+-// judgeParentMerged refuses a beam whose parent branch holds commits the beam lacks.
++// mergedWithEveryCommit reports whether GitHub merged the beam's recorded pull request with every beam commit.
++// A merge into a branch other than the beam's parent does not count.
++// It is false with no pull request recorded and with an origin that allows none.
++// It changes nothing.
++func mergedWithEveryCommit(ctx context.Context, deps landDeps, slug string) (bool, error) {
++	record, found, err := deps.Landing(slug)
++	if err != nil || !found || record.PullRequest == nil {
++		return false, err
++	}
++	side, err := deps.PullRequestSide(slug)
++	if err != nil || landingshed.OriginMissing(side.Origin) != "" {
++		return false, err
++	}
++	if side.API == nil {
++		return false, fmt.Errorf("open the pull request API: %w", side.APIErr)
++	}
++	status, err := side.API.Status(ctx, record.PullRequest.Number)
++	if err != nil || status.State != pullrequest.StateMerged || status.Base != side.ParentBranch {
++		return false, err
++	}
++	head, err := deps.BeamHead(slug)
++	if err != nil {
++		return false, err
++	}
++	if status.HeadSHA == head {
++		return true, nil
++	}
++	lacking, err := deps.MergedLacks(slug, status.HeadSHA)
++	return err == nil && len(lacking) == 0, err
++}
++
++// judgeParentMerged refuses a beam whose parent branch holds changes the beam lacks.
++// A beam whose pull request GitHub merged with every beam commit passes, whichever branch took the merge.
+ // The refusal names the merge-in the orch runs, or the one already filed.
+-func judgeParentMerged(deps landDeps, verb, slug string) error {
++func judgeParentMerged(ctx context.Context, deps landDeps, verb, slug string) error {
+ 	unmerged, err := deps.ParentUnmerged(slug)
+ 	if err != nil {
+ 		return rerunRefusal(verb, slug, "read whether the beam holds the parent's commits", err)
+@@ -378,6 +411,13 @@ func judgeParentMerged(deps landDeps, verb, slug string) error {
+ 	if !unmerged {
+ 		return nil
+ 	}
++	merged, err := mergedWithEveryCommit(ctx, deps, slug)
++	if err != nil {
++		return rerunRefusal(verb, slug, "read whether the beam's pull request is merged", err)
++	}
++	if merged {
++		return nil
++	}
+ 	tasks, err := deps.Tasks()
+ 	if err != nil {
+ 		return rerunRefusal(verb, slug, "read the board", err)
+diff --git a/internal/beamcli/land_test.go b/internal/beamcli/land_test.go
+index 84b29f036..c6e70dd48 100644
+--- a/internal/beamcli/land_test.go
++++ b/internal/beamcli/land_test.go
+@@ -157,6 +157,7 @@ func (w *landWorld) deps() landDeps {
+ 			}
+ 			if !w.ready[slug] {
+ 				w.marked = append(w.marked, record)
++				w.ready[slug] = true
+ 			}
+ 			return "/hub/" + slug + "/_lym/landing/beam-ready.json", nil
+ 		},
+@@ -754,11 +755,12 @@ func TestMarkReady(t *testing.T) {
+ 			wantErr: []string{"abc1234 add widget", "lym beam pr close b"},
+ 		},
+ 		{
+-			name: "MergedAtTheBeamsHeadWritesTheRecord",
++			name: "MergedAtTheBeamsHeadWritesTheRecordThoughTheParentMovedOn",
+ 			slug: "b",
+ 			setup: unflagged(func(w *landWorld) {
+ 				recordPullRequest(w)
+-				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: pullrequest.Status{State: pullrequest.StateMerged, HeadSHA: "head1"}})
++				w.parentUnmerged = true
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: pullrequest.Status{State: pullrequest.StateMerged, HeadSHA: "head1", Base: "main"}})
+ 			}),
+ 			wantMarkCalls: 1,
+ 		},
+@@ -874,6 +876,65 @@ func TestMarkReady(t *testing.T) {
+ 	}
+ }
+ 
++func TestDobbyLandsABeamWhosePullRequestIsMerged(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	merged := pullrequest.Status{State: pullrequest.StateMerged, HeadSHA: "head1", Base: "main"}
++	mergedOlderHead := merged
++	mergedOlderHead.HeadSHA = "old"
++	mergedElsewhere := merged
++	mergedElsewhere.Base = "release"
++	for _, tt := range []struct {
++		name   string
++		status pullrequest.Status
++		lacks  []string
++		// want says the beam is flagged and its landing asked for; otherwise the call is refused.
++		want bool
++	}{
++		{name: "merged at the beam's head", status: merged, want: true},
++		{name: "merged at an older head with every beam commit", status: mergedOlderHead, want: true},
++		{name: "merged without a beam commit", status: mergedOlderHead, lacks: []string{"abc1234 add widget"}},
++		{name: "merged into another branch", status: mergedElsewhere},
++		{name: "open", status: openPullRequestAtBeamHead},
++	} {
++		w := newLandWorld()
++		delete(w.ready, "b")
++		recordPullRequest(w)
++		w.parentUnmerged, w.mergedLacks = true, tt.lacks
++		w.api.Script(prkit.MethodStatus, prkit.Answer{Status: tt.status})
++
++		err := askLanding(context.Background(), w.deps(), "b")
++
++		if (err == nil) != tt.want || w.ready["b"] != tt.want || (len(w.requests) == 1) != tt.want {
++			t.Errorf("%s: askLanding(b) = %v, flagged %v, requests %v; want the beam flagged and landed %v", tt.name, err, w.ready["b"], w.requests, tt.want)
++		}
++	}
++
++	now, reads := landNow, 0
++	watch := &mergeWatch{now: func() time.Time { return now }, reads: map[string]mergeRead{}}
++	down := errors.New("GitHub is down")
++	read := func() (bool, error) {
++		reads++
++		return reads > 1, map[bool]error{true: down}[reads == 1]
++	}
++	for _, step := range []struct {
++		after     time.Duration
++		want      bool
++		wantErr   error
++		wantReads int
++	}{
++		{0, false, down, 1},
++		{mergeWatchInterval - time.Second, false, down, 1},
++		{time.Second, true, nil, 2},
++	} {
++		now = now.Add(step.after)
++		if got, err := watch.merged("b", read); got != step.want || !errors.Is(err, step.wantErr) || reads != step.wantReads {
++			t.Errorf("merged(b) %v later = %v, %v after %d reads; want %v, %v after %d", step.after, got, err, reads, step.want, step.wantErr, step.wantReads)
++		}
++	}
++}
++
+ func TestReviewWait(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/beamcli/landrules.go b/internal/beamcli/landrules.go
+index c57433a2a..0e71a6cef 100644
+--- a/internal/beamcli/landrules.go
++++ b/internal/beamcli/landrules.go
+@@ -19,7 +19,8 @@ func heldSlugsOf(f heldSlugFacts) []string {
+ 	return append(f.runIDs, f.taskBranches...)
+ }
+ 
+-// parentTipFacts holds, per parent tip read so far, whether the beam's head holds it.
++// parentTipFacts holds, per parent tip read so far, whether the beam's head holds it:
++// as an ancestor, or because merging it into the head changes nothing.
+ type parentTipFacts struct {
+ 	held []bool
+ }
+diff --git a/internal/beamcli/pr.go b/internal/beamcli/pr.go
+index fda553209..2c6007db2 100644
+--- a/internal/beamcli/pr.go
++++ b/internal/beamcli/pr.go
+@@ -41,7 +41,7 @@ type beamPullRequestSide struct {
+ // When the landing record already names one, it brings that one to an open state.
+ // It returns what it did.
+ // A recorded pull request GitHub reports open changes nothing but commits the landing directory.
+-// A closed one is reopened, and a merged one is left for Finalize.
++// A closed one is reopened, and a merged one is left as it is.
+ // With none recorded, it pushes the beam branch and finds an open pull request from it.
+ // It creates one with the description's text when there is none, and records the pull request with the pushed head.
+ // Before it pushes, or reopens a closed one, it refuses a beam whose pull request GitHub could not merge as it stands.
+@@ -143,7 +143,7 @@ func openRecorded(ctx context.Context, deps landDeps, side beamPullRequestSide,
+ 		result["reopened"] = true
+ 	case pullrequest.StateMerged:
+ 		result["merged"] = true
+-		result["way_forward"] = fmt.Sprintf("pull request #%d is merged; run `lym beam ready %s`, after which Finalize lands the beam", recorded.Number, slug)
++		result["way_forward"] = fmt.Sprintf("pull request #%d is merged; merged into the parent branch with every beam commit, the beam's dobby lands it by itself once nothing works under it; otherwise run `lym beam ready %s`, which flags the beam or names what is missing", recorded.Number, slug)
+ 	default:
+ 		return nil, fmt.Errorf("%s: GitHub reports pull request #%d in the state %q, which this verb does not know; way forward: look at %s, then run `%s %s` again", verb, recorded.Number, status.State, recorded.URL, verb, slug)
+ 	}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 41ec4877a..1789ccd1b 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -243,7 +243,8 @@
+ //
+ //   - Each tick reads Deps.CanLand for the dobby's own beam, none for the prime,
+ //     and for each root-driven beam whose tasks it drives, which Deps.DrivenBeams lists:
+-//     the beam is flagged ready with nothing working under it.
++//     the beam is flagged ready, or its recorded pull request is merged into its parent branch with every beam commit,
++//     and nothing works under it.
+ //     A nil CanLand takes no step.
+ //   - A passing reading with no closed episode asks for the landing through Deps.Land,
+ //     the own beam's episode kept in State.Land and each driven beam's in State.DrivenLands.
+diff --git a/internal/dobbyengine/land.go b/internal/dobbyengine/land.go
+index 5925b803f..d97f990c5 100644
+--- a/internal/dobbyengine/land.go
++++ b/internal/dobbyengine/land.go
+@@ -1,5 +1,6 @@
+ // land.go is the landing step of a dobby: of its own beam, and of each root-driven beam whose tasks it drives.
+-// When such a beam is flagged ready and nothing works under it, the step asks the beam's pawl run to land.
++// Such a beam can land when it is flagged ready or its pull request is merged, and nothing works under it.
++// The step then asks the beam's pawl run to land.
+ // It posts a notice to the nearest live orch when it cannot, and when the landing waits for the operator's review.
+ 
+ package dobbyengine
+@@ -13,7 +14,9 @@ import (
+ )
+ 
+ // LandReading is what one read of a beam's landing state tells the dobby.
+-// Passes reports whether the beam is flagged ready to merge and the landing's refusal finds nothing working under it.
++// Passes reports whether the beam can land and nothing works under it.
++// A beam can land once it is flagged ready or its pull request is merged.
++// Merged means GitHub merged the recorded pull request into the beam's parent branch with every beam commit.
+ // ParentOwner and ParentSubject name the machine that owns the beam's parent and what `lym adopt` takes to move it.
+ // Both are empty unless another machine owns the parent.
+ // AwaitsReview is the web address of the beam's pull request while the landing waits there for the operator's review.
+@@ -131,13 +134,13 @@ func (d *daemon) landBeam(ctx context.Context, slug string) error {
+ 		if step != nil && step.ParentElsewhere {
+ 			return nil
+ 		}
+-		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but machine %s owns its parent, so it cannot land here; run `lym adopt %s` to take the parent over", slug, reading.ParentOwner, reading.ParentSubject), LandState{ParentElsewhere: true})
++		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready or its pull request is merged, and nothing works under it, but machine %s owns its parent, so it cannot land here; run `lym adopt %s` to take the parent over", slug, reading.ParentOwner, reading.ParentSubject), LandState{ParentElsewhere: true})
+ 	}
+ 	if err := d.deps.Land(slug); err != nil {
+ 		if step != nil && step.Refused {
+ 			return nil
+ 		}
+-		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but its dobby could not ask for the landing: %v", slug, err), LandState{Refused: true})
++		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready or its pull request is merged, and nothing works under it, but its dobby could not ask for the landing: %v", slug, err), LandState{Refused: true})
+ 	}
+ 	d.logOwn(d.deps.Now(), "dobby: asked the pawl run to land the beam "+slug)
+ 	d.recordLand(slug, LandState{})
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index b70fc0fa0..0b11d9aa9 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -251,12 +251,14 @@ type Deps struct {
+ 	// Piecer are the seams of the piecer, which takes a run notice or an operational chase in place of the orch.
+ 	// A nil Piecer.Shuttle starts none.
+ 	Piecer PiecerDeps
+-	// CanLand reads whether the beam slug is flagged ready with nothing working under it, and who owns its parent.
++	// CanLand reads whether the beam slug can land with nothing working under it, and who owns its parent.
++	// A beam can land once it is flagged ready, or once its pull request is merged into its parent with every beam commit.
+ 	// It also reads whether the landing waits at the beam's pull request for the operator's review.
+ 	// It is asked for the dobby's own beam, none for the prime, and for each beam DrivenBeams lists.
+ 	// A nil CanLand takes no landing step.
+ 	CanLand func(slug string) (LandReading, error)
+ 	// Land asks the pawl run of the beam slug to land the beam by writing its land request.
++	// It first flags a beam that can land on its merged pull request alone.
+ 	// It returns the refusal that kept it from writing one; it is set whenever CanLand is.
+ 	Land func(slug string) error
+ 	// DrivenBeams lists the open root-driven beams whose tasks this dobby drives, each landed as the own beam is.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index f51cb73fe..d8c335d0d 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -164,6 +164,10 @@
+ // A failure there is a notice to the orchestrator and never holds the landing.
+ // A parent that already holds the task's work makes Finalize idempotent:
+ // it takes the already-landed path rather than merging again.
++// A beam lands with no merge-in and no gate once the local parent holds its merged pull request.
++// That is a pull request GitHub merged into the parent branch with every beam commit.
++// So does a beam with none recorded whose tree equals the parent's upstream tip.
++// Its local parent is fast-forwarded to the upstream, and the landing is recorded.
+ // A beam's merge task is held only once the parent has the task's head as an ancestor, never by an equal tree,
+ // so a merge that changes no file still lands its commit.
+ // A landing commit that the task's tip from before its merge-ins already holds is an earlier run's of the same slug,
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 083e00ced..a555715df 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -88,7 +88,8 @@ type Finalize struct {
+ 	// Call then runs the pass again.
+ 	lockFreed bool
+ 	// lockHeld reports that this process holds the parent lock in a lock store, so freeLock has a lock to free.
+-	lockHeld bool
++	lockHeld                 bool
++	landingMergedPullRequest bool
+ 	// mergedForConflict reports that the current call already freed the lock to merge for its conflict outcome.
+ 	mergedForConflict bool
+ 	// parentHeadMerged is the parent pair's head read right before the parent branch was last merged into the task worktree.
+@@ -286,7 +287,7 @@ func (fz *Finalize) flakySection() string {
+ // An owed push is a transient error, so the driver waits it out, and a refused one halts naming its way forward.
+ // A landing whose need shows without asking GitHub is checked before the lock,
+ // and every landing that merges on GitHub is checked again under it.
+-// A local landing is never checked: it lands on top of the owed one.
++// A landing that merges locally is never checked: it lands on top of the owed one.
+ //
+ // Right after the lock, Finalize follows the pull-request resolver, which asks GitHub's rules for the parent branch.
+ // A no closes a recorded open pull request, drops the record and lands locally.
+@@ -310,12 +311,8 @@ func (fz *Finalize) flakySection() string {
+ // It records the landing on the parent branch, whose pusher pushes it and marks the board task done, and returns Done.
+ // With pushes off it commits the run's records, marks the board task done itself and records no landing.
+ //
+-// Finalize is idempotent over an already-landed parent.
+-// Such a parent already contains the task's changes:
+-// an operator squash-merged the task on the remote, or an earlier Finalize landed and failed later.
+-// The empty squash is classified as already-up-to-date, so `Fabric.Merge` commits nothing and returns no error.
+-// Finalize then proceeds as for a fresh landing:
+-// the landing is recorded again with the parent's head, and the verdict is Done.
++// Finalize is idempotent over a parent that already contains the task's changes: it records the landing and is Done.
++// A beam whose work the parent's upstream holds lands with no merge-in and no gate, as after a merged pull request.
+ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	if err := entryErr(ctx, finalizeName); err != nil {
+ 		return "", shedengine.OutputPointer{}, err
+@@ -373,6 +370,9 @@ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 		return "", shedengine.OutputPointer{}, err
+ 	}
+ 	for ; ; front = true {
++		if end := fz.landMergedBeam(ctx, front); end != nil {
++			return end.result()
++		}
+ 		if end := fz.mergeUnlocked(ctx, front); end != nil {
+ 			return end.result()
+ 		}
+diff --git a/internal/landingshed/finalize_mergedbeam.go b/internal/landingshed/finalize_mergedbeam.go
+new file mode 100644
+index 000000000..1981e184e
+--- /dev/null
++++ b/internal/landingshed/finalize_mergedbeam.go
+@@ -0,0 +1,184 @@
++// finalize_mergedbeam.go lands a beam whose work its parent's upstream already holds, with no merge and no gate.
++// A beam whose pull request the operator merged on GitHub is one.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// landMergedBeam finishes the landing of a beam whose work the parent's upstream already holds.
++// It brings the local parent level with its upstream and records the landing, both under the parent lock.
++// When front is set, it waits for that lock at the front of the queue.
++// It makes no merge, runs no gate and drops a spent pull request from the beam's landing record at Done.
++// It returns nil, with nothing landed, for a run that is no beam's and for a beam whose work is not there yet.
++// It also returns nil for a beam whose head moved meanwhile.
++// So it does for a merged pull request whose merge the local parent lacks once it is level with its upstream.
++func (fz *Finalize) landMergedBeam(ctx context.Context, front bool) *ending {
++	if fz.deps.PullRequest.BeamRecord == nil {
++		return nil
++	}
++	head, err := fz.deps.TaskHead()
++	if err != nil {
++		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err))
++	}
++	landed, recorded, mergeCommit, end := fz.beamOnUpstream(ctx, head)
++	if end != nil || !landed {
++		return end
++	}
++
++	lockReason, err := fz.guard.ensure(ctx, finalizeName, front)
++	if end := lockEnding(ctx, finalizeName, lockReason, err); end != nil {
++		return end
++	}
++	fz.lockHeld = fz.guard.lock.Store != nil
++	fz.landingMergedPullRequest = recorded
++	defer func() {
++		fz.lockHeld, fz.landingMergedPullRequest = false, false
++		fz.guard.release(finalizeName)
++	}()
++	if err := fz.runQueueUpkeep(); err != nil {
++		return fail(ctx, finalizeName, err)
++	}
++	if end := fz.syncForMergedBeam(ctx); end != nil {
++		return end
++	}
++	// The owner checks can fast-forward the task branch onto commits the parent lacks.
++	now, err := fz.deps.TaskHead()
++	if err != nil {
++		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err))
++	}
++	if now != head {
++		return nil
++	}
++	if recorded {
++		received, err := fz.parentReceivedMerge(mergeCommit)
++		if err != nil {
++			return halt(ctx, finalizeName, ownerHoldsReadReason(err))
++		}
++		if !received {
++			return nil
++		}
++	}
++	end = fz.landHeld(ctx, fz.configChangeNotice())
++	if recorded && end.err == nil && end.outcome == shedengine.Done {
++		fz.dropBeamRecord()
++	}
++	return end
++}
++
++// beamOnUpstream reports whether the parent's upstream already holds every commit of the beam at head.
++// recorded reports that the beam's landing record names a pull request, whose state on GitHub then decides alone:
++// it must be merged into the parent branch, and mergeCommit is then the commit that merge left there.
++// With none recorded, an upstream tip whose tree equals the beam's holds the work.
++// A read of the disk or of the parent's tips that fails answers false, since the ordinary landing makes the same read.
++// A non-nil ending is a failed GitHub call or a failed read of the commits a merged pull request lacks.
++func (fz *Finalize) beamOnUpstream(ctx context.Context, head string) (landed, recorded bool, mergeCommit string, end *ending) {
++	pr := fz.deps.PullRequest
++	beam, recorded, err := pr.BeamRecord()
++	if err != nil {
++		return false, false, "", nil
++	}
++	if !recorded {
++		return fz.upstreamEqualsBeam(head), false, "", nil
++	}
++	origin, err := pr.Origin()
++	if err != nil || OriginMissing(origin) != "" {
++		return false, true, "", nil
++	}
++	_, status, action, err := pullRequestStatus(ctx, pr, origin.URL, beam.Number)
++	if err != nil {
++		return false, true, "", fz.githubFailure(ctx, action, err)
++	}
++	if status.State != pullrequest.StateMerged || status.Base != fz.deps.ParentBranch {
++		return false, true, "", nil
++	}
++	landed, err = fz.mergedHoldsTask(status.HeadSHA, head)
++	if err != nil {
++		return false, true, "", fail(ctx, finalizeName, err)
++	}
++	return landed, true, status.MergeCommit, nil
++}
++
++// parentReceivedMerge reports whether the local parent branch holds the work a merge on GitHub put into mergeCommit.
++// A parent holding the task's work by its content does, and so does one that has mergeCommit as an ancestor.
++// An ancestry read that fails, as for a commit the repository lacks, reads as false.
++func (fz *Finalize) parentReceivedMerge(mergeCommit string) (bool, error) {
++	held, err := fz.parentHoldsWork()
++	if err != nil || held {
++		return held, err
++	}
++	contains, err := fz.deps.IsAncestor(mergeCommit, "refs/heads/"+fz.deps.ParentBranch)
++	if err != nil {
++		logger.Warn("landingshed: read whether the parent has the pull request's merge failed, so the beam is merged as usual", "producer", finalizeName, "cause", err)
++		return false, nil
++	}
++	return contains, nil
++}
++
++// upstreamEqualsBeam reports whether the parent's fetched upstream tip and head, the beam's, hold the same tree.
++// It is false for a beam with no commit beyond its parent.
++// It is false too for a local parent holding commits its upstream lacks.
++func (fz *Finalize) upstreamEqualsBeam(head string) bool {
++	if fz.deps.ChangedPaths == nil || fz.deps.PushSkipped || fz.deps.PullRequest.TaskHasCommits == nil {
++		return false
++	}
++	hasCommits, err := fz.deps.PullRequest.TaskHasCommits()
++	if err != nil || !hasCommits {
++		return false
++	}
++	tips, err := fz.deps.ReadParentTips(true)
++	if err != nil || (tips.Relation != fabriclayout.ParentBehind && tips.Relation != fabriclayout.ParentEqual) {
++		return false
++	}
++	changed, err := fz.deps.ChangedPaths(tips.Upstream, head)
++	if err != nil {
++		logger.Warn("landingshed: compare the parent's upstream with the beam failed, so the beam is merged as usual", "producer", finalizeName, "cause", err)
++		return false
++	}
++	return len(changed) == 0
++}
++
++// mergedHoldsTask reports whether a pull request merged at mergedHead holds every commit of the task at head.
++func (fz *Finalize) mergedHoldsTask(mergedHead, head string) (bool, error) {
++	if mergedHead == head {
++		return true, nil
++	}
++	missing, err := fz.deps.PullRequest.CommitsMissing(mergedHead, head)
++	if err != nil {
++		return false, fmt.Errorf("landingshed: %s: list the task commits the merged pull request lacks: %w", finalizeName, err)
++	}
++	return len(missing) == 0, nil
++}
++
++// syncForMergedBeam runs the checks a landing makes before it touches the parent.
++// It then brings the local parent level with its upstream.
++// The caller holds the parent lock.
++// It returns nil when the landing may go on.
++func (fz *Finalize) syncForMergedBeam(ctx context.Context) *ending {
++	if end := fz.parentPushBlocks(ctx); end != nil {
++		return end
++	}
++	held, err := fz.parentHoldsWork()
++	if err != nil {
++		return halt(ctx, finalizeName, ownerHoldsReadReason(err))
++	}
++	if end := fz.ownerChecks(ctx, held); end != nil {
++		return end
++	}
++	if end := fz.landCheck(ctx, held); end != nil {
++		return end
++	}
++	parent, err := fz.parentOpener()
++	if err != nil {
++		return stuck(ctx, finalizeName, fmt.Sprintf("no live pair for parent branch %q: %v; way forward: re-create the parent pair, then run \"lym loom resume\"", fz.deps.ParentBranch, err), "error", err)
++	}
++	reason, err := fz.syncParent(parent, held)
++	return gateEnding(ctx, finalizeName, reason, err)
++}
+diff --git a/internal/landingshed/finalize_owner.go b/internal/landingshed/finalize_owner.go
+index 9822f9af9..1479e0975 100644
+--- a/internal/landingshed/finalize_owner.go
++++ b/internal/landingshed/finalize_owner.go
+@@ -54,13 +54,13 @@ func (fz *Finalize) ownerChecks(ctx context.Context, held bool) *ending {
+ 	if held {
+ 		// The work already reached the parent while the batten record still reads before Land;
+ 		// a follow-up naming the cancel would release a landed entry.
+-		return reconcileVerdict(ctx, finalizeName, fz.deps.Reconcile, nil)
++		return reconcileVerdict(ctx, finalizeName, fz.originReconcile(), nil)
+ 	}
+ 
+ 	var report fabriclayout.OriginReport
+-	if fz.deps.Reconcile != nil {
++	if reconcile := fz.originReconcile(); reconcile != nil {
+ 		var err error
+-		if report, err = reconcileReport(ctx, finalizeName, fz.deps.Reconcile); err != nil {
++		if report, err = reconcileReport(ctx, finalizeName, reconcile); err != nil {
+ 			return &ending{err: err}
+ 		}
+ 		if report.Unreachable {
+@@ -102,6 +102,42 @@ func (fz *Finalize) ownerChecks(ctx context.Context, held bool) *ending {
+ 	return halt(ctx, finalizeName, OwnerHaltPrefix+ownerHaltReason(fz.deps.Slug, fz.adoptSubject(), runOwner, parent))
+ }
+ 
++// originReconcile returns the run-scope origin reconcile the owner checks judge by, nil when none is wired.
++// While a merged pull request is being landed, an entry stopped only by its own deleted code branch reads as active.
++func (fz *Finalize) originReconcile() func() (fabriclayout.OriginReport, error) {
++	reconcile := fz.deps.Reconcile
++	if reconcile == nil || !fz.landingMergedPullRequest {
++		return reconcile
++	}
++	return func() (fabriclayout.OriginReport, error) {
++		report, err := reconcile()
++		for i, entry := range report.Entries {
++			if entry.State == fabriclayout.EntryStopped && stoppedByGoneCodeBranchAlone(entry.Slug, report.Branches) {
++				report.Entries[i].State = fabriclayout.EntryActive
++			}
++		}
++		return report, err
++	}
++}
++
++// stoppedByGoneCodeBranchAlone reports whether only the loss of its code branch on origin stops the entry slug.
++// A stop on the board branch or on the prime's records branch stops every entry, so it counts for slug too.
++func stoppedByGoneCodeBranchAlone(slug string, branches []fabriclayout.BranchOutcome) bool {
++	gone := false
++	for _, branch := range branches {
++		shared := branch.Repo == fabriclayout.RepoBolt || (branch.Repo == fabriclayout.RepoRecords && branch.Prime)
++		busyRecords := branch.State == fabriclayout.BranchBusy && branch.Repo != fabriclayout.RepoCode
++		if !branch.State.Stops() || busyRecords || (!shared && branch.Slug != slug) {
++			continue
++		}
++		if branch.Slug != slug || branch.Repo != fabriclayout.RepoCode || branch.State != fabriclayout.BranchGone {
++			return false
++		}
++		gone = true
++	}
++	return gone
++}
++
+ // adoptSubject reads what `lym adopt` takes to move the run.
+ // It returns the empty string when no seam is wired or the read fails, so the halt names the slug.
+ func (fz *Finalize) adoptSubject() string {
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index 002f795e9..0c05d5714 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -170,8 +170,7 @@ func githubFailure(ctx context.Context, producer string, kind HaltKind, haltPref
+ 	return landingHalt(ctx, producer, kind, haltPrefix+githubHaltReason(action, err))
+ }
+ 
+-// parentPushBlocks ends a landing that merges on GitHub while the parent branch's push is not done.
+-// GitHub therefore never merges into a base that lacks an earlier landing.
++// parentPushBlocks ends a landing that needs origin's parent branch while that branch's push is not done.
+ // An owed push ends it with a git-transport transient error.
+ // A refused push ends it with a blocked halt naming the refusal's way forward.
+ // It returns nil with neither, and with no seam wired.
+@@ -185,10 +184,10 @@ func (fz *Finalize) parentPushBlocks(ctx context.Context) *ending {
+ 	}
+ 	switch {
+ 	case state.Refused:
+-		return landingHalt(ctx, finalizeName, HaltParentPushRefused, fmt.Sprintf("%sthe push of parent branch %q is refused, so GitHub would merge into a base that lacks its landings; way forward: %s; then, once that cleared the refusal, run `lym loom resume` in the task worktree", LandingStopPrefix, fz.deps.ParentBranch, state.WayForward))
++		return landingHalt(ctx, finalizeName, HaltParentPushRefused, fmt.Sprintf("%sthe push of parent branch %q is refused, so origin's parent branch lacks its landings; way forward: %s; then, once that cleared the refusal, run `lym loom resume` in the task worktree", LandingStopPrefix, fz.deps.ParentBranch, state.WayForward))
+ 	case state.Owed:
+ 		return fail(ctx, finalizeName, shedengine.MarkTransient(shedengine.TransientGitTransport,
+-			fmt.Errorf("landingshed: %s: parent branch %q still owes the push of a landing, so GitHub would merge into a stale base; the landing's re-step goes on once origin holds it", finalizeName, fz.deps.ParentBranch)))
++			fmt.Errorf("landingshed: %s: parent branch %q still owes the push of a landing, so origin's parent branch lacks its landings; the landing's re-step goes on once origin holds it", finalizeName, fz.deps.ParentBranch)))
+ 	}
+ 	return nil
+ }
+@@ -482,25 +481,23 @@ func (fz *Finalize) recordedBeamLanding(ctx context.Context, mode string, record
+ 	if err != nil {
+ 		return prLanding{}, fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err))
+ 	}
+-	if status.HeadSHA != head {
+-		missing, err := pr.CommitsMissing(status.HeadSHA, head)
+-		if err != nil {
+-			return prLanding{}, fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: list the task commits the merged pull request lacks: %w", finalizeName, err))
+-		}
+-		if len(missing) > 0 {
+-			again, err := resolveWithParentRule(ctx, finalizeName, fz.deps, mode, BeamWithoutPullRequest, origin, hasCommits, found)
+-			if err != nil {
+-				return prLanding{}, fail(ctx, finalizeName, err)
+-			}
+-			if again.Halt != "" {
+-				return prLanding{}, landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+again.Halt)
+-			}
+-			landing, end := fz.landingForDecision(ctx, again, origin, rec, found)
+-			landing.dropBeamRecord = true
+-			return landing, end
+-		}
++	holds, err := fz.mergedHoldsTask(status.HeadSHA, head)
++	if err != nil {
++		return prLanding{}, fail(ctx, finalizeName, err)
++	}
++	if holds {
++		return prLanding{atOnce: true, dropBeamRecord: true}, nil
+ 	}
+-	return prLanding{atOnce: true, dropBeamRecord: true}, nil
++	again, err := resolveWithParentRule(ctx, finalizeName, fz.deps, mode, BeamWithoutPullRequest, origin, hasCommits, found)
++	if err != nil {
++		return prLanding{}, fail(ctx, finalizeName, err)
++	}
++	if again.Halt != "" {
++		return prLanding{}, landingHalt(ctx, finalizeName, HaltPullRequest, LandingStopPrefix+again.Halt)
++	}
++	landing, end := fz.landingForDecision(ctx, again, origin, rec, found)
++	landing.dropBeamRecord = true
++	return landing, end
+ }
+ 
+ // dropBeamRecord drops the spent pull request from the beam's landing record once the landing completed.
+@@ -550,7 +547,7 @@ func pullRequestCommitTitle(title string, number int) string {
+ // It then fetches the parent's upstream and fast-forwards the parent pair to it,
+ // so the parent-side merge that follows finds the parent holding the task's work.
+ // A transient failure of that fetch is an error the driver re-steps over its network waits;
+-// the re-entry finds the pull request merged and lands through the already-landed path.
++// the re-entry finds the pull request merged and lands.
+ // It returns nil when the landing goes on; each halt opens with LandingStopPrefix.
+ func (fz *Finalize) mergeOnGitHub(ctx context.Context, parentHandle parentMerger, landing prLanding, title, message string) *ending {
+ 	pr := fz.deps.PullRequest
+@@ -733,7 +730,7 @@ func (fz *Finalize) mergeRefusalReason(landing prLanding, refusal *pullrequest.M
+ }
+ 
+ // mergedButNotPulledReason is the Stuck reason for a pull request GitHub merged that the parent pair could not take in.
+-// The re-entry finds the pull request merged and lands through the already-landed path.
++// The re-entry finds the pull request merged and lands.
+ func (fz *Finalize) mergedButNotPulledReason(rec pullrequest.Record, cause string) string {
+-	return fmt.Sprintf("pull request %s was merged on GitHub, but %s; way forward: fix that, then run lym loom resume, which finds the pull request merged and lands through the parent-side merge", rec.URL, cause)
++	return fmt.Sprintf("pull request %s was merged on GitHub, but %s; way forward: fix that, then run lym loom resume, which finds the pull request merged and lands", rec.URL, cause)
+ }
+diff --git a/internal/landingshed/finalize_pr_test.go b/internal/landingshed/finalize_pr_test.go
+index f06d69541..004b615bc 100644
+--- a/internal/landingshed/finalize_pr_test.go
++++ b/internal/landingshed/finalize_pr_test.go
+@@ -50,7 +50,14 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 	closed := scriptedCall{status: pullrequest.Status{State: pullrequest.StateClosed}}
+ 	merged := scriptedCall{status: pullrequest.Status{State: pullrequest.StateMerged}}
+ 	mergedAt := func(head string) scriptedCall {
+-		return scriptedCall{status: pullrequest.Status{State: pullrequest.StateMerged, HeadSHA: head}}
++		return scriptedCall{status: pullrequest.Status{State: pullrequest.StateMerged, HeadSHA: head, Base: "main", MergeCommit: "merge-commit"}}
++	}
++	mergedElsewhere := mergedAt("task-head")
++	mergedElsewhere.status.Base = "release"
++	goneCode := fabriclayout.BranchOutcome{Slug: "me", Repo: fabriclayout.RepoCode, Branch: "task-branch", State: fabriclayout.BranchGone, WayForward: "publish the branch again"}
++	divergedRecords := fabriclayout.BranchOutcome{Slug: "me", Repo: fabriclayout.RepoRecords, Branch: "task-records", State: fabriclayout.BranchDiverged, WayForward: "pull the records"}
++	stoppedOn := func(branches ...fabriclayout.BranchOutcome) *fabriclayout.OriginReport {
++		return &fabriclayout.OriginReport{Branches: branches, Entries: []fabriclayout.EntryOutcome{{Slug: "me", State: fabriclayout.EntryStopped, WayForward: branches[0].WayForward}}}
+ 	}
+ 	recordedBeam := &BeamPullRequest{Number: 7, URL: recordedURL}
+ 	recorded := func(mutate ...func(*pullrequest.Record)) *pullrequest.Record {
+@@ -118,6 +125,16 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 		tipsErr error
+ 		// commitsMissing lists the task commits the merged pull request lacks.
+ 		commitsMissing []string
++		// upstreamEqualsTask puts the local parent behind an upstream whose tree equals the task head's.
++		upstreamEqualsTask bool
++		// noMergeIn asserts a landing that merges nothing into the task worktree and reads no pull-request mode.
++		noMergeIn bool
++		// mergeUnheld leaves the local parent without the pull request's merge commit.
++		mergeUnheld bool
++		// reconcile is what the run-scope origin reconcile reports; nil wires none.
++		reconcile *fabriclayout.OriginReport
++		// stopsInChecks asserts a call that ends before any merge-in and before the pull-request mode is read.
++		stopsInChecks bool
+ 
+ 		wantOutcome shedengine.Outcome
+ 		wantHalt    bool
+@@ -432,44 +449,74 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 			name: "ABeamsRecordedOpenPullRequestIsSquashMergedOnGitHubWithNoEditAndTheRecordDropsAfterTheLanding", mode: "off", squashOff: true,
+ 			beam: true, beamPR: recordedBeam, scripts: mergeScript(openHoldingText("", "A body edited on GitHub"), scriptedCall{}),
+ 			wantOutcome: shedengine.Done, wantMerges: 1, wantSquashedMerges: true, wantOrder: "task-push,fast-forward,merge,drop-record",
+-			wantCalls: []string{"Status 7", wantGitHubMerge},
++			wantCalls: []string{"Status 7", "Status 7", wantGitHubMerge},
+ 		},
+ 		{
+-			name: "ACrashReentryFindingTheBeamsPullRequestMergedAtTheTaskHeadLandsThroughTheAlreadyLandedPathAndDropsTheRecord", mode: "off",
++			name: "ABeamsPullRequestMergedAtTheTaskHeadLandsWithNoMergeAndDropsTheRecord", mode: "off", noMergeIn: true,
+ 			beam: true, beamPR: recordedBeam, scripts: statusScript(mergedAt("task-head")),
+-			wantOutcome: shedengine.Done, wantMerges: 1, wantSquashedMerges: true, wantOrder: "merge,drop-record", wantCalls: []string{"Status 7"},
++			wantOutcome: shedengine.Done, wantOrder: "drop-record", wantCalls: []string{"Status 7"},
+ 		},
+ 		{
+-			name: "AMergeAtAnotherHeadLackingNoTaskCommitLandsThroughTheAlreadyLandedPathAndDropsTheRecord", mode: "off",
++			name: "AMergedPullRequestWhoseMergeTheParentLacksLandsThroughTheOrdinaryMerge", mode: "off", mergeUnheld: true,
++			beam: true, beamPR: recordedBeam, scripts: statusScript(mergedAt("task-head")),
++			wantOutcome: shedengine.Done, wantMerges: 1, wantOrder: "merge,drop-record", wantCalls: []string{"Status 7", "Status 7"},
++		},
++		{
++			name: "APullRequestMergedIntoAnotherBranchLandsThroughTheOrdinaryMerge", mode: "off",
++			beam: true, beamPR: recordedBeam, scripts: statusScript(mergedElsewhere),
++			wantOutcome: shedengine.Done, wantMerges: 1, wantOrder: "merge,drop-record", wantCalls: []string{"Status 7", "Status 7"},
++		},
++		{
++			name: "AMergedPullRequestWhoseCodeBranchOriginDeletedStillLands", mode: "off", noMergeIn: true,
++			beam: true, beamPR: recordedBeam, scripts: statusScript(mergedAt("task-head")), reconcile: stoppedOn(goneCode),
++			wantOutcome: shedengine.Done, wantOrder: "drop-record", wantCalls: []string{"Status 7"},
++		},
++		{
++			name: "AnotherStopBesideTheDeletedCodeBranchStillStopsTheLanding", mode: "off", stopsInChecks: true,
++			beam: true, beamPR: recordedBeam, scripts: statusScript(mergedAt("task-head")), reconcile: stoppedOn(goneCode, divergedRecords),
++			wantOutcome: shedengine.Stuck, wantReason: []string{"origin reconcile stopped this run"}, wantCalls: []string{"Status 7"},
++		},
++		{
++			name: "AMergeAtAnotherHeadLackingNoTaskCommitLandsWithNoMergeAndDropsTheRecord", mode: "off", noMergeIn: true,
+ 			beam: true, beamPR: recordedBeam, scripts: statusScript(mergedAt("older-head")),
+-			wantOutcome: shedengine.Done, wantMerges: 1, wantSquashedMerges: true, wantOrder: "commits-missing,merge,drop-record", wantCalls: []string{"Status 7"},
++			wantOutcome: shedengine.Done, wantOrder: "commits-missing,drop-record", wantCalls: []string{"Status 7"},
++		},
++		{
++			name: "ABeamWithNoRecordedPullRequestWhoseTreeTheUpstreamHoldsLandsWithNoMergeAndNoPullRequest", mode: "trail", noMergeIn: true,
++			beam: true, upstreamEqualsTask: true,
++			wantOutcome: shedengine.Done, wantOrder: "fast-forward",
++		},
++		{
++			name: "AMergeOnGitHubBetweenTheTwoStatusReadsLandsThroughTheAlreadyLandedPathAndDropsTheRecord", mode: "off",
++			beam: true, beamPR: recordedBeam, scripts: statusScript(open, mergedAt("task-head")),
++			wantOutcome: shedengine.Done, wantMerges: 1, wantSquashedMerges: true, wantOrder: "merge,drop-record", wantCalls: []string{"Status 7", "Status 7"},
+ 		},
+ 		{
+ 			name: "AMergeAtAnotherHeadLackingATaskCommitUnderMergeOpensANewPullRequestMergesItAndDropsTheRecord", mode: "trail", wantCommits: 1,
+ 			beam: true, beamPR: recordedBeam, commitsMissing: []string{"abc1234 a late commit"},
+ 			scripts:     map[string][]scriptedCall{"Status": {mergedAt("older-head")}, "Create": {{ref: pullrequest.Ref{Number: 7, URL: recordedURL}}}, "Merge": {{}}},
+ 			wantOutcome: shedengine.Done, wantMerges: 1, wantRecordKept: true, wantRecord: openedRecord,
+-			wantOrder: "commits-missing,task-push,fast-forward,merge,drop-record",
+-			wantCalls: []string{"Status 7", "FindOpen task-branch main", wantCreate, wantGitHubMerge},
++			wantOrder: "commits-missing,commits-missing,task-push,fast-forward,merge,drop-record",
++			wantCalls: []string{"Status 7", "Status 7", "FindOpen task-branch main", wantCreate, wantGitHubMerge},
+ 		},
+ 		{
+ 			name: "AMergeAtAnotherHeadLackingATaskCommitUnderOnLandsLocallyAndDropsTheRecord", mode: "review",
+ 			beam: true, beamPR: recordedBeam, commitsMissing: []string{"abc1234 a late commit"}, scripts: statusScript(mergedAt("older-head")),
+-			wantOutcome: shedengine.Done, wantMerges: 1, wantOrder: "commits-missing,merge,drop-record",
+-			wantCalls: []string{"Status 7", "RequiresPullRequest main"},
++			wantOutcome: shedengine.Done, wantMerges: 1, wantOrder: "commits-missing,commits-missing,merge,drop-record",
++			wantCalls: []string{"Status 7", "Status 7", "RequiresPullRequest main"},
+ 		},
+ 		{
+ 			name: "ABeamsClosedPullRequestHaltsNamingTheOperatorReopeningItAndLoomResume", mode: "review",
+ 			beam: true, beamPR: recordedBeam, scripts: statusScript(closed),
+ 			wantOutcome: shedengine.Stuck, wantHalt: true, wantReason: []string{"reopens it on GitHub", "lym loom resume"},
+-			wantNotInReason: []string{"lym batten cancel", "lym loom goto PR-Review"}, wantCalls: []string{"Status 7"},
++			wantNotInReason: []string{"lym batten cancel", "lym loom goto PR-Review"}, wantCalls: []string{"Status 7", "Status 7"},
+ 		},
+ 		{
+ 			name: "ABeamsPendingRefusalForOverAMinuteHaltsNamingTheStatusVerbAndNotACancel", mode: "review",
+ 			beam: true, beamPR: recordedBeam, scripts: mergeScript(open, refusal(pullrequest.RefusalPending, "Base branch was modified")),
+ 			wantOutcome: shedengine.Stuck, wantHalt: true, wantReason: []string{"Base branch was modified", "lym beam pr status me", "lym loom resume"},
+ 			wantNotInReason: []string{"lym batten cancel"},
+-			wantCalls:       append([]string{"Status 7"}, slices.Repeat([]string{wantGitHubMerge}, 7)...),
++			wantCalls:       append([]string{"Status 7", "Status 7"}, slices.Repeat([]string{wantGitHubMerge}, 7)...),
+ 		},
+ 		{
+ 			name: "ABeamsUncomputedMergeabilityHaltsNamingTheWaitTheStatusVerbAndNotACancel", mode: "review",
+@@ -477,20 +524,20 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 			scripts:     map[string][]scriptedCall{"Status": {open, openAt("unknown")}, "Merge": {notMergeable}},
+ 			wantOutcome: shedengine.Stuck, wantHalt: true, wantReason: []string{"GitHub has not yet computed", "wait until GitHub computes", "lym beam pr status me", "lym loom resume"},
+ 			wantNotInReason: []string{"lym batten cancel", "approves"},
+-			wantCalls:       slices.Concat([]string{"Status 7", wantGitHubMerge}, slices.Repeat([]string{"Status 7"}, 7), []string{"RequiredChecks main task-head"}),
++			wantCalls:       slices.Concat([]string{"Status 7", "Status 7", wantGitHubMerge}, slices.Repeat([]string{"Status 7"}, 7), []string{"RequiredChecks main task-head"}),
+ 		},
+ 		{
+ 			name: "ABeamsOtherRefusalHaltsNamingTheStatusVerbAndNotACancel", mode: "review",
+ 			beam: true, beamPR: recordedBeam,
+ 			scripts:     map[string][]scriptedCall{"Status": {open, openAt("blocked")}, "Merge": {refusal(pullrequest.RefusalOther, "Required status check is expected")}},
+ 			wantOutcome: shedengine.Stuck, wantHalt: true, wantReason: []string{"Required status check is expected", "GitHub reports: blocked", "lym beam pr status me", "lym loom resume"},
+-			wantNotInReason: []string{"lym batten cancel"}, wantCalls: append([]string{"Status 7", wantGitHubMerge}, mergeStateRead...),
++			wantNotInReason: []string{"lym batten cancel"}, wantCalls: append([]string{"Status 7", "Status 7", wantGitHubMerge}, mergeStateRead...),
+ 		},
+ 		{
+ 			name: "ABeamsMethodRefusalNamesTheRepositorySettingsTheStatusVerbAndNotACancel", mode: "review",
+ 			beam: true, beamPR: recordedBeam, scripts: mergeScript(open, refusal(pullrequest.RefusalMethod, "Squash merges are not allowed")),
+ 			wantOutcome: shedengine.Stuck, wantHalt: true, wantReason: []string{"Squash merges are not allowed", "allow squash merging", "lym beam pr status me", "lym loom resume"},
+-			wantNotInReason: []string{"lym batten cancel", "lym config landing"}, wantCalls: []string{"Status 7", wantGitHubMerge},
++			wantNotInReason: []string{"lym batten cancel", "lym config landing"}, wantCalls: []string{"Status 7", "Status 7", wantGitHubMerge},
+ 		},
+ 		{
+ 			name: "AFailingBeamRecordReadIsAnErrorStopWithNoGitHubCall", mode: "review",
+@@ -585,6 +632,17 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 					return readTips(fetch)
+ 				}
+ 			}
++			if tt.upstreamEqualsTask {
++				deps.ReadParentTips = func(bool) (fabriclayout.ParentTips, error) {
++					return fabriclayout.ParentTips{Local: testParentTip, Upstream: "upstream-tip", Relation: fabriclayout.ParentBehind}, nil
++				}
++				deps.ChangedPaths = func(from, to string) ([]string, error) {
++					if from != "upstream-tip" || to != "task-head" {
++						t.Errorf("ChangedPaths(%q, %q); want the upstream tip compared with the task head", from, to)
++					}
++					return nil, nil
++				}
++			}
+ 			if tt.parentOwnedElsewhere {
+ 				ownerReads := 0
+ 				deps.ParentOwner = func() (ParentOwnership, error) {
+@@ -608,15 +666,18 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 			if tt.origin != nil {
+ 				origin = *tt.origin
+ 			}
+-			lockHeldAtMode := false
++			lockHeld := func() bool {
++				rec, found, _ := deps.Lock.Store.Read("main")
++				return found && rec.Owner.Slug == "me"
++			}
++			modeRead, lockHeldAtMode, lockHeldAtParent := false, false, false
+ 			commits := &commitRecorder{err: tt.commitErr}
+ 			deps.PullRequest = PullRequestDeps{
+ 				RecordPath:     filepath.Join(dir, "pull-request.json"),
+ 				RecordLockPath: filepath.Join(dir, "pull-request.lock"),
+ 				CommitRecord:   commits.commit,
+ 				Mode: func() (string, error) {
+-					rec, found, _ := deps.Lock.Store.Read("main")
+-					lockHeldAtMode = found && rec.Owner.Slug == "me"
++					modeRead, lockHeldAtMode = true, lockHeld()
+ 					return mode, tt.modeErr
+ 				},
+ 				CommitsMissing: func(string, string) ([]string, error) {
+@@ -636,7 +697,17 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 					return nil
+ 				},
+ 			}
++			if tt.reconcile != nil {
++				deps.Reconcile = func() (fabriclayout.OriginReport, error) {
++					report := *tt.reconcile
++					report.Entries = slices.Clone(report.Entries)
++					return report, nil
++				}
++			}
+ 			if tt.beam {
++				deps.IsAncestor = func(sha, ref string) (bool, error) {
++					return !tt.mergeUnheld && sha == "merge-commit" && ref == "refs/heads/main", nil
++				}
+ 				deps.PullRequest.BeamRecord = func() (BeamPullRequest, bool, error) {
+ 					if tt.beamReadErr != nil || tt.beamPR == nil {
+ 						return BeamPullRequest{}, false, tt.beamReadErr
+@@ -659,7 +730,10 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 			}
+ 			merger := &recordingParentMerger{results: merges, order: &order, ffErr: tt.ffErr}
+ 			res := &recordingResolver{result: mergeresolve.Result{Outcome: mergeresolve.OutcomeResolved}}
+-			fz := &Finalize{deps: deps, resolver: res, guard: newParentGuard(deps), parentOpener: func() (parentMerger, error) { return merger, nil }}
++			fz := &Finalize{deps: deps, resolver: res, guard: newParentGuard(deps), parentOpener: func() (parentMerger, error) {
++				lockHeldAtParent = lockHeld()
++				return merger, nil
++			}}
+ 
+ 			outcome, pointer, err := fz.Call(context.Background())
+ 
+@@ -722,7 +796,15 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 					t.Errorf("ReadRecord() = %q, found %v, error %v; want %q", key(got), found, rerr, key(*tt.wantRecord))
+ 				}
+ 			}
+-			if !lockHeldAtMode {
++			if tt.noMergeIn {
++				if res.called || modeRead || !lockHeldAtParent {
++					t.Errorf("merge-in made %v, mode read %v, parent lock held as the parent opened %v; want false, false and true", res.called, modeRead, lockHeldAtParent)
++				}
++			} else if tt.stopsInChecks {
++				if res.called || modeRead {
++					t.Errorf("merge-in made %v, mode read %v; want neither", res.called, modeRead)
++				}
++			} else if !lockHeldAtMode {
+ 				t.Error("the parent lock was not held when the pull-request mode was read; want the decision made under the lock")
+ 			}
+ 			if _, found, rerr := pullrequest.ReadRecord(deps.PullRequest.RecordPath, deps.PullRequest.RecordLockPath); rerr != nil || (tt.wantNoRecord && found) || (tt.wantRecordKept && !found) {
+diff --git a/internal/pullrequest/client.go b/internal/pullrequest/client.go
+index 49983e38a..ddd9aa38f 100644
+--- a/internal/pullrequest/client.go
++++ b/internal/pullrequest/client.go
+@@ -45,11 +45,15 @@ const (
+ 	StateMerged State = "merged"
+ )
+ 
+-// Status is a pull request's state, head commit, standing review verdicts, title and body as GitHub reports them.
++// Status is a pull request as GitHub reports it: its state, branches and commits, standing review verdicts and text.
+ type Status struct {
+ 	State State
+ 	// HeadSHA is the pull request's current head commit.
+ 	HeadSHA string
++	// Base is the name of the branch the pull request merges into.
++	Base string
++	// MergeCommit is the commit the merge left on Base, meaningful only for a merged pull request.
++	MergeCommit string
+ 	// Approved reports whether a reviewer's standing review approves HeadSHA.
+ 	Approved bool
+ 	// ChangesRequested reports whether any reviewer's standing review requests changes.
+@@ -117,7 +121,7 @@ type API interface {
+ 	Create(ctx context.Context, head, base, title, body string) (Ref, error)
+ 	// Edit sets the title and body of an open pull request.
+ 	Edit(ctx context.Context, number int, title, body string) error
+-	// Status reads a pull request's state, head, standing reviews, title and body.
++	// Status reads a pull request's state, head, base, merge commit, standing reviews, title and body.
+ 	Status(ctx context.Context, number int) (Status, error)
+ 	// Close comments on a pull request, then closes it without merging.
+ 	Close(ctx context.Context, number int, comment string) error
+@@ -208,7 +212,7 @@ func (c *Client) Edit(ctx context.Context, number int, title, body string) error
+ 	return nil
+ }
+ 
+-// Status reads a pull request's state, with merged winning over closed, its head commit, title and body.
++// Status reads a pull request's state, with merged winning over closed, its branches and commits, title and body.
+ // It reads the standing verdict across every page of its reviews.
+ func (c *Client) Status(ctx context.Context, number int) (Status, error) {
+ 	pull, _, err := c.gh.PullRequests.Get(ctx, c.owner, c.repo, number)
+@@ -218,6 +222,8 @@ func (c *Client) Status(ctx context.Context, number int) (Status, error) {
+ 	status := Status{
+ 		State:          StateOpen,
+ 		HeadSHA:        pull.GetHead().GetSHA(),
++		Base:           pull.GetBase().GetRef(),
++		MergeCommit:    pull.GetMergeCommitSHA(),
+ 		Draft:          pull.GetDraft(),
+ 		MergeableState: pull.GetMergeableState(),
+ 		Title:          pull.GetTitle(),
+diff --git a/internal/pullrequest/client_test.go b/internal/pullrequest/client_test.go
+index 1a4177907..5fb03dce7 100644
+--- a/internal/pullrequest/client_test.go
++++ b/internal/pullrequest/client_test.go
+@@ -92,7 +92,7 @@ func (s *scriptedServer) handle(w http.ResponseWriter, r *http.Request) {
+ 	case "GET " + pullsPath + "/1":
+ 		reply(200, `{"state": "open", "mergeable_state": "clean", "title": "First title", "body": "First body\r\nsecond line", "head": {"sha": "h1"}}`)
+ 	case "GET " + pullsPath + "/2":
+-		reply(200, `{"state": "closed", "merged": true, "head": {"sha": "h2"}}`)
++		reply(200, `{"state": "closed", "merged": true, "head": {"sha": "h2"}, "base": {"ref": "main"}, "merge_commit_sha": "m2"}`)
+ 	case "GET " + pullsPath + "/3":
+ 		reply(200, `{"state": "closed", "head": {"sha": "h3"}}`)
+ 	case "GET " + pullsPath + "/1/reviews":
+@@ -327,7 +327,7 @@ func TestClient_Calls(t *testing.T) {
+ 			want   pullrequest.Status
+ 		}{
+ 			{1, pullrequest.Status{State: pullrequest.StateOpen, HeadSHA: "h1", Approved: true, ChangesRequested: true, MergeableState: "clean", Title: "First title", Body: "First body\r\nsecond line"}},
+-			{2, pullrequest.Status{State: pullrequest.StateMerged, HeadSHA: "h2"}},
++			{2, pullrequest.Status{State: pullrequest.StateMerged, HeadSHA: "h2", Base: "main", MergeCommit: "m2"}},
+ 			{3, pullrequest.Status{State: pullrequest.StateClosed, HeadSHA: "h3"}},
+ 			{6, pullrequest.Status{State: pullrequest.StateOpen, HeadSHA: "h6", Draft: true, MergeableState: "draft"}},
+ 		}
+diff --git a/internal/testkit/ghrec/scenarios_test.go b/internal/testkit/ghrec/scenarios_test.go
+index 8754c977f..275f0b8e5 100644
+--- a/internal/testkit/ghrec/scenarios_test.go
++++ b/internal/testkit/ghrec/scenarios_test.go
+@@ -45,6 +45,32 @@ func scenarioBindings(owner, repo string, number int, base string) ghrec.Binding
+ 	}
+ }
+ 
++// recordedStatus is the part of a pull request's status that the recordings' readings hold.
++type recordedStatus struct {
++	State            pullrequest.State
++	HeadSHA          string
++	Approved         bool
++	ChangesRequested bool
++	Draft            bool
++	MergeableState   string
++	Title            string
++	Body             string
++}
++
++// recorded returns the part of status a reading holds.
++func recorded(status pullrequest.Status) recordedStatus {
++	return recordedStatus{
++		State:            status.State,
++		HeadSHA:          status.HeadSHA,
++		Approved:         status.Approved,
++		ChangesRequested: status.ChangesRequested,
++		Draft:            status.Draft,
++		MergeableState:   status.MergeableState,
++		Title:            status.Title,
++		Body:             status.Body,
++	}
++}
++
+ // editPullRequest reads whether base's rules require a pull request, then the pull request's status.
+ // It sets the scenario's text on the pull request, reads its status again, and sets the pull request's own text back.
+ // It edits nothing when the first status read fails, since it then has no text to set back.
+@@ -53,7 +79,7 @@ func editPullRequest(ctx context.Context, client *pullrequest.Client, number int
+ 	required, err := client.RequiresPullRequest(ctx, base)
+ 	readings = append(readings, ghrec.NewReading("requires-pull-request", required, err))
+ 	before, err := client.Status(ctx, number)
+-	readings = append(readings, ghrec.NewReading("status", before, err))
++	readings = append(readings, ghrec.NewReading("status", recorded(before), err))
+ 	if err != nil {
+ 		return readings, nil
+ 	}
+@@ -64,6 +90,6 @@ func editPullRequest(ctx context.Context, client *pullrequest.Client, number int
+ 	}()
+ 	readings = append(readings, ghrec.NewReading("edit", nil, client.Edit(ctx, number, scenarioTitle, scenarioBody)))
+ 	after, err := client.Status(ctx, number)
+-	readings = append(readings, ghrec.NewReading("status-after-edit", after, err))
++	readings = append(readings, ghrec.NewReading("status-after-edit", recorded(after), err))
+ 	return readings, ghrec.Bindings{"{head}": before.HeadSHA, "{pr-title}": before.Title, "{pr-body}": before.Body}
+ }
+diff --git a/pattern/PATTERN-github-auth.md b/pattern/PATTERN-github-auth.md
+index c00b70a3e..6c2c4832b 100644
+--- a/pattern/PATTERN-github-auth.md
++++ b/pattern/PATTERN-github-auth.md
+@@ -22,6 +22,7 @@ Rule: Importing `internal/pullrequest`: only the packages behind those callers,
+ the rule holds for tests too.
+ The guard in `cmd/lym/ghguard_test.go` reads production files alone, so review holds a test to the rule.
+ 
++- The dobby's landing step reads a beam's recorded pull request through the `lym beam ready` code in `internal/beamcli`.
+ - A read-only pull request call anywhere else, such as a head lookup, reads GitHub through `githubclient` directly.
+ - A package that reads the run's pull-request record through `landingshed`, such as the hub view, seeds it in its tests through `prkit`'s record seed,
+   which writes through the record's own writer, and never imports `internal/pullrequest`.
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index a3d3f63ae..43fff8a90 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -9,6 +9,10 @@ Rule: Moving, merging into or landing on a local parent branch, or merging a run
+ - The local merge stays in Finalize under that lock.
+   Only its push leaves the run: Finalize records the landing, and the parent target's pusher pushes it.
+ - A GitHub landing waits while its parent owes a landing push, so GitHub never merges onto a stale base.
++- A beam whose work the parent's upstream already holds lands by a fast-forward of the local parent under that lock,
++  with no merge-in and no gate:
++  its recorded pull request is merged into the parent branch with every beam commit and the local parent then has that merge,
++  or none is recorded and its tree equals the upstream tip's.
+ 
+ ## Landing queue
+ 
+@@ -67,9 +71,14 @@ A run at Finalize writes an entry in its parent branch's landing queue and waits
+ ## Pull request mode
+ 
+ Rule: Deciding if a landing uses a pull request: only landingshed's one resolver, from the landing's `beam.pull_request` as the per-task lookup reads it from the landing run's worktree up, a beam's pull-request record, the parent's GitHub rules, origin and task commits; a yes merges on GitHub.
++A beam whose work the parent's upstream already holds, as `## Parent lock` defines it, has nothing left to merge,
++so it lands with no pull request and the resolver is not asked.
+ A task whose `beam.pull_request` is `merge-in` is a no under every rule.
+ Its parent-side merge never squashes.
+ The parent holds its work only once it has the task's head as an ancestor, never by an equal tree.
+ 
+ Rule: Ending a pull request's review: only on the operator's word, whatever the run's autonomy: an approval or a merge on GitHub, `lym loom pr-continue`, or a beam's `lym beam land`, which the operator runs or an orch runs when the operator says so, and the run's PR-Review session may run `lym loom pr-continue`; each verb refuses every other lym agent session.
+ Under `beam.pull_request: review` PR-Review waits for that ending with one interactive PR-Review session in the task's window, which never approves, merges or pushes; `trail` merges the pull request at once with no review.
++A merge on GitHub of a beam's recorded pull request into its parent branch, with every beam commit,
++is that word for the whole landing:
++the beam's dobby flags the beam ready and asks for its landing with no `lym beam ready`.
