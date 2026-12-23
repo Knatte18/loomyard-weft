@@ -2,8 +2,6 @@
 
 `farm-skips-run-b-followup-0332a0` · Task · research, gate, farm · draft
 
-Depends on: [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md)
-
 The task `farm-skips-run-beside-farm` starts the tests a farm is expected to skip beside the farm run.
 Its goal asks for gate records that show the overlap, and the tests and test binaries started before and after.
 The run could not give the figures after the change, because the installed lym lacked it.

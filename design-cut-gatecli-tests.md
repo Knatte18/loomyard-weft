@@ -2,8 +2,6 @@
 
 `cut-gatecli-tests` · Task · enhancement, gate, testkit · running · Darn-Write
 
-Depends on: [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md)
-
 ## Goal
 
 The tests of `internal/gatecli` cost less, with no loss of what they guard.

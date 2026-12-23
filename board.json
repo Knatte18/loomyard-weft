@@ -461,37 +461,6 @@
       "profile": "solid"
     },
     {
-      "id": 3293,
-      "handle": "T2",
-      "slug": "farm-skips-run-beside-farm",
-      "title": "Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/gatecli/farmroute.go",
-        "internal/gatecli/counterkinds.go",
-        "internal/gatecli/counters.go",
-        "internal/gatecli/tierrun.go",
-        "internal/gatecli/farmdoc.go",
-        "docs/research/reed/typing-lag"
-      ],
-      "isolated": false,
-      "brief": "A landing gate waits 40 to 56 seconds after the farm part, mostly for tests the farm cannot run",
-      "body": "## Goal\n\nA gate call placed on the farm no longer waits for the farm to finish before it runs, on this machine, the tests the farm skips for a program or host capability it lacks.\nAnd `TestTypingLag` leaves the landing gate.\n\n## What was seen\n\nOn 2026-12-23 the farm Septim skipped 30 tests of tier 2 in each landing gate, most of them for the missing systemd user manager.\n`runSkippedHere` in `internal/gatecli/farmroute.go` starts them only after the farm attempt has passed and its lease is released.\nIn three landing gates, 40 to 56 seconds passed between the end of the farm part and the start of tier 4, out of 139 to 169 seconds in all.\nThe two of them whose logs were read spent most of that in `internal/gatecli`: 31 and 34 seconds.\n\nTwo causes:\n\n1. The local part runs after the farm part, although nearly the same tests are skipped every time.\n2. `skippedTestsRun` cuts each skipped test's name at the first `/`, so one skipped subtest reruns its whole top-level test.\n   `TestPeerLinkFlows`, `TestFarmWorktreeFlowsOnOneLiveFarm` and `TestStrandLifecycle_RealTmux` rerun whole for one subtest each.\n\n## The change\n\n- Start the tests this farm is expected to skip beside the farm attempt, in slots of this machine.\n  Take the expected list from what the same farm skipped in its last passing run of the tier, or from a better source found in the code.\n- Select the skipped subtest alone where the runner can, and keep today's whole-test selection for a runner that cannot.\n- The rules of today's result stay:\n  - every test the farm skips runs on this machine before the call passes, so one the list missed runs afterwards as today;\n  - an expected test the farm did run leaves no doubt about its verdict: a failure on either machine fails the call;\n  - a farm attempt that fails, falls back or is cancelled ends the local part, and leaves no process and no held slot;\n  - a full pool on this machine never delays the farm part: the local part then waits for its slots as today;\n  - the counts, the `skipped_rerun` record and the report stay correct, with no test counted twice.\n- `failOnCarriedToolSkips`, `failOnUnmovedToolSkips` and the rerun on a peer keep their behavior.\n\n## The typing measurement\n\n`TestTypingLag` in `docs/research/reed/typing-lag` measures for a study and takes about 40 seconds.\nTake it out of the `finalize` gate through its `//lym:only` line or its tier, whichever the gate's rules allow, so that no whole-tree gate runs it.\nIt still runs by hand, and its doc comment and the study's report say how.\n\n## Check\n\nShow from the gate records of a call placed on the farm that the local part starts before the farm part ends,\nand how many tests and test binaries it starts, before and after.\nSet no limit in seconds in a test.\n",
-      "status": "done",
-      "created": "2026-12-23T18:02:22Z",
-      "revised": "2026-12-23T18:02:22Z",
-      "released": "2026-12-20T10:05:31Z",
-      "profile": "solid"
-    },
-    {
       "id": 3294,
       "handle": "T11",
       "slug": "cut-gatecli-tests",
@@ -504,9 +473,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-skips-run-beside-farm"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/gatecli"
       ],
@@ -560,62 +527,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 3297,
-      "handle": "T3",
-      "slug": "beam-starts-pr-off",
-      "title": "A new project starts with pull requests off",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "workspaces",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/pawlengine",
-        "internal/beamcli/create.go",
-        "internal/beamcli/doc.go",
-        "contracts/orchrole/role-beams.md"
-      ],
-      "isolated": false,
-      "brief": "lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on",
-      "body": "## What was seen\n\nA project on a repository shared with colleagues ran with `beam.pull_request` at `trail`.\nEvery task landing in it opened a pull request, and GitHub mailed a colleague about 70 times.\n\nA new beam sets no value of its own, so its tasks take the nearest value up the project chain to the prime,\nand the shipped `review` where none is set.\nNobody chooses pull requests for the project, yet everyone watching the repository gets the mail.\n\n## The change\n\n- A new beam starts with `beam.pull_request: off` in its own `beam.yaml`, whatever its parent or the prime has set.\n  The Beam-Up of `internal/pawlengine` is the natural place:\n  before the first mark it already drops the account keys the pair's `beam.yaml` forked with.\n- It is written once, at creation.\n  A value the operator sets on the beam later stays, also when Beam-Up runs again.\n- An existing beam keeps its setting.\n- The shipped default in `internal/dobbyengine/template.yaml` and the prime's value stay as they are.\n\n## What stays the same\n\n- `off` still opens a pull request where GitHub's rules for the parent branch require one.\n- `lym beam pr open` still opens the one pull request from the beam into its parent.\n- The beam's landing carries the value to no parent, and its config-change notice does not name it.\n\nState the new start value where the help of `lym beam create`, the docs and the orch role describe a new beam.\n",
-      "status": "done",
-      "created": "2026-12-23T18:39:40Z",
-      "revised": "2026-12-23T18:39:40Z",
-      "released": "2026-12-21T20:51:57Z",
-      "profile": "light"
-    },
-    {
-      "id": 3298,
-      "handle": "T4",
-      "slug": "rewrite-worker-points",
-      "title": "Sharpen the rewrite worker prompt for the code rounds",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "contracts/stencils/rewrite",
-        "internal/rewriteengine",
-        "internal/rewritecli"
-      ],
-      "isolated": false,
-      "brief": "lym rewrite gives its short and long workers six points the pilot found that Haiku needs, and each round its own default context rate",
-      "body": "## What was seen\n\nThe rewrite pilot (`rewrite-trial`) ran the short round on `haiku[medium]`, one run each, judged by reading the diffs:\n\n- `internal/termwindow` with today's worker prompt gave four faults:\n  a docstring skipped over a contradiction that is none, one that still told the mechanism, one only rewrapped, one that lost a fact.\n- The same package with points 1 to 5 below as focus: all four gone, two smaller new ones,\n  a lost fact and a file header that says almost nothing.\n- `internal/friction`, which the points were not written from, with the same points: 37 blocks changed, two lost facts, no false claim.\n- Point 6 is written against the lost facts and is not tried yet.\n\nThe blocks also used about 2.2 and 2.3 context tokens per byte with the points, against the default of 1.25,\nso the first blocks of a rewrite, which no measurement sizes, come out too large.\n\nThe operator wants the prompt sharpened for every rewrite, before the whole repository is rewritten.\n\n## The change\n\n- Each round carries its own points for the worker prompt, beside its scope in `internal/rewriteengine/divide.go`,\n  and `contracts/stencils/rewrite/rewrite-template-worker.md` prints them.\n- The two code rounds, short and long, get the text below.\n  The doc round gets none: the text speaks of code, and nothing was tried there.\n- Each round carries its own default rate.\n  Short gets the highest rate the pilot measured with the points, about 2.3, reckoned as `MeasuredRate` reckons it.\n  Long and doc keep 1.25, since nothing was measured there.\n- `lym rewrite divide --help` prints each round's default rate beside its model and target.\n\n## The text\n\nCut text that says how the code works, who calls it, how it can fail or what other packages do.\n\n1. Before you edit a block, name the rule it breaks. If it breaks none, leave it exactly as it is: never only rewrap it or swap words.\n2. After you rewrite a block, compare it with the old text word by word. Each word that is gone was a broken rule or a repeat, never a fact, such as \"new\" in \"a new window\".\n3. Say what a function gives its caller, never the mechanism, such as polls, loops or helpers.\n4. Functions of the same kind get docstrings of the same form. When you change one, change the others too.\n5. Report a contradiction only when the code in the file itself shows it, and quote the line that does. A doubt about an outside program is no contradiction: rewrite the block as usual.\n6. When a sentence breaks a rule but holds a fact the reader needs, keep the fact in words that break none, such as \"A failure is only logged\" or \"for WSL\".\n\nPoint 4 holds within the round's own scope and the worker's own files.\n",
-      "status": "done",
-      "created": "2026-12-23T18:46:25Z",
-      "revised": "2026-12-23T18:46:25Z",
-      "released": "2026-12-23T18:46:28Z",
-      "profile": "light"
-    },
-    {
       "id": 3299,
       "handle": "T6",
       "slug": "farm-skips-run-b-followup-0332a0",
@@ -628,9 +539,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-skips-run-beside-farm"
-      ],
+      "depends_on": [],
       "touches": [
         "docs/research/gate"
       ],
