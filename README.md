@@ -71,7 +71,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built. | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md)<br>[Sketch](decision-landing-fabric-cut-redo.md) | raddle | Raddle-Write | neve | `A [1]` | 14h<br>1m | testkit, landing, fabric, git |
+| T3 | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built. | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md)<br>[Sketch](decision-landing-fabric-cut-redo.md) | raddle | Raddle-Write | neve | `A [1]` | 14h<br>2m | testkit, landing, fabric, git |
 
 ### Draft (1)
 
@@ -87,7 +87,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Refuse a commit that carries the Co-Authored-By line Claude adds**<br>• One more shell guard row, like the one for git commit --amend: refuse Co-Authored-By for an LLM and Claude-Session lines<br>• `beam: gate_host local` | [`no-llm-line-in-commits`](design-no-llm-line-in-commits.md) | darn · light | starting · Open-IDE | neve |  | 9h<br>51m | process, shuttle |
+| T7 | **Refuse a commit that carries the Co-Authored-By line Claude adds**<br>• One more shell guard row, like the one for git commit --amend: refuse Co-Authored-By for an LLM and Claude-Session lines<br>• `beam: gate_host local` | [`no-llm-line-in-commits`](design-no-llm-line-in-commits.md) | darn · light | Preflight | neve |  | 9h<br>51m | process, shuttle |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 3d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
