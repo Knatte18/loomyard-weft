@@ -205,6 +205,12 @@ Decision: The split has ten darn parts. gitrepo: G1 with G2, then G3. fabriccore
 
 Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must run in series, so fewer parts save five runs, while no review weighs more than about 3,400 net deleted lines.
 
+### Added after Discussion (parent, 2026-12-23): Two additions to the keep rule D2
+
+Decision: D2 gets a fifth risk: a record or a run state is written wrong; a narrow test that alone guards against it stays, or its assertion moves into a kept flow. A refusal is judged once per verb that must make it, not once per rule: before deleting a test of a refusal, name the kept test that drives the same refusal through the same verb. When a fake loses a field, do so for every test that set the field. Fill a hole with a row or an assertion in an existing flow, never with a new narrow test. This wins over any fate the record gives a test under D2.
+
+Rationale: docs/research/test-cut-fault-study.md on main: the earlier cuts lost one critical catch, a refusal whose rule kept its table test while no test showed that the verb asks it.
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: no new fake, recording or imitation of git, a hub or another module.
