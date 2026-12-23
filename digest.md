@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:35:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:36:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## remove-webster
+
+- 12-23 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 15:51 settle by ly:RELAY: relayed ly:orch's answer to question #11114 to ly:remove-webster:darn, because the orch answered the forward of the question
+- 12-23 15:51 settle by ly:orch: decision add: Weaver takes over the secret file check; the two other rules go, because A secret in a pushed branch cannot be taken back, and the check is small and already written. Rules 2 and 3 have not applied to any Weaver run, the verify and landing gates still judge the code, and code for rare cases is what the operator wants less of.
+- 12-23 15:51 settle by ly:RELAY: handed question #11114 on to ly:orch, because the answerer escalated: The records do not answer it. The entry's Limits say to stop and ask the parent "when a rule that guards a run's work exists only in Webster and Weaver has nothing in its place", which is the case the asker reports, and no record entry rules on it. Three of the hand-on cases hold: it is a design choice the record leaves open (drop, port or defer each of the three rules); option 1(a), adding the secret-path check to Weaver's checkRecordable, would widen scope against the entry's Limits ("it adds none beyond what the moves and the retired keys need" and "Change no behaviour of Weaver, the gates or landing"); and filing board notes or a task for the gaps changes the board and needs a view across runs. Checked for claim 1 only: in the non-test Go code of the run's worktree, the secret check on a batch's commits is failOnSecretPaths in internal/websterengine/recordbatch.go, and weaverengine uses neither secretpath nor AddedPaths. Claims 2 and 3 were not verified. The asker recommends removing Webster now, taking 1(a), and filing 2 and 3 as board notes; it has made no commit and waits.
+- 12-23 15:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 15:51 settle by ly:RELAY: started an answerer for question #11114 from ly:remove-webster:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:31 board-write by ly:orch: changed T9 remove-webster: released, status draft → none, because operator said yes, 2026-12-23
+- 12-23 15:31 board-write by ly:orch: created T9 remove-webster (task), because operator said yes to removing Webster in one darn once the fault study lands
 
 ## cut-gitrepo-writes-push
 
@@ -67,17 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
 - 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
-
-## remove-webster
-
-- 12-23 15:51 settle by ly:RELAY: relayed ly:orch's answer to question #11114 to ly:remove-webster:darn, because the orch answered the forward of the question
-- 12-23 15:51 settle by ly:orch: decision add: Weaver takes over the secret file check; the two other rules go, because A secret in a pushed branch cannot be taken back, and the check is small and already written. Rules 2 and 3 have not applied to any Weaver run, the verify and landing gates still judge the code, and code for rare cases is what the operator wants less of.
-- 12-23 15:51 settle by ly:RELAY: handed question #11114 on to ly:orch, because the answerer escalated: The records do not answer it. The entry's Limits say to stop and ask the parent "when a rule that guards a run's work exists only in Webster and Weaver has nothing in its place", which is the case the asker reports, and no record entry rules on it. Three of the hand-on cases hold: it is a design choice the record leaves open (drop, port or defer each of the three rules); option 1(a), adding the secret-path check to Weaver's checkRecordable, would widen scope against the entry's Limits ("it adds none beyond what the moves and the retired keys need" and "Change no behaviour of Weaver, the gates or landing"); and filing board notes or a task for the gaps changes the board and needs a view across runs. Checked for claim 1 only: in the non-test Go code of the run's worktree, the secret check on a batch's commits is failOnSecretPaths in internal/websterengine/recordbatch.go, and weaverengine uses neither secretpath nor AddedPaths. Claims 2 and 3 were not verified. The asker recommends removing Webster now, taking 1(a), and filing 2 and 3 as board notes; it has made no commit and waits.
-- 12-23 15:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 15:51 settle by ly:RELAY: started an answerer for question #11114 from ly:remove-webster:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:31 board-write by ly:orch: changed T9 remove-webster: released, status draft → none, because operator said yes, 2026-12-23
-- 12-23 15:31 board-write by ly:orch: created T9 remove-webster (task), because operator said yes to removing Webster in one darn once the fault study lands
 
 ## cut-fabriccli-tier0
 
@@ -523,8 +524,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:37 settle by ly:orch: resume, because The creelcli cost rise is stated with lym gate baseline raise; its cause is the broker smoke test, which runs on Neve and skips on Septim. Finalize can gate again.
 - 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 16:36 settle by ly:orch: goto Finalize, because The rise comes from the machine, not the change: TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker skips on Septim, which set the 335-process baseline, and runs on Neve, where runs of other tasks from before this one measured the same 700 processes and 577 git calls; the rise is now stated
-- 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## Events with no entry
 
