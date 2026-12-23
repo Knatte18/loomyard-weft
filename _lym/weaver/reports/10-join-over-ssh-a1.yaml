@@ -1,0 +1,29 @@
+status: OK
+head_sha: dcca9435d2b279f7ffe04802662d436f88d7d0f8
+journal: |
+  Card 10 is commit 7ac90e6fd. The card gate's cold fixer added dcca9435d, whose subject is "fix: ..." and not the
+  "(fix)" form; it rewraps comments and marks the farm server unit active in one TestPeerJoin row.
+  After the gate, the changed tests it did not run passed too: the three cmd/lym guards and the four gatecli farm flows.
+  A --farm-for row on an own-user harness must mark the farm server unit active first, or the join probes a lym that is not there.
+  PATTERN.md: only the PATTERN-peer-join line was replaced; the PATTERN-agent-addressing line is still the old one,
+  since this card names only peer-join.
+  testdata/settings-golden.json was edited by hand; it held "machine in,lets" for the peer grant steer, now spaced.
+  When a join over SSH takes a new key for a known name, the word sent to the far machine can still say Farms
+  from the dropped flag; the next link exchange corrects it.
+  An exchange over SSH records no meeting on the answering side, and nothing is learned there.
+  A link over SSH and a link over the tailnet to one machine: the tailnet one wins.
+reads:
+  - path: lymnet/peerservice/sshlink.go
+    holds: "the link socket, dialSSH and the rounds of SSH sessions"
+  - path: lymnet/peerservice/exchange.go
+    holds: "connectionRoute, exchange and agreeOverSSH"
+  - path: lymnet/peerservice/link.go
+    holds: "heldLink, which link wins and which ones a tailnet status closes"
+  - path: lymnet/peerengine/learn.go
+    holds: "learn, admit, Admitting and AdmitPeer"
+  - path: internal/peercli/admit.go
+    holds: "the admit verb, the sshAdmission session and its line protocol"
+  - path: internal/peercli/join.go
+    holds: "runJoin, the join over SSH and finishJoin"
+  - path: internal/peercli/link.go
+    holds: "the forced command, the peer word included"

@@ -3,18 +3,18 @@
 **Create:**
 - `internal/peercli/admit.go`
 - `lymnet/peerservice/sshlink.go`
-- `plan:internal/peercli#runAdmit` -> `func runAdmit(ctx context.Context, in io.Reader, out io.Writer, d deps, machine string) int`
-- `plan:internal/peercli#sshAdmission` -> `type sshAdmission interface`
-- `plan:internal/peercli#openAdmission` -> `func openAdmission(ctx context.Context, dirs peerengine.Dirs, destination, machine string) (sshAdmission, error)`
-- `plan:lymnet/farmcore#PeerSSHOnly` -> `const PeerSSHOnly PeerBar = 9`
-- `plan:lymnet/peerengine#AdmitPeer` -> `func AdmitPeer(dirs Dirs, word Offer, link SSHLink, farmUser bool) (Learned, error)`
-- `plan:lymnet/peerengine#SSHLink` -> `type SSHLink struct`
-- `plan:lymnet/peerengine#Dirs.HostKeyPath` -> `func (d Dirs) HostKeyPath(peer string) string`
-- `plan:lymnet/peerengine#LinkPeer` -> `const LinkPeer = "peer"`
-- `plan:lymnet/peerservice#LinkSocketPath` -> `func LinkSocketPath(dirs peerengine.Dirs) string`
-- `plan:lymnet/peerservice#dialSSH` -> `func dialSSH(ctx context.Context, dirs peerengine.Dirs, peer peerengine.Peer) (net.Conn, error)`
-- `plan:lymnet/peerservice#loop.acceptSocket` -> `func (l *loop) acceptSocket(listener net.Listener)`
-- `plan:lymnet/peerservice#loop.dialSSHPeers` -> `func (l *loop) dialSSHPeers()`
+- `internal/peercli#runAdmit`
+- `internal/peercli#sshAdmission`
+- `internal/peercli#openAdmission`
+- `lymnet/farmcore#PeerSSHOnly`
+- `lymnet/peerengine#AdmitPeer`
+- `lymnet/peerengine#SSHLink`
+- `lymnet/peerengine#Dirs.HostKeyPath`
+- `lymnet/peerengine#LinkPeer`
+- `lymnet/peerservice#LinkSocketPath`
+- `lymnet/peerservice#dialSSH`
+- `lymnet/peerservice#loop.acceptSocket`
+- `lymnet/peerservice#loop.dialSSHPeers`
 
 **Edit:**
 - `lymnet/peerengine#Peer`

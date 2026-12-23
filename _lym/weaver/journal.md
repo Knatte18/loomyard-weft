@@ -173,3 +173,26 @@ Reads:
 - `lymnet/peerengine/join.go`: JoinRequest with Found, Joining with addFound and checkHeld, PinReleaseKey and Join
 - `internal/peercli/join.go`: runJoin, namedFound, the texts of the join's question, slackMachines and recordJoin with the release pin
 - `lymnet/peerengine/start.go`: LackingRootSteps and releaseKeyReason
+
+## Batch 10-join-over-ssh, attempt 1
+
+Card 10 is commit 7ac90e6fd. The card gate's cold fixer added dcca9435d, whose subject is "fix: ..." and not the
+"(fix)" form; it rewraps comments and marks the farm server unit active in one TestPeerJoin row.
+After the gate, the changed tests it did not run passed too: the three cmd/lym guards and the four gatecli farm flows.
+A --farm-for row on an own-user harness must mark the farm server unit active first, or the join probes a lym that is not there.
+PATTERN.md: only the PATTERN-peer-join line was replaced; the PATTERN-agent-addressing line is still the old one,
+since this card names only peer-join.
+testdata/settings-golden.json was edited by hand; it held "machine in,lets" for the peer grant steer, now spaced.
+When a join over SSH takes a new key for a known name, the word sent to the far machine can still say Farms
+from the dropped flag; the next link exchange corrects it.
+An exchange over SSH records no meeting on the answering side, and nothing is learned there.
+A link over SSH and a link over the tailnet to one machine: the tailnet one wins.
+
+Reads:
+- `lymnet/peerservice/sshlink.go`: the link socket, dialSSH and the rounds of SSH sessions
+- `lymnet/peerservice/exchange.go`: connectionRoute, exchange and agreeOverSSH
+- `lymnet/peerservice/link.go`: heldLink, which link wins and which ones a tailnet status closes
+- `lymnet/peerengine/learn.go`: learn, admit, Admitting and AdmitPeer
+- `internal/peercli/admit.go`: the admit verb, the sshAdmission session and its line protocol
+- `internal/peercli/join.go`: runJoin, the join over SSH and finishJoin
+- `internal/peercli/link.go`: the forced command, the peer word included
