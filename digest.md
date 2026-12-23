@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:02:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:02:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 cut-gatecli-tests
+
+- 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
 
 ## T2 farm-skips-run-beside-farm
 
