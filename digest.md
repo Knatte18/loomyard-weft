@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:55:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:56:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-launch-la-followup-a3d1c9
+
+- 12-23 13:56 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## B1 farm-window-says-nothing
 
 - 12-23 13:55 board-write by ly:orch: created B1 farm-window-says-nothing (note), because the operator could not tell whether the farm ran (2026-12-23)
-
-## heddle-launch-la-followup-a3d1c9
-
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## dobby-pass-wave-c21aa2-decisions
 
