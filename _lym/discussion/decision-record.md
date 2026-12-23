@@ -39,4 +39,13 @@ Rationale: A live profile needs a new build installed on Neve, which a run must 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - change-description-unmeasured-claims (class consistency, severity MEDIUM, open in rounds 1)
+  - dobby-pusher-working-memory-not-cut (class scope, severity MEDIUM, open in rounds 1)
+  - gate-front-release-untested (class scope, severity MEDIUM, open in rounds 1)
+  - heap-reports-never-swept (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
