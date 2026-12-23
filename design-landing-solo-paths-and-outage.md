@@ -1,6 +1,6 @@
 # Batch the landings that still land alone, and hold the landing lock through a farm outage
 
-`landing-solo-paths-and-outage` · Task · enhancement, bug, landing, gate, loom · halted · Code-Bouncer
+`landing-solo-paths-and-outage` · Task · enhancement, bug, landing, gate, loom · running · Code-Bouncer
 
 Two gaps left by landing-batch-keeps-place make a waiting run merge the moved parent and run its landing gate again.
 A third gap, left by merge-in-landing-old-commit, makes a landed run report the wrong commit.
