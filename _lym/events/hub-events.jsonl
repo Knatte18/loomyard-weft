@@ -9661,3 +9661,4 @@
 {"time":"2026-12-23T15:47:27.168947335Z","id":"039d741a9849f3fc","machine":"neve","actor":"ly:DOBBY","slug":"cut-gitrepo-dead-push-reads","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-23T15:47:27.452592023Z","id":"900fc878a0bed3fb","machine":"neve","actor":"ly:DOBBY","slug":"cut-fabriccore-small-tables","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-23T15:47:27.701128001Z","id":"19878b053703f6ec","machine":"neve","actor":"ly:DOBBY","slug":"cut-fabriccli-tier0","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-23T15:47:27.946432322Z","id":"47aff28febfcd885","machine":"neve","actor":"ly:DOBBY","slug":"cut-teardown-tests","kind":"run-start","what":"started the run's first pass","why":""}
