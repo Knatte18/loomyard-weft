@@ -1,6 +1,6 @@
 # Try the comment rewrite on internal/termwindow
 
-`rewrite-trial` · Task · enhancement · running · Describe
+`rewrite-trial` · Task · enhancement · running · PR-Review
 
 ## Goal
 
