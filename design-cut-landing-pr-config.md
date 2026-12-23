@@ -1,6 +1,6 @@
 # landingshed: trim the pull-request, description and config tests and move the notice's key choice
 
-`cut-landing-pr-config` · Task · enhancement, landing · starting · Open-Window
+`cut-landing-pr-config` · Task · enhancement, landing · starting · Seed-IDE
 
 Decision record: [Sketch](decision-cut-landing-pr-config.md)
 
