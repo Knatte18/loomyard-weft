@@ -1,6 +1,6 @@
 # A run's second stop posts the first stop's question
 
-`stop-question-stale` · Task · bug, shed, loom · running · Drift-Recheck
+`stop-question-stale` · Task · bug, shed, loom · running · Describe
 
 ## What was seen
 
