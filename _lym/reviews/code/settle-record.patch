@@ -1,0 +1,252 @@
+diff --git a/contracts/stencils/rewrite/rewrite-template-worker.md b/contracts/stencils/rewrite/rewrite-template-worker.md
+index 38fc97c42..b7ebbfe8b 100644
+--- a/contracts/stencils/rewrite/rewrite-template-worker.md
++++ b/contracts/stencils/rewrite/rewrite-template-worker.md
+@@ -7,7 +7,9 @@ Their paths start at `{{.worktree}}`:
+ 
+ Rewrite {{.scope}} in them to the rules of the skills, and leave the text that already follows them.
+ Keep every fact a reader needs, and check each claim against the code beside it.
+-
++{{if .points}}
++{{.points}}
++{{end}}
+ - Edit these files only, with your file-edit tool.
+ - Change no code. A directive, such as `//go:build` or `# noqa`, is code.
+ - Run no git command that writes, and no build or test.
+diff --git a/internal/rewritecli/cli.go b/internal/rewritecli/cli.go
+index 63b84ca25..a721c56fb 100644
+--- a/internal/rewritecli/cli.go
++++ b/internal/rewritecli/cli.go
+@@ -128,7 +128,7 @@ func divideCommand() *cobra.Command {
+ 	var rate float64
+ 	for _, round := range rewriteengine.Rounds {
+ 		names = append(names, round.Name)
+-		defaults = append(defaults, fmt.Sprintf("  %-6s %-15s %d tokens", round.Name, round.Model, round.Target))
++		defaults = append(defaults, fmt.Sprintf("  %-6s %-15s %6d tokens  %.2f tokens per byte", round.Name, round.Model, round.Target, round.Rate))
+ 	}
+ 	divideCmd := &cobra.Command{
+ 		Use:         "divide <round>",
+@@ -143,15 +143,15 @@ short takes comment blocks of at most 5 lines, long the longer ones and missing
+ docstrings, doc the doc files. Generated files are left out. A block's context
+ is reckoned as %d tokens plus a rate for each byte of its files. The rate is the
+ highest that check measured in this worktree for the round on the same model
+-and effort, leaving out blocks whose peak was mostly the start cost, and %.2f when
+-none was measured. divide prints the rate and where it came from.
+-The default model and context target of each round:
++and effort, leaving out blocks whose peak was mostly the start cost, and the
++round's default when none was measured. divide prints the rate and where it
++came from. The default model, context target and rate of each round:
+ 
+ %s
+ 
+ Example:
+   lym rewrite divide short --include internal --exclude internal/legacy`,
+-			rewriteengine.StartTokens, rewriteengine.DefaultRate, strings.Join(defaults, "\n")),
++			rewriteengine.StartTokens, strings.Join(defaults, "\n")),
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: clihelp.WrapRunCtx(func(ctx context.Context, out io.Writer, args []string) int {
+ 			round, ok := rewriteengine.RoundNamed(args[0])
+@@ -177,7 +177,7 @@ Example:
+ 	flags.StringArrayVar(&exclude, "exclude", nil, "file or directory to leave out, from the worktree's root; repeatable")
+ 	flags.StringVar(&model, "model", "", "model spec of the workers with an effort, <alias>[<effort>]; empty takes the round's default")
+ 	flags.IntVar(&target, "target", 0, "context in tokens a block is packed to; 0 takes the round's default")
+-	flags.Float64Var(&rate, "rate", 0, "context tokens a worker spends per byte of its files; 0 takes the measured rate")
++	flags.Float64Var(&rate, "rate", 0, "context tokens a worker spends per byte of its files; 0 takes the measured rate, or the round's default")
+ 	return divideCmd
+ }
+ 
+@@ -192,7 +192,7 @@ type division struct {
+ }
+ 
+ // divide divides round over the paths included and not excluded in the worktree of ctx's directory.
+-// A rate of zero stands for the one the worktree's measurements give.
++// A rate of zero stands for the one the worktree's measurements give, or the round's default without any.
+ func divide(ctx context.Context, round rewriteengine.Round, rate float64, include, exclude []string) (none division, err error) {
+ 	location, err := locate(ctx)
+ 	if err != nil {
+@@ -205,7 +205,7 @@ func divide(ctx context.Context, round rewriteengine.Round, rate float64, includ
+ 	}
+ 	rateFrom := "--rate"
+ 	if rate == 0 {
+-		rate, rateFrom, err = measuredRate(location.AnchorPath(), round.Name, choice)
++		rate, rateFrom, err = measuredRate(location.AnchorPath(), round, choice)
+ 		if err != nil {
+ 			return none, err
+ 		}
+@@ -243,14 +243,15 @@ func divide(ctx context.Context, round rewriteengine.Round, rate float64, includ
+ 	return division{plan: plan, path: path, rate: rate, rateFrom: rateFrom}, nil
+ }
+ 
+-// measuredRate returns the rate the measurements of the worktree anchored at anchor give, and where it came from.
+-func measuredRate(anchor, round string, choice shuttleengine.ModelChoice) (float64, string, error) {
++// measuredRate returns the rate the measurements of the worktree anchored at anchor give for the round on choice,
++// or the round's default when none counts, and where the rate came from.
++func measuredRate(anchor string, round rewriteengine.Round, choice shuttleengine.ModelChoice) (float64, string, error) {
+ 	measurements, err := rewriteengine.ReadMeasurements(anchor)
+ 	if err != nil {
+ 		return 0, "", err
+ 	}
+ 	rate, blocks := rewriteengine.MeasuredRate(measurements, round, choice)
+-	of := fmt.Sprintf("of the round %s on %s[%s]", round, choice.Model, choice.Effort)
++	of := fmt.Sprintf("of the round %s on %s[%s]", round.Name, choice.Model, choice.Effort)
+ 	if blocks == 0 {
+ 		return rate, "the default: no measured block " + of + " is large enough to go by", nil
+ 	}
+diff --git a/internal/rewritecli/rewrite_integration_test.go b/internal/rewritecli/rewrite_integration_test.go
+index 132077680..04557f310 100644
+--- a/internal/rewritecli/rewrite_integration_test.go
++++ b/internal/rewritecli/rewrite_integration_test.go
+@@ -130,7 +130,8 @@ func TestRewriteFilesDividesAndChecks(t *testing.T) {
+ 	if got, want := divide("doc"), [][]string{{"src/guide/guide.md"}}; !reflect.DeepEqual(got, want) {
+ 		t.Errorf("doc blocks = %v; want %v", got, want)
+ 	}
+-	if got, want := divide("short", "--target", "31000"), [][]string{{"src/a.go", "src/b.go"}, {"src/c.go"}}; !reflect.DeepEqual(got, want) {
++	// At the round's default rate src/b.go and src/c.go take about 18,500 tokens each, so only one fits a block.
++	if got, want := divide("short", "--target", "45000"), [][]string{{"src/a.go", "src/b.go"}, {"src/c.go"}}; !reflect.DeepEqual(got, want) {
+ 		t.Errorf("short blocks = %v; want %v", got, want)
+ 	}
+ 	block := plan.Areas[0].Blocks[0]
+diff --git a/internal/rewriteengine/divide.go b/internal/rewriteengine/divide.go
+index 475978bac..803adee14 100644
+--- a/internal/rewriteengine/divide.go
++++ b/internal/rewriteengine/divide.go
+@@ -30,6 +30,20 @@ const (
+ 	blocksPerArea = 20
+ 	// workerStencil names the stencil a worker's prompt renders from.
+ 	workerStencil = "rewrite-template-worker"
++	// codePoints are the points of a round over source files.
++	codePoints = `Cut text that says how the code works, who calls it, how it can fail or what other packages do.
++
++1. Before you edit a block, name the rule it breaks.
++   If it breaks none, leave it exactly as it is: never only rewrap it or swap words.
++2. After you rewrite a block, compare it with the old text word by word.
++   Each word that is gone was a broken rule or a repeat, never a fact, such as "new" in "a new window".
++3. Say what a function gives its caller, never the mechanism, such as polls, loops or helpers.
++4. Functions of the same kind get docstrings of the same form.
++   When you change one, change the others too, among the text you are to rewrite in your own files.
++5. Report a contradiction only when the code in the file itself shows it, and quote the line that does.
++   A doubt about an outside program is no contradiction: rewrite the block as usual.
++6. When a sentence breaks a rule but holds a fact the reader needs, keep the fact in words that break none,
++   such as "A failure is only logged" or "for WSL".`
+ )
+ 
+ // Round is one pass of a rewrite over one kind of text.
+@@ -40,10 +54,14 @@ type Round struct {
+ 	Model string
+ 	// Target is the context, in tokens, a worker's block is packed to.
+ 	Target int
++	// Rate is the context tokens a worker is reckoned to spend per byte of its files when no measurement says better.
++	Rate float64
+ 	// Docs is true for the round over doc files.
+ 	Docs bool
+ 	// scope says in a worker's prompt what it rewrites.
+ 	scope string
++	// points say in a worker's prompt how to rewrite it, beyond the rules of the skills; empty adds nothing.
++	points string
+ 	// takes reports whether a source file's reading holds text of the round.
+ 	takes func(found reading) bool
+ }
+@@ -51,18 +69,20 @@ type Round struct {
+ // Rounds are the rounds of a rewrite, in the order they run.
+ var Rounds = []Round{
+ 	{
+-		Name: "short", Model: "haiku[medium]", Target: 75_000,
+-		scope: fmt.Sprintf("every comment block and docstring of at most %d lines", shortCommentLines),
+-		takes: func(found reading) bool { return slices.ContainsFunc(found.comments, lineSpan.isShort) },
++		Name: "short", Model: "haiku[medium]", Target: 75_000, Rate: 2.3,
++		scope:  fmt.Sprintf("every comment block and docstring of at most %d lines", shortCommentLines),
++		points: codePoints,
++		takes:  func(found reading) bool { return slices.ContainsFunc(found.comments, lineSpan.isShort) },
+ 	},
+ 	{
+-		Name: "long", Model: "sonnet[medium]", Target: 200_000,
+-		scope: fmt.Sprintf("every comment block and docstring of more than %d lines, and write every missing docstring,", shortCommentLines),
++		Name: "long", Model: "sonnet[medium]", Target: 200_000, Rate: 1.25,
++		scope:  fmt.Sprintf("every comment block and docstring of more than %d lines, and write every missing docstring,", shortCommentLines),
++		points: codePoints,
+ 		takes: func(found reading) bool {
+ 			return found.undocumented || slices.ContainsFunc(found.comments, func(s lineSpan) bool { return !s.isShort() })
+ 		},
+ 	},
+-	{Name: "doc", Model: "sonnet[medium]", Target: 200_000, Docs: true, scope: "the whole text"},
++	{Name: "doc", Model: "sonnet[medium]", Target: 200_000, Rate: 1.25, Docs: true, scope: "the whole text"},
+ }
+ 
+ // isShort reports whether the span is a comment block of the short round.
+@@ -196,12 +216,13 @@ func Divide(files []File, settings Settings) (Plan, error) {
+ 		block.Tokens += cost
+ 	}
+ 	for i := range blocks {
+-		prompt, err := stencil.Fill(template, map[string]string{
++		prompt, err := stencil.FillOptional(template, map[string]string{
+ 			"skills":   strings.Join(settings.Skills, ", "),
+ 			"worktree": settings.Worktree,
+ 			"files":    "- " + strings.Join(blocks[i].Files, "\n- "),
+ 			"scope":    settings.Round.scope,
+-		})
++			"points":   settings.Round.points,
++		}, []string{"points"})
+ 		if err != nil {
+ 			return Plan{}, fmt.Errorf("render stencil %q: %w", workerStencil, err)
+ 		}
+diff --git a/internal/rewriteengine/doc.go b/internal/rewriteengine/doc.go
+index a022765e6..f4d65b55c 100644
+--- a/internal/rewriteengine/doc.go
++++ b/internal/rewriteengine/doc.go
+@@ -6,4 +6,5 @@
+ // A directive comment, such as a build constraint or a lint suppression, counts as code.
+ // The context a finished block's worker used is kept as a measurement,
+ // and the measurements of a round on one model and effort give the rate its later blocks are sized by.
++// Blocks that no measurement covers are sized by the round's own default rate.
+ package rewriteengine
+diff --git a/internal/rewriteengine/rate.go b/internal/rewriteengine/rate.go
+index ae5f69e99..bbe14cc55 100644
+--- a/internal/rewriteengine/rate.go
++++ b/internal/rewriteengine/rate.go
+@@ -13,9 +13,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+-// DefaultRate is the context tokens a worker is reckoned to spend per byte of its files when no measurement says better.
+-const DefaultRate = 1.25
+-
+ // measurementsFileName names the file that holds a worktree's measurements.
+ const measurementsFileName = "measurements.json"
+ 
+@@ -42,11 +39,11 @@ type measurementRecord struct {
+ // and the number of measurements it rests on.
+ // It is the highest rate among the round's measured blocks on that model and effort.
+ // A block whose peak is mostly the start cost does not count.
+-// With no block that counts, the rate is the default one and the number is zero.
+-func MeasuredRate(measurements []Measurement, round string, choice shuttleengine.ModelChoice) (float64, int) {
++// With no block that counts, the rate is the round's default one and the number is zero.
++func MeasuredRate(measurements []Measurement, round Round, choice shuttleengine.ModelChoice) (float64, int) {
+ 	highest, blocks := 0.0, 0
+ 	for _, m := range measurements {
+-		if m.Round != round || m.Model != choice.Model || m.Effort != choice.Effort {
++		if m.Round != round.Name || m.Model != choice.Model || m.Effort != choice.Effort {
+ 			continue
+ 		}
+ 		if m.Bytes == 0 || m.Peak <= 2*StartTokens {
+@@ -56,7 +53,7 @@ func MeasuredRate(measurements []Measurement, round string, choice shuttleengine
+ 		blocks++
+ 	}
+ 	if blocks == 0 {
+-		return DefaultRate, 0
++		return round.Rate, 0
+ 	}
+ 	return highest, blocks
+ }
+diff --git a/internal/rewriteengine/rate_test.go b/internal/rewriteengine/rate_test.go
+index d3c0bcb38..2d9eeabf5 100644
+--- a/internal/rewriteengine/rate_test.go
++++ b/internal/rewriteengine/rate_test.go
+@@ -45,7 +45,7 @@ func TestMeasuredRateIsTheHighestOfTheBlocksThatCount(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			choice := shuttleengine.ModelChoice{Model: "haiku", Effort: "medium"}
+-			rate, blocks := rewriteengine.MeasuredRate(tt.measurements, "short", choice)
++			rate, blocks := rewriteengine.MeasuredRate(tt.measurements, rewriteengine.Round{Name: "short", Rate: 1.25}, choice)
+ 			if rate != tt.wantRate || blocks != tt.wantBlocks {
+ 				t.Errorf("MeasuredRate() = %v from %d blocks; want %v from %d", rate, blocks, tt.wantRate, tt.wantBlocks)
+ 			}
