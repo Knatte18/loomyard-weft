@@ -1,0 +1,16 @@
+{
+  "slug": "cut-fabriccore-push-merge",
+  "handle": "T20",
+  "title": "fabriccore: trim the push, pull, Bolt, merge, removal, teardown and takeover tables",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "07e55f20d5e4b8b5bf86a4031b37de752c5ce7b8",
+  "landing_time": "2026-12-23T17:22:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
