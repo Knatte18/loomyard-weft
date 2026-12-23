@@ -1,0 +1,715 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index d0344c192..3caa327ba 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -643,7 +643,9 @@ and leaves the rest of the report as it was.
+   Outcome: the test cut of `internal/pairteardown` judged its tests by the keep rule with both additions,
+   a fifth risk and refusals judged once per verb (`cut-teardown-tests`);
+   the test cut of `internal/landingshed`'s Finalize tests was made under the same rule;
+-  the `tier0` and `tier1` test cuts of `internal/fabriccli` were made under the keep rule with the study's two additions; the two rows that close W10 in `internal/websterengine` are still to be added.
++  the `tier0` and `tier1` test cuts of `internal/fabriccli` were made under the keep rule with the study's two additions;
++  the live flows of `internal/gatecli` were folded and their fixtures shared under the same rule;
++  the two rows that close W10 in `internal/websterengine` are still to be added.
+ 
+ ## tokens — token use, cost and models
+ 
+diff --git a/docs/research/test-cut-fault-study.md b/docs/research/test-cut-fault-study.md
+index 3a265905a..d3d651f37 100644
+--- a/docs/research/test-cut-fault-study.md
++++ b/docs/research/test-cut-fault-study.md
+@@ -10,6 +10,7 @@ outcome: >-
+   a fifth risk and refusals judged once per verb (`cut-teardown-tests`);
+   the test cut of `internal/landingshed`'s Finalize tests was made under the same rule;
+   the `tier0` and `tier1` test cuts of `internal/fabriccli` were made under the keep rule with the study's two additions;
++  the live flows of `internal/gatecli` were folded and their fixtures shared under the same rule;
+   the two rows that close W10 in `internal/websterengine` are still to be added.
+ ```
+ 
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index de86e919c..813cca5e2 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+@@ -56,8 +57,9 @@ type recordingLeaser struct {
+ 	// followUpNoVerdict, when set, is the refusal every run under a lease after its first ends with as its result,
+ 	// so it has no verdict.
+ 	followUpNoVerdict string
+-	// localStarted, when set, is closed once a local attempt runs, and the first run under the lease ends only then.
+-	localStarted chan struct{}
++	// localMarker, when set, is the file the first local attempt's command makes.
++	// The first run under the lease ends only once it exists.
++	localMarker string
+ 	// onRelease, when set, is called as the lease is released.
+ 	onRelease func()
+ 	requested farmwire.LeaseRequest
+@@ -90,18 +92,20 @@ func (l recordingLease) Run(ctx context.Context, request farmwire.RunRequest, tr
+ 	l.leaser.ran = true
+ 	l.leaser.runs++
+ 	l.leaser.ranAfterRelease = l.leaser.ranAfterRelease || l.leaser.released.Load()
+-	if started := l.leaser.localStarted; started != nil && l.leaser.runs == 1 {
++	if marker := l.leaser.localMarker; marker != "" && l.leaser.runs == 1 {
+ 		send := tree
+ 		tree = func(w io.Writer) error {
+ 			if err := send(w); err != nil {
+ 				return err
+ 			}
+-			select {
+-			case <-started:
+-				return nil
+-			case <-ctx.Done():
++			started := func() bool {
++				_, err := os.Stat(marker)
++				return err == nil
++			}
++			if !awaitChange(filepath.Dir(marker), []string{filepath.Base(marker)}, eventualBound, started) {
+ 				return errors.New("no local run started beside the farm run")
+ 			}
++			return nil
+ 		}
+ 	}
+ 	if l.leaser.refuseFollowUp != "" && l.leaser.runs > 1 {
+@@ -421,6 +425,36 @@ func fallbackCases() []fallbackCase {
+ 	}
+ }
+ 
++// cleanRepo is a clean git repository the fallback rows of this test binary share, made on first use.
++// The rows only read it.
++// It lies in the binary's run directory, which is removed after the run.
++type cleanRepo struct {
++	once  sync.Once
++	start startTree
++	read  bool
++}
++
++// fallbackCleanRepo is the repository the green records of the rows over the package budget stand on.
++var fallbackCleanRepo cleanRepo
++
++// startTree returns the tree of the repository, which the first call makes.
++func (r *cleanRepo) startTree(t *testing.T) startTree {
++	t.Helper()
++	r.once.Do(func() {
++		dir, err := lymtemp.MkdirTemp("clean-")
++		if err != nil {
++			t.Fatal(err)
++		}
++		gitkit.Git(t, dir, "init", "-q")
++		gitkit.CommitFile(t, dir, "a.txt", "one\n", "first")
++		r.start, r.read = readStartTree(dir, nil)
++	})
++	if !r.read {
++		t.Fatal("readStartTree(clean repository) = not read; want the clean tree read")
++	}
++	return r.start
++}
++
+ // TestFallbacksOverAScriptedFarm runs, in turn, the fallback rows whose farm run is scripted.
+ // What they check happens on the caller's side, so they need a hub and its prime but no listener or farm server.
+ func TestFallbacksOverAScriptedFarm(t *testing.T) {
+@@ -491,7 +525,9 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		leaser.followUpNoVerdict = "the farm's store is gone"
+ 	}
+ 	if tt.besideFarm {
+-		leaser.localStarted = make(chan struct{})
++		// The command makes the marker, so the local run's recorded start always comes before the farm run's end.
++		leaser.localMarker = filepath.Join(t.TempDir(), "local-started")
++		piece = ": > '" + leaser.localMarker + "'; " + piece
+ 	}
+ 	if tt.fullPool {
+ 		other, err := pool.AcquireSlots(t.Context(), gateslot.Holder{Site: "another call"}, 1)
+@@ -508,7 +544,6 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 	executor.observe = func() {
+ 		requireHeldSlot("the local attempt")
+ 		if tt.besideFarm && executor.attempts == 1 {
+-			close(leaser.localStarted)
+ 			return
+ 		}
+ 		if !tt.noFarm && !leaser.released.Load() {
+@@ -571,14 +606,7 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 	if tt.overBudget {
+ 		// The prime's fixture files are uncommitted, and a dirty tree keeps no green record.
+ 		// The record therefore stands on a clean repository.
+-		clean := t.TempDir()
+-		gitkit.Git(t, clean, "init", "-q")
+-		gitkit.CommitFile(t, clean, "a.txt", "one\n", "first")
+-		start, read := readStartTree(clean, nil)
+-		if !read {
+-			t.Fatal("readStartTree(clean repository) = not read; want the clean tree read")
+-		}
+-		exe.green = openGreen(greenDir, "", start, "go", exe.cfg, "")
++		exe.green = openGreen(greenDir, "", fallbackCleanRepo.startTree(t), "go", exe.cfg, "")
+ 	}
+ 	if tt.build != nil {
+ 		exe.cfg.Build = gateslot.BuildStep{Command: tt.build(r.prime), TimeoutMin: 1}
+diff --git a/internal/gatecli/green_integration_test.go b/internal/gatecli/green_integration_test.go
+index 49218e9e3..5b3fb5d76 100644
+--- a/internal/gatecli/green_integration_test.go
++++ b/internal/gatecli/green_integration_test.go
+@@ -112,7 +112,8 @@ func TestGreenRunSubtract_InertCarry(t *testing.T) {
+ 		exactTreeOnly bool
+ 		// ranOnAncestor marks the ancestor's entry as passed by a run on its tree; unset, an earlier carry wrote it.
+ 		ranOnAncestor bool
+-		// changed is the file the commit after the ancestor adds.
++		// changed is the file the newest commit after the ancestor adds.
++		// Rows that change the same file stand together, and a source file comes last, since no later row can be inert.
+ 		changed     string
+ 		wantCarried bool
+ 	}{
+@@ -121,20 +122,24 @@ func TestGreenRunSubtract_InertCarry(t *testing.T) {
+ 		{name: "OtherKey_CarriesAnEntryACarryWrote", changed: "notes.md", wantCarried: true},
+ 		{name: "Finalize_RunsOverASourceFile", exactTreeOnly: true, ranOnAncestor: true, changed: "main.go"},
+ 	}
++	root := t.TempDir()
++	gitkit.Git(t, root, "init", "-q")
++	gitkit.CommitFile(t, root, "a.txt", "one\n", "the ancestor")
++	ancestorTree, ancestor, err := headIdentity(root)
++	if err != nil {
++		t.Fatalf("headIdentity(ancestor) = %v; want nil", err)
++	}
++	var committed, tree, commit string
++	// The rows are not parallel: they share one repository, whose history grows when a row changes another file.
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			root := t.TempDir()
+-			gitkit.Git(t, root, "init", "-q")
+-			gitkit.CommitFile(t, root, "a.txt", "one\n", "the ancestor")
+-			ancestorTree, ancestor, err := headIdentity(root)
+-			if err != nil {
+-				t.Fatalf("headIdentity(ancestor) = %v; want nil", err)
+-			}
+-			gitkit.CommitFile(t, root, tt.changed, "two\n", "the commit after the ancestor")
+-			tree, commit, err := headIdentity(root)
+-			if err != nil {
+-				t.Fatalf("headIdentity(HEAD) = %v; want nil", err)
++			if tt.changed != committed {
++				gitkit.CommitFile(t, root, tt.changed, "two\n", "a commit after the ancestor")
++				var err error
++				if tree, commit, err = headIdentity(root); err != nil {
++					t.Fatalf("headIdentity(HEAD) = %v; want nil", err)
++				}
++				committed = tt.changed
+ 			}
+ 			entry := greenEntry{Fingerprint: fingerprint, Tree: ancestorTree, Commit: ancestor, ModuleDir: ".", Whole: true, Runs: []string{"ancestor.log"}, RanOnTree: tt.ranOnAncestor}
+ 			green := &greenRun{root: root, tree: tree, commit: commit, record: greenRecord{Entries: []greenEntry{entry}}, cfg: cfg, exactTreeOnly: tt.exactTreeOnly}
+diff --git a/internal/gatecli/redfirstpython_integration_test.go b/internal/gatecli/redfirstpython_integration_test.go
+index 904d05aee..a7bc91bb3 100644
+--- a/internal/gatecli/redfirstpython_integration_test.go
++++ b/internal/gatecli/redfirstpython_integration_test.go
+@@ -1,5 +1,6 @@
+ // redfirstpython_integration_test.go drives the python path of `lym gate red-first` over a real export of the base.
+-// The hub is a hubforge hub whose prime worktree holds the base's commit, with the diff left uncommitted on top.
++// The rows share a hubforge hub whose prime worktree holds the base's commit.
++// Each row leaves its diff uncommitted on top.
+ // Only the tier runs are stood in for, with copies of the recordings under testdata/junit.
+ // It is Tier 1: it builds a hub and spawns git.
+ 
+@@ -216,9 +217,26 @@ func TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase(t *testin
+ 			wantExit: 1, wantContains: []string{"cannot check out the base"},
+ 		},
+ 	}
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	prime := h.PrimeWorktree()
++	fabric := hubforge.OpenFabric(t, h)
++	// commitBase commits the base files of fixtures, each with a test file of its own, and returns the commit.
++	commitBase := func(fixtures ...pythonCallFixture) string {
++		t.Helper()
++		for _, fixture := range fixtures {
++			plankit.WriteTree(t, prime, fixture.baseFiles())
++		}
++		gitkit.Git(t, prime, "add", "app")
++		gitkit.Git(t, prime, "commit", "-q", "-m", "seed the python fixtures")
++		return gitkit.RevParse(t, prime, "HEAD")
++	}
++	// changesHolds has another base text of test_failing.py than addsBreaks, so it has a commit of its own.
++	changesHoldsBase := commitBase(changesHolds)
++	sharedBase := commitBase(addsBreaks, addsAdds, addsNeverCollected, addsParametrizedMethod, addsOtherModulesMethod)
++
++	// The rows are not parallel: each writes its working tree into the one prime.
+ 	for _, tt := range rows {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+ 			tiers := tt.tiers
+ 			if tiers == nil {
+ 				tiers = []int{0}
+@@ -227,19 +245,19 @@ func TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase(t *testin
+ 			if tt.noJUnitTier {
+ 				results = ""
+ 			}
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			prime := h.PrimeWorktree()
+-			plankit.WriteTree(t, prime, tt.fixture.baseFiles())
+-			gitkit.Git(t, prime, "add", "app")
+-			gitkit.Git(t, prime, "commit", "-q", "-m", "seed the python fixture")
+-			base := gitkit.RevParse(t, prime, "HEAD")
++			base := sharedBase
++			if tt.fixture == changesHolds {
++				base = changesHoldsBase
++			}
++			if err := os.RemoveAll(filepath.Join(prime, "app", ".venv")); err != nil {
++				t.Fatal(err)
++			}
+ 			plankit.WriteTree(t, prime, tt.fixture.headFiles(!tt.buildsVenv))
+ 			cfg := pythonCallConfig(tiers, results)
+ 			if tt.buildsVenv {
+ 				cfg.Build = gateslot.BuildStep{Command: "mkdir -p app/.venv && printf 'home = /usr/bin\\n' > app/.venv/pyvenv.cfg", Dir: ".", TimeoutMin: 1}
+ 			}
+ 
+-			fabric := hubforge.OpenFabric(t, h)
+ 			exportRev := base
+ 			if tt.exportFails {
+ 				exportRev = strings.Repeat("ab", 20)
+diff --git a/internal/gatecli/redfirsttypescript_integration_test.go b/internal/gatecli/redfirsttypescript_integration_test.go
+index 830189cc0..d49aa1ad4 100644
+--- a/internal/gatecli/redfirsttypescript_integration_test.go
++++ b/internal/gatecli/redfirsttypescript_integration_test.go
+@@ -1,6 +1,7 @@
+ // redfirsttypescript_integration_test.go drives the typescript path of `lym gate red-first`.
+ // It runs over a real export of the base.
+-// The hub is a hubforge hub whose prime worktree holds the base's commit, with the diff left uncommitted on top.
++// The rows share a hubforge hub whose prime worktree holds the base's commit.
++// Each row leaves its diff uncommitted on top.
+ // Only the tier runs are stood in for, with copies of the vitest recordings under testdata/junit.
+ // The hub's build step, where a row sets one, is a real shell command standing in for the install.
+ // It is Tier 1: it builds a hub and spawns git and a shell.
+@@ -161,9 +162,19 @@ func TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckoutOfTheBase(t
+ 			wantExit: gateslot.RedFirstUnjudgedExit, wantContains: []string{"holds {targets} and has counter vitest"},
+ 		},
+ 	}
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	prime := h.PrimeWorktree()
++	fabric := hubforge.OpenFabric(t, h)
++	for _, fixture := range []typescriptCallFixture{failing, broken, passing} {
++		plankit.WriteTree(t, prime, fixture.baseFiles())
++	}
++	gitkit.Git(t, prime, "add", "web")
++	gitkit.Git(t, prime, "commit", "-q", "-m", "seed the typescript fixtures")
++	base := gitkit.RevParse(t, prime, "HEAD")
++
++	// The rows are not parallel: each writes its working tree into the one prime.
+ 	for _, tt := range rows {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+ 			tier := gateslot.Tier{Command: "npx vitest run {targets} {args}", Dir: "web", Counter: langtable.CounterVitest.String(), Results: resultsJUnit}
+ 			if tt.tierDir != "" {
+ 				tier.Dir = tt.tierDir
+@@ -179,15 +190,11 @@ func TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckoutOfTheBase(t
+ 			if wantTargets == nil {
+ 				wantTargets = []string{"src/" + tt.fixture.testFile}
+ 			}
+-			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-			prime := h.PrimeWorktree()
+-			plankit.WriteTree(t, prime, tt.fixture.baseFiles())
+-			gitkit.Git(t, prime, "add", "web")
+-			gitkit.Git(t, prime, "commit", "-q", "-m", "seed the typescript fixture")
+-			base := gitkit.RevParse(t, prime, "HEAD")
++			if err := os.RemoveAll(filepath.Join(prime, "node_modules")); err != nil {
++				t.Fatal(err)
++			}
+ 			plankit.WriteTree(t, prime, tt.fixture.headFiles(!tt.uninstalled))
+ 
+-			fabric := hubforge.OpenFabric(t, h)
+ 			runs := &typescriptTierRuns{t: t, fixture: tt.fixture, recording: tt.recording, exit: tt.tierExit, wantTargets: wantTargets}
+ 			call := checkoutRedFirstCall{
+ 				request: redFirstRequest{gate: "rf", run: testRequest{timeoutUnit: time.Minute}}, cfg: cfg,
+diff --git a/internal/gatecli/rig_test.go b/internal/gatecli/rig_test.go
+index 2fe6413a3..540cb75d2 100644
+--- a/internal/gatecli/rig_test.go
++++ b/internal/gatecli/rig_test.go
+@@ -462,6 +462,8 @@ type scopesHub struct {
+ 	seed string
+ 	// mergeBase is the commit the prime stands on, since the pair was fast-forwarded onto it.
+ 	mergeBase string
++	// primeChanged says a step committed to the prime or edited its files since the last reset.
++	primeChanged bool
+ }
+ 
+ // newScopesHub forges a hub with a task pair and writes the go-scoper config.
+@@ -529,12 +531,18 @@ func (f *scopesHub) step(t *testing.T, name string, body func(t *testing.T)) {
+ // reset returns the hub to its seed state.
+ // Both worktrees are at the seed commit and clean, with no green record and the go-scoper config.
+ // The card plan is in the pair and none is in the prime.
++// A step changes the prime only through commitOnPrime and editPrime, which tell reset to restore it.
+ func (f *scopesHub) reset(t *testing.T) {
+ 	t.Helper()
+-	for _, tree := range []string{f.pair, f.prime} {
++	changed := []string{f.pair}
++	if f.primeChanged {
++		changed = append(changed, f.prime)
++	}
++	for _, tree := range changed {
+ 		gitkit.Git(t, tree, "reset", "-q", "--hard", f.seed)
+ 		gitkit.Git(t, tree, append([]string{"clean", "-fdq", "--"}, scopesTreeDirs...)...)
+ 	}
++	f.primeChanged = false
+ 	f.mergeBase = f.seed
+ 	f.removeGreen(t)
+ 	f.writeScoper(t, "go")
+@@ -622,10 +630,20 @@ func (f *scopesHub) edit(t *testing.T, rel, content string) {
+ 	}
+ }
+ 
++// editPrime replaces the prime's file rel with content.
++func (f *scopesHub) editPrime(t *testing.T, rel, content string) {
++	t.Helper()
++	f.primeChanged = true
++	if err := os.WriteFile(filepath.Join(f.prime, filepath.FromSlash(rel)), []byte(content), 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
+ // commitOnPrime commits content to rel on the prime and fast-forwards the pair onto it,
+ // so the merge base the pair diffs from holds the file.
+ func (f *scopesHub) commitOnPrime(t *testing.T, rel, content, message string) {
+ 	t.Helper()
++	f.primeChanged = true
+ 	gitkit.CommitFile(t, f.prime, rel, content, message)
+ 	gitkit.Git(t, f.pair, "merge", "--ff-only", "-q", "main")
+ 	f.mergeBase = gitkit.RevParse(t, f.prime, "HEAD")
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 6ff3fa59e..f90d82769 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -132,14 +132,6 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		f.requireFree(t)
+ 	})
+ 
+-	f.step(t, "the prime with no parent runs whole", func(t *testing.T) {
+-		g := f.gate(t, f.prime, nil)
+-		f.wantArgs(t, g, []string{"./..."})
+-		if strings.Contains(g.stdout.String(), "falls back") || strings.Contains(g.stdout.String(), "diff scope from") {
+-			t.Errorf("stdout = %q; want no fallback or derivation notice, since there is no parent to diff from", g.stdout.String())
+-		}
+-	})
+-
+ 	f.step(t, "a key of scope all runs whole and names why when the parent branch's merge base cannot be read", func(t *testing.T) {
+ 		f.writeInert(t, "go", nil)
+ 		recorded, found, err := fabricengine.ReadOriginFor(f.hub.Location, hubforge.TemplatePairSlug)
+@@ -181,17 +173,14 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		f.wantRefusal(t, f.gate(t, f.pair, nil, "--card", "1", "--main-packages"), "--main-packages", "module at .", "way forward")
+ 	})
+ 
+-	f.step(t, "a --gate call skips a //lym:only test its marker does not name and says so", func(t *testing.T) {
++	f.step(t, "a --gate call skips a //lym:only test its marker does not name and says so, and a marked key runs only its marked tests, each under its file's tier and slots", func(t *testing.T) {
+ 		f.writeHeldTests(t)
+ 		finalize := f.gate(t, f.pair, nil, "--gate", "finalize")
+ 		f.wantArgs(t, finalize, []string{"./...", "-skip", "^(TestHeld)$"})
+ 		if want := `tier0 skips TestHeld, since their //lym:only markers do not name --gate "finalize"`; !strings.Contains(finalize.stdout.String(), want) {
+ 			t.Errorf("stdout = %q; want the held line %q", finalize.stdout.String(), want)
+ 		}
+-	})
+ 
+-	f.step(t, "a marked key runs only its marked tests, each under its file's tier and slots", func(t *testing.T) {
+-		f.writeHeldTests(t)
+ 		plankit.WriteTree(t, f.pair, map[string]string{
+ 			"heldpkg/h1_test.go": "//go:build tier1\n\npackage heldpkg\n\nimport \"testing\"\n\n//lym:only upkeep\nfunc TestHeldTierOne(t *testing.T) {}\n",
+ 		})
+@@ -204,30 +193,27 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		}
+ 	})
+ 
+-	f.step(t, "--card runs a card's packages and the packages that import them once per module, then the guard step in the root module", func(t *testing.T) {
+-		g := f.gate(t, f.pair, nil, "--card", "1")
+-		f.wantArgs(t, g, []string{"./lib", "./user"}, []string{"."}, scopesGuardInvocation)
+-		var cwds []string
+-		for _, record := range g.tierRecords(t) {
+-			cwds = append(cwds, record.Cwd)
+-		}
+-		if want := []string{f.pair, filepath.Join(f.pair, "nested"), f.pair}; !slices.Equal(cwds, want) {
+-			t.Errorf("tier cwds = %q; want the root module, the nested module, then the guard step in the root module: %q", cwds, want)
+-		}
+-		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "card" {
+-			t.Errorf("tier0 run record scope form = %q; want card", run.ScopeForm)
+-		}
+-	})
+-
+ 	f.step(t, "--card with an unknown id, or in a worktree with no plan, is refused before any slot", func(t *testing.T) {
+ 		f.wantRefusal(t, f.gate(t, f.pair, nil, "--card", "9"), "1-span", "way forward")
+ 		f.wantRefusal(t, f.gate(t, f.prime, nil, "--card", "1"), "--all", "explicit targets")
+ 	})
+ 
+-	f.step(t, "--card runs tier1 over a card's package whose tier1 test file the change edits, then vets the card's packages per module, before the guard step", func(t *testing.T) {
++	f.step(t, "--card runs a card's packages and their importers once per module, then tier1 over a package whose tier1 test file the change edits, then vets the card's packages per module, before the guard step", func(t *testing.T) {
+ 		f.edit(t, "lib/use_test.go", fmt.Sprintf(scopesTier1File, "One"))
+ 		g := f.gate(t, f.pair, nil, "--card", "1")
+ 		f.wantArgs(t, g, []string{"./lib", "./user"}, []string{"."}, []string{"./lib"}, []string{"vet", "-tags", "tier1", "./lib", "./user"}, []string{"vet", "-tags", "tier1", "."}, scopesGuardInvocation)
++		var cwds []string
++		for _, record := range g.tierRecords(t) {
++			if record.Args[0] != "vet" {
++				cwds = append(cwds, record.Cwd)
++			}
++		}
++		if want := []string{f.pair, filepath.Join(f.pair, "nested"), f.pair, f.pair}; !slices.Equal(cwds, want) {
++			t.Errorf("tier cwds = %q; want tier0 in the root and the nested module, then tier1 and the guard step in the root module: %q", cwds, want)
++		}
++		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "card" {
++			t.Errorf("tier0 run record scope form = %q; want card", run.ScopeForm)
++		}
+ 		if line := vetSummary(t, g.stdout.String()); !strings.Contains(line, " exit 0 ") {
+ 			t.Errorf("vet summary line = %q; want exit 0", line)
+ 		}
+@@ -279,7 +265,7 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		}
+ 	})
+ 
+-	f.step(t, "a computed scope under dotnet runs the selected test project once with its class filter", func(t *testing.T) {
++	f.step(t, "under dotnet a computed scope, and --card with a member glyph target, run the project of the selected test class once with its filter", func(t *testing.T) {
+ 		f.writeDotnet(t, nil)
+ 		f.edit(t, "cs/Lib/Circle.cs", "namespace Lib;\n\npublic class Circle { public int Radius; }\n")
+ 		g := f.gate(t, f.pair, nil)
+@@ -287,14 +273,13 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "computed" {
+ 			t.Errorf("tier0 run record scope form = %q; want computed", run.ScopeForm)
+ 		}
+-	})
+ 
+-	f.step(t, "--card under dotnet runs the project of the test class naming a card's member glyph target", func(t *testing.T) {
+-		f.writeDotnet(t, nil)
++		// The diff is empty again, so only the card's target can select the class.
++		f.edit(t, "cs/Lib/Circle.cs", "namespace Lib;\n\npublic class Circle { }\n")
+ 		f.writeCardPlan(t, "csharp")
+-		g := f.gate(t, f.pair, nil, "--card", "1")
+-		f.wantArgs(t, g, scopesCircleTestsArgs)
+-		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "card" {
++		card := f.gate(t, f.pair, nil, "--card", "1")
++		f.wantArgs(t, card, scopesCircleTestsArgs)
++		if run, _ := runRecordOf(t, card.stdout.String(), 0); run.ScopeForm != "card" {
+ 			t.Errorf("tier0 run record scope form = %q; want card", run.ScopeForm)
+ 		}
+ 	})
+@@ -392,14 +377,9 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 				cfg["risk"] = risk
+ 			})
+ 		}
+-		// No test class names Unused, so the gate.tiers.<tier>.diff_only tier1 has nothing to run.
+-		f.edit(t, "cs/Lib/Unused.cs", "namespace Lib;\n\npublic class Unused { public int Edge; }\n")
+ 		writeFinalize(map[string]any{}, "")
+-		g := f.gate(t, f.pair, nil, "--gate", "finalize")
+-		f.wantArgs(t, g, []string{"./..."})
+-
+ 		f.edit(t, "cs/Lib/Circle.cs", "namespace Lib;\n\npublic class Circle { public int Radius; }\n")
+-		g = f.gate(t, f.pair, nil, "--gate", "finalize")
++		g := f.gate(t, f.pair, nil, "--gate", "finalize")
+ 		f.wantArgs(t, g, []string{"./..."}, scopesCircleTestsArgs)
+ 		f.wantDerivation(t, g, f.mergeBase, "tier1")
+ 		if run, _ := runRecordOf(t, g.stdout.String(), 1); run.ScopeForm != "base" {
+@@ -453,7 +433,7 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		}
+ 	})
+ 
+-	f.step(t, "a module the root go.mod replaces runs on a whole run, a computed scope and an explicit target", func(t *testing.T) {
++	f.step(t, "a module the root go.mod replaces runs on a whole run of the prime, which has no parent, on a computed scope and on an explicit target, and the none scoper names it as not run", func(t *testing.T) {
+ 		f.commitOnPrime(t, "go.mod", scopesReplacingGoMod, "replace the nested module")
+ 		nested := filepath.Join(f.prime, "nested")
+ 		wantCwds := func(g *runningGate, want ...string) {
+@@ -468,12 +448,13 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		}
+ 
+ 		// A dirty tree records no pass, so the stand-in go command sees the tier's invocations alone.
+-		if err := os.WriteFile(filepath.Join(f.prime, "docs", "note.md"), []byte("uncommitted note\n"), 0o644); err != nil {
+-			t.Fatal(err)
+-		}
++		f.editPrime(t, "docs/note.md", "uncommitted note\n")
+ 		whole := f.gate(t, f.prime, nil)
+ 		f.wantArgs(t, whole, []string{"./..."}, []string{"./..."})
+ 		wantCwds(whole, f.prime, nested)
++		if strings.Contains(whole.stdout.String(), "falls back") || strings.Contains(whole.stdout.String(), "diff scope from") {
++			t.Errorf("stdout = %q; want no fallback or derivation notice, since there is no parent to diff from", whole.stdout.String())
++		}
+ 
+ 		f.edit(t, "nested/n.go", "package nested\n\nvar Changed = true\n")
+ 		computed := f.gate(t, f.pair, nil)
+@@ -483,19 +464,12 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		targets := f.gate(t, f.pair, nil, "./lib", "./nested")
+ 		f.wantArgs(t, targets, []string{"./lib"}, []string{"."})
+ 		wantCwds(targets, f.pair, filepath.Join(f.pair, "nested"))
+-	})
+ 
+-	f.step(t, "under the none scoper a whole run names the replaced nested module it does not run", func(t *testing.T) {
+-		f.commitOnPrime(t, "go.mod", scopesReplacingGoMod, "replace the nested module")
+ 		f.writeScoper(t, "none")
+-		// A dirty tree records no pass, so the run is not carried.
+-		if err := os.WriteFile(filepath.Join(f.prime, "docs", "note.md"), []byte("uncommitted note\n"), 0o644); err != nil {
+-			t.Fatal(err)
+-		}
+-		g := f.gate(t, f.prime, nil)
+-		f.wantArgs(t, g, []string{"./..."})
+-		if want := "so they stay untested: nested;"; !strings.Contains(g.stdout.String(), want) {
+-			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), want)
++		unscoped := f.gate(t, f.prime, nil)
++		f.wantArgs(t, unscoped, []string{"./..."})
++		if want := "so they stay untested: nested;"; !strings.Contains(unscoped.stdout.String(), want) {
++			t.Errorf("stdout = %q; want it to hold %q", unscoped.stdout.String(), want)
+ 		}
+ 	})
+ 
+@@ -578,29 +552,20 @@ func (f *scopesHub) greenCarrySteps(t *testing.T) {
+ 		f.wantArgs(t, f.real(t, "--all"), []string{"./..."})
+ 	})
+ 
+-	f.step(t, "a tier whose command edits a tracked file and commits it before passing records nothing", func(t *testing.T) {
++	f.step(t, "a tier whose command leaves a tracked file edited records nothing, and neither does the next one, which commits the edit", func(t *testing.T) {
+ 		f.writeConfig(t, "go", func(cfg map[string]any) {
+-			tier0 := cfg["tiers"].(map[string]any)["tier0"].(map[string]any)
+-			tier0["command"] = tier0["command"].(string) + " && echo more >> docs/note.md && git commit -q -am more"
+-		})
+-		if g := f.real(t, "--all"); g.exit != 0 {
+-			t.Fatalf("committing tier = exit %d, stdout %q; want a pass", g.exit, g.stdout.String())
+-		}
+-		if entries := readGreen(f.greenPath).Entries; len(entries) != 0 {
+-			t.Errorf("green record = %+v; want nothing recorded for a tier that changed HEAD's tree", entries)
+-		}
+-	})
+-
+-	f.step(t, "a tier whose command edits a tracked file without committing it records nothing", func(t *testing.T) {
+-		f.writeConfig(t, "go", func(cfg map[string]any) {
+-			tier0 := cfg["tiers"].(map[string]any)["tier0"].(map[string]any)
+-			tier0["command"] = tier0["command"].(string) + " && echo more >> docs/note.md"
++			tiers := cfg["tiers"].(map[string]any)
++			delete(tiers["tier1"].(map[string]any), "covers")
++			// After tier0 only the dirty paths tell the tree from the call's start, and after tier1 only HEAD does.
++			for name, change := range map[string]string{"tier0": "echo more >> docs/note.md", "tier1": "git commit -q -am more"} {
++				tier := tiers[name].(map[string]any)
++				tier["command"] = tier["command"].(string) + " && " + change
++			}
+ 		})
+-		if g := f.real(t, "--all"); g.exit != 0 {
+-			t.Fatalf("editing tier = exit %d, stdout %q; want a pass", g.exit, g.stdout.String())
+-		}
++		g := f.real(t, "--tier", "0", "--tier", "1", "--all")
++		f.wantArgs(t, g, []string{"./..."}, []string{"./..."})
+ 		if entries := readGreen(f.greenPath).Entries; len(entries) != 0 {
+-			t.Errorf("green record = %+v; want nothing recorded for a tier that left the worktree dirty", entries)
++			t.Errorf("green record = %+v; want nothing recorded for tiers that changed the worktree", entries)
+ 		}
+ 	})
+ 
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index 7591fef51..dac420264 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -39,7 +39,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+-	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -619,7 +618,7 @@ func requireNoRecord(t *testing.T, g *runningGate, why string) {
+ // The decisions a flow rests on are table rows in gatecore.
+ // A flow shows what a live hub adds: slots, processes, signals and records on disk.
+ // Every flow over the shared hub starts from its own gate config and leaves the slots free.
+-// The last flows each build the hub or repository of their own that they need.
++// A flow that needs a hub of another shape, or a repository outside every hub, builds its own.
+ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -1454,13 +1453,7 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 
+ 	// The runner reads its lease and polls for a slot at the short periods of runnerEnv.
+ 	t.Run("a run-detached runner abandons its run when its lease passes or it takes a SIGTERM", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		if err := os.WriteFile(configengine.ConfigFile(h.BoardDir(), "gate"), scenarioConfig(t, nil), 0o644); err != nil {
+-			t.Fatal(err)
+-		}
+-		prime := h.PrimeWorktree()
+-		pool := hubgeom.GateSlots(h.Location)
+-		waitDir := gateslot.WaitDir(h.Location.AnchorPath())
++		f.writeConfig(t, f.defaultConfig)
+ 
+ 		// A lease step starts the runner under an hour's lease and expires it once the runner reached the step's phase.
+ 		// A slow start under load therefore cannot spend the lease early.
+@@ -1471,7 +1464,7 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 		startRunner := func(t *testing.T, length time.Duration, env ...string) (*runningGate, detachRun) {
+ 			t.Helper()
+ 			run := detachRun{dir: t.TempDir()}
+-			data, err := json.Marshal(detachRequest{Verb: verbTest, Args: []string{"./pkg"}, Cwd: prime})
++			data, err := json.Marshal(detachRequest{Verb: verbTest, Args: []string{"./pkg"}, Cwd: f.prime})
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -1481,7 +1474,7 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 			if err := run.writeLease(time.Now().Add(length)); err != nil {
+ 				t.Fatal(err)
+ 			}
+-			return startGate(t, gateRun{cwd: prime, args: []string{"run-detached", run.dir}, env: slices.Concat(runnerEnv, env)}), run
++			return startGate(t, gateRun{cwd: f.prime, args: []string{"run-detached", run.dir}, env: slices.Concat(runnerEnv, env)}), run
+ 		}
+ 		readExit := func(t *testing.T, run detachRun) detachExit {
+ 			t.Helper()
+@@ -1495,18 +1488,9 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 			}
+ 			return exit
+ 		}
+-		requireFree := func(t *testing.T) {
+-			t.Helper()
+-			eventually(t, "the slots to be free", func() bool {
+-				holders, err := pool.Holders()
+-				return err == nil && len(holders) == 0
+-			})
+-			if waits, err := gateslot.ReadWaits(waitDir); err != nil || len(waits) != 0 {
+-				t.Errorf("ReadWaits = (%+v, %v); want no wait record left", waits, err)
+-			}
+-		}
+ 
+ 		t.Run("a lease that passes while the tier runs kills it, frees the slot and abandons the run", func(t *testing.T) {
++			stepStart := time.Now()
+ 			g, run := startRunner(t, time.Hour, helperHoldEnv+"=1")
+ 			record := g.standIn(t)
+ 			if err := run.expireLease(time.Now()); err != nil {
+@@ -1524,12 +1508,15 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 				t.Errorf("stderr file = %q; want the abandoned line", stderr)
+ 			}
+ 			eventually(t, "the tier's command and its sleeper to end", func() bool { return processGone(record.PID) && processGone(record.Grandchild) })
+-			requireFree(t)
+-			records, err := gateslot.ReadRunRecords(runLogDirOf(h.Location, true))
++			f.requireFree(t)
++			records, err := gateslot.ReadRunRecords(runLogDirOf(f.hub.Location, true))
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+-			if !slices.ContainsFunc(records, func(record gateslot.RunRecord) bool { return record.Abandoned && record.CallID != "" && !record.Build }) {
++			// The hub also holds the abandoned record of the step that signals a gate.
++			if !slices.ContainsFunc(records, func(record gateslot.RunRecord) bool {
++				return record.Start.After(stepStart) && record.Abandoned && record.CallID != "" && !record.Build
++			}) {
+ 				t.Errorf("run records = %+v; want an abandoned tier record with a call id", records)
+ 			}
+ 		})
+@@ -1546,7 +1533,7 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 					t.Errorf("exit file = %+v; want 143, abandoned", exit)
+ 				}
+ 				eventually(t, "the tier's command and its sleeper to end", func() bool { return processGone(record.PID) && processGone(record.Grandchild) })
+-				requireFree(t)
++				f.requireFree(t)
+ 			})
+ 		}
+ 	})
+@@ -2006,7 +1993,6 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 	})
+ 
+ 	t.Run("BuildWorktree answers whether the worktree as it stands builds", func(t *testing.T) {
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 		cfg := gateslot.Config{Slots: 1, Build: gateslot.BuildStep{
+ 			Command: "cat source.txt && grep -q \"$WANTED\" source.txt", Env: map[string]string{"WANTED": "builds"}, TimeoutMin: 1,
+ 		}}
+@@ -2018,10 +2004,10 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 			{"broken\n", "gate.build exited 1"},
+ 		} {
+ 			// The file is never committed, as a caller's rewrite is not when it asks.
+-			plankit.WriteTree(t, h.PrimeWorktree(), map[string]string{"source.txt": tt.source})
++			plankit.WriteTree(t, f.prime, map[string]string{"source.txt": tt.source})
+ 			var out bytes.Buffer
+ 
+-			err := BuildWorktree(context.Background(), h.Location, cfg, "test build", &out)
++			err := BuildWorktree(context.Background(), f.hub.Location, cfg, "test build", &out)
+ 
+ 			if (err == nil) != (tt.wantErr == "") || (err != nil && err.Error() != tt.wantErr) {
+ 				t.Errorf("BuildWorktree() over %q = %v; want error %q", tt.source, err, tt.wantErr)
