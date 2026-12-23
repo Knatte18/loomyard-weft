@@ -1,6 +1,6 @@
 # Refuse a commit that carries the Co-Authored-By line Claude adds
 
-`no-llm-line-in-commits` · Task · bug, process, shuttle · running · Code-Burler-Review
+`no-llm-line-in-commits` · Task · bug, process, shuttle · running · Code-Burler-Fix
 
 ## Seen
 
