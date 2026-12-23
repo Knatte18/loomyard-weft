@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:38:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:38:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 rewrite-trial
 
+- 12-23 17:38 board-write by ly:orch: changed T9 rewrite-trial: body, brief, title, touches, because operator asked to try the rewrite on one package first
 - 12-23 17:38 board-write by ly:orch: created T9 rewrite-trial (task)
 
 ## T8 card-gate-stale-fixer-reply
