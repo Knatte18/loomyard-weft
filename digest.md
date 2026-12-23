@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:02:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:02:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-skips-run-beside-farm
+
+- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, because Gate speed comes first, and the operator was told this one goes first
+- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
+- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: touches, because Names the files the change needs, so it and card-gate-stale-fixer-reply, which changes other files of the package, can run at the same time
+- 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
 
 ## T11 cut-gatecli-tests
 
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
 - 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
-
-## T2 farm-skips-run-beside-farm
-
-- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
-- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: touches, because Names the files the change needs, so it and card-gate-stale-fixer-reply, which changes other files of the package, can run at the same time
-- 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
 
 ## T28 peer-carried-farm-runs
 
