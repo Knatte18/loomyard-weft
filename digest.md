@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:27:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:28:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-memory-test
+
+- 12-23 14:28 board-write by ly:orch: created U1 septim-memory-test (note), because a gate run on Septim crashed in the Go toolchain with a pointer one bit off, and only the operator can test the memory of that machine
 
 ## dobby-pass-wave-c21aa2-decisions
 
