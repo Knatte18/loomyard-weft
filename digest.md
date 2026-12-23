@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:53:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:53:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## session-windows-and-env
+
+- 12-23 13:53 run-start by ly:DOBBY: started the run's first pass
+- 12-23 13:53 board-write by ly:orch: changed T13 session-windows-and-env: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
+- 12-23 13:52 board-write by ly:orch: changed T13 session-windows-and-env: profile none → light, because three small changes
+- 12-22 14:21 board-write by ly:orch: created T13 session-windows-and-env (task); merged B3 viewer-left-on-empty-shell into session-windows-and-env; merged E2 paused-run-window-after-restart into session-windows-and-env; merged E3 scribe-reminder-switch into session-windows-and-env, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## T10 test-cut-fault-study
 
@@ -21,12 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 13:53 board-write by ly:orch: changed T3 scribe-skill-switch: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 08:55 board-write by ly:orch: created T3 scribe-skill-switch (task), because scr:orch named the final skills and its task (creel 10985); step 2 of the agreed rename order
-
-## T13 session-windows-and-env
-
-- 12-23 13:53 board-write by ly:orch: changed T13 session-windows-and-env: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 13:52 board-write by ly:orch: changed T13 session-windows-and-env: profile none → light, because three small changes
-- 12-22 14:21 board-write by ly:orch: created T13 session-windows-and-env (task); merged B3 viewer-left-on-empty-shell into session-windows-and-env; merged E2 paused-run-window-after-restart into session-windows-and-env; merged E3 scribe-reminder-switch into session-windows-and-env, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## T21 weaver-takes-added-cards
 
