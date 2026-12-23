@@ -1,0 +1,1010 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 03721b629..7f8bf0574 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -46,7 +46,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1063,
+ 	"internal/shedadapters/bouncer.go":        2208,
+-	"internal/sheddriver/drive.go":            1035,
++	"internal/sheddriver/drive.go":            1027,
+ 	"internal/shuttleengine/run.go":           1832,
+ 	"internal/shuttleengine/send.go":          1037,
+ 	"internal/shuttleengine/wait.go":          2120,
+diff --git a/internal/arbiterstop/holdreading.go b/internal/arbiterstop/holdreading.go
+index a24cbdf3f..d6dd18d16 100644
+--- a/internal/arbiterstop/holdreading.go
++++ b/internal/arbiterstop/holdreading.go
+@@ -23,6 +23,7 @@ import (
+ // So an error stop is never eligible here.
+ // An awaiting stop that is not eligible becomes eligible when its escalation reader reports nothing pending.
+ // The stop also needs the newest attempt at its key to carry no applied mark.
++// An applied attempt already handed to the run's parent counts as no attempt.
+ // The arbiter records a circling decision before a resume.
+ // That makes the escalation non-pending while the attempt still stands.
+ // A stop that is not eligible returns the zero reading at once; any read error is returned.
+@@ -30,6 +31,7 @@ func HoldReading(location *lymcwd.Location, status shedengine.Status) (battenshe
+ 	readers := NewReaders(location)
+ 	key := sheddriver.StopKeyOf(status)
+ 	arbiterDir := shedrun.ArbiterDir(location, shedrun.SelfRunID)
++	settlePath := shedrun.SettleRecords(location, shedrun.SelfRunID)
+ 
+ 	var attempts []loomengine.ArbiterAttempt
+ 	listed := false
+@@ -51,7 +53,10 @@ func HoldReading(location *lymcwd.Location, status shedengine.Status) (battenshe
+ 			if err := listAttempts(); err != nil {
+ 				return battenshed.ChildArbiterStop{}, err
+ 			}
+-			newest, found := newestAttemptAt(attempts, key)
++			newest, found, err := newestOpenAttempt(attempts, settlePath, key)
++			if err != nil {
++				return battenshed.ChildArbiterStop{}, err
++			}
+ 			if found {
+ 				applied, err := loomengine.ArbiterApplied(newest.Dir)
+ 				if err != nil {
+@@ -80,7 +85,11 @@ func HoldReading(location *lymcwd.Location, status shedengine.Status) (battenshe
+ 		Timeout:    timeout,
+ 		SpawnsLeft: len(attempts) < maxSpawns,
+ 	}
+-	if newest, found := newestAttemptAt(attempts, key); found {
++	newest, found, err := newestOpenAttempt(attempts, settlePath, key)
++	if err != nil {
++		return battenshed.ChildArbiterStop{}, err
++	}
++	if found {
+ 		reading.Attempt = true
+ 		reading.AttemptDeadline = newest.Deadline
+ 		if reading.HandOnAt, err = handOnTime(newest.Dir); err != nil {
+@@ -90,7 +99,7 @@ func HoldReading(location *lymcwd.Location, status shedengine.Status) (battenshe
+ 			return battenshed.ChildArbiterStop{}, err
+ 		}
+ 	}
+-	records, err := sheddriver.ReadSettleRecords(shedrun.SettleRecords(location, shedrun.SelfRunID))
++	records, err := sheddriver.ReadSettleRecords(settlePath)
+ 	if err != nil {
+ 		return battenshed.ChildArbiterStop{}, err
+ 	}
+@@ -106,6 +115,27 @@ func HoldReading(location *lymcwd.Location, status shedengine.Status) (battenshe
+ 	return reading, nil
+ }
+ 
++// newestOpenAttempt returns the newest attempt at key.
++// It returns none when that attempt is applied and the records at settlePath show it handed to the run's parent.
++func newestOpenAttempt(attempts []loomengine.ArbiterAttempt, settlePath string, key sheddriver.StopKey) (loomengine.ArbiterAttempt, bool, error) {
++	newest, found := newestAttemptAt(attempts, key)
++	if !found {
++		return loomengine.ArbiterAttempt{}, false, nil
++	}
++	applied, err := loomengine.ArbiterApplied(newest.Dir)
++	if err != nil {
++		return loomengine.ArbiterAttempt{}, false, err
++	}
++	if !applied {
++		return newest, true, nil
++	}
++	handedBack, err := sheddriver.HandedBackSince(settlePath, key, newest.SpawnedAt)
++	if err != nil || handedBack {
++		return loomengine.ArbiterAttempt{}, false, err
++	}
++	return newest, true, nil
++}
++
+ // newestAttemptAt returns the highest-numbered attempt of attempts, which are sorted by number, whose stop key is key.
+ func newestAttemptAt(attempts []loomengine.ArbiterAttempt, key sheddriver.StopKey) (loomengine.ArbiterAttempt, bool) {
+ 	for i := len(attempts) - 1; i >= 0; i-- {
+diff --git a/internal/arbiterstop/holdreading_test.go b/internal/arbiterstop/holdreading_test.go
+index 8ecdf0be6..313498e7c 100644
+--- a/internal/arbiterstop/holdreading_test.go
++++ b/internal/arbiterstop/holdreading_test.go
+@@ -165,6 +165,8 @@ func TestHoldReading(t *testing.T) {
+ 	otherKey := sheddriver.StopKey{CurrentProducer: "Plan-Bouncer", HistoryLength: 9, State: "awaiting"}
+ 	withAttempt := eligible
+ 	withAttempt.Attempt, withAttempt.AttemptDeadline = true, deadline
++	withHandOn := withAttempt
++	withHandOn.HandOnAt = handOnAt
+ 	withMarks := withAttempt
+ 	withMarks.HandOnAt, withMarks.AppliedAt = handOnAt, appliedAt
+ 	withHandOver := eligible
+@@ -218,6 +220,22 @@ func TestHoldReading(t *testing.T) {
+ 			},
+ 			want: withMarks,
+ 		},
++		{
++			name: "an applied attempt already handed to the parent reads as no attempt", producer: "Plan-Write", state: shedengine.StateBlocked,
++			setup: func(f *holdFixture, key sheddriver.StopKey) {
++				f.applied(f.attempt(key, deadline), appliedAt)
++				f.settle(key, shedrun.SettleHandBack, holdBase)
++			},
++			want: eligible,
++		},
++		{
++			name: "a hand-on keeps its time once the driver has recorded the hand-back", producer: "Plan-Write", state: shedengine.StateBlocked,
++			setup: func(f *holdFixture, key sheddriver.StopKey) {
++				f.envelope(f.attempt(key, deadline), loomengine.ArbiterVerdictHandOn, handOnAt)
++				f.settle(key, shedrun.SettleHandBack, handOnAt)
++			},
++			want: withHandOn,
++		},
+ 		{
+ 			name: "a resume envelope leaves HandOnAt zero", producer: "Plan-Write", state: shedengine.StateBlocked,
+ 			setup: func(f *holdFixture, key sheddriver.StopKey) {
+diff --git a/internal/battencli/beamflow_integration_test.go b/internal/battencli/beamflow_integration_test.go
+index 7d9452f2c..c36f2f71c 100644
+--- a/internal/battencli/beamflow_integration_test.go
++++ b/internal/battencli/beamflow_integration_test.go
+@@ -38,6 +38,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+@@ -511,7 +512,7 @@ func TestBeamFlow_ParentsVerbsAndNoticesFollowTheBeam(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("MemberAgentsAreToldTheRunsParentOrch", func(t *testing.T) {
++	t.Run("MemberAgentsAreToldTheParentOrchAndAHandBackClosesAnAttempt", func(t *testing.T) {
+ 		c := &battenCLI{location: h.Location, slug: "m"}
+ 
+ 		tackler, err := c.loadedTacklerDeps()
+@@ -526,6 +527,24 @@ func TestBeamFlow_ParentsVerbsAndNoticesFollowTheBeam(t *testing.T) {
+ 		if tackler.Prompt.ParentName != "tst:b:orch" || arbiter.Prompt.ParentName != "tst:b:orch" {
+ 			t.Errorf("tackler, arbiter ParentName = %q, %q; want tst:b:orch", tackler.Prompt.ParentName, arbiter.Prompt.ParentName)
+ 		}
++
++		key := sheddriver.StopKey{CurrentProducer: "Run-Loom", HistoryLength: 1, State: string(shedengine.StateBlocked)}
++		handedBackAt := time.Date(2026, 10, 12, 12, 0, 0, 0, time.UTC)
++		record := sheddriver.SettleRecord{StopKey: key, Settler: shedrun.SettlerParent, Action: shedrun.SettleHandBack, At: handedBackAt}
++		if err := sheddriver.AppendSettleRecord(shedrun.SettleRecords(h.Location, "m"), record); err != nil {
++			t.Fatalf("AppendSettleRecord() = %v; want nil", err)
++		}
++		// The next subtest expects a hub with no run.
++		t.Cleanup(func() {
++			if err := os.RemoveAll(shedrun.RunDir(h.Location, "m")); err != nil {
++				t.Errorf("remove the run of m: %v", err)
++			}
++		})
++		for spawned, want := range map[time.Time]bool{handedBackAt.Add(-time.Minute): true, handedBackAt.Add(time.Minute): false} {
++			if got, err := arbiter.Closed(key, spawned); err != nil || got != want {
++				t.Errorf("arbiter.Closed(key, %s) = %v, %v; want %v, nil", spawned, got, err, want)
++			}
++		}
+ 	})
+ 
+ 	t.Run("HubRunSlugsListsTheRunsUnderThePrimeAndEveryLocalBeam", func(t *testing.T) {
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index 022f008d4..2bcc01daa 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -474,16 +474,7 @@ func (c *battenCLI) tacklerDepsFor(settings sheddriver.TacklerSettings, shuttle
+ 	settlePath := shedrun.SettleRecords(location, slug)
+ 	return sheddriver.TacklerDeps{
+ 		Closed: func(key sheddriver.StopKey, spawned time.Time) (bool, error) {
+-			records, err := sheddriver.ReadSettleRecords(settlePath)
+-			if err != nil {
+-				return false, err
+-			}
+-			for _, record := range records {
+-				if record.StopKey == key && record.Action == shedrun.SettleHandBack && record.At.After(spawned) {
+-					return true, nil
+-				}
+-			}
+-			return false, nil
++			return sheddriver.HandedBackSince(settlePath, key, spawned)
+ 		},
+ 		ReadStatus: c.readRunStatus,
+ 		Settings:   settings,
+@@ -620,6 +611,9 @@ func (c *battenCLI) loadedArbiterDeps() (shedarbiter.Deps, error) {
+ 		return shedarbiter.Deps{}, err
+ 	}
+ 	return shedarbiter.Deps{
++		Closed: func(key sheddriver.StopKey, spawned time.Time) (bool, error) {
++			return sheddriver.HandedBackSince(shedrun.SettleRecords(location, slug), key, spawned)
++		},
+ 		ReadStatus: c.readRunStatus,
+ 		Settings:   settings,
+ 		ArbiterDir: shedrun.ArbiterDir(location, slug),
+diff --git a/internal/loomcli/arbiter.go b/internal/loomcli/arbiter.go
+index 607ae47c0..57143ebdc 100644
+--- a/internal/loomcli/arbiter.go
++++ b/internal/loomcli/arbiter.go
+@@ -33,7 +33,7 @@ import (
+ // It spawns at most `Settings.MaxSpawns` agents per run.
+ // The count comes from the attempt records on disk, so no restart resets it.
+ // It moves no run itself.
+-// A re-run for the stop an attempt already arbitrated spawns nothing:
++// A re-run for the stop an attempt already arbitrated spawns nothing until the stop is handed to the run's parent:
+ // it returns that attempt's verdict, or waits on its live arbiter.
+ func arbiterVerb(out io.Writer, deps shedarbiter.Deps, in shedarbiter.Input, fileNote func(sheddriver.ArbiterNote) error) int {
+ 	call, err := shedarbiter.NewCall(deps, in)
+@@ -115,9 +115,9 @@ at a row where the task's scope is closed, files them as a board note first.
+ A resume that carries rulings records each in the decision record's "## Rulings"
+ section, and files each ruling's follow-up as a board note in the task's project.
+ 
+-A re-run for a stop an arbiter already judged spawns nothing: it returns that
+-verdict, or waits on the arbiter still running. Each refusal names its way
+-forward, the hand-back to the run's parent.
++A re-run for a stop an arbiter already judged, and not yet handed to the run's
++parent, spawns nothing: it returns that verdict, or waits on the arbiter still
++running. Each refusal names its way forward, the hand-back to the run's parent.
+ 
+ Example:
+   lym loom arbiter <run-id> --envelope <stop-envelope> --report <stop-report>`,
+@@ -173,6 +173,9 @@ func (c *loomCLI) arbiterDepsFor() (shedarbiter.Deps, error) {
+ 		return filepath.Join(reviewsDir, subdir), true, nil
+ 	}
+ 	return shedarbiter.Deps{
++		Closed: func(key sheddriver.StopKey, spawned time.Time) (bool, error) {
++			return sheddriver.HandedBackSince(shedrun.SettleRecords(location, c.runID), key, spawned)
++		},
+ 		ReadStatus:  circlingStatusReader(c.shedPaths.StatusPath, c.shedPaths.StatusLockPath),
+ 		Settings:    settings,
+ 		ArbiterDir:  shedrun.ArbiterDir(location, c.runID),
+diff --git a/internal/loomcli/arbiter_test.go b/internal/loomcli/arbiter_test.go
+index 0f7b1070b..d99fd1113 100644
+--- a/internal/loomcli/arbiter_test.go
++++ b/internal/loomcli/arbiter_test.go
+@@ -84,6 +84,7 @@ func TestArbiterVerb_RecordsNotesAndRulings(t *testing.T) {
+ 			}
+ 			var recorded []discussionparser.Ruling
+ 			deps := shedarbiter.Deps{
++				Closed:     func(sheddriver.StopKey, time.Time) (bool, error) { return false, nil },
+ 				ReadStatus: func() (shedengine.Status, bool, error) { return status, true, nil },
+ 				ArbiterDir: filepath.Join(root, "arbiter"),
+ 				AttemptDir: attemptDir,
+diff --git a/internal/loomcli/commitrecords.go b/internal/loomcli/commitrecords.go
+index b1b195f94..6f501ab81 100644
+--- a/internal/loomcli/commitrecords.go
++++ b/internal/loomcli/commitrecords.go
+@@ -1,5 +1,6 @@
+ // commitrecords.go implements the `commit-records` loom verb.
+ // The verb commits the run's records at driver stop and starts the pair's pusher.
++// A park also records that the halted stop was handed to the run's parent.
+ // The driver writes its stop report after its last `lym shed step`, so no transition commit can capture it,
+ // and the Fabric Git Invariant forbids the agent committing it itself:
+ // the agent triggers this verb, and the verb commits through fabricengine.
+@@ -13,10 +14,16 @@ import (
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -70,6 +77,27 @@ func commitAndPark(out io.Writer, d commitStatusDeps, markerPath, reportPath str
+ 	return code
+ }
+ 
++// recordParkHandBack records, at the time at, that the halted run runID at location was handed to its parent.
++// A run with no status, or one that is running or done, records nothing.
++// A status that does not read or a record that cannot be written is logged and otherwise ignored.
++func recordParkHandBack(location *lymcwd.Location, runID string, at time.Time) {
++	status, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(location, runID), shedrun.StatusLock(location, runID))
++	if err != nil {
++		logger.Warn("loomcli: the status is unreadable; the park records no hand-back", "run", runID, "error", err)
++		return
++	}
++	if !found || status.State == shedengine.StateRunning || status.State == shedengine.StateDone {
++		return
++	}
++	record := sheddriver.SettleRecord{
++		StopKey: sheddriver.StopKeyOf(status), Settler: shedrun.SettlerParent, Action: shedrun.SettleHandBack,
++		Outcome: "the driver parked the run", At: at,
++	}
++	if err := sheddriver.AppendSettleRecord(shedrun.SettleRecords(location, runID), record); err != nil {
++		logger.Warn("loomcli: recording the park's hand-back failed", "run", runID, "error", err)
++	}
++}
++
+ // commitRecordsCmd builds the `commit-records` subcommand.
+ func (c *loomCLI) commitRecordsCmd() *cobra.Command {
+ 	var park string
+@@ -85,9 +113,10 @@ before resuming a batten run whose teardown refused uncommitted run records. A t
+ to commit succeeds without adding a commit. The envelope's pusher_started tells whether a pusher
+ started.
+ 
+-With --park <report>, a parking driver's command: after the commit, whatever its
+-outcome, it writes the driver park marker holding the stop report's path, which
+-lym loom start needs to resume the parked session.
++With --park <report>, a parking driver's command: for a halted run it first records in the run's
++settle records that the stop was handed to the run's parent, so a later stop at the same row is
++judged afresh. After the commit, whatever its outcome, it writes the driver park marker holding
++the stop report's path, which lym loom start needs to resume the parked session.
+ 
+ Example:
+   lym loom commit-records
+@@ -100,6 +129,7 @@ Example:
+ 			deps := loomCommitStatusDeps(c.location, c.runID)
+ 			var code int
+ 			if park != "" {
++				recordParkHandBack(c.location, c.runID, time.Now())
+ 				code = commitAndPark(cmd.OutOrStdout(), deps, shedrun.ParkMarker(c.location, shedrun.ResolveRunID(c.location, c.runID)), park)
+ 			} else {
+ 				code = commitRecordsVerb(cmd.OutOrStdout(), deps)
+@@ -108,6 +138,6 @@ Example:
+ 			return nil
+ 		},
+ 	}
+-	cmd.Flags().StringVar(&park, "park", "", "after committing, write the driver park marker holding this stop report path")
++	cmd.Flags().StringVar(&park, "park", "", "park on this stop report path: record a halted stop's hand-back, commit, then write the park marker")
+ 	return cmd
+ }
+diff --git a/internal/loomcli/commitrecords_test.go b/internal/loomcli/commitrecords_test.go
+index 5f98fdeae..2ebc0c39f 100644
+--- a/internal/loomcli/commitrecords_test.go
++++ b/internal/loomcli/commitrecords_test.go
+@@ -10,12 +10,16 @@ import (
+ 	"reflect"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/samplerengine"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -70,6 +74,31 @@ func TestCommitRecordsVerb(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	// A park hands a halted run's stop to the parent, and a running run's park records nothing.
++	// The park stamps its record with the wall clock, so any time in the past reads it.
++	at := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
++	for _, halt := range []shedengine.State{shedengine.StateBlocked, shedengine.StateRunning} {
++		location := hubLocationAt(t, filepath.Join(t.TempDir(), "task"), "")
++		statusFile := shedrun.StatusFile(location, shedrun.SelfRunID)
++		if err := os.MkdirAll(filepath.Dir(statusFile), 0o755); err != nil {
++			t.Fatalf("MkdirAll(%q) = %v", filepath.Dir(statusFile), err)
++		}
++		status := shedengine.Status{CurrentProducer: "Plan-Write", State: halt}
++		if err := state.WriteJSON(statusFile, shedrun.StatusLock(location, shedrun.SelfRunID), status); err != nil {
++			t.Fatalf("write status: %v", err)
++		}
++
++		c := &loomCLI{location: location, runID: shedrun.SelfRunID}
++		// The temporary directory is no worktree, so the commit is refused after the park has recorded.
++		var out bytes.Buffer
++		clihelp.Execute(c.commitRecordsCmd(), &out, []string{"--park", "report.md"})
++
++		got, err := sheddriver.HandedBackSince(shedrun.SettleRecords(location, shedrun.SelfRunID), sheddriver.StopKeyOf(status), at)
++		if want := halt == shedengine.StateBlocked; err != nil || got != want {
++			t.Errorf("handed back after a park of a %s run = %v, %v; want %v, nil", halt, got, err, want)
++		}
++	}
+ }
+ 
+ // TestPRContinueVerb pins who may end a pull request's review and what the verb leaves in the record.
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index c3af11736..b1eecd507 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -301,6 +301,7 @@
+ //
+ // A re-run for a stop key an attempt already arbitrated spawns nothing:
+ // it returns that attempt's verdict or waits on its live arbiter until its deadline.
++// Once the stop was handed to the run's parent, a later stop at the same key gets a fresh arbiter within the budget.
+ // An applied `resume` whose stop key is unchanged is refused, since the run stopped at the same place again.
+ // A `resume` the verb finds unsound reads `hand-on` with cause `precondition`.
+ // The verb moves no run itself:
+@@ -362,6 +363,7 @@
+ // A hand-back leaves a Go-authored stop report and writes the park marker.
+ // `lym loom commit-records` commits the pair's records and starts the pair's pusher, which pushes them;
+ // its ok envelope carries `committed` and `pusher_started`.
++// With `--park` over a halted run it also records in the settle records that the stop was handed to the run's parent.
+ //
+ // The pair's pusher passes the pre-push origin reconcile before each push.
+ // The landing's commits and pushes and the pull-request record's commits pass it too.
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index 49555a7cb..01ddef1d0 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -263,16 +263,7 @@ func (c *loomCLI) goDriverDepsFor(release func() error) (sheddriver.Deps, error)
+ 
+ 	tacklerDeps := sheddriver.TacklerDeps{
+ 		Closed: func(key sheddriver.StopKey, spawned time.Time) (bool, error) {
+-			records, err := sheddriver.ReadSettleRecords(settlePath)
+-			if err != nil {
+-				return false, err
+-			}
+-			for _, record := range records {
+-				if record.StopKey == key && record.Action == shedrun.SettleHandBack && record.At.After(spawned) {
+-					return true, nil
+-				}
+-			}
+-			return false, nil
++			return sheddriver.HandedBackSince(settlePath, key, spawned)
+ 		},
+ 		ReadStatus: readStatus,
+ 		Settings:   tacklerSettings,
+diff --git a/internal/loomcli/wiringfamily_pairhub_test.go b/internal/loomcli/wiringfamily_pairhub_test.go
+index 498e645d2..21f4e75d3 100644
+--- a/internal/loomcli/wiringfamily_pairhub_test.go
++++ b/internal/loomcli/wiringfamily_pairhub_test.go
+@@ -36,6 +36,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/samplerengine"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -197,7 +198,7 @@ func TestWiring_SeamsReadConfigAndRecordsOverAPairHub(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("GoDriverDepsCarryTheConfiguredNetworkWait", func(t *testing.T) {
++	t.Run("GoDriverDepsCarryTheNetworkWaitAndTheHandBacks", func(t *testing.T) {
+ 		writeConfigFile(t, configengine.ConfigFile(hub.BoardDir(), "fabric"),
+ 			strings.Replace(fabricengine.ConfigTemplate(), "push_ceiling_s: 300", "push_ceiling_s: 77", 1))
+ 		writeConfigFile(t, boardConfigFile(hub.Path, "gate"), strings.Replace(gateConfigWithTwoTiers(), "scoper: none", "scoper: python", 1))
+@@ -220,6 +221,53 @@ func TestWiring_SeamsReadConfigAndRecordsOverAPairHub(t *testing.T) {
+ 		if !deps.PreconditionHaltsLeaveNoEntry {
+ 			t.Error("PreconditionHaltsLeaveNoEntry = false; want true, since loom's shed restores before any row")
+ 		}
++
++		// Every arbiter spawn of the run went to stops already handed to the parent, and the run halts again at their key.
++		// The arbiter then refuses on its spent budget, and never answers with the question of an earlier stop.
++		shedConfig, err := sheddriver.LoadConfig(fabricengine.ConfigDirs(location))
++		if err != nil {
++			t.Fatalf("LoadConfig() = %v; want nil", err)
++		}
++		statusPath, statusLock := shedrun.StatusFile(location, shedrun.SelfRunID), shedrun.StatusLock(location, shedrun.SelfRunID)
++		arbiterDir := shedrun.ArbiterDir(location, shedrun.SelfRunID)
++		t.Cleanup(func() {
++			for _, path := range []string{statusPath, deps.SettlePath, arbiterDir} {
++				_ = os.RemoveAll(path)
++			}
++		})
++		if err := os.MkdirAll(filepath.Dir(statusLock), 0o755); err != nil {
++			t.Fatalf("MkdirAll() = %v; want nil", err)
++		}
++		halted := shedengine.Status{
++			State: shedengine.StateBlocked, CurrentProducer: loomshed.NameFinalize, Error: "the fixer needs a decision",
++			History: []shedengine.HistoryEntry{{Producer: loomshed.NameFinalize, Outcome: shedengine.Stuck, Repeats: 1}},
++		}
++		if err := state.WriteJSON(statusPath, statusLock, halted); err != nil {
++			t.Fatalf("seed the run status: %v", err)
++		}
++		spawned := time.Date(2026, 1, 2, 3, 0, 0, 0, time.UTC)
++		key := sheddriver.StopKeyOf(halted)
++		_, maxSpawns := sheddriver.ArbiterLimits(shedConfig, sheddriver.Override{})
++		for number := 1; number <= maxSpawns; number++ {
++			attempt := loomengine.ArbiterAttempt{Number: number, StopKey: key, SpawnedAt: spawned, Deadline: spawned}
++			if err := loomengine.WriteArbiterAttempt(shedrun.ArbiterAttemptDir(location, shedrun.SelfRunID, number), attempt); err != nil {
++				t.Fatalf("WriteArbiterAttempt(%d) = %v; want nil", number, err)
++			}
++		}
++		handBack := sheddriver.SettleRecord{StopKey: key, Settler: shedrun.SettlerParent, Action: shedrun.SettleHandBack, At: spawned.Add(time.Minute)}
++		if err := sheddriver.AppendSettleRecord(deps.SettlePath, handBack); err != nil {
++			t.Fatalf("AppendSettleRecord() = %v; want nil", err)
++		}
++		envelopePath, err := deps.SaveEnvelope([]byte("{}"))
++		if err != nil {
++			t.Fatalf("SaveEnvelope() = %v; want nil", err)
++		}
++
++		outcome, err := deps.Arbiter.Judge(sheddriver.ArbiterRequest{EnvelopePath: envelopePath})
++
++		if err == nil || !strings.Contains(err.Error(), "spawn budget spent") {
++			t.Errorf("Judge() at a stop key already handed back = %+v, %v; want the spent budget's refusal", outcome, err)
++		}
+ 	})
+ 
+ 	// The round's record names a red live gate and its ledger an open BLOCKING finding, over a level that does not read.
+diff --git a/internal/shedarbiter/call.go b/internal/shedarbiter/call.go
+index 50cfd7102..b4087aca9 100644
+--- a/internal/shedarbiter/call.go
++++ b/internal/shedarbiter/call.go
+@@ -45,6 +45,8 @@ type Input struct {
+ 
+ // Deps is every seam and fixed value a call reads.
+ type Deps struct {
++	// Closed reports whether the attempt for key, spawned at spawned, was already handed to the run's parent.
++	Closed func(key sheddriver.StopKey, spawned time.Time) (bool, error)
+ 	// ReadStatus reads the run's status; found is false when it has no status file.
+ 	ReadStatus func() (status shedengine.Status, found bool, err error)
+ 	// Settings is the resolved arbiter role.
+@@ -142,10 +144,10 @@ func NewCall(deps Deps, in Input) (*Call, error) {
+ }
+ 
+ // Settle returns the validated verdict for the call's stop:
+-// an earlier attempt's when one arbitrated this stop, else a fresh attempt's.
++// an earlier attempt's when one arbitrated this stop and was not yet handed to the run's parent, else a fresh attempt's.
+ // It spawns at most Settings.MaxSpawns agents per run, counted from the attempt records on disk,
+ // so no restart resets the count, and it moves no run itself.
+-// A call for the stop an attempt already arbitrated spawns nothing:
++// A call for the stop such an attempt already arbitrated spawns nothing:
+ // it returns that attempt's verdict, or waits on its live arbiter.
+ func (c *Call) Settle() (loomengine.ArbiterEnvelope, error) {
+ 	attempts, err := loomengine.ListArbiterAttempts(c.deps.ArbiterDir)
+@@ -153,9 +155,18 @@ func (c *Call) Settle() (loomengine.ArbiterEnvelope, error) {
+ 		return loomengine.ArbiterEnvelope{}, err
+ 	}
+ 	for i := len(attempts) - 1; i >= 0; i-- {
+-		if attempts[i].StopKey == c.key {
+-			return c.settleExisting(attempts[i])
++		if attempts[i].StopKey != c.key {
++			continue
+ 		}
++		// A row that halts again after the parent's resume can leave the stop key unchanged.
++		closed, err := c.deps.Closed(c.key, attempts[i].SpawnedAt)
++		if err != nil {
++			return loomengine.ArbiterEnvelope{}, err
++		}
++		if closed {
++			continue
++		}
++		return c.settleExisting(attempts[i])
+ 	}
+ 	return c.settleFresh(attempts)
+ }
+diff --git a/internal/shedarbiter/call_test.go b/internal/shedarbiter/call_test.go
+index 24bd94f73..d58afe6b4 100644
+--- a/internal/shedarbiter/call_test.go
++++ b/internal/shedarbiter/call_test.go
+@@ -145,6 +145,8 @@ type callFixture struct {
+ 	// slug replaces the task slug the prompt inputs carry when non-empty.
+ 	slug            string
+ 	circlingPending bool
++	// handedBack answers whether an earlier attempt was already handed to the run's parent.
++	handedBack bool
+ 	// withdrawErr is what withdrawing the circling decision fails with.
+ 	withdrawErr      error
+ 	settings         sheddriver.ArbiterSettings
+@@ -269,6 +271,7 @@ func (f *callFixture) deps() Deps {
+ 		stencilsDir = seededStencils(f.t)
+ 	}
+ 	return Deps{
++		Closed:   func(sheddriver.StopKey, time.Time) (bool, error) { return f.handedBack, nil },
+ 		Worktree: worktree,
+ 		ReadStatus: func() (shedengine.Status, bool, error) {
+ 			if f.statusErr != nil {
+@@ -725,8 +728,6 @@ func TestCall_RenderFailureSpendsNoSpawn(t *testing.T) {
+ 	}
+ }
+ 
+-// TestCall_Rerun covers the call for a stop an attempt already arbitrated:
+-// it spawns nothing and returns or awaits that attempt's verdict.
+ func TestCall_Rerun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -909,6 +910,15 @@ func TestCall_Rerun(t *testing.T) {
+ 			},
+ 			wantStarts: 1, wantVerdict: loomengine.ArbiterVerdictHandOn,
+ 		},
++		{
++			name: "an attempt handed to the parent does not settle a later stop at the same key", deadlineIn: -time.Minute,
++			setup: func(f *callFixture, attempt loomengine.ArbiterAttempt) {
++				writeVerdictFile(t, attempt.Dir, handOnVerdict)
++				f.handedBack = true
++				f.fake.onWait = func(shuttleengine.Spec) { writeVerdictFile(t, f.attemptDir(2), handOnVerdict) }
++			},
++			wantStarts: 1, wantVerdict: loomengine.ArbiterVerdictHandOn,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/shedarbiter/doc.go b/internal/shedarbiter/doc.go
+index 08864a445..862b25b40 100644
+--- a/internal/shedarbiter/doc.go
++++ b/internal/shedarbiter/doc.go
+@@ -24,6 +24,8 @@
+ // Every write and removal is logged with why it was made.
+ // A call for a stop an earlier attempt already arbitrated spawns nothing:
+ // it returns that attempt's verdict, or waits on the attempt's live arbiter.
++// An attempt already handed to the run's parent settles no later stop, not even one at the same stop key:
++// the call then spawns a fresh arbiter within the budget, so a hand-on's question always belongs to the stop at hand.
+ // A call ends as a hand-on naming a cause in four cases:
+ // a verdict file does not read; a run times out or dies;
+ // a resume's precondition fails; the run's parent overrode the attempt.
+diff --git a/internal/shedarbiter/seam.go b/internal/shedarbiter/seam.go
+index 1f87674b4..602d187c1 100644
+--- a/internal/shedarbiter/seam.go
++++ b/internal/shedarbiter/seam.go
+@@ -3,6 +3,8 @@
+ package shedarbiter
+ 
+ import (
++	"time"
++
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ )
+@@ -13,7 +15,7 @@ import (
+ // it maps the settled envelope onto the outcome the driver reads, with role loomengine.ArbiterRole.
+ // A resume records each of its rulings in the run's decision record.
+ // It carries the call's deferred-findings note, when the call leaves one, then the note of each ruling's follow-up work.
+-// AttemptEnvelope reads the stop envelope path an attempt directory recorded.
++// AttemptEnvelope reads the stop envelope path and the spawn time an attempt directory recorded.
+ func Seam(deps Deps, runID string, escalationEligible func(producer string) bool) *sheddriver.ArbiterSeam {
+ 	return &sheddriver.ArbiterSeam{
+ 		EscalationPending: func(producer string) (bool, error) {
+@@ -60,9 +62,9 @@ func Seam(deps Deps, runID string, escalationEligible func(producer string) bool
+ 			}
+ 			return outcome, nil
+ 		},
+-		AttemptEnvelope: func(attemptDir string) (string, error) {
++		AttemptEnvelope: func(attemptDir string) (string, time.Time, error) {
+ 			attempt, err := loomengine.ReadArbiterAttempt(attemptDir)
+-			return attempt.EnvelopePath, err
++			return attempt.EnvelopePath, attempt.SpawnedAt, err
+ 		},
+ 	}
+ }
+diff --git a/internal/sheddriver/arbitrate.go b/internal/sheddriver/arbitrate.go
+index af0d0ee9b..eb53d2911 100644
+--- a/internal/sheddriver/arbitrate.go
++++ b/internal/sheddriver/arbitrate.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"strconv"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -21,9 +22,9 @@ type ArbiterSeam struct {
+ 	EscalationPending func(producer string) (bool, error)
+ 	// Judge spawns the arbiter for the stop request names, or returns the verdict of an earlier attempt.
+ 	Judge func(request ArbiterRequest) (ArbiterOutcome, error)
+-	// AttemptEnvelope returns the stop envelope the arbiter attempt in attemptDir recorded.
+-	// A restarted driver reads it for an attempt it finds open.
+-	AttemptEnvelope func(attemptDir string) (envelopePath string, err error)
++	// AttemptEnvelope returns the stop envelope the arbiter attempt in attemptDir recorded, and when it was spawned.
++	// A restarted driver reads it for an attempt it finds on disk.
++	AttemptEnvelope func(attemptDir string) (envelopePath string, spawned time.Time, err error)
+ 	// JudgesFirst reports whether a blocked stop goes to the arbiter before the tackler judges it; nil marks no stop.
+ 	JudgesFirst func(producer, reason string) bool
+ 	// BudgetEscalation reports whether the awaiting stop at producer is a review escalation of cause budget.
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 7974f9262..9c809b076 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -100,7 +100,7 @@
+ // Every other error of those calls hands back.
+ //
+ // The settle records at `shedrun.SettleRecords` hold one line per action taken at a stop.
+-// The repair cap, the one hand-over per build and the open tackler attempt are counted from them,
++// The repair cap, the one hand-over per build and the open tackler and arbiter attempts are counted from them,
+ // so a restarted driver keeps every cap.
+ // `Deps.RecordSettlement` receives each record once it is appended, which lets a wiring make a hub event of it;
+ // the driver imports no event package itself.
+@@ -147,6 +147,8 @@
+ // # The hand-back
+ //
+ // A hand-back writes a markdown stop report, sends the parent its notices and parks the run.
++// A notice that asks a question or says the run stopped names the stop's own reason,
++// so the parent reads what halted the run also when no agent wrote a question for the stop.
+ // No notice is queued when no orch strand is recorded.
+ // While a batten watches the run, the batten announces a plain stop.
+ // The driver still names a blocked stop the tackler or the arbiter was asked to judge.
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index a4278e445..bb51c248d 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -700,21 +700,25 @@ func (d *goDriver) resumeOpenAttempt(ctx context.Context, status shedengine.Stat
+ 	if err != nil {
+ 		return Stop{}, false, err
+ 	}
+-	if attemptClosed(records, key) {
+-		return Stop{}, false, nil
+-	}
+ 
+ 	envelopePath := ""
+ 	if tacklerDir != "" {
+-		if attempt, err := ReadTacklerAttempt(tacklerDir); err == nil {
++		if attempt, err := ReadTacklerAttempt(tacklerDir); err != nil {
++			logger.Warn("sheddriver: drive: the tackler attempt is unreadable", "run", d.deps.RunID, "path", tacklerDir, "error", err)
++		} else if !handedBackAfter(records, key, attempt.SpawnedAt) {
+ 			envelopePath = attempt.EnvelopePath
+ 		}
+ 	}
+ 	if envelopePath == "" && arbiterDir != "" {
+-		if path, err := d.deps.Arbiter.AttemptEnvelope(arbiterDir); err == nil {
++		if path, spawned, err := d.deps.Arbiter.AttemptEnvelope(arbiterDir); err != nil {
++			logger.Warn("sheddriver: drive: the arbiter attempt is unreadable", "run", d.deps.RunID, "path", arbiterDir, "error", err)
++		} else if !handedBackAfter(records, key, spawned) {
+ 			envelopePath = path
+ 		}
+ 	}
++	if envelopePath == "" {
++		return Stop{}, false, nil
++	}
+ 	raw, err := os.ReadFile(envelopePath)
+ 	if err != nil {
+ 		logger.Warn("sheddriver: drive: the open attempt's stop envelope is unreadable; stepping instead", "run", d.deps.RunID, "path", envelopePath, "error", err)
+@@ -729,23 +733,6 @@ func (d *goDriver) resumeOpenAttempt(ctx context.Context, status shedengine.Stat
+ 	return stop, true, nil
+ }
+ 
+-// attemptClosed reports whether the settle records hold a hand-back for key later than the key's latest spawn.
+-// A key with no spawn record counts any hand-back as later.
+-func attemptClosed(records []SettleRecord, key StopKey) bool {
+-	var spawned time.Time
+-	for _, record := range records {
+-		if record.StopKey == key && record.Action == shedrun.SettleSpawn && record.At.After(spawned) {
+-			spawned = record.At
+-		}
+-	}
+-	for _, record := range records {
+-		if record.StopKey == key && record.Action == shedrun.SettleHandBack && record.At.After(spawned) {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+ // facts reads the disk facts decideDrive needs for stop; a group the recipe leaves unwired reads as its zero fact.
+ func (d *goDriver) facts(stop Stop) (driveFacts, error) {
+ 	var facts driveFacts
+@@ -952,6 +939,7 @@ func (d *goDriver) handBackStop(stop Stop, decision driveDecision, cause error)
+ 	if cause != nil {
+ 		logger.Warn("sheddriver: drive: the driver could not act at the stop; handing back", "run", d.deps.RunID, "error", cause)
+ 		h.Rules = []string{"the driver could not act: " + cause.Error()}
++		h.Cause = cause.Error()
+ 	}
+ 	if decision.Action == driveActionRelayHandBack {
+ 		h.Relay = stop.ParentNotice
+@@ -1009,12 +997,16 @@ func (d *goDriver) handBack(stop Stop, h driveHandBack) error {
+ }
+ 
+ // reportFor builds the stop report of a hand-back at stop that is to be written at reportPath.
+-// Its reason is the stop's reason, else its error, else `paused with no recorded reason` for a paused stop, else the state.
++// Its reason is the first of these that is set: the stop's reason, its error and the hand-back's cause.
++// With none set it is `paused with no recorded reason` for a paused stop, else the state.
+ func (d *goDriver) reportFor(stop Stop, h driveHandBack, reportPath string) driveReport {
+ 	reason := stop.Reason
+ 	if reason == "" {
+ 		reason = stop.Error
+ 	}
++	if reason == "" {
++		reason = h.Cause
++	}
+ 	if reason == "" && stop.Key().State == string(shedengine.StatePaused) {
+ 		reason = "paused with no recorded reason"
+ 	}
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index c21846ee0..5f64a3a8d 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -181,6 +181,8 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		openApplied    bool
+ 		restartAttempt bool
+ 		restartArbiter bool
++		// arbiterSpawned is the spawn time AttemptEnvelope returns.
++		arbiterSpawned time.Time
+ 
+ 		// buildChanged is whether the last step ran another build than the on-disk one.
+ 		// spawnErr is what the successor spawn fails with.
+@@ -596,6 +598,19 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			wantActions:    []string{shedrun.SettleSpawn, shedrun.SettleHandBack, shedrun.SettleSpawn, shedrun.SettleHandBack},
+ 			wantSettlers:   []string{shedrun.SettlerTackler, shedrun.SettlerParent, shedrun.SettlerTackler, shedrun.SettlerParent}, wantReports: 2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
+ 		},
++		{
++			name:  "an arbiter attempt spawned after a hand-back, with no spawn record yet, is reused before any step",
++			steps: []func(*testing.T) []byte{}, initialStatus: &awaitingStatus, restartArbiter: true, openKey: &awaitingKey, openArbiter: "arbiter/1", escalation: true,
++			settleSeed: []SettleRecord{
++				{StopKey: awaitingKey, Settler: shedrun.SettlerArbiter, Action: shedrun.SettleSpawn, At: driveTestEpoch},
++				{StopKey: awaitingKey, Settler: shedrun.SettlerParent, Action: shedrun.SettleHandBack, At: driveTestEpoch.Add(time.Minute)},
++			},
++			arbiterSpawned: driveTestEpoch.Add(2 * time.Minute),
++			arbiterReturns: arbiterOutcome("hand-on", 1),
++			wantCalls:      []string{"attempt-envelope", "arbiter:"},
++			wantActions:    []string{shedrun.SettleSpawn, shedrun.SettleHandBack, shedrun.SettleHandBack},
++			wantSettlers:   []string{shedrun.SettlerArbiter, shedrun.SettlerParent, shedrun.SettlerParent}, wantReports: 2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++		},
+ 		{
+ 			name: "a pause covering the slug starts no tackler until the hold returns", steps: []func(*testing.T) []byte{transientFailure},
+ 			pauseCovered: []bool{true}, tacklerReturns: tacklerOutcome(TacklerVerdictHandBack, 1),
+@@ -838,7 +853,7 @@ func TestGoDriver_Settle(t *testing.T) {
+ 				if err := os.WriteFile(envelopePath, blocked(t), 0o644); err != nil {
+ 					t.Fatalf("write the open attempt's stop envelope: %v", err)
+ 				}
+-				attempt := TacklerAttempt{Number: 1, StopKey: blockedKey, EnvelopePath: envelopePath}
++				attempt := TacklerAttempt{Number: 1, StopKey: blockedKey, EnvelopePath: envelopePath, SpawnedAt: driveTestEpoch}
+ 				if err := WriteTacklerAttempt(openTackler, attempt); err != nil {
+ 					t.Fatalf("write the open attempt: %v", err)
+ 				}
+@@ -1015,9 +1030,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 						}
+ 						return tt.arbiterReturns, tt.arbiterErr
+ 					},
+-					AttemptEnvelope: func(string) (string, error) {
++					AttemptEnvelope: func(string) (string, time.Time, error) {
+ 						calls = append(calls, "attempt-envelope")
+-						return arbiterEnvelopePath, nil
++						return arbiterEnvelopePath, tt.arbiterSpawned, nil
+ 					},
+ 					FileNote: func(note ArbiterNote) error {
+ 						calls = append(calls, "file-note:"+note.Slug)
+diff --git a/internal/sheddriver/drivehandback.go b/internal/sheddriver/drivehandback.go
+index a8115acc0..884224bab 100644
+--- a/internal/sheddriver/drivehandback.go
++++ b/internal/sheddriver/drivehandback.go
+@@ -32,6 +32,7 @@ type driveAttemptNote struct {
+ // driveHandBack describes one hand-back.
+ // Question is the parent question, and Relay the parent notice to relay verbatim.
+ // DoneFrictionFailed is set when a done run reported friction: failed, which notifies without parking.
++// Cause is the failure that kept the driver from acting, empty when there was none.
+ // Judged is set when the tackler or the arbiter was asked to judge the stop, whatever it answered.
+ // Stamp is the halt facts' stamps every notice of the hand-back ends with, empty for a stop outside the settlement table.
+ type driveHandBack struct {
+@@ -41,6 +42,7 @@ type driveHandBack struct {
+ 	Rules              []string
+ 	Attempts           []driveAttemptNote
+ 	Question           string
++	Cause              string
+ 	Relay              string
+ 	DoneFrictionFailed bool
+ 	Judged             bool
+@@ -54,14 +56,16 @@ type driveHandBack struct {
+ // Batten still sends its own state-changed notice once the run parks, so the parent hears both at such a stop.
+ // Unwatched, the same are sent, plus that run-id line at every other hand-back;
+ // a done stop sends nothing else.
++// A question and a run-id line also carry reason, the stop's own, on one line.
+ // Every notice ends with h.Stamp.
+-func driveNotices(h driveHandBack, watched bool) []string {
++func driveNotices(h driveHandBack, reason string, watched bool) []string {
++	reason = strings.Join(strings.Fields(reason), " ")
+ 	var notices []string
+ 	if h.Relay != "" {
+ 		notices = append(notices, h.Relay+" "+driveNoticeTail)
+ 	}
+ 	if h.Question != "" {
+-		notices = append(notices, fmt.Sprintf("Run %s stopped with a question; stop report %s. Question: %s %s", h.RunID, h.ReportPath, h.Question, driveNoticeTail))
++		notices = append(notices, fmt.Sprintf("Run %s stopped with a question; stop report %s. Reason: %s. Question: %s %s", h.RunID, h.ReportPath, reason, h.Question, driveNoticeTail))
+ 	}
+ 	if h.DoneFrictionFailed {
+ 		notices = append(notices, fmt.Sprintf("Run %s is done but reported friction: failed; stop report %s. %s", h.RunID, h.ReportPath, driveNoticeTail))
+@@ -69,7 +73,7 @@ func driveNotices(h driveHandBack, watched bool) []string {
+ 	done := h.Stop.Key().State == string(shedengine.StateDone)
+ 	judgedBlocked := h.Judged && h.Stop.Key().State == string(shedengine.StateBlocked)
+ 	if (!watched || judgedBlocked) && len(notices) == 0 && !done {
+-		notices = append(notices, fmt.Sprintf("Run %s stopped; stop report %s. %s", h.RunID, h.ReportPath, driveNoticeTail))
++		notices = append(notices, fmt.Sprintf("Run %s stopped; stop report %s. Reason: %s. %s", h.RunID, h.ReportPath, reason, driveNoticeTail))
+ 	}
+ 	for i := range notices {
+ 		notices[i] += h.Stamp
+@@ -152,7 +156,7 @@ type HandBackDeps struct {
+ // Releasing the driver lock and exiting are the caller's.
+ func handBackRun(d HandBackDeps, h driveHandBack, report driveReport, watched bool) error {
+ 	report.At = d.Now()
+-	if notices := driveNotices(h, watched); len(notices) > 0 {
++	if notices := driveNotices(h, report.Reason, watched); len(notices) > 0 {
+ 		orchRecorded, err := d.OrchRecorded()
+ 		if err != nil {
+ 			logger.Warn("sheddriver: drive: orch strand lookup failed; queueing no notice", "run", h.RunID, "error", err)
+diff --git a/internal/sheddriver/drivehandback_test.go b/internal/sheddriver/drivehandback_test.go
+index d5907dea2..088e0c45a 100644
+--- a/internal/sheddriver/drivehandback_test.go
++++ b/internal/sheddriver/drivehandback_test.go
+@@ -48,9 +48,16 @@ func TestDriveHandBack(t *testing.T) {
+ 			wantReport: []string{
+ 				"run-1", "Reason: the review needs a decision", "an awaiting stop: planned hand-back", "tackler attempt 1: verdict hand-back, cause timeout, verdict file /t/verdict.yaml",
+ 				"widen the task?", "Friction directory: /friction", "Repair directory: /repair", "history length 4", "sent: Run run-1 stopped with a question",
++				"Reason: the review needs a decision. Question: widen the task?",
+ 			},
+ 			wantSent: 1, wantParked: true,
+ 		},
++		{
++			name: "a judged blocked stop with no question tells the parent the run stopped and why",
++			h:    driveHandBack{RunID: "run-1", Judged: true, Stop: Stop{OK: true, State: "blocked", LoopState: "blocked"}}, orchRecorded: true,
++			wantReport: []string{"sent: Run run-1 stopped; stop report ", "Reason: the review needs a decision. Answer briefly"},
++			wantSent:   1, wantParked: true,
++		},
+ 		{
+ 			name: "failed send appears in the report", h: baseHandBack, orchRecorded: true, notifyErr: errors.New("queue full"),
+ 			wantReport: []string{"send failed (queue full): Run run-1 stopped with a question"}, wantSent: 1, wantParked: true,
+diff --git a/internal/sheddriver/settle.go b/internal/sheddriver/settle.go
+index ae9b7ed2f..fbf0ad8e4 100644
+--- a/internal/sheddriver/settle.go
++++ b/internal/sheddriver/settle.go
+@@ -1,7 +1,7 @@
+-// settle.go declares the Go driver's appender and reader of the settle-records file.
+-// The file holds one JSON line per action the driver takes at a stop.
++// settle.go declares the appender and readers of the settle-records file.
++// The file holds one JSON line per action a driver takes at a stop.
+ // The repair cap, the one verify retry and the one hand-over per build are counted from these records.
+-// A restarted driver therefore keeps every cap.
++// Whether an agent's attempt was already handed to the run's parent is read from them too.
+ 
+ package sheddriver
+ 
+@@ -12,6 +12,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -93,6 +94,26 @@ func ReadSettleRecords(path string) ([]SettleRecord, error) {
+ 	return records, nil
+ }
+ 
++// HandedBackSince reports whether the settle records at path hold a hand-back for key later than spawned.
++// An attempt spawned at that time was then handed to the run's parent, so a later stop at the same key is a new one.
++func HandedBackSince(path string, key StopKey, spawned time.Time) (bool, error) {
++	records, err := ReadSettleRecords(path)
++	if err != nil {
++		return false, err
++	}
++	return handedBackAfter(records, key, spawned), nil
++}
++
++// handedBackAfter reports whether records hold a hand-back for key later than at.
++func handedBackAfter(records []SettleRecord, key StopKey, at time.Time) bool {
++	for _, record := range records {
++		if record.StopKey == key && record.Action == shedrun.SettleHandBack && record.At.After(at) {
++			return true
++		}
++	}
++	return false
++}
++
+ // RestepRecorded reports whether a settle record re-stepped the stop that status names.
+ // The record matches when its stop key equals the status's and its action is a restep.
+ func RestepRecorded(records []shedrun.SettleRecord, status shedengine.Status) bool {
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index 5524c52af..5c6e1661a 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -46,7 +46,7 @@ const driverLockFileName = "driver.lock"
+ // driveWaitFileName is the filename of the Go driver's wait record, whose path DriveWaitRecord returns.
+ const driveWaitFileName = "drive-wait.json"
+ 
+-// settleRecordsFileName is the filename of the Go driver's settle records, whose path SettleRecords returns.
++// settleRecordsFileName is the filename of a run's settle records, whose path SettleRecords returns.
+ const settleRecordsFileName = "go-settle.jsonl"
+ 
+ // stopRecordFileName is the filename of the Go driver's stop record, whose path StopRecordFile returns.
+@@ -537,7 +537,7 @@ func CancelMarkerLock(l *lymcwd.Location, runID string) string {
+ 	return filepath.Join(ScratchRoot(l), runSegment(l, runID)+".cancel.lock")
+ }
+ 
+-// SettleRecords returns the path to the Go driver's settle records, settleRecordsFileName under RunDir(l, runID).
++// SettleRecords returns the path to a run's settle records, settleRecordsFileName under RunDir(l, runID).
+ // It sits beside the drive reports, and a status commit stages it through SettleRecordsRel.
+ func SettleRecords(l *lymcwd.Location, runID string) string {
+ 	return filepath.Join(RunDir(l, runID), settleRecordsFileName)
+@@ -580,7 +580,7 @@ type RunTreeRels struct {
+ 	DriveReports string
+ 	Arbiter      string
+ 	Alignment    string
+-	// SettleRecords is the Go driver's settle-records file.
++	// SettleRecords is the run's settle-records file.
+ 	SettleRecords string
+ }
+ 
+diff --git a/internal/shedrun/settle.go b/internal/shedrun/settle.go
+index 32bd2ff55..0f3de8e00 100644
+--- a/internal/shedrun/settle.go
++++ b/internal/shedrun/settle.go
+@@ -1,4 +1,6 @@
+-// settle.go declares the Go driver's settle-record format: the record, the stop identity it names, the settler and action vocabularies, and the tolerant decoder over a file's bytes.
++// settle.go declares the settle-record format a run's drivers write:
++// the record, the stop identity it names, the settler and action vocabularies,
++// and the tolerant decoder over a file's bytes.
+ 
+ package shedrun
+ 
