@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## repo-rewrite
 
+- 12-23 08:38 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 08:38 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
