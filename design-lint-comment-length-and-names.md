@@ -2,6 +2,8 @@
 
 `lint-comment-length-and-names` · Task · enhancement, lint · draft
 
+Depends on: `scr:skill-text-fixes`
+
 ## What was seen
 
 From GitHub issue #536: agents write many comments that say how another package, tool or caller behaves.
@@ -42,7 +44,11 @@ The way forward it names: say what the code itself does, or drop the name.
 
 ## Held against scribe's rules
 
-Checked on 2026-12-23 against `code-quality` and `golang-code` on scribe main at `ba6236f`:
+The operator said on 2026-12-23 that scribe's rewrite of its skills is not finished.
+Hold both findings against the finished `code-quality` and `golang-code` skills before this is built:
+where a rule there allows a comment a finding would flag, the limit or the exemption follows scribe.
+
+Against the unfinished text on scribe main at `ba6236f`:
 
 - The skill asks for a second look at a docstring above 10 lines, so a stop at 15 agrees with it.
 - It allows a docstring to name only the symbol itself, its signature, a type's members and a standard-library or language contract,

@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 14:33 UTC; every age below is as of then.
+Rendered 2026-12-23 14:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -158,7 +158,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | `draft` **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T3 |  |  | 34m<br>0m | profiles, docs |
-| T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 0m<br>0m | lint |
+| T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid | `scr:T1` |  |  | 0m<br>0m | lint |
 
 ### Operator steps (1)
 
