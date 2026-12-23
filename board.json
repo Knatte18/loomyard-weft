@@ -669,7 +669,7 @@
       "id": 3290,
       "handle": "T9",
       "slug": "rewrite-trial",
-      "title": "Rewrite the repository's comments and docs",
+      "title": "Try the comment rewrite on internal/termwindow",
       "kind": "task",
       "labels": [
         "enhancement"
@@ -677,12 +677,15 @@
       "issues": [],
       "recipe": "sampler",
       "depends_on": [],
+      "touches": [
+        "internal/termwindow"
+      ],
       "isolated": false,
-      "brief": "Rewrite docstrings, comments and doc files with the operator, by many agents",
-      "body": "## Goal\n\nRewrite this repository's docstrings, comments and doc files as a whole, to the writing rules of its skills.\nYou are the coordinator: the operator works with you in this pane, and leads and workers do the rewriting.\n\nRead `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else; the path starts at the hub, the directory this worktree lies in.\nIt is your whole instruction for the rewrite, and its first step is the agreement with the operator.\n",
+      "brief": "A trial of lym rewrite on one small package, with the operator, before the whole repository",
+      "body": "## Goal\n\nTry the rewrite of docstrings and comments on one package, `internal/termwindow`, to the writing rules of this repository's skills.\nYou are the coordinator: the operator works with you in this pane.\n\nRead `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else; the path starts at the hub, the directory this worktree lies in.\nIt is your whole instruction for the rewrite, but for the scope below, and its first step is the agreement with the operator.\n\n## Scope of this trial\n\n- Take `internal/termwindow` alone, in the rounds `short` and `long`: no `doc` round and no lead.\n- Run each round as that text's pilot does: divide it with `--include internal/termwindow`, run its blocks yourself,\n  show the operator the diff, and set right what they dislike until they approve the round.\n- End by giving the operator the settings they approved, for the later rewrite of the whole repository:\n  the focus, the model and effort of each round, and the `--rate`.\n\nThe rewrite of the whole repository is a later task, which runs with no other run in flight.\n",
       "status": "draft",
       "created": "2026-12-23T17:38:37Z",
-      "revised": "2026-12-23T17:38:37Z",
+      "revised": "2026-12-23T17:38:45Z",
       "run_settings": {
         "sampler": {
           "code_review": false
