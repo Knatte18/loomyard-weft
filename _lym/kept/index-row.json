@@ -1,0 +1,17 @@
+{
+  "slug": "peer-join-and-roles",
+  "handle": "T5",
+  "title": "One opt-in per machine: lym peer join with a role, and peers learned over the tailnet or SSH",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "c5ad797dd76f8e3475010d460dc626a493716d9b",
+  "landing_time": "2026-12-23T21:18:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
