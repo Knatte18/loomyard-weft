@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:52:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:53:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-outputs-agents-guess-at
+
+- 12-23 17:53 settle by ly:RELAY: relayed ly:orch's answer to question #11182 to ly:gate-outputs-agents-guess-at:code-burler-fix, because the orch answered the forward of the question
+- 12-23 17:51 settle by ly:RELAY: handed question #11182 on to ly:orch, because the answerer escalated: The run's records do not answer this: the board entry and decision-record.md say nothing about merging main, `lym fabric merge-in` or #11179, and the run has no plan directory. The asker needs the parent to run `lym fabric merge-in main` for this run's worktree, which the asker reports is refused from its task session, or to name another way to merge; that is an action on the run and a view across runs, which only the orch has. As the asker reports it: the worktree is committed at HEAD 636837b2b with nothing merged, and its dry merge shows one conflict, internal/loomcli/wiring.go, to be resolved by keeping main's Webster removal plus this task's change (the marker edit in 636837b2b equals main's line, so it needs no drop). After the merge the asker waits to be told to rerun the gate.
+- 12-23 17:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 17:51 settle by ly:RELAY: started an answerer for question #11182 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-23 17:50 settle by ly:RELAY: relayed ly:orch's answer to question #11175 to ly:gate-outputs-agents-guess-at:code-burler-fix, because the orch answered the forward of the question
+- 12-23 17:50 settle by ly:RELAY: handed question #11175 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry and the decision record (Goal only; Scope, Decisions and Constraints are empty, and the run has no plan directory) say nothing about where the verify gate runs, about the farm machine septim, or about its Go build cache. The asker wants either a repair of septim (such as clearing its Go build cache) or this run's verify placed on the local machine. Both need a view beyond this run, of a shared farm machine or of gate placement, and the repair may need the operator's hands, so it is the orch's to decide. The asker reports (not verified here) that the vet tier0 compiler panic in internal/hubforge reproduced 3 times on septim, that the same vet and 'lym gate test --gate code-burler-fix --host local' pass locally on HEAD 636837b2b, and that it has no code change to make. It infers, without proof, a fault on septim.
+- 12-23 17:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 17:49 settle by ly:RELAY: started an answerer for question #11175 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-23 17:34 settle by ly:RELAY: dropped the run-watch item of gate-outputs-agents-guess-at, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-23 17:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-23 17:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-23 17:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation: the one open BLOCKING entry, join-parts-slot-wait-per-part (F8), is not deferred by the fixer report, the accept is closed and the segment's continue is open, so one more round checks the fix.
+- 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
 
 ## T1 fork-git-audit-by-result
 
@@ -21,21 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
 - 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
-
-## gate-outputs-agents-guess-at
-
-- 12-23 17:51 settle by ly:RELAY: handed question #11182 on to ly:orch, because the answerer escalated: The run's records do not answer this: the board entry and decision-record.md say nothing about merging main, `lym fabric merge-in` or #11179, and the run has no plan directory. The asker needs the parent to run `lym fabric merge-in main` for this run's worktree, which the asker reports is refused from its task session, or to name another way to merge; that is an action on the run and a view across runs, which only the orch has. As the asker reports it: the worktree is committed at HEAD 636837b2b with nothing merged, and its dry merge shows one conflict, internal/loomcli/wiring.go, to be resolved by keeping main's Webster removal plus this task's change (the marker edit in 636837b2b equals main's line, so it needs no drop). After the merge the asker waits to be told to rerun the gate.
-- 12-23 17:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 17:51 settle by ly:RELAY: started an answerer for question #11182 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-23 17:50 settle by ly:RELAY: relayed ly:orch's answer to question #11175 to ly:gate-outputs-agents-guess-at:code-burler-fix, because the orch answered the forward of the question
-- 12-23 17:50 settle by ly:RELAY: handed question #11175 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry and the decision record (Goal only; Scope, Decisions and Constraints are empty, and the run has no plan directory) say nothing about where the verify gate runs, about the farm machine septim, or about its Go build cache. The asker wants either a repair of septim (such as clearing its Go build cache) or this run's verify placed on the local machine. Both need a view beyond this run, of a shared farm machine or of gate placement, and the repair may need the operator's hands, so it is the orch's to decide. The asker reports (not verified here) that the vet tier0 compiler panic in internal/hubforge reproduced 3 times on septim, that the same vet and 'lym gate test --gate code-burler-fix --host local' pass locally on HEAD 636837b2b, and that it has no code change to make. It infers, without proof, a fault on septim.
-- 12-23 17:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 17:49 settle by ly:RELAY: started an answerer for question #11175 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-23 17:34 settle by ly:RELAY: dropped the run-watch item of gate-outputs-agents-guess-at, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 17:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-23 17:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-23 17:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation: the one open BLOCKING entry, join-parts-slot-wait-per-part (F8), is not deferred by the fixer report, the accept is closed and the segment's continue is open, so one more round checks the fix.
-- 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
 
 ## T2 retro-reads-every-account
 
