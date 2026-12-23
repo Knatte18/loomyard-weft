@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,36 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/weaver-takes-added-cards/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-23T14:27:03Z",
+      "started_at": "2026-12-23T14:04:44Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T14:23:36.486900273Z",
+          "end": "2026-12-23T14:23:36.500205222Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T14:23:36.559402771Z",
+          "end": "2026-12-23T14:27:02.780105566Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-23T14:27:02.846470892Z",
+          "end": "2026-12-23T14:27:02.87642562Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
