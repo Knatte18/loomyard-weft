@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:14:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:15:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 deploy-as-task
+
+- 12-23 19:15 board-write by ly:orch: created F1 deploy-as-task (note), because Proposed by the operator in chat on 2026-12-23
 
 ## P3 unattended-nights
 
