@@ -1,7 +1,7 @@
 # Card 3 — A farm offers one slot pool to all its senders
 
 **Create:**
-- `plan:lymnet/peerengine_test#TestSeveralSendersShareTheMachinesOnePool` -> `func TestSeveralSendersShareTheMachinesOnePool(t *testing.T)`
+- `lymnet/peerengine_test#TestSeveralSendersShareTheMachinesOnePool`
 
 **Edit:**
 - `lymnet/peerengine#Peer`

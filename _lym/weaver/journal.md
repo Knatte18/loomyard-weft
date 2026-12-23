@@ -26,3 +26,20 @@ Reads:
 - `lymnet/peerengine/pending.go` lines 145-247: DiscoveryKey, the marks on keys and removePeerKey
 - `lymnet/peerengine/offer.go` lines 280-400: ensurePeerKey, PeerPrivateKey and PeerKeyText
 - `lymnet/peerservice/meeting_integration_test.go` lines 106-200: the pair helpers startPair, startPairOnPort, recheck and fire
+
+## Batch 03-one-slot-pool, attempt 1
+
+Commits: 056ac3a5e (card), ca2b0df56 (made during the first gate call by its automatic fixer: RAM root start fixture records the pool, comment lines rewrapped), 696f4ba87 (capacity cases folded into an existing subtest, to keep internal/peercli's test count at the merge base).
+The card gate passed at 696f4ba87; TestPeerLinkFlows and the other live farm flows of internal/gatecli were run by their own tier1 call and passed (35 of 35).
+pattern/PATTERN-peer-join.md:42 still says a change of an approved peer's "slot cap" goes through `lym peer slots`; left for the declared PATTERN change.
+lymnet is its own module: compile-check it with `go -C lymnet vet ./<package>`.
+
+Reads:
+- `lymnet/peerengine/record.go`: Record.Slots is the machine's pool; Approve sets it when positive; SetSlots(dirs, slots, farmUser) replaces it.
+- `lymnet/peerengine/policy.go`: Policy.Slots and Policy.Pool(), 0 with no peer, else at least 1; PolicyPeer holds no cap.
+- `lymnet/farmserve/scheduler.go`: The scheduler grants the queue head inside the pool alone; request, resize and leaseSlots take no share.
+- `lymnet/farmserve/peers.go`: admit returns the verdict and refusal and resizes the pool to the policy's.
+- `internal/peercli/approve.go`: Approval asks for the pool only while the record holds none.
+- `internal/peercli/slots.go`: `lym peer slots <count>` sets the pool.
+- `internal/peercli/cli_test.go`: TestPeerVerbs drives the peer verbs through a harness; the package's test count is budgeted.
+- `lymnet/testkit/farmkit/probes.go`: PeerPolicy(slots) is the policy of the kit's peer over a pool of slots.
