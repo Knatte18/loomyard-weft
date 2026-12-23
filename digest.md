@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## away-for-auto-and-slack
 
+- 12-23 20:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 20:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-23 20:05 settle by arbiter: circling accept: Code-Bouncer round 2, because F3: the gap stays accepted, as the round 1 ruling on the same finding (then F8) says and Known limits of the change description states: a beam removed without the relay retiring its orch leaves its away state behind; no removal is built and no fixer work is left. F1 and F2 are fixed in f3ab415bd, dc5b1312b and 078b5ca32. No BLOCKING finding is open and the brief names no refusal.
 - 12-23 19:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
