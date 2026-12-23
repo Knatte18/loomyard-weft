@@ -38,4 +38,12 @@ Source: `docs/research/retro/retro-20261223-153109/report.md`, proposal 3.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - helplint-reassigned-parameter-marked-whole (class design, severity MEDIUM, open in rounds 1)
+  - helplint-text-dropped-silently (class design, severity MEDIUM, open in rounds 1)
+  - partly-read-texts-not-told-to-writer (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
