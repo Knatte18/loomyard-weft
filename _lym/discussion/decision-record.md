@@ -34,6 +34,12 @@ A table test over the pure rule: no measurement, one, several, a small block, an
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-23): The leads of a rewrite are part of this task
+
+Decision: On the operator's word of 2026-12-23 this task also makes the leads of lym rewrite ready, in contracts/specs/rewrite-coordinator-spec.md and the shell rule it meets. 1) The spec starts each lead with lym shuttle run as a background command, while edit-directive.md in contracts/stencils/engine/claude and its codex counterpart say 'Never start a background or detached process from the shell'. Settle the two so they agree: the coordinator may start its leads, and knows by which means, such as the background mode of its shell tool; the rule against stray background processes stays for everything else. 2) The agreement with the operator in step 1 of the spec also settles how many leads run at once, with 6 as the default. 3) A lead checks that its skills are loaded before it starts a worker; when one is missing, it starts none, writes which in its report and ends. 4) A round starts with one lead on one area, and the coordinator starts the others once that area's blocks pass their checks.
+
+Rationale: The operator wants it in this task and not in one of its own. Both parts change the same spec, the shell rule can stop the coordinator, and lym shuttle run skips a skill that fails to load with a logged warning alone.
+
 ## Constraints
 
 ## Auto-mode assumptions
