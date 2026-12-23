@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:10:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:11:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P3 unattended-nights
+
+- 12-23 18:11 board-write by ly:orch: changed P3 unattended-nights: brief, title, because The operator said 2026-12-23 that this holds at any time they are away, not only overnight
 
 ## card-gate-stale-fixer-reply
 
@@ -673,5 +677,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 19:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 18:36 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 18:36 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T7 revert-landing-fabric-cut
-- 12-22 18:11 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
