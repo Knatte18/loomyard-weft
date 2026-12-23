@@ -1,6 +1,6 @@
 # Stop Code-Review from reviewing the change description that Describe writes anew
 
-`code-review-skips-description` · Task · enhancement, loom, landing, stencil · landing · Finalize
+`code-review-skips-description` · Task · enhancement, loom, landing, stencil · done
 
 Code-Review spends findings on a change description that the Describe row then writes anew.
 
