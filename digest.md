@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:06:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:06:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 rewrite-leads-start-safely
 
+- 12-23 18:06 board-write by ly:orch: changed T13 rewrite-leads-start-safely: released, status draft → none, because The operator asked for the change, 2026-12-23
 - 12-23 18:06 board-write by ly:orch: created T13 rewrite-leads-start-safely (task), because The operator asked for a settable number of leads and correct skills in them, 2026-12-23
 
 ## rewrite-rate-from-pilot
