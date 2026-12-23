@@ -17,6 +17,8 @@ but several seats and features refuse or fall short on it.
 - Subagents: Codex runs no subagent whose calls reach the hooks.
 - Resume: Codex mints its session id at the first turn, so the resume line starts nothing.
 - Liveness reads unproven, since Codex has no session registry.
+- Session beat: a Codex session never touches `shuttleengine.SessionBeatFileName`,
+  so a Codex llm driver inside one tool call longer than `shedverbs.DriverBeatStale` can read as not driving.
 - Cost: Codex implements no `MessagePricer`, so its dollar cost stays unknown.
 - No fork audit and no transcript reading.
 
