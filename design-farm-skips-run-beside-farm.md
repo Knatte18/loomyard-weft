@@ -2,8 +2,6 @@
 
 `farm-skips-run-beside-farm` · Task · enhancement, gate, farm
 
-Depends on: [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md)
-
 ## Goal
 
 A gate call placed on the farm no longer waits for the farm to finish before it runs, on this machine, the tests the farm skips for a program or host capability it lacks.

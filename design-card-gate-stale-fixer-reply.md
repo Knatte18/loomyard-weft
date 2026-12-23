@@ -2,8 +2,6 @@
 
 `card-gate-stale-fixer-reply` · Task · bug, gate, weaver
 
-Depends on: [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md)
-
 Three card gate defects from the test-cut-cli-misc run.
 
 ## Stale fixer reply (issue #535)
