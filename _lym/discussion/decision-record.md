@@ -94,7 +94,13 @@ It links with each without asking.
 It learns a peer's name and key only over a connection whose far address its own tailnet status lists for such a node.
 It records the peer with that node's stable id, the `ID` field of `tailscale status --json`.
 
-- Every later connection proves the recorded key: each side signs the other's nonce with its key for that peer.
+- Every later connection proves the recorded key, except one that carries signed releases alone (D15).
+  The two sides exchange fresh ephemeral X25519 shares.
+  Each side signs these with its key for that peer, under a fixed label of this protocol:
+  both shares, both machine names as this connection states them, both public keys and which side dialled.
+- Every frame after the two proofs is encrypted and authenticated with keys derived from that exchange,
+  on the link and on each farm connection between the two peer services.
+  So a process that relays the proof can neither read nor change what follows.
 - A key learned from a tailnet answer counts as recorded once a connection has proved it.
   A key from today's approval (D15) or from an SSH join (D5) counts as recorded at once.
   Until a learned key is recorded, the next answer from that node replaces it.
@@ -117,6 +123,8 @@ Bound: two groups can join as a new machine, and Open risks says what that grant
 whoever can add an untagged node to the operator's own tailnet user,
 and any process that can send from a node already listed there.
 Neither can take a known peer's entry.
+A process of the second group can relay or cut a known peer's connection, and gains nothing by relaying it.
+One that strips the proof from what it relays leaves a link that carries signed releases alone (D15).
 
 ### D4 — A WSL distribution reads its Windows host's tailnet status
 
@@ -189,7 +197,8 @@ That holds for an agent on the far machine too, when it can log in there over SS
 ### D6 — One kind of connection carries everything, opened by the side that can
 
 Two linked machines talk only through their peer services.
-Each connection opens with the key proof and then says what it is: the link itself, or a farm connection for one hub.
+Each connection opens with the key proof, except D15's release-only link.
+It then says what it is: the link itself, or a farm connection for one hub.
 
 - On a tailnet either side dials the other's discovery port, and the sender opens the farm connections.
 - Over SSH the side that holds the login opens every session, for both directions of gate runs.
@@ -205,7 +214,9 @@ Where both kinds are possible the tailnet one is used, and SSH stands in while i
 A peer service that dies cuts the runs it relays.
 Such a run ends with no verdict and goes the way a failed farm attempt goes today.
 
-Rationale: `farmwire` authenticates and does not encrypt, so every byte now travels inside Tailscale or SSH.
+Rationale: today's `farmwire` authenticates and does not encrypt, so every byte now travels inside Tailscale or SSH.
+A proven connection between two peer services also encrypts by itself (D3),
+since a tailnet address does not tell apart the processes on its node.
 Direction stops mattering, since neither end's role depends on who dialled.
 This replaces the direct dial to the listener, the reverse forward with its pinned ports
 and the own-user relay session per hub.
@@ -246,9 +257,13 @@ When the server put in through the login fails, the peer service puts the releas
 
 - An install by the new build first keeps the release it replaces beside the release directory,
   with its manifest, signature, plugin tar and `lym`.
-  On the machine that signs releases the deploy keeps it, since no install runs there.
   The swap back sends that copy.
-  A replaced release that was refused is not kept, and the earlier copy then stays.
+  A release is kept only when the installed `lym` hashes to that release's manifest
+  and the farm user's server has reported running that release.
+  The peer service records the serial the server reports, so whatever installs next can read it.
+  Otherwise the earlier copy stays, as it does when the replaced release was refused.
+- On the machine that signs releases no install runs, so the deploy takes the copy by the same rule.
+  It does so before it puts the new `lym` in place, since that comes before the release gate and the signing.
 - Before the swap back, the peer service records the failed release's serial as refused for the farm user
   and withdraws it from the release share.
   Until a newer release arrives it shares none, and it puts in none but the kept copy.
@@ -260,6 +275,7 @@ When the server put in through the login fails, the peer service puts the releas
   Nothing is recorded as refused there, and the peer service goes on trying to start the server.
   `lym peer list` names the failed release and the server's log, which takes root to read,
   with two ways forward: mend the cause on that machine, or deploy a newer release.
+  The same holds at any later upgrade of a farm that has no kept copy yet.
 
 Senders no longer deploy to a farm.
 A farm server takes its release key from its own machine and never from a caller.
@@ -423,7 +439,8 @@ That first `lym peer join`, run with no role flags, gives this result:
 The join shows this role, the limit per hub that it ends and the pool before the yes.
 
 A link to a machine whose build knows no key proof carries releases alone.
-The proof therefore travels as added fields in today's frames, which an older build ignores.
+The shares and signatures of the proof (D3) therefore travel as added fields in today's frames,
+which an older build ignores, and encryption starts only once both sides have proved their keys.
 So the signed release reaches the other machine, and gate runs start again once the peer service on both runs it.
 While the builds differ, the skew rule of `farm-faults-are-infra-faults` holds.
 
@@ -432,8 +449,24 @@ One whose machine got the new build from a deploy or by hand would keep running 
 The first deploy of the new build, `lym peer join` and the far side's `lym peer admit` (D5)
 therefore each restart a peer service that has recorded no build (D7).
 The deploy tool runs from the deployed checkout, so its new code does this at the first upgrade.
+It checks for such a service after every production deploy that installed `lym`:
+also on a machine with no release key, after a failed release gate and when HEAD moved.
+
+A hub's farm listener and an own-user farm server install releases too.
+Today's peer service counts a release so installed as current, and would never restart for it.
+So the start of a farm listener and the start of an own-user farm server, each by the new build,
+also restart a peer service that has recorded no build.
+`lym` does this where it starts the listener, and not the package `lymnet/farmlisten`,
+which may not import the unit code of the farm layer.
+The own-user server's first process does it before it enters its namespaces.
+A machine that starts neither after such an install keeps today's peer service
+until one of the other steps here or a boot; `lym peer join` is the step the operator can always take.
+
+The `lym` that does the restart is the installed production one, and the deploy restarts for the `lym` it installed.
+The service's unit runs the installed `lym`, so a dev build would only bring today's build back.
 None of them restarts a service that runs outside its systemd unit.
 Each then names the way forward: end that `lym farm peer-service` process and run `lym machine start`.
+A start with no terminal names it in its log, and `lym peer list` names it too.
 
 A pair joined today over SSH alone has no such link.
 The operator installs the new `lym` on both machines and runs `lym peer join --ssh` once.
@@ -476,7 +509,9 @@ Rationale: The operator has not read this design yet, so dropping a fix of today
 
 ## Constraints
 
-- `farmwire` has a keyed MAC and no encryption, so no connection of it may cross a network outside Tailscale or SSH.
+- Today's `farmwire` has a keyed MAC and no encryption,
+  so no connection of it may cross a network outside Tailscale or SSH.
+  A proven connection between two peer services adds its own encryption (D3), and still crosses no other network.
 - An unprivileged user namespace refuses the `noswap` mount option of tmpfs, so D13 cannot use it in own-user mode.
   Observed on Linux 7.3.0: `unshare -Urm` mounts a plain tmpfs and refuses one with `-o noswap`.
 - `MemorySwapMax=` sets the cgroup's swap limit, systemd.resource-control(5), added in version 232.
@@ -516,10 +551,6 @@ Rationale: The operator has not read this design yet, so dropping a fix of today
   It would also need a signed admission that members pass on to each other, so that one yes counts everywhere.
   A link over SSH needs no such yes, since the operator's login on the far machine is one.
   Should the operator choose it, D3 gains that condition and the other decisions stand.
-- **The entry `machine-start-fa-followup-a9db22` is overtaken.**
-  It gates `lym peer start` and the boot unit on an accepted hub and changes `lym peer approve`.
-  D2 and D7 start the farm server by role, and D14 removes the approval.
-  It is queued to run before this work: should it still run, or be dropped?
 
 ## Acceptance criteria
 
@@ -537,6 +568,8 @@ Behavior, held by extending the tests named or their successors:
   A known name with an unproven new key is refused, from the same node and from another.
   A renamed machine that proves its key keeps its entry.
   Two machines behind a proxy that hides the source learn each other by dialling, and record no caller as a peer.
+  A relay that passes the frames of two known peers on and changes one frame after the proof has its connection ended.
+  A proof made for one connection is refused on another.
 - D5, D6: one new flow test at `tier1` runs two peer services over a real local sshd.
   Only one side can log in, and a farm connection passes in each direction.
   A hub with `gate.farm.enabled` false is not named to the peer.
@@ -567,8 +600,8 @@ Review checks:
 - Review: D16 the glossary lines read as D16 gives them, and no message or doc calls a machine approved.
 - Review: D13 `docs/gate-farm.md` says what swap means for a farm, with and without the systemd unit,
   and that a laptop that hibernates writes the RAM root to disk with the rest of its memory.
-- Review: D15 the deploy tool, `lym peer join` and `lym peer admit` restart a peer service of today's build,
-  or name the way forward.
+- Review: D15 the deploy tool, `lym peer join`, `lym peer admit`, the start of a farm listener
+  and the start of an own-user farm server each restart a peer service of today's build, or name the way forward.
 
 Live trial, run by the operator after landing, its result a study under `docs/research/`:
 
@@ -585,7 +618,7 @@ Live trial, run by the operator after landing, its result a study under `docs/re
 
 ## PATTERN changes
 
-- `PATTERN-peer-join` — changes: Joining a peer: only the operator's `lym peer join` at a terminal, with a role; a peer's key comes only from the operator's own untagged tailnet nodes or SSH login, proven by every connection; release key pinned only in a join; farm keys only via `AuthorizedKeysCommand`. (test)
+- `PATTERN-peer-join` — changes: Joining a peer: only the operator's `lym peer join` at a terminal, with a role; keys only from their untagged tailnet nodes, SSH or an old approval, proven on every connection but a release-only one; release key pinned only in a join; farm keys only via `AuthorizedKeysCommand`. (test)
 - `PATTERN-gate-farm` — changes: Peer tier runs: only `farmlisten` to `farmserve` over `farmwire`, carried by the two peer services inside Tailscale or SSH; each machine enforces its own role; only the run's inputs travel; RAM and loopback only, no `/run`, vsock or root. (test)
 - `PATTERN-agent-addressing` — changes: Naming or messaging an agent: names via `internal/agentname`, messages only through creel; authority only for the orch of a trusted hub or of a machine the operator named as trusted, never by a peer link alone. (test)
 
