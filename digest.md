@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:28:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:31:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-fabriccore-small-tables
+
+- 12-23 16:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F4 ruled: the decision record's D1, D2 and D7 ask for these removals and are their cause; with the change description's lists they stand in place of a measured cause, and no trailer is added. The ruling leaves no fixer work, round 1 has no BLOCKING finding, F1 to F3 and F5 to F8 are fixed, and the gate is green on the fixed tree.
+- 12-23 15:50 settle by ly:RELAY: relayed the answerer's answer to question #11106 to ly:cut-fabriccore-small-tables:darn, because the answerer answered within the run's records
+- 12-23 15:49 settle by ly:RELAY: started an answerer for question #11106 from ly:cut-fabriccore-small-tables:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 15:48 board-write by operator: replaced the decision record of T19 cut-fabriccore-small-tables
+- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-23 14:01 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## deploy-gate-before-install
 
@@ -84,15 +94,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T24 cut-teardown-tests: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 - 12-23 07:38 board-write by ly:orch: changed T24 cut-teardown-tests: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
-
-## cut-fabriccore-small-tables
-
-- 12-23 15:50 settle by ly:RELAY: relayed the answerer's answer to question #11106 to ly:cut-fabriccore-small-tables:darn, because the answerer answered within the run's records
-- 12-23 15:49 settle by ly:RELAY: started an answerer for question #11106 from ly:cut-fabriccore-small-tables:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 15:48 board-write by operator: replaced the decision record of T19 cut-fabriccore-small-tables
-- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## cut-gitrepo-dead-push-reads
 
@@ -521,8 +522,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:36 settle by ly:orch: goto Finalize, because The rise comes from the machine, not the change: TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker skips on Septim, which set the 335-process baseline, and runs on Neve, where runs of other tasks from before this one measured the same 700 processes and 577 git calls; the rise is now stated
 - 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 16:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-22 16:31 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## Events with no entry
 
