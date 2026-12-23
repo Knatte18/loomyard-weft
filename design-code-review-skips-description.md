@@ -1,6 +1,6 @@
 # Stop Code-Review from reviewing the change description that Describe writes anew
 
-`code-review-skips-description` · Task · enhancement, loom, landing, stencil · running · Code-Burler-Fix
+`code-review-skips-description` · Task · enhancement, loom, landing, stencil · running · Code-Bouncer
 
 Code-Review spends findings on a change description that the Describe row then writes anew.
 
