@@ -1,0 +1,16 @@
+{
+  "slug": "code-review-skips-description",
+  "handle": "T6",
+  "title": "Stop Code-Review from reviewing the change description that Describe writes anew",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5fdb3be4401c0093eec613cbe95edabd7096115f",
+  "landing_time": "2026-12-23T18:19:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
