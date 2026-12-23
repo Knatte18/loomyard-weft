@@ -1,6 +1,6 @@
 # gitrepo: remove the dead push code and fold the read, parity and tree stream tests
 
-`cut-gitrepo-dead-push-reads` · Task · enhancement, git · running · Darn-Write
+`cut-gitrepo-dead-push-reads` · Task · enhancement, git · running · Drift-Verify
 
 Decision record: [Sketch](decision-cut-gitrepo-dead-push-reads.md)
 
