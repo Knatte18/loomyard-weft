@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-23T13:56:01Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/scribe-skill-switch/_lym/landing/summary.md",
+      "at": "2026-12-23T14:02:34Z",
+      "started_at": "2026-12-23T13:56:02Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T14:00:47.122345928Z",
+          "end": "2026-12-23T14:00:47.176521053Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T14:00:47.398528131Z",
+          "end": "2026-12-23T14:02:32.477750874Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T14:02:32.566977102Z",
+          "end": "2026-12-23T14:02:32.572666232Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T14:02:32.653688261Z",
+          "end": "2026-12-23T14:02:32.854349714Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T14:02:32.938558498Z",
+          "end": "2026-12-23T14:02:32.938736139Z"
+        }
+      ]
     }
   ],
   "product": {
