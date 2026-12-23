@@ -1153,7 +1153,8 @@
       "released": "2026-12-23T14:43:29Z",
       "profile": "light",
       "discussed": true,
-      "record_body_sha256": "8f14d094f5a9c5e098a736a436a3da592ad61e0277f10bfa58ffa9fcfb279569"
+      "record_body_sha256": "8f14d094f5a9c5e098a736a436a3da592ad61e0277f10bfa58ffa9fcfb279569",
+      "parked": "parked by the operator, 2026-12-23: not to start until the operator lifts it"
     },
     {
       "id": 3278,
