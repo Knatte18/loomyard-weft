@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 15:29 UTC; every age below is as of then.
+Rendered 2026-12-23 15:31 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -69,7 +69,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | **Driver liveness record kept fresh during a long tool call** | [`dobby-pass-wave-followup-b9e723`](design-dobby-pass-wave-followup-b9e723.md) | darn · solid | T14<br>T6<br>T15 |  |  | 3d<br>1d | dobby, batten |
 
-## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (11)
+## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (12)
 
 [`test-cut`](design-test-cut.md) · Age 4d · Owner `neve`
 
@@ -109,6 +109,12 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26 |  |  | 7h<br>7h | landing |
 
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T9 | `draft` **Remove Webster and build every plan with Weaver**<br>• Move the few things Weaver and other code still use out of the webster packages, then delete Webster, its command, config, stencils and tests. | [`remove-webster`](design-remove-webster.md) | darn · solid | T10 |  |  | 0m<br>0m | webster, weaver, loom, shed |
+
 ## [P0 Root: entries under no project](project-root.md) (13)
 
 Owner `neve`
@@ -117,10 +123,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate**<br>• Class farm-side faults as infrastructure faults, retried on the farm and never handed to a fixer | [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md) | darn | Darn-Write | neve |  | 3d<br>3d | farm, gate, landing |
-| T3 | **Keep nothing twice across a compact, and call the orch file the handoff**<br>• The text after /compact leaves out old messages and what the handoff, role file, heddle and board hold; every shipped text says handoff in place of orch note. | [`compact-keeps-nothing-twice`](design-compact-keeps-nothing-twice.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 18m<br>18m | orch, stencil |
+| T2 | **Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate**<br>• Class farm-side faults as infrastructure faults, retried on the farm and never handed to a fixer | [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md) | darn | Darn-Write | neve | `B [2]` | 3d<br>3d | farm, gate, landing |
+| T3 | **Keep nothing twice across a compact, and call the orch file the handoff**<br>• The text after /compact leaves out old messages and what the handoff, role file, heddle and board hold; every shipped text says handoff in place of orch note. | [`compact-keeps-nothing-twice`](design-compact-keeps-nothing-twice.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 20m<br>20m | orch, stencil |
 | T6 | **Close a beam whose pull request is merged without a merge-in, and finalize it on its own** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | Darn-Write | neve | `B [2]` | 3d<br>3d | landing, dobby |
-| T7 | **Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text**<br>• Three commands, new, divide and check, at most 1,500 lines with tests; everything else is instructions to the coordinator | [`rewrite-command`](design-rewrite-command.md) | darn · light | Darn-Write | neve | `B [2]` | 29m<br>29m | loom, shuttle, docs |
+| T7 | **Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text**<br>• Three commands, new, divide and check, at most 1,500 lines with tests; everything else is instructions to the coordinator | [`rewrite-command`](design-rewrite-command.md) | darn · light | Darn-Write | neve | `B [2]` | 31m<br>31m | loom, shuttle, docs |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3d<br>3d | fsutil, heddle |
 
 ### Layer A (3)
@@ -141,13 +147,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T5<br>T28<br>T29<br>T30<br>T31 |  |  | 1h<br>54m | profiles, docs |
+| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T5<br>T28<br>T29<br>T30<br>T31 |  |  | 1h<br>56m | profiles, docs |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 55m<br>54m | lint |
+| T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 57m<br>56m | lint |
 
 ### Operator steps (1)
 
