@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "5179cca11bf4a6e6082aab239a63c4ca6857fd57",
+  "added_decisions": [
+    {
+      "title": "One auto button in place of halts and full",
+      "digest": "7441c43162d155f89a70494a567a1044b86b6491e827ace9958a8d371bc5175d"
+    }
+  ],
+  "ruling_digests": [
+    "b271b1206bcc95c0c8b0b96dba6f8273cdca58713636d7fbbd796fecdbf59942",
+    "ed17fcdf5c71bf356bd544479607cc75c55b46bbbdf55984984083c25440515f"
+  ]
+}
