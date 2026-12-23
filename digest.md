@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:15:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:15:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 deploy-as-task
 
+- 12-23 19:15 board-write by ly:orch: changed F1 deploy-as-task: body, brief, title, because The operator proposed a section and a D handle of its own in chat on 2026-12-23
 - 12-23 19:15 board-write by ly:orch: created F1 deploy-as-task (note), because Proposed by the operator in chat on 2026-12-23
 
 ## P3 unattended-nights
@@ -660,8 +661,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 06:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 06:28 settle by ly:orch: hold lift, because operator, 2026-12-23: lift the pause on T3
-- 12-22 19:15 settle by ly:orch: hold: Operator 2026-12-22: only tent-out-4-sessions finishes; nothing else runs until the operator says so, because Operator 2026-12-22: only tent-out-4-sessions finishes; nothing else runs until the operator says so
-- 12-22 19:15 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## tent-out-5-rest
 
