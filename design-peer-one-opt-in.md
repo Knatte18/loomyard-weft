@@ -1,6 +1,6 @@
 # Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN
 
-`peer-one-opt-in` · Task · sketch, farm, gate · running · Record-Write
+`peer-one-opt-in` · Task · sketch, farm, gate · running · Raddle-Write
 
 Decision record: [Sketch](decision-peer-one-opt-in.md)
 
