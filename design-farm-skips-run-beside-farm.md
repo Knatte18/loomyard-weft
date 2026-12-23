@@ -1,6 +1,6 @@
 # Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate
 
-`farm-skips-run-beside-farm` · Task · enhancement, gate, farm · running · Drift-Recheck
+`farm-skips-run-beside-farm` · Task · enhancement, gate, farm · running · Describe
 
 ## Goal
 
