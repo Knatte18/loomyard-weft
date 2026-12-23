@@ -880,7 +880,7 @@
       "isolated": false,
       "brief": "Show the farm state in the one window that holds WSL up, and say that closing it stops the farm",
       "body": "## Seen\n\nOn 2026-12-23 the operator could not tell from Septim's screen whether the farm ran.\nThe logon task `lym farm logon` opens a console that prints nothing.\nThe operator may have closed it, and the farm went away about then: Windows still answered, while the connection to WSL was reset.\nAn earlier window told them that the farm was running.\n\n## Cause\n\nThe logon steps in `lymnet/peerengine/windowssetup.go` open the window `lymfarm SSH`, which runs only `sleep infinity`.\nIt holds WSL up, and closing it can stop WSL and the farm with it. Nothing in the window says so.\nThe window that shows the farm's runs, `lymfarm watch`, is opened by the Windows setup script alone and not at logon,\nso it is gone after a restart of the machine.\n\n## Wanted\n\n- One window on the farm machine, opened at logon, that holds WSL up and shows the farm's state at all times.\n- Its first line says in plain words whether the farm is up, and that closing the window stops the farm.\n- It shows which machines are connected and what runs for them, as `lym farm watch` does,\n  and says plainly when no machine is connected, when nothing runs and when the farm server is not running.\n- A failing watch never ends the hold on WSL.\n- A machine set up today gets the new window by the setup step `lym peer start` names as lacking.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-23T13:55:16Z",
       "revised": "2026-12-23T14:01:32Z",
       "released": "2026-12-23T14:01:36Z",
