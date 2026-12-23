@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:33:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T21:18:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-carried-farm-runs
+
+- 12-23 21:18 run-start by ly:DOBBY: started the run's first pass
+- 12-23 18:02 board-write by ly:orch: changed T28 peer-carried-farm-runs: depends_on, because Both change internal/gatecli, and the test cut is smaller
 
 ## script-entries
 
@@ -235,10 +240,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:07 board-write by ly:orch: removed T13 rewrite-leads-start-safely, because Its whole content went into rewrite-rate-from-pilot by a recorded decision, on the operator word of 2026-12-23
 - 12-23 18:06 board-write by ly:orch: changed T13 rewrite-leads-start-safely: released, status draft → none, because The operator asked for the change, 2026-12-23
 - 12-23 18:06 board-write by ly:orch: created T13 rewrite-leads-start-safely (task), because The operator asked for a settable number of leads and correct skills in them, 2026-12-23
-
-## T28 peer-carried-farm-runs
-
-- 12-23 18:02 board-write by ly:orch: changed T28 peer-carried-farm-runs: depends_on, because Both change internal/gatecli, and the test cut is smaller
 
 ## T17 dobby-pass-wave-followup-b9e723
 
