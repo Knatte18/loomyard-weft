@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:01:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:01:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 farm-window-says-nothing
 
+- 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: profile none → light, because Size and paths read from the body: the Windows setup and logon steps, the watch, and their docs
 - 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: handle B1 → T9, kind note → task, recipe none → darn, status none → draft, because The operator approved making it a task and releasing it now (2026-12-23)
 - 12-23 13:55 board-write by ly:orch: created B1 farm-window-says-nothing (note), because the operator could not tell whether the farm ran (2026-12-23)
 
