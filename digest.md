@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T08:51:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 repo-rewrite
+## repo-rewrite
 
+- 12-23 08:51 landing by ly:DOBBY: repo-rewrite: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get repo-rewrite shows it
 - 12-23 08:50 board-write by operator: changed S1 repo-rewrite: handle T3 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-23 08:50 board-write by operator: changed T3 repo-rewrite: discussed, record_body_sha256
 - 12-23 08:48 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
