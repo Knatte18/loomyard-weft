@@ -1,6 +1,6 @@
 # fabriccli: gather the hub tests in the add, push and sync flow and delete the rest
 
-`cut-fabriccli-flows` · Task · enhancement, fabric · running · Code-Burler-Review
+`cut-fabriccli-flows` · Task · enhancement, fabric · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-cut-fabriccli-flows.md)
 
