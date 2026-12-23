@@ -1,6 +1,6 @@
 # Show the full hub name on the desktop shortcuts
 
-`launcher-full-names` · Task · enhancement, desktop, dobby · running · Drift-Recheck
+`launcher-full-names` · Task · enhancement, desktop, dobby · running · Describe
 
 ## Seen
 
