@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  The cause is circling: one finding of round 1, the farm's swap back (F3, ledger key `swap-back-has-no-earlier-release`), returned in round 2 as MEDIUM.
+  The returned finding is right, so an accept on the ground that it is wrong is not open.
+  I checked its facts in the code: `tools/deploy/main.go` installs `lym` before the release gate and can return with no release written,
+  `lymnet/peerengine/login.go` refuses a `lym` that does not hash to the manifest,
+  and `storeRelease` in `lymnet/lymrelease/install.go` replaces the stored release at every install of another one.
+  The fix is converging: round 1 had 26 findings and round 2 has 3, and the fixer reports all three as fixed.
+  D7 now keeps a release only when the installed `lym` hashes to its manifest and the farm user's server has reported running it,
+  and the deploy takes the copy before it puts the new `lym` in place, which is what F3 asked for.
+  The verifier confirmed the two BLOCKING findings, F1 and F2, as closed, but it did not list F3.
+  No reviewer has read the round 2 fixes, and F1's fix is a new key exchange in D3, so one more round is worth its cost.
+  The round is below the hard cap.
+  I recorded no decision, since the record already holds the answer to F3 and no open question is left for one to settle.
+verbs:
+  - |-
+    lym loom circling continue peer-one-opt-in --why "F3 (swap-back copy) was a true finding and D7 now answers it; findings fell from 26 to 3 and all three are fixed. No reviewer has read the round 2 fixes, the new key exchange in D3 among them, and the round is below the hard cap."
