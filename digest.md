@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:21:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:25:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-command
+
+- 12-23 16:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 15:03 settle by ly:orch: decision add: Agents sort out a crashed or failed block, without a procedure, because The operator said on 2026-12-23 that this happened in the last rewrite and went fine: the agents find out quickly what a crashed agent did, and the whole rewrite is orchestrated by an agent, not by lym.
+- 12-23 15:00 board-write by ly:orch: changed T7 rewrite-command: released, because The operator said on 2026-12-23 that the rewrite tool is to be written at once
+- 12-23 14:59 run-start by ly:DOBBY: started the run's first pass
+- 12-23 14:59 board-write by ly:orch: changed T7 rewrite-command: released, status draft → none, because The operator said on 2026-12-23 that the tool is to be written at once and approved this plan
+- 12-23 14:59 board-write by ly:orch: created T7 rewrite-command (task), because The operator approved on 2026-12-23 one small darn in place of the five tasks of the earlier split
 
 ## cut-fabriccli-flows
 
@@ -168,14 +177,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:52 board-write by ly:orch: changed T11 launcher-full-names: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: created T11 launcher-full-names (task), because operator 2026-12-23 asked for it as an enhancement to fix at once
 
-## rewrite-command
-
-- 12-23 15:03 settle by ly:orch: decision add: Agents sort out a crashed or failed block, without a procedure, because The operator said on 2026-12-23 that this happened in the last rewrite and went fine: the agents find out quickly what a crashed agent did, and the whole rewrite is orchestrated by an agent, not by lym.
-- 12-23 15:00 board-write by ly:orch: changed T7 rewrite-command: released, because The operator said on 2026-12-23 that the rewrite tool is to be written at once
-- 12-23 14:59 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:59 board-write by ly:orch: changed T7 rewrite-command: released, status draft → none, because The operator said on 2026-12-23 that the tool is to be written at once and approved this plan
-- 12-23 14:59 board-write by ly:orch: created T7 rewrite-command (task), because The operator approved on 2026-12-23 one small darn in place of the five tasks of the earlier split
-
 ## P2 rewrite-tool
 
 - 12-23 15:00 board-write by ly:orch: removed P2 rewrite-tool, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
@@ -336,7 +337,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released
 - 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
 - 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
-- 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
 
 ## merge-in-landing-old-commit
 
