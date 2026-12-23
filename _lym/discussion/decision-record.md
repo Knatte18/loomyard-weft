@@ -16,4 +16,13 @@ The arbiter of run heddle-launch-lacks-file-entries left this work outside the r
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - bounded-waits-without-holder (class design, severity MEDIUM, open in rounds 1)
+  - cleanup-orphan-age-reset-by-lock-write (class design, severity MEDIUM, open in rounds 1)
+  - holder-pid-namespace-and-reuse (class design, severity MEDIUM, open in rounds 1)
+  - holder-unrecorded-on-windows-unstated (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
