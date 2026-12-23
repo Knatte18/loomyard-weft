@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:50:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:50:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T21 rewrite-settle
@@ -478,6 +478,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 14:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:43 board-write by operator: created T12 rewrite-divide (task); created T21 rewrite-settle (task); created T34 rewrite-worker-checks (task); created T35 rewrite-spot-checks (task); created T36 rewrite-file-finish (task)
 - 12-23 14:42 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T5 peer-join-and-roles: depends_on; removed T12 dobby-pass-wave-c21aa2-decisions
