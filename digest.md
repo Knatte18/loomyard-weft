@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-one-opt-in
 
 - 12-23 14:19 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 14:19 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:19 board-write by operator: changed T7 peer-one-opt-in: status running · Raddle-File → done
 - 12-23 14:19 settle by ly:RELAY: relayed ly:orch's answer to question #11063 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
 - 12-23 14:18 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
