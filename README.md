@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 07:18 UTC; every age below is as of then.
+Rendered 2026-12-23 07:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN**<br>• Opted-in machines find each other and exchange gate runs by role, with no approval per pair | [`peer-one-opt-in`](design-peer-one-opt-in.md) | motif | starting · Worktree-Create | neve |  | 14h<br>0m | farm, gate |
+| T11 | **Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN**<br>• Opted-in machines find each other and exchange gate runs by role, with no approval per pair | [`peer-one-opt-in`](design-peer-one-opt-in.md) | motif | starting · Seed-Child | neve |  | 14h<br>0m | farm, gate |
 
 ## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (1)
 
