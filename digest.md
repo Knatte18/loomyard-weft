@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:11:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:13:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 deploy-for-rewrite-pilot
+
+- 12-23 20:13 board-write by ly:orch: changed U2 deploy-for-rewrite-pilot: status none → done, because deployed 03e5f4b2d, which holds 4c5459cd0 and the landing of away-for-auto-and-slack; release gate green
+- 12-23 19:48 board-write by ly:triage: changed U2 deploy-for-rewrite-pilot: triage_skip, because deploy-for-rewrite-pilot is type user, which lym board entry-types never makes a task
+- 12-23 19:48 board-write by ly:orch: created U2 deploy-for-rewrite-pilot (note), because the operator asked for a user note for the deploy that waits on T8, 2026-12-23
 
 ## away-for-auto-and-slack
 
@@ -59,11 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
-
-## U2 deploy-for-rewrite-pilot
-
-- 12-23 19:48 board-write by ly:triage: changed U2 deploy-for-rewrite-pilot: triage_skip, because deploy-for-rewrite-pilot is type user, which lym board entry-types never makes a task
-- 12-23 19:48 board-write by ly:orch: created U2 deploy-for-rewrite-pilot (note), because the operator asked for a user note for the deploy that waits on T8, 2026-12-23
 
 ## T2 rewrite-trial-rest
 
