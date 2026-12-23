@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:45:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:45:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 test-cut-fault-study-decisions
+
+- 12-23 17:45 board-write by ly:orch: removed F1 test-cut-fault-study-decisions, because decided: add no tests for the remaining gaps. Finalize refuses the same dirt itself, Store.Release compares the owner again, and the delete-order check only guards a plan whose build fails anyway if it misses one. Weaver has a clean-tree check before a batch is recorded, so the Webster gap has no counterpart to file
 
 ## cut-landing-finalize-flow
 
