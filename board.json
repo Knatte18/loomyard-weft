@@ -1161,37 +1161,6 @@
       "parked": "operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built"
     },
     {
-      "id": 3278,
-      "handle": "T36",
-      "slug": "rewrite-file-finish",
-      "title": "lym rewrite file and finish: file the task, print the coordinator's spec, restart a lead and close the rewrite",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "loom",
-        "docs",
-        "stencil",
-        "pattern",
-        "heddle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "rewrite-spot-checks"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: The mark line that names a rewrite worktree and the lead's launch from rewrite-divide, claims and `status` from rewrite-settle, the proof from rewrite-worker-checks, and area passes, `redo` and `refresh` from rewrite-spot-checks.\nDelivers: D1: the verbs `file` and `spec`, which work outside a rewrite worktree, and the module's lines in `docs/overview.md`.\nD2: whole. The body stencil writes the mark line of rewrite-divide.\nD3: whole. The spec also says that the printed Agent call wins over the standing passage on subagent effort, as D8 asks.\nD4 and D15: `lead` on an area with a live lead stops that session, settles or releases its claims and resumes it; a resume stays on the lead's account; the area's attempt number; the coordinator's steps after a resume, in the spec.\nD14: `green`, `raise` with `--answer`, and the worker prompt's line that names `raise`.\nD15 also: the state commit at `finish`.\nD16: the spec's order of steps, and how a rewrite meets other runs in `docs/overview.md`.\nD17: whole, with `--leave-out`, the refusal of `finish` without a valid approval that D12 asks for, and the new refusal of `lym loom sampler-done`.\nD18: whole.\nThe entry PATTERN-repo-rewrite in `PATTERN.md` with its background file.\nThe live trial in the sandbox hub `lyt` is the operator's to run, once this part is built and before it lands.\nExports: The read that says whether a worktree's rewrite is started and has a valid pass, in `internal/rewriteengine`, called by `sampler-done` in `internal/loomcli` here.\nThe verbs `file`, called by the operator or the hub orch, and `spec`, `green`, `raise` and `finish`, called by the coordinator and its workers.\n\nThe part changes these packages:\n\n- internal/rewritecore (about 160 changed lines)\n- internal/rewriteengine (about 760 changed lines)\n- internal/rewritecli (about 330 changed lines)\n- internal/loomcli (about 90 changed lines)\n- contracts/stencils (about 60 changed lines)\n- contracts/specs (about 270 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- docs (about 60 changed lines)\n- pattern (about 35 changed lines)\n",
-      "created": "2026-12-23T14:43:29Z",
-      "revised": "2026-12-23T14:50:08Z",
-      "released": "2026-12-23T14:43:29Z",
-      "profile": "light",
-      "project": "rewrite-tool",
-      "discussed": true,
-      "record_body_sha256": "84af3d80e0b88946d70a49d63b7d894a03feb24c8396d05f632025d5194f8773",
-      "parked": "operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built"
-    },
-    {
       "id": 3279,
       "handle": "P2",
       "slug": "rewrite-tool",
