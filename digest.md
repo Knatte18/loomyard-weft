@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:17:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:18:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-one-opt-in
@@ -449,12 +449,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 14:41 board-write by ly:orch: removed F2 tent-commit-mailbox, because The operator withdrew the design in chat on 2026-12-22: lym is no part of tenter and cannot commit for it
 - 12-22 14:40 board-write by ly:orch: created F2 tent-commit-mailbox (note), because The operator approved this design in chat on 2026-12-22; it waits for the new tenter
 
-## E3 scribe-reminder-switch
-
-- 12-22 14:17 board-write by ly:orch: created E3 scribe-reminder-switch (note), because The operator pointed out that scribe must not know lym
-
 ## Events with no entry
 
+- 12-23 14:18 settle by ly:RELAY: dropped ly:peer-one-opt-in:raddle's reply #11062, because its forward has no entry in the relay record
 - 12-23 14:11 board-write by operator: changed T39 merge-in-landing-old-commit: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; removed T5 dobby-pass-wave-followup-a0c69b; removed U1 step-dobby-pass-wave-c2-73038ac1
 - 12-23 14:00 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-23 13:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
@@ -484,5 +481,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:31 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 15:10 board-write by operator: removed T7 decision-rule-at-describe; removed U2 step-session-prices-and-dcfed26c
 - 12-22 14:31 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
-- 12-22 14:17 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 
