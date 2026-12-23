@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-pass-wave-followup-a0c69b",
+  "handle": "T5",
+  "title": "Driver liveness record for the whole life of an llm driver session",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "addb4ac6cf84bbd528a531426038ed1dd90b0433",
+  "landing_time": "2026-12-23T14:10:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
