@@ -69,15 +69,9 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **One away button per orch that both the auto mode and Slack follow**<br>• While the operator is away an orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; away is set per orch, and lym keeps that orch told across compact, distill and refresh | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 1h<br>40m | slack, orch, reed, dobby |
 
-## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (2)
+## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (1)
 
 [`test-cut`](design-test-cut.md) · Age 4d · Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | landing · Finalize | neve | `A [1]` | 12h<br>2h | landing |
 
 ### Draft (1)
 
