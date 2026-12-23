@@ -1,30 +1,30 @@
-# Sharpen the rewrite worker prompt for the code rounds
+# Sharpen the rewrite worker prompt and set a default rate per round
 
-`lym rewrite divide` now gives the workers of the `short` and `long` rounds six points beside the rules of their skills.
-A trial of the short round on Haiku showed what the old prompt let through:
-blocks that were only rewrapped, docstrings that still told the mechanism, lost facts,
-and a docstring skipped over a contradiction that was none.
-The points name each of these.
+The `short` and `long` workers of `lym rewrite` now get six points on how to rewrite comments and docstrings,
+and each round sizes unmeasured blocks by its own default rate.
+Trial runs of the `short` round on `haiku[medium]` showed rewrites that lost facts,
+described mechanisms or only rewrapped text.
 
-Each round also carries its own default context rate, used until a block of the round is measured.
-`short` goes from 1.25 to 2.3 tokens per byte, about the highest rate the trial measured with points in the prompt,
-because blocks sized at 1.25 came out too large.
-`long` and `doc` keep 1.25, since nothing was measured there.
-`lym rewrite divide --help` prints each round's rate beside its model and target.
+## Changes
 
-Design decisions:
+- Each `Round` in `internal/rewriteengine/divide.go` carries its own `points`,
+  which `rewrite-template-worker.md` prints when they are not empty.
+  `short` and `long` share one text; `doc` gets none, since the points speak of code and nothing was tried on doc files.
+- Point 4, to give functions of the same kind docstrings of the same form,
+  is limited to the text the worker is to rewrite in its own files.
+- `Round.Rate` replaces the `DefaultRate` constant, and `MeasuredRate` takes a `Round` instead of its name.
+  `short` defaults to 2.3 context tokens per byte, so its unmeasured blocks hold fewer files;
+  `long` and `doc` keep 1.25, since nothing was measured there.
+  The trial runs with the points used about 2.2 and 2.3 tokens per byte.
+  A measured rate or `--rate` still takes precedence.
+- `lym rewrite divide --help` lists each round's default rate beside its model and target.
 
-- The points stand beside each round's scope in `internal/rewriteengine/divide.go`,
-  and `rewrite-template-worker` prints them only when the round has any.
-  The `doc` round has none: the points speak of code, and none were tried on doc files.
-- Point 4, which asks for one docstring form for functions of the same kind,
-  is limited to the text the round rewrites in the worker's own files.
-- `MeasuredRate` takes the round instead of its name, and falls back on that round's rate.
-  The exported `DefaultRate` is gone.
-- A round's default rate also holds when `--model` names another model than the round's own.
+## To check by hand
 
-Not tried: point 6, on keeping a fact when its sentence breaks a rule, was written after the trial,
-and no `long` round has run with the points.
+The prompt as it stands has not been tried on a model.
+The trial runs covered only the `short` round and an earlier form of the first five points;
+the sixth, on keeping a fact when cutting a sentence that breaks a rule, is untried.
+Read the diff of the first real rewrite for lost facts.
 
 ## Merge danger
 
