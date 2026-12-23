@@ -13,5 +13,6 @@
       "title": "Proved keys of unrecorded callers stay outside the cap, and the plan says so (plan review round 1, F8)",
       "digest": "328ca1c2acfdfc1f3c210e4c2dc00bb5b3a2c51fd21d9d05f4922dbc1d8c8e7c"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
