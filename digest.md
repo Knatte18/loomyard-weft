@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:54:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:55:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 dobby-pass-wave-followup-b9e723
+
+- 12-23 17:55 board-write by operator: removed T17 dobby-pass-wave-followup-b9e723
+- 12-23 17:29 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-outputs-agents-guess-at
 
@@ -117,10 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 16:49 settle by ly:orch: decision add: Merge a moved parent and gate again before a landing fixer starts, because Operator decision (2026-12-23), a yes to proposal 4 of docs/research/retro/retro-20261223-153109/report.md as part of this task, since it changes the same landing code. In scribe-skill-switch a landing fixer spent about 12 minutes on a fault that the parent branch had already fixed.
 - 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:44 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: body, because carried review finding of merge-in-landing-old-commit, same file as this task
-
-## dobby-pass-wave-followup-b9e723
-
-- 12-23 17:29 run-start by ly:DOBBY: started the run's first pass
 
 ## T18 cut-gitrepo-writes-push
 
