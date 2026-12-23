@@ -1,4 +1,4 @@
-# An entry that runs a named script, such as a deploy, once the tasks it waits on have landed
+# Actions: a board entry that runs a named script, such as a deploy, once the tasks it waits on have landed
 
 `script-entries` · Note · feature, landing, dobby, board, batten
 
@@ -27,8 +27,8 @@ A deploy is one such script; a measurement, a cleanup or a build of test data ar
   A failure is a stop, and what waits on the entry stays waiting.
 - **It has its own place on the board**: a section and a handle letter of its own, belonging to no project.
   Its row shows the script, what it waits for, what waits for it, and once done the commit it ran on.
-  `S` is taken by Sketch and `R` by research.
-  Proposed: the kind `action`, the section `Actions`, the handle `A1`.
+  The operator chose the name on 2026-12-23: the kind is `action`, its section `Actions`, its handle `A1`.
+  `A` is reserved as `T` and `P` are, so no type label may begin with it, and lym's glossary gets the term.
 
 Settings of a script in config, which a deploy turns on and most scripts leave off:
 
