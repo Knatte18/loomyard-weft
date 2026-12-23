@@ -1,45 +1,49 @@
-# A deploy is an entry of its own on the board, D1, that waits on the tasks it is to hold
+# An entry that runs a named script, such as a deploy, once the tasks it waits on have landed
 
 `script-entries` · Note · feature, landing, dobby, board, batten
 
 ## What is missing
 
-`landing.deploy` runs a command after every landing into a branch of `landing.deploy_branches`.
-There is no way to say "deploy once these tasks have landed".
+The board can run agents' work, but not a plain script at the right moment.
+The first need is a deploy that is to come once certain tasks have landed.
 Today the orch must keep that in its head: get woken by the right landings, hold back a task that must not come along,
 run the deploy, and release what waited for it.
+`landing.deploy` does not cover it: it runs a command after every landing into a branch of `landing.deploy_branches`.
 
 ## The idea
 
-A deploy is an entry kind of its own, `deploy`, beside task, note and project.
-It runs no writer and lands no code.
+An entry kind of its own that runs a named script, beside task, note and project.
+It starts no agent and lands no code.
+A deploy is one such script; a measurement, a cleanup or a build of test data are others.
 
-- **It has its own place on the board.**
-  The board draws deploys in a section of their own, `Deployments`, above the projects, and `lym board list` groups them too.
-  Its handle letter is `D`, as in `D1`, reserved as `T` and `P` are, so no type label may begin with it.
-  It belongs to no project, since it carries what several projects landed.
-  Its row shows what it waits for, what waits for it, and once it is done the commit it deployed.
+- **The scripts are named in the hub's config**, each with its command and settings, such as `deploy: ./update-plugins.sh`.
+  An entry names a script and never holds a command line:
+  agents write the board, so a command there would let any of them run anything in the prime.
 - **It waits as any task does.**
-  Its `depends_on` names the tasks the deploy must hold, and the dobby starts it once they have landed.
-- **It runs the repository's own deploy command** in the prime, from the commit at the tip of the parent branch.
-  Which command is hub config, so every repository can use it; a hub with none refuses such an entry.
-- **Other tasks can wait on it.**
-  A task that needs the new version installed names the deploy in `depends_on`, instead of standing as a draft with a wait written in prose.
-- **It keeps out what must not come along.**
-  A task that waits on the deploy cannot start before it.
-  A task already running can still land first, so while a released deploy waits, the task it is to keep out must stop before it lands.
-  The deploy names such tasks.
-- **It tells the orch how it went**: deployed with which commit, or failed with the command's output.
-  A failed deploy is a stop, and what waits on it stays waiting.
-- **Releasing it is the operator's go-ahead to deploy.**
-  No agent and no autonomy level releases one by itself.
+  Its `depends_on` names the tasks that must land first, and the dobby starts it once they have.
+- **Other entries can wait on it**, such as a task that needs the new version installed.
+- **It runs in the prime**, from the commit at the tip of the parent branch.
+- **It tells the orch how it went**: done with which commit, or failed with the script's output.
+  A failure is a stop, and what waits on the entry stays waiting.
+- **It has its own place on the board**: a section and a handle letter of its own, belonging to no project.
+  Its row shows the script, what it waits for, what waits for it, and once done the commit it ran on.
+  `S` is taken by Sketch and `R` by research.
+  Proposed: the kind `action`, the section `Actions`, the handle `A1`.
+
+Settings of a script in config, which a deploy turns on and most scripts leave off:
+
+- **The operator releases it.**
+  No agent and no autonomy level releases an entry with such a script.
+- **It can hold back landings.**
+  A task already running can land before the entry starts, so the entry names the tasks that must stop before they land until it is done.
+- **It replaces lym.**
+  For lym's own repository the deploy replaces the binary that drives the entry and restarts the hubs' listeners.
+  The run must survive that and still record its outcome.
 
 ## To settle
 
-- For lym itself the deploy replaces the binary that drives the run and restarts the hubs' listeners.
-  The run must survive that and still record its outcome.
-- Whether landings into the parent branch wait while the command runs, so that the installed commit is the one named.
-- What becomes of `landing.deploy`: kept beside this for a repository that deploys on every landing, or replaced.
+- Whether landings into the parent branch wait while a script runs, so that the commit it runs on is the one named.
+- What becomes of `landing.deploy`: kept for a repository that deploys on every landing, or replaced.
 
 ## The case that raised it
 

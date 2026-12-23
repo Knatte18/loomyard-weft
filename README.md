@@ -126,4 +126,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **A deploy is an entry of its own on the board, D1, that waits on the tasks it is to hold**<br>• Deploys get their own kind, handle letter and board section; one starts by itself once its tasks have landed, tells the orch how it went, and other tasks can wait on it | [`script-entries`](design-script-entries.md) |  | 1m<br>0m | landing, dobby, board, batten |
+| F1 |  | **An entry that runs a named script, such as a deploy, once the tasks it waits on have landed**<br>• A kind of its own on the board for scripts named in the hub config: it waits through depends_on, starts by itself, tells the orch how it went, and other entries can wait on it | [`script-entries`](design-script-entries.md) |  | 1m<br>0m | landing, dobby, board, batten |
