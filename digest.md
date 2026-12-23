@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-join-and-roles
 
+- 12-23 17:40 settle by ly:RELAY: handed question #11159 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record or plan says anything about bringing the task branch up to date with origin/main, and doing so needs a view across runs (another commit merged into this run's branch), so it is the orch's call. Read in the run's worktree: HEAD is a6fc9d995 (card 1), 6 commits behind origin/main with merge base 2952f3fa8, and origin/main holds 317a2bdcd (Remove Webster and build every plan with Weaver). The //lym:only marker at cmd/lym/clitree_test.go:321 on the branch still names webster and webster-fix. I did not run the card gate or check the hub's gate.gates, so the refusal itself rests on the asker's report. The orch needs to decide whether the weaver merges origin/main, or name another way past the card 1 gate.
 - 12-23 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:40 settle by ly:RELAY: batched the held-turn notice #11160 of ly:peer-join-and-roles:weaver, because an answerer works on its question #11159
