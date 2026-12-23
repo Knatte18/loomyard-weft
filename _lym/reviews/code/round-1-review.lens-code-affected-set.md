@@ -3,68 +3,75 @@ lens: code-affected-set
 outcome: reported
 ```
 
-Task: code-affected-set lens. I looked for what the diff's changes force outside the lines it touches.
+Task: lens code-affected-set, finding what the diff's changes force outside the lines it touches.
 
-**Affected set per change**
+**Affected sets**
 
-1. **`AddedFilesInCommits` replaced by `AddedPaths`: covered.** This includes the pin in `cmd/lym/gitrepoboundary_test.go`, `TestLocalWrites`, the fixtures and the `revwalk.go` header. No reference to the old name is left outside `docs/research`.
-2. **`secretpath.Describe` and `LoadSecretPathMatcher` removed: covered.** Callers, tests, package docs and PATTERN-leaf-packages all follow.
-3. **Weaver check, `SecretPaths` seam and `secret_file` attempt outcome removed: covered.** I checked record, resume, run, state, `verify.go`, `doc.go`, loom wiring, shedrecipe entry and conformance tests, shedfake, battencli rig, and `implementer-spec.md`. No live reference remains.
-4. **New class `PushFailureSecretFile`:**
-   - Covered: `FailedPushWayForward`, `IsOwedClass`, `RescuesPast`, `TargetRefused` and `RefusedPushStands`. The refusal stops the pusher, and the way forward's `lym fabric push` clears it.
-   - Not covered: the `lym fabric push` help (finding 3).
-5. **`PushRescue` can now refuse and pause:**
-   - Covered: `prepush.go`, `loomcli/doc.go`, PATTERN-pair-remote.
-   - Not covered: the `lym loom pusher` help (finding 4).
-6. **`archiveOwnerTip` can now refuse:**
-   - Its callers are the hand-over, the dobby's `ArchiveOwner`, `lym beam start`, `RemoveOrphanPair` and `RemoveBenchPairs`.
-   - Not covered: findings 1 and 2.
-7. **A hand-over's `Held` now means publishable: covered in the rule.** The archive that follows is not (finding 1).
-8. **Failed check (`SecretsErr`, class `other`):** the way forward is not covered (finding 5).
-9. **`fabric.secret_paths` meaning:** `template.yaml` and the config doc are covered. The commit help is still true.
-10. **PATTERN documents:** fabric-boundary and leaf-packages are covered. Pair-remote overstates the pause (finding 6). No PATTERN changes were declared.
-11. **Commit trailers:** each `Loosened-Check` names a removed seam or method, and the replacement tests it names exist. No finding.
-12. **Stencils:** none changed. `edit-directive.md:22` still permits a plain `git push`, which the change description lists as left open. I leave that to the scope lens.
+1. `PushFailureSecretFile` / `"secret_file"` class.
+   - Covered: `FailedPushWayForward`, `IsOwedClass`, `RescuesPast`, `TargetRefused`, `PairRefusalStands`, `MergeFailedPush`. It is neither owed nor rescued past, so it ends the pusher.
+   - No consumer found switches exhaustively on the class.
+2. `ErrSecretFile` from `PushPairAnchored` and `PushRescue`.
+   - Covered: the pusher's `Push` and `Parent.PushTip`, `pushPastStop`, `loomcli/doc.go:381-382`, `PATTERN-pair-remote.md`.
+   - Not covered: `pattern/PATTERN-owner-machine.md` (F3).
+3. `refuseSecretFiles` in `archiveOwnerTip`, and `Held` turning false in the hand-over.
+   - Callers: `HandOverRule`, then `HandOver` and `HandOverOwnedElsewhere`; `RemoveOrphanPair`; `RemoveBenchPairs`; `beamcli` `archiveOwnerTips`.
+   - Not covered (F1).
+4. New rule "a code tip bound for origin is checked", over the other senders of code commits.
+   - Covered: side push, ceilings, retry, reset, rescue, owner archive, owed tip, prime tip.
+   - Not covered: discard archive tags, owed code tags, the hand-over's parent tag (F2).
+5. Refusal texts naming `secret_paths`.
+   - `template.yaml` is covered.
+   - The new push refusal breaks the key-name rule (F4).
+   - The `lym fabric push` help is not updated (F5).
+6. `AddedFilesInCommits` replaced by `AddedPaths`: the boundary pin, tests and callers are covered. No leftover found.
+7. Removal of `WeaverDeps.SecretPaths`, `Git.AddedPaths`, `Describe` and `LoadSecretPathMatcher`.
+   - Covered: `battencli` rig, `shedrecipe` conformance and entries, `shedfake`, `loomcli` wiring, `implementer-spec.md`, `PATTERN-leaf-packages.md`. No leftover in the repository.
+   - The persisted outcome value is not covered (F6).
+8. File-length ratchet: 1035 and 1505 match the files.
+9. Stencils: the diff changes none. The claude and codex edit directives still permit a plain push, which the change description lists as left open.
+10. Declared PATTERN changes: none declared.
+11. Commit messages: each `Loosened-Check:` trailer matches a removal in the diff. No `Pattern-Departure:` trailer.
 
 **Findings**
 
-1. **MEDIUM, design: `internal/fabricengine/ownerarchive.go:133`.** A secret in the code tip blocks a hand-over completely.
-   - `handOverOwedTip` skips the unpublishable tip. `HandOverRule` then always archives the same code tip, which `refuseSecretFiles` refuses.
-   - The flow ends there, with no records archive, notice or hand-over mark. The change description says only that a hand-over "leaves out" the tip.
-   - `archiveOwnerPair` also returns before it archives the records side.
-   - In the dobby's own `ArchiveOwner` step the refusal only reaches its log, and it retries at each probe tick. No mail reaches the run's parent.
-   - Evidence: `internal/fabriccore/handover.go:109-121` (rule) and `:104-108` (doc), `internal/fabricengine/ownerarchive.go:74-81`, `internal/dobbyengine/handover.go:121-126` and `handOverFailed`.
+**F1. MEDIUM, design.** `internal/fabricengine/ownerarchive.go:133`
+- **Summary:** A refused owner archive blocks a hand-over completely, although the change description says the hand-over "leaves out" such a tip.
+- **Evidence:**
+  - `readOwedTip` skips the owed tip (`internal/fabricengine/handover.go:250`). `HandOverRule` then runs `ActionOwnerArchive` on the same pair, code side first, and a failed action ends the flow "so no mark is written" (`internal/fabriccore/handover.go`, `HandOverRule`).
+  - The records tip is therefore never archived, no notice is posted, and `HandOver` returns "archive its tips". The next hand-over fails the same way.
+  - `HandOverOwnedElsewhere` can stop earlier, because `pushOwedRunCommits` returns the pair's push refusal.
+  - `RemoveOrphanPair` returns before the removal (`internal/pairteardown/leftover.go:82`), and `RemoveBenchPairs` makes the same archive call (`leftover.go:140`).
+  - With `CommitUncommitted`, an untracked secret file is committed off the tip and triggers the refusal. The way forward then says to rewrite commits, which does not remove an uncommitted file.
 
-2. **MEDIUM, design: `internal/fabricengine/ownerarchive.go:134`.** The refusal gives the wrong way forward for an uncommitted secret.
-   - With `CommitUncommitted`, `tip` is a temporary commit that also holds untracked files. An untracked, non-ignored `.env` is therefore refused under a commit that is on no branch.
-   - The text says to "rewrite the commits origin lacks", which cannot clear it. The file has to be moved, deleted or ignored.
-   - This affects hand-overs and the removal of orphan and bench pairs.
-   - Evidence: `ownerarchive.go:112-116` and `:151-168`, `internal/fabriccore/secretpush.go` (`SecretFileWayForward`), `internal/pairteardown/leftover.go:81-83` and `:139-141`.
+**F2. MEDIUM, design.** `internal/fabricengine/runners.go:612`
+- **Summary:** Archive tags of the code side still go to origin unchecked, so a secret commit whose branch push was refused can be published when the run is cancelled.
+- **Evidence:**
+  - `DiscardOriginRule` tags `facts.LocalTip` in `StoreCode` and pushes the tag (`internal/fabriccore/taskbranchdiscard.go:106-107`). `runTagPush` calls `pushArchiveTag` with no check. The discard is reached from `internal/battencli/cancel.go:872` and `:900`, and from `internal/battencli/cleanup.go:193`.
+  - `OwedTagPushes` does the same for code tags left by an earlier teardown (`internal/fabriccore/teardownchild.go:145`).
+  - `runOwnerTag` pushes the parent's tip unchecked (`internal/fabricengine/handover.go:148-153`, action at `internal/fabriccore/handover.go:236`).
 
-3. **LOW, consistency: `internal/fabriccli/weft_verbs.go:230`.** The `lym fabric push` help does not mention the new refusal of the code side.
-   - It describes only a side "the remote rejects". The `commit` help documents its own secret refusal at `:204-206`.
-   - This verb is also the retry step the new way forward names (`internal/fabriccore/failedpush.go:104-105`).
+**F3. LOW, consistency.** `pattern/PATTERN-owner-machine.md:28`
+- **Summary:** This background still says a run whose tips go to rescue branches is never paused, which the new pause on a refused rescue makes false.
+- **Evidence:** "neither is paused" at line 28, against `pauseOnSecretFile` in `pushPastStop` (`internal/loomcli/prepush.go:354`). `PATTERN-pair-remote.md` was updated and this file was not.
 
-4. **LOW, consistency: `internal/loomcli/pusher.go:54-56`.** The `lym loom pusher` help is now false.
-   - It says the check pushes the tips to rescue branches and "pauses nothing", and that a failing rescue "alarms the orch once per divergence".
-   - A rescue refused over a secret file now pauses the run and skips that alarm.
-   - Evidence: `internal/loomcli/prepush.go:354-356`. The diff updated `loomcli/doc.go:381-382` but not this text.
+**F4. BLOCKING, consistency.** `internal/fabriccore/secretpush.go:31`
+- **Summary:** The new refusal names the config key as `fabric.yaml's secret_paths`, not in full as `fabric.secret_paths` through `configengine.KeyName`, which `PATTERN-config-key-names` requires.
+- **Evidence:**
+  - The message ends "or fabric.yaml's %s adds", and `internal/fabricengine/secretfiles.go:65`, `:80` and `:99` pass the bare `SecretPathsKey` (`internal/fabricengine/config.go:19`).
+  - The package already renders other keys with `configengine.KeyName("fabric", …)`, for example `config.go:98`.
+  - The existing commit refusal has the same wording, but the push refusal is new text. The severity follows the rule that every listed-constraint violation is BLOCKING.
 
-5. **LOW, design: `internal/fabriccore/secretpush.go:61-65`.** A check that cannot run is recorded as class `other`, whose way forward is only "run … to retry the push".
-   - With a malformed `fabric.secret_paths`, that retry fails every time. The error names the key, but the way forward does not say to fix it.
-   - Evidence: `internal/fabriccore/failedpush.go:118-123`, `internal/fabricengine/config.go:117-121`.
+**F5. LOW, consistency.** `internal/fabriccli/weft_verbs.go:231`
+- **Summary:** The `lym fabric push` help does not say that a code push is refused over a secret file in any unpushed commit, although the refusal's way forward sends the reader to this verb.
+- **Evidence:** the `Long` text covers only rejected sides, the prime and the teardown lock. The `commit` help at lines 204-206 does describe its own secret-file refusal.
 
-6. **LOW, consistency: `pattern/PATTERN-pair-remote.md:65`.** "The refusal of that push … pauses the run" is stated without limit, but only the pair's pusher pauses.
-   - `lym fabric push`, PR-Review's `PushTask`, the pull request record's push and the dobby's catch-up push call the push without `pauseOnSecretFile`.
-   - Evidence: `internal/loomcli/pusher.go:340-346` against `internal/loomcli/landingdeps.go:538-548` and `:586-601`, and `internal/battencli/catchup.go:504`. The change description itself says a hand-run `lym fabric push` does not pause.
+**F6. NIT, consistency.** `internal/weaverengine/run.go:465`
+- **Summary:** A Weaver state file written before the change can hold outcome `secret_file`, which `runBatch` no longer recognises, so the next attempt gets no digest of the prior failure or its uncommitted paths.
+- **Evidence:** the case now lists only `outcomeFailed, outcomeLost, outcomeFault`. `AttemptState.Outcome` is persisted JSON (`internal/weaverengine/state.go:68`). It affects only a run stopped on that outcome across the upgrade.
 
-**Tool calls (6 of 6)**
-
-1. Grep for every secret and `AddedPaths` reference. The earlier output was cut to a preview.
-2. Grep for refused-push, rescue and archive wording in docs, stencils, PATTERN and package docs. This was not searched before.
-3. Read `snapshotpushowed.go`, uses of the other failure classes and `failedpush_test.go`, to see who branches on a class.
-4. Read `PATTERN-pair-remote.md` in full and grepped the fabric and loom help. Only its diff hunk was in context.
-5. Read the help of `lym loom pusher` and `lym fabric push`, the origin-move code in `destroy.go`, and the package docs of pairteardown, dobbyengine, runpusher and loomcli. None was in context.
-6. Grep of `docs/overview.md`, the specs and the plugins for push descriptions. This was not searched before.
+**Tool calls (3)**
+1. Search of docs, specs, stencils and `pattern/` for secret-file, refused-push and pause wording, plus line counts: the context held only the changed sections.
+2. `battencli/wire.go`, `runpusher/doc.go`, `loomcli/doc.go` and `pairteardown/doc.go`, plus a search for Weaver outcome names: these describe or handle the changed errors and had not been read.
+3. `FailedPush` record fields, the owner-archive callers in `beamcli` and `pairteardown/leftover.go`, and `PATTERN-owner-machine.md`: one hop beyond the manifest.
 
 I created no throwaway repository.

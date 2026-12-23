@@ -3,56 +3,62 @@ lens: code-scope
 outcome: reported
 ```
 
-Task: trace each change in the diff to a goal point of the board entry, and each goal point to the changes that build it (code-scope lens).
+Task: trace every change in the diff to the board entry's goal points (lens code-scope).
 
-The record has no plan, no `Added after Discussion` entries and no rulings, so the goal points below are the whole answer key.
+**Goal points** (the record has no `Added after Discussion` entries)
 
-**Goal points and the changes that build them**
+- G1: refuse the push of a task branch whose unpushed commits add a path `internal/secretpath` or `fabric.secret_paths` matches, for every recipe, also when a later commit deletes the file.
+- G2: the refusal names the commit and the file.
+- G3: the refusal stops the run for its parent.
+- G4: reuse the matcher and the kept read of added paths.
+- G5: the batch's own check goes where the push check covers it.
+- G6: one test through an existing push flow is enough.
+- G7: cover agents' plain `git push`, or report to the parent that it stays open.
 
-| Goal point | Built by |
+**Changes to goal points**
+
+| Change | Traces to |
 |---|---|
-| G1: refuse the push of a task branch whose unpushed commits add a matched path, also when a later commit deletes it | C1, C2, C3 |
-| G2: the refusal names the commit and file, and stops the run for its parent | C1 names them; C4 stops the run on the pusher path only (finding 1) |
-| G3: one check that covers every recipe | C1, which sits in `pushClassified` and depends on no recipe |
-| G4: reuse the matcher and the read of added paths | C2 |
-| G5: the batch's own check goes where the push check covers it | C5 |
-| G6: one test through an existing push flow is enough | C6: rows only, no new top-level test |
-| G7: cover agents' plain `git push`, or report to the parent that it stays open | No covering change; the gap is described, but no report to the parent is shown (finding 2) |
+| `judgeSecrets`, `SendLimit`, `CheckedTip`, `readUnpushed`, `unpublishedSecretCommits` | G1 |
+| `PushFailureSecretFile`, `SecretFileError`, `SecretFileWayForward`, the `FailedPushWayForward` case | G2 |
+| `pauseOnSecretFile`, its calls in `pusherDeps` and `pushPastStop` | G3 |
+| Rescue, owner archive tag, owed tip and `resetUnnamedTip` checks | G1: each sends the same task-branch commits to origin another way |
+| The prime's code branch is checked too | G1: a landing would otherwise publish the task's commits; disclosed in the change description |
+| `AddedFilesInCommits` replaced by `AddedPaths` | G4: the read had to return commits (G2). Counting files added in a merge commit is a widening that G1's "commits add a path" covers |
+| `describeSecretHits` moved to `fabriccore`; `secretpath.Describe` and `LoadSecretPathMatcher` deleted | forced by G2 and G5 |
+| Weaver check, `secret_file` outcome, `SecretPaths` seam, their tests and fixtures removed | G5 |
+| `implementer-spec.md` line, `template.yaml` comment, package docs, three `pattern/` files | forced by G1, G3 and G5 |
+| `gitrepoboundary_test.go` pin, `filelength_test.go` ratchet | forced by G4 and G5 |
+| Rows in the push table test, `TestPushSide`, `TestPrePushCheckGuard`, `TestPusherDeps`, `TestLocalWrites` | G6 |
 
-**Changes and the goal point each traces to**
+No change traces to nothing.
 
-- **C1: side-push check.** This is `secretpush.go`, `pushside.go`, `secretfiles.go`, `pushclassified.go`, the `secret_file` class and its way forward. It traces to G1, G2 and G3.
-    - The check also runs on the prime's and a beam parent's code branch. A landing there publishes the task's own commits, so I count this as part of G1. The summary declares it.
-- **C2: `AddedPaths` replaces `AddedFilesInCommits`.** It traces to G4. The per-commit result is forced by G2, because the refusal has to name the commit. The merge-commit handling traces to G1.
-- **C3: checks on rescue, owner archive tag, hand-over owed tip and unnamed-tip reset.** It traces to G1: these are other ways the same unpushed task commits reach origin.
-- **C4: pause on refusal** (`pauseOnSecretFile`, `pushTarget`). It traces to G2.
-- **C5: removal of Weaver's batch check.** This covers the outcome, seams, `LoadSecretPathMatcher`, `Describe`, the wiring, fakes, the `implementer-spec.md` line and doc comments. It traces to G5 or is forced by it.
-- **C6: test rows and removed rows.** They trace to G6 or are forced by C1 to C5.
-- **C7: shared `describeSecretHits` in `commit.go`.** Forced by C1; the commit refusal's text is unchanged.
-- **C8: rule docs and small upkeep.** This covers three `pattern/` files, `template.yaml`, package docs, the file-length ratchet and the git-boundary pin. Forced by C1, C2 and C5.
+**Goal points to changes**
 
-No change is unrequested scope.
+- G1: built for the pair push, detached push, parent and prime tips, rescue, owner archive and hand-over. Not built for two archive-tag pushes (findings 1 and 2).
+- G2: built.
+- G3: built for the pusher only (finding 3).
+- G4, G5, G6: built.
+- G7: not covered in code. The change description's "Left open" and `PATTERN-fabric-boundary.md` both state that it stays open. I saw no message to the parent, so the handler should relay it (finding 4).
 
 **Findings**
 
-1. **MEDIUM, class `scope`, `internal/loomcli/pusher.go:340`.** A refusal stops the run only when the pusher's own push meets it. A refusal met first by another push can leave the run going with no pause.
-   - `pauseOnSecretFile` is called only from `pushTarget` (`pusher.go:343`) and `pushPastStop` (`prepush.go:354`).
-   - `lym fabric push` calls `PushPairAnchored` directly (`internal/fabriccli/weft_verbs.go:314`). The catch-up push goes through `seams.Push` (`internal/battencli/catchup.go:504`). Neither pauses the run.
-   - Such a push writes a `secret_file` record. That class is not in `RescuesPast` (`internal/fabriccore/failedpush.go:190`), so `refusedPushStands` (`internal/fabricengine/snapshotpushowed.go:222-225`) reports a standing refusal.
-   - The pusher's `Conditions` then return `reasonRefused` (`internal/runpusher/run.go:181-187`). The pusher never attempts the push, so it never reaches its pause.
-   - G2 asks that the refusal "stops the run for its parent". The summary admits the gap for `lym fabric push` under `## Left open`, but does not say that the standing record also keeps the pusher from pausing later.
-   - PR-Review's `PushTask` is not affected: `pushTask` halts the row on any failure that is not transient (`internal/landingshed/finalize_pr.go:204-212`).
-   - Fix: pause the run wherever a pair's `secret_file` refusal is recorded, or have the pusher pause when it finds a standing `secret_file` record.
+1. **MEDIUM, scope**, `internal/fabriccore/taskbranchdiscard.go:107`. Discarding a task branch pushes an archive tag of its local tip to the code origin with no secret-file check.
+   - After a refused push, cancelling the run with a discard publishes the same commits, which defeats G1.
+   - Evidence: `DiscardOriginRule` lists `ActionTagPush` with `StoreCode` and `facts.LocalTip`. `runTagPush` (`internal/fabricengine/runners.go:608`) calls `pushArchiveTag` directly.
+   - `OwedTagPushes` in `internal/fabriccore/teardownchild.go` pushes leftover code tags the same way.
+   - The change description does not list this route as open.
 
-2. **MEDIUM, class `decision`, `_lym/landing/summary.md`, `## Left open`.** An agent's plain `git push` stays uncovered, and nothing I read shows that this was reported to the parent.
-   - G7 allows two outcomes: "Cover that way to origin too, or report to the parent that it stays open."
-   - The diff does not cover it. `pattern/PATTERN-fabric-boundary.md` now says "An agent's own `git push` is not", and `contracts/stencils/engine/claude/edit-directive.md:22` still says "You may push your own worktree's commits."
-   - The gap is stated in the change description, which is written for a pull request reviewer. The decision record's `## Open risks` section is empty. I did not check the creel message journal, so a report sent by mail would not show here.
-   - Fix: leave the code in place and report the open path to the run's parent.
+2. **LOW, scope**, `internal/fabriccore/handover.go:236`. The hand-over's owner archive tag of the parent's code tip is pushed unchecked.
+   - The change description says "an owner archive tag of the code side" is refused.
+   - Evidence: `runOwnerTag` in `internal/fabricengine/handover.go` calls `createTagAt` and then `pushArchiveTag`, with no `refuseSecretFiles`.
+   - The gap is narrow. The pair's own archive runs first and is checked, so mainly a file added in the parent's merge commit gets through.
 
-**Tool calls (2)**
+3. **MEDIUM, scope**, `internal/loomcli/pusher.go:340`. Only a push made by the pair's pusher pauses the run on a refusal, while G3 asks that the refusal stop the run.
+   - Pushes through `PushTask` and `pullRequestRecordCommitter` (`internal/loomcli/landingdeps.go:545` and `:595`) go through `guardedPush`, which never calls `pauseOnSecretFile` (`internal/loomcli/prepush.go:299`).
+   - They return the error to their row and leave a failed-push record and notice. I did not trace whether the row then stops for the parent.
+   - The change description names only `lym fabric push` by hand as not pausing.
 
-1. `lym creel --help` and `lym loom decision --help`: I looked for a verb that would show whether G7's report was sent. My context had no such verb. The help says `creel log` shows events without bodies, so I did not run it.
-2. `internal/fabricengine/snapshotpushowed.go:195-240` and `internal/landingshed/finalize_pr.go:201-233`: I needed to see whether a standing `secret_file` record blocks the pusher, and what `PushTask`'s caller does with a refusal. My context had only grep hits for both.
+4. **LOW, decision**, `_lym/landing/summary.md`, "Left open". G7's second branch asks for a report to the parent that plain `git push` stays open. The gap is documented, but I saw no evidence that the parent was told. The fix is to defer it to the run's parent, with no code change.
 
-I created no throwaway repositories.
+**Tool calls:** none. No throwaway repository was created.
