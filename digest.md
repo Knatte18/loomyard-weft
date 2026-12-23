@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:45:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:46:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 tenter-out-of-loomyard
+
+- 12-23 07:46 board-write by ly:orch: removed P2 tenter-out-of-loomyard, because The operator asked for it on 2026-12-23: every part has landed and main holds no tenter code
+- 12-22 15:24 board-write by ly:orch: created P2 tenter-out-of-loomyard (project), because Operator 2026-12-22: a new project to remove tenter from Loomyard
 
 ## T7 no-llm-line-in-commits
 
@@ -233,10 +238,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 15:37 board-write by ly:orch: changed E3 comment-cleanup: depends_on, because tenting-removal became five tasks; the last one ends it
 - 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
-
-## P2 tenter-out-of-loomyard
-
-- 12-22 15:24 board-write by ly:orch: created P2 tenter-out-of-loomyard (project), because Operator 2026-12-22: a new project to remove tenter from Loomyard
 
 ## P7 closed-area
 
