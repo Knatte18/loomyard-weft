@@ -1,0 +1,82 @@
+{
+  "session_id": "97dd96a5-1483-4f18-ae82-dbbe5e8c51d9",
+  "row": "Raddle-Write",
+  "role": "raddle",
+  "model": "claude-opus-5-6",
+  "engine": "claude",
+  "input_tokens": 134,
+  "cache_write_tokens": 724516,
+  "cache_read_tokens": 4890120,
+  "output_tokens": 83787,
+  "cost_usd": 4.0186662,
+  "started": "2026-12-23T20:25:08Z",
+  "ended": "2026-12-23T20:32:51Z",
+  "models": [
+    {
+      "model": "\u003csynthetic\u003e",
+      "input_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "model": "claude-opus-5-6",
+      "input_tokens": 58,
+      "cache_write_tokens": 133596,
+      "cache_read_tokens": 1884802,
+      "output_tokens": 35764,
+      "cost_usd": 1.7604524
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 76,
+      "cache_write_tokens": 590920,
+      "cache_read_tokens": 3005318,
+      "output_tokens": 48023,
+      "cost_usd": 2.2582138
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a74558712e2d70e51.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 14,
+      "cache_write_tokens": 136462,
+      "cache_read_tokens": 455248,
+      "output_tokens": 8613,
+      "cost_usd": 0.47283780000000003
+    },
+    {
+      "id": "agent-ae0bd78096561c03e.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 24,
+      "cache_write_tokens": 164576,
+      "cache_read_tokens": 1078712,
+      "output_tokens": 13228,
+      "cost_usd": 0.6516392000000001
+    },
+    {
+      "id": "agent-af0cafdd9c2b7cffb.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 16,
+      "cache_write_tokens": 124599,
+      "cache_read_tokens": 477296,
+      "output_tokens": 11008,
+      "cost_usd": 0.4693391
+    },
+    {
+      "id": "agent-af578027239f9d2cd.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 22,
+      "cache_write_tokens": 165283,
+      "cache_read_tokens": 994062,
+      "output_tokens": 15174,
+      "cost_usd": 0.6643977
+    }
+  ]
+}
