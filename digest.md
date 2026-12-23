@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:31:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:37:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## retro-20261223-153109
@@ -493,6 +493,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 15:37 board-write by operator: changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T5 peer-join-and-roles: depends_on; removed T14 heddle-launch-la-followup-a3d1c9
 - 12-23 15:28 board-write by operator: changed T6 beam-ready-own-squash-merge: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T24 cut-teardown-tests: depends_on; removed T39 merge-in-landing-old-commit
 - 12-23 15:24 board-write by operator: changed T5 peer-join-and-roles: depends_on; removed T13 session-windows-and-env; removed T9 farm-window-says-nothing
 - 12-23 15:18 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
@@ -535,5 +536,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:48 board-write by operator: removed T10 session-prices-and-spans; removed T7 board-skill-without-policy
 - 12-22 15:43 settle by ly:RELAY: dropped ly:tent-out-1-exits:darn's reply #10862, because its forward has no entry in the relay record
 - 12-22 15:37 board-write by ly:orch: created T11 tent-out-1-exits (task); created T18 tent-out-2-machine (task); created T19 tent-out-3-code-runs (task); created T20 tent-out-4-sessions (task); created T21 tent-out-5-rest (task), because Operator 2026-12-22: start E2, the removal of tenting from Loomyard, as five tasks run on Neve
-- 12-22 15:31 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 
