@@ -1,6 +1,6 @@
 # Check help text length and test counts before a writer commits
 
-`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · starting · Open-Window
+`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · starting · Seed-IDE
 
 Depends on: [`cut-gatecli-tests`](design-cut-gatecli-tests.md)
 
