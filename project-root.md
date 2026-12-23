@@ -40,10 +40,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T5<br>T28<br>T29<br>T30<br>T31 |  |  | 1h<br>57m | profiles, docs |
 
-## Draft (1)
+## Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T11 | `draft` **Retro of 17 landed runs up to 2026-12-23T15:31:09Z**<br>• Audit the runs from their records and transcripts, and propose fixes, most severe first<br>• `darn: writer opus` | [`retro-20261223-153109`](design-retro-20261223-153109.md) | darn · research |  |  |  | 0m<br>0m |  |
 | T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 58m<br>57m | lint |
 
 ## Operator steps (1)
