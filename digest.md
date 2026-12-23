@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:06:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:07:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-one-opt-in
 
+- 12-23 08:07 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-23 08:06 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F3 (swap-back copy) was a true finding and D7 now answers it; findings fell from 26 to 3 and all three are fixed. No reviewer has read the round 2 fixes, the new key exchange in D3 among them, and the round is below the hard cap.
 - 12-23 07:55 settle by ly:orch: resume, because F18 is answered by a parent decision; another round checks the unreviewed fixes of the blocking findings F1, F2 and F3
 - 12-23 07:55 settle by ly:orch: circling continue: Discussion-Bouncer round 1
