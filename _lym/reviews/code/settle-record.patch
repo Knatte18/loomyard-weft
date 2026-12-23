@@ -1,0 +1,494 @@
+diff --git a/internal/battencli/dobbyreadrules.go b/internal/battencli/dobbyreadrules.go
+index 4aa41540e..d9f9d1985 100644
+--- a/internal/battencli/dobbyreadrules.go
++++ b/internal/battencli/dobbyreadrules.go
+@@ -12,15 +12,15 @@ type driveFacts struct {
+ 	running, childRunning bool
+ 	// lockHeld reports that the child's Go driver lock or its run lock, which an llm driver's step holds, is held.
+ 	lockHeld bool
+-	// beatLive reports that the child's driver beat is live.
+-	beatLive bool
++	// driverLive reports that the child's driver records are live: its waiter's beat or its llm driver session's hook writes.
++	driverLive bool
+ 	// watchesNothing reports that no parent lock record names the run and its batten-watched marker is in step.
+ 	watchesNothing bool
+ }
+ 
+ // childDrives reports whether the child of a run drives, so that a batten pass would only find it at work.
+ func childDrives(f driveFacts) bool {
+-	return f.running && f.childRunning && (f.lockHeld || f.beatLive) && f.watchesNothing
++	return f.running && f.childRunning && (f.lockHeld || f.driverLive) && f.watchesNothing
+ }
+ 
+ // hubSlotFacts is what was read of a run of another worktree before judging whether it holds a hub slot.
+diff --git a/internal/battencli/dobbyreadrules_test.go b/internal/battencli/dobbyreadrules_test.go
+index 80a93a950..7cb68c312 100644
+--- a/internal/battencli/dobbyreadrules_test.go
++++ b/internal/battencli/dobbyreadrules_test.go
+@@ -22,8 +22,8 @@ func TestDobbyReadRules(t *testing.T) {
+ 			want   bool
+ 		}{
+ 			{"AWorkingRunUnderAHeldLock", func(*driveFacts) {}, true},
+-			{"ADeadDriverWithALiveBeat", func(f *driveFacts) { f.lockHeld, f.beatLive = false, true }, true},
+-			{"NoLockAndNoBeat", func(f *driveFacts) { f.lockHeld = false }, false},
++			{"ADeadDriverWithLiveDriverRecords", func(f *driveFacts) { f.lockHeld, f.driverLive = false, true }, true},
++			{"NoLockAndNoLiveDriverRecords", func(f *driveFacts) { f.lockHeld = false }, false},
+ 			{"APassOwedByALockRecordOrAStaleMarker", func(f *driveFacts) { f.watchesNothing = false }, false},
+ 			{"ARunThatIsNotRunning", func(f *driveFacts) { f.running = false }, false},
+ 			{"AChildThatIsNotRunning", func(f *driveFacts) { f.childRunning = false }, false},
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 6ca726602..5755d3c68 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -39,6 +39,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+ 
+@@ -532,9 +533,9 @@ var unreadableChildHalt logger.EpisodeSet
+ 
+ // childDriving reports whether the child in pair of slug's run, in state run, drives at now.
+ // It does when the run is running, the child's status in records reads running,
+-// and the child's Go driver lock or its run lock is held, or its driver beat is live.
++// and the child's Go driver lock or its run lock is held, or its driver records are live.
+ // A step of an llm driver holds the run lock.
+-// The beat is live only while a loop waiter runs and for the beat's stale window after it.
++// The records are live while a loop waiter runs or the llm driver session's hooks write, and for the stale window after.
+ // No parent lock record in locks may name its run, and the run's batten-watched marker must be in step.
+ // A child that drives needs no batten pass until a status write, since a pass would only find it at work.
+ func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, locks *parentlock.Store, pair *lymcwd.Location, slug string, now time.Time) (bool, error) {
+@@ -554,11 +555,11 @@ func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Recor
+ 		}
+ 	}
+ 	if !facts.lockHeld {
+-		live, err := battenshed.DriverBeatLive(shedrun.DriverBeat(pair, shedrun.SelfRunID), now)
++		live, err := battenshed.DriverLive(childDriverRecords(pair), now)
+ 		if err != nil || !live {
+ 			return false, err
+ 		}
+-		facts.beatLive = true
++		facts.driverLive = true
+ 	}
+ 	watchesNothing, err := passWatchesNothing(prime, locks, pair, slug)
+ 	if err != nil {
+@@ -576,13 +577,28 @@ func childHaltQuiet(prime *lymcwd.Location, run runfsm.State, records runfsm.Rec
+ 	if run != runfsm.Halted || !records.ChildFound {
+ 		return false, nil
+ 	}
+-	quiet, err := battenshed.HaltQuiet(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, records.Child, childModified, shedrun.DriverBeat(pair, shedrun.SelfRunID), now)
++	quiet, err := battenshed.HaltQuiet(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, records.Child, childModified, childDriverRecords(pair), now)
+ 	if err != nil || !quiet {
+ 		return false, err
+ 	}
+ 	return passWatchesNothing(prime, locks, pair, slug)
+ }
+ 
++// childDriverRecords returns the records the driver of the child in pair writes:
++// its loop waiter's beat, and the hook-written run files of the pair's driver strand sessions.
++func childDriverRecords(pair *lymcwd.Location) battenshed.DriverRecords {
++	return battenshed.DriverRecords{
++		Beat: shedrun.DriverBeat(pair, shedrun.SelfRunID),
++		Session: func() (time.Time, bool, error) {
++			cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(pair), shuttleengine.ConfigSpec().Name)
++			if err != nil {
++				return time.Time{}, false, err
++			}
++			return shuttleengine.ReadStrandHookActivity(cfg, pair.AnchorPath(), loomengine.IsDriverStrand)
++		},
++	}
++}
++
+ // passWatchesNothing reports whether a pass of slug's run, whose child is in pair, has no lock record or marker to tend.
+ // No parent lock record in locks may name the child's run, and the run's batten-watched marker must be in step.
+ // A record naming its run needs the pass that watches the lock for idleness,
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index ef0d7398a..2835df661 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -67,9 +67,11 @@
+ // HaltQuiet reads for such a reader whether a blocked or failed child's pass has work yet.
+ // It has none once a pass saw the halt, spent its revive and sent its notices.
+ // It has work again once the halt's binary or resume re-step is due, or a failed resume stop is written again.
+-// A revive spent by finding no driver strand is unspent again once the child's driver beat is written after that finding.
+-// DriverBeatLive reads that beat, spawning no process.
+-// A fresh one tells that a process ran the child's `--until-stop` waiter within shedverbs.DriverBeatStale.
++// A revive spent by finding no driver strand is unspent again by a driver record written after that finding.
++// DriverRecords names those records: the beat the child's `--until-stop` waiter rewrites,
++// and the run files the hooks of an llm driver session write as that session works.
++// DriverLive reads them, spawning no process.
++// A fresh one tells that the driver ran its waiter, or worked in its session, within shedverbs.DriverBeatStale.
+ //
+ // The InnerRun row notifies through the injected Notify seam (notice.go).
+ // A notice is one line, sent once per episode and informational: a delivery failure is only warned about.
+diff --git a/internal/battenshed/innerrun_halted_test.go b/internal/battenshed/innerrun_halted_test.go
+index a7ca3ffa2..51b43b1e6 100644
+--- a/internal/battenshed/innerrun_halted_test.go
++++ b/internal/battenshed/innerrun_halted_test.go
+@@ -293,7 +293,7 @@ func TestInnerRun_ResumeStopRestepsAFailedChild(t *testing.T) {
+ // It then reads the record they leave as a reader outside the row does.
+ // A halt is quiet once a pass saw it, spent its revive and sent its notices.
+ // It stays quiet until its binary or resume re-step is due or a failed resume stop is written again.
+-// A revive spent by finding no driver strand stays spent only until a driver beat is written after that finding.
++// A revive spent by finding no driver strand stays spent only until a driver record is written after that finding.
+ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -313,7 +313,11 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 		read func(status *shedengine.Status)
+ 		// beatAt, when non-zero, dates a driver beat this far from the wall clock at the read.
+ 		beatAt time.Duration
+-		want   bool
++		// sessionAt, when non-zero, dates a hook write of a driver session this far from the wall clock at the read.
++		sessionAt time.Duration
++		// sessionErr is what the reading of the driver session fails with.
++		sessionErr error
++		want       bool
+ 	}{
+ 		{name: "ASpentHaltBeforeItsReStepIsQuiet", passes: 1, want: true},
+ 		{name: "AHaltWhoseReStepIsDueIsNot", passes: 1, after: 2 * time.Second},
+@@ -329,6 +333,8 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 		{name: "AResumeStopWrittenAgainIsNot", handBack: true, refusedResume: true, passes: 1, rewritten: true},
+ 		{name: "ADriverBeatBeforeTheNoStrandFindingLeavesItQuiet", passes: 1, beatAt: -time.Hour, want: true},
+ 		{name: "ADriverBeatAfterTheNoStrandFindingUnspendsTheRevive", passes: 1, beatAt: time.Hour},
++		{name: "ADriverSessionWriteAfterTheNoStrandFindingUnspendsTheRevive", passes: 1, beatAt: -time.Hour, sessionAt: time.Hour},
++		{name: "ADriverBeatThatDecidesIsNotHiddenByAnUnreadableSession", passes: 1, beatAt: time.Hour, sessionErr: errors.New("session unreadable")},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -378,7 +384,12 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 				}
+ 			}
+ 
+-			got, err := HaltQuiet(h.scratchDir, "innerrun", child, info.ModTime(), beat, h.clock.Now().Add(tt.after))
++			session := func() (time.Time, bool, error) {
++				return time.Now().Add(tt.sessionAt), tt.sessionAt != 0, tt.sessionErr
++			}
++			driver := DriverRecords{Beat: beat, Session: session}
++
++			got, err := HaltQuiet(h.scratchDir, "innerrun", child, info.ModTime(), driver, h.clock.Now().Add(tt.after))
+ 
+ 			if err != nil || got != tt.want {
+ 				t.Errorf("HaltQuiet() = %v, %v; want %v, nil", got, err, tt.want)
+diff --git a/internal/battenshed/innerrun_haltquiet.go b/internal/battenshed/innerrun_haltquiet.go
+index 877928b60..f63aca361 100644
+--- a/internal/battenshed/innerrun_haltquiet.go
++++ b/internal/battenshed/innerrun_haltquiet.go
+@@ -17,41 +17,65 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+-// DriverBeatLive reports whether the beat at beatPath was written within shedverbs.DriverBeatStale of now.
+-// Such a beat shows that a process ran the child's --until-stop waiter in that window.
+-// The beat is the file that waiter rewrites while it waits.
+-// Reading it costs no process and no multiplexer round trip.
+-// For an llm driver the process running the waiter is its session, or the strand broker when the driver is tented.
+-// A Go driver runs the waiter in its own process.
+-// A missing beat, or one as old as that window or as far ahead of now, reads as not live.
+-// That says only that the beat cannot vouch for a driver.
+-func DriverBeatLive(beatPath string, now time.Time) (bool, error) {
+-	at, found, err := shedverbs.ReadDriverBeat(beatPath)
++// DriverRecords names the records a child's driver writes.
++// A reader that spawns no process tells from them when the driver last showed itself.
++type DriverRecords struct {
++	// Beat is the path of the beat the child's --until-stop waiter rewrites at its start and at every wake.
++	// A Go driver runs that waiter in its own process;
++	// an llm driver runs it from its session, or through the strand broker when the driver is tented.
++	Beat string
++	// Session returns the newest time the hooks of the child's llm driver session wrote that session's run files.
++	// Its found is false when no such session left them.
++	// The hooks write them as the session works: at its start, at each prompt and turn end, and after each tool call.
++	// So they show a session that handles a stop with no waiter running,
++	// and a session that came up and died before its first waiter.
++	// No hook writes while one tool call runs that makes no tool calls of its own.
++	// Such a call longer than shedverbs.DriverBeatStale lets the session's run files go stale until it ends.
++	Session func() (at time.Time, found bool, err error)
++}
++
++// writtenWhen reports whether either record was written at a time accepts takes.
++// The session is read only when the beat does not decide,
++// so a session that does not read never hides a beat that does.
++func (d DriverRecords) writtenWhen(accepts func(at time.Time) bool) (bool, error) {
++	at, found, err := shedverbs.ReadDriverBeat(d.Beat)
++	if err != nil {
++		return false, err
++	}
++	if found && accepts(at) {
++		return true, nil
++	}
++	at, found, err = d.Session()
+ 	if err != nil || !found {
+ 		return false, err
+ 	}
+-	// A beat far ahead of now, left before the wall clock stepped back, must not stay live until the clock passes it.
+-	age := now.Sub(at)
+-	return age > -shedverbs.DriverBeatStale && age < shedverbs.DriverBeatStale, nil
++	return accepts(at), nil
++}
++
++// DriverLive reports whether a record of driver was written within shedverbs.DriverBeatStale of now.
++// Such a record shows that the child's driver ran its waiter, or worked in its session, in that window.
++// Reading the records costs no process and no multiplexer round trip.
++// No record, or only records as old as that window or as far ahead of now, reads as not live.
++// That says only that the records cannot vouch for a driver.
++func DriverLive(driver DriverRecords, now time.Time) (bool, error) {
++	return driver.writtenWhen(func(at time.Time) bool {
++		// A record far ahead of now, left before the wall clock stepped back, must not stay live until the clock passes it.
++		age := now.Sub(at)
++		return age > -shedverbs.DriverBeatStale && age < shedverbs.DriverBeatStale
++	})
+ }
+ 
+-// strandSeenSinceNone reports whether the driver beat at beatPath is newer than the revived marker of producer.
++// strandSeenSinceNone reports whether a record of driver is newer than the revived marker of producer.
+ // The marker lies under scratchDir.
+-// Such a beat shows that a waiter ran after a pass recorded that the child had no driver strand.
++// Such a record shows that a driver strand ran after a pass recorded that the child had none.
+ // A marker gone since it was read reads true, so the caller reads the halt as having work.
+-func strandSeenSinceNone(scratchDir, producer, beatPath string) (bool, error) {
+-	at, found, err := shedverbs.ReadDriverBeat(beatPath)
+-	if err != nil || !found {
+-		return false, err
+-	}
++func strandSeenSinceNone(scratchDir, producer string, driver DriverRecords) (bool, error) {
+ 	marker, err := os.Stat(revivedFile(scratchDir, producer))
+-	if os.IsNotExist(err) {
+-		return true, nil
+-	}
+-	if err != nil {
++	gone := os.IsNotExist(err)
++	if err != nil && !gone {
+ 		return false, err
+ 	}
+-	return at.After(marker.ModTime()), nil
++	return driver.writtenWhen(func(at time.Time) bool { return gone || at.After(marker.ModTime()) })
+ }
+ 
+ // The results a revived marker records.
+@@ -94,13 +118,13 @@ func (p *innerRunProducer) writeRevivedMarker(result string) {
+ // HaltQuiet reports whether the record under scratchDir shows nothing for a pass of producer to do at now.
+ // child is the blocked or failed child's status as the reader read it,
+ // and childModified is the modification time of the status file it was read from.
+-// driverBeat is the path of the child's driver beat.
++// driver names the records the child's driver writes.
+ // A scheduler that reads it true can hold the next pass until the child's status is written or the reading turns false.
+ // It reads true only when every one of these holds:
+ //   - a pass saw this halt: the record's episode is in child's state and the halt-warned marker holds child's history length;
+ //   - no other machine stands as the run's owner and no owner check is due;
+ //   - the episode's revive is spent: it was tried, or the child had no driver strand to revive
+-//     and the driver beat was not written since a pass recorded that;
++//     and no driver record was written since a pass recorded that;
+ //   - the episode's state-changed notice went or was dropped, and so did its driver-dead notice after a failed revive;
+ //   - the binary re-step of this halt is off, or its next check is due after now;
+ //   - no resume re-step of this halt is owed by now: the halt is no resume stop,
+@@ -108,7 +132,7 @@ func (p *innerRunProducer) writeRevivedMarker(result string) {
+ //     and its spawn went, its attempts ran out or its next check is due after now.
+ //
+ // A missing record or marker reads as false, and a read that fails for another reason is returned.
+-func HaltQuiet(scratchDir, producer string, child shedengine.Status, childModified time.Time, driverBeat string, now time.Time) (bool, error) {
++func HaltQuiet(scratchDir, producer string, child shedengine.Status, childModified time.Time, driver DriverRecords, now time.Time) (bool, error) {
+ 	if child.State != shedengine.StateBlocked && child.State != shedengine.StateFailed {
+ 		return false, nil
+ 	}
+@@ -144,7 +168,7 @@ func HaltQuiet(scratchDir, producer string, child shedengine.Status, childModifi
+ 		return false, nil
+ 	}
+ 	if result == reviveResultNone {
+-		seen, err := strandSeenSinceNone(scratchDir, producer, driverBeat)
++		seen, err := strandSeenSinceNone(scratchDir, producer, driver)
+ 		if err != nil || seen {
+ 			return false, err
+ 		}
+@@ -190,7 +214,7 @@ func (p *innerRunProducer) reviveDeadDriver(ctx context.Context) driverRevival {
+ 	p.seamRecovered(failDriverStrandRead)
+ 	switch strand {
+ 	case ChildDriverNone:
+-		// Writing the finding again dates it after any driver beat a strand gone since then left.
++		// Writing the finding again dates it after any driver record a strand gone since then left.
+ 		if result, found := readReviveResult(p.scratchDir, p.name); !found || result == reviveResultNone {
+ 			p.writeRevivedMarker(reviveResultNone)
+ 		}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 0f79e6a52..cad88ce4f 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -91,7 +91,7 @@
+ //   - A continue pass needs the run at Run-Shed with no full pass owed and no lift to answer; every other pass is full.
+ //     The state record keeps a full pass owed until one exits 0.
+ //   - A probe tick alone gives no continue pass to a run whose child drives (RunView.ChildDriving):
+-//     the child's status reads running under its held Go driver lock, its run lock or its live driver beat,
++//     the child's status reads running under its held Go driver lock, its run lock or its live driver records,
+ //     no parent lock record names its run, and the run's batten-watched marker is as a pass would leave it.
+ //     Such a pass would only find the child at work, so the next pass waits for a status write or another trigger.
+ //     Nor does it give one to a run whose child's halt is quiet (RunView.ChildHaltQuiet):
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 1139dd42b..c41d2b4b5 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -69,10 +69,10 @@ type RunView struct {
+ 	// It is read for a parked run only.
+ 	ChildDriverLockHeld bool
+ 	// ChildDriving reports whether the child of a running run is driving:
+-	// its status reads running, and its Go driver lock or its run lock is held or its driver beat is live.
++	// its status reads running, and its Go driver lock or its run lock is held or its driver records are live.
+ 	// No parent lock record names its run, and the run's batten-watched marker is as a pass would leave it.
+ 	// A step of an llm driver holds the run lock.
+-	// The beat is live only while a loop waiter runs and for the beat's stale window after it.
++	// The records are live while a loop waiter runs or the llm driver session's hooks write, and for the stale window after.
+ 	ChildDriving bool
+ 	// ChildHaltQuiet reports whether the child of a halted run has nothing for a pass to do yet:
+ 	// it is blocked or failed, and a pass saw the halt, spent its revive and sent its notices.
+diff --git a/internal/shuttleengine/activity.go b/internal/shuttleengine/activity.go
+index 061a934b5..542bde318 100644
+--- a/internal/shuttleengine/activity.go
++++ b/internal/shuttleengine/activity.go
+@@ -177,6 +177,51 @@ func ReadNewestRunEnd(cfg Config, anchorPath string) (time.Time, error) {
+ 	return newest, nil
+ }
+ 
++// ReadStrandHookActivity returns the newest time an engine's hooks wrote a run of a strand whose name accepts takes.
++// It reads the runs under the run-directory root of anchorPath.
++// It is the newest modification time over each such run's events file and activity stamp, whatever the run's outcome.
++// The engines' hooks write those files as the session works:
++// at its start, at each prompt and turn end, and after each tool call.
++// So the reading shows a session that works, or that only came up, whether or not a process waits on it.
++// found is false when no such run has either file, and a file that does not stat counts nothing.
++// A directory that is not a run directory and a run with no record are skipped.
++// An undecodable record is skipped and logged once per episode, and an absent root reads found false with no error.
++func ReadStrandHookActivity(cfg Config, anchorPath string, accepts func(strandName string) bool) (at time.Time, found bool, err error) {
++	root := runDirRoot(cfg, anchorPath)
++	entries, err := os.ReadDir(root)
++	if os.IsNotExist(err) {
++		return time.Time{}, false, nil
++	}
++	if err != nil {
++		return time.Time{}, false, err
++	}
++	for _, entry := range entries {
++		if !entry.IsDir() {
++			continue
++		}
++		runDir := filepath.Join(root, entry.Name())
++		rs, recorded, err := loadRunState(runDir)
++		if err != nil {
++			unreadableFiles.Fail(runDir, "shuttle: skipping an unreadable run record", "runDir", runDir, "cause", err)
++			continue
++		}
++		unreadableFiles.Recover(runDir, "shuttle: run record readable again", "runDir", runDir)
++		if !recorded || !accepts(rs.StrandName) {
++			continue
++		}
++		for _, path := range []string{rs.EventsPath, filepath.Join(runDir, ActivityStampFileName)} {
++			info, err := os.Stat(path)
++			if err != nil {
++				continue
++			}
++			if !found || info.ModTime().After(at) {
++				at, found = info.ModTime(), true
++			}
++		}
++	}
++	return at, found, nil
++}
++
+ // runIsLive reports whether rs names a run still waited on, or being relaunched.
+ // The run reads running, and either its recorded pid is alive or its relaunching mark is within bound of now.
+ func runIsLive(rs RunState, now time.Time, bound time.Duration) bool {
+diff --git a/internal/shuttleengine/activity_test.go b/internal/shuttleengine/activity_test.go
+index f89ffc7c5..26931210c 100644
+--- a/internal/shuttleengine/activity_test.go
++++ b/internal/shuttleengine/activity_test.go
+@@ -1,7 +1,7 @@
+-// activity_test.go covers ReadAgentActivity over run directories written by the test.
+-// It replaces the liveness seam, so no process is spawned,
++// activity_test.go covers the files-only readings of run directories written by the test.
++// The ReadAgentActivity test replaces the liveness seam, so no process is spawned,
+ // and it runs an engine double that answers the transcript reading.
+-// The seam is process-global state, so these tests do not run in parallel.
++// The seam is process-global state, so that test does not run in parallel.
+ 
+ package shuttleengine
+ 
+@@ -547,6 +547,67 @@ func TestReadNewestRunEnd(t *testing.T) {
+ 	})
+ }
+ 
++// TestReadStrandHookActivity covers the hook-write reading of one strand's runs over run directories written by the test.
++// It reads no liveness seam, so it runs in parallel.
++func TestReadStrandHookActivity(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	created := time.Date(2026, 12, 1, 8, 0, 0, 0, time.UTC)
++	eventsWritten := created.Add(10 * time.Minute)
++	driver := func(strandName string) bool { return strandName == "hub:task:driver" }
++	other := activityRun{outcome: runOutcomeRunning, strandName: "hub:task:writer", events: "STOP:turn\n", stampWritten: created.Add(time.Hour)}
++	tests := []struct {
++		name      string
++		runs      map[string]activityRun
++		wantAt    time.Time
++		wantFound bool
++	}{
++		{
++			name: "TheNewestEventsFileOrStampOfTheStrandsRunsWinsWhateverTheirOutcome",
++			runs: map[string]activityRun{
++				"run-a": {outcome: runOutcomeRunning, strandName: "hub:task:driver", events: "STOP:turn\n", stampWritten: created.Add(5 * time.Minute)},
++				"run-b": {outcome: string(OutcomeDone), strandName: "hub:task:driver", noEventsFile: true, stampWritten: created.Add(30 * time.Minute)},
++				"run-c": other,
++			},
++			wantAt:    created.Add(30 * time.Minute),
++			wantFound: true,
++		},
++		{
++			name:      "AnEventsFileNewerThanTheStampWins",
++			runs:      map[string]activityRun{"run-a": {outcome: runOutcomeRunning, strandName: "hub:task:driver", events: "STOP:turn\n", stampWritten: created.Add(time.Minute)}},
++			wantAt:    eventsWritten,
++			wantFound: true,
++		},
++		{
++			name: "OnlyRunsOfAnotherStrandReadNone",
++			runs: map[string]activityRun{"run-c": other},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			for name, run := range tt.runs {
++				writeActivityRun(t, root, name, run, created, eventsWritten)
++			}
++
++			at, found, err := ReadStrandHookActivity(Config{RunDir: root}, t.TempDir(), driver)
++
++			if err != nil || found != tt.wantFound || !at.Equal(tt.wantAt) {
++				t.Errorf("ReadStrandHookActivity() = %v, %v, %v; want %v, %v, nil", at, found, err, tt.wantAt, tt.wantFound)
++			}
++		})
++	}
++
++	t.Run("AnAbsentRootReadsNone", func(t *testing.T) {
++		t.Parallel()
++		at, found, err := ReadStrandHookActivity(Config{RunDir: filepath.Join(t.TempDir(), "missing")}, t.TempDir(), driver)
++		if err != nil || found || !at.IsZero() {
++			t.Errorf("ReadStrandHookActivity() = %v, %v, %v; want the zero time, false, nil", at, found, err)
++		}
++	})
++}
++
+ // writeActivityRun writes a run directory named name under root.
+ // It writes run.json, the activity stamp when the run sets one, and the events file.
+ // The events file is stamped with eventsWritten unless the run has none.
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 0e7cd0863..7aa5c2aee 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -493,7 +493,7 @@
+ // Output files are consulted first only among the output-derived states,
+ // so a finished run can read dead.
+ // The first consumer that acts on dead applies PATTERN-shuttle-provider-seam's output check.
+-// ReadAgentActivity, ReadSessionStates and ReadAgentWaits read files only,
++// ReadAgentActivity, ReadStrandHookActivity, ReadSessionStates and ReadAgentWaits read files only,
+ // so a process that runs no shuttle may call them.
+ // ReadRunOutputs does too: it gives an agent the output paths its run's record holds.
+ //
