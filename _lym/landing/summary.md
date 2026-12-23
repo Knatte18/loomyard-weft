@@ -5,21 +5,24 @@ Finalize then spawned a fixer for code no gate had judged.
 Each such case is now an infrastructure fault: the farm retries it, no fixer gets it, and the call says that the farm gave no verdict.
 
 - **Truncated cgo file.**
-  cgo ignores failed writes, so on a full RAM root it left `_cgo_import.go` empty and exited 0, and Go stored the empty file in its build cache.
-  The farm keeps no build a run made while the root was low on space, so no truncated file outlives its run.
+  On a full RAM root a build step can end well and still leave its output cut short, and Go then stores the cut file in its build cache.
+  After a run during which the root was low on space, the farm drops every build cache entry written since the run's start,
+  and it does not keep that run's build.
 - **Damaged build-cache entry.**
   The farm server watches a run's output for a parse or vet failure in a build-cache file or a generated cgo file.
   It drops the damaged entries and reports the run as a cache fault, which the caller counts as no verdict and reruns.
+  A test that prints such a message is not taken for one.
 - **Free space.**
-  The farm measures its RAM root again after each grant.
-  It reclaims space, or holds the next run back, until the root has room for the runs it holds.
+  The farm measures its RAM root again after each grant, against a floor that rises with the runs that hold slots.
+  It reclaims space, or holds the next run back, until the root has room.
 - **Build skew.**
   A call that may only run on a farm now checks the peers before its first run.
   When a later run needs a peer and none can take it, the call fails before it queues for a slot.
   While a deploy runs, it waits for the release to reach the peer, as before.
   The refusals name that wait as the way forward.
 - **Finalize.**
-  A call in which no failed run judged the code closes with a `lym gate test: farm fault:` line when the farm gave a run and its rerun no verdict, or no peer took a run.
+  A call in which no failed run judged the code closes with a `lym gate test: farm fault:` line
+  when the farm gave a run and its rerun no verdict, or no peer took a run.
   `verifytree` reads the line as `FarmFault`.
   A landing gate then halts as `no-failing-run`, with no fixer and no attempt spent, and a batch gates its chain again first.
 
@@ -39,12 +42,15 @@ Closes #530
 - A farm fault reuses the halt kind `no-failing-run`, which is already transient, so drivers need no new kind.
 - A real test failure beside a farm fault still judges the code: the farm fault line is then left out, and the fixer runs.
 - With no deploy running, a peer that lacks this machine's release still fails the call at once, since no release is on its way.
+- `TestRunSession` checks the low-space flag in the table of what a run leaves in the build cache, over a script runner.
+  A command that passes under the installed runner is still covered by the row whose nested user namespace is refused.
 
 ## Check by hand
 
 - The farm's part, which is the space check, the cache repair and the cache fault report, works only once the release is deployed to the farm machine.
   An older farm sends no cache fault, and the caller then judges the run as before.
-- No test was run while the change was written, only builds and `go vet`; the row's verify gate is the first run of the new test rows.
+- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` in `internal/gatecli` has a changed assertion and was not run:
+  `lym gate test --tier 1 ./internal/gatecli -- -run '^(TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks)$'`.
 
 ## Merge danger
 
