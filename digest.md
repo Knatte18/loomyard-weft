@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:25:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:25:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-rate-from-pilot
 
+- 12-23 18:25 settle by ly:RELAY: dropped the run-watch item of rewrite-rate-from-pilot, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 18:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 18:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 18:24 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: only a block that passes its check is measured. A worker that crashed, skipped files or ran on another model has a peak that misstates the block's cost, and a repaired block is measured when it is checked again. No fixer work, no open BLOCKING finding, gate not red.
