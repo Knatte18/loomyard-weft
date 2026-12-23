@@ -1,6 +1,6 @@
 # landingshed: trim the pull-request, description and config tests and move the notice's key choice
 
-`cut-landing-pr-config` · Task · enhancement, landing · running · Drift-Await
+`cut-landing-pr-config` · Task · enhancement, landing · running · Drift-Expect
 
 Decision record: [Sketch](decision-cut-landing-pr-config.md)
 
