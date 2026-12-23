@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:16:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:16:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## peer-one-opt-in
+## S1 peer-one-opt-in
 
+- 12-23 08:16 board-write by ly:orch: changed S1 peer-one-opt-in: body, because Operator decision 2026-12-23: walk through the Sketch before raddling
 - 12-23 08:16 landing by ly:DOBBY: peer-one-opt-in: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get peer-one-opt-in shows it
 - 12-23 08:16 board-write by operator: changed S1 peer-one-opt-in: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-23 08:16 board-write by operator: changed T11 peer-one-opt-in: discussed, record_body_sha256
