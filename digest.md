@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:37:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:38:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## landing-fabric-cut-redo
 
+- 12-23 07:38 settle by ly:RELAY: relayed ly:orch's answer to question #10949 to ly:landing-fabric-cut-redo:raddle, because the orch answered the forward of the question
 - 12-23 07:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 07:35 settle by ly:RELAY: relayed ly:orch's answer to question #10941 to ly:landing-fabric-cut-redo:raddle, because the orch answered the forward of the question
 - 12-23 07:35 board-write by operator: replaced the decision record of T3 landing-fabric-cut-redo
