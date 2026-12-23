@@ -1,0 +1,17 @@
+{
+  "slug": "launcher-full-names",
+  "handle": "T11",
+  "title": "Show the full hub name on the desktop shortcuts",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8f3d2af07b70aa6f91d9fce68b964bebf45acc2c",
+  "landing_time": "2026-12-23T15:05:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
