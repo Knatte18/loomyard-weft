@@ -56,3 +56,10 @@ Set no limit in seconds in a test.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-0332a0 -->
+- Ruled by arbiter on 2026-12-23, on finding F2, at round 1 at Code-Bouncer of run farm-skips-run-beside-farm: Accept the gap: the change lands without the figures of a real farm call after it, since they need this version installed; the scripted-farm test shows the overlap, and the description gives the check to do after installing.
+  Follow-up work outside the run, filed as the board note farm-skips-run-b-followup-0332a0 (Measure the local run of the tests a farm skips on two landing gates after installing the change).
+<!-- /lym:ruling arbiter-r1-0332a0 -->
