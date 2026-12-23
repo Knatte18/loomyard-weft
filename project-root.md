@@ -55,7 +55,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T36 | **lym rewrite file and finish: file the task, print the coordinator's spec, restart a lead and close the rewrite** | [`rewrite-file-finish`](design-rewrite-file-finish.md)<br>[Sketch](decision-rewrite-file-finish.md) | darn · light | T35 |  |  | 5m<br>5m | loom, docs, stencil, pattern, heddle |
+| T36 | `parked` **lym rewrite file and finish: file the task, print the coordinator's spec, restart a lead and close the rewrite**<br>• **Parked**: parked by the operator, 2026-12-23: not to start until the operator lifts it | [`rewrite-file-finish`](design-rewrite-file-finish.md)<br>[Sketch](decision-rewrite-file-finish.md) | darn · light | T35 |  |  | 5m<br>5m | loom, docs, stencil, pattern, heddle |
 
 ## Layer G (1)
 
@@ -67,7 +67,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid | `scr:T1` |  |  | 15m<br>14m | lint |
+| T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid | `scr:T1` |  |  | 16m<br>14m | lint |
 
 ## Operator steps (1)
 

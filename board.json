@@ -1183,7 +1183,8 @@
       "released": "2026-12-23T14:43:29Z",
       "profile": "light",
       "discussed": true,
-      "record_body_sha256": "84af3d80e0b88946d70a49d63b7d894a03feb24c8396d05f632025d5194f8773"
+      "record_body_sha256": "84af3d80e0b88946d70a49d63b7d894a03feb24c8396d05f632025d5194f8773",
+      "parked": "parked by the operator, 2026-12-23: not to start until the operator lifts it"
     }
   ],
   "prime_owner": "neve",
