@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:53:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:53:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-c21aa2-decisions
+
+- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
 
 ## dobby-pass-wave-followup-a0c69b
 
