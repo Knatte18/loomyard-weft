@@ -1,0 +1,17 @@
+---
+round: 1
+focus:
+  - "D8, D3, D4 and the PATTERN-stencil-ownership constraint, against the board entry's demand that every agent loads the skills: follow each role (coordinator, lead, pilot and repair worker, lead's worker, checker) and settle what turns the plugin on in that session, what asks it to load, and whether D8's own statements about preloading and the sampler session fit together."
+  - "D8, D9 and D10 step 3: the design rests on what a subagent's transcript records (model, effort, Skill results, turn end, files read and written, peak context, claim token). Settle whether each fact is stated with its observed result and pin, and how a file written through the shell rather than an edit tool is attributed."
+  - "D10 and D7 with their Bounds: concurrent workers share one worktree. Settle what `settle` can restore, commit or leave unchecked when two blocks or two kinds touch one file or package, when the coordinator's own workers are not covered by the git guard, and when a formatter or new file is involved."
+  - "D4, D15 and the Bash-call constraint: settle whether the lifetime and ending of a lead run as a background Bash call, the in-process shuttle runner, stopping a live lead and resuming its session on another account are researched facts with evidence, and whether the coordinator learns of each outcome."
+  - "D5, D12, D13, D14, D16 and D17: for each new verb, flag, setting and recorded-on-word step (approve, set, wave --green, verdict, redo, repair, refresh, finish --leave-out), check the stated bound, and walk the order pilot, approval, waves, spot checks, refresh, renames, gate and finish for a state no verb leaves or a check a later step undoes."
+  - "D16 and D13: settle whether taking the parent's version, file bases after a refresh, renames already applied across packages, and the request that the parent hold new starts are consistent with each other and rest on stated tool behavior."
+  - "D11: settle whether the compared-as-code table and the doc-file proof cover what each language reads from comments or docstrings, and whether the claim that the needed grammars and spans are available without a new module is pinned."
+  - "D18 and D19: these block in every Go run, not only a rewrite. Settle what existing or ordinary changes they would newly refuse, what bounds that, and whether they match the entry's two asked findings and its instruction to check them against the scribe skills."
+  - "Acceptance criteria against the run limits and the measurement rules: settle whether the run's own sessions can carry out the live sandbox trial and the count of new lint findings over loomyard's tree, by which command, and what shows that the command reaches the changed path."
+  - "Open risks: check the scribe-version question and the landing risk against the board entry, installed skills and any Decision note, and settle whether each is one only the run's parent can answer."
+  - "The board entry's Wanted points and prior-failure list against Scope, Decisions and Auto-mode assumptions: settle whether each is met or deliberately departed from, including the lead shape, the block targets per model, and one command filing a ready draft when D2 files two."
+---
+Seed focus only; no round has been judged.
+The weight is on the guarantees the record claims for unattended workers (skills, ownership, acceptance, resume), since a failed earlier run broke there, and on tool facts those guarantees rest on.
