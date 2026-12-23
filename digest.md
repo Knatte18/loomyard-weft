@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## heddle-launch-la-followup-a3d1c9
 
 - 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## dobby-pass-wave-c21aa2-decisions
 
