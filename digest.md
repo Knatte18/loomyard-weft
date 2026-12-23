@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:01:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:01:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## F1 away-for-auto-and-slack
+## T8 away-for-auto-and-slack
 
+- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: handle F1 → T8, kind note → task, recipe none → darn, status none → draft, because The operator approved the feature on 2026-12-23
 - 12-23 19:01 board-write by ly:orch: changed F1 away-for-auto-and-slack: body, brief, profile none → solid, title, touches, because The operator said yes on 2026-12-23 to writing in the agreed rules, away per orch, and starting the work
 - 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
 
