@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:52:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:52:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 secret-files-in-code-commits
+
+- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
+- 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
 
 ## remove-webster
 
@@ -13,10 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:31 board-write by ly:orch: changed T9 remove-webster: released, status draft → none, because operator said yes, 2026-12-23
 - 12-23 15:31 board-write by ly:orch: created T9 remove-webster (task), because operator said yes to removing Webster in one darn once the fault study lands
-
-## E2 secret-files-in-code-commits
-
-- 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
 
 ## cut-fabriccli-tier0
 
