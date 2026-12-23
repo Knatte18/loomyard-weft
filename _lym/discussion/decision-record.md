@@ -223,6 +223,43 @@ Decision: The split has ten darn parts. gitrepo: G1 with G2, then G3. fabriccore
 
 Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must run in series, so fewer parts save five runs, while no review weighs more than about 3,400 net deleted lines.
 
+### Added after Discussion (answerer, 2026-12-23): Measurement calls under D12, and D2 with the fault study's two additions
+
+Decision:
+
+1. Measurement calls: run all four as proposed, each on the whole package internal/pairteardown, unfiltered, with --no-carry,
+one at a time in the foreground with the Bash timeout at 3600000:
+`lym gate test ./internal/pairteardown --no-carry --tier 1` and the same with `--tier 2`,
+before the first edit and again on the committed tree.
+Read each package_costs row with `lym gate report --slug cut-teardown-tests`;
+a row counts only when its `measured` time is, to the second, the `start` of that run in `tier_runs`.
+The after calls c and d may be repeated, at most twice each, when a test fails or the figures make you cut further.
+No `--host` value is required, since D12 compares git calls and not times.
+2. D2: the part follows D2 with both additions, which your board entry states under "Changes to D2".
+There is a fifth risk, a record or a run state written wrong:
+a narrow test that alone guards against it stays, or its assertion moves into a kept flow.
+A refusal is judged once per verb that must make it: before deleting a test of a refusal,
+name the kept test that drives the same refusal through the same verb,
+and when a fake loses a field, do so for every test that set the field.
+Where nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test.
+These win over D2 and over any fate of a test that D4 gives under it.
+Name each narrow test or row kept beyond D4's list, with its risk, in the change description.
+
+Rationale:
+
+The calls are the ones D12 asks for, and a writer who cuts further, as D12 orders, has to measure again.
+The record's D2 was not edited after the study, but the board entry carries both additions
+and says they win over D2, and the record itself says the parts change before release if the verdict asks for it. It rests on: Decision record D12 (before and after figures, `--no-carry --tier 1`, the `--tier 2` run for T1 and T2,
+"The writer cuts further").
+Decision record Constraints: "A run may run `lym gate test` on the named package `internal/pairteardown` at tier2,
+never the whole tier."
+Decision record "Added after Discussion (parent, 2026-12-23)": "If its verdict asks for a change to D2,
+the parts are changed before they are released."
+Decision record Acceptance criteria: a kept test off D4's list is named in the change description with its risk.
+Board entry cut-teardown-tests, "## Changes to D2": "These win over D2 and over any fate of a test that the record
+gives under it."
+docs/research/test-cut-fault-study.md, "Verdict on the standard for the next cut".
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: no new fake, recording or imitation of git, a hub or another module.
