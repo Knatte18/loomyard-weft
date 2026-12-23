@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:52:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:52:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 launcher-full-names
+
+- 12-23 13:52 board-write by ly:orch: created T11 launcher-full-names (task), because operator 2026-12-23 asked for it as an enhancement to fix at once
 
 ## peer-one-opt-in
 
