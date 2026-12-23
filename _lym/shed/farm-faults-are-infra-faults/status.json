@@ -1,12 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Darn-Write → stuck",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -68,6 +67,47 @@
       ],
       "budget_exempt": true,
       "stuck_cause": "gate-attempts"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/_lym/landing/summary.md",
+      "at": "2026-12-23T15:55:29Z",
+      "started_at": "2026-12-23T15:51:29Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T15:53:19.261312508Z",
+          "end": "2026-12-23T15:53:19.273787736Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T15:53:19.332106648Z",
+          "end": "2026-12-23T15:55:23.972010261Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T15:55:24.018713693Z",
+          "end": "2026-12-23T15:55:28.559173296Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T15:55:28.625252967Z",
+          "end": "2026-12-23T15:55:28.76219186Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T15:55:28.811589953Z",
+          "end": "2026-12-23T15:55:28.811726849Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {
