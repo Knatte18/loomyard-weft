@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto whenever the operator is away, day or night
 
-Rendered 2026-12-23 18:26 UTC; every age below is as of then.
+Rendered 2026-12-23 18:29 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `unattended-nights` · Age 6d · Lane `fast` · Owner `neve`
@@ -14,4 +14,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **One away button that both the auto mode and Slack follow**<br>• While the operator is away the orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; the bar shows RC, slack, auto and away as separate controls | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) |  | 6m<br>6m | slack, orch, reed, dobby |
+| F1 |  | **One away button that both the auto mode and Slack follow**<br>• While the operator is away the orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; the bar shows RC, slack, auto and away as separate controls | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) |  | 9m<br>9m | slack, orch, reed, dobby |
