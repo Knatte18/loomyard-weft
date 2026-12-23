@@ -256,8 +256,16 @@ For the ownership check, the block's files are its listed files in the text camp
 A repair block's are the files it names, and in the code campaign every file of their packages.
 A rename block's are every file of the campaign's scope.
 
+For check 1, a rename block's files are only those of the scope that git shows as changed against `HEAD` at settle, new and deleted ones included.
+Its last message lists those, and its prompt says so.
+That every file was read is not required of it, since a rename tool changes files through a shell command,
+and the files of a rename through edits are not known beforehand.
+Check 1 asks instead that no declaration the request names still stands under its old name.
+A rename block that meets this with nothing left to change, as after a `refresh`, settles with an empty commit.
+The gate that D14 runs after the renames judges the uses.
+
 In the transcript a read is a Read call and a write is an Edit or Write call; a shell command counts as neither.
-The worker prompt requires Read for every file of the block, and in the text campaign Edit or Write for every change.
+The worker prompt requires Read for every file of the block, except in a rename block, and in the text campaign Edit or Write for every change.
 A file changed through the shell is judged by who can have changed it:
 
 - In the text campaign, a changed file of the block with no Edit or Write call rejects the block.
@@ -286,6 +294,7 @@ A row's patterns combine by AND over the hook payload, so one pattern matches a 
 **Bound:** `settle` discards only uncommitted changes, only in files that were clean at the claim or that the transcript shows the worker wrote.
 A shell write into a file another live block holds stays unseen as a foreign write:
 in the text campaign that block's proof or its own check of Edit and Write calls can miss it, and in the code campaign the gate judges it.
+An old name that a rename leaves in a comment or a string passes both check 1 and the gate, unless a test reads it.
 `settle --ended` rests on the spawner's word; a false one puts the running worker's files back.
 The transcript of a released claim explains nothing, so what that worker writes later is reported as unexplained, and `next` refuses the block while it is dirty.
 `reopen` acts on a stuck block alone and discards nothing, since that block's files are already at `HEAD`.
@@ -524,8 +533,13 @@ Describe, PR-Review and Finalize run as in any sampler run.
 **Bound:** `--leave-out` skips the work and checks of the named area alone, and leaves none of its changes in the diff.
 The commit it makes moves `HEAD`, so the gate runs again after it.
 The gate condition rests on the coordinator's word, as `wave --green` does.
-The Sampler-Session row still runs lym's format step after the pass and may commit whitespace changes to files the campaign changed.
-A formatter keeps behavior, and Finalize's gate judges the result.
+The Sampler-Session row still runs lym's format step after the pass, over the files the campaign changed.
+Where the hub's `gate.unused_imports.remove` is true, the step first removes unused imports from them.
+It then formats them, unless the hub's `gate.format` is false.
+A formatter keeps behavior, but an import removal is a code change, checked by one build and no test run.
+In a text campaign both fall outside the proof of D11.
+Finalize's gate judges the result, but it may carry over a pass of the tree before the step,
+so that build can be the only check of an import removal.
 
 **Rationale:** Without this a rewrite could land half done.
 The earlier rewrite changed 3,255 files and passed the later rows without a size stop.
