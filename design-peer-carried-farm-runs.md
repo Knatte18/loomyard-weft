@@ -1,6 +1,6 @@
 # Peer services carry every gate run over one proven connection, and a farm serves with swap on
 
-`peer-carried-farm-runs` · Task · feature, farm, gate, docs, pattern · running · Preflight
+`peer-carried-farm-runs` · Task · feature, farm, gate, docs, pattern · running · Record-Write
 
 Decision record: [Sketch](decision-peer-carried-farm-runs.md)
 
