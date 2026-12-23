@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:47:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:48:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## repo-rewrite
+
+- 12-23 08:48 settle by arbiter: circling continue: Discussion-Bouncer round 2, because The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it.
+- 12-23 08:38 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-23 08:38 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
+- 12-23 08:38 settle by arbiter: decision add: The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built, because The entry was written on 2026-12-23 at 08:55, after the skills of 2026-12-22 were installed at 15:46 that day, and still says that the new skills are not landed and that the two checks are held against them first. The board of the scribe hub agrees: its note rust-skills, written on 2026-12-23 at 07:58, speaks of "the ongoing rewrite of the skills". The rules D18 and D19 rest on are on scribe main today, so the design can be finished now, and only the check before the build has to wait.
+- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
+- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
+- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
+- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## T7 peer-one-opt-in
 
@@ -34,18 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
 - 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
 - 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
-
-## repo-rewrite
-
-- 12-23 08:38 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:38 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
-- 12-23 08:38 settle by arbiter: decision add: The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built, because The entry was written on 2026-12-23 at 08:55, after the skills of 2026-12-22 were installed at 15:46 that day, and still says that the new skills are not landed and that the two checks are held against them first. The board of the scribe hub agrees: its note rust-skills, written on 2026-12-23 at 07:58, speaks of "the ongoing rewrite of the skills". The rules D18 and D19 rest on are on scribe main today, so the design can be finished now, and only the check before the build has to wait.
-- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
-- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
-- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## P2 tenter-out-of-loomyard
 
