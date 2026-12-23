@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:46:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:46:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 cut-landing-pr-c-followup-fb9ab2
+
+- 12-23 19:46 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: depends_on, because draft offer 3b1714882786: the running task away-for-auto-and-slack is named as overlapping by its own paths
+- 12-23 19:35 board-write by ly:triage: changed T4 cut-landing-pr-c-followup-fb9ab2: body, handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cut-landing-pr-c-followup-fb9ab2: an enhancement note becomes a darn task of profile light by lym board entry-types
+- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
 
 ## B2 stop-question-stale
 
@@ -14,11 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## test-cut
 
 - 12-23 19:46 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T4 cut-landing-pr-c-followup-fb9ab2
-
-- 12-23 19:35 board-write by ly:triage: changed T4 cut-landing-pr-c-followup-fb9ab2: body, handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cut-landing-pr-c-followup-fb9ab2: an enhancement note becomes a darn task of profile light by lym board entry-types
-- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
 
 ## cut-landing-pr-config
 
