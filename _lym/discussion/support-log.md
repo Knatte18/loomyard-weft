@@ -111,11 +111,16 @@ Leanness:
 - **Choices in the worktree's tracked config file.** They would land with the task and reach later worktrees.
 - **Keeping cleanly merged files at a refresh.** It would save some rework, but their anchors shift and their new comments stay unread.
 - **Pausing every other run at the landing.** A hub pause also stops the rewrite itself.
-- **Bare package names as a lint finding.** Many are ordinary words.
+- **Bare package names as a lint finding, in backticks or not.** Many are ordinary words.
+- **Rejecting every shell change of a file.** A code worker moves declarations with `lym quarry move`, a shell command.
+- **Formatting on a copy, or writing other files back after the formatter.**
+  A copy loses the repository's formatter config, and writing back can overwrite an edit another worker makes meanwhile.
 
 ## Review rounds
 
-_No rounds yet._
+**Round 1** — verdict BLOCKING.
+Every finding but F30 was fixed in the decision record; F30, whether scribe 1.1.0 is the awaited version, is with the run's parent.
+The round's fixer-report says what changed for each finding.
 
 ## Question ledger
 
@@ -123,7 +128,7 @@ _No rounds yet._
 - One or two board tasks: two. Auto-pick.
 - Default model for code, tests and repairs: Sonnet at medium effort. Auto-pick; the operator confirms it in the session.
 - Checker model: Opus at medium effort, since a small sample judges much work. Auto-pick.
-- Sampling shares of 5% and 15%, error limit 5 per hundred, three pilot blocks per kind, 60 blocks per area. Auto-pick.
+- Sampling shares of 5% and 15%, error limit 5 per hundred, three pilot blocks per kind, 60 blocks per area, 40 anchors per block of a split file. Auto-pick.
 - Lint limits of 15 lines and 40 in `doc.go`. Auto-pick from scribe's 10-line guidance and the median `doc.go` of 43 lines.
 - Terms coordinator, lead, worker, block and area. Auto-pick; "sub-orchestrator" collides with the glossary's orch.
 - Claude only. Auto-pick; the gap belongs with the board note `codex-engine-parity`.
