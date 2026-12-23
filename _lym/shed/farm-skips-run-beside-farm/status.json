@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-23T18:11:44Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-skips-run-beside-farm/_lym/landing/summary.md",
+      "at": "2026-12-23T18:29:24Z",
+      "started_at": "2026-12-23T18:11:46Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T18:26:41.919622494Z",
+          "end": "2026-12-23T18:26:41.93398764Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T18:26:41.99074817Z",
+          "end": "2026-12-23T18:29:23.09597638Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T18:29:23.1513898Z",
+          "end": "2026-12-23T18:29:23.1561682Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T18:29:23.209432941Z",
+          "end": "2026-12-23T18:29:23.361503302Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T18:29:23.422142068Z",
+          "end": "2026-12-23T18:29:23.422345679Z"
+        }
+      ]
     }
   ],
   "product": {
