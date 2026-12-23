@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:47:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:47:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 stop-question-stale
+
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: released, status draft → none, because Triage release of the darn task made from note stop-question-stale
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: depends_on, because Wait named by the triage listing for note stop-question-stale over shared paths
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note stop-question-stale: a bug note becomes a darn task of profile light; its packages are apart from the other listed note
+- 12-23 19:46 board-write by ly:orch: created B2 stop-question-stale (note), because second lym fault seen in the same tenter stop, reported by ten:orch and confirmed in the relay forwards
 
 ## T9 gate-no-go-package
 
@@ -9,12 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: depends_on, because Waits named by the triage listing for note gate-no-go-package over shared paths
 - 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note gate-no-go-package: a bug note becomes a darn task; solid because a wrong change could let a red gate pass
 - 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
-
-## T11 stop-question-stale
-
-- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: depends_on, because Wait named by the triage listing for note stop-question-stale over shared paths
-- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note stop-question-stale: a bug note becomes a darn task of profile light; its packages are apart from the other listed note
-- 12-23 19:46 board-write by ly:orch: created B2 stop-question-stale (note), because second lym fault seen in the same tenter stop, reported by ten:orch and confirmed in the relay forwards
 
 ## T4 cut-landing-pr-c-followup-fb9ab2
 
