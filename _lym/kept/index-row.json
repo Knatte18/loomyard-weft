@@ -1,0 +1,16 @@
+{
+  "slug": "cut-gitrepo-dead-push-reads",
+  "handle": "T16",
+  "title": "gitrepo: remove the dead push code and fold the read, parity and tree stream tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1dca2936fd1035ab5826c347bbfc52b497a32c1b",
+  "landing_time": "2026-12-23T16:30:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
