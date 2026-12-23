@@ -1,0 +1,18 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "ca6261f8d0cf4da0c3adeb0234eae7f0311d75dad01c51c71ad8657160ab7179",
+  "added_decisions": [
+    {
+      "title": "The tasks split from this design wait on farm-faults-are-infra-faults",
+      "digest": "8f782a0afd39bcb31e33399aaf48a94acfc28fde8974f6ea173c312eb5f41c98"
+    },
+    {
+      "title": "The queued peer fixes keep their place until this design is approved",
+      "digest": "5bc9866ab1ac52731b4201a5606cac6d2d82cb9bdd532417d16b9dfe3a11bc46"
+    }
+  ]
+}
