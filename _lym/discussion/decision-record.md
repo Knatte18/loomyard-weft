@@ -57,3 +57,9 @@ Rationale: Operator decision (2026-12-23), a yes to proposal 4 of docs/research/
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-11d43a -->
+- Ruled by arbiter on 2026-12-23, on finding F5, at round 1 at Code-Bouncer of run landing-solo-paths-and-outage: Keep the code as it is: a landing queue that cannot be read ends the call in an error, since neither a batch nor a wait can be formed from it and the queue upkeep just before already ends the call on the same read.
+<!-- /lym:ruling arbiter-r1-11d43a -->
