@@ -21,5 +21,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | T2 |  |  | 46m<br>46m | gate, testkit |
+| T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | T2 |  |  | 47m<br>47m | gate, testkit |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26 |  |  | 11h<br>2h | landing |
