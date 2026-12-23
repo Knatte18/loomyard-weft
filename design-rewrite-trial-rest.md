@@ -1,6 +1,6 @@
 # Finish the comment rewrite pilot: short again with the new points, then long
 
-`rewrite-trial-rest` · Task · enhancement · starting · Worktree-Create
+`rewrite-trial-rest` · Task · enhancement · starting · Seed-Child
 
 Depends on: [`deploy-for-rewrite-pilot`](design-deploy-for-rewrite-pilot.md)
 
