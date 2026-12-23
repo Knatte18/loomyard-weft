@@ -3,15 +3,12 @@ lens: fix-proposal
 outcome: reported
 ```
 
-Task: challenge the review proposals the fix carried out as proposed.
+Task: challenge the review proposals that were fixed as proposed (F1–F9).
 
-**LOW**: the F2 proposal, as carried out in `internal/lock/oslock/flock_other.go` (`openRecordFile` refuses off Linux) and the "A holder is recorded on Linux only" doc lines, contradicts an ungated test row.
+No findings.
 
-- **Evidence:** in `internal/lock/lock_test.go`, the `TestAcquireWriteLockWithin` row "held lock expires without an error and names its holder" wants `thisProcessNote` (`held by pid %d running`) on every platform. The same file gates its no-follow subtest with `runtime.GOOS == "linux"`.
-- **Effect:** off Linux, `HolderNote` now returns "no holder is recorded", so the row fails there. This was read from the code, not run. By F2's own premise the row already failed on Windows before the fix.
-- **Change:** set that row's `wantNotePrefix` by `runtime.GOOS`, or assert it on Linux only.
+- **F5:** `newestScratchModTime` behaves like the `fsx.NewestModTime` call it replaced, except that it leaves out lock files. That covers a missing directory, a symlink root and an entry removed during the walk. On error it returns a partial time where the old call returned zero. I did not re-read the lines that consume it.
+- **F1, outside the findings:** `O_NOFOLLOW` does not stop a hard link at a lock path, whose target would still be truncated. Whoever can make that link can normally write the target already, and the merged tree has removed tenting, so I don't count it as a defect of the fix.
+- **F2–F4 and F6–F9:** I built no case where the proposal is wrong, judging from the inherited context.
 
-I found no concrete breakage from the F1, F3, F4, F5, F6, F7, F8 or F9 proposals. The existing test substrings for the changed drift refusals still match, and the `fabriccore` texts that tests pin are unchanged.
-
-Tool calls:
-- One grep over `*_test.go` for the changed refusal texts. My context had searched only for some "still held" and "locked" phrasings, not the teardown, drift or reconcile texts.
+Tool calls: one. I read the `cleanup.go` diff and `fsx.NewestModTime`, because neither body was in my context. I created no throwaway repository.

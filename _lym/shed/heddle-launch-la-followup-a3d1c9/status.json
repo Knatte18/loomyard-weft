@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Fix → goto",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -230,6 +230,36 @@
       "outcome": "goto",
       "output": "",
       "at": "2026-12-23T15:05:43Z"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-23T15:15:56Z",
+      "started_at": "2026-12-23T15:05:45Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T15:11:48.552931822Z",
+          "end": "2026-12-23T15:11:48.566544848Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T15:11:48.627227406Z",
+          "end": "2026-12-23T15:15:55.072656772Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-23T15:15:55.121288086Z",
+          "end": "2026-12-23T15:15:55.122741595Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
