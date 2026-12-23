@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "864ddabc95213ab2bfddc74dd5b7c962",
+    "sessionId": "a00ea797-ddba-4d00-a80b-be32a2934ddc",
+    "engine": "claude",
+    "spawnedAt": "2026-12-23T15:40:08Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/beam-ready-own-squash-merge/.lym/shuttle/b9dc5c447bae22694bb7579c8b257f50",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/beam-ready-own-squash-merge/.lym/shuttle/b9dc5c447bae22694bb7579c8b257f50/events.jsonl",
+    "eventsOffset": 2244,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/beam-ready-own-squash-merge/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/beam-ready-own-squash-merge/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-23T15:42:52Z",
+    "verdict": "passed"
+  }
+]
