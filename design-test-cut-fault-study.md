@@ -1,6 +1,6 @@
 # Measure what the cut test suites no longer catch, with small faults put in on purpose
 
-`test-cut-fault-study` · Task · research, testkit · landing · Finalize
+`test-cut-fault-study` · Task · research, testkit · done
 
 ## Question
 
