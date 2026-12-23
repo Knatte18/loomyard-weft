@@ -1,0 +1,37 @@
+status: OK
+head_sha: aed277099065fbddf854483c47e532b54cdfba93
+renames:
+  - "farmcore.AdmitPeerUnapproved -> farmcore.AdmitPeerUncovered"
+  - "farmcore.AdmitFacts.PeerApproved -> farmcore.AdmitFacts.PeerCovered"
+signature_changes:
+  - "farmcore.PeerFacts gained Joined bool and Send bool; new bars farmcore.PeerNotJoined and farmcore.PeerNotSending"
+  - "func (u UserUnits) Disable(ctx context.Context, name string, stop bool) error (new, farmserve)"
+  - "func FarmForCommand(covered []string, machine string) string (new, peerengine)"
+  - "func ReadRecordPolicy(path string) (Policy, error) (new, peerengine)"
+  - "peerservice.ErrNotJoined (new); peerservice.Discovery.Run returns it on a machine that has not joined"
+  - "farmserve readPolicy(path string) -> readPolicy(opts Options); writtenPolicy(path string) -> writtenPolicy(opts Options); new Options.policy()"
+  - "farmserve runDiscovery returns error instead of bool"
+  - "removed peerengine.SetServing and peerengine.RecordPeerServiceStarted; removed Record.ServingOff and Record.PeerService"
+  - "removed the verb lym peer serve, with peercli runServe and ownUserOfferNote"
+journal: |
+  Card 5 is committed as 192bfcc2c; the card gate's fixer added aed277099, which rewraps comments and folds the
+  start-before-join test into the strand subtest to keep internal/peercli at its test count.
+  The card gate passed on aed277099, and was run a second time as the batch gate (all tiers carried from the same tree).
+  Because the card gate leaves them out, TestFarmLeaseFlowsOnOneLiveFarm, TestFarmListenerLifeCycle,
+  TestFarmWorktreeFlowsOnOneLiveFarm, TestPeerLinkFlows and TestFarmPair were run at tier1 and passed (36 of 36).
+  Tiers 2 to 5 did not run, so internal/farmlive's peer-service test, edited to join both machines, is compiled and vetted only.
+  The Windows setup script's last step is `lym peer start`, which now refuses in a distribution that has not joined;
+  docs/gate-farm.md says that `lym peer join` there does the step.
+reads:
+  - path: lymnet/farmserve/peers.go
+    lines: "36-110"
+    holds: "policy(), readPolicy and the refusals that name the missing half"
+  - path: lymnet/peerengine/policy.go
+    lines: "110-135"
+    holds: "policyOf: ServingOff and the covered peers"
+  - path: internal/gatecli/farmpeer.go
+    lines: "22-60"
+    holds: "resolvePeer passes the role to ChoosePeer"
+  - path: internal/gatecli/pair.go
+    lines: "190-200"
+    holds: "pair refuses on a machine that is not joined or may not send"
