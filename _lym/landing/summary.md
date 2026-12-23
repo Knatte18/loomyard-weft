@@ -6,7 +6,8 @@ A narrow test or row stays only when it alone guards against lost work, an ungat
 removal of a pair in use, or a record or run state written wrong.
 Cheap pure tables, parsers and repository guards are exempt and stay.
 
-Changes to wording, message composition, session settings, wake intervals or text sync can now pass the package's tests unseen.
+Changes to wording, message composition, session settings, wake intervals, text sync or most GitHub error handling
+can now pass the package's tests unseen.
 
 One piece of production code moves, with the same behavior.
 `namedConfigKeys` in the new file `confignotice.go` chooses which changed config keys the landing's notice names;
@@ -29,20 +30,36 @@ Production lines grow by 25: the new file needs its own header, imports, signatu
 ## What is removed with nothing in its place
 
 - the description session's spec and prompt, its reviewer seat, that seat's gate entry
-  and the reset of the review record: `describe_test.go` and `describereview_test.go`;
-- the draft text of a beam's description and its failed reads, and `TestRecordBeamDescription`;
-- the config accessors, a missing config, the optional string keys and most local overrides;
-- the notice's wording, its cutting of long values and its line for a file that could not be read;
+  and the check of the verdict line in the reviewer's report: `describe_test.go` and `describereview_test.go`;
+- the draft text of a beam's description and its failed reads;
+- the config accessors, the wording of `LoadConfig`'s own way forward for a missing config,
+  the optional string keys and most local overrides;
+- through `TestFinalize_ConfigChangeNotice`: the notice's wording;
+  that a landing still completes when the config changes cannot be read, a file does not parse,
+  or queuing the notice fails or is not wired;
+  that the parent's values come from a second read, which leaves out a file the parent came to hold;
+  and that a failed merge queues no notice;
 - `TestWithSection`, and the credit, regression and drift texts in a pull request;
-- through `TestFinalize_PullRequest`: missing tokens, message text, edits before the merge,
-  the merge-state retries, an empty task branch and a transient failure to read the branch rules;
-- through `TestPRReview_Call`: missing tokens, unset and optional seams, and a cancelled context;
+- through `TestFinalize_PullRequest`: missing and rejected tokens, message text, edits before the merge,
+  the halts for a failed open, reopen, status read or edit,
+  the merge-state retries and most other merge refusals, an empty task branch,
+  a transient failure to read the branch rules, a failed parent fetch or a required merge-in after the GitHub merge,
+  a failed read of a beam's landing record,
+  and most cases of a beam landing with no recorded pull request;
+- through `TestPRReview_Call`: missing and rejected tokens, the halts for GitHub's 401, 403, 404 and 422 answers,
+  transient push and GitHub errors, marking a draft pull request ready, reuse of an already open pull request,
+  an empty task branch, unset and optional seams, and a cancelled context;
 - through `TestPRReview_Wait`: wake intervals, pauses, the record watch, text sync, transient failures, logs and pane marks;
 - through `TestPRReview_Session`: the session's spec, reuse of a live session, registration, start failures,
   a session that ends during the review, pauses, and stops on a verdict.
 
-The recorded terminal scenario `session-ends` in `internal/testkit/tmuxrec` has no user outside that package any more.
-It is left in place.
+The check of the verdict line and the missing-config case go because they guard none of the named risks.
+
+`TestDescribeEntry_HappyPath` in `internal/shedrecipe` still covers the reset of the review record;
+only the error for a record that cannot be removed is gone.
+`internal/beamcli/deps_integration_test.go` still covers recording a beam's description and its forbidden-term refusal;
+`TestRecordBeamDescription`'s cases of a missing description, an unfinished draft, another finding
+and a failed commit are gone.
 
 ## What was merged
 
@@ -68,8 +85,13 @@ The research reports on stand-ins and on test cuts, with their index, now includ
 
 ## To check by hand
 
-- Compare the key list in `confignotice.go` with the one removed from `finalize.go`: the table drives one key of each kind, not every key.
-- Compare the `Loosened-Check` trailers and the removals above with the deleted rows.
+- The removals rest on a judgement of which risk each test guards, with no measured cause.
+  Compare the list above with the rows deleted from `internal/landingshed/finalize_pr_test.go`
+  and the other trimmed test files.
+- The recorded terminal scenario `session-ends` in `internal/testkit/tmuxrec` has no user outside that package any more.
+  The scenario in `scenarios_test.go` and its recording `testdata/session-ends.json` are left in place.
+- Compare the key list in `confignotice.go` with the one removed from `finalize.go`:
+  the table drives one key of each kind, not every key.
 
 ## Merge danger
 
