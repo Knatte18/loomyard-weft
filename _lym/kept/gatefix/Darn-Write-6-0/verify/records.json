@@ -1,0 +1,27 @@
+[
+  {
+    "strandGuid": "a69f856e54fb9b5ed632be144027e4d6",
+    "sessionId": "55523f97-3a78-4419-b85e-dc4948683b58",
+    "engine": "claude",
+    "spawnedAt": "2026-12-20T11:04:56Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/.lym/shuttle/a1c091ee92105fde9f9907e26e53ed16",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/.lym/shuttle/a1c091ee92105fde9f9907e26e53ed16/events.jsonl",
+    "eventsOffset": 2284,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/kept/gatefix/Darn-Write-6-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-20T11:07:25Z",
+    "verdict": "handed-back"
+  },
+  {
+    "strandGuid": "0f2c6ec173bebcf09f983387b66ac6a3",
+    "sessionId": "850b5f39-ccda-40d2-847d-754c2b463875",
+    "engine": "claude",
+    "spawnedAt": "2026-12-20T11:09:50Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/.lym/shuttle/2ee4e8319ca683301ad384a442fe4601",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/.lym/shuttle/2ee4e8319ca683301ad384a442fe4601/events.jsonl",
+    "eventsOffset": 2284,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/kept/gatefix/Darn-Write-6-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-2.md"
+  }
+]

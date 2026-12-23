@@ -1,15 +1,19 @@
 {
   "stop": {
-    "id": "20261220T110341.301787055Z-1",
+    "id": "20261223T135449.752494822Z-2",
     "stop_key": {
       "current_producer": "Darn-Write",
       "history_length": 6,
-      "state": "blocked"
+      "state": "failed"
     },
-    "history_index": 5,
-    "class": "gate-attempts",
-    "facts": {}
+    "class": "unnamed",
+    "facts": {
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 2,
+      "halt": "Darn-Write/20261223T135449.752494822Z-2"
+    }
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }
