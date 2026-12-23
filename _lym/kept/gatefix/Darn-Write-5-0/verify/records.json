@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "d3f3dcdbc47af0d38ea50222c07b0e5b",
+    "sessionId": "a9c0e9b2-700d-457d-8ce7-2bf0a38e47ed",
+    "engine": "claude",
+    "spawnedAt": "2026-12-23T07:24:04Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/no-llm-line-in-commits/.lym/shuttle/65e0eb99aa2019d95febaf7df8c1e4bf",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/no-llm-line-in-commits/.lym/shuttle/65e0eb99aa2019d95febaf7df8c1e4bf/events.jsonl",
+    "eventsOffset": 2204,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/no-llm-line-in-commits/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/no-llm-line-in-commits/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-23T07:26:02Z",
+    "verdict": "passed"
+  }
+]
