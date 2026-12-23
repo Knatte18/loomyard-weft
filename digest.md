@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:13:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:13:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-trial-rest
+
+- 12-23 20:13 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: released, status draft → none, because the operator: T2 starts once the deploy user note it waits on is closed, 2026-12-23
+- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: body, depends_on, parked, because the operator: T2 waits on the deploy user note, which replaces the park, 2026-12-23
+- 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
+- 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
 
 ## U2 deploy-for-rewrite-pilot
 
@@ -65,14 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
-
-## T2 rewrite-trial-rest
-
-- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: released, status draft → none, because the operator: T2 starts once the deploy user note it waits on is closed, 2026-12-23
-- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: body, depends_on, parked, because the operator: T2 waits on the deploy user note, which replaces the park, 2026-12-23
-- 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
-- 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
 
 ## T9 gate-no-go-package
 
