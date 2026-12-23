@@ -532,6 +532,12 @@ Decision: The operator approved this record on 2026-12-23, so it may be split no
 
 Rationale: test-cut-fault-study puts small faults into the packages cut earlier and judges whether the standard in D2 is safe to use for this cut.
 
+### Added after Discussion (operator, 2026-12-23): Ten parts in place of fifteen
+
+Decision: The split has ten darn parts. gitrepo: G1 with G2, then G3. fabriccore: C1, then C2 with C3. fabriccli: F1, then F2. pairteardown: T1 with T2, one part. landingshed: L1, then L2 with L3, then L4 with L5. A merged part holds the content and the waits D11 gives each part in it, and the parts of one package run in the order given here. This replaces the count, the pairing and the within-package order of D11, and any rule of D12 that rests on them. Every other decision stands.
+
+Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must run in series, so fewer parts save five runs, while no review weighs more than about 3,400 net deleted lines.
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: no new fake, recording or imitation of git, a hub or another module.
