@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:13:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:18:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## session-windows-and-env
@@ -505,12 +505,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:19 board-write by ly:orch: changed T7 board-skill-without-policy: released, status draft → none, because The operator asked for its release in chat 2026-12-22
 - 12-22 15:19 board-write by ly:orch: created T7 board-skill-without-policy (task), because The operator approved it in chat 2026-12-22; gates run on Neve since the farm is down
 
-## session-prices-and-spans
-
-- 12-22 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
 ## Events with no entry
 
+- 12-23 15:18 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 15:09 board-write by operator: changed T32 rust-preset-skills: depends_on; removed T3 scribe-skill-switch
 - 12-23 14:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
