@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:30:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:30:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## cut-landing-gate-queue
+## T12 rewrite-rate-from-pilot
 
-- 12-23 18:29 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:48 board-write by ly:orch: changed T26 cut-landing-gate-queue: body, because fault study verdict: keep D2 with two additions
-
-## rewrite-rate-from-pilot
-
+- 12-23 18:30 board-write by operator: removed T12 rewrite-rate-from-pilot
 - 12-23 18:25 settle by ly:RELAY: dropped the run-watch item of rewrite-rate-from-pilot, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 18:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 18:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -18,6 +14,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:04 run-start by ly:DOBBY: started the run's first pass
 - 12-23 18:04 board-write by ly:orch: changed T12 rewrite-rate-from-pilot: released, status draft → none, because The operator said ok to the task, 2026-12-23
 - 12-23 18:04 board-write by ly:orch: created T12 rewrite-rate-from-pilot (task), because The operator asked that lym tunes the rate itself, 2026-12-23
+
+## cut-landing-gate-queue
+
+- 12-23 18:29 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:48 board-write by ly:orch: changed T26 cut-landing-gate-queue: body, because fault study verdict: keep D2 with two additions
 
 ## secret-files-in-code-commits
 
