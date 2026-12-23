@@ -44,6 +44,12 @@ Provenance: merge-in-landing-old-commit, carried review finding `own-landing-rej
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-23): Merge a moved parent and gate again before a landing fixer starts
+
+Decision: When a landing gate fails and the parent branch has moved since the merge that was gated, Finalize merges the parent again and runs the gate again before it spawns or re-prompts a fixer. The fixer starts only when the gate still fails on a tree that holds the current parent. When the parent has not moved, the fixer starts as today. Bound the repeats so that a parent that keeps moving cannot keep a real failure from its fixer, and count them apart from the fixer's own attempts.
+
+Rationale: Operator decision (2026-12-23), a yes to proposal 4 of docs/research/retro/retro-20261223-153109/report.md as part of this task, since it changes the same landing code. In scribe-skill-switch a landing fixer spent about 12 minutes on a fault that the parent branch had already fixed.
+
 ## Constraints
 
 ## Auto-mode assumptions
