@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:13:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:17:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-join-and-roles
+
+- 12-23 20:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 17:41 settle by ly:RELAY: relayed ly:orch's answer to question #11159 to ly:peer-join-and-roles:weaver, because the orch answered the forward of the question
+- 12-23 17:40 settle by ly:RELAY: handed question #11159 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record or plan says anything about bringing the task branch up to date with origin/main, and doing so needs a view across runs (another commit merged into this run's branch), so it is the orch's call. Read in the run's worktree: HEAD is a6fc9d995 (card 1), 6 commits behind origin/main with merge base 2952f3fa8, and origin/main holds 317a2bdcd (Remove Webster and build every plan with Weaver). The //lym:only marker at cmd/lym/clitree_test.go:321 on the branch still names webster and webster-fix. I did not run the card gate or check the hub's gate.gates, so the refusal itself rests on the asker's report. The orch needs to decide whether the weaver merges origin/main, or name another way past the card 1 gate.
+- 12-23 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 17:40 settle by ly:RELAY: batched the held-turn notice #11160 of ly:peer-join-and-roles:weaver, because an answerer works on its question #11159
+- 12-23 17:40 settle by ly:RELAY: started an answerer for question #11159 from ly:peer-join-and-roles:weaver, because an answerer reads the run's records before its question reaches the orch
+- 12-23 17:25 board-write by operator: replaced the decision record of T5 peer-join-and-roles
+- 12-23 17:25 settle by ly:orch: decision add: The farm keeps its check of the hub until D7 replaces it (plan review round 1, F2); Proved keys of unrecorded callers stay outside the cap, and the plan says so (plan review round 1, F8), because This record keeps the text of PATTERN-gate-farm in this part, and that entry has both machines approve the hub at every lease. D2 leaves the new check of the hubs the link names to D7, which is no leave to run without a check until then.; D4 already settles which keys go. A cap on proved keys would let a flood of callers push out the key of a real machine, which then needs lym peer forget by hand. Such a caller gains no entry, no run and no mail; what it can do is leave small files, and the plan must state that plainly in place of a bound that does not hold.
+- 12-23 17:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## rewrite-trial-rest
 
@@ -286,18 +299,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: depends_on, because release of the task from note E2: its depends_on entry and the waits the triage listing names
 - 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: handle E2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note E2 alone: an enhancement becomes a darn task; solid for data risk and a wide change to every run session
 - 12-23 17:42 board-write by ly:orch: created E2 run-agents-push-through-lym (note), because reported by secret-files-in-code-commits as the way it leaves open
-
-## peer-join-and-roles
-
-- 12-23 17:41 settle by ly:RELAY: relayed ly:orch's answer to question #11159 to ly:peer-join-and-roles:weaver, because the orch answered the forward of the question
-- 12-23 17:40 settle by ly:RELAY: handed question #11159 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record or plan says anything about bringing the task branch up to date with origin/main, and doing so needs a view across runs (another commit merged into this run's branch), so it is the orch's call. Read in the run's worktree: HEAD is a6fc9d995 (card 1), 6 commits behind origin/main with merge base 2952f3fa8, and origin/main holds 317a2bdcd (Remove Webster and build every plan with Weaver). The //lym:only marker at cmd/lym/clitree_test.go:321 on the branch still names webster and webster-fix. I did not run the card gate or check the hub's gate.gates, so the refusal itself rests on the asker's report. The orch needs to decide whether the weaver merges origin/main, or name another way past the card 1 gate.
-- 12-23 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 17:40 settle by ly:RELAY: batched the held-turn notice #11160 of ly:peer-join-and-roles:weaver, because an answerer works on its question #11159
-- 12-23 17:40 settle by ly:RELAY: started an answerer for question #11159 from ly:peer-join-and-roles:weaver, because an answerer reads the run's records before its question reaches the orch
-- 12-23 17:25 board-write by operator: replaced the decision record of T5 peer-join-and-roles
-- 12-23 17:25 settle by ly:orch: decision add: The farm keeps its check of the hub until D7 replaces it (plan review round 1, F2); Proved keys of unrecorded callers stay outside the cap, and the plan says so (plan review round 1, F8), because This record keeps the text of PATTERN-gate-farm in this part, and that entry has both machines approve the hub at every lease. D2 leaves the new check of the hubs the link names to D7, which is no leave to run without a check until then.; D4 already settles which keys go. A cap on proved keys would let a flood of callers push out the key of a real machine, which then needs lym peer forget by hand. Such a caller gains no entry, no run and no mail; what it can do is leave small files, and the plan must state that plainly in place of a bound that does not hold.
-- 12-23 17:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## landing-solo-paths-and-outage
 
