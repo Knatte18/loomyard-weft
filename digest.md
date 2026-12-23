@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:55:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:00:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-skips-run-b-followup-0332a0
+
+- 12-23 19:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-23 18:49 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: body, brief, depends_on, handle E2 → T6, kind note → task, labels, profile none → research, recipe none → darn, status none → draft, touches, because Triage mail 11208, option 1 of the triage agent: a measurement with no code to change, so darn with profile research; left a draft until the change is installed
+- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## cut-gatecli-tests
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
 - 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
-
-## T6 farm-skips-run-b-followup-0332a0
-
-- 12-23 18:49 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: body, brief, depends_on, handle E2 → T6, kind note → task, labels, profile none → research, recipe none → darn, status none → draft, touches, because Triage mail 11208, option 1 of the triage agent: a measurement with no code to change, so darn with profile research; left a draft until the change is installed
-- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## farm-skips-run-beside-farm
 
