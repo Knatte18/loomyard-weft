@@ -1157,7 +1157,8 @@
       "profile": "light",
       "project": "rewrite-tool",
       "discussed": true,
-      "record_body_sha256": "8f14d094f5a9c5e098a736a436a3da592ad61e0277f10bfa58ffa9fcfb279569"
+      "record_body_sha256": "8f14d094f5a9c5e098a736a436a3da592ad61e0277f10bfa58ffa9fcfb279569",
+      "parked": "operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built"
     },
     {
       "id": 3278,
