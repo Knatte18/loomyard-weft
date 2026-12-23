@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-join-and-roles
 
+- 12-23 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:40 settle by ly:RELAY: batched the held-turn notice #11160 of ly:peer-join-and-roles:weaver, because an answerer works on its question #11159
 - 12-23 17:40 settle by ly:RELAY: started an answerer for question #11159 from ly:peer-join-and-roles:weaver, because an answerer reads the run's records before its question reaches the orch
