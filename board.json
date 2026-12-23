@@ -91,40 +91,6 @@
       "revised": "2026-12-19T14:20:29Z"
     },
     {
-      "id": 3209,
-      "handle": "T8",
-      "slug": "card-gate-stale-fixer-reply",
-      "title": "Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "weaver"
-      ],
-      "issues": [
-        535,
-        534,
-        533
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/websterengine",
-        "internal/webstercli",
-        "internal/cardverify",
-        "internal/gatecli/testcounts.go",
-        "internal/gatecli/budget.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Three card gate defects from the test-cut-cli-misc run.\n\n## Stale fixer reply (issue #535)\n\nA later card gate call printed a fixer reply saying the card gate \"did not run\" (farm build mismatch),\nalthough the same output listed passing tier runs, so the reply described an earlier state.\nAttach a fixer reply only to the call and tree it was produced for, or mark it as coming from an earlier call.\n\n## Unformatted file left by the cold fixer (issue #534)\n\nA card gate's cold fixer edited a test file and left a short variable declaration with no space after `:=`,\nwhich `gofmt` rejects, and the gate still passed.\nRun `gofmt` over the files a cold fixer edits, or make the card gate check formatting.\n\n## Test-count budget judged before the batch's deletions (issue #533)\n\nA card gate failed on the test-count budget (\"269 declared against 266 at the merge base\") for a card that adds a test,\nwhile the cards that delete tests come after it in the same batch.\nNothing inside the card could clear the finding short of raising the baseline;\nthe next card's gate and the batch gate passed with no budget finding.\nJudge the test-count budget at the batch gate, or let a card gate count the deletions that later cards of the batch declare.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md, test-cut-cli-misc/weaver-03-drift-step-rules-a1.md\n",
-      "status": "done",
-      "created": "2026-12-20T10:03:11Z",
-      "revised": "2026-12-23T17:38:16Z",
-      "released": "2026-12-20T10:05:32Z",
-      "profile": "solid"
-    },
-    {
       "id": 3260,
       "handle": "T26",
       "slug": "cut-landing-gate-queue",
@@ -392,7 +358,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "card-gate-stale-fixer-reply",
         "cut-gatecli-tests"
       ],
       "touches": [
@@ -540,8 +505,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-skips-run-beside-farm",
-        "card-gate-stale-fixer-reply"
+        "farm-skips-run-beside-farm"
       ],
       "touches": [
         "internal/gatecli"

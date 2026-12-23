@@ -2,7 +2,7 @@
 
 `cut-gatecli-tests` · Task · enhancement, gate, testkit
 
-Depends on: [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md), [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md)
+Depends on: [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md)
 
 ## Goal
 
