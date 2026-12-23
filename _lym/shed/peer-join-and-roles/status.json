@@ -2,6 +2,7 @@
   "current_producer": "Weave",
   "state": "failed",
   "error": "weaver: build skew: batch 11-wsl-status-feed stopped: weaver: batch prompt edit directive: editdirective: stencilstore: stencil \"engine/claude/edit-directive\" was written by lym build 03e5f4b2dc871e59430859f38b506957ffcb18b3, which is newer than the running build 4d360175e9ad3973e6063786b6b869e8bbd053b6, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
