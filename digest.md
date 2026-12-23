@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:57:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:57:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-c21aa2-decisions
+
+- 12-23 13:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
 
 ## test-cut-fault-study
 
@@ -23,12 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 farm-window-says-nothing
 
 - 12-23 13:55 board-write by ly:orch: created B1 farm-window-says-nothing (note), because the operator could not tell whether the farm ran (2026-12-23)
-
-## dobby-pass-wave-c21aa2-decisions
-
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
 
 ## dobby-pass-wave-followup-a0c69b
 
