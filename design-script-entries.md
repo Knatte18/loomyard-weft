@@ -1,6 +1,6 @@
 # Actions: a board entry that runs a named script, such as a deploy, once the tasks it waits on have landed
 
-`script-entries` · Task · sketch, landing, dobby, board, batten · starting · Open-IDE
+`script-entries` · Task · sketch, landing, dobby, board, batten · running · Record-Write
 
 Decision record: [Sketch](decision-script-entries.md)
 
