@@ -1,7 +1,7 @@
 # Retro script: read every account's transcripts, fail when none is found
 
 `tools/retro/retro.sh` read one transcript root, `~/.claude/projects`.
-Sessions that ran under a numbered account were missed, and the script wrote empty tables and exited 0.
+It missed sessions that ran under a numbered account, wrote empty tables and exited 0.
 
 What changes for the user of the script:
 
@@ -14,7 +14,9 @@ What changes for the user of the script:
   `figures.md` leaves it out of the cost medians and the cost outliers, and shows it as `unpriced`, or `$x + unpriced` in a run's sum.
 - `figures.md` prints a fork's whole id, since the first eight characters are `agent-` and two more.
 
-The retro task's stencil names the numbered accounts' transcript directories, and asks for a session as `figures.md` names it.
+The script also reads all usage records of a run with one `git show`, where it started a git and a jq process per record.
+
+The retro stencil names the numbered accounts' transcript directories, and asks for a session as `figures.md` names it.
 The report of 2026-12-23 and its index entry record that proposal 1 is acted on; the study stays open for the other five.
 
 ## Design decisions
@@ -25,12 +27,7 @@ The report of 2026-12-23 and its index entry record that proposal 1 is acted on;
 - `PROJECTS` still overrides the default, and now takes several roots separated by colons.
 - Unpriced sessions are left out rather than priced from their token counts, so the script needs no price table.
   `tools/tokencount` remains the source for costs.
-
-## Not run
-
-The tests were not run.
-The script itself was run over three landed runs, `tent-out-1-exits`, `farm-window-says-nothing` and `model-bench-5-6`, and found transcripts for all three;
-over a run name that does not exist it exited 1.
+- The existing test `TestRetroScript_WritesTheFiguresOfEachRun` covers the new behavior; no test function was added.
 
 ## Merge danger
 
