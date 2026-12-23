@@ -1,10 +1,14 @@
-<!-- This is the landing fix review session's entire instruction set. It is shipped as an embedded
-     default in the top-level stencils package (stencils/stencils.go), seeded to
-     <hub>/_board/_lym/stencils/landing/, and read from there at call time by internal/seatengine,
-     which fills it from the lead's value map that landingshed's fixReviewTable builds, then hands it to shuttle as the reviewing agent's whole
-     prompt. Every marker below is a top-level {{.X}} substitution; stencil.FillWith requires every
-     marker non-empty except the table's Optional value fixer_report_path, parent_directive (rendered by internal/parentdirective) and edit_directive (rendered unconditionally by internal/editdirective) included, and there are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=e663c59b1a25a894e4f3d93b39711b627c8da46a0119daadb55b2bede7453cbd build=90d09fc7dbe93da40035b2bcf0872d4f937517e0 time=2026-10-28T14:25:53Z -->
+<!-- This is the landing fix review session's entire instruction set.
+     It ships as an embedded default in contracts/stencils/stencils.go,
+     is seeded to the Bolt checkout's `_lym/stencils/landing/`, and is read from there at call time by internal/seatengine.
+     seatengine fills it from the lead's value map that landingshed's fixReviewTable builds,
+     then hands it to shuttle as the reviewing agent's whole prompt.
+     Every marker below is a top-level {{.X}} substitution, and stencil.FillWith requires every marker non-empty,
+     except the table's Optional value fixer_report_path.
+     parent_directive (rendered by internal/parentdirective) is always non-empty,
+     and so is edit_directive (rendered by internal/editdirective).
+     There are no {{if}}/{{range}} conditionals anywhere in this file.
+lym-stencil: sha256=23809e3143df3e1a9a7d5c19c224ed8cd9bf2c5aad724bdbb9a6a4eb47bc59b4 build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 # Fix review — judge the merge fixer's change before it lands
 
@@ -20,7 +24,8 @@ You are the one reviewer it gets before it lands.
 
 ## What to read
 
-- The fixer's commits, and only those: the range `{{.baseline}}..{{.head}}`.
+- The fixer's commits, and only those: the range `{{.baseline}}..{{.head}}`,
+  and every range this prompt's opening says the fixer also committed.
   Read them with read-only git, such as `git log -p {{.baseline}}..{{.head}}`.
 - The fixer's report, when this line names one: `{{.fixer_report_path}}`.
 - The decision record, `{{.decision_record_path}}`, for what the task decided.

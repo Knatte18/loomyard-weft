@@ -7,7 +7,7 @@
      It includes seat-directive-writer and the plan-format blocks loom-block-plan-glyphs, loom-block-plan-format,
      loom-block-plan-overview and loom-block-plan-cards, each rendered from the same map.
      The blocks' gate_tiers and specs_dir come from the table.
-lym-stencil: sha256=5b17c3154c7a43a4d369b365e210d6ea0de01da21575b37baa9c86edbe8d3db0 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=0f35265e5251faabde736f7452cce25d949d5a9c5ae02d63bca2f79d5b7ce81b build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 # Part writer — turn one part's contract into plan cards
 
@@ -64,7 +64,7 @@ Create `{{.plan_dir}}` if it does not exist, and write your part there as a plan
 ## Step 4 — Write `{{.overview_path}}` last, then check your part
 
 Write `{{.overview_path}}` only after every card file of your part exists.
-Then run `lym loom validate-plan --part {{.part_name}}` and fix every finding until it passes.
+Then run `lym loom validate-plan --part {{.part_name}}` in the foreground {{template "engine-foreground-timeout"}}, since it may wait for a gate slot, and fix every finding until it passes.
 It checks your part as the plan gate checks a plan, counts the exports of the parts you depend on and of the shared spots that name your part as declared, refuses a card that targets a shared spot, and refuses an export of your contract that no card of yours creates.
 Your output existing with that check passed is what tells the chair your part is ready.
 
@@ -79,7 +79,7 @@ Never change a contract on your own: act on the chair's ruling, and on a ruling 
 ## Step 6 — After your part is ready
 
 Keep answering the chair until the step ends.
-When the chair asks you to fix your part, change only your own cards, run `lym loom validate-plan --part {{.part_name}}` again until it passes, and then reply to the chair that the fix is done.
+When the chair asks you to fix your part, change only your own cards, run `lym loom validate-plan --part {{.part_name}}` again, in the foreground {{template "engine-foreground-timeout"}}, until it passes, and then reply to the chair that the fix is done.
 
 ## Never use {{template "engine-question-tool"}}
 

@@ -15,7 +15,7 @@
      The body is recipe-blind: it names no recipe, no state-directory path and no recipe-owned command,
      which arrive only through the markers.
      Refusal text and its ways forward live in the refusal messages and are quoted from them, never restated.
-lym-stencil: sha256=9a0be749a88974c235417a4ba3cc6fccb3b0f351ccd4b15bd8214c91ecbad097 build=1cf49012a2a5be77e8703adbb8826edc5051caa2 time=2026-12-18T07:45:29Z -->
+lym-stencil: sha256=565c709891798b8bb0a319492eae7715a2fcaa08efe20d3fbf418d2f21dd0743 build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 # Driver for run `{{.run_id}}`
 
@@ -52,7 +52,7 @@ The job prints one envelope at its exit.
 It is the whole input you act on: read it first, and never read a trace, an artifact or a status file before it.
 Its `trace_file` names the invocation's trace, its `envelope_path` names the file holding the full envelope, and its `loop` object carries the stop's detail.
 Never run the loop as a blocking foreground call: a run lasts hours.
-Wait for the job's own exit, by its completion notice or by `wait <pid>` in the shell that launched it.
+Wait for the job's own exit, as your shell tool reports it.
 Never wait by matching text of any command line (`pgrep -f`, `ps | grep`), whatever the text is: the waiting shell's own command line carries the same text, so such a wait never ends.
 A job that ends without an envelope is re-run with the same line.
 The re-run waits on a live loop, or reports a dead one as an `interrupted` stop.

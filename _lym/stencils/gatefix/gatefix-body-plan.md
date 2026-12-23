@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.plan_dir}}, {{.lens_review_path}}, {{.recheck_command}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=918b54648fb1b0318dfaa8c77e4c209c5b3358cfd5d10de6053a66bad41cce41 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
+lym-stencil: sha256=f75dbebe5cd4eedfaca8238a7df8c9eba4d2a2708cdf8c8969dec657449ecbf5 build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 ## The failure
 
@@ -22,4 +22,4 @@ You never run a Bash call in the background.
 - A test a card names keeps its intended assertion.
 - Commit nothing: the row commits the plan once the gate passes.
 {{template "gatefix-fragment-what-to-leave"}}
-- Re-run the check that failed first, then run `{{.recheck_command}}` as a foreground Bash call, and fix what it still reports.
+- Re-run the check that failed first, then run `{{.recheck_command}}` as a foreground Bash call with its timeout at 10 minutes, and fix what it still reports.

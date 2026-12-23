@@ -6,7 +6,7 @@
      It is a marker VALUE, never a template:
      its top-level markers are the amendment note and the review base internal/shedadapters.ReadRubric fills,
      and internal/stencil's StripLeadingComment removes this comment before the judge or the seed sees it.
-lym-stencil: sha256=37a5a30f98841f3eefe02a8c2dae3e7fcc204729d30c1a6018c698b5900e02f0 build=d4a07616b484981125bed985a1173eb201750b84 time=2026-12-18T17:17:15Z -->
+lym-stencil: sha256=17b0e3ed444164a78b44f2233acb89431f6a438570fe8b8bd9412763ac6cf106 build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 # Code-Review rubric, brief form
 
@@ -33,15 +33,12 @@ A finding a ruling in the record's `## Rulings` section settles is not raised ag
 - A quoted figure whose measured case changed
 - A measurement that skips the changed path
 - Declared PATTERN changes landed
-- The change description
 - Names of the tooling
-- Merge danger
 - An unrecorded parent correction, with a decision record alone
 - A step that edits the task's own board entry, with a decision record alone
 - Stencil wording
 - Wording criteria
 - Test economy
-- Changed tests left unrun
 
 ## Do not flag
 
@@ -49,6 +46,7 @@ A finding a ruling in the record's `## Rulings` section settles is not raised ag
 - Findings raised against the answer key itself.
 - A missing `ImpactSummary` on any card, or an incomplete `After` list.
 - A fix that needs a whole run of the tmux tier.
+- The text of the change description.
 - Anything that is not the diff.
 
 ## Amendment

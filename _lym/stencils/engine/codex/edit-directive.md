@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Codex.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=cb00e3bc2e29d94cde423f7939e3ccba7943df8500ec506bca1d01a9639492c9 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
+lym-stencil: sha256=84f3e29678ed4b83014e513542b794f2942c23061ab895c5deb5f40572a93d66 build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 ## Editing files
 
@@ -16,6 +16,8 @@ Move a declaration or a span of lines to another file, or within one, with `lym 
 Read files with shell commands that only read, such as `cat`, `sed -n` or `rg`, and search with `rg` or `grep -rn`.
 A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
 Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+The one exception is a command your instructions tell you to run in the background:
+start it as a call of its own through your shell tool, never with `&`, `nohup` or `setsid`.
 Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
 `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
 A scratch file with a source extension such as `.md`, `.yaml` or `.sh` is written with `apply_patch`, not by a redirect.

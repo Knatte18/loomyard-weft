@@ -7,7 +7,7 @@
      Every marker below is a top-level {{.X}} substitution, and stencil.FillWith requires each to be non-empty.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=9737c361313f91b5f1f021c0a3f5cf38a22f6676929c146d78848e5a509a32a9 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+lym-stencil: sha256=b64be69b2c6a71d766db6452ee3e648cc7efda88157a3ec9f05b3477e27ce11c build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 # Change description — write the one description this task lands under
 
@@ -44,6 +44,16 @@ lym appends it after your description in the pull request and the landing commit
 Never list as an item to check or run by hand a regression compare this check settled: drop such an item that an earlier description or a run record names, or rewrite it from the check when it asks for more than the check did.
 
 {{.drift_verdict}}
+
+## Changed tests left unrun
+
+{{.unrun_tests}}
+
+Each line above names tests of one tier and package that the change adds or edits, that a passing verify call left unrun and no later one ran, with the call that runs them.
+`none` means no such test is recorded, or that no verify call has passed on this branch, so never write from it that every changed test ran.
+Name each listed test and its package in your description as not run, and say how to run it.
+Leave out a test the diff no longer adds or edits.
+Word it by the content rules of the final-summary spec, and never copy a line above that holds a term those rules forbid.
 
 ## What to write
 

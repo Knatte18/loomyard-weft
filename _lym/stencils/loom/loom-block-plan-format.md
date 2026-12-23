@@ -3,7 +3,7 @@
      The fill hands it the including seat's value map, so it declares one required marker: {{.specs_dir}}.
      It names no step of the stencil around it;
      each including stencil states its own rule for the lines this block leaves out.
-lym-stencil: sha256=f121a46ce7f587f0a651708a0241cdc62809600b1fda366f3f7897d13e101626 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+lym-stencil: sha256=9094a35157839b6a3107a422f30de33f4ec3fd142f1f09db60db4c26b67318f1 build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 ### What a card is
 
@@ -35,6 +35,9 @@ A card fences only the new line, never the old one or an example, since the gate
 The plan gate measures the overview those lines project against the headroom line, so a line that grows `PATTERN.md` past it is refused.
 It also measures each card's own step in plan order, `pattern-card-headroom` in the same spec, so a later card that shortens the overview never covers an earlier card's growth: the shortening goes on the growing card or before it.
 A card that removes an entry names the entry's ID in backticks, so the gate credits the removal to that card.
+
+A passing `validate-plan` envelope can hold findings too:
+on a `reference-scan-only` finding, run the verb once more and then go on, since it never blocks.
 
 ### On-disk layout
 

@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=a1f4edde2a3ae320866ccf4893341d3ae1390e4c3d097e0ff4776b018e81792a build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
+<!-- lym-stencil: sha256=76385a8995d6d0c167f660e9ebae6d9fe1cde653c027de72a3460449b97ec1da build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 ## Goal
 
@@ -32,8 +32,11 @@ Read what the figures point at, and nothing they do not.
 Read at most {{.read_cap}} moments in all.
 A moment is one span of at most 30 turns of one session's transcript,
 or one stencil, heddle passage or section of `CLAUDE.local.md` that a span showed an agent acting on.
-A session's transcript is `<session>.jsonl` under the run's directory in `~/.claude/projects`,
-and a fork's lies under `<session>/subagents/`; read a span with `jq`, never the whole file.
+A session's transcript is `<session>.jsonl` under the run's directory in `~/.claude/projects`
+or in a numbered account's `~/.claude-account<n>/projects`, and one run's sessions can be split over several of them;
+a fork's lies under `<session>/subagents/`.
+When several accounts hold a copy of one transcript, read the most recently written, which is the one `figures.md` counts.
+Read a span with `jq`, never the whole file.
 
 Answer each question for the runs, with the moment that shows the answer:
 
@@ -55,7 +58,7 @@ Route each proposal by the fault it fixes:
 - A new prompt sentence is the last resort: propose one only when no check, rubric line or deletion fits, and say why.
 
 Each proposal names the file it changes, the route, and the moment it traces to:
-the run's slug, the session's first eight characters and the turn.
+the run's slug, the session as `figures.md` names it and the turn.
 
 ## 4. The report
 

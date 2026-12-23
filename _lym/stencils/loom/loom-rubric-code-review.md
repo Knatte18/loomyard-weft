@@ -3,10 +3,12 @@
      The Code-Burler-Review row interpolates it as the rubric marker value of internal/burlerengine's review prompt.
      The Code-Bouncer row's seed and judge read loom-rubric-code-review-brief instead, which keeps this rubric's dimension names,
      the heads of its Do not flag list and its finding classes: a change to any of those changes the brief form with it.
+     It leaves the change description's text alone, since a Describe row follows the perch in every recipe that names this rubric;
+     a recipe with no such row needs a rubric that reviews the description.
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=ea5d9087ca7967406b6ac314cc8be49c1a60a44b8f6b23647307b3947dec2b24 build=e6b0dc58ba80d6e06b88460479f3b8910a65d50e time=2026-12-23T16:15:40Z -->
+lym-stencil: sha256=83b0748c404f35efcffcd387aaed864a00c454a5c3121f90c45d1a131ccdc2e6 build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 # Code-Review rubric
 
@@ -28,7 +30,7 @@ In either form the record's `## Rulings` section holds the calls the parent, the
 A finding a ruling settles, such as a change it keeps or a gap it accepts, is not raised again unless the diff changed the code the ruling names.
 A ruling never widens the scope.
 
-The change description at `_lym/landing/summary.md`, when present, is the writer's own account of the diff: read it as a claim to check against the diff, never as the measuring stick.
+The change description at `_lym/landing/summary.md`, when present, is the writer's own account of the diff: read it as evidence about the code, a claim to check against the diff, never as the measuring stick.
 
 `Code-Review` is the LLM producer, not the mechanical one — over-flagging is a judgment failure mode a mechanical producer, which has only checks and never judgment, cannot exhibit.
 This perch sits downstream of mechanical gates, among them the verify gate that ran on this tree, so a finding re-derived from one of their subjects is duplicated work rather than coverage.
@@ -66,6 +68,9 @@ Do not flag any of the following as a finding:
   When the answer key itself asks for that run, raise one finding of class `decision` at severity MEDIUM naming the run.
   Its fix text tells the fixer to defer the finding to the run's parent,
   who asks the operator for that run, or files it as a board note and accepts the work as it stands.
+- **The text of the change description.**
+  A later session writes the description anew from the final diff, with its own reviewer, so a fix to its text here is lost.
+  A claim in it that shows a defect in the code is a finding about the code.
 - **Anything that is not the diff.**
   The discussion files and the plan directory under `_lym`, and this segment's own round artifacts under `_lym/reviews/code/`, are never the subject of a finding.
 
@@ -115,13 +120,13 @@ Do not flag any of the following as a finding:
   A test whose limits changed still checks the behaviour its name and doc comment state.
   A test whose new limits admit the failure its name rules out is a finding.
 - **Claims of agreement or improvement.**
-  A claim in the change description or in a commit message of the range that a result agrees with a reference, or improves, carries before and after figures from the current code.
+  A claim in a commit message of the range that a result agrees with a reference, or improves, carries before and after figures from the current code.
   A claim without them is a finding, as is a figure the change itself made obsolete and an agreement claim across a set-up difference it does not name.
 - **A quoted figure whose measured case changed.**
   A constant or figure that a doc, comment, spec or stencil quotes as measured, where the diff changes the case it was measured on, is a finding unless the diff re-measures it from the current code or drops it.
   The case is the code, input or setting the figure was taken from; a figure whose case the diff leaves alone is no finding.
 - **A measurement that skips the changed path.**
-  A figure the change description or a commit message of the range offers as evidence about changed code
+  A figure a commit message of the range offers as evidence about changed code
   carries a sign that its command reached that code:
   a count of the processes the command started, a log line naming the path it took, or a test that pins the path.
   A figure without one is a finding,
@@ -131,22 +136,10 @@ Do not flag any of the following as a finding:
   A local entry, as the declared changes section defines it, is never in the diff: check instead that the code fits its declared text, and raise a BLOCKING finding when the diff edits `PATTERN.md` for it.
   Read the declarations rendered into your directive, never the plan's or the record's section, so a bullet appended after the gate is checked too.
   Raise nothing when every declared entry lands, or when your directive declares none.
-- **The change description.**
-  A claim in `_lym/landing/summary.md` that the diff does not bear out is a finding,
-  and so is a line that breaks a content rule of `{{.specs_dir}}/loom/loom-final-summary-spec.md`.
-  A `fix` key that edits the change description proposes text in the format that spec defines, which `lym loom validate-description` checks:
-  in its `## Merge danger` section, the `**Door:**` line holds `one-way` or `two-way` alone and the `**Blast radius:**` line one word alone, never prose or a list.
 - **Names of the tooling.**
   A repository document the diff adds or changes that names the tooling which wrote the change is a finding,
   by the rule `{{.stencils_dir}}/loom/loom-fragment-tooling-names.md` states.
   A name the repository itself holds, as its own subject, is not flagged.
-- **Merge danger.**
-  Check the door the change description's `## Merge danger` section calls against the diff;
-  a `two-way` call earns the most suspicion.
-  A `two-way` call is a finding when the diff changes a record or board format another binary reads,
-  changes what a config setting means, deletes data, or pushes anything outward; the finding names that change.
-  A blast radius that names less than the diff can break is a finding too;
-  its `fix` key proposes the one word that covers what the diff can break, since the line holds one word only.
 - **An unrecorded parent correction, with a decision record alone.**
   A deviation from the amended board entry that the change description names as an unrecorded parent correction is never fixed by revert.
   File it as class `decision` at severity MEDIUM.
@@ -175,19 +168,8 @@ Do not flag any of the following as a finding:
   - a tautological test names the independent value it should assert;
   - a behavior the diff adds or fixes that broke before or guards something critical, with no test that would catch its break,
     names the uncovered behavior and is MEDIUM at most.
-- **Changed tests left unrun.**
-  Read `## Changed tests left unrun` below.
-  A test it names that the change description does not name among what was not run is a finding, MEDIUM at most.
-  The finding names the test and the call that runs it, and its fix text adds both to the change description's account of what was not run.
 
 {{template "loom-fragment-run-limits"}}
-
-## Changed tests left unrun
-
-{{.unrun_tests}}
-
-Each line above names tests of one tier and package that the diff adds or changes and that the latest passing verify call of the writer or of a fix round did not run, with the call that runs them.
-`none` means that call named none, or no such call has passed on this branch.
 
 ## Amendment
 

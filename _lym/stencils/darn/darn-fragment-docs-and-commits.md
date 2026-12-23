@@ -2,7 +2,7 @@
      internal/darnengine's makeChangeList joins it last, after the writer's test items and darn-fragment-measurements.
      Item 6 leaves when a step is committed to item 3, whose wording depends on whether the writer runs the gate.
      It declares no marker.
-lym-stencil: sha256=ac1f1d9476c2c005cc53bb5e3408595c586bf4c0f243a93dd0bfbfa416c85631 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
+lym-stencil: sha256=079f452657a278ae3fb0f37a35812bb4bb0d64c4b8f09e6d5f0c57f8d667c78a build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 4. Update, in the same commits as the code, the docs the change makes stale: the package doc of each package whose behavior changes, `doc.go` for a Go package;
    the repository's overview doc when a module table or execution stack it shows changes;
@@ -14,6 +14,10 @@ lym-stencil: sha256=ac1f1d9476c2c005cc53bb5e3408595c586bf4c0f243a93dd0bfbfa416c8
 6. Commit on the task branch after each coherent step, at the point item 3 names, in small commits.
    Before each commit, check the comments you changed with `lym loom lint-comments --base <the merge base of HEAD with the parent tip>`,
    which lints the working tree from the commit the verify gate lints comments from.
+   In the same message run `lym loom lint-limits`, which finds in seconds, with no test run,
+   each help text over its byte cap and each package that declares more tests than its budget allows; fix what either reports.
+   A text listed under `partly_read` was measured only in part,
+   so when you lengthened one, measure the built command's help text yourself or take out as many bytes as you added.
    Never hold the change uncommitted until the end:
    a stall, a dead session or a reboot then loses at most one step, and your parent sees your progress in the branch's history.
    Never push: the landing steps that follow push the branch.
