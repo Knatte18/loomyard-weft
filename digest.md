@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:48:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:48:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 deploy-for-rewrite-pilot
+
+- 12-23 19:48 board-write by ly:triage: changed U2 deploy-for-rewrite-pilot: triage_skip, because deploy-for-rewrite-pilot is type user, which lym board entry-types never makes a task
+- 12-23 19:48 board-write by ly:orch: created U2 deploy-for-rewrite-pilot (note), because the operator asked for a user note for the deploy that waits on T8, 2026-12-23
 
 ## T2 rewrite-trial-rest
 
@@ -10,10 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
 - 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
-
-## U2 deploy-for-rewrite-pilot
-
-- 12-23 19:48 board-write by ly:orch: created U2 deploy-for-rewrite-pilot (note), because the operator asked for a user note for the deploy that waits on T8, 2026-12-23
 
 ## T11 stop-question-stale
 
