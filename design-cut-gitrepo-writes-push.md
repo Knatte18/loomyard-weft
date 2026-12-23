@@ -1,6 +1,6 @@
 # gitrepo: fold the local write, push, fetch and lock tests into their flows
 
-`cut-gitrepo-writes-push` · Task · enhancement, git · starting · Seed-IDE
+`cut-gitrepo-writes-push` · Task · enhancement, git · starting · Open-IDE
 
 Decision record: [Sketch](decision-cut-gitrepo-writes-push.md)
 
