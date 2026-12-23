@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-23T17:29:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## secret-files-in-code-commits
+
+- 12-23 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: released, status draft → none, because triage: darn task made by the triage agent, no feature label, no operator hold
+- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
+- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
+- 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
+
 ## dobby-pass-wave-followup-b9e723
 
 - 12-23 17:29 run-start by ly:DOBBY: started the run's first pass
@@ -144,13 +152,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 16:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 16:11 settle by arbiter: circling accept: Code-Bouncer round 1, because F4 ruled: accept the gap. A beam whose recorded pull request is still open lands by the merge of that pull request on GitHub, even when its tree equals the parent's; closing an open pull request is a step the board entry does not ask for. The ruling leaves no fixer work, F1 is verified closed and the round's gate is green.
 - 12-23 15:27 run-start by ly:DOBBY: started the run's first pass
-
-## T3 secret-files-in-code-commits
-
-- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: released, status draft → none, because triage: darn task made by the triage agent, no feature label, no operator hold
-- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
-- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
-- 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
 
 ## cut-fabriccli-tier0
 
