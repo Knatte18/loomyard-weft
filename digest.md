@@ -1,25 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:39:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:41:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T33 lint-comment-length-and-names
-
-- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: released, status draft → none, because triage release of lint-comment-length-and-names: no waits, no feature label and no operator hold
-- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, because operator decision 2026-12-23: the operator says when scribe is finished, and this stays a draft until then
-- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
-- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
-- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
-
-## T32 rust-preset-skills
-
-- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: released, status draft → none, because triage release: no feature label and no operator hold
-- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
-- 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
-- 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
 
 ## repo-rewrite
 
+- 12-23 14:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:33 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:33 board-write by ly:orch: changed T7 repo-rewrite: handle S1 → T7, kind note → task, recipe none → raddle, released, because the operator approved the release and answered that the tool is for text only (2026-12-23); the record is cut to that
 - 12-23 14:33 board-write by ly:orch: changed S1 repo-rewrite: body, brief, issues, labels, record_body_sha256; replaced the decision record of S1 repo-rewrite, because the operator said on 2026-12-23 that the tool is for text only and never for code; the lint findings and issue 536 move to their own entry
@@ -43,6 +29,21 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
 - 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
 - 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
+
+## T33 lint-comment-length-and-names
+
+- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: released, status draft → none, because triage release of lint-comment-length-and-names: no waits, no feature label and no operator hold
+- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, because operator decision 2026-12-23: the operator says when scribe is finished, and this stays a draft until then
+- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
+- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
+- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
+
+## T32 rust-preset-skills
+
+- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: released, status draft → none, because triage release: no feature label and no operator hold
+- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
+- 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
+- 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
 
 ## U1 septim-memory-test
 
@@ -404,7 +405,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 15:37 board-write by ly:orch: removed E2 tenting-removal, because Operator 2026-12-22: started, as the five tent-out tasks
 - 12-22 15:24 board-write by ly:orch: changed E2 tenting-removal: body, brief, project none → tenter-out-of-loomyard, because Operator 2026-12-22: the note for the removal goes in the new project, in steps
-- 12-22 14:40 board-write by ly:orch: changed E2 tenting-removal: body, because The first version of the new tenter has no git door, so the shim is kept as reference only
 
 ## E3 comment-cleanup
 
@@ -450,7 +450,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 tent-commit-mailbox
 
 - 12-22 14:41 board-write by ly:orch: removed F2 tent-commit-mailbox, because The operator withdrew the design in chat on 2026-12-22: lym is no part of tenter and cannot commit for it
-- 12-22 14:40 board-write by ly:orch: created F2 tent-commit-mailbox (note), because The operator approved this design in chat on 2026-12-22; it waits for the new tenter
 
 ## Events with no entry
 
