@@ -95,6 +95,10 @@ gates:
     release:
         tiers: [5]
         scope: all
+    weave:
+        tiers: [0, 1]
+        scope: diff
+        reports: []
 memory_quit_mb: 4096
 package_budget_exempt: [{package: github.com/Knatte18/loomyard/internal/fabricengine, budget_sec: 345}, {package: github.com/Knatte18/loomyard/internal/battencli, budget_sec: 90}]
 farm:
