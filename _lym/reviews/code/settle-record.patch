@@ -1,0 +1,1654 @@
+diff --git a/docs/benchmarks/running-tests.md b/docs/benchmarks/running-tests.md
+index b27a5d67a..2ba213c9e 100644
+--- a/docs/benchmarks/running-tests.md
++++ b/docs/benchmarks/running-tests.md
+@@ -39,7 +39,8 @@ Further opt-in tiers exist alongside `integration`, each but `tier5` gating a di
+   It spends no tokens.
+   Finalize runs it over the packages a landing's change reaches.
+ - **`tier5` — the release** (`lym gate test --tier 5`): `internal/farmlive`'s tests, which install, update and probe a built `lym` and serve it to a peer.
+-  The production deploy runs it before it signs a release, and signs none when it fails.
++  The production deploy that signs a release runs it before it installs anything,
++  and installs and signs nothing when it fails.
+   A task's gate runs it only when the change touches a path the tier's `watch_paths` names, or under `--no-carry`.
+   Finalize never runs it.
+ 
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index aa11aa99e..395ec291d 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -332,10 +332,13 @@ At each of its syncs, once a minute and at each change of the peer record, it co
+ into `/var/lib/lymfarm-release`, which the peer setup script makes owned by the operator and readable by the farm user.
+ It shares only a release that verifies against the key the machine trusts and whose `lym` is the installed one,
+ so a dev build or a hand deploy shares nothing.
+-A production deploy on a machine that holds the release key first runs the hub's `release` gate key,
+-`lym gate test --wait --gate release`, with the `lym` it installed.
+-It signs a release only when that call passes; when it fails, `lym` stays installed and no release is written.
+-It also writes none, and succeeds, when the checkout's HEAD moved while it built and tested `lym`.
++A production deploy on a machine that holds the release key runs the hub's `release` gate key,
++`lym gate test --wait --gate release`, before it installs anything.
++The `lym` already installed makes that call, or the newly built one when none is installed,
++and the release tests build the `lym` they test from the checkout.
++Only when that call passes does the deploy sync the plugins, install `lym` and sign a release;
++when it fails, the machine keeps its old `lym`, plugins and release.
++It also installs nothing, and succeeds, when the checkout's HEAD moved while it built and tested `lym`.
+ That release, or one the machine's peer service installs, so reaches the farm user's server within a minute.
+ A deploy on a machine without the key signs no release,
+ so the `lym` it installs is shared only when it matches a release the machine already holds.
+@@ -395,13 +398,16 @@ A peer whose `lym` is another build than the sender's takes none of its runs unt
+ The sender's gate runs then go to another peer or stay on its own machine, and `lym gate status` names both builds.
+ The runs of a `--gate finalize` call stay there only under `beam.gate_host: local`, see What a run sends.
+ Under `beam.gate_host: farm` such runs fail, bar while a deploy carries the sender's own `lym` to the peers.
+-The release gate that deploy runs before it signs a release runs on the sender's machine
+-while every listed peer lacks only the release of the sender's own `lym`,
+-since that release is signed once the call passes, and the listeners the deploy restarts then carry it to the peers.
+-Every other call waits for that release while a peer lacks only it and a production deploy runs on the sender's machine,
++The release gate runs before the deploy installs anything, so the peers take its runs as any other call's.
++Where the installed `lym` has no signed release, or none was installed, every listed peer may lack only that release.
++The release gate then runs on the sender's machine,
++since its pass lets the deploy sign a release, which the listeners the deploy restarts carry to the peers.
++With no `lym` installed, the deploy runs the release gate under `--host local`, whatever the peers can take.
++Every other call waits for a release while a peer lacks only it
++and a production deploy installs and signs on the sender's machine,
+ up to `farmcore.ReleaseWait` from when the peer's cause was set.
+ Past that bound the deploy counts as stuck, and the call fails naming it.
+-With no deploy running, the lack is waited out no longer than any other cause.
++With no deploy installing and signing, the lack is waited out no longer than any other cause.
+ A call with no local candidate, bar the release gate, then waits out the peer's update to the signed release,
+ up to `farmcore.ReleaseWait` from the update's start.
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index c831f2422..d224bef5d 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -423,7 +423,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, `lym machine start`, which brings back what this machine owns in every live hub, keeps the desktop launchers and starts the peer service and the own-user farm server, `lym machine setup`, `lym machine release key` and `lym machine release trust`
+ ├── internal/peercli/             the `lym peer` command: `start`, `offer`, `approve`, `slots`, which changes an approved peer's slot cap alone, `join`, which is groundwork that approves nothing, `revoke`, `keep-off`, `list`, `serve on|off` and the forced command `link`, which lists the hubs an own-user runner may link to and relays its session to a hub's listener, thin calls into `lymnet/peerengine`
+ ├── internal/versioncli/          the `lym version` command: the running lym's build and the serial of the release this machine holds
+-├── internal/netstate/            lym's resolver of the per-user state directory it hands to the release and peer packages, and the running-deploy lock there
++├── internal/netstate/            lym's resolver of the per-user state directory it hands to the release and peer packages, and the lock a signing deploy holds there while it installs and signs
+ ├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token and the Claude accounts, each with its fix
+ ├── internal/sleepjournal/        the machine's suspends and hibernates read from systemd-sleep's journal entries, spawning no process, a stdlib-only leaf
+ ├── internal/lymdirs/             the two directory-name tokens (`_lym` durable, `.lym` ephemeral), a leaf that imports only the network module's names
+@@ -1297,12 +1297,13 @@ User-facing modules each get one `lym <module>` namespace:
+   It also replaces a listener that records a farm lacking only a release of this machine's own `lym`,
+   so the farm connects again and is offered that release.
+   Such a listener with an active run it leaves as it is, and that farm is offered the release at its next connection.
+-  A production deploy (`go run ./tools/deploy`) on a machine that holds a release key also runs the hub's `release`
+-  gate key, `lym gate test --wait --gate release`, with the `lym` it installed.
+-  Only when that call passes does it write a signed release and run `replace-listener` in each hub whose farm is on;
+-  when it fails, `lym` stays installed and no release is written.
++  A production deploy (`go run ./tools/deploy`) on a machine that holds a release key first runs the hub's `release`
++  gate key, `lym gate test --wait --gate release`, with the `lym` already installed.
++  Only when that call passes does it sync the plugins, install the new `lym`, write a signed release
++  and run `replace-listener` in each hub whose farm is on;
++  when it fails, nothing is installed and no release is written.
+   When the checkout's HEAD moved while the deploy built and tested `lym`,
+-  a passing call writes no release either, runs no `replace-listener`, and the deploy succeeds.
++  a passing call installs nothing either, and the deploy succeeds.
+   A linked machine that trusts that key has its listener install the release its farm offers.
+   Each peer link carries releases both ways, so a deploy reaches a machine through any peer that holds its release.
+   The listener provisions the farm it holds for the hub's language, Go, .NET or Python as `gate.scoper` names it:
+diff --git a/internal/adoptcli/adopt_test.go b/internal/adoptcli/adopt_test.go
+index a04d418b3..1744b3606 100644
+--- a/internal/adoptcli/adopt_test.go
++++ b/internal/adoptcli/adopt_test.go
+@@ -77,7 +77,9 @@ type world struct {
+ 	deploy         deployState
+ 	deployStateErr error
+ 	deployErr      error
+-	deployed       []string
++	// deployInstallsNothing makes a successful deploy leave the running lym behind the prime's head.
++	deployInstallsNothing bool
++	deployed              []string
+ 	// picked lists the slugs whose Claude account the adopt picked, in order, and resolveErr refuses its slug's pick.
+ 	picked     []string
+ 	resolveErr map[string]error
+@@ -197,6 +199,9 @@ func (w *world) deps() adoptDeps {
+ 		RunDeploy: func(command string) (string, error) {
+ 			w.order = append(w.order, "deploy")
+ 			w.deployed = append(w.deployed, command)
++			if w.deployErr == nil && !w.deployInstallsNothing {
++				w.deploy.Behind = false
++			}
+ 			return deployLogName, w.deployErr
+ 		},
+ 		Workspace: func() error {
+@@ -775,6 +780,18 @@ func TestAdopt(t *testing.T) {
+ 			if got.Deploy == nil || *got.Deploy != want {
+ 				t.Errorf("deploy = %+v; want %+v", got.Deploy, want)
+ 			}
++			if len(got.Warnings) != 0 {
++				t.Errorf("warnings = %q; want none after a deploy that installed", got.Warnings)
++			}
++		}},
++		{name: "ADeployThatInstallsNothingIsAWarningNamingTheHandDeploy", req: request{Root: true}, setup: func(w *world) {
++			w.deploy, w.deployInstallsNothing = staleBuild, true
++		}, check: func(t *testing.T, _ *world, got outcome, _ error) {
++			if !slices.ContainsFunc(got.Warnings, func(line string) bool {
++				return strings.Contains(line, "still predates the prime's head") && strings.Contains(line, "run the hub's landing deploy")
++			}) {
++				t.Errorf("warnings = %q; want one naming the hand deploy", got.Warnings)
++			}
+ 		}},
+ 		{name: "AFailedDeployEndsWithTheHoldStandingAndNoCheckOrBeamStep", req: request{Slugs: []string{"alpha"}, Root: true}, wantErr: "the landing deploy failed: exit code 1; log: deploy.log", setup: func(w *world) {
+ 			w.deploy = staleBuild
+diff --git a/internal/adoptcli/deploy.go b/internal/adoptcli/deploy.go
+index c00ccf9dd..4af8b5a55 100644
+--- a/internal/adoptcli/deploy.go
++++ b/internal/adoptcli/deploy.go
+@@ -47,15 +47,20 @@ type deployOutcome struct {
+ // deployStale runs the `landing.deploy` command when a deploy is due, and returns what it ran.
+ // It is due when the state has a command and the prime's head is ahead of the running build.
+ // A state that does not read is a warning naming the hand deploy, and nothing runs.
++// After a deploy that succeeds, a build still behind or a state that does not read is such a warning too.
+ // A deploy that fails stops the step, naming its log and rerun, the command that adopts again.
+ // The hold stands meanwhile, since a run let go under the old lym fails on code that lym does not know.
+ func deployStale(deps adoptDeps, rerun string) (ran *deployOutcome, warning string, err error) {
+ 	if deps.DeployState == nil {
+ 		return nil, "", nil
+ 	}
++	const (
++		unread     = "whether the installed lym predates the prime's head could not be read"
++		handDeploy = "run the hub's landing deploy in the prime before any run goes on"
++	)
+ 	state, err := deps.DeployState()
+ 	if err != nil {
+-		return nil, fmt.Sprintf("whether the installed lym predates the prime's head could not be read (%v), so no deploy ran; way forward: if it does, run the hub's landing deploy in the prime before any run goes on", err), nil
++		return nil, fmt.Sprintf("%s (%v), so no deploy ran; way forward: if it does, %s", unread, err, handDeploy), nil
+ 	}
+ 	if state.Command == "" || !state.Behind {
+ 		return nil, "", nil
+@@ -65,6 +70,14 @@ func deployStale(deps adoptDeps, rerun string) (ran *deployOutcome, warning stri
+ 	if err != nil {
+ 		return ran, "", stopWith("fix the cause, then re-run `"+rerun+"`", "lym adopt: the installed lym was built from %s, which the prime's head %s is ahead of, and the landing deploy failed: %w; log: %s; the owner is written and the hold stands, so no run goes on under the old lym", state.Installed, state.Head, err, logPath)
+ 	}
++	// A deploy may succeed without installing, as when the prime's head moves while it builds.
++	after, err := deps.DeployState()
++	if err != nil {
++		return ran, fmt.Sprintf("%s after the landing deploy (%v); log: %s; way forward: if it does, %s", unread, err, logPath, handDeploy), nil
++	}
++	if after.Behind {
++		return ran, fmt.Sprintf("the installed lym still predates the prime's head %s after the landing deploy, as when the head moved during it; log: %s; way forward: %s", after.Head, logPath, handDeploy), nil
++	}
+ 	return ran, "", nil
+ }
+ 
+diff --git a/internal/adoptcli/doc.go b/internal/adoptcli/doc.go
+index 6ecd7d4fa..cb4774230 100644
+--- a/internal/adoptcli/doc.go
++++ b/internal/adoptcli/doc.go
+@@ -61,7 +61,8 @@
+ // `slugs` and `prime_recorded` are always present.
+ // `hold` is the hold while one stands, and `fix_task` the task the check filed or found standing.
+ // `prime_check` is the check state of root, and `check_lines` the lines the check posted.
+-// `deploy` reports a deploy the call ran, and `warnings` a deploy state that did not read and a workspace failure.
++// `deploy` reports a deploy the call ran.
++// `warnings` holds a workspace failure and what a deploy left to do by hand.
+ // `prime_beam_steps` and `prime_beam_warning` report the prime's beam steps,
+ // and `prime_beam_way_forward` names `lym beam start root` when they left the prime's orch down.
+ // `archives` names `lym adopt --archives` over the subjects whose owner write stood.
+diff --git a/internal/farmlive/doc.go b/internal/farmlive/doc.go
+index 16ee74528..0ea90ab7f 100644
+--- a/internal/farmlive/doc.go
++++ b/internal/farmlive/doc.go
+@@ -4,7 +4,8 @@
+ // It holds tests alone, and no production code imports it.
+ //
+ // Its tests matter when a release goes out, so they run in tier5, apart from every other package's tests.
+-// The production deploy runs that tier before it signs a release, and it runs by hand with `lym gate test --tier 5`.
++// The production deploy that signs a release runs that tier before it installs anything,
++// and it runs by hand with `lym gate test --tier 5`.
+ // A task's gate runs it only when the change touches the farm, release or peer code they test.
+ // The tier's watched paths in the hub's gate config name that code.
+ package farmlive
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 895efd6fa..ca0b9e97e 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -707,8 +707,8 @@ func TestAConnectedFarmThatTakesNoRun(t *testing.T) {
+ 	}
+ 
+ 	// A farm-host call of the release gate runs here while its peer lacks only the release of this machine's lym.
+-	// A farm-host call of any other key waits for that release while a deploy here runs to sign it.
+-	// It fails past that bound or with no deploy running.
++	// A farm-host call of any other key waits for that release while a deploy here installs and signs.
++	// It fails past that bound or with no deploy installing and signing.
+ 	// It also waits out the farm's update to the signed release for longer than a farm-first run does.
+ 	deployLock := filepath.Join(dir, "deploy", "running.lock")
+ 	lacking := farmlisten.Farm{BuildDown: "the farm runs another build", AwaitsOwnRelease: true}
+@@ -747,7 +747,7 @@ func TestAConnectedFarmThatTakesNoRun(t *testing.T) {
+ 		for gate, want := range lack.want {
+ 			e := &execution{placeOn: beamsetting.GateHostFarm, request: testRequest{gate: gate}}
+ 			if got := e.decideRoute([]peerFarm{{peer: "farm-b", err: err}}, map[string]string{}, "", 0); got.Route != want {
+-				t.Errorf("decideRoute() of a farm-host call of the %q key, down for %v with a deploy running %v, = route %d over %v; want %d",
++				t.Errorf("decideRoute() of a farm-host call of the %q key, down for %v with the deploy lock held %v, = route %d over %v; want %d",
+ 					gate, lack.age, lack.deploying, got.Route, err, want)
+ 			}
+ 		}
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 1400ba922..d23ec0ae0 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -74,7 +74,8 @@ type farmRefusal struct {
+ 	updating bool
+ 	// awaitsRelease says the cause's one lack is a release of this machine's own lym, which this machine has yet to sign.
+ 	awaitsRelease bool
+-	// deploying says a production deploy of this machine ran as such a lack was read, so the release is still coming.
++	// deploying says a production deploy of this machine was installing and signing as such a lack was read,
++	// so the release is still coming.
+ 	deploying bool
+ }
+ 
+@@ -121,7 +122,7 @@ func (g machineGrant) granted() bool {
+ // A peer lost a moment ago, a draining listener and a first dial that is due each count.
+ // So does a refusal no older than the redial grace, or an update's or deploy's no older than farmcore.FarmFirstWait.
+ // A run with no local candidate holds an update's or deploy's up to farmcore.ReleaseWait, bar to a release gate call.
+-// So does a lack of only the release of this machine's own lym while a deploy here runs, bar to a release gate call.
++// So does a lack of only this machine's own release while a deploy here installs and signs, bar to a release gate call.
+ // With no peer to wait for, a run with this machine as a candidate returns the farms' cause with nothing held,
+ // so it waits locally exactly as with no farm, and a run with none fails, naming each peer's cause and the way forward.
+ // While it waits it weighs the candidates once each choice period.
+@@ -157,7 +158,7 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 		cause := farmsCause(farms)
+ 		// A call whose host is farm runs here only as a release gate whose every peer lacks just the release it precedes.
+ 		if e.farmPinned() {
+-			cause = fmt.Sprintf("the call runs the gate of %s, and every listed peer lacks only the release its pass lets this machine sign: %s",
++			cause = fmt.Sprintf("the call runs the gate of %s, every listed peer lacks only a release of this machine's lym, and the call's pass lets this machine sign a newer one: %s",
+ 				gateslot.ReleaseGateKeyName(), cause)
+ 		}
+ 		return placement{cause: cause}
+@@ -424,7 +425,7 @@ func candidateFarms(farms []peerFarm, decision farmcore.RouteDecision) []peerFar
+ // A refusal past farmlisten.RedialGrace counts as the peer being unable to take the run.
+ // An update's or deploy's refusal has farmcore.FarmFirstWait instead.
+ // In a run with no local candidate, bar to the release gate, it has farmcore.ReleaseWait.
+-// So has a refusal for lack of this machine's own release while a deploy here runs, bar to the release gate.
++// So has a lack of only this machine's own release while a deploy here installs and signs, bar to the release gate.
+ // A listener that is draining or not yet running counts as a peer expected to dial.
+ // A run with no local candidate waits for such a peer.
+ // So does a farm-first run while waited, the time it has waited for one, is under farmcore.FarmFirstWait.
+@@ -460,7 +461,7 @@ func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep
+ }
+ 
+ // waitsOutRelease reports whether the call waits up to farmcore.ReleaseWait for a peer that refusal keeps from it.
+-// It does when the refusal's one lack is the release of this machine's own lym and a deploy here runs to sign it.
++// It does when the refusal's one lack is this machine's own release and a deploy here is installing and signing.
+ // The release gate call that release waits on does not.
+ func (e *execution) waitsOutRelease(refusal *farmRefusal) bool {
+ 	return refusal.awaitsRelease && refusal.deploying && e.request.gate != gateslot.ReleaseGateKey
+@@ -548,7 +549,7 @@ func farmsCause(farms []peerFarm) string {
+ // The cause names each unable peer's own cause and the way forward.
+ // That is the step each peer's cause names on that peer, or connecting a listed peer.
+ // A peer refusing for lack of this machine's own release also names the deploy:
+-// one stuck short of signing it, or none running to sign it.
++// one stuck short of signing it, or none installing and signing.
+ // For a row this machine keeps off, it is also removing that keep-off here.
+ // For a finalize call that only its gate key pins, it is also setting beam.gate_host to local.
+ func (e *execution) failPlacement(run tierRun, farms []peerFarm, failed map[string]string, decision farmcore.RouteDecision) placement {
+@@ -559,7 +560,7 @@ func (e *execution) failPlacement(run tierRun, farms []peerFarm, failed map[stri
+ 			cause = farm.err.Error()
+ 			var refusal *farmRefusal
+ 			if errors.As(farm.err, &refusal) && refusal.awaitsRelease && e.request.gate != gateslot.ReleaseGateKey {
+-				lack := "no production deploy is running on this machine to sign a release of its lym; " +
++				lack := "no production deploy is installing and signing on this machine; " +
+ 					"a release already signed reaches the peer once its farm reconnects, and with none signed"
+ 				if refusal.deploying {
+ 					lack = fmt.Sprintf("no release of this machine's lym came within %s of that cause, "+
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index a961067ab..077d22ff3 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -240,13 +240,12 @@
+ // auto weighs every candidate, and local never asks the farm nor starts its listener.
+ // farm waits on the connected peers alone.
+ // With none connected or expected, it fails, naming each peer's cause and the way forward.
+-// A call of the `gateslot.ReleaseGateKey` key runs here instead while every listed peer lacks only one release.
+-// That is the release of this machine's own lym, which a deploy signs once the call passes.
+-// The listeners the deploy restarts then carry the release to the peers.
+-// A call of any other key waits for that release instead while a production deploy runs on this machine.
++// A `gateslot.ReleaseGateKey` call runs here instead while every listed peer lacks only a release of the installed lym.
++// Its pass lets the deploy install and sign a newer lym, whose release the listeners it restarts carry to the peers.
++// A call of any other key waits for that release instead while a production deploy installs and signs on this machine.
+ // It waits up to `farmcore.ReleaseWait` from when the peer's cause was set.
+ // Past that bound it fails, naming the deploy stuck short of signing.
+-// With no deploy running, the lack has only the redial grace, and the failure says none is signing the release.
++// With no deploy installing and signing, the lack has only the redial grace, and the failure says so.
+ // farm-first sends a tier run, tier0 included, to the first peer with free slots for it, with no weighing.
+ // Its queue report then shows those slots free, no hold and no request queued ahead of the run.
+ // Otherwise farm-first weighs the candidates as auto does.
+@@ -277,7 +276,7 @@
+ // The run starts the listener again once the drain has ended.
+ // A peer whose refusal cause has stood longer than `farmlisten.RedialGrace` counts as unable to take it.
+ // An update's or a deploy's cause has `farmcore.ReleaseWait` instead.
+-// So has a lack of only the release of this machine's own lym while a deploy here runs.
++// So has a lack of only the release of this machine's own lym while a deploy here installs and signs.
+ // In a release gate call the former has `farmcore.FarmFirstWait`, and the latter the redial grace.
+ // So a short stop of serving holds the run and fails none.
+ // A request that fails while its peer is expected to dial marks no peer failed.
+@@ -310,7 +309,7 @@
+ // Such a run is a farm-first run or one with no local candidate.
+ // A cause is young up to `farmlisten.RedialGrace`, and an update's or a deploy's up to `farmcore.FarmFirstWait`.
+ // To a run with no local candidate an update's or a deploy's is young up to `farmcore.ReleaseWait`.
+-// So is a lack of only the release of this machine's own lym while a deploy here runs.
++// So is a lack of only the release of this machine's own lym while a deploy here installs and signs.
+ // Neither longer bound holds for a release gate call.
+ // A call that expects the farm also expects a dial in two more cases.
+ // A `--host` of farm expects it, and so does a `beam.gate_host` of farm or farm-first.
+diff --git a/internal/gatecli/farmleaser.go b/internal/gatecli/farmleaser.go
+index 7383202de..267550ffb 100644
+--- a/internal/gatecli/farmleaser.go
++++ b/internal/gatecli/farmleaser.go
+@@ -51,7 +51,7 @@ type listenerLeaser struct {
+ 	chosen bool
+ 	// asksForFarm says the call expects the farm, so it also waits for the dial awaitedDial names.
+ 	asksForFarm bool
+-	// deployLock is the lock a running deploy of this machine holds, empty when the call could not name it.
++	// deployLock is the lock a deploy here holds while it installs and signs, empty when the call could not name it.
+ 	deployLock string
+ 	// now is the clock the wait cases read.
+ 	now func() time.Time
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 1c122d08c..9ebb5c384 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -255,7 +255,8 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 				logger.Warn("gate test: cannot start the farm's server over SSH", "cause", err)
+ 			}
+ 		}
+-	} else if farmcore.MayJoinFarm(listener) {
++	} else if farmcore.MayJoinFarm(listener) && request.host != beamsetting.GateHostLocal {
++		// A pairing starts a listener, which a call of host local starts none of.
+ 		if err := joinFarmInBackground(location, peer, cfg.Farm.Peers); err != nil {
+ 			logger.Warn("gate test: cannot pair the hub with the farm machine this machine is paired with", "cause", err)
+ 		}
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 706aaedf5..8174bae81 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -209,7 +209,7 @@
+ // A Tier's `gate.tiers.<tier>.diff_only: true` makes a gate key of scope all run it over the tests its change reaches.
+ // A tier may not set it beside `gate.tiers.<tier>.carry: false`.
+ // A Tier's `gate.tiers.<tier>.watch_paths` lists the paths whose change runs it at a key of scope card, diff or own.
+-// ReleaseGateKey names the key the production deploy runs before it signs a release, which the template leaves out.
++// ReleaseGateKey names the key a signing production deploy runs before any install, which the template leaves out.
+ // A Tier's `carry: false` keeps a green run from being carried over an unchanged tree.
+ // A Tier's `gate.tiers.<tier>.counter` names a counter kind `internal/langtable` declares,
+ // and its `gate.tiers.<tier>.results` the results format that kind reads, or none where the kind lets it be none.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 42d37e539..33b1aa72d 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -142,7 +142,7 @@ func FarmSSHKeyName() string {
+ 	return keyName(FarmSSHKey)
+ }
+ 
+-// ReleaseGateKeyName returns the full name of the gate.yaml key the production deploy runs before it signs a release.
++// ReleaseGateKeyName returns the full name of the gate.yaml key a signing production deploy runs before any install.
+ func ReleaseGateKeyName() string {
+ 	return keyName(GatesKey + "." + ReleaseGateKey)
+ }
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 46feaac6f..6a2a0447a 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -36,7 +36,7 @@ tiers: {}
+ 
+ # gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|own|all|marked}.
+ # The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole; a gate.tiers.<tier>.diff_only tier, and on the finalize key every tier on a change inside gate.risk.low_paths, runs over the diff from the merge base), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize, bar a Go package whose tests name a variable a //go:embed directive fills from a changed file; the guard step still runs every guard test outside them; like card, a call also runs tier1 over a changed package whose test files the change edits and names each changed test it leaves unrun, with the call that runs it), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
+-# A hub that signs releases also declares release, of scope all, which the template leaves out: the production deploy runs its call before it signs a release, and signs none when the call fails.
++# A hub that signs releases also declares release, of scope all, which the template leaves out: the production deploy runs its call before it installs anything, and installs and signs nothing when the call fails.
+ # A hub may also declare darn-guards, of scope marked, which the template leaves out: each time Darn-Write's verify gate passes, the row runs the key's call, and a failure goes to its cold gate fixer alone, never to the writer; Weave runs the same call once its implementer is done, before Code-Review, with its failure going to a cold gate fixer the same way; a hub without the key runs no such pass.
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 7b41cfca9..23627684d 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -199,8 +199,8 @@ const FinalizeGateKey = "finalize"
+ // An adopt runs it before it holds the hub.
+ const AdoptGateKey = "adopt"
+ 
+-// ReleaseGateKey is the name of the gate.yaml key the production deploy runs before it signs a release.
+-// A failed call refuses the release.
++// ReleaseGateKey is the name of the gate.yaml key a signing production deploy runs before any install.
++// A failed call installs and signs nothing.
+ // The template leaves the key out, so a hub that signs releases declares it.
+ const ReleaseGateKey = "release"
+ 
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 7cbdadd4f..0513a54f5 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -304,7 +304,7 @@ const TestTimingRedundancyLockName = "redundancy.lock"
+ const DeployDirName = "deploy"
+ 
+ // DeployLockName is the lock in that directory.
+-// A deploy that signs releases holds it shared while it runs.
++// A deploy that signs releases holds it shared from just before its install until it ends.
+ const DeployLockName = "running.lock"
+ 
+ // PeerPortFirst is the lowest loopback port the peer record pins for a hub a peer sends work from.
+diff --git a/internal/netstate/doc.go b/internal/netstate/doc.go
+index 8959abece..b9f82b312 100644
+--- a/internal/netstate/doc.go
++++ b/internal/netstate/doc.go
+@@ -1,5 +1,5 @@
+ // doc.go carries the package-level doc comment for internal/netstate.
+ 
+ // Package netstate is lym's resolver of the per-user state directory it hands to the release and peer packages.
+-// It also owns the lock there that says a production deploy is running.
++// It also owns the lock there that says a production deploy that signs releases is installing and signing.
+ package netstate
+diff --git a/internal/netstate/netstate.go b/internal/netstate/netstate.go
+index 34dc7fa23..3c39a9f88 100644
+--- a/internal/netstate/netstate.go
++++ b/internal/netstate/netstate.go
+@@ -1,5 +1,5 @@
+ // netstate.go returns the release and peer places of the current user.
+-// It also holds and probes the lock that says a production deploy is running.
++// It also holds and probes the lock that says a production deploy that signs releases is installing and signing.
+ 
+ package netstate
+ 
+@@ -37,7 +37,7 @@ func PeerDirs() (peerengine.Dirs, error) {
+ 	return peerengine.UserDirs(state), nil
+ }
+ 
+-// DeployLockPath returns the current user's lock that a running production deploy holds.
++// DeployLockPath returns the current user's lock that a signing production deploy holds while it installs and signs.
+ // It returns an error when the environment names no state directory.
+ func DeployLockPath() (string, error) {
+ 	state, err := standalonestate.UserStateDir()
+@@ -56,7 +56,7 @@ func HoldDeployLock(path string) (*lock.FileLock, error) {
+ 	return lock.AcquireReadLock(path)
+ }
+ 
+-// DeployRunning reports whether a deploy holds the deploy lock at path.
++// DeployRunning reports whether a deploy holds the deploy lock at path, as it does while it installs and signs.
+ // A path with no lock file, the empty path among them, has no holder.
+ func DeployRunning(path string) (bool, error) {
+ 	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 1662f3374..53bce376d 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -93,7 +93,7 @@ since a confined session is granted its worktree's `.lym`.
+   An account's usage, its window readings and its usage-limit block, is the machine's:
+   every hub's status line and usage-limit switch write the one record, and every hub's pick reads it.
+ - The deploy directory `lymdirs.DeployDirName` holds the lock `lymdirs.DeployLockName`,
+-  which a production deploy that signs releases holds shared while it runs.
++  which a production deploy that signs releases holds shared from just before its install until it ends.
+   A gate call probes it to learn whether a release is still coming.
+ - The host wait directory `lymdirs.HostWaitDirName` holds one wait record per remote host.
+   A network failure against the host starts its wait, which every hub's git network calls to that host wait out.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 05d017695..6a235d28e 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -14,7 +14,7 @@ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier5`, and
+ | `tier2` | a real tmux server, no LLM | slower, runs in the keys that list it and by hand |
+ | `tier3` | a real LLM session or a real desktop session | billed for an LLM, compiled by every gate and run by hand only |
+ | `tier4` | the network and a real GitHub repository, no LLM | run by Finalize over the packages a landing's change reaches, as `gate.tiers.tier4.diff_only` sets |
+-| `tier5` | what `tier1` needs, for the tests of a release: a built `lym` installed, updated, probed and served to a peer | run by the production deploy before it signs a release, by hand, and by a task key only for a change `gate.tiers.tier5.watch_paths` matches or under `--no-carry` |
++| `tier5` | what `tier1` needs, for the tests of a release: a built `lym` installed, updated, probed and served to a peer | run by the production deploy that signs a release before it installs anything, by hand, and by a task key only for a change `gate.tiers.tier5.watch_paths` matches or under `--no-carry` |
+ 
+ - A package builds one test binary that holds every tier's tests, and the tier is chosen at run time.
+   `internal/testkit/tiergate` reads `LYM_TEST_TIER`, one tier (`1`) or a range up to a tier (`0-2`),
+@@ -69,7 +69,7 @@ No site spells a tier list, a scope or a test command.
+ | `pr-review` | PR-Review's gate over the agent's commits | `diff` |
+ | `upkeep` | the board-tidy agent of the prime's dobby, on the main branch | `marked` |
+ | `darn-guards` | Darn-Write's guard pass, each time its verify gate passes, and Weave's guard pass once its implementer is done; a failure goes to the row's cold gate fixer, never to the writer | `marked`, declared by the hub, since the template leaves the key out |
+-| `release` | the production deploy, before it signs a release; a failed call refuses the release | `all`, declared by the hub, since the template leaves the key out |
++| `release` | the production deploy that signs a release, before it installs anything; a failed call refuses the install and the release | `all`, declared by the hub, since the template leaves the key out |
+ | By hand | the `tier3` tier | |
+ 
+ ### No gate runs `tier3`
+@@ -98,7 +98,8 @@ They matter when a release goes out, and their package imports `internal/testkit
+ - `gate.tiers.tier5.watch_paths` names the farm, release and peer code the tests reach, and the tests themselves.
+   A task key's call runs `tier5` whole when the change touches one of those paths, and runs no test of it otherwise.
+   A call under `--no-carry` runs it whole on any change.
+-- The production deploy runs `lym gate test --wait --gate release` before it signs a release, and signs none when the call fails.
++- The production deploy that signs a release runs `lym gate test --wait --gate release` before it installs anything,
++  and installs and signs nothing when the call fails.
+ - Bound: a change that breaks the farm through a path the patterns miss passes every task gate and Finalize,
+   and fails at the next release.
+ 
+diff --git a/tools/deploy/doc.go b/tools/deploy/doc.go
+index 66ee6b260..00eda5a6e 100644
+--- a/tools/deploy/doc.go
++++ b/tools/deploy/doc.go
+@@ -8,27 +8,33 @@
+ // Outside macOS every lym it builds, production or dev, is linked statically,
+ // so it runs on a machine whose C library differs from the builder's.
+ // A gate farm machine runs a hub's lym as its farm server, and a dev hub's lym is a dev build.
+-// Every deploy installs lym by building it beside its target and renaming it over the target,
++// Every deploy installs lym by writing it beside its target and renaming it over the target,
+ // so a process starting it while it deploys never finds the file open for writing.
+ // No pointer on origin records the deployed commit, since machines take a new build at different times.
+ //
+-// On a machine holding a release key, a production deploy runs the hub's release gate key with the lym it installed.
+-// Under a farm gate host that call runs on this machine while every listed peer lacks only the release it precedes.
+-// From before the install until it exits, such a deploy holds the machine's deploy lock.
+-// A farm call that lacks only that release waits for it while the lock is held.
+-// When that call passes, it signs a release:
+-// a manifest naming the commit, lym's digest and the `ly` plugin's tree hash, with the plugin's files.
+-// The deploy reads that commit and those files before it builds lym,
+-// and it signs only when HEAD still names the commit after that call passes.
+-// When the build and that call pass but HEAD has moved, the deploy writes no release and succeeds.
+-// The newer commit is then released by a deploy of its own.
+-// A failed build or call fails the deploy, whether or not HEAD moved.
+-// It refuses a lym whose stamp names another commit.
++// On a machine holding a release key, a production deploy tests the commit before it installs anything:
++//
++//  1. It reads the commit and the `ly` plugin's files, and builds lym into a temporary directory.
++//  2. It runs the hub's release gate key on the checkout.
++//  3. It checks that HEAD still names the commit, that the tree is still clean and that the built lym is stamped
++//     with the commit.
++//  4. It syncs the plugins, installs the lym it built, signs the release and starts the farm listeners.
++//
++// A failed build, release gate call or check fails the deploy and leaves the machine as it was.
++// When HEAD has moved, the deploy installs nothing and succeeds, and the newer commit takes a deploy of its own.
++//
++// The lym already installed runs the release gate, so the hub's farm listener and config stay as they are.
++// Its tests build the lym they test from the checkout.
++// With no lym installed, the one the deploy built runs it, and that call runs on this machine alone.
++//
++// The deploy holds the machine's deploy lock from just before the install until it exits.
++// A farm call that lacks only the release waits for it while the lock is held.
++//
++// The release is a manifest naming the commit, lym's digest and the `ly` plugin's tree hash, with the plugin's files.
+ // The key is the release's authority.
+ // A linked machine that pinned its public half installs the release its farm listener is offered.
+-// The deploy then brings the farm listener of each hub whose farm is on onto the new lym.
+-// That carries the release to the farm.
+-// A machine without a key writes no release.
++// The farm listener of each hub whose farm is on, started on the new lym, carries the release to the farm.
++// A machine without a key runs no release gate and writes no release.
+ //
+ // -dev (deploy-dev / deploy-dev.cmd) builds the working tree as-is for internal tests:
+ // it writes lym into <repoRoot>/.dev-bin (see tools/internal/devbin) and touches nothing else.
+diff --git a/tools/deploy/main.go b/tools/deploy/main.go
+index 0f1974b63..975ee7a18 100644
+--- a/tools/deploy/main.go
++++ b/tools/deploy/main.go
+@@ -5,7 +5,6 @@ package main
+ import (
+ 	"debug/buildinfo"
+ 	"encoding/json"
+-	"errors"
+ 	"flag"
+ 	"fmt"
+ 	"os"
+@@ -15,7 +14,7 @@ import (
+ 	"strconv"
+ 	"strings"
+ 
+-	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/netstate"
+ 	"github.com/Knatte18/loomyard/tools/internal/devbin"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+@@ -37,94 +36,115 @@ func run(dev bool) error {
+ 		return err
+ 	}
+ 
+-	var releaseDirs lymrelease.Dirs
+-	var signing bool
+-	var hubs []hubFarm
+-	var source releaseSource
+-	if !dev {
+-		porcelain, err := gitOut(root, "status", "--porcelain")
+-		if err != nil {
+-			return fmt.Errorf("git status: %w", err)
+-		}
+-		if err := dirtyError(porcelain); err != nil {
+-			return err
+-		}
+-		commit, err := pushedGate(root)
+-		if err != nil {
+-			return err
+-		}
+-		if err := syncPlugins(root); err != nil {
+-			return err
+-		}
+-		if releaseDirs, err = netstate.ReleaseDirs(); err != nil {
++	destDir, err := resolveDest(dev)
++	if err != nil {
++		return err
++	}
++	// Stamp internal/buildinfo.Channel so a dev-installed binary seeds but does not refresh an untouched stencil.
++	// Only a production-stamped binary refreshes one.
++	if dev {
++		return buildAndInstall(root, destDir, "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=dev")
++	}
++	return deployProduction(root, destDir, "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=production")
++}
++
++// deployProduction deploys the checkout at root, which must be clean and pushed, with lym going into destDir.
++// It signs a release when this machine holds a release key.
++func deployProduction(root, destDir, ldflags string) error {
++	porcelain, err := gitOut(root, "status", "--porcelain")
++	if err != nil {
++		return fmt.Errorf("git status: %w", err)
++	}
++	if err := dirtyError(porcelain); err != nil {
++		return err
++	}
++	commit, err := pushedGate(root)
++	if err != nil {
++		return err
++	}
++	home, err := os.UserHomeDir()
++	if err != nil {
++		return err
++	}
++	dirs, err := netstate.ReleaseDirs()
++	if err != nil {
++		return err
++	}
++	_, signing, err := lymrelease.PrivateKey(dirs)
++	if err != nil {
++		return err
++	}
++	if !signing {
++		if err := syncPlugins(root, home); err != nil {
+ 			return err
+ 		}
+-		if _, signing, err = lymrelease.PrivateKey(releaseDirs); err != nil {
++		if err := buildAndInstall(root, destDir, ldflags); err != nil {
+ 			return err
+ 		}
+-		if signing {
+-			// Held from before the install until the deploy ends on any path:
+-			// a farm call waits out a peer's lack of the installed lym's release only while this lock says one is coming.
+-			deployLock, err := netstate.DeployLockPath()
+-			if err != nil {
+-				return err
+-			}
+-			held, err := netstate.HoldDeployLock(deployLock)
+-			if err != nil {
+-				return err
+-			}
+-			defer held.Release()
+-			// The hubs are read before the install: a new lym drains every running listener,
+-			// and a drained listener's record no longer holds its farm.
+-			if hubs, err = readHubFarms(); err != nil {
+-				return err
+-			}
+-			// The release is read before the build, and signed only while HEAD still names its commit after the release gate.
+-			// A signed release then names a commit HEAD held both before the build and after the release gate.
+-			if source, err = readReleaseSource(root, commit); err != nil {
+-				return err
+-			}
+-		}
++		warnOfOtherLyms(destDir, binaryName())
++		return nil
+ 	}
+ 
+-	destDir, err := resolveDest(dev)
++	deployLock, err := netstate.DeployLockPath()
+ 	if err != nil {
+ 		return err
+ 	}
+-
+-	name := binaryName()
+-	tag := gitTag(root)
+-
+-	// Stamp internal/buildinfo.Channel so a dev-installed binary seeds but does not refresh an untouched stencil.
+-	// Only a production-stamped binary refreshes one.
+-	ldflags := "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=production"
+-	if dev {
+-		ldflags = "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=dev"
++	defer lymtemp.Remove()
++	buildDir, err := lymtemp.MkdirTemp("deploy-")
++	if err != nil {
++		return err
+ 	}
++	return signedDeploy{
++		root:        root,
++		commit:      commit,
++		home:        home,
++		dirs:        dirs,
++		deployLock:  deployLock,
++		buildDir:    buildDir,
++		destDir:     destDir,
++		program:     lymProgram(),
++		ldflags:     ldflags,
++		releaseGate: func(lym string, hostLocal bool) error { return runReleaseGate(root, lym, hostLocal) },
++	}.run()
++}
++
++// buildAndInstall builds lym from the checkout at root with ldflags and installs it in destDir.
++func buildAndInstall(root, destDir, ldflags string) error {
+ 	program := lymProgram()
++	tag := gitTag(root)
+ 	dest := filepath.Join(destDir, program.name)
+-	err = installBinary(dest, func(out string) error {
++	err := installBinary(dest, func(out string) error {
+ 		fmt.Printf("Building %s @ %s -> %s\n", program.name, tag, dest)
+-		build := buildCommand(root, out, ldflags, program)
+-		build.Stdout, build.Stderr = os.Stdout, os.Stderr
+-		if err := build.Run(); err != nil {
+-			return fmt.Errorf("go build %s: %w", program.pkg, err)
+-		}
+-		return nil
++		return buildInto(root, out, ldflags, program)
+ 	})
+ 	if err != nil {
+ 		return err
+ 	}
++	return reportInstall(tag, dest)
++}
++
++// buildInto builds program in the module at root, writes the binary to out and prints what the build prints.
++func buildInto(root, out, ldflags string, program buildProgram) error {
++	build := buildCommand(root, out, ldflags, program)
++	build.Stdout, build.Stderr = os.Stdout, os.Stderr
++	if err := build.Run(); err != nil {
++		return fmt.Errorf("go build %s: %w", program.pkg, err)
++	}
++	return nil
++}
++
++// reportInstall prints that the binary at dest was installed from the commit tag names.
++func reportInstall(tag, dest string) error {
+ 	info, err := os.Stat(dest)
+ 	if err != nil {
+ 		return fmt.Errorf("stat built binary: %w", err)
+ 	}
+-	fmt.Printf("Deployed %s @ %s  (%d KB)  %s\n", program.name, tag, info.Size()/1024, dest)
+-
+-	if dev {
+-		return nil
+-	}
++	fmt.Printf("Deployed %s @ %s  (%d KB)  %s\n", filepath.Base(dest), tag, info.Size()/1024, dest)
++	return nil
++}
+ 
++// warnOfOtherLyms prints a warning when destDir is not on PATH, and one for each other lym called name there.
++func warnOfOtherLyms(destDir, name string) {
+ 	pathDirs := filepath.SplitList(os.Getenv("PATH"))
+ 	if !onPath(pathDirs, destDir) {
+ 		fmt.Printf("  WARNING: %s is not on PATH - add it so 'lym' resolves globally.\n", destDir)
+@@ -132,41 +152,6 @@ func run(dev bool) error {
+ 	for _, other := range otherLymBinaries(pathDirs, destDir, name, lymMainPackage) {
+ 		fmt.Printf("  WARNING: another %s on PATH: %s - remove it; production lym lives only in %s.\n", name, other, destDir)
+ 	}
+-
+-	if !signing {
+-		return nil
+-	}
+-	// The release tests run on the installed lym before the release is signed, so a failure leaves no release to send.
+-	releaseGate := exec.Command(filepath.Join(destDir, name), "gate", "test", "--wait", "--gate", gateslot.ReleaseGateKey)
+-	releaseGate.Dir = root
+-	releaseGate.Stdout, releaseGate.Stderr = os.Stdout, os.Stderr
+-	fmt.Printf("Running the %s gate before signing the release\n", gateslot.ReleaseGateKey)
+-	if err := releaseGate.Run(); err != nil {
+-		return fmt.Errorf("lym is installed and no release is written: the %[1]s gate failed: %[2]w; "+
+-			"way forward: if lym refused the call because the hub's gate.yaml declares no %[3]s, "+
+-			"declare it from the prime with `lym config gate`; if a test failed, fix it and land the fix; "+
+-			"then deploy again", gateslot.ReleaseGateKey, err, gateslot.ReleaseGateKeyName())
+-	}
+-	head, err := gitOut(root, "rev-parse", "HEAD")
+-	if err != nil {
+-		return fmt.Errorf("lym is installed and no release is written: git rev-parse HEAD: %w", err)
+-	}
+-	err = writeRelease(source, head, releaseDirs, destDir, hubs)
+-	// A commit landed during the deploy, and failing would halt the caller over a release left to that commit's deploy.
+-	if errors.Is(err, errCheckoutMoved) {
+-		fmt.Printf("lym is installed and no release is written: %v\n", err)
+-		return nil
+-	}
+-	if err != nil {
+-		return fmt.Errorf("lym is installed and no release is written: %w", err)
+-	}
+-	startListeners(os.Stdout, hubs, func(dir string, argv []string) (string, error) {
+-		start := exec.Command(filepath.Join(destDir, name), argv...)
+-		start.Dir = dir
+-		output, err := start.CombinedOutput()
+-		return string(output), err
+-	})
+-	return nil
+ }
+ 
+ // buildProgram is the program the deploy installs: its main package, installed file name and CGO_ENABLED value.
+@@ -331,20 +316,16 @@ func parseMarketplace(data []byte) (marketplace, error) {
+ 	return m, nil
+ }
+ 
+-// syncPlugins mirrors each installed plugin's git-tracked files into its Claude Code cache directory:
++// syncPlugins mirrors each installed plugin's git-tracked files at root into its Claude Code cache directory:
+ // <home>/.claude/plugins/cache/<marketplace>/<plugin>/<version>.
+ // `/plugin update` is version-gated and skips an unchanged version,
+ // so this mirrors regardless of version.
+ // A plugin not yet installed is skipped with the install command to run.
+-func syncPlugins(root string) error {
++func syncPlugins(root, home string) error {
+ 	m, err := readMarketplace(root)
+ 	if err != nil {
+ 		return err
+ 	}
+-	home, err := os.UserHomeDir()
+-	if err != nil {
+-		return err
+-	}
+ 
+ 	for _, p := range m.Plugins {
+ 		target := lymrelease.PluginCacheDir(home, lymrelease.PluginRef{Marketplace: m.Name, Name: p.Name, Version: p.Version})
+diff --git a/tools/deploy/release.go b/tools/deploy/release.go
+index 76037bb42..952ca2df0 100644
+--- a/tools/deploy/release.go
++++ b/tools/deploy/release.go
+@@ -20,7 +20,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+ )
+@@ -37,13 +36,9 @@ type hubFarm struct {
+ 	held bool
+ }
+ 
+-// readHubFarms returns the live hubs of this machine whose farm is on.
++// readHubFarms returns the live hubs whose farm is on, of the user whose per-user lym state directory is stateDir.
+ // A hub that cannot be read is printed and left out.
+-func readHubFarms() ([]hubFarm, error) {
+-	stateDir, err := standalonestate.UserStateDir()
+-	if err != nil {
+-		return nil, err
+-	}
++func readHubFarms(stateDir string) ([]hubFarm, error) {
+ 	records, err := hubregistry.Open(stateDir)
+ 	if err != nil {
+ 		return nil, err
+@@ -88,17 +83,10 @@ func readHubFarm(hubPath string) (hubFarm, bool, error) {
+ 	return hubFarm{primeDir: prime.WorktreePath(), record: record, held: held}, true, nil
+ }
+ 
+-// errCheckoutMoved marks a release left unsigned because the checkout's HEAD left the commit being released.
+-var errCheckoutMoved = errors.New("the checkout's HEAD moved")
+-
+ // releaseInput holds every fact a release is signed from.
+ type releaseInput struct {
+-	key    ed25519.PrivateKey
+-	commit string
+-	// head is the commit the checkout's HEAD names once the release gate has passed.
+-	head string
+-	// builtRevision is the VCS revision stamped into the installed lym, empty when it carries none.
+-	builtRevision  string
++	key            ed25519.PrivateKey
++	commit         string
+ 	now            time.Time
+ 	platform       string
+ 	plugin         lymrelease.PluginRef
+@@ -109,27 +97,26 @@ type releaseInput struct {
+ 	hubs          []hubFarm
+ }
+ 
++// checkStamp refuses a lym that is not stamped with commit, since every receiver would refuse its release.
++// revision is the VCS revision stamped into that lym, empty when it carries none.
++func checkStamp(revision, commit string) error {
++	if revision == "" {
++		return fmt.Errorf("lym carries no revision stamp, so it is not known to be the commit %s being released; "+
++			"way forward: deploy from a checkout whose `.git` is a directory, "+
++			"without `-buildvcs=false` in GOFLAGS", commit)
++	}
++	if revision != commit {
++		return fmt.Errorf("lym is stamped with revision %q, not with the commit %s being released; "+
++			"way forward: deploy again", revision, commit)
++	}
++	return nil
++}
++
+ // signRelease signs the manifest of in, with a serial above every release this machine knows of.
+ // The serial is above the release directory's.
+ // When the directory holds no release, it is above every serial a connected farm names.
+ // It refuses when the directory holds no release and no farm is connected, since no serial floor is then known.
+-// A HEAD that no longer names the commit is refused with errCheckoutMoved.
+-// lym may then have been built or tested from another commit's files.
+-// It refuses a lym that is not stamped with the commit, since every receiver's probe would refuse that release.
+ func signRelease(in releaseInput) (lymrelease.Signed, error) {
+-	if in.head != in.commit {
+-		return lymrelease.Signed{}, fmt.Errorf("%w from %s to %s while lym was built and tested; "+
+-			"way forward: a deploy of the newer commit releases it", errCheckoutMoved, in.commit, in.head)
+-	}
+-	if in.builtRevision == "" {
+-		return lymrelease.Signed{}, fmt.Errorf("the installed lym carries no revision stamp, so it is not known to be "+
+-			"the commit %s being released; way forward: deploy from a checkout whose `.git` is a directory, "+
+-			"without `-buildvcs=false` in GOFLAGS", in.commit)
+-	}
+-	if in.builtRevision != in.commit {
+-		return lymrelease.Signed{}, fmt.Errorf("the installed lym is stamped with revision %q, not with the commit %s "+
+-			"being released; way forward: deploy again", in.builtRevision, in.commit)
+-	}
+ 	floor := in.releaseSerial
+ 	if floor == 0 {
+ 		connected := false
+@@ -203,13 +190,11 @@ func readReleaseSource(root, commit string) (releaseSource, error) {
+ 	return source, nil
+ }
+ 
+-// writeRelease signs a release of source and of the lym installed in destDir.
++// writeRelease signs a release of source and of the installed binary lym.
+ // It writes the release into the release directory of dirs.
+-// head is the commit the checkout's HEAD names now.
+-func writeRelease(source releaseSource, head string, dirs lymrelease.Dirs, destDir string, hubs []hubFarm) error {
++func writeRelease(source releaseSource, dirs lymrelease.Dirs, lym string, hubs []hubFarm) error {
+ 	in := releaseInput{
+ 		commit:         source.commit,
+-		head:           head,
+ 		now:            time.Now(),
+ 		platform:       lymrelease.ThisPlatform(),
+ 		plugin:         source.plugin,
+@@ -225,12 +210,14 @@ func writeRelease(source releaseSource, head string, dirs lymrelease.Dirs, destD
+ 	}
+ 	in.key = key
+ 
+-	lym := filepath.Join(destDir, binaryName())
++	// Deploys run at once, so another one may have replaced the file since this one installed it.
+ 	stamp, err := buildvcs.OfFile(lym)
+ 	if err != nil {
+ 		return fmt.Errorf("read the installed lym's stamp: %w", err)
+ 	}
+-	in.builtRevision = stamp.Revision
++	if err := checkStamp(stamp.Revision, source.commit); err != nil {
++		return err
++	}
+ 	if in.lymSHA256, err = lymrelease.FileSHA256(lym); err != nil {
+ 		return fmt.Errorf("hash the installed lym: %w", err)
+ 	}
+diff --git a/tools/deploy/release_test.go b/tools/deploy/release_test.go
+index 0f3fbed8c..ff75aaafe 100644
+--- a/tools/deploy/release_test.go
++++ b/tools/deploy/release_test.go
+@@ -4,7 +4,6 @@
+ package main
+ 
+ import (
+-	"cmp"
+ 	"crypto/ed25519"
+ 	"errors"
+ 	"slices"
+@@ -18,7 +17,6 @@ import (
+ )
+ 
+ // TestSignRelease holds that a release is signed above every known serial, and refused when none can be known.
+-// A HEAD that left the released commit is refused as a moved checkout, whatever lym is stamped with.
+ func TestSignRelease(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -27,59 +25,30 @@ func TestSignRelease(t *testing.T) {
+ 		return []hubFarm{{held: true, record: farmlisten.State{Farms: []farmlisten.Farm{{ReleaseSerials: serials}}}}}
+ 	}
+ 	tests := []struct {
+-		name   string
+-		commit string
+-		// head is set only where HEAD left the commit.
+-		head          string
+-		builtRevision string
++		name          string
+ 		releaseSerial uint64
+ 		hubs          []hubFarm
+ 		wantSerial    uint64
+ 		wantRefusal   string
+-		wantMoved     bool
+ 	}{
+ 		{
+-			name: "EmptyDirectoryWithNoConnectedFarm", commit: "c0ffee", builtRevision: "c0ffee",
++			name: "EmptyDirectoryWithNoConnectedFarm",
+ 			hubs: []hubFarm{
+ 				{held: true},
+ 				{record: farmlisten.State{Farms: []farmlisten.Farm{{ReleaseSerials: []uint64{9000}}}}},
+ 			},
+ 			wantRefusal: "lym gate farm pair",
+ 		},
+-		{
+-			name: "EmptyDirectorySignsAboveTheFarmsSerials", commit: "c0ffee", builtRevision: "c0ffee",
+-			hubs: connected(5000, 9000, 7000), wantSerial: 9001,
+-		},
+-		{
+-			name: "FarmNamingNoneSignsAtTheTime", commit: "c0ffee", builtRevision: "c0ffee",
+-			hubs: connected(), wantSerial: 1000,
+-		},
+-		{
+-			name: "HeldReleaseSignsAboveItsSerial", commit: "c0ffee", builtRevision: "c0ffee",
+-			releaseSerial: 7000, wantSerial: 7001,
+-		},
+-		{
+-			name: "LymStampedWithAnotherCommit", commit: "c0ffee", builtRevision: "deadbeef", releaseSerial: 7000,
+-			wantRefusal: "way forward: deploy again",
+-		},
+-		{name: "LymWithNoStamp", commit: "c0ffee", releaseSerial: 7000, wantRefusal: "-buildvcs=false"},
+-		{
+-			name: "HeadMovedAfterTheStamp", commit: "c0ffee", head: "deadbeef", builtRevision: "c0ffee", releaseSerial: 7000,
+-			wantRefusal: "from c0ffee to deadbeef", wantMoved: true,
+-		},
+-		{
+-			name: "HeadMovedBeforeTheStamp", commit: "c0ffee", head: "deadbeef", builtRevision: "deadbeef", releaseSerial: 7000,
+-			wantRefusal: "from c0ffee to deadbeef", wantMoved: true,
+-		},
++		{name: "EmptyDirectorySignsAboveTheFarmsSerials", hubs: connected(5000, 9000, 7000), wantSerial: 9001},
++		{name: "FarmNamingNoneSignsAtTheTime", hubs: connected(), wantSerial: 1000},
++		{name: "HeldReleaseSignsAboveItsSerial", releaseSerial: 7000, wantSerial: 7001},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			signed, err := signRelease(releaseInput{
+ 				key:           key,
+-				commit:        tt.commit,
+-				head:          cmp.Or(tt.head, tt.commit),
+-				builtRevision: tt.builtRevision,
++				commit:        "c0ffee",
+ 				now:           time.Unix(0, 1000),
+ 				platform:      "linux/amd64",
+ 				releaseSerial: tt.releaseSerial,
+@@ -89,9 +58,6 @@ func TestSignRelease(t *testing.T) {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantRefusal) {
+ 					t.Fatalf("signRelease() error = %v; want one naming %q", err, tt.wantRefusal)
+ 				}
+-				if got := errors.Is(err, errCheckoutMoved); got != tt.wantMoved {
+-					t.Errorf("errors.Is(%v, errCheckoutMoved) = %t; want %t", err, got, tt.wantMoved)
+-				}
+ 				return
+ 			}
+ 			if err != nil {
+@@ -108,6 +74,32 @@ func TestSignRelease(t *testing.T) {
+ 	}
+ }
+ 
++func TestCheckStamp_RefusesALymNotStampedWithTheCommit(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		revision    string
++		wantRefusal string
++	}{
++		{"StampedWithTheCommit", "c0ffee", ""},
++		{"StampedWithAnotherCommit", "deadbeef", "way forward: deploy again"},
++		{"NoStamp", "", "-buildvcs=false"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			err := checkStamp(tt.revision, "c0ffee")
++			if tt.wantRefusal == "" && err != nil {
++				t.Fatalf("checkStamp() error: %v", err)
++			}
++			if tt.wantRefusal != "" && (err == nil || !strings.Contains(err.Error(), tt.wantRefusal)) {
++				t.Errorf("checkStamp() error = %v; want one naming %q", err, tt.wantRefusal)
++			}
++		})
++	}
++}
++
+ // TestStartListeners holds that every hub is started in its prime and reported, past a refused start.
+ func TestStartListeners(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/tools/deploy/releasesource_test.go b/tools/deploy/releasesource_test.go
+deleted file mode 100644
+index 20bce151c..000000000
+--- a/tools/deploy/releasesource_test.go
++++ /dev/null
+@@ -1,82 +0,0 @@
+-// releasesource_test.go covers the read of a release's commit and plugin files from a real git checkout.
+-
+-package main
+-
+-import (
+-	"archive/tar"
+-	"bytes"
+-	"errors"
+-	"io"
+-	"os"
+-	"os/exec"
+-	"path/filepath"
+-	"strings"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-	"github.com/Knatte18/lymnet/lymrelease"
+-)
+-
+-// TestReadReleaseSource_TarsTheReleasePluginsTrackedFiles holds what a release read from a checkout carries.
+-// That is the given commit, the marketplace's release plugin and a tar of that plugin's git-tracked files alone.
+-func TestReadReleaseSource_TarsTheReleasePluginsTrackedFiles(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	root := t.TempDir()
+-	git := func(args ...string) string {
+-		t.Helper()
+-		cmd := exec.Command("git", append([]string{"-c", "user.name=deploy", "-c", "user.email=deploy@example.com",
+-			"-c", "commit.gpgsign=false"}, args...)...)
+-		cmd.Dir = root
+-		out, err := cmd.CombinedOutput()
+-		if err != nil {
+-			t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
+-		}
+-		return strings.TrimSpace(string(out))
+-	}
+-	write := func(rel, content string) {
+-		t.Helper()
+-		path := filepath.Join(root, filepath.FromSlash(rel))
+-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+-			t.Fatal(err)
+-		}
+-		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+-			t.Fatal(err)
+-		}
+-	}
+-	git("init", "--quiet", "--initial-branch", "main")
+-	write(".claude-plugin/marketplace.json",
+-		`{"name":"loomyard","plugins":[{"name":"ly","version":"1.0.0","source":"./plugins/ly"}]}`)
+-	write("plugins/ly/skill.md", "tracked\n")
+-	git("add", "--all")
+-	git("commit", "--quiet", "--message", "plugin")
+-	commit := git("rev-parse", "HEAD")
+-	write("plugins/ly/untracked.md", "untracked\n")
+-
+-	source, err := readReleaseSource(root, commit)
+-	if err != nil {
+-		t.Fatalf("readReleaseSource() error: %v", err)
+-	}
+-
+-	if source.commit != commit {
+-		t.Errorf("readReleaseSource() commit = %s; want %s", source.commit, commit)
+-	}
+-	if want := (lymrelease.PluginRef{Marketplace: "loomyard", Name: "ly", Version: "1.0.0"}); source.plugin != want {
+-		t.Errorf("readReleaseSource() plugin = %+v; want %+v", source.plugin, want)
+-	}
+-	archive := tar.NewReader(bytes.NewReader(source.pluginTar))
+-	header, err := archive.Next()
+-	if err != nil {
+-		t.Fatalf("read the plugin tar: %v", err)
+-	}
+-	content, err := io.ReadAll(archive)
+-	if err != nil {
+-		t.Fatalf("read %s from the plugin tar: %v", header.Name, err)
+-	}
+-	if header.Name != "skill.md" || string(content) != "tracked\n" {
+-		t.Errorf("plugin tar holds %s = %q; want skill.md = %q", header.Name, content, "tracked\n")
+-	}
+-	if next, err := archive.Next(); !errors.Is(err, io.EOF) {
+-		t.Errorf("plugin tar holds a second entry %v (error %v); want the tracked file alone", next, err)
+-	}
+-}
+diff --git a/tools/deploy/signeddeploy.go b/tools/deploy/signeddeploy.go
+new file mode 100644
+index 000000000..9d436d03a
+--- /dev/null
++++ b/tools/deploy/signeddeploy.go
+@@ -0,0 +1,209 @@
++// signeddeploy.go orders a production deploy on a machine that signs releases.
++// The build and the release gate come before anything is installed.
++
++package main
++
++import (
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"os/exec"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/netstate"
++	"github.com/Knatte18/lymnet/lymrelease"
++)
++
++// signedDeploy is one production deploy that signs a release of the commit it installs.
++type signedDeploy struct {
++	root string
++	// commit is the pushed commit the checkout's HEAD named when the deploy checked it.
++	commit string
++	// home is the home directory whose plugin cache the deploy syncs.
++	home string
++	// dirs are the directories the release is signed from and written to.
++	dirs lymrelease.Dirs
++	// deployLock is the lock file that tells farm calls a release is on its way.
++	deployLock string
++	// buildDir is an existing directory outside destDir, which the caller removes.
++	buildDir string
++	destDir  string
++	program  buildProgram
++	ldflags  string
++	// releaseGate runs the release gate on the checkout with the given lym, on this machine alone when hostLocal is set.
++	releaseGate func(lym string, hostLocal bool) error
++}
++
++// run builds and tests the commit, then installs the plugins and lym, signs the release and starts the farm listeners.
++// Until the release gate has passed on an unmoved checkout, it changes nothing that is installed.
++// A checkout whose HEAD moved meanwhile installs nothing and is no error.
++func (d signedDeploy) run() error {
++	source, err := readReleaseSource(d.root, d.commit)
++	if err != nil {
++		return err
++	}
++	tag := gitTag(d.root)
++	built := filepath.Join(d.buildDir, d.program.name)
++	fmt.Printf("Building %s @ %s -> %s\n", d.program.name, tag, built)
++	if err := buildInto(d.root, built, d.ldflags, d.program); err != nil {
++		return err
++	}
++
++	dest := filepath.Join(d.destDir, d.program.name)
++	gateLym, err := lymForGate(dest, built)
++	if err != nil {
++		return err
++	}
++	fmt.Printf("Running the %s gate before installing anything\n", gateslot.ReleaseGateKey)
++	// A call that may use the farm starts a listener from its own binary, and the build directory is temporary.
++	if err := d.releaseGate(gateLym, gateLym == built); err != nil {
++		var brokenLym string
++		if gateLym == dest {
++			brokenLym = fmt.Sprintf("if the installed lym cannot run the gate at all, then with no session or run "+
++				"at work on this machine, move %[1]s to %[1]s.old and deploy again, so that the newly built lym "+
++				"runs the gate, and move it back if that deploy installs nothing; ", dest)
++		}
++		return fmt.Errorf("nothing was installed and no release is written: the %[1]s gate failed: %[2]w; "+
++			"way forward: if lym refused the call because the hub's gate.yaml declares no %[3]s, "+
++			"declare it from the prime with `lym config gate`; if a test failed, fix it and land the fix; "+
++			"%[4]sthen deploy again", gateslot.ReleaseGateKey, err, gateslot.ReleaseGateKeyName(), brokenLym)
++	}
++
++	err = checkUnmoved(d.root, d.commit)
++	// A commit landed during the deploy, and failing would halt the caller over an install left to that commit's deploy.
++	if errors.Is(err, errCheckoutMoved) {
++		fmt.Printf("nothing was installed and no release is written: %v\n", err)
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("nothing was installed and no release is written: %w", err)
++	}
++	stamp, err := buildvcs.OfFile(built)
++	if err != nil {
++		return fmt.Errorf("nothing was installed and no release is written: read the built lym's stamp: %w", err)
++	}
++	if err := checkStamp(stamp.Revision, d.commit); err != nil {
++		return fmt.Errorf("nothing was installed and no release is written: %w", err)
++	}
++	return d.installAndSign(source, built, tag)
++}
++
++// installAndSign installs the plugins and the binary built, signs the release of source and starts the farm listeners.
++// It holds the deploy lock throughout, so a farm call that lacks only this release waits for it.
++func (d signedDeploy) installAndSign(source releaseSource, built, tag string) error {
++	const (
++		nothingInstalled = "nothing was installed and no release is written"
++		wayForward       = "way forward: fix the cause, then deploy again"
++	)
++	held, err := netstate.HoldDeployLock(d.deployLock)
++	if err != nil {
++		return fmt.Errorf("%s: %w; %s", nothingInstalled, err, wayForward)
++	}
++	defer held.Release()
++	// The hubs are read before the install: a new lym drains every running listener,
++	// and a drained listener's record no longer holds its farm.
++	hubs, err := readHubFarms(d.dirs.State)
++	if err != nil {
++		return fmt.Errorf("%s: %w; %s", nothingInstalled, err, wayForward)
++	}
++	if err := os.MkdirAll(d.destDir, 0o755); err != nil {
++		return fmt.Errorf("%s: %w; %s", nothingInstalled, err, wayForward)
++	}
++
++	if err := syncPlugins(d.root, d.home); err != nil {
++		return fmt.Errorf("the plugins may be partly synced, lym is not installed and no release is written: %w; %s",
++			err, wayForward)
++	}
++	dest := filepath.Join(d.destDir, d.program.name)
++	if err := installBinary(dest, func(out string) error { return copyExecutable(built, out) }); err != nil {
++		return fmt.Errorf("the plugins are synced, lym is not installed and no release is written: %w; %s",
++			err, wayForward)
++	}
++	if err := reportInstall(tag, dest); err != nil {
++		return fmt.Errorf("lym is installed and no release is written: %w; %s", err, wayForward)
++	}
++	warnOfOtherLyms(d.destDir, d.program.name)
++
++	if err := writeRelease(source, d.dirs, dest, hubs); err != nil {
++		return fmt.Errorf("lym is installed and no release is written: %w", err)
++	}
++	startListeners(os.Stdout, hubs, func(dir string, argv []string) (string, error) {
++		start := exec.Command(dest, argv...)
++		start.Dir = dir
++		output, err := start.CombinedOutput()
++		return string(output), err
++	})
++	return nil
++}
++
++// lymForGate returns the lym that runs the release gate: the one installed at dest, or built when there is none.
++func lymForGate(dest, built string) (string, error) {
++	// Another build than the installed one would drain the hub's farm listener and reconcile the hub's config.
++	// The tests build the lym they test from the checkout, whichever lym runs the gate.
++	_, err := os.Stat(dest)
++	if errors.Is(err, fs.ErrNotExist) {
++		return built, nil
++	}
++	if err != nil {
++		return "", fmt.Errorf("stat the installed lym: %w", err)
++	}
++	return dest, nil
++}
++
++// runReleaseGate runs the hub's release gate key on the checkout at root with the binary lym.
++// With hostLocal set the whole call runs on this machine.
++func runReleaseGate(root, lym string, hostLocal bool) error {
++	args := []string{"gate", "test", "--wait", "--gate", gateslot.ReleaseGateKey}
++	if hostLocal {
++		args = append(args, "--host", beamsetting.GateHostLocal)
++	}
++	gate := exec.Command(lym, args...)
++	gate.Dir = root
++	gate.Stdout, gate.Stderr = os.Stdout, os.Stderr
++	return gate.Run()
++}
++
++// errCheckoutMoved marks a deploy that installed nothing because the checkout's HEAD left the commit it tested.
++var errCheckoutMoved = errors.New("the checkout's HEAD moved")
++
++// checkUnmoved refuses a checkout at root that no longer is exactly commit.
++// A HEAD that names another commit is refused with errCheckoutMoved.
++func checkUnmoved(root, commit string) error {
++	head, err := gitOut(root, "rev-parse", "HEAD")
++	if err != nil {
++		return fmt.Errorf("git rev-parse HEAD: %w", err)
++	}
++	if head != commit {
++		return fmt.Errorf("%w from %s to %s while lym was built and tested; way forward: deploy again",
++			errCheckoutMoved, commit, head)
++	}
++	// The plugins are synced from the working tree.
++	porcelain, err := gitOut(root, "status", "--porcelain")
++	if err != nil {
++		return fmt.Errorf("git status: %w", err)
++	}
++	return dirtyError(porcelain)
++}
++
++// copyExecutable copies the file src to dst, which it makes executable.
++func copyExecutable(src, dst string) error {
++	in, err := os.Open(src)
++	if err != nil {
++		return err
++	}
++	defer in.Close()
++	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o755)
++	if err != nil {
++		return err
++	}
++	if _, err := io.Copy(out, in); err != nil {
++		out.Close()
++		return fmt.Errorf("copy %s to %s: %w", src, dst, err)
++	}
++	return out.Close()
++}
+diff --git a/tools/deploy/signeddeploy_test.go b/tools/deploy/signeddeploy_test.go
+new file mode 100644
+index 000000000..0fbb0cc01
+--- /dev/null
++++ b/tools/deploy/signeddeploy_test.go
+@@ -0,0 +1,256 @@
++// signeddeploy_test.go covers the order of a deploy that signs releases, over a real git checkout and a real build.
++
++package main
++
++import (
++	"errors"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/netstate"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
++)
++
++// oldContent is what every installed file holds before a deploy.
++const oldContent = "old\n"
++
++// gateRun is one run of the release gate: the lym that ran it and whether it was held to this machine.
++type gateRun struct {
++	lym       string
++	hostLocal bool
++}
++
++// deployFixture is a machine a signing deploy runs on: a checkout, an installed plugin and an earlier release.
++type deployFixture struct {
++	deploy    signedDeploy
++	dest      string
++	pluginDir string
++}
++
++// git runs git in the fixture's checkout and returns its trimmed output.
++func (f deployFixture) git(t *testing.T, args ...string) string {
++	t.Helper()
++	cmd := exec.Command("git", append([]string{"-c", "user.name=deploy", "-c", "user.email=deploy@example.com",
++		"-c", "commit.gpgsign=false"}, args...)...)
++	cmd.Dir = f.deploy.root
++	out, err := cmd.CombinedOutput()
++	if err != nil {
++		t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
++	}
++	return strings.TrimSpace(string(out))
++}
++
++// writeFile writes content to path, making its directory.
++func writeFile(t *testing.T, path, content string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
++// newDeployFixture returns a machine holding a release of serial 1 and no bin directory.
++// The commit to deploy and the release gate are the caller's to set.
++func newDeployFixture(t *testing.T) deployFixture {
++	t.Helper()
++	base := t.TempDir()
++	state := filepath.Join(base, "state")
++	f := deployFixture{deploy: signedDeploy{
++		root:       filepath.Join(base, "checkout"),
++		home:       filepath.Join(base, "home"),
++		dirs:       lymrelease.UserDirs(state),
++		deployLock: filepath.Join(state, "deploy", "running.lock"),
++		buildDir:   t.TempDir(),
++		destDir:    filepath.Join(base, "bin"),
++		program:    buildProgram{pkg: "./cmd/lym", name: binaryName(), cgoEnabled: "0"},
++	}}
++	f.dest = filepath.Join(f.deploy.destDir, binaryName())
++	ref := lymrelease.PluginRef{Marketplace: "loomyard", Name: "ly", Version: "1.0.0"}
++	f.pluginDir = lymrelease.PluginCacheDir(f.deploy.home, ref)
++
++	for rel, content := range map[string]string{
++		"go.mod":              "module example.com/checkout\n\ngo 1.24\n",
++		"cmd/lym/main.go":     "package main\n\nfunc main() {}\n",
++		".gitignore":          "ignored.md\n",
++		"plugins/ly/skill.md": "tracked\n",
++		".claude-plugin/marketplace.json": `{"name":"loomyard","plugins":[` +
++			`{"name":"ly","version":"1.0.0","source":"./plugins/ly"}]}`,
++	} {
++		writeFile(t, filepath.Join(f.deploy.root, filepath.FromSlash(rel)), content)
++	}
++	f.git(t, "init", "--quiet", "--initial-branch", "main")
++	f.git(t, "add", "--all")
++	f.git(t, "commit", "--quiet", "--message", "plugin")
++	writeFile(t, filepath.Join(f.deploy.root, "plugins", "ly", "ignored.md"), "ignored\n")
++
++	writeFile(t, filepath.Join(f.pluginDir, "old.md"), oldContent)
++
++	if _, err := lymrelease.EnsureKey(f.deploy.dirs); err != nil {
++		t.Fatal(err)
++	}
++	key, _, err := lymrelease.PrivateKey(f.deploy.dirs)
++	if err != nil {
++		t.Fatal(err)
++	}
++	signed, err := lymrelease.Sign(lymrelease.Manifest{
++		Commit: "0ld", Serial: 1, Platform: lymrelease.ThisPlatform(), Plugin: ref,
++	}, key)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.MkdirAll(f.deploy.dirs.ReleaseDir(), 0o700); err != nil {
++		t.Fatal(err)
++	}
++	if err := lymrelease.WriteRelease(f.deploy.dirs.ReleaseDir(), signed, strings.NewReader("")); err != nil {
++		t.Fatal(err)
++	}
++	return f
++}
++
++// checkUntouched reports, under the name step, every part of the fixture's machine that a deploy changed.
++func (f deployFixture) checkUntouched(t *testing.T, step string, lymInstalled bool) {
++	t.Helper()
++	content, err := os.ReadFile(f.dest)
++	if lymInstalled && string(content) != oldContent {
++		t.Errorf("%s: installed lym = %q (error %v); want it as it was", step, content, err)
++	}
++	if !lymInstalled && !errors.Is(err, os.ErrNotExist) {
++		t.Errorf("%s: read of lym in a bin directory without one: %v; want none installed", step, err)
++	}
++	if _, err := os.Stat(filepath.Join(f.pluginDir, "old.md")); err != nil {
++		t.Errorf("%s: installed plugin: %v; want it as it was", step, err)
++	}
++	if serial, _, err := lymrelease.ReleaseSerial(f.deploy.dirs.ReleaseDir()); err != nil || serial != 1 {
++		t.Errorf("%s: release serial = %d, %v; want the earlier release's 1", step, serial, err)
++	}
++	if running, err := netstate.DeployRunning(f.deploy.deployLock); err != nil || running {
++		t.Errorf("%s: DeployRunning() = %t, %v; want the deploy lock free", step, running, err)
++	}
++}
++
++// checkReleased reports every part of the fixture's machine that is not the deployed commit's.
++func (f deployFixture) checkReleased(t *testing.T) {
++	t.Helper()
++	stamp, err := buildvcs.OfFile(f.dest)
++	if err != nil {
++		t.Fatalf("read the installed lym's stamp: %v", err)
++	}
++	if stamp.Revision != f.deploy.commit {
++		t.Errorf("installed lym is stamped %q; want %q", stamp.Revision, f.deploy.commit)
++	}
++
++	signed, found, err := lymrelease.ReadRelease(f.deploy.dirs.ReleaseDir())
++	if err != nil || !found {
++		t.Fatalf("ReadRelease() found %t, error %v; want a release", found, err)
++	}
++	public, err := lymrelease.EnsureKey(f.deploy.dirs)
++	if err != nil {
++		t.Fatal(err)
++	}
++	manifest, err := lymrelease.Verify(signed, public, lymrelease.ThisPlatform())
++	if err != nil {
++		t.Fatalf("Verify() error: %v", err)
++	}
++	if manifest.Commit != f.deploy.commit {
++		t.Errorf("release names commit %s; want %s", manifest.Commit, f.deploy.commit)
++	}
++	if want := (lymrelease.PluginRef{Marketplace: "loomyard", Name: "ly", Version: "1.0.0"}); manifest.Plugin != want {
++		t.Errorf("release names plugin %+v; want %+v", manifest.Plugin, want)
++	}
++
++	pluginTar, err := os.Open(filepath.Join(f.deploy.dirs.ReleaseDir(), netdirs.ReleasePluginTarFileName))
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { pluginTar.Close() })
++	unpacked := t.TempDir()
++	if _, err := lymrelease.ExtractPluginTar(pluginTar, unpacked); err != nil {
++		t.Fatalf("ExtractPluginTar() error: %v", err)
++	}
++	for place, dir := range map[string]string{"released": unpacked, "installed": f.pluginDir} {
++		tree, err := lymrelease.DiskTree(dir)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if len(tree) != 1 || tree[0].Path != "skill.md" {
++			t.Errorf("%s plugin = %+v; want the tracked skill.md alone", place, tree)
++		}
++		if content, _ := os.ReadFile(filepath.Join(dir, "skill.md")); string(content) != "tracked\n" {
++			t.Errorf("%s skill.md = %q; want %q", place, content, "tracked\n")
++		}
++	}
++}
++
++func TestSignedDeploy_InstallsAndSignsOnlyAfterAGreenReleaseGate(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	f := newDeployFixture(t)
++	skill := filepath.Join(f.deploy.root, "plugins", "ly", "skill.md")
++	// The steps deploy to one machine in turn, and only the last one may change it.
++	steps := []struct {
++		name         string
++		lymInstalled bool
++		// duringGate changes the checkout while the release gate runs.
++		duringGate  func()
++		gateErr     error
++		wantErr     string
++		wantRelease bool
++	}{
++		{name: "red gate with no lym installed", gateErr: errors.New("exit status 1"), wantErr: "nothing was installed"},
++		{name: "HEAD moved during the gate", lymInstalled: true, duringGate: func() {
++			f.git(t, "commit", "--quiet", "--allow-empty", "--message", "landed")
++		}},
++		{name: "tree changed during the gate", lymInstalled: true, duringGate: func() {
++			writeFile(t, skill, "edited\n")
++		}, wantErr: "nothing was installed"},
++		{name: "green gate with no bin directory", wantRelease: true},
++	}
++	for _, step := range steps {
++		writeFile(t, skill, "tracked\n")
++		f.deploy.commit = f.git(t, "rev-parse", "HEAD")
++		if step.lymInstalled {
++			writeFile(t, f.dest, oldContent)
++		} else if err := os.RemoveAll(f.deploy.destDir); err != nil {
++			t.Fatal(err)
++		}
++		var gateRuns []gateRun
++		f.deploy.releaseGate = func(lym string, hostLocal bool) error {
++			gateRuns = append(gateRuns, gateRun{lym, hostLocal})
++			f.checkUntouched(t, step.name+", at the gate", step.lymInstalled)
++			if step.duringGate != nil {
++				step.duringGate()
++			}
++			return step.gateErr
++		}
++
++		err := f.deploy.run()
++
++		if step.wantErr == "" && err != nil {
++			t.Fatalf("%s: run() error: %v", step.name, err)
++		}
++		if step.wantErr != "" && (err == nil || !strings.Contains(err.Error(), step.wantErr)) {
++			t.Fatalf("%s: run() error = %v; want one naming %q", step.name, err, step.wantErr)
++		}
++		want := gateRun{lym: f.dest}
++		if !step.lymInstalled {
++			want = gateRun{lym: filepath.Join(f.deploy.buildDir, binaryName()), hostLocal: true}
++		}
++		if !slices.Equal(gateRuns, []gateRun{want}) {
++			t.Errorf("%s: the release gate runs = %+v; want one run %+v", step.name, gateRuns, want)
++		}
++		if step.wantRelease {
++			f.checkReleased(t)
++		} else {
++			f.checkUntouched(t, step.name, step.lymInstalled)
++		}
++	}
++}
