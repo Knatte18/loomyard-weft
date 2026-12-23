@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:34:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:36:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## retro-reads-every-account
+
+- 12-23 17:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 17:26 run-start by ly:DOBBY: started the run's first pass
+- 12-23 16:49 board-write by ly:orch: changed T2 retro-reads-every-account: released, status draft → none, because operator approved the retro proposal
+- 12-23 16:48 board-write by ly:orch: created T2 retro-reads-every-account (task), because operator said yes to retro proposal 1; remove-webster edits the same stencil and deletes forkaudit
 
 ## gate-outputs-agents-guess-at
 
@@ -22,12 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-pass-wave-followup-b9e723
 
 - 12-23 17:29 run-start by ly:DOBBY: started the run's first pass
-
-## retro-reads-every-account
-
-- 12-23 17:26 run-start by ly:DOBBY: started the run's first pass
-- 12-23 16:49 board-write by ly:orch: changed T2 retro-reads-every-account: released, status draft → none, because operator approved the retro proposal
-- 12-23 16:48 board-write by ly:orch: created T2 retro-reads-every-account (task), because operator said yes to retro proposal 1; remove-webster edits the same stencil and deletes forkaudit
 
 ## T18 cut-gitrepo-writes-push
 
