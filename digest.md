@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T20:24:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 script-entries
+## script-entries
 
+- 12-23 20:24 run-start by ly:DOBBY: started the run's first pass
 - 12-23 20:24 board-write by ly:orch: changed T3 script-entries: handle S1 → T3, kind note → task, recipe none → raddle, released, because its motif run ended and left the approved Sketch; the raddle run splits it into parts and waits on nothing
 - 12-23 19:49 board-write by operator: changed S1 script-entries: handle T3 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-23 19:49 board-write by operator: changed T3 script-entries: discussed, record_body_sha256
