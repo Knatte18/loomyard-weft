@@ -1,0 +1,778 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index a4e3934de..75a4d69c7 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -85,11 +85,14 @@ The `plan` group, each key absent for a language whose plans have none:
+   Once the gates of a run's row that writes code have passed, and no agent of the row edits again,
+   lym formats each file the task branch changed with the kind of the row whose source extensions hold the file's extension,
+   and commits the rewrite.
+-  A failed gate leaves the files as the agent wrote them, so the agent that fixes the failure need not read them again.
++  A failed gate with no cold fixer leaves the files as the agent wrote them,
++  so the agent that fixes the failure need not read them again.
+   The gate's pass carries over to the formatted tree.
+   That step leaves a file of any language under a `testdata` directory as it is.
+-  A hub turns the step off with `gate.format: false`, set by `lym config gate --set format=false`;
+-  it is on by default.
++  The files a card gate's cold fixer leaves are formatted before the gate runs again, uncommitted ones in place.
++  A hub turns both the step and the formatting of the fixer's files off with `gate.format: false`,
++  set by `lym config gate --set format=false`;
++  both are on by default.
+   lym ships no verb that formats files on demand:
+   a file is formatted by hand with the language's own tool, such as `gofmt` or `ruff format`.
+ - `import_remover` is the import remover kind: the code that removes the unused imports of a source file of the language.
+diff --git a/docs/overview.md b/docs/overview.md
+index 104ef3d7c..880c95d59 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -491,7 +491,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/verifytree/         the one plan-verify function: clean-tree check, verified-tree record and running marker, used by landing, Weaver's gates and the row verify gates
+ ├── internal/verifyrun/          in-process shell-command runner behind `internal/verifytree` and `internal/cardverify`
+ ├── internal/unusedimports/      the import remover kinds' code and the step that removes the unused imports of the files a branch changed, just before the formatting: checks the removal with one run of `gate.build`, commits it or puts it back; `gate.unused_imports.remove: true` turns it on
+-└── internal/sourceformat/       the formatter kinds' code and the format step a run's code-writing rows run once their gates have passed: formats the files a branch changed, commits the rewrite and records the formatted trees a green pass carries to; `gate.format: false` turns the step off
++└── internal/sourceformat/       the formatter kinds' code and the format step a run's code-writing rows run once their gates have passed: formats the files a branch changed, commits the rewrite and records the formatted trees a green pass carries to; `gate.format: false` turns off the step, and the formatting of the files a card gate's cold fixer left
+ ```
+ 
+ `cmd/lym` is `package main`;
+diff --git a/internal/gatecli/budget_integration_test.go b/internal/gatecli/budget_integration_test.go
+index a4dd2d380..c5fe0dd89 100644
+--- a/internal/gatecli/budget_integration_test.go
++++ b/internal/gatecli/budget_integration_test.go
+@@ -3,11 +3,13 @@
+ // the re-run of a touched package over its budget, its finding and the notice of an untouched one.
+ // It also covers which cost findings name a landing the branch lacks, over a hub's real branches,
+ // and the test count finding of a branch that adds a test, which a stated rise lifts.
++// A card gate call with later cards to come leaves that finding to the call over the committed cards.
+ // It spawns git, `go list` and `go test`.
+ 
+ package gatecli
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"fmt"
+ 	"io"
+@@ -25,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -140,7 +143,7 @@ func TestBudgetFindings_OverAHubsBranches(t *testing.T) {
+ 	}
+ 
+ 	gateDir := t.TempDir()
+-	countFindings := func(t *testing.T, pkg string) ([]gateslot.TestCountRise, int) {
++	countFindings := func(t *testing.T, pkg string, shape ...func(*execution)) ([]gateslot.TestCountRise, int) {
+ 		t.Helper()
+ 		request := testRequest{root: pair, stderr: io.Discard, hostLoad: func(context.Context) float64 { return 0 }}
+ 		e := &execution{
+@@ -148,6 +151,9 @@ func TestBudgetFindings_OverAHubsBranches(t *testing.T) {
+ 			ratchet: newRatchetPolicy(cfg, request, gateDir, time.Now()), inHub: true, touched: map[string]bool{},
+ 			host: "neve", runLogDir: t.TempDir(), location: location, slug: hubforge.TemplatePairSlug,
+ 		}
++		for _, set := range shape {
++			set(e)
++		}
+ 		times := measuredTimes(t, goPackageEvent(pkg, "start", "", 0, 0), goPackageEvent(pkg, "pass", "", 0, 0.5))
+ 		got := e.checkBudget(run, tierResult{packageTimes: times}, func(tierRun) (tierResult, string) {
+ 			return tierResult{packageTimes: times}, ""
+@@ -171,6 +177,32 @@ func TestBudgetFindings_OverAHubsBranches(t *testing.T) {
+ 	if diff := cmp.Diff(wantRise, findings); diff != "" || code != 1 {
+ 		t.Errorf("a branch adding a test: exit %d; want 1; TestCountFindings mismatch (-want +got):\n%s", code, diff)
+ 	}
++	plankit.Write(t, planparser.PlanDir(location.AnchorPath()), plankit.Plan{Approved: true, Cards: []plankit.Card{
++		{Number: 1, Slug: "adds", Groups: []plankit.Group{{Label: "Edit", Targets: []string{"a/a_test.go"}}}},
++		{Number: 2, Slug: "deletes", Groups: []plankit.Group{{Label: "Edit", Targets: []string{"a/a_test.go"}}}},
++	}})
++	for _, call := range []struct {
++		name        string
++		cards       []string
++		uncommitted bool
++		wantFinding bool
++	}{
++		{"an uncommitted card with a later card to come", []string{"1"}, true, false},
++		{"the plan's last card, uncommitted", []string{"2"}, true, true},
++		{"a committed card with a later card to come", []string{"1"}, false, true},
++		{"every card of the plan, committed", []string{"1", "2"}, false, true},
++	} {
++		var stderr bytes.Buffer
++		findings, code := countFindings(t, pkg, func(e *execution) {
++			e.request.gate, e.request.cards, e.request.stderr, e.uncommitted = gateslot.CardGateKey, call.cards, &stderr, call.uncommitted
++		})
++		if found := len(findings) == 1 && code == 1; found != call.wantFinding || (!found && (len(findings) != 0 || code != 0)) {
++			t.Errorf("a card gate call over %s: exit %d, TestCountFindings %+v; want a finding: %v", call.name, code, findings, call.wantFinding)
++		}
++		if noticed := strings.Contains(stderr.String(), pkg+" declares 3 tests, past the 2"); noticed == call.wantFinding {
++			t.Errorf("a card gate call over %s: stderr = %q; want a notice of the count: %v", call.name, stderr.String(), !call.wantFinding)
++		}
++	}
+ 	raise := func(slug string) {
+ 		t.Helper()
+ 		if err := gateslot.RaiseBaselines(gateslot.BaselinesPath(gateDir), []string{pkg}, slug, "a broad test of a new area", time.Now()); err != nil {
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index d90e0ce44..f2461f21e 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -63,7 +63,11 @@
+ // A package of a tier run that declares more tests than at the merge base is a test count finding.
+ // A rise of the package that the call's own task stated passes it while it holds; another task's rise does not.
+ // A batch's chain commit carries other tasks' tests, so there any task's holding rise passes it.
+-// Its line, `gateslot.TestCountFindingLine`, names both counts and joins the run's causes;
++// A later card of a plan may delete the tests that bring a count down.
++// So a `--gate card` call over uncommitted work that does not name the plan's last card makes no finding.
++// It prints `gateslot.TestCountNoticeLine` on stderr instead.
++// The call over the batch's committed tree then judges the count.
++// A finding's line, `gateslot.TestCountFindingLine`, names both counts and joins the run's causes;
+ // its way forward is a row or an assertion in an existing test, or a stated rise.
+ // It fails the run as a budget finding does, and the closing budget line names its package too.
+ // The baseline is the merge base's tree, so a landing that cuts tests lowers it for every branch that holds the landing.
+diff --git a/internal/gatecli/cardfixer.go b/internal/gatecli/cardfixer.go
+index d3f9c41ac..3d471344f 100644
+--- a/internal/gatecli/cardfixer.go
++++ b/internal/gatecli/cardfixer.go
+@@ -5,6 +5,7 @@
+ package gatecli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"path/filepath"
+@@ -64,6 +65,10 @@ type cardFixerKit struct {
+ 	// so the fixer sees what the plan's earlier cards moved.
+ 	// It reads git on each call, so it is called only when a fixer is spawned.
+ 	earlierCommits func() string
++	// format formats the files the fixer left, given the trees before and after it.
++	// It reports whether it rewrote any, or left changed a file a program rewrote without being asked.
++	// It is nil when the hub turns formatting off.
++	format func(ctx context.Context, before, after treeRecord) bool
+ }
+ 
+ // wallClock is the real time source of a fixer's wait.
+@@ -163,6 +168,7 @@ func newStrandRig(location *lymcwd.Location) (strandRig, error) {
+ // Its stencils and language skills come from the hub.
+ // Its earlier-commit list holds the task branch's commits beyond its parent branch.
+ // That list is read when the fixer is spawned.
++// The kit formats the files the fixer leaves while `gate.format` is true.
+ // A call outside a hub, or one whose verdict stands, returns false.
+ // A config or model that cannot be loaded or resolved is an error.
+ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+@@ -215,6 +221,12 @@ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+ 		Register:   gatefixer.Registrar(rig.reed, fabriclayout.RunProcDir(location.HubPath), slug, gatefixer.RoleGateFixer),
+ 	})
+ 	model := shuttleengine.NewModelChoice(resolved)
++	var format func(ctx context.Context, before, after treeRecord) bool
++	if cfg.Format {
++		format = func(ctx context.Context, before, after treeRecord) bool {
++			return formatFixerEdits(ctx, location.WorktreePath(), gateslot.WaitDir(location.AnchorPath()), before, after)
++		}
++	}
+ 	return cardFixerKit{
+ 		fixer:          fixer,
+ 		timeout:        cfg.FixerTimeout(),
+@@ -225,6 +237,7 @@ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+ 		skills:         language.Skills,
+ 		engine:         rig.engines.EngineName(model),
+ 		earlierCommits: func() string { return earlierCommitList(location) },
++		format:         format,
+ 	}, true, nil
+ }
+ 
+diff --git a/internal/gatecli/cardfixer_test.go b/internal/gatecli/cardfixer_test.go
+index 45eb6eae1..78c51cad9 100644
+--- a/internal/gatecli/cardfixer_test.go
++++ b/internal/gatecli/cardfixer_test.go
+@@ -196,6 +196,8 @@ type fixerRig struct {
+ 	stopperErr   error
+ 	stoppedGuids []string
+ 	treeDirs     []string
++	// callsAtFormat holds how many gate calls had run each time the kit formatted the fixer's files.
++	callsAtFormat []int32
+ }
+ 
+ var identityAfterFix = treeRecord{Tree: "tree-after-fix", Dirty: []string{"fixed.go"}}
+@@ -242,7 +244,11 @@ func (r *fixerRig) seams() detachSeams {
+ 			if r.kitErr != nil || !r.on {
+ 				return cardFixerKit{}, false, r.kitErr
+ 			}
+-			return cardFixerKit{fixer: r.fixer, timeout: time.Minute, worktreeRoot: "/work", stencilsDir: r.stencil, engine: r.engine, earlierCommits: func() string { return earlierCommitsOfRig }}, true, nil
++			format := func(context.Context, treeRecord, treeRecord) bool {
++				r.callsAtFormat = append(r.callsAtFormat, r.calls.Load())
++				return true
++			}
++			return cardFixerKit{fixer: r.fixer, timeout: time.Minute, worktreeRoot: "/work", stencilsDir: r.stencil, engine: r.engine, earlierCommits: func() string { return earlierCommitsOfRig }, format: format}, true, nil
+ 		},
+ 		fixerStopper: func(detachRequest) (func(string) error, error) {
+ 			return func(guid string) error {
+@@ -334,14 +340,21 @@ func TestRunWithFixer(t *testing.T) {
+ 		}
+ 
+ 		stderr := rig.stderr()
+-		if !strings.Contains(stderr, "failure report 2") || !strings.Contains(stderr, "## Cold fixer reply\n\nFIXER REPLY") || strings.Contains(stderr, "failure report 1") {
+-			t.Errorf("stderr = %q; want the re-run's report followed by the fixer's reply", stderr)
++		if !strings.Contains(stderr, "failure report 2") || strings.Contains(stderr, "failure report 1") {
++			t.Errorf("stderr = %q; want the re-run's report alone", stderr)
++		}
++		_, afterReport, _ := strings.Cut(stderr, "## Cold fixer reply\n")
++		if mark, _, found := strings.Cut(afterReport, "FIXER REPLY"); !found || !strings.Contains(mark, "earlier, failed run") {
++			t.Errorf("stderr = %q; want the fixer's reply after the report, marked as describing the earlier run", stderr)
+ 		}
+ 		if got := rig.treeAtCall[1]; got.Tree != identityAfterFix.Tree || len(got.Dirty) != 1 || got.Dirty[0] != "fixed.go" {
+ 			t.Errorf("tree record at the re-run = %+v; want the identity the seam answered", got)
+ 		}
+-		if len(rig.treeDirs) != 1 || rig.treeDirs[0] != "/work" {
+-			t.Errorf("tree identity read in %v; want the kit's worktree root once", rig.treeDirs)
++		if len(rig.callsAtFormat) != 1 || rig.callsAtFormat[0] != 1 {
++			t.Errorf("gate calls run at each formatting = %v; want one formatting, between the red run and the re-run", rig.callsAtFormat)
++		}
++		if len(rig.treeDirs) != 2 || rig.treeDirs[0] != "/work" || rig.treeDirs[1] != "/work" {
++			t.Errorf("tree identity read in %v; want the kit's worktree root before and after the formatting", rig.treeDirs)
+ 		}
+ 		if record := rig.storedRecord(); record.Status != gatefixer.StatusDone {
+ 			t.Errorf("fixer record status = %q; want %q", record.Status, gatefixer.StatusDone)
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index 37b95513a..f91594a55 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -42,10 +42,15 @@ type fixerOutcome struct {
+ 	reply      string
+ }
+ 
+-// note is the text appended to a re-run's stderr for this outcome: the fixer's reply, or why it ended without one.
++// earlierReplyLine opens a fixer's reply where it follows the output of the gate's re-run.
++const earlierReplyLine = "The cold fixer wrote this reply before the run reported above: " +
++	"it describes the earlier, failed run and the tree of that time, not the run above."
++
++// note is the text appended to a re-run's stderr for this outcome.
++// It is the fixer's reply, marked as older than the re-run, or why the fixer ended without one.
+ func (o fixerOutcome) note() string {
+ 	if o.status == gatefixer.StatusDone {
+-		return o.reply
++		return earlierReplyLine + "\n\n" + o.reply
+ 	}
+ 	return fmt.Sprintf("The cold fixer ended without a reply (%s); any change it left uncommitted is in the worktree.", o.deadReason)
+ }
+@@ -167,6 +172,7 @@ func (d detachRun) endedBudgetOnly() bool {
+ // It marks the record dead only once that stop succeeded.
+ // A failed stop ends the call with exit 1 and the way forward, and leaves the record live.
+ // A wait that ended marks the record terminal.
++// The files the fixer left are then formatted before the gate runs while the kit formats.
+ // It then ends the call with exit 1 when the fixer's tree breaks the card's commit apart from the fixer's own.
+ // It reports true with the exit to write when the call ends here.
+ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, seams detachSeams, kit cardFixerKit, on bool, store keyFixerStore) (detachExit, bool) {
+@@ -194,9 +200,11 @@ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, s
+ 		}
+ 		if live.ReportPath != "" {
+ 			before, _ := readRunFile[treeRecord](filepath.Join(filepath.Dir(live.ReportPath), treeFile))
+-			if d.appendFixerTreeFindings(before, seams.treeIdentity(kit.worktreeRoot)) {
++			left, settled := kit.settledTree(ctx, seams.treeIdentity, before)
++			if d.appendFixerTreeFindings(before, left, settled) {
+ 				return detachExit{Code: 1}, true
+ 			}
++			d.rewriteTreeIdentity(settled)
+ 		}
+ 		d.writePhase(runPhase{State: phaseStarting})
+ 		return detachExit{}, false
+@@ -224,6 +232,7 @@ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, s
+ // A fixer edit left uncommitted outside the caller's uncommitted work fails the call, with a line naming the paths;
+ // the caller's card commit would otherwise take that edit in.
+ // So does a path of the caller's uncommitted work that the fixer committed or reverted.
++// The files the fixer left are formatted before the re-run while the kit formats.
+ // A launch that cannot be built or started ends with the first run's exit and a stderr line saying no fixer ran.
+ // A passed lease or a terminating signal during the phase stops the fixer and ends the call abandoned.
+ // It marks the fixer's record dead only once the stop succeeded.
+@@ -267,8 +276,8 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 	}
+ 
+ 	before, _ := readRunFile[treeRecord](d.path(treeFile))
+-	after := seams.treeIdentity(kit.worktreeRoot)
+-	d.rewriteTreeIdentity(after)
++	left, settled := kit.settledTree(ctx, seams.treeIdentity, before)
++	d.rewriteTreeIdentity(settled)
+ 	d.writePhase(runPhase{State: phaseStarting})
+ 	rerun := d.runRequest(ctx, request, gateTree, seams.leaseRead())
+ 	// Marked only once the re-run has a result over the fixer's finished tree;
+@@ -280,31 +289,35 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 		return rerun
+ 	}
+ 	d.appendStderr("\n## Cold fixer reply\n\n" + outcome.note() + "\n")
+-	if d.appendFixerTreeFindings(before, after) {
++	if d.appendFixerTreeFindings(before, left, settled) {
+ 		rerun.Code = max(rerun.Code, 1)
+ 	}
+ 	return rerun
+ }
+ 
+-// appendFixerTreeFindings compares before, the tree a red run judged, with after, the tree a cold fixer left.
++// appendFixerTreeFindings compares before, the tree a red run judged, with left, the tree a cold fixer left.
+ // It appends a stderr line for each way the fixer's change breaks the card's commit apart from the fixer's own.
+ // One line names the paths the fixer left uncommitted outside the card's uncommitted work.
++// A path that is clean in settled, the same tree once formatted, holds nothing to commit and is left out of it.
+ // The other names the card's uncommitted paths the fixer committed or reverted.
+ // It reports whether it appended any line.
+-func (d detachRun) appendFixerTreeFindings(before, after treeRecord) bool {
+-	left := uncommittedOutsideCardWork(before, after)
+-	gone := cardWorkGone(before, after)
+-	if len(left) > 0 {
++func (d detachRun) appendFixerTreeFindings(before, left, settled treeRecord) bool {
++	stray := uncommittedOutsideCardWork(before, left)
++	if settled.Tree != "" {
++		stray = slices.DeleteFunc(stray, func(path string) bool { return !slices.Contains(settled.Dirty, path) })
++	}
++	gone := cardWorkGone(before, left)
++	if len(stray) > 0 {
+ 		d.appendStderr(fmt.Sprintf("\ngate test: the cold fixer left edits uncommitted outside the card's uncommitted work: `%s`; the card's commit would take them in; "+
+ 			"way forward: commit those paths on their own, staged by path with `git add`, with the subject `fix: <what they repair>`, then run the same gate call again\n",
+-			strings.Join(left, "`, `")))
++			strings.Join(stray, "`, `")))
+ 	}
+ 	if len(gone) > 0 {
+ 		d.appendStderr(fmt.Sprintf("\ngate test: the cold fixer committed or reverted the card's uncommitted work: `%s`; "+
+ 			"way forward: inspect the fixer's fix commits with `git log` and `git show`, restore the card's work, then run the same gate call again\n",
+ 			strings.Join(gone, "`, `")))
+ 	}
+-	return len(left)+len(gone) > 0
++	return len(stray)+len(gone) > 0
+ }
+ 
+ // uncommittedOutsideCardWork returns the paths dirty in after that were clean in before, sorted as after holds them.
+@@ -404,8 +417,8 @@ func (d detachRun) endUnfixed(first detachExit, what string, cause error) detach
+ }
+ 
+ // rewriteTreeIdentity writes identity as the run's tree record,
+-// so a front joins the re-run over the tree the fixer left.
+-// A failed write removes the old identity, so the re-run reads the worktree itself.
++// so a front joins the gate run that follows over the tree the fixer left.
++// A failed write removes the old identity, so that run reads the worktree itself.
+ func (d detachRun) rewriteTreeIdentity(identity treeRecord) {
+ 	data, err := json.Marshal(identity)
+ 	if err == nil {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index e40dfa56b..0757ef577 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -835,12 +835,17 @@
+ // A call outside a hub, with no slug, or for a key or role that does not hand off ends as it does without a fixer.
+ // A kit that cannot be built ends the same way, after the runner logs why.
+ //
++// Before the gate runs, a live fixer an earlier run left is waited on, and its files are formatted as described below.
++//
+ // On a red verdict, once the slots are released, the runner writes the phase `fixing`.
+ // It writes the stderr report to `fixer-report.md` and spawns one fixer with the shared cold frame and the card body.
+ // The body lists the commits the task branch holds beyond its parent branch, the plan's earlier cards among them,
+ // so a fixer sees a move that left a guard's allowlist entry stale.
++// While `gate.format` is true it then formats the files the fixer's commits changed and those left uncommitted.
++// The formatting of committed files gets a commit of its own, and that of uncommitted ones stays uncommitted.
+ // It then runs the gate again.
+ // It appends the fixer's reply or the dead note to the re-run's stderr under `## Cold fixer reply`.
++// A line above the reply says it is older than the re-run and describes the earlier, failed run.
+ // The fixer commits its edits outside the caller's uncommitted card work, so the card's commit holds only the card.
+ // An edit it left uncommitted there, a path dirty after it that the red run's tree had clean, fails the call:
+ // a line names the paths and the way forward, and the exit is the re-run's or 1 when the re-run passed.
+diff --git a/internal/gatecli/fixerformat.go b/internal/gatecli/fixerformat.go
+new file mode 100644
+index 000000000..707137199
+--- /dev/null
++++ b/internal/gatecli/fixerformat.go
+@@ -0,0 +1,81 @@
++// fixerformat.go formats the source files a card gate's cold fixer left, before the gate is run again over them.
++
++package gatecli
++
++import (
++	"context"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
++)
++
++// settledTree returns two identities of the worktree.
++// left is the tree as the fixer left it.
++// settled is the tree once the fixer's files are formatted when the kit formats.
++// The two are equal when the formatting changes nothing.
++// before is the tree the red run judged.
++func (k cardFixerKit) settledTree(ctx context.Context, treeIdentity func(dir string) treeRecord, before treeRecord) (left, settled treeRecord) {
++	left = treeIdentity(k.worktreeRoot)
++	if k.format != nil && k.format(ctx, before, left) {
++		return left, treeIdentity(k.worktreeRoot)
++	}
++	return left, left
++}
++
++// formatFixerEdits formats the source files a cold fixer left.
++// It reports whether it rewrote any, or left changed a file a program rewrote without being asked.
++// The files are those the fixer's commits changed and every file the worktree holds uncommitted.
++// before is the tree the red run judged and after the tree the fixer left, both of the worktree at root.
++// A rewritten file that was committed gets a formatting commit of its own, recorded in gateDir;
++// when HEAD takes none of that commit, those files are put back.
++// A rewritten file with uncommitted changes stays uncommitted.
++// A source file a program changed without being asked is written back to HEAD, unless it was already uncommitted.
++// Every failure is logged.
++func formatFixerEdits(ctx context.Context, root, gateDir string, before, after treeRecord) bool {
++	if before.Tree == "" || after.Tree == "" {
++		return false
++	}
++	repo := gitrepo.New(root)
++	files, err := repo.ChangedPaths(before.Tree, after.Tree, gitrepo.DiffQuery{})
++	if err != nil {
++		logger.Warn("gate run-detached: could not list the files the cold fixer committed, so none is formatted", "root", root, "cause", err)
++		return false
++	}
++	entries, err := repo.Status(gitrepo.StatusQuery{Untracked: gitrepo.UntrackedAll})
++	if err != nil {
++		logger.Warn("gate run-detached: could not list the uncommitted files, so none the cold fixer left is formatted", "root", root, "cause", err)
++		return false
++	}
++	var uncommitted []string
++	for _, entry := range entries {
++		uncommitted = append(uncommitted, entry.Path)
++	}
++	files = append(files, uncommitted...)
++	slices.Sort(files)
++
++	languages := langtable.Shipped()
++	outcome := sourceformat.Format(ctx, sourceformat.Request{Root: root, Files: slices.Compact(files), Languages: languages})
++	for _, note := range outcome.Notes {
++		logger.Warn("gate run-detached: a file the cold fixer left was not formatted", "note", note)
++	}
++	step := sourceformat.Step{Root: root, Languages: languages}
++	unasked, err := step.PutBackUnasked(repo, slices.Concat(outcome.Rewritten, uncommitted))
++	if err != nil {
++		logger.Warn("gate run-detached: could not look for files a formatter changed unasked", "root", root, "cause", err)
++	}
++	committed := slices.DeleteFunc(slices.Clone(outcome.Rewritten), func(file string) bool { return slices.Contains(uncommitted, file) })
++	if len(committed) > 0 {
++		_, unlanded, err := sourceformat.CommitRewrite(repo, gateDir, sourceformat.CommitMessage, committed)
++		if err != nil {
++			logger.Warn("gate run-detached: could not commit the formatting of the files the cold fixer committed", "root", root, "cause", err)
++		}
++		if unlanded {
++			logger.Warn("gate run-detached: HEAD holds no formatting commit, so the files the cold fixer committed are put back", "root", root)
++			outcome.PutBack(repo, root, committed)
++		}
++	}
++	return len(outcome.Rewritten) > 0 || len(unasked) > 0
++}
+diff --git a/internal/gatecli/fixerformat_integration_test.go b/internal/gatecli/fixerformat_integration_test.go
+new file mode 100644
+index 000000000..db8570683
+--- /dev/null
++++ b/internal/gatecli/fixerformat_integration_test.go
+@@ -0,0 +1,52 @@
++// fixerformat_integration_test.go covers the formatting of the files a card gate's cold fixer left.
++// It runs over a real git repository.
++
++package gatecli
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFormatFixerEdits_KeepsTheCardsWorkUncommitted(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const unformatted, formatted = "package a\n\nvar x =1\n", "package a\n\nvar x = 1\n"
++	root := t.TempDir()
++	gitkit.Git(t, root, "init", "-q")
++	gitkit.CommitFile(t, root, "untouched.go", unformatted, "a file nobody edits")
++	gitkit.CommitFile(t, root, "card.go", "package a\n", "a file the card edits")
++	gitkit.CommitFile(t, root, "tidy.go", "package a\n", "a file the card edits and leaves formatted")
++	plankit.WriteTree(t, root, map[string]string{"card.go": unformatted, "new/card.go": unformatted, "tidy.go": formatted})
++	before := treeIdentityAt(root)
++	gitkit.CommitFile(t, root, "fixed_test.go", unformatted, "fix: the fixer's own commit")
++
++	if !formatFixerEdits(context.Background(), root, t.TempDir(), before, treeIdentityAt(root)) {
++		t.Error("formatFixerEdits() = false; want true for rewritten files")
++	}
++
++	for file, want := range map[string]string{"fixed_test.go": formatted, "card.go": formatted, "new/card.go": formatted, "tidy.go": formatted, "untouched.go": unformatted} {
++		got, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file)))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if string(got) != want {
++			t.Errorf("%s = %q; want %q", file, got, want)
++		}
++	}
++	after := treeIdentityAt(root)
++	if !slices.Equal(after.Dirty, before.Dirty) {
++		t.Errorf("dirty paths = %q; want the card's own work alone, %q", after.Dirty, before.Dirty)
++	}
++	if formatFixerEdits(context.Background(), root, t.TempDir(), before, after) {
++		t.Error("formatFixerEdits() over formatted files = true; want false")
++	}
++}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 2bf12edd1..e1e7ff9b5 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -126,8 +126,10 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	// The green record lives in the wait dir of location, the hub's worktree, beside the hub's record in its gate dir.
+ 	// A plain worktree's call therefore neither reads nor writes either.
+ 	var green *greenRun
++	var uncommitted bool
+ 	if plainRoot == "" {
+ 		if start, read := readStartTree(request.root, request.frontTree); read {
++			uncommitted = len(start.dirty) > 0
+ 			green = openGreen(gateslot.WaitDir(location.AnchorPath()), hubGateDirOf(location, inHub), start, request.goBinary, cfg, request.gate)
+ 			// A checkout root builds another tree's code, whose stamp the worktree's tree does not give.
+ 			if request.checkoutRoot == "" {
+@@ -214,6 +216,8 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 		callID:    fmt.Sprintf("%d-%d", time.Now().UnixNano(), os.Getpid()),
+ 		budget:    newBudgetPolicy(cfg, request),
+ 		ratchet:   newRatchetPolicy(cfg, request, hubGateDirOf(location, inHub), time.Now()),
++
++		uncommitted: uncommitted,
+ 	}
+ 	if inHub {
+ 		exe.pool = hubgeom.GateSlots(location)
+@@ -539,6 +543,8 @@ type execution struct {
+ 	guards map[int]map[string][]string
+ 	// green is the green record the call uses; nil when the worktree is dirty or it cannot apply, so every tier runs.
+ 	green *greenRun
++	// uncommitted is whether the worktree was read and held uncommitted changes when the call started.
++	uncommitted bool
+ 	// buildDone is set once the build step's shell starts, so only the first opted-in tier that starts it runs it.
+ 	buildDone bool
+ 	// buildFailure is the build step's log path once it failed or timed out; later opted-in tiers run no command.
+diff --git a/internal/gatecli/testcounts.go b/internal/gatecli/testcounts.go
+index e794bcf61..f8ed8944e 100644
+--- a/internal/gatecli/testcounts.go
++++ b/internal/gatecli/testcounts.go
+@@ -11,6 +11,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testreach"
+ )
+ 
+@@ -23,6 +24,7 @@ type testCount struct {
+ // Each package of it that declares more tests than at the merge base is a finding.
+ // A package whose rise the call's own task stated, and which still holds, is none.
+ // On a batch's chain commit, whose tree carries other tasks' tests, any task's holding rise passes its package.
++// A package of a call that leaves its test counts to a later one passes with a notice line on stderr.
+ // It judges what the cost ratchet judges, bar a guard run, and writes the findings into the result's record.
+ // The result then fails as a budget-only result when nothing else failed it, and each finding's line joins its causes.
+ func (e *execution) checkTestCounts(run tierRun, result tierResult) tierResult {
+@@ -42,6 +44,12 @@ func (e *execution) checkTestCounts(run tierRun, result tierResult) tierResult {
+ 			continue
+ 		}
+ 		rise := gateslot.TestCountRise{Package: pkg, Baseline: count.base, Counted: count.head}
++		if e.leavesTestCounts() {
++			line := gateslot.TestCountNoticeLine(label, rise)
++			result.log = append(result.log, line+"\n"...)
++			printLine(e.request.stderr, line)
++			continue
++		}
+ 		result.record.TestCountFindings = append(result.record.TestCountFindings, rise)
+ 		line := gateslot.TestCountFindingLine(label, rise)
+ 		result.log = append(result.log, line+"\n"...)
+@@ -54,6 +62,24 @@ func (e *execution) checkTestCounts(run tierRun, result tierResult) tierResult {
+ 	return result
+ }
+ 
++// leavesTestCounts reports whether a later call judges the test counts in place of this one.
++// It does for a card gate call over uncommitted work that does not name the plan's last card:
++// a later card may still delete the tests that bring a count down.
++// A call over a committed tree judges them, as the call over a whole batch's cards does.
++// A plan that cannot be read is logged and reports false.
++func (e *execution) leavesTestCounts() bool {
++	if e.request.gate != gateslot.CardGateKey || !e.uncommitted || len(e.request.cards) == 0 {
++		return false
++	}
++	plan, cards, err := readCards(e.location, e.request.cards)
++	if err != nil {
++		logger.Warn("gate test: could not read which cards come after the call's own, so the call judges the test counts", "cause", err)
++		return false
++	}
++	last := plan.Cards[len(plan.Cards)-1].Number
++	return !slices.ContainsFunc(cards, func(card planparser.Card) bool { return card.Number == last })
++}
++
+ // onChainCommit reports whether the worktree holds a batch's chain commit:
+ // a detached HEAD that the detach marker says lym made.
+ // A state that cannot be read is logged and reports false.
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index 5cb740160..01c52afe0 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -210,6 +210,14 @@ func TestCountFindingLine(run string, rise TestCountRise) string {
+ 		budgetFindingPrefix, run, rise.Package, rise.Counted, rise.Baseline, testCountWayForward)
+ }
+ 
++// TestCountNoticeLine renders the line of rise in the tier run labelled run when a later call judges the count.
++// It is no finding's line, so no reader takes it for a failure.
++func TestCountNoticeLine(run string, rise TestCountRise) string {
++	return fmt.Sprintf("gate test: budget notice: %s %s declares %d tests, past the %d it declares at the merge base with the parent branch; "+
++		"later cards of the plan may delete tests, so this call passes it, and the card gate call over the batch's committed cards judges the count",
++		run, rise.Package, rise.Counted, rise.Baseline)
++}
++
+ // BudgetLine renders the budget line a gate call prints for a result holding a finding of time, cost or test count.
+ // packages are the import paths of the packages the findings name, which the line names sorted and once each.
+ // testsChanged are those of packages whose test or fixture files the change edits, which the line names likewise.
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index e1e049bc6..257327dd9 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -62,6 +62,7 @@ type Config struct {
+ 	PackageCPUFactor float64 `yaml:"package_cpu_factor"`
+ 	// Format is whether a run formats and commits the source files its branch changed.
+ 	// The run does so once the gates of a row that writes code have passed and no agent of the row edits again.
++	// It is also whether the files a card gate's cold fixer leaves are formatted before the gate runs again.
+ 	Format bool `yaml:"format"`
+ 	// UnusedImports is the run's removal of unused imports, made at the same point as the formatting.
+ 	UnusedImports UnusedImportsConfig `yaml:"unused_imports"`
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 6ab9e1160..0448a1fb9 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -174,7 +174,8 @@
+ // A machine skips its own name, so one list serves every machine of the hub.
+ // LoadConfig refuses an entry that is empty, holds a space or control character, or is listed twice,
+ // and an empty list means the key is unset.
+-// `gate.format` is true in the template, and false turns a run's format step off.
++// `gate.format` is true in the template.
++// False turns off a run's format step and the formatting of the files a card gate's cold fixer left.
+ // The step formats and commits the source files a branch changed.
+ // It runs once the gates of a row that writes code have passed and no agent of the row edits again.
+ // `gate.unused_imports.remove` is false in the template.
+@@ -269,6 +270,7 @@
+ // BudgetFindingLine renders the line of one package's time finding and CostFindingLine of its cost finding.
+ // TestCountFindingLine renders the line of its test count finding.
+ // All open alike, and WithoutBudgetLines drops them and the budget line.
++// TestCountNoticeLine renders the line of a test count that a later call judges, which is no finding.
+ //
+ // # Cost baselines
+ //
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 33b1aa72d..cd042ead4 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -10,7 +10,7 @@ const configModule = "gate"
+ // busyQuitSecKey is the gate.yaml key the CPU watchdog reads.
+ const busyQuitSecKey = "busy_quit_sec"
+ 
+-// formatKey is the gate.yaml key that turns a run's format step on or off.
++// formatKey is the gate.yaml key that turns a run's format step, and the formatting of a card fixer's files, on or off.
+ const formatKey = "format"
+ 
+ // The gate.yaml keys of a run's removal of unused imports.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 2b582d7b1..8a4837050 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -6,7 +6,7 @@ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may ad
+ package_budget_sec: 60  # seconds one Go test package may run in one tier run of lym gate test, its test binaries' run times summed over the run's go test commands, builds and cached results left out; a package the change touches that runs over its budget runs once more alone with the test cache off, and fails the call when that run is over too; one the change does not touch gets a notice; 0 turns the check off; it is the upper bound on every machine, beside the cost baselines below
+ package_count_margin: 0.2  # the share by which a Go test package's counts in one tier run, its processes, git calls, tmux servers and sleep seconds, may rise over its baseline before lym gate test fails a call that touches it, a small floor of its own allowed besides; the baseline is the least a passing finalize call measured for a task that then landed, and only lym gate baseline raise lifts it; one the change does not touch gets a notice
+ package_cpu_factor: 1.5  # the factor by which a Go test package's CPU time in one tier run, its test binary's and the children it waited for, may rise over its baseline on the same machine, with one CPU second of slack on top for the noise of a shared host, before lym gate test fails a call that touches it, unless its re-run on the same machine repeats the rise while other work keeps half that machine's CPU time busy, which passes with a notice; 0 turns the CPU check off
+-format: true  # once the gates of a run's row that writes code have passed and no agent of the row edits again, format the source files the task branch changed with each file's language formatter and commit the rewrite; false turns that step off and makes no formatting commit
++format: true  # once the gates of a run's row that writes code have passed and no agent of the row edits again, format the source files the task branch changed with each file's language formatter and commit the rewrite; the files a card gate's cold fixer leaves are formatted the same way before the gate runs again, with those left uncommitted staying so; false turns both off and makes no formatting commit
+ 
+ # The removal of unused imports, made just before the formatting, for a language whose row names an import remover, which is C# alone: dotnet format style for IDE0005, over the files the task branch changed.
+ # The hub's gate.build runs once after a removal, with no test: a build that passes keeps it in a commit of its own and carries the gate's pass over, and one that fails puts the files back and notes it to the run's parent; a hub with no gate.build removes nothing.
+diff --git a/internal/sourceformat/step.go b/internal/sourceformat/step.go
+index a19af46a7..4ce8a43cd 100644
+--- a/internal/sourceformat/step.go
++++ b/internal/sourceformat/step.go
+@@ -17,7 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+-// CommitMessage is the message of the commit the format step makes.
++// CommitMessage is the message of a commit that holds only formatting.
+ const CommitMessage = "Format the changed source files"
+ 
+ // Step formats the source files a worktree's branch changed and commits the rewrite.
+@@ -69,9 +69,9 @@ func (s Step) Run(ctx context.Context, base string) (Report, error) {
+ 		logger.Warn("sourceformat: the format step skipped a language", "note", note)
+ 	}
+ 	report := Report{Notes: outcome.Notes}
+-	unasked, err := s.putBackUnasked(repo, outcome.Rewritten)
++	unasked, err := s.PutBackUnasked(repo, outcome.Rewritten)
+ 	if err != nil {
+-		s.putBack(repo, outcome)
++		outcome.PutBack(repo, s.Root, outcome.Rewritten)
+ 		return report, err
+ 	}
+ 	report.Notes = append(report.Notes, unasked...)
+@@ -80,7 +80,7 @@ func (s Step) Run(ctx context.Context, base string) (Report, error) {
+ 	}
+ 	commit, unlanded, err := CommitRewrite(repo, s.GateDir, CommitMessage, outcome.Rewritten)
+ 	if unlanded {
+-		s.putBack(repo, outcome)
++		outcome.PutBack(repo, s.Root, outcome.Rewritten)
+ 	}
+ 	if commit != "" {
+ 		report.Commit, report.Rewritten = commit, outcome.Rewritten
+@@ -120,24 +120,25 @@ func CommitRewrite(repo *gitrepo.Repo, gateDir, message string, files []string)
+ 	return commit, false, nil
+ }
+ 
+-// putBack writes each rewritten file of outcome back to its bytes from before the formatting and unstages it.
++// PutBack writes each of files back under root to its bytes from before the formatting and unstages it.
++// Each of files is one of the rewritten files.
+ // A failure is logged: the files it leaves changed are for the worktree's owner to commit or discard.
+-func (s Step) putBack(repo *gitrepo.Repo, outcome Outcome) {
+-	for _, file := range outcome.Rewritten {
+-		if err := os.WriteFile(filepath.Join(s.Root, filepath.FromSlash(file)), outcome.originals[file], 0o644); err != nil {
++func (o Outcome) PutBack(repo *gitrepo.Repo, root string, files []string) {
++	for _, file := range files {
++		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(file)), o.originals[file], 0o644); err != nil {
+ 			logger.Warn("sourceformat: could not put a rewritten file back", "file", file, "cause", err)
+ 		}
+ 	}
+-	if err := repo.UnstagePaths(outcome.Rewritten); err != nil {
++	if err := repo.UnstagePaths(files); err != nil {
+ 		logger.Warn("sourceformat: could not unstage the rewritten files", "cause", err)
+ 	}
+ }
+ 
+-// putBackUnasked writes each dirty source file outside rewritten back to its content at HEAD.
+-// It is for a worktree that was clean before the formatting, where such a file is one a program changed unasked.
++// PutBackUnasked writes each dirty source file outside leave back to its content at HEAD.
++// leave holds the rewritten files and every other file that may differ from HEAD for a reason of its own.
+ // A source file is one a formatter's language holds; any other dirty file is left, since no formatter writes it.
+ // It returns a note per file it left changed: one HEAD does not hold, or one that cannot be written back.
+-func (s Step) putBackUnasked(repo *gitrepo.Repo, rewritten []string) ([]string, error) {
++func (s Step) PutBackUnasked(repo *gitrepo.Repo, leave []string) ([]string, error) {
+ 	dirty, err := verifytree.DirtyPaths(s.Root)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("sourceformat: read the worktree's status after formatting: %w", err)
+@@ -145,7 +146,7 @@ func (s Step) putBackUnasked(repo *gitrepo.Repo, rewritten []string) ([]string,
+ 	var notes []string
+ 	for _, file := range dirty {
+ 		row, ok := s.Languages.RowOfSourceExtension(path.Ext(file))
+-		if !ok || row.Plan.Formatter == langtable.FormatterNone || slices.Contains(rewritten, file) {
++		if !ok || row.Plan.Formatter == langtable.FormatterNone || slices.Contains(leave, file) {
+ 			continue
+ 		}
+ 		// The filtered content is what a checkout writes, with the repository's line-ending rules applied.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 114e67fee..0afa5a705 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -426,6 +426,8 @@ The gate holds each Go test package to that by its count of tests.
+   A moved or renamed package keeps the count of the test files renamed into it.
+ - A package the change raises past its baseline fails the tier run with a test count finding,
+   in the calls the cost ratchet judges, and the finding names both counts.
++  A `card` gate call over uncommitted work that does not name the plan's last card passes the rise with a notice,
++  since a later card may delete tests; the call over the batch's committed cards judges the count.
+ - A change that needs a new top-level test states why with `lym gate baseline raise <package>... --reason <why>`,
+   and its change description names the test.
+   The rise passes the count in that task's own calls, and on a batch's chain commit, until the task lands.
