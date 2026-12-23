@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T19:34:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 cut-landing-pr-c-followup-fb9ab2
-
-- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
-
 ## cut-landing-pr-config
 
+- 12-23 19:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 19:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 19:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Rulings: loosened-checks-name-no-measured-cause: accept the gap, D2 and D3 are the cause of the removals; session-ends-recording-without-a-user: the scenario and its recording stay in this run, their removal is a follow-up note. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
 - 12-23 19:11 settle by ly:RELAY: relayed the answerer's answer to question #11223 to ly:cut-landing-pr-config:darn, because the answerer answered within the run's records
@@ -17,6 +14,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:09 run-start by ly:DOBBY: started the run's first pass
 - 12-23 16:49 board-write by ly:orch: changed T27 cut-landing-pr-config: depends_on, because both change the Describe tests in internal/landingshed
 - 12-23 15:48 board-write by ly:orch: changed T27 cut-landing-pr-config: body, because fault study verdict: keep D2 with two additions
+
+## E2 cut-landing-pr-c-followup-fb9ab2
+
+- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
 
 ## lint-static-limits-before-commit
 
