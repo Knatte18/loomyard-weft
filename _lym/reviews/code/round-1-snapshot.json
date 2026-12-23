@@ -7,5 +7,6 @@
       "title": "Agents sort out a crashed or failed block, without a procedure",
       "digest": "881651403dffcd5e57e0176103b7d80703b0337b58548fbae914e492a958fc15"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
