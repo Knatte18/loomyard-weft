@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:45:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:45:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-landing-finalize-flow
+
+- 12-23 17:45 settle by ly:RELAY: started an answerer for question #11170 from ly:cut-landing-finalize-flow:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 17:43 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:48 board-write by ly:orch: changed T25 cut-landing-finalize-flow: body, because fault study verdict: keep D2 with two additions
+- 12-23 14:02 board-write by ly:orch: changed T25 cut-landing-finalize-flow: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T25 cut-landing-finalize-flow: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## code-review-skips-description
 
 - 12-23 17:43 run-start by ly:DOBBY: started the run's first pass
 - 12-23 16:49 board-write by ly:orch: changed T6 code-review-skips-description: released, status draft → none, because operator approved the retro proposal
 - 12-23 16:49 board-write by ly:orch: created T6 code-review-skips-description (task), because operator said yes to retro proposal 2; both waits change internal/landingshed
-
-## cut-landing-finalize-flow
-
-- 12-23 17:43 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:48 board-write by ly:orch: changed T25 cut-landing-finalize-flow: body, because fault study verdict: keep D2 with two additions
-- 12-23 14:02 board-write by ly:orch: changed T25 cut-landing-finalize-flow: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T25 cut-landing-finalize-flow: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## T10 run-agents-push-through-lym
 
