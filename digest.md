@@ -1,7 +1,31 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:29:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:33:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## S1 repo-rewrite
+
+- 12-23 14:33 board-write by ly:orch: changed S1 repo-rewrite: body, brief, issues, labels, record_body_sha256; replaced the decision record of S1 repo-rewrite, because the operator said on 2026-12-23 that the tool is for text only and never for code; the lint findings and issue 536 move to their own entry
+- 12-23 14:13 board-write by ly:orch: changed S1 repo-rewrite: brief, title, because The operator said on 2026-12-23 that the title is wrong: the entry builds the tool and rewrites no repository
+- 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: body, because The operator approved the cut and the build of the tool (2026-12-23)
+- 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): S1 is only the tool, which can be built at once; running a rewrite with it comes another time
+- 12-23 14:01 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): the rewrite waits until scribe is ready
+- 12-23 08:51 landing by ly:DOBBY: repo-rewrite: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get repo-rewrite shows it
+- 12-23 08:50 board-write by operator: changed S1 repo-rewrite: handle T3 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-23 08:50 board-write by operator: changed T3 repo-rewrite: discussed, record_body_sha256
+- 12-23 08:48 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-23 08:48 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-23 08:48 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-23 08:48 settle by arbiter: circling continue: Discussion-Bouncer round 2, because The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it.
+- 12-23 08:38 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-23 08:38 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
+- 12-23 08:38 settle by arbiter: decision add: The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built, because The entry was written on 2026-12-23 at 08:55, after the skills of 2026-12-22 were installed at 15:46 that day, and still says that the new skills are not landed and that the two checks are held against them first. The board of the scribe hub agrees: its note rust-skills, written on 2026-12-23 at 07:58, speaks of "the ongoing rewrite of the skills". The rules D18 and D19 rest on are on scribe main today, so the design can be finished now, and only the check before the build has to wait.
+- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
+- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
+- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
+- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## U1 septim-memory-test
 
@@ -75,29 +99,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
 - 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
 - 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
-
-## S1 repo-rewrite
-
-- 12-23 14:13 board-write by ly:orch: changed S1 repo-rewrite: brief, title, because The operator said on 2026-12-23 that the title is wrong: the entry builds the tool and rewrites no repository
-- 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: body, because The operator approved the cut and the build of the tool (2026-12-23)
-- 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): S1 is only the tool, which can be built at once; running a rewrite with it comes another time
-- 12-23 14:01 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): the rewrite waits until scribe is ready
-- 12-23 08:51 landing by ly:DOBBY: repo-rewrite: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get repo-rewrite shows it
-- 12-23 08:50 board-write by operator: changed S1 repo-rewrite: handle T3 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-23 08:50 board-write by operator: changed T3 repo-rewrite: discussed, record_body_sha256
-- 12-23 08:48 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:48 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:48 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-23 08:48 settle by arbiter: circling continue: Discussion-Bouncer round 2, because The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it.
-- 12-23 08:38 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:38 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
-- 12-23 08:38 settle by arbiter: decision add: The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built, because The entry was written on 2026-12-23 at 08:55, after the skills of 2026-12-22 were installed at 15:46 that day, and still says that the new skills are not landed and that the two checks are held against them first. The board of the scribe hub agrees: its note rust-skills, written on 2026-12-23 at 07:58, speaks of "the ongoing rewrite of the skills". The rules D18 and D19 rest on are on scribe main today, so the design can be finished now, and only the check before the build has to wait.
-- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
-- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
-- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## merge-in-landing-old-commit
 
@@ -391,12 +392,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:37 board-write by ly:orch: removed E2 tenting-removal, because Operator 2026-12-22: started, as the five tent-out tasks
 - 12-22 15:24 board-write by ly:orch: changed E2 tenting-removal: body, brief, project none → tenter-out-of-loomyard, because Operator 2026-12-22: the note for the removal goes in the new project, in steps
 - 12-22 14:40 board-write by ly:orch: changed E2 tenting-removal: body, because The first version of the new tenter has no git door, so the shim is kept as reference only
-- 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
 
 ## E3 comment-cleanup
 
 - 12-22 15:37 board-write by ly:orch: changed E3 comment-cleanup: depends_on, because tenting-removal became five tasks; the last one ends it
-- 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
 
 ## P7 closed-area
 
@@ -441,12 +440,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 15:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
-- 12-22 14:32 settle by ly:RELAY: relayed ly:orch's answer to question #10791 to ly:decision-rule-at-describe:darn, because the orch answered the forward of the question
-- 12-22 14:32 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
-- 12-22 14:32 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 14:31 settle by ly:RELAY: handed question #10791 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry and decision-record.md (Goal filled; Scope, Decisions and Constraints empty; no `Added after Discussion` entry) say nothing about a farm or the gate's host, and the run has no plan. Connecting the farm on septim changes state outside this run and needs a view across runs and machines, and settling the gate's host setting for the run is a choice the record leaves open. `lym gate timed-host-rule` covers only timed comparison calls, so it does not settle the host for the darn-write verify gate. The asker reports that commit ae95df219 is untested, that the gate's call host is farm with peer septim and no farm connected, that its SSH start and a cold fixer re-run both failed, and that lym gate status shows farms: []; I did not verify these. It asks for the farm to be connected (lym gate farm start, or lym machine start on septim if it serves as its own user; lym farm --probe there lists causes) or the host setting settled, then a reply so it can hand off again and rerun the gate.
-- 12-22 14:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 14:31 settle by ly:RELAY: started an answerer for question #10791 from ly:decision-rule-at-describe:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## F2 tent-commit-mailbox
 
@@ -487,5 +480,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:37 board-write by ly:orch: created T11 tent-out-1-exits (task); created T18 tent-out-2-machine (task); created T19 tent-out-3-code-runs (task); created T20 tent-out-4-sessions (task); created T21 tent-out-5-rest (task), because Operator 2026-12-22: start E2, the removal of tenting from Loomyard, as five tasks run on Neve
 - 12-22 15:31 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 15:10 board-write by operator: removed T7 decision-rule-at-describe; removed U2 step-session-prices-and-dcfed26c
-- 12-22 14:31 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 
