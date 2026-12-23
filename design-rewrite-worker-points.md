@@ -1,6 +1,6 @@
 # Sharpen the rewrite worker prompt for the code rounds
 
-`rewrite-worker-points` · Task · enhancement, stencil · starting · Open-IDE
+`rewrite-worker-points` · Task · enhancement, stencil · running · Preflight
 
 ## What was seen
 
