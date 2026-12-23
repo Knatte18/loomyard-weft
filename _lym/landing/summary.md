@@ -1,58 +1,62 @@
-# Treat a farm's own faults as infrastructure faults, not failed gates
+# Treat farm faults as infrastructure faults, not failures of the tree
 
-A farm machine short of space, with a damaged build cache or with another build of lym failed a gate as if the tree were wrong.
-Finalize then spawned a fixer for code no gate had judged.
-Each such case is now an infrastructure fault: the farm retries it, no fixer gets it, and the call says that the farm gave no verdict.
+A farm machine's own state, or a farm that could not take a run, failed a gate as if the code were wrong.
+That cost fixer runs and halts on faults no branch change can mend.
 
-- **Truncated cgo file.**
-  On a full RAM root a build step can end well and still leave its output cut short, and Go then stores the cut file in its build cache.
-  After a run during which the root was low on space, the farm drops every build cache entry written since the run's start,
-  and it does not keep that run's build.
-- **Damaged build-cache entry.**
-  The farm server watches a run's output for a parse or vet failure in a build-cache file or a generated cgo file.
-  It drops the damaged entries and reports the run as a cache fault, which the caller counts as no verdict and reruns.
-  A test that prints such a message is not taken for one.
-- **Free space.**
-  The farm measures its RAM root again after each grant, against a floor that rises with the runs that hold slots.
-  It reclaims space, or holds the next run back, until the root has room.
-- **Build skew.**
-  A call that may only run on a farm now checks the peers before its first run.
-  When a later run needs a peer and none can take it, the call fails before it queues for a slot.
-  While a deploy runs, it waits for the release to reach the peer, as before.
-  The refusals name that wait as the way forward.
-- **Finalize.**
-  A call in which no failed run judged the code closes with a `lym gate test: farm fault:` line
-  when the farm gave a run and its rerun no verdict, or no peer took a run.
-  `verifytree` reads the line as `FarmFault`.
-  A landing gate then halts as `no-failing-run`, with no fixer and no attempt spent, and a batch gates its chain again first.
-
-Closes #521
-Closes #523
 Closes #524
-Closes #529
 Closes #530
+Closes #529
+Closes #523
+Closes #521
 
-## Design decisions
+## Farm side (`lymnet`)
 
-- A call placed by `--host farm` or `beam.gate_host: farm` now reruns a run the farm failed on a farm, never on this machine.
-  Before, only a finalize call and a kept-off language row did so.
-  A budget re-run the farm cannot do leaves the budget unconfirmed.
-- Tests that skipped for a program the farm lacks still run on this machine, as does a run that cannot be sent to any farm.
-- No way forward of a farm failure names `--host local` any more.
-- A farm fault reuses the halt kind `no-failing-run`, which is already transient, so drivers need no new kind.
-- A real test failure beside a farm fault still judges the code: the farm fault line is then left out, and the fixer runs.
-- With no deploy running, a peer that lacks this machine's release still fails the call at once, since no release is on its way.
-- `TestRunSession` checks the low-space flag in the table of what a run leaves in the build cache, over a script runner.
-  A command that passes under the installed runner is still covered by the row whose nested user namespace is refused.
+- A farm run whose RAM root ran short of free space drops the Go build cache entries written since it started,
+  and its build is not kept.
+  A full root cuts build output short, and the cache kept it for every later run.
+- A failed run whose build step reports a parse error in a cgo-generated file or a Go build cache object
+  now says so in a new `cache_fault` result field, so the run judges no code.
+  The farm drops the entries that lead to the damaged object, or every entry when the message names no object.
+  Only the Go build cache is mended this way.
+- The free-space floor for granting a run now rises by 1024 MB for each run already holding slots,
+  from a base of 4096 MB, and that rise never takes it past half the root.
+  Each grant is weighed by a fresh reading, and a trim aims to free what the floor lacks.
+  It can free less, since some cache items cannot be removed,
+  and it frees nothing for the floor when the caches lie outside the RAM root.
 
-## Check by hand
+## Gate and landing side
 
-- The farm's part, which is the space check, the cache repair and the cache fault report, works only once the release is deployed to the farm machine.
-  An older farm sends no cache fault, and the caller then judges the run as before.
-- `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` in `internal/gatecli` has a changed assertion and was not run:
-  `lym gate test --tier 1 ./internal/gatecli -- -run '^(TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks)$'`.
+- A new closing line, `lym gate test: farm fault:`, marks a call where the farm's state kept a run from a verdict
+  or no peer could take it, and no failed run judged the code.
+  No fixer runs for it.
+  A landing gate halts as `no-failing-run`, and `lym loom resume` gates again.
+- In a call placed by `--host farm` or `beam.gate_host: farm`, a farm attempt that ran nothing or that the farm failed
+  no longer moves to the hub's machine, as in finalize calls on the farm and kept-off language rows.
+  It goes to a connected peer, and an over-budget re-run that the farm cannot do is left unconfirmed.
+  A run that cannot be sent to any farm, or that a bar keeps on the hub's machine, still runs there,
+  as do tests a passing farm run skipped for what the farm lacks.
+  An upkeep call placed by `beam.gate_host` alone, like every other call, can still rerun on the hub's machine.
+- Such a call, when its first run needs no peer but a later one does,
+  now finds out that no peer can take the later run before it queues for any slot.
+  This covers a peer on another `lym` build.
+- Ways forward no longer suggest `--host local`.
+  They name what to mend, or the wait until `lym gate status` shows that the farm takes runs.
+  Refusals over another `lym` build no longer say that the hub's gate runs stay on its machine;
+  they say the farm takes them once a release has made the builds alike.
+  `contracts/specs/gate-timed-host-spec.md` likewise has a timed comparison the farm cannot run reported to the parent
+  instead of repeated on the hub's machine.
+
+## What still counts as a failed run
+
+A tier with `results: junit` whose command failed on the farm and sent back no whole results file is still a failure,
+unless a crash signal, a resource shortage, a guard or a cap ended it.
+Beside a resource shortage, a failed test, or a failed build that the shortage does not explain, also still counts.
+
+## To check by hand
+
+The farm-side changes act only once the farm machines run a `lym` build that holds them.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gates
+**Blast radius:** gate
