@@ -1,6 +1,6 @@
 # Sharpen the rewrite worker prompt for the code rounds
 
-`rewrite-worker-points` · Task · enhancement, stencil · starting · Seed-Child
+`rewrite-worker-points` · Task · enhancement, stencil · starting · Open-Window
 
 ## What was seen
 
