@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:01:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:01:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## S1 repo-rewrite
+
+- 12-23 14:01 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): the rewrite waits until scribe is ready
+- 12-23 08:51 landing by ly:DOBBY: repo-rewrite: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get repo-rewrite shows it
+- 12-23 08:50 board-write by operator: changed S1 repo-rewrite: handle T3 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-23 08:50 board-write by operator: changed T3 repo-rewrite: discussed, record_body_sha256
+- 12-23 08:48 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-23 08:48 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-23 08:48 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-23 08:48 settle by arbiter: circling continue: Discussion-Bouncer round 2, because The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it.
+- 12-23 08:38 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-23 08:38 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
+- 12-23 08:38 settle by arbiter: decision add: The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built, because The entry was written on 2026-12-23 at 08:55, after the skills of 2026-12-22 were installed at 15:46 that day, and still says that the new skills are not landed and that the two checks are held against them first. The board of the scribe hub agrees: its note rust-skills, written on 2026-12-23 at 07:58, speaks of "the ongoing rewrite of the skills". The rules D18 and D19 rest on are on scribe main today, so the design can be finished now, and only the check before the build has to wait.
+- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
+- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
+- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
+- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## T9 machine-start-fa-followup-a9db22
 
@@ -121,25 +141,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
 - 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
 - 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
-
-## repo-rewrite
-
-- 12-23 08:51 landing by ly:DOBBY: repo-rewrite: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get repo-rewrite shows it
-- 12-23 08:50 board-write by operator: changed S1 repo-rewrite: handle T3 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-23 08:50 board-write by operator: changed T3 repo-rewrite: discussed, record_body_sha256
-- 12-23 08:48 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:48 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:48 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-23 08:48 settle by arbiter: circling continue: Discussion-Bouncer round 2, because The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it.
-- 12-23 08:38 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:38 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
-- 12-23 08:38 settle by arbiter: decision add: The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built, because The entry was written on 2026-12-23 at 08:55, after the skills of 2026-12-22 were installed at 15:46 that day, and still says that the new skills are not landed and that the two checks are held against them first. The board of the scribe hub agrees: its note rust-skills, written on 2026-12-23 at 07:58, speaks of "the ongoing rewrite of the skills". The rules D18 and D19 rest on are on scribe main today, so the design can be finished now, and only the check before the build has to wait.
-- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
-- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
-- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## P2 tenter-out-of-loomyard
 
