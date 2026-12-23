@@ -492,12 +492,14 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "farm-skips-run-b-followup-0332a0"
+      ],
       "isolated": false,
       "brief": "The study of the farm-skipped tests found the change working; one open decision is left",
       "body": "The report `docs/research/farm-skips-run-b-followup-0332a0.md` found that the tests a farm skips now start beside the farm run, and that a landing gate starts 48 of them against 154 before. No fault was found.\n\nOne finding asks for a decision:\n\n- `lym gate report` gives `skipped_rerun_start` but no end or duration of that local run, so how close it comes to outlasting the farm part can only be bounded from the start of the next tier. Decide whether to record and report its duration, or to leave it, since the second gate lost only about 1 s after the farm part.",
       "created": "2026-12-23T20:27:18Z",
-      "revised": "2026-12-23T20:27:18Z",
+      "revised": "2026-12-23T20:27:20Z",
       "filed_by": "farm-skips-run-b-followup-0332a0"
     }
   ],
