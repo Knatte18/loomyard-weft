@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:48:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:49:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 script-entries
+
+- 12-23 19:49 board-write by operator: changed T3 script-entries: discussed, record_body_sha256
+- 12-23 19:17 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: released, status draft → none, because The operator said yes to starting it on 2026-12-23
+- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: handle F1 → T3, kind note → task, recipe none → motif, status none → draft, because The operator said yes to starting it on 2026-12-23
+- 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
+- 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
+- 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
 
 ## U2 deploy-for-rewrite-pilot
 
@@ -73,15 +83,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
 - 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
-
-## script-entries
-
-- 12-23 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: released, status draft → none, because The operator said yes to starting it on 2026-12-23
-- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: handle F1 → T3, kind note → task, recipe none → motif, status none → draft, because The operator said yes to starting it on 2026-12-23
-- 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
-- 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
-- 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
 
 ## F1 deploy-as-task
 
