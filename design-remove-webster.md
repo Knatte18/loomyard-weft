@@ -1,6 +1,6 @@
 # Remove Webster and build every plan with Weaver
 
-`remove-webster` · Task · enhancement, webster, weaver, loom, shed · running · Record-Write
+`remove-webster` · Task · enhancement, webster, weaver, loom, shed · running · Drift-Baseline
 
 Depends on: [`test-cut-fault-study`](design-test-cut-fault-study.md)
 
