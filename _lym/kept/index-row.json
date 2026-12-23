@@ -1,0 +1,17 @@
+{
+  "slug": "lym-long-lived-heap-cut",
+  "handle": "T3",
+  "title": "Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7a855cdaba485a285a5cf3aee986f3928bd1fc24",
+  "landing_time": "2026-12-23T06:44:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
