@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:32:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:32:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-landing-gate-queue
+
+- 12-23 18:32 settle by ly:RELAY: relayed the answerer's answer to question #11202 to ly:cut-landing-gate-queue:darn, because the answerer answered within the run's records
+- 12-23 18:31 settle by ly:RELAY: started an answerer for question #11202 from ly:cut-landing-gate-queue:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 18:29 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:48 board-write by ly:orch: changed T26 cut-landing-gate-queue: body, because fault study verdict: keep D2 with two additions
 
 ## E1 codex-engine-parity
 
 - 12-23 18:32 board-write by ly:orch: changed E1 codex-engine-parity: body, because The board tidy of 2026-12-23 found a Codex gap the note lacked: no session beat, as commit 68c05bc41 records
-
-## cut-landing-gate-queue
-
-- 12-23 18:31 settle by ly:RELAY: started an answerer for question #11202 from ly:cut-landing-gate-queue:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 18:29 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:48 board-write by ly:orch: changed T26 cut-landing-gate-queue: body, because fault study verdict: keep D2 with two additions
 
 ## T12 rewrite-rate-from-pilot
 
