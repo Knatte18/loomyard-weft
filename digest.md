@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:42:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:42:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 run-agents-push-through-lym
+## T10 run-agents-push-through-lym
 
+- 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: handle E2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note E2 alone: an enhancement becomes a darn task; solid for data risk and a wide change to every run session
 - 12-23 17:42 board-write by ly:orch: created E2 run-agents-push-through-lym (note), because reported by secret-files-in-code-commits as the way it leaves open
 
 ## secret-files-in-code-commits
