@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:24:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:25:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-join-and-roles
 
+- 12-23 17:25 settle by ly:orch: decision add: The farm keeps its check of the hub until D7 replaces it (plan review round 1, F2); Proved keys of unrecorded callers stay outside the cap, and the plan says so (plan review round 1, F8), because This record keeps the text of PATTERN-gate-farm in this part, and that entry has both machines approve the hub at every lease. D2 leaves the new check of the hubs the link names to D7, which is no leave to run without a check until then.; D4 already settles which keys go. A cap on proved keys would let a flood of callers push out the key of a real machine, which then needs lym peer forget by hand. Such a caller gains no entry, no run and no mail; what it can do is leave small files, and the plan must state that plainly in place of a bound that does not hold.
 - 12-23 17:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## dobby-pass-wave-followup-ac39a7
