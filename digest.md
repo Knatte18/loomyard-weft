@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:24:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:24:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 farm-skips-run-b-followup-0332a0
+
+- 12-23 20:24 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: released, status draft → none, because its release condition holds: 03e5f4b2d is installed and the landing gates of cut-landing-pr-c-followup-fb9ab2 and stop-question-stale both passed on septim with it
+- 12-23 19:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-23 18:49 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: body, brief, depends_on, handle E2 → T6, kind note → task, labels, profile none → research, recipe none → darn, status none → draft, touches, because Triage mail 11208, option 1 of the triage agent: a measurement with no code to change, so darn with profile research; left a draft until the change is installed
+- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## script-entries
 
@@ -150,12 +157,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:31 settle by ly:RELAY: started an answerer for question #11202 from ly:cut-landing-gate-queue:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 18:29 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:48 board-write by ly:orch: changed T26 cut-landing-gate-queue: body, because fault study verdict: keep D2 with two additions
-
-## farm-skips-run-b-followup-0332a0
-
-- 12-23 19:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-23 18:49 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: body, brief, depends_on, handle E2 → T6, kind note → task, labels, profile none → research, recipe none → darn, status none → draft, touches, because Triage mail 11208, option 1 of the triage agent: a measurement with no code to change, so darn with profile research; left a draft until the change is installed
-- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## farm-skips-run-beside-farm
 
