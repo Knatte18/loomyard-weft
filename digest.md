@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:25:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:26:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 cut-gitrepo-writes-push
+
+- 12-23 17:26 board-write by operator: removed T18 cut-gitrepo-writes-push
+- 12-23 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-23 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-23 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled: the removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted as they are; D2 drops a check that alone guards none of its risks, and each reason was checked against the code and the kept tests. No fixer work is left, no BLOCKING finding is open and the round's gate is green.
+- 12-23 16:37 settle by ly:RELAY: relayed the answerer's answer to question #11136 to ly:cut-gitrepo-writes-push:darn, because the answerer answered within the run's records
+- 12-23 16:36 settle by ly:RELAY: started an answerer for question #11136 from ly:cut-gitrepo-writes-push:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 16:34 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:47 board-write by ly:orch: changed T18 cut-gitrepo-writes-push: body, because fault study verdict: keep D2 with two additions
 
 ## T5 peer-join-and-roles
 
@@ -13,16 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 17:16 settle by tackler: driver restep at blocked of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
 - 12-23 17:16 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-
-## cut-gitrepo-writes-push
-
-- 12-23 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-23 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-23 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled: the removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted as they are; D2 drops a check that alone guards none of its risks, and each reason was checked against the code and the kept tests. No fixer work is left, no BLOCKING finding is open and the round's gate is green.
-- 12-23 16:37 settle by ly:RELAY: relayed the answerer's answer to question #11136 to ly:cut-gitrepo-writes-push:darn, because the answerer answered within the run's records
-- 12-23 16:36 settle by ly:RELAY: started an answerer for question #11136 from ly:cut-gitrepo-writes-push:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 16:34 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:47 board-write by ly:orch: changed T18 cut-gitrepo-writes-push: body, because fault study verdict: keep D2 with two additions
 
 ## landing-solo-paths-and-outage
 
