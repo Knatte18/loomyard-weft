@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-23 17:49 UTC; every age below is as of then.
+Rendered 2026-12-23 17:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -25,7 +25,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T4 |  |  | 3d<br>11m | gate, weaver |
-| T10 | **Refuse plain git push by a run's agents, since lym pushes their commits with the secret check**<br>• A plain git push by an agent passes no secret check | [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md) | darn · solid | T3<br>T5<br>T6 |  |  | 7m<br>6m | process, stencil, fabric |
+| T10 | **Refuse plain git push by a run's agents, since lym pushes their commits with the secret check**<br>• A plain git push by an agent passes no secret check | [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md) | darn · solid | T3<br>T5<br>T6 |  |  | 7m<br>7m | process, stencil, fabric |
 
 ## Layer B (1)
 
