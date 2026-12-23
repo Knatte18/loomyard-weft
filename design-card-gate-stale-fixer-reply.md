@@ -1,6 +1,6 @@
 # Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding
 
-`card-gate-stale-fixer-reply` · Task · bug, gate, weaver · running · Record-Write
+`card-gate-stale-fixer-reply` · Task · bug, gate, weaver · running · Drift-Baseline
 
 Three card gate defects from the test-cut-cli-misc run.
 
