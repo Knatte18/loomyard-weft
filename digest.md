@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:58:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:59:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 rust-preset-skills
+
+- 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
 
 ## heddle-launch-la-followup-a3d1c9
 
