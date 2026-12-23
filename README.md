@@ -96,7 +96,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate**<br>• A landing gate waits 40 to 56 seconds after the farm part, mostly for tests the farm cannot run | [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md) | darn · solid | halted · Code-Bouncer | neve | `A [1]` | 44m<br>44m | gate, farm |
 | T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 7m<br>7m | workspaces, config |
-| T4 | **Sharpen the rewrite worker prompt for the code rounds**<br>• lym rewrite gives its short and long workers six points the pilot found that Haiku needs, and each round its own default context rate | [`rewrite-worker-points`](design-rewrite-worker-points.md) | darn · light | Drift-Expect | neve |  | 0m<br>0m | stencil |
+| T4 | **Sharpen the rewrite worker prompt for the code rounds**<br>• lym rewrite gives its short and long workers six points the pilot found that Haiku needs, and each round its own default context rate | [`rewrite-worker-points`](design-rewrite-worker-points.md) | darn · light | Darn-Write | neve |  | 0m<br>0m | stencil |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 1h<br>1h |  |
 
 ### Layer A (1)
