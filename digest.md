@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:00:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:00:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 rewrite-tool
+
+- 12-23 15:00 board-write by ly:orch: removed P2 rewrite-tool, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
+- 12-23 14:49 board-write by ly:orch: created P2 rewrite-tool (project), because The operator asked on 2026-12-23 for one common project for the tasks that build the rewrite tool
 
 ## T12 rewrite-divide
 
@@ -53,10 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
 - 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
 - 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
-
-## P2 rewrite-tool
-
-- 12-23 14:49 board-write by ly:orch: created P2 rewrite-tool (project), because The operator asked on 2026-12-23 for one common project for the tasks that build the rewrite tool
 
 ## T7 repo-rewrite
 
