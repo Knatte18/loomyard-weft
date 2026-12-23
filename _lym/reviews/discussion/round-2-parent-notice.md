@@ -1,0 +1,1 @@
+Review segment of task `repo-rewrite` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept repo-rewrite" or "lym loom circling continue repo-rewrite".
