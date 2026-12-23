@@ -10,7 +10,7 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (6)
+## Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T6 | **Close a beam whose pull request is merged without a merge-in, and finalize it on its own** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | Darn-Write | neve | `B [2]` | 3d<br>3d | landing, dobby |
 | T7 | **Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text**<br>• Three commands, new, divide and check, at most 1,500 lines with tests; everything else is instructions to the coordinator | [`rewrite-command`](design-rewrite-command.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 37m<br>37m | loom, shuttle, docs |
 | T11 | **Retro of 17 landed runs up to 2026-12-23T15:31:09Z**<br>• Audit the runs from their records and transcripts, and propose fixes, most severe first<br>• `darn: writer opus` | [`retro-20261223-153109`](design-retro-20261223-153109.md) | darn · research | Darn-Write | neve | `B [2]` | 5m<br>5m |  |
-| T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3d<br>3d | fsutil, heddle |
 
 ## Layer A (3)
 
