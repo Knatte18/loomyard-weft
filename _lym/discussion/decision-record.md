@@ -56,6 +56,12 @@ A finished run that Webster built needs no reader any more.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-23): Weaver takes over the secret file check; the two other rules go
+
+Decision: 1. Move the secret file check into Weaver with this change: a batch whose commits add a path internal/secretpath matches, or one fabric.yaml secret_paths names, is not recorded, also when a later commit deletes the file. A hit stops the row for the parent. Keep internal/secretpath and the read of the added paths, and move the existing test of the rule with it. This is the one change of Weaver's behaviour the entry allows. 2. Webster's check of a merge made by a verify fixer goes with Webster; add nothing to Weaver. 3. Webster's transcript audit of writes outside an implementer's files goes with Webster; add nothing to Weaver. File no note for 2 or 3.
+
+Rationale: A secret in a pushed branch cannot be taken back, and the check is small and already written. Rules 2 and 3 have not applied to any Weaver run, the verify and landing gates still judge the code, and code for rare cases is what the operator wants less of.
+
 ## Constraints
 
 ## Auto-mode assumptions
