@@ -24,6 +24,12 @@ The rewrite of the whole repository is a later task, which runs with no other ru
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-23): Second short pilot on an unseen package
+
+Decision: The short round is piloted again on internal/termwindow with a sharper focus text for Haiku, and then on internal/friction, a package the focus text was not written from.
+
+Rationale: Haiku's first run left errors, and Sonnet over the whole repository costs too much; a result on termwindow alone would not show that the text holds elsewhere.
+
 ## Constraints
 
 ## Auto-mode assumptions
