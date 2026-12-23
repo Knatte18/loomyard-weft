@@ -77,18 +77,13 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 3d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **loom remove-card leaves ranged, listed and table-cell card numbers wrong**<br>• `beam: gate_host local` | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light |  | 1 |  | 2d<br>2d | loom, parsers |
+| T22 | **loom remove-card leaves ranged, listed and table-cell card numbers wrong**<br>• `beam: gate_host local` | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light | starting · Worktree-Create | neve |  | 2d<br>2d | loom, parsers |
 
 ### Layer A (1)
 
