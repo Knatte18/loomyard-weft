@@ -1,0 +1,16 @@
+{
+  "slug": "cut-fabriccore-small-tables",
+  "handle": "T19",
+  "title": "fabriccore: one walk driver, the small tables trimmed and two unused fields gone",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2d91caf22e5ee8626a924882fccf86559a50aa7e",
+  "landing_time": "2026-12-23T16:38:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
