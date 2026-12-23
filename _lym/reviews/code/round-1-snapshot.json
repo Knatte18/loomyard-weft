@@ -1,5 +1,11 @@
 {
   "fix_scope": "source",
   "target_paths": null,
-  "target_id": "97e6702187eaf9341926ae8fb7f0016e36e6910b"
+  "target_id": "97e6702187eaf9341926ae8fb7f0016e36e6910b",
+  "decisions_routed": true,
+  "fixer_rerun": {
+    "review_digest": "bc4cef0a14d7095a139c97eb46d9614a64a2cb97688208eec417f7f9bd542bb5",
+    "reason": "the round halted: its gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip 9526eb8c88db4707aa04cd351016194814ed6757 and ran again on the merged tree; full log: /home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-ac39a7/.lym/verify/verify-6.log",
+    "report": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-ac39a7/_lym/reviews/code/round-1-fixer-report-20261223T171602Z.md"
+  }
 }

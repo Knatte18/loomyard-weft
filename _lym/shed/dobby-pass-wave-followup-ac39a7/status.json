@@ -1,12 +1,12 @@
 {
   "current_producer": "Code-Burler-Fix",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "Code-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip 9526eb8c88db4707aa04cd351016194814ed6757 and ran again on the merged tree; full log: /home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-ac39a7/.lym/verify/verify-6.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again",
   "pause_requested": false,
   "activity": {
     "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
-    "wait": ""
+    "last": "Code-Burler-Fix → stuck",
+    "wait": "Code-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip 9526eb8c88db4707aa04cd351016194814ed6757 and ran again on the merged tree; full log: /home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-ac39a7/.lym/verify/verify-6.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again"
   },
   "history": [
     {
@@ -151,6 +151,29 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-ac39a7/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-23T17:16:02Z",
+      "started_at": "2026-12-23T16:52:50Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T17:11:34.356922784Z",
+          "end": "2026-12-23T17:11:34.373883413Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T17:11:34.424735945Z",
+          "end": "2026-12-23T17:16:01.540515899Z"
+        }
+      ],
+      "budget_exempt": true
     }
   ],
   "product": {
