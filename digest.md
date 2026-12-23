@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:34:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:34:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T33 lint-comment-length-and-names
+
+- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, because operator decision 2026-12-23: the operator says when scribe is finished, and this stays a draft until then
+- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
+- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
+- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
 
 ## T32 rust-preset-skills
 
@@ -9,12 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
 - 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
 - 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
-
-## T33 lint-comment-length-and-names
-
-- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
-- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
-- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
 
 ## repo-rewrite
 
