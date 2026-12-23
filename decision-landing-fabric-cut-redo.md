@@ -560,8 +560,8 @@ Rationale: test-cut-fault-study puts small faults into the packages cut earlier 
 
 ## Open risks
 
-- The verdicts come from reading the tests and flows, not from trial deletion.
-  Only D7's unreached rules rest on coverage.
+- The verdicts come from reading the tests and flows, not from trial deletion;
+  only the unreached rules of `internal/fabriccore` rest on coverage.
   D2's keep clause is what catches a wrong one.
 - The test-line estimates may be off by a quarter.
 - `beam-ready-own-squash-merge` or `landing-solo-paths-and-outage` may add tests that these lists do not name.
@@ -569,28 +569,44 @@ Rationale: test-cut-fault-study puts small faults into the packages cut earlier 
 
 ## Acceptance criteria
 
-- Review: each part adds no facts struct, step enum or read-naming loop, and moves no rule but D10's (D1, D10).
-- Review: each narrow test a part leaves standing in the files it owns is on its package's kept list,
-  or is named in the change description with its risk or with the D2 bullet it stays under (D2, D3, D4, D5, D7, D8).
+- Review: the part adds no facts struct, step enum or read-naming loop,
+  and moves no rule into a pure function except the config-notice rule (D1).
+- Review: each narrow test a part of `internal/landingshed` leaves in the files it owns is on D3's kept list,
+  or is named in the change description with its risk or with the D2 bullet it stays under (D2, D3).
+- Review: each narrow test a part of `internal/pairteardown` leaves in the files it owns is on D4's kept list,
+  or is named in the change description with its risk or with the D2 bullet it stays under (D2, D4).
+- Review: each narrow test a part of `internal/fabriccli` leaves in the files it owns is on D5's kept list,
+  or is named in the change description with its risk or with the D2 bullet it stays under (D2, D5).
+- Review: each narrow test a part of `internal/fabriccore` leaves in the files it owns is on D7's kept list,
+  or is named in the change description with its risk or with the D2 bullet it stays under (D2, D7).
+- Review: each narrow test a part of `internal/gitrepo` leaves in the files it owns is on D8's kept list,
+  or is named in the change description with its risk or with the D2 bullet it stays under (D2, D8).
 - Review: the narrow tests a broad step replaces are gone in the same landing as the step,
   and the part holds the content and waits D11 gives it (D1, D11).
 - `TestFinalize_OverRealHub` (tier1) lands nothing when its real gate fails or dirties the tree,
   gates and lands only a tree holding the parent's new commit when the parent moved,
   stops before any merge into the parent when the parent is ahead of or diverged from its upstream,
   and removes ignored leftovers while keeping other files (D3).
-- The three tier2 flows of `internal/pairteardown` assert the additions D4 lists;
-  a tier0 table covers every settlement of `settleClaim` (D4).
+- The three tier2 flows of `internal/pairteardown` assert the additions D4 lists (D4).
+- A tier0 table covers every settlement of `settleClaim` (D4).
 - `TestCommand_PushAndSyncFlow` (tier1) covers adding with a parent, adopting a live pair from origin,
   pushing and syncing on one hub,
   and a checkout and a reconcile that each refuse while the records origin is unreachable (D5).
 - No test file of `internal/fabricengine` changes, and its flows pass (D6).
 - The merge, removal, force-push and wrong-target rows D7 keeps pass at tier0 (D7).
 - The six flows of `internal/gitrepo` hold every row D8 says must survive, at tier1 (D8).
-- The code D9 lists is gone, the tree builds, and the dead-code guard names no function of these packages (D9).
+- The code D9 lists for `internal/gitrepo` is gone, the tree builds,
+  and the dead-code guard names no function of the package (D9).
+- The code D9 lists for `internal/fabriccore` is gone, the tree builds,
+  and the dead-code guard names no function of the package (D9).
+- The code D9 lists for `internal/landingshed` is gone, the tree builds,
+  and the dead-code guard names no function of the package (D9).
+- The code D9 lists for `internal/pairteardown` is gone, the tree builds,
+  and the dead-code guard names no function of the package (D9).
 - A tier0 table gives each outcome of `namedConfigKeys` one row (D10).
 - Review: the change description of each part states production lines, test lines, top-level tests and git calls
   before and after, measured as D12 says, with fewer test lines and no more git calls (D12).
-- Review: no doc, pattern background, guard list or comment names a test, test file or function the part deleted (D8, D9).
+- Review: no doc, pattern background, guard list or comment names a test, test file or function the part deleted (D11).
 
 ## Notes for the plan writer
 
