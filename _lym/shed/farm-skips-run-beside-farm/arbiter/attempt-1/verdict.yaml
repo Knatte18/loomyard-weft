@@ -1,0 +1,39 @@
+verdict: resume
+reason: |-
+  The one decision finding, F2, asks whether to accept that the goal's check lacks the figures after the change.
+  I accept the gap.
+  The installed lym is build 4d360175e9ad, which lacks this change, so no run agent can record a real farm call with it.
+  The change's correctness does not rest on that measurement:
+  the new rows of TestFallbacksOverAScriptedFarm let the farm run end only once the local run has started,
+  compare the recorded start with the end of the farm attempt, and check the tests, binaries and counts and the selection of a subtest alone.
+  The description gives the figure before the change, says the effect on a real farm call is not measured, and gives the check to do after installing.
+  The ruling leaves the fixer no work, so I accepted the round instead of continuing it.
+  The round has no open BLOCKING finding, the brief names no refusal and says the live gate is not red,
+  and the code-burler-fix gate call that started after the last commit, 4ad6c1472, had no failed test.
+  F1, the finding the judge gated on, is fixed in 965092e93: I read expectedFarmSkips, and a test the newest record held back is now taken from an older record that did not hold it.
+  No test has a case of its own for F1 or F4, as the fixer's report says; I read both fixes and ran no test.
+verbs:
+  - |-
+    lym loom circling accept farm-skips-run-beside-farm --why "F2 ruled: accept the gap. The figures after the change need this version installed, which no run agent can do; the scripted-farm rows of TestFallbacksOverAScriptedFarm prove the overlap and the subtest selection, the description says the effect on a real farm call is not measured, and the measurement is filed as follow-up. F1 and F3 to F10 are fixed, no BLOCKING finding is open and the gate passed on 4ad6c1472."
+rulings:
+  - finding: F2
+    call: |-
+      Accept the gap: the change lands without the figures of a real farm call after it, since they need this version installed; the scripted-farm test shows the overlap, and the description gives the check to do after installing.
+    follow_up:
+      title: |-
+        Measure the local run of the tests a farm skips on two landing gates after installing the change
+      body: |-
+        The task farm-skips-run-beside-farm starts the tests a farm is expected to skip beside the farm run.
+        Its goal asks for gate records that show the overlap, and the tests and test binaries started before and after.
+        The run could not give the figures after the change, because the installed lym lacked it.
+
+        Once a version with the change is installed, let two landing gates pass on the same farm machine.
+        The first records the list of skipped tests, so read the second in `lym gate report`:
+
+        - In its `tier_runs` rows, `skipped_rerun_start` should lie before `start` plus `wall_seconds`, which is when the farm part ended.
+        - In its `calls` row, compare `skipped_rerun_tests` and `skipped_rerun_binaries` with the 154 tests in 6 binaries that most landing gates of 2026-12-23 started before the change.
+
+        If the local part still starts after the farm part, or the test count has not dropped, the expected list or the subtest selection does not work on a real farm call.
+      labels:
+        - gate
+        - farm
