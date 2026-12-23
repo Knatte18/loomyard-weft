@@ -1,0 +1,17 @@
+{
+  "slug": "landing-solo-paths-and-outage",
+  "handle": "T1",
+  "title": "Batch the landings that still land alone, and hold the landing lock through a farm outage",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "31ce8104e63e91c0e179a925e461a350420cd44a",
+  "landing_time": "2026-12-23T17:43:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
