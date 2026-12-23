@@ -1,0 +1,64 @@
+{
+  "session_id": "e8d71bc4-6407-4430-8f7e-2ce666c50813",
+  "row": "Sampler-Session",
+  "role": "sampler",
+  "model": "claude-opus-5-6",
+  "engine": "claude",
+  "input_tokens": 122,
+  "cache_write_tokens": 468337,
+  "cache_read_tokens": 2278762,
+  "output_tokens": 113944,
+  "cost_usd": 2.400677245,
+  "started": "2026-12-23T17:41:52Z",
+  "ended": "2026-12-23T19:06:43Z",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 28,
+      "cache_write_tokens": 165255,
+      "cache_read_tokens": 312307,
+      "output_tokens": 92875,
+      "cost_usd": 0.07022024499999999
+    },
+    {
+      "model": "claude-opus-5-6",
+      "input_tokens": 94,
+      "cache_write_tokens": 303082,
+      "cache_read_tokens": 1966455,
+      "output_tokens": 21069,
+      "cost_usd": 2.330457
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a219dc976e7c4a62d.jsonl",
+      "role": "sampler-subagent",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 44690,
+      "cache_read_tokens": 50840,
+      "output_tokens": 20648,
+      "cost_usd": 0.01641945
+    },
+    {
+      "id": "agent-aa7e908e84069786c.jsonl",
+      "role": "sampler-subagent",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 52117,
+      "cache_read_tokens": 51451,
+      "output_tokens": 28288,
+      "cost_usd": 0.021173934999999998
+    },
+    {
+      "id": "agent-ae3f84ea5b0b31617.jsonl",
+      "role": "sampler-subagent",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 12,
+      "cache_write_tokens": 68448,
+      "cache_read_tokens": 210016,
+      "output_tokens": 43939,
+      "cost_usd": 0.03262686
+    }
+  ]
+}
