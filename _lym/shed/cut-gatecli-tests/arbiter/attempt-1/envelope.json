@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "F2 is the only decision finding, and it is ruled an accepted gap that leaves no fixer work.\nThe board entry asks for one live farm for the flows that can share it, instead of one per test.\nThe live flows already run in two groups with one farm each, TestFarmLeaseFlowsOnOneLiveFarm and TestFarmWorktreeFlowsOnOneLiveFarm.\nBoth groups were one test on one farm until commit 34b2b4896 split them on purpose, because one farm made one long serial flow.\nThat commit timed tier2 at 71.2 and 71.4 s before and 53.4 and 57.6 s after, at a point before its last test moves.\ndocs/research/speed/test-speed-deep-analysis-2026-12-10/report.md gives the same cause.\nMerging them again would undo that split to save one hub, one pairing and one farm server start;\nthe servers of the test binary already share the toolchain and these flows' caches.\nNo run was made to measure the merge, and the review could not show that the flows hold on one farm.\nThe overlap with the branch peer-join-and-roles is not the ground for this ruling, since that branch changes only three lines of farmrun_integration_linux_test.go.\nF1 and F3 were fixed in the round, by 539c694e5 and 5431154e8, and I read both diffs.\nThe round has no open BLOCKING finding, no refusal and no red live gate, so it is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept cut-gatecli-tests --why \"F2 ruled an accepted gap: the live farm flows already share one farm per group, and 34b2b4896 split them over two farms on purpose, since one farm made one long serial flow. F1 and F3 are fixed, no BLOCKING finding is open and the gate is green, so no fixer work is left.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/cut-gatecli-tests/_lym/shed/cut-gatecli-tests/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/cut-gatecli-tests/_lym/shed/cut-gatecli-tests/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step cut-gatecli-tests --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap and keep the code: the live farm flows already share one farm per group, and commit 34b2b4896 split them over two farms on purpose because one farm made one long serial flow; the change description gives this as the reason the live farm tests are left alone, in place of other work changing the same files."
+    }
+  ]
+}
