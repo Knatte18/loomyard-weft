@@ -54,7 +54,7 @@
       "id": 2982,
       "handle": "P3",
       "slug": "unattended-nights",
-      "title": "Neve and Septim run full auto overnight with no one watching",
+      "title": "Neve and Septim run full auto whenever the operator is away, day or night",
       "kind": "project",
       "labels": [
         "feature",
@@ -66,10 +66,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings",
+      "brief": "A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour",
       "body": "",
       "created": "2026-12-17T09:56:29Z",
-      "revised": "2026-12-17T10:24:59Z",
+      "revised": "2026-12-23T18:11:54Z",
       "lane": "fast"
     },
     {
