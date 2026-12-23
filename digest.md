@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:50:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:50:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## U1 septim-memory-test
-
-- 12-23 17:50 board-write by ly:orch: changed U1 septim-memory-test: body, title, because second toolchain crash on Septim the same day
-- 12-23 14:29 board-write by ly:triage: changed U1 septim-memory-test: triage_skip, because septim-memory-test is labelled user, which entry-types makes never a task, and its step needs the operator at the machine
-- 12-23 14:28 board-write by ly:orch: created U1 septim-memory-test (note), because a gate run on Septim crashed in the Go toolchain with a pointer one bit off, and only the operator can test the memory of that machine
 
 ## gate-outputs-agents-guess-at
 
+- 12-23 17:50 settle by ly:RELAY: relayed ly:orch's answer to question #11175 to ly:gate-outputs-agents-guess-at:code-burler-fix, because the orch answered the forward of the question
 - 12-23 17:50 settle by ly:RELAY: handed question #11175 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry and the decision record (Goal only; Scope, Decisions and Constraints are empty, and the run has no plan directory) say nothing about where the verify gate runs, about the farm machine septim, or about its Go build cache. The asker wants either a repair of septim (such as clearing its Go build cache) or this run's verify placed on the local machine. Both need a view beyond this run, of a shared farm machine or of gate placement, and the repair may need the operator's hands, so it is the orch's to decide. The asker reports (not verified here) that the vet tier0 compiler panic in internal/hubforge reproduced 3 times on septim, that the same vet and 'lym gate test --gate code-burler-fix --host local' pass locally on HEAD 636837b2b, and that it has no code change to make. It infers, without proof, a fault on septim.
 - 12-23 17:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:49 settle by ly:RELAY: started an answerer for question #11175 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
@@ -19,6 +14,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 17:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation: the one open BLOCKING entry, join-parts-slot-wait-per-part (F8), is not deferred by the fixer report, the accept is closed and the segment's continue is open, so one more round checks the fix.
 - 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
+
+## U1 septim-memory-test
+
+- 12-23 17:50 board-write by ly:orch: changed U1 septim-memory-test: body, title, because second toolchain crash on Septim the same day
+- 12-23 14:29 board-write by ly:triage: changed U1 septim-memory-test: triage_skip, because septim-memory-test is labelled user, which entry-types makes never a task, and its step needs the operator at the machine
+- 12-23 14:28 board-write by ly:orch: created U1 septim-memory-test (note), because a gate run on Septim crashed in the Go toolchain with a pointer one bit off, and only the operator can test the memory of that machine
 
 ## F1 test-cut-fault-study-decisions
 
