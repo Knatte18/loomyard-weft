@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:53:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:53:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 test-cut-fault-study
+
+- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, because short or holds other work back
+- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
+- 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
+- 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
 
 ## T11 launcher-full-names
 
@@ -20,12 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:53 board-write by ly:orch: changed T13 session-windows-and-env: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: changed T13 session-windows-and-env: profile none → light, because three small changes
 - 12-22 14:21 board-write by ly:orch: created T13 session-windows-and-env (task); merged B3 viewer-left-on-empty-shell into session-windows-and-env; merged E2 paused-run-window-after-restart into session-windows-and-env; merged E3 scribe-reminder-switch into session-windows-and-env, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
-
-## T10 test-cut-fault-study
-
-- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
-- 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
 
 ## T21 weaver-takes-added-cards
 
