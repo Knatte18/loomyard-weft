@@ -79,7 +79,9 @@
 - `internal/gatecli#peerPolicy`
 - `internal/gatecli#peerLink.stayWhenPeerIsAtItsCap`
 - `internal/gatecli#TestFarmPair`
+- `internal/gatecli#TestPeerLinkFlows`
 - `internal/gatecli#TestFarmLackingWarning`
+- `internal/machinecli#serveOwnUser`
 - `internal/farmlive_test#farmUserOptions`
 - `internal/farmlive_test#approve`
 - `internal/gateslot#Config`
@@ -120,7 +122,7 @@ Its refusal of an unapproved machine goes with the argument.
 The scheduler grants by the sender's priority, then arrival, inside the pool alone, so `request`, `resize`, `leaseSlots` and `admit` lose the share.
 `connection.answerLease` drops the branch that queues a lease again when its peer is over its cap.
 The queue report names the pool's free slots; `scheduler.report` keeps its peer argument, which marks the peer's own runs.
-Every caller of a re-signed member is listed above.
+Every caller of a re-signed member is listed above, and every literal that sets `Peer.Slots` or `PolicyPeer.Slots`.
 
 Reworded texts, found with `grep -rnE 'sum of the (caps|slots)|approved (caps|slots)|slot cap|--slots' --include=*.go --include=*.md lymnet internal docs`:
 they say the pool where they said a sum of caps, and no re-approve command names `--slots`.

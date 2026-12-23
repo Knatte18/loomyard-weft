@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -25,11 +25,12 @@ The other ways to learn a peer, the trust of its orch and the list follow.
 5 — role-decides-runs — let the role decide what a machine sends, serves and starts
 6 — leave-block-and-forget — replace the revoke with leave, block and forget
 7 — peers-learned — link joined machines with no approval and drop offers and approvals
-8 — join-round-and-release-key — ask the peers before the yes and pin the release key they name
-9 — join-over-ssh — link two machines over the operator's SSH login
-10 — wsl-status-feed — feed a WSL distribution its Windows host's tailnet status
-11 — orch-trust-per-machine — trust a linked machine's orch only when the operator named it
-12 — peer-list-both-ways — show each peer's role, link and possible runs
+8 — peers-placement — place a run by the peer's own half of the role
+9 — join-round-and-release-key — ask the peers before the yes and pin the release key they name
+10 — join-over-ssh — link two machines over the operator's SSH login
+11 — wsl-status-feed — feed a WSL distribution its Windows host's tailnet status
+12 — orch-trust-per-machine — trust a linked machine's orch only when the operator named it
+13 — peer-list-both-ways — show each peer's role, link and possible runs
 
 ## Shared Decisions
 
@@ -48,8 +49,9 @@ The other ways to learn a peer, the trust of its orch and the list follow.
   `--farm-for` replaces its list, so a step that names it on this machine lists every machine covered already,
   and one for another machine says to keep the names there.
 - **Hubs and ports.**
-  A farm takes any hub of a covered sender. The hubs a sender's word names only pin the loopback ports and carry the packages.
-  The check of those hubs at the lease comes with D7, and the farm connections over an SSH link with D6; both are outside this part.
+  A farm takes a covered sender's work only for a hub the sender named, by its approval until card 7 and by its word after.
+  Those hubs also pin the loopback ports and carry the packages.
+  D7's check of the hubs a link names replaces this one, and the farm connections over an SSH link come with D6; both are outside this part.
 - **What stays out.**
   `--relay`, the join of a machine on the local network, the glossary lines `role` and `relay`,
   the farm user's script of D15 step 3 and the `lym gate farm` verbs belong to later parts, and no card names them as existing.

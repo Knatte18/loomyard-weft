@@ -77,7 +77,8 @@ that test is `tier0` and gains under 0.2 seconds.
 The two `doc.go` files of `farmwire` and `peerservice`, and the Peers section of `docs/gate-farm.md`, describe the handshake once each;
 `farmwire/doc.go` drops its sentence that the peer exchange is part of the frozen handshake.
 
-What it lets through: any process that reaches the port learns this machine's name, one public key and nothing else before a proof.
+What it lets through: any process whose connection the peer service admits learns this machine's name,
+its public keys for the name and the key it claims, and the release key it trusts, and nothing else before a proof.
 
 **ImpactSummary:** The wire format between two peer services changes, so services of two builds no longer talk; every farm connection keeps its MAC.
 

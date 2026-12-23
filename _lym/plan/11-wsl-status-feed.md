@@ -1,4 +1,4 @@
-# Card 10 — A WSL distribution reads its Windows host's tailnet status
+# Card 11 — A WSL distribution reads its Windows host's tailnet status
 
 **Create:**
 - `lymnet/tailnet/feed.go`
@@ -55,12 +55,13 @@
 - `internal/peercli#TestPeerJoin`
 - `docs/gate-farm.md`
 - `pattern/PATTERN-peer-join.md`
+- `pattern/PATTERN-lym-files.md`
 
 **After:**
 - `4-join-with-a-role`
 - `7-peers-learned`
-- `8-join-round-and-release-key`
-- `9-join-over-ssh`
+- `9-join-round-and-release-key`
+- `10-join-over-ssh`
 
 **Intent:** D4 whole: a WSL distribution learns peers by dialling them from its host's status, and records no caller the port proxy hides.
 
@@ -95,6 +96,9 @@ With `HiddenSource`:
   a blocked key is told of the block, and any other caller is told what message 2 holds and the word unlearned.
 - `ErrStaleFeed` dials no one, closes no link and keeps every entry; the round says so once in the log, and `lym peer list` names the feed,
   with `schtasks /run /tn "lym tailnet feed"` on the Windows host as the way forward, else the Windows script once more.
+  On an own-user machine, which gets no Windows script, the log and `lym peer list` name `lym peer join --ssh <destination>`
+  or a `tailscale` of its own in place of the feed, after which the peer service must start again,
+  by `systemctl --user restart` of its unit.
 - `hostAddress` is the host's tailnet address from the feed, so the word of a WSL farm names a destination whichever side dialled.
 
 **The join.** On a WSL machine with no `tailscale` of its own, no own-user mode, no `--own-user`
@@ -107,6 +111,10 @@ A WSL farm paired today stops there too and is asked for the script, before its 
 The `deps` seam `ownTailscale`, `tailnet.Installed` in production and false in `newHarness`, answers whether the distribution has its own.
 On one that lacks the farm user, a later `--farm-for` is recorded, and the full script is printed as the lacking root step.
 An own-user WSL machine with no `tailscale` gets no script; the join names `lym peer join --ssh <destination>` as its way to link.
+
+`pattern/PATTERN-lym-files.md` adds the status feed file to the bullet of the peers directory,
+and says there that any WSL machine that gets the Windows script holds it, where it says a farm machine in WSL.
+The sentence on the farm window's script then names a farm machine in WSL itself, since the feed form writes none.
 
 Tests:
 
@@ -125,4 +133,4 @@ That user already holds the peer record and every key.
 
 **ImpactSummary:** Every WSL farm runs its Windows script once more; the peer service in WSL dials, and records no caller it cannot place.
 
-**Commit:** 10: feed a WSL distribution its host's tailnet status
+**Commit:** 11: feed a WSL distribution its host's tailnet status

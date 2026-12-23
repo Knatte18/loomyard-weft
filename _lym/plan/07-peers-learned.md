@@ -14,8 +14,6 @@
 - `plan:lymnet/peerengine#RecordPeerWord` -> `func RecordPeerWord(dirs Dirs, peer string, word Offer, farmUser bool) (PolicyWrite, error)`
 - `plan:lymnet/peerengine#RecordBlockedBy` -> `func RecordBlockedBy(dirs Dirs, peer string) error`
 - `plan:lymnet/peerengine#renamePeerKey` -> `func renamePeerKey(dirs Dirs, from, to string) error`
-- `plan:lymnet/farmcore#PeerNotFarming` -> `const PeerNotFarming PeerBar = 7`
-- `plan:lymnet/farmcore#PeerBlocksUs` -> `const PeerBlocksUs PeerBar = 8`
 - `plan:lymnet/testkit/farmkit#LinkPeer` -> `func LinkPeer(t testing.TB, dirs peerengine.Dirs, farmUser bool, word peerengine.Offer)`
 
 **Edit:**
@@ -64,7 +62,6 @@
 - `lymnet/peerservice_test#meetingsOf`
 - `lymnet/peerservice_test#wantMeetings`
 - `lymnet/peerservice_test#TestDiscoveryBindsOnlyTheTailnetAddressesItReadAndAnswersOnlyItsOwnUser`
-- `lymnet/farmcore#PeerEntry`
 - `lymnet/farmcore#PeerChoice`
 - `lymnet/farmcore#ChoosePeer`
 - `lymnet/farmcore/doc.go`
@@ -164,6 +161,12 @@
 - `cmd/lym#TestFarmRunRoute`
 - `cmd/lym#allowedNetworkEncoders`
 - `cmd/lym#excludedModules`
+- `cmd/lym#removedVerbs`
+- `internal/gateslot/doc.go`
+- `internal/gateslot#Config`
+- `internal/gateslot#retiredFarmSlots`
+- `internal/gateslot#retiredFarmSlotsKey`
+- `internal/farmlive_test#farmUserOptions`
 - `docs/gate-farm.md`
 - `docs/overview.md`
 - `docs/languages.md`
@@ -200,6 +203,9 @@
 - `lymnet/peerengine#ErrTwoPendingOffers`
 - `lymnet/peerengine#ErrPendingFull`
 - `lymnet/peerengine#ensureUnmarkedKey`
+- `lymnet/peerengine#pendingCap`
+- `lymnet/peerengine#sourceCap`
+- `lymnet/peerengine#pendingExpiry`
 - `lymnet/peerengine_test#offerToken`
 - `lymnet/peerengine_test#approveFarmPeer`
 - `lymnet/peerengine_test#recordPending`
@@ -277,6 +283,7 @@ An empty node id, in a block, an entry or a sighting, matches nothing.
    It becomes `Proven`, and a missing node id is filled when the status vouches.
    A new name moves the entry to that name, unless another entry holds it; the entry then keeps its old name.
    The move carries the flags of the join, the key file through `renamePeerKey`, and the key line under the new name.
+   `renamePeerKey` replaces a file `DiscoveryKey` made for the new name and drops that name's mark.
 3. A name an entry holds under another key is refused when that entry is `Proven`.
    An entry not yet proven takes the new key from the same node id alone; its join flags drop, and the entry keeps in `Unbound` which ones.
    `lym peer list` says so with the join that names the machine again, and the next `Join` that names the list clears it.
@@ -306,13 +313,7 @@ A blocked machine with an open link gets one `PeerVerdict` that names the block 
 `SyncLinkLine` keeps a line for an own-user peer that farms for this machine while this machine joined with `--send`, and for no other.
 The peer service calls it after `RecordPeerWord`; `Dirs.Lym` and `Dirs.AuthorizedKeys` reach it through `Host.Peers`, and `runPeerServiceMode` sets them.
 
-**Placement.** `PeerEntry` gains `Farms` and `BlockedBy`.
-`ChoosePeer` skips a listed peer whose word says it does not farm for this machine, and answers `PeerNotFarming` when that leaves none.
-`PeerBlocksUs` is the answer when every linked candidate blocks this machine.
-`peerCause` names the farm machine and `lym peer join --farm-for` there for the first,
-with this machine added to the ones the farm covers already, since the flag replaces its list;
-and `lym peer block <this machine> --remove` there for the second.
-`PeerNoneLinked` names `lym peer join` on the other machine.
+**Refusals of placement.** `PeerNoneLinked` names `lym peer join` on the other machine.
 `PeerUnreachable`, a peer whose word named no farm-user destination, names `lym peer start` there and the root steps it prints,
 or `lym peer join --own-user` there and that machine in `gate.farm.peers` here.
 The idle warning of `loop.refresh` names its cause and joining the machine to the tailnet untagged.
@@ -353,24 +354,26 @@ Of the renamed pending test, the key cap stays with the same literals and the pe
   a renamed machine that proves its key keeps its entry, dialling and dialled;
   a machine blocked while linked has its link ended and holds `BlockedBy`,
   and when it comes back under a new name on the same node it stays out and holds `BlockedBy` still.
-- `TestChoosePeer`, `TestFarmBar` and `TestChoosePeerFarm`, `tier0`: a peer that does not farm for this machine, and one that blocks it,
-  each naming the machine to change.
 - The other listed `tier0` tests change fixtures or wording and add no time; together this card adds under 0.6 seconds.
 
-**Texts.** The search is ``grep -rniE 'approv|pairing code|peer offer|pending offer|token flow' lymnet internal/{peercli,gatecli,machinecli,creelcli,creelengine,viewcli,hubview,shellguard,stopclass,relayengine,heddleengine,lymdirs} cmd/lym docs pattern contracts``,
+**Texts.** The search is ``grep -rniE 'approv|pairing code|peer offer|pending offer|token flow' lymnet internal/{peercli,gatecli,machinecli,creelcli,creelengine,viewcli,hubview,shellguard,stopclass,relayengine,heddleengine,lymdirs,gateslot,farmlive} cmd/lym docs pattern contracts``,
 without the Slack relay's own `lym approve`, plan approval and autorun.
 Every remaining hit on a peer says linked, joined or covered, file header comments and `confirmPrompt` included.
 The `deps` seams `tailnet`, `hostName`, `sshdAnswers` and `ask` go with their last reader. `stopclass`'s example becomes `lym peer join`, and with it the autonomy row in `docs/overview.md`.
 The glossary files take the lines `peer`, `opt-in` and `peer service` word for word from D16 and lose `pairing code`;
 the core file takes each line it holds today.
 The guard row drops `approve`.
+The `removedVerbs` table of `cmd/lym` gains `lym peer offer`, `lym peer approve`, `lym peer revoke` and `lym peer serve`,
+so `TestRemovedVerbs_NamedNowhere` holds that no way forward names them.
 `pattern/PATTERN-peer-join.md` replaces its Discovery and yes sections with what this card holds and the renamed test,
 `pattern/PATTERN-gate-farm.md` changes no rule but the test and wording it names, and the other pattern files name the renamed test and the key store.
 
 What it lets through: any opted-in, untagged machine of the operator's tailnet user becomes a peer with no yes on this machine.
 The bound is the role: a run needs `--farm-for` on the farm and `--send` on the sender, and `RecordPeerWord` can grant neither.
 A key line it writes runs `lym peer link` alone.
-A caller that completes a proof leaves one key file per name it gives, past the cap; that is D4's rule, and only the ports' own admission bounds it.
+A caller that completes a proof leaves one key file per name it gives, past the cap, as D4 has it.
+Off WSL only the operator's own untagged nodes can do so;
+behind the WSL port proxy any process that reaches the port can, and nothing bounds the number of files.
 
 **ImpactSummary:** The pairing flow is replaced end to end; every fixture that approved a peer now links one, and every message that named an approval changes.
 

@@ -1,4 +1,4 @@
-# Card 11 — A linked machine's orch is trusted only when the operator named it
+# Card 12 — A linked machine's orch is trusted only when the operator named it
 
 **Edit:**
 - `lymnet/peerservice#MachineMail`
@@ -54,4 +54,4 @@ What it lets through: less than today. The one way to trust is the operator's ye
 
 **ImpactSummary:** Mail of a linked machine loses its trusted stamp until the operator names it; the carrier interface gains one argument with two implementers.
 
-**Commit:** 11: trust a linked machine's orch only when the operator named it
+**Commit:** 12: trust a linked machine's orch only when the operator named it

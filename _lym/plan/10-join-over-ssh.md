@@ -1,4 +1,4 @@
-# Card 9 — `lym peer join --ssh` links two machines over the operator's login
+# Card 10 — `lym peer join --ssh` links two machines over the operator's login
 
 **Create:**
 - `internal/peercli/admit.go`
@@ -23,6 +23,8 @@
 - `plan:lymnet/peerengine#ForgetPeer`
 - `lymnet/peerengine#SyncLinkLine`
 - `lymnet/peerengine#linkLine`
+- `plan:lymnet/peerengine#renamePeerKey`
+- `pattern/PATTERN-lym-files.md`
 - `lymnet/peerengine/doc.go`
 - `plan:lymnet/peerengine_test#TestLearningAPeerFollowsItsProvenKey`
 - `lymnet/farmcore#PeerEntry`
@@ -75,7 +77,8 @@
 - `2-encrypted-peer-link`
 - `6-leave-block-and-forget`
 - `7-peers-learned`
-- `8-join-round-and-release-key`
+- `8-peers-placement`
+- `9-join-round-and-release-key`
 
 **Intent:** D5 for the link. Farm connections over it come with D6, so a machine linked only over SSH exchanges releases and mail,
 and no run goes to it or comes from it.
@@ -91,12 +94,21 @@ The confirmed key stands in that file, which becomes `HostKeyPath` once the link
 The session stays open across the yes:
 
 1. The far `admit` prints one JSON line: its name, its key for the caller, its role halves and its release key. It records nothing yet.
-2. The join shows them beside the round of card 8, whose release-key rules count this key too, and takes its one yes.
+2. The join shows them beside the round of card 9, whose release-key rules count this key too, and takes its one yes.
    It says so when the far machine trusts no release key and this machine's key would be pinned there.
+   The machine behind `--ssh` counts as found in this join, so `--farm-for` and `--trust-orch` may name it,
+   and the flags bind to the entry `AdmitPeer` records.
 3. After the yes it sends its own `Offer` as one line, and the far side records and answers `done`.
    An answer of no closes the session, and the far side then records nothing.
 
+Each side records the key the other keeps for it, found as the exchange of card 7 finds it,
+so a rename of either machine replaces no key:
+the join looks up the key of step 1 and then the far machine's name, for the key its `Offer` carries;
+`admit` looks up the key of that `Offer` and then the caller's name,
+and its `done` line carries the key it keeps there, which the join records in place of the key of step 1.
+
 `AdmitPeer` records the entry as `Proven` at once, on both sides.
+A key an entry already holds is that peer: the entry takes the new name as `LearnPeer` rule 2 has it, and gains the `SSHLink`.
 A changed key under a known name is taken here, since the operator's login vouches for it; the entry's join flags then drop, and the text says so.
 A blocked machine is refused on the side that blocks it, naming `lym peer block <machine> --remove`.
 At 64 entries it is refused, naming `lym peer block <machine>`, or `lym peer leave` on a machine no longer used.
@@ -117,6 +129,8 @@ The socket lies in the peers directory, mode 0700, so only the operator's user r
 `Discovery.Run` listens on it, and an exchange that arrives there is served only for a proven key an entry with `Admitted` holds; nothing is learned over it.
 `loop.dialSSHPeers` keeps a session to each entry with a destination that has no link, once a round,
 with that peer's key, `StrictHostKeyChecking=yes`, `BatchMode=yes` and `HostKeyPath` as the only known-hosts file.
+A rename moves the `HostKeyPath` file with the key file, through `renamePeerKey`,
+so the next session finds the confirmed host key under the new name.
 `Discovery.DialSSH` is the seam for it, and nil means `dialSSH`.
 `heldLink` says which way it came, so a tailnet status that no longer lists an address ends no SSH link.
 A tailnet link to the same machine wins over an SSH one, which then closes.
@@ -133,17 +147,20 @@ The entry of `PATTERN.md` becomes this line, and `pattern/PATTERN-peer-join.md` 
 - `PATTERN-peer-join` — Joining a peer: only the operator's `lym peer join` at a terminal; keys only from their untagged tailnet nodes, SSH or a linked relay, proven on every connection; a LAN announcement links nothing; release key pinned only in a join; farm keys only via `AuthorizedKeysCommand`. (test) — [background](pattern/PATTERN-peer-join.md)
 ```
 
+`pattern/PATTERN-lym-files.md` adds the link socket and each peer's host key file to the bullet of the peers directory.
+
 Tests:
 
 - `TestPeerJoin`, `tier0`: two harnesses joined through an in-process `sshAdmission` that runs `runAdmit` over pipes:
-  both record each other and the far one holds the key line; a no leaves both as they were; a far machine with no join is refused naming the verb;
+  both record each other, the far one holds the key line, and `--trust-orch` with the far machine's name leaves its entry with `TrustOrch`; a no leaves both as they were; a far machine with no join is refused naming the verb;
   a far machine that trusts no release key pins the shown one;
-  a second join of a machine with a new key takes the key and leaves neither `Farmed` nor `TrustOrch` set.
+  a second join of a machine with a new key takes the key and leaves neither `Farmed` nor `TrustOrch` set;
+  a join after either machine was renamed leaves each side's recorded key the one the other signs with.
 - `TestChoosePeer` and `TestFarmBar`, `tier0`: an own-user peer linked over SSH alone, named in `gate.farm.peers`, is barred with that cause.
 - `TestPeerVerbs`, `tier0`: `admit` under a strand and outside an SSH login refused.
 - `TestPeerLinkServesOnlyALinkedSendersHub`, `tier0`: the word `peer` for an entry without `Admitted` is refused.
 - `TestLearningAPeerFollowsItsProvenKey`, `tier0`: its rename row links the machine over SSH with `Dirs.Lym` and `Dirs.AuthorizedKeys` set,
-  and asserts the key line under the new name alone.
+  and asserts the key line and the host key file under the new name alone.
 - `TestJoinedMachinesLinkAndNoOtherDoes`, tier1: a service whose `DialSSH` reaches the other's socket links with no tailnet,
   and a proven but unadmitted key on the socket is refused.
 - `TestRows_PatternsDenyAndAllow`: `lym peer admit neve` denied.
@@ -154,4 +171,4 @@ The bound is that login, the strand refusal and the guard row, and the key line 
 
 **ImpactSummary:** One new verb, one new flag and one word of the forced command; the peer service gains a unix socket and an outgoing ssh session per such peer.
 
-**Commit:** 9: link two machines over the operator's SSH login
+**Commit:** 10: link two machines over the operator's SSH login

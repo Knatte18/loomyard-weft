@@ -9,7 +9,7 @@
 - `plan:lymnet/peerengine#BlockPeer` -> `func BlockPeer(dirs Dirs, peer string, farmUser bool) (Dropped, PolicyWrite, error)`
 - `plan:lymnet/peerengine#UnblockPeer` -> `func UnblockPeer(dirs Dirs, peer string, farmUser bool) (PolicyWrite, error)`
 - `plan:lymnet/peerengine#ForgetPeer` -> `func ForgetPeer(dirs Dirs, peer string, farmUser bool) (Dropped, PolicyWrite, error)`
-- `plan:lymnet/farmcore#AdmitPeerBlocked` -> `const AdmitPeerBlocked Admission = 5`
+- `plan:lymnet/farmcore#AdmitPeerBlocked` -> `const AdmitPeerBlocked Admission = 6`
 - `plan:internal/peercli#runLeave` -> `func runLeave(ctx context.Context, out io.Writer, d deps) int`
 - `plan:internal/peercli#runBlock` -> `func runBlock(ctx context.Context, out io.Writer, d deps, peer string, remove bool) int`
 - `plan:internal/peercli#runForget` -> `func runForget(ctx context.Context, out io.Writer, d deps, peer string) int`
@@ -28,6 +28,7 @@
 - `lymnet/farmserve#connection.admit`
 - `lymnet/farmserve#SubordinateIDs.identityOfPeer`
 - `lymnet/farmserve/doc.go`
+- `lymnet/farmserve#TestALeaseThatWaitedIsAnsweredByThePolicyAsItThenReads`
 - `lymnet/farmserve_test#TestARevokedKeysHeldForwardKeepsItsPortsParked`
 - `lymnet/peerservice_test#TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending`
 - `lymnet/testkit/farmkit#setPeers`
@@ -68,6 +69,9 @@ None deletes a key file.
 - `lym peer leave` clears `Joined`, `Send`, `FarmAll` and every peer; blocks, kept-off rows, pool, mode and SSH port stay.
   It then stops and disables the units of the peer service and the farm server through `UserUnits.Disable`.
   For a process outside its unit it names the command that ends it.
+  On a farm-user machine the farm server runs as the farm user, so the leave cannot stop it:
+  it says that the server gives no lease from now on, and names the root command that ends it,
+  `sudo pkill -u <farm user> -f '^<install dir>/'`, with `netdirs.FarmUserName` and `netdirs.FarmInstallDir`.
   A peer service outside its unit also ends by itself at its next round, since the record has no join.
   It says that `lym peer join` opts the machine in again.
   On a machine that has not joined it does the same steps for what is left: an earlier build's approvals and key lines, and units still enabled.
@@ -82,6 +86,8 @@ The farm server's unit is disabled and not stopped, through `UserUnits.Disable` 
 the server gives no lease meanwhile, since the policy says so, and no boot or `lym machine start` brings it back.
 Both verbs print what they dropped and name the step that serves the machine again, in the words of `FarmForCommand` with every machine still covered.
 After a block that text names `lym peer block <machine> --remove` first.
+With `FarmAll` set no farm coverage drops, so the text names no `--farm-for`:
+after a block it names `--remove` alone, and after a forget it says that the machine is served again once it is learned.
 A `forget` lets an online machine be learned again within a minute, so the refusals of `lowestFreePort` and `identityOfPeer`
 name `lym peer block <machine>`, or `lym peer leave` on the machine no longer used.
 
@@ -101,6 +107,7 @@ Tests, `tier0` unless a listed one is a tier1 flow, under 0.4 seconds together, 
   the revoke rows go.
 - `TestStart_StartsTheFarmServerOnlyWhileItServesAPeerAsThisUser` already holds that a machine with no join starts nothing.
 - `TestAdmit`: a blocked peer while the farm half is off too. `TestPolicyFileFollowsEveryChange`: a block, its removal and a forget, with the own key file still there.
+- `TestALeaseThatWaitedIsAnsweredByThePolicyAsItThenReads`: a row with `OwnUser` set whose record blocks the peer.
 - `TestRows_PatternsDenyAndAllow`: `forget`, `block septim --remove` and `block --remove septim` denied; `block septim` and `leave` allowed.
 - `TestPeerLinkFlows` runs `lym peer block` where it ran the revoke.
 

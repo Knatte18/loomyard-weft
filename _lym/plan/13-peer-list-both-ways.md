@@ -1,4 +1,4 @@
-# Card 12 — `lym peer list` shows the runs possible each way
+# Card 13 — `lym peer list` shows the runs possible each way
 
 **Create:**
 - `internal/peercli/runs.go`
@@ -24,8 +24,9 @@
 **After:**
 - `5-role-decides-runs`
 - `7-peers-learned`
-- `9-join-over-ssh`
-- `10-wsl-status-feed`
+- `8-peers-placement`
+- `10-join-over-ssh`
+- `11-wsl-status-feed`
 
 **Intent:** The list of D14, without the relay and the machines of the local network, which D17 and D18 bring.
 
@@ -35,7 +36,7 @@ Per peer it shows the name, the peer's role as its word gave it, and the kind of
 It then shows the runs each way, from `peerRuns`, each either `possible` or its cause and way forward:
 
 - Runs sent there: this machine has no send half, the peer does not farm for this machine, the peer blocks this machine,
-  the peer is linked over SSH alone, as `PeerSSHOnly` of card 9 has it, or the peer is away.
+  the peer is linked over SSH alone, as `PeerSSHOnly` of card 10 has it, or the peer is away.
   Whether the current hub sends to it stays with the hub's own lines, which name `gate.farm.enabled` and `gate.farm.peers` by their full keys.
 - Runs taken here: this machine does not farm for the peer, the peer's word has no send half, or the peer is away.
 
@@ -55,4 +56,4 @@ asserting the machine and the flag each cause names; and a record of today's bui
 
 **ImpactSummary:** The JSON of `lym peer list` and one row of the farm panel change shape; no decision reads either.
 
-**Commit:** 12: show each peer's role, link and possible runs in lym peer list
+**Commit:** 13: show each peer's role, link and possible runs in lym peer list

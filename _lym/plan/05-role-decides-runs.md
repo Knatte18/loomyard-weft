@@ -7,8 +7,16 @@
 - `plan:lymnet/farmserve#UserUnits.Disable` -> `func (u UserUnits) Disable(ctx context.Context, name string, stop bool) error`
 - `plan:lymnet/peerengine#FarmForCommand` -> `func FarmForCommand(covered []string, machine string) string`
 - `plan:lymnet/peerservice#ErrNotJoined` -> `var ErrNotJoined = errors.New("peerservice: this machine has not joined")`
+- `plan:lymnet/peerengine#ReadRecordPolicy` -> `func ReadRecordPolicy(path string) (Policy, error)`
+- `plan:lymnet/farmserve#Options.policy` -> `func (opts Options) policy() (peerengine.Policy, error)`
 
 **Edit:**
+- `lymnet/farmserve#readPolicy` -> `func readPolicy(opts Options) peerengine.Policy`
+- `lymnet/farmserve#writtenPolicy` -> `func writtenPolicy(opts Options) (peerengine.Policy, error)`
+- `lymnet/farmserve#dialer.pinnedPort`
+- `lymnet/farmserve#dialer.serve`
+- `lymnet/farmserve#serveStored`
+- `lymnet/farmserve#pruneRevokedPeers`
 - `lymnet/farmcore#PeerFacts`
 - `lymnet/farmcore#ChoosePeer`
 - `lymnet/farmcore#AdmitFacts`
@@ -102,7 +110,6 @@
 
 **Delete:**
 - `lymnet/farmcore#AdmitPeerUnapproved`
-- `lymnet/farmcore#AdmitOriginUnaccepted`
 - `lymnet/peerengine#SetServing`
 - `lymnet/peerengine#RecordPeerServiceStarted`
 - `internal/peercli#runServe`
@@ -118,8 +125,14 @@ The other machine's half joins the sender's check in card 7, once a link carries
 **Farm.** `Record.ServingOff`, `Record.PeerService`, `SetServing` and `lym peer serve` go; `lym peer join` holds what they set.
 `policyOf` writes `serving_off` true unless `Record.Farms`, and lists only the peers `FarmsFor` covers, so sshd's keys command knows no other.
 `approvedPackages` reads the covered peers alone.
-`Admit` refuses in this order: the farm half is off, the peer is not covered, the row rules as today.
-The origin check goes, since D7 brings the check of the hubs a link names: a covered peer's hub is taken by the machine alone.
+An own-user server reads its policy from the record through `policyOf`, so the farm half and the coverage hold at every lease in both modes:
+`Options.policy` calls `ReadRecordPolicy` when `OwnUser` is set, and `peerengine.ReadPolicy` of `PolicyFile` otherwise.
+`ReadRecordPolicy` reads a missing or malformed record as `ReadPolicy` reads such a policy.
+`Options.PolicyFile` stays the record path there, since `connection.reportQueue` watches that file.
+`Admit` refuses in this order: the farm half is off, the peer is not covered,
+the pairing's hub is not among the hubs the sender named, the row rules as today.
+The origin check stays until D7's check of the hubs a link names replaces it.
+Its refusal says that the sender has not named that hub yet, and that `gate.farm.peers` on the sender must list this farm.
 `AdmitFacts.PeerApproved` becomes `PeerCovered`.
 `AdmitPeerUncovered` takes the place of `AdmitPeerUnapproved`, and every use of the old name takes the new one.
 Each refusal of `connection.admit` says which half is missing and names the command of `FarmForCommand` on the farm.
@@ -155,11 +168,13 @@ Tests, `tier0` unless a listed one is a tier1 flow, under 0.5 seconds together, 
 - `TestStart_StartsTheFarmServerOnlyWhileItServesAPeerAsThisUser`: not joined and send-only start no farm server, and not joined starts no peer service.
 - `TestPeerStart`: refused before a join. `TestPeerVerbs` loses its serve rows and gains a dropped farm half that disables the unit.
 - `TestALeaseThatWaited…` and `TestRun` read the new wording of the farm half, and `TestDownReason`'s fixture takes it over.
+- `TestALeaseThatWaitedIsAnsweredByThePolicyAsItThenReads` gains a row with `OwnUser` set to an empty value,
+  whose record holds a peer the role does not cover, which is refused.
 - `TestFarmPair`, tier1: a machine that does not send is refused with a destination set.
 - The helper `run` takes `ErrNotJoined` as a clean end.
-- `peerLink.stayUnderOriginAndPeerRefusals` keeps its peer refusal; its origin refusal goes with the check.
+- `peerLink.stayUnderOriginAndPeerRefusals` keeps both refusals, in the new wording.
 
-What it lets through: a covered sender's runs of any of its hubs, where an approval named hubs.
+What it lets through: a covered sender's runs of the hubs the sender named, which its approval holds until card 7.
 The bound is the sender's own `gate.farm.enabled` and `gate.farm.peers`, the farm's `--farm-for` and the farm's sandbox.
 The guard row loses `serve on`, which no longer exists.
 
