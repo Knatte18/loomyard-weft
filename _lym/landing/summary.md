@@ -40,11 +40,15 @@ A deploy on a machine without a release key, and `-dev`, work as before.
 
 ## Tests
 
-`TestSignedDeploy_InstallsAndSignsOnlyAfterAGreenReleaseGate` runs the whole order over a real git checkout and a real build, with the gate's outcome scripted.
-It covers a green and a red gate, each with and without an installed `lym`, a commit landing during the gate and an edit during it.
+`TestSignedDeploy_InstallsAndSignsOnlyAfterAGreenReleaseGate`, in the new `signeddeploy_test.go`,
+deploys to one machine four times over a real git checkout and a real build, with the gate's outcome scripted:
+a red gate with no `lym` installed, a commit landing during the gate, an edit during it, and a green gate.
 No test of the package covered the order of a deploy.
 It replaces `TestReadReleaseSource_TarsTheReleasePluginsTrackedFiles`, whose assertions it makes on the release that is written,
 and the two moved-`HEAD` rows of `TestSignRelease`.
+
+The package's tests now make more git calls than before, since every deploy the test makes calls git and builds a program.
+The rise is stated with `lym gate baseline raise`.
 
 ## Not run
 
