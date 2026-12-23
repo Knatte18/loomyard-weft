@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-23T16:40:13Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cut-fabriccore-push-merge/_lym/landing/summary.md",
+      "at": "2026-12-23T17:03:33Z",
+      "started_at": "2026-12-23T16:40:15Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T17:01:18.189491027Z",
+          "end": "2026-12-23T17:01:18.201171689Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T17:01:18.261115879Z",
+          "end": "2026-12-23T17:03:31.617192649Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T17:03:31.694252898Z",
+          "end": "2026-12-23T17:03:31.701900164Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T17:03:31.797558977Z",
+          "end": "2026-12-23T17:03:31.960186682Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T17:03:32.025222446Z",
+          "end": "2026-12-23T17:03:32.025430926Z"
+        }
+      ]
     }
   ],
   "product": {
