@@ -1,0 +1,16 @@
+{
+  "slug": "weaver-takes-added-cards",
+  "handle": "T21",
+  "title": "Weaver refuses cards a plan amendment adds after its run began",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3f721ef500759bfe62e99e629a7608e3a49ec74a",
+  "landing_time": "2026-12-23T14:34:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
