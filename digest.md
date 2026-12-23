@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:38:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:38:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 cut-fabriccore-small-tables
+
+- 12-23 07:38 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## T16 cut-gitrepo-dead-push-reads
 
