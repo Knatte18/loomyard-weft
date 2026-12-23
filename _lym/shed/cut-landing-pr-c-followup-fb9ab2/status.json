@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-23T20:12:21Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cut-landing-pr-c-followup-fb9ab2/_lym/landing/summary.md",
+      "at": "2026-12-23T20:14:28Z",
+      "started_at": "2026-12-23T20:12:22Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T20:13:46.587558623Z",
+          "end": "2026-12-23T20:13:46.599336706Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T20:13:46.652025773Z",
+          "end": "2026-12-23T20:14:26.6510097Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T20:14:26.690173705Z",
+          "end": "2026-12-23T20:14:26.693952274Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T20:14:26.736908373Z",
+          "end": "2026-12-23T20:14:26.896296633Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T20:14:26.951918957Z",
+          "end": "2026-12-23T20:14:26.952275594Z"
+        }
+      ]
     }
   ],
   "product": {
