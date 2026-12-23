@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:07:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:16:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-ac39a7
+
+- 12-23 17:16 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 
 ## cut-gitrepo-writes-push
 
@@ -468,8 +472,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:36 board-write by operator: changed S1 landing-fabric-cut-redo: depends_on, handle T18 → S1, kind task → note, labels, profile solid → none, recipe motif → none, run_settings, status running · Discussion-Bouncer → none
 - 12-22 18:36 board-write by operator: changed T18 landing-fabric-cut-redo: discussed, record_body_sha256
 - 12-22 17:50 run-start by ly:DOBBY: started the run's first pass
-- 12-22 17:11 board-write by ly:orch: changed T18 landing-fabric-cut-redo: released, status draft → none, because The operator ordered the motif to run on 2026-12-22
-- 12-22 17:11 board-write by ly:orch: created T18 landing-fabric-cut-redo (task), because The operator ordered a motif for the redo of T16 on 2026-12-22, to be reviewed with them first
 
 ## remove-card-ranged-references
 
@@ -492,7 +494,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 06:28 run-start by ly:DOBBY: started the run's first pass
 - 12-23 06:28 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because operator, 2026-12-23: start one more task now; local gate since the farm is away
 - 12-22 19:15 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because Operator 2026-12-22: only tent-out-4-sessions finishes, nothing else starts
-- 12-22 17:11 board-write by ly:orch: changed T21 tent-out-5-rest: depends_on, because The revert of T16 changes the same packages and lands first
 
 ## tent-out-4-sessions
 
@@ -516,31 +517,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 17:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-22 17:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-22 17:41 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 is already ruled by the run's parent in the decision record: the rewording in 0dcef2050 is accepted. F2 and F3 are fixed in the change description. No BLOCKING finding is open, the live gate is not red and no refusal is named, so no fixer work is left.
-- 12-22 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10893 to ly:revert-landing-fabric-cut:darn, because the answerer answered within the run's records
-- 12-22 17:14 settle by ly:RELAY: recorded the answerer's decision "Revert: a second commit reflows the three over-long restored comments; the dated benchmark line stays" on question #10893 from ly:revert-landing-fabric-cut:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry and decision record, Goal: 'It is reverted whole, and the work is redone from the code as it was before.' Method: 'Change nothing else: no clean-up, no rewording, no new test.' Done when: '`internal/landingcore` is gone, and nothing names it.', 'Against `77ef2fb2f`'s first parent, the files that commit changed differ only by what other landed tasks changed.' and 'Every gate passes.'
-- 12-22 17:14 settle by ly:RELAY: batched the held-turn notice #10894 of ly:revert-landing-fabric-cut:darn, because an answerer works on its question #10893
-- 12-22 17:13 settle by ly:RELAY: started an answerer for question #10893 from ly:revert-landing-fabric-cut:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 17:11 board-write by ly:orch: changed T7 revert-landing-fabric-cut: released
-- 12-22 17:11 run-start by ly:DOBBY: started the run's first pass
-- 12-22 17:11 board-write by ly:orch: changed T7 revert-landing-fabric-cut: released, status draft → none, because The operator ordered the revert on 2026-12-22
-- 12-22 17:11 board-write by ly:orch: created T7 revert-landing-fabric-cut (task), because The operator decided on 2026-12-22 to revert T16
-
-## landing-fabric-gate-bench
-
-- 12-22 17:11 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 17:11 board-write by ly:orch: removed T10 landing-fabric-gate-bench, because The operator decided on 2026-12-22 to revert T16, so its bench has no use
-- 12-22 17:11 settle by ly:orch: cancel --remove, because The operator decided on 2026-12-22 to revert T16, so its bench has no use
-- 12-22 17:11 board-write by operator: changed T10 landing-fabric-gate-bench: status running · Darn-Write → draft
-- 12-22 17:11 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 17:09 run-start by ly:DOBBY: started the run's first pass
-
-## T7 landing-fabric-cut
-
-- 12-22 17:10 board-write by ly:orch: removed T7 landing-fabric-cut, because The operator decided on 2026-12-22 to revert T16 and redo the work, so the follow-up cut on top of it is moot
-
-## test-cut-landing-fabric
-
-- 12-22 17:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
