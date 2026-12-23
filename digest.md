@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:38:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:38:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T24 cut-teardown-tests
+
+- 12-23 07:38 board-write by ly:orch: changed T24 cut-teardown-tests: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## T22 cut-fabriccli-tier0
 
