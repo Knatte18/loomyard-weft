@@ -18,6 +18,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T7 | **Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text**<br>• Three commands, new, divide and check, at most 1,500 lines with tests; everything else is instructions to the coordinator | [`rewrite-command`](design-rewrite-command.md) | darn · light | Describe | neve | `A [1]` | 1h<br>1h | loom, shuttle, docs |
 | T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | Darn-Write | neve | `A [1]` | 3d<br>1d | dobby, fabric |
 
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | **Run the release gate before a deploy installs anything**<br>• A deploy installs lym first and tests it after, so a red release gate leaves this machine on an unsigned lym that the farm refuses. Test first, then install and sign. | [`deploy-gate-before-install`](design-deploy-gate-before-install.md) | darn · light |  | 1 |  | 0m<br>0m | deploy, gate, farm |
+
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -38,11 +44,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T5<br>T28<br>T29<br>T30<br>T31 |  |  | 2h<br>1h | profiles, docs |
 
-## Draft (2)
+## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | `draft` **Run the release gate before a deploy installs anything**<br>• A deploy installs lym first and tests it after, so a red release gate leaves this machine on an unsigned lym that the farm refuses. Test first, then install and sign. | [`deploy-gate-before-install`](design-deploy-gate-before-install.md) | darn · light |  |  |  | 0m<br>0m | deploy, gate, farm |
 | T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 1h<br>1h | lint |
 
 ## Operator steps (1)
