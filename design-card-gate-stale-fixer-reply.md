@@ -2,7 +2,7 @@
 
 `card-gate-stale-fixer-reply` · Task · bug, gate, webster
 
-Depends on: [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md), [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md), [`remove-webster`](design-remove-webster.md)
+Depends on: [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md), [`remove-webster`](design-remove-webster.md)
 
 Three card gate defects from the test-cut-cli-misc run.
 

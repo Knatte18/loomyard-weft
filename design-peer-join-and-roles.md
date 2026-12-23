@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-peer-join-and-roles.md)
 
-Depends on: [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
-
 Filed from the Sketch `peer-one-opt-in`.
 
 Takes: Today's peer record, offers, approvals and peer link in lymnet/peerengine and lymnet/peerservice, and the refusals farm-faults-are-infra-faults leaves in internal/gatecli and lymnet/farmcore.

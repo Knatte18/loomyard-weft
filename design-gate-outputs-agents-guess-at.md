@@ -2,8 +2,6 @@
 
 `gate-outputs-agents-guess-at` · Task · enhancement, bug, gate, loom, dotnet
 
-Depends on: [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
-
 Three gate outputs leave an agent guessing, and each costs an extra run to work out.
 
 ## 1. Cost finding names no baseline (issue #519)

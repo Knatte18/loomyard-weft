@@ -108,7 +108,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "farm-faults-are-infra-faults",
         "gate-outputs-agents-guess-at",
         "remove-webster"
       ],
@@ -128,44 +127,6 @@
       "profile": "solid"
     },
     {
-      "id": 3213,
-      "handle": "T2",
-      "slug": "farm-faults-are-infra-faults",
-      "title": "Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate",
-        "landing"
-      ],
-      "issues": [
-        524,
-        530,
-        529,
-        523,
-        521
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "lymnet/farmserve",
-        "lymnet/farmcore",
-        "lymnet/farmwire",
-        "lymnet/farmlisten",
-        "internal/gatecli",
-        "internal/landingshed",
-        "internal/verifytree"
-      ],
-      "isolated": false,
-      "brief": "Class farm-side faults as infrastructure faults, retried on the farm and never handed to a fixer",
-      "body": "A farm machine's own state, or a farm that cannot take the run, fails a gate as if the tree were wrong.\nRuns then spend fixers, bounces and halts on faults no branch change can mend.\nThis task makes every such case an infrastructure fault: retried on the farm, never handed to a fixer, never reported as a failed gate.\n\nGate runs stay on the farm (operator rule): never fall back to `--host local`, and never name it in a way forward.\n\n## 1. Truncated cgo file (issue #524)\n\nOn 2026-12-20 at 07:46Z, `lym gate test --tier tier2 --host farm ./internal/shedcli` ran on septim and exited 1 with no test binary started.\nThe log, `_bolt/.lym/gate/runs/20261220T074658Z-tier2-303682.log`, holds one error:\n`vet: $WORK/b595/_cgo_import.go:1:1: expected 'package', found 'EOF'`, for `github.com/tree-sitter/tree-sitter-typescript/bindings/go`.\nThe change touched only test files, and the same vet passes on Neve.\nA guard tier1 run failed the same way, and the same command then passed on the same machine; a fixer was spent on it.\n\nSuspect: the farm's RAM-root caches were over their bound about half an hour earlier, and a live trim removes cache items while runs build.\nFind what left the file empty, and make the farm keep a build's inputs whole.\n\n## 2. Bad build-cache entry (issue #530)\n\nA guard run failed only on septim, in `tree_sitter_typescript`:\n\"parse errors at line 1 of `/srv/lf/gocache/e3/e3b0c442…-d` (the cache file named after the hash of empty content)\".\nThe same tree passed on the local host.\n\nDetect a parse or vet failure inside a build-cache file or a generated third-party cgo file as a machine fault:\nclear the bad entry or the machine's cache, rerun, and do not report it as a failure of the tree.\n\n## 3. Farm short of free space (issue #529)\n\nTwo `lym gate test --guards` calls got `the farm ran short of free space during the run` for tier0 on septim and reran on the hub,\n\"which added minutes of slot waits\".\nCheck a farm machine's free space before placing a run on it, and reclaim space or wait rather than run short.\n\n## 4. Build skew refused after the slot wait (issue #523)\n\n`lym gate test` waited for a farm slot, then refused because the farm peer ran a different `lym` build than the hub,\nafter tier0 and tier1 had already run.\nThe refusal said gate runs stay on this machine, yet the next identical call refused again, and once passed with no change.\nIts way forward named only operator-only peer steps.\n\n- Check the peer's build before queuing for a slot, so a skew shows before any slot wait or tier runs.\n- On a skew, wait for the release to reach the peer and run there, or name that wait as the way forward.\n- Make the refusal text match what the next call does.\n\n## 5. Finalize treats a gate that never ran as a missing decision (issue #521)\n\nA run halted `blocked` at Finalize (`escalation-to-human`) because the landing gate never ran:\nthe farm ran another lym build and no peer could take the tier.\nThe landing fixer found nothing to fix, and the way forward spoke of a conflict on the branch that did not exist.\n\nHave Finalize tell \"the gate did not run\" apart from \"the gate failed\", spawn no fixer for the former,\nand wait for the farm, or halt with a way forward that names the real remedy.\n\nProvenance: test-fold-shedcli, test-fold-runpusher/gate-fixer-darn-write.md, farm-refuses-during-deploy-gap/burler-code-r1.md,\ntest-fold-hubreconcile/burler-code-r1.md, test-cut-dobby-batten/weaver-14-batten-tier0-rig-wiring-a1.md, test-fold-ideengine/loom-halt.md\n",
-      "status": "done",
-      "created": "2026-12-20T07:08:01Z",
-      "revised": "2026-12-20T10:08:54Z",
-      "released": "2026-12-20T10:09:15Z"
-    },
-    {
       "id": 3214,
       "handle": "T1",
       "slug": "landing-solo-paths-and-outage",
@@ -180,9 +141,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-faults-are-infra-faults"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/landingshed",
         "internal/landingqueue",
@@ -214,9 +173,7 @@
         532
       ],
       "recipe": "darn",
-      "depends_on": [
-        "farm-faults-are-infra-faults"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/gatecli",
         "internal/gateslot",
@@ -494,9 +451,7 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "farm-faults-are-infra-faults"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: Today's peer record, offers, approvals and peer link in lymnet/peerengine and lymnet/peerservice, and the refusals farm-faults-are-infra-faults leaves in internal/gatecli and lymnet/farmcore.\nToday's carriers of gate runs stay as they are in this part: the farm server's dial to the hub listener, the login to the farm user and the own-user relay session per hub. The role alone decides which peers they serve, and the link keeps naming what they read, such as the listener's address, until peer-carried-farm-runs replaces them.\nThe four gate.farm keys keep their meaning until farm-hub-one-switch, so a hub still names its farms in gate.farm.peers.\nDelivers: D1: join and leave with every flag but --relay, which D18 brings, and without the form that takes the name of a machine found on the local network, which D17 brings.\nD2: both halves of the role, checked at placement and at every lease; the lease's check of the hubs the link names comes with D7.\nD3: learning, the key proof and the encryption of the link; the encryption of each farm connection comes with D6.\nD4: whole.\nD5: whole for the link, with lym peer admit and the restricted key line; the farm connections over it come with D6.\nD8, D9, D10 and D11: whole, but for what a blocked or forgotten relay drops, which D18 brings.\nD14: lym peer offer, approve, revoke, serve and today's groundwork join go, and lym peer list shows role, link and the runs possible each way; the gate farm verbs go in farm-starts-own-server.\nD15: a machine paired today reads as not joined, and its join drops the old approvals, keys and key lines; step 3, the farm user's script, comes in farm-starts-own-server.\nD16: the lines peer, opt-in and peer service, and the removal of pairing code; the lines role and relay come in peer-lan-and-relay, since both name relaying.\nWhile the farm user's login still takes peer keys, the policy lists only peers that --farm-for covers.\nThe entry PATTERN-gate-farm keeps its text in this part, and peer-carried-farm-runs rewrites it.\nThe pages of docs/gate-farm.md on pairing and peers describe the join.\nExports: The role, block and pool members of the peer record in lymnet/peerengine, called by internal/peercli, lymnet/peerservice, lymnet/farmserve, internal/gatecli and internal/machinecli.\nThe proven and encrypted connection in lymnet/farmwire, called by lymnet/peerservice.\nThe node ID of lymnet/tailnet, called by lymnet/peerservice.\nThe verbs join, leave, block, forget and admit, called by the operator, and link, called by the forced command.\n\nThe part changes these packages:\n\n- lymnet/peerengine (about 1000 changed lines)\n- lymnet/peerservice (about 950 changed lines)\n- lymnet/farmwire (about 250 changed lines)\n- lymnet/tailnet (about 40 changed lines)\n- lymnet/farmcore (about 130 changed lines)\n- lymnet/farmserve (about 120 changed lines)\n- lymnet/testkit/farmkit (about 60 changed lines)\n- internal/peercli (about 1000 changed lines)\n- internal/gatecli (about 180 changed lines)\n- internal/gateslot (about 5 changed lines)\n- internal/machinecli (about 80 changed lines)\n- internal/creelcli (about 70 changed lines)\n- internal/creelengine (about 70 changed lines)\n- internal/shellguard (about 40 changed lines)\n- internal/shuttleengine/claudeengine (about 15 changed lines)\n- internal/stopclass (about 5 changed lines)\n- internal/relayengine (about 5 changed lines)\n- internal/viewcli (about 20 changed lines)\n- internal/farmlive (about 60 changed lines)\n- internal/heddleengine (about 20 changed lines)\n- cmd/lym (about 50 changed lines)\n- docs (about 300 changed lines)\n- pattern (about 60 changed lines)\n",
