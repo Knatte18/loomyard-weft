@@ -510,7 +510,7 @@
       "isolated": false,
       "brief": "Only planned batches and lym own commits are checked for secret files; darn writers and fixers commit and push unchecked.",
       "body": "## Seen\n\nLym refuses a secret file, such as `.env` or `*.pem`, in its own fabric commits and in the commits of a planned batch.\nA darn writer, a fixer and a sampler commit code with plain `git commit`, and nothing checks those commits.\nTheir task branch is pushed to origin during the run, so a secret in one is public before any review of a public repository.\n\n## Idea\n\nOne check that covers every recipe: refuse the push of a task branch whose unpushed commits add a path\n`internal/secretpath` matches, or one `fabric.yaml`'s `secret_paths` names, also when a later commit deletes the file.\nThe refusal names the commit and the file, and stops the run for its parent.\n\nReuse the matcher and the read of added paths that `remove-webster` keeps.\nWhere the push check covers a batch's commits too, the batch's own check goes.\nOne test through an existing push flow is enough.\n\n## To check\n\nAgents may also push their own worktree's commits with plain `git push`, which a check inside lym's push paths does not see.\nCover that way to origin too, or report to the parent that it stays open.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-23T15:51:54Z",
       "revised": "2026-12-23T15:52:27Z",
       "released": "2026-12-23T15:52:32Z",
