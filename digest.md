@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:47:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:47:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 gate-no-go-package
+
+- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note gate-no-go-package: a bug note becomes a darn task; solid because a wrong change could let a red gate pass
+- 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
 
 ## T4 cut-landing-pr-c-followup-fb9ab2
 
@@ -13,10 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B2 stop-question-stale
 
 - 12-23 19:46 board-write by ly:orch: created B2 stop-question-stale (note), because second lym fault seen in the same tenter stop, reported by ten:orch and confirmed in the relay forwards
-
-## B1 gate-no-go-package
-
-- 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
 
 ## test-cut
 
