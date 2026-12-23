@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:40:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:43:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 compact-keeps-nothing-twice
@@ -453,17 +453,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 16:03 board-write by ly:orch: removed F1 gitshim-commit-speed, because Operator 2026-12-22: delete it now; the git shim it would speed up is being removed from Loomyard
 
-## tent-out-1-exits
-
-- 12-22 15:42 settle by ly:RELAY: relayed ly:orch's answer to question #10853 to ly:tent-out-1-exits:darn, because the orch answered the forward of the question
-- 12-22 15:42 settle by ly:orch: decision add: Delete the host git with the shim and the broker, because All tenting leaves Loomyard, so the code has no later use, and leaving it needs about 100 temporary allowlist entries. The branch test-cut-landing-fabric changes some of these files; it resolves the conflicts by deleting them when it merges main.
-- 12-22 15:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:41 settle by ly:RELAY: handed question #10853 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, needs a view across runs and is a design choice the record leaves open. The entry's Remove list, which the decision record repeats as its Goal, names neither internal/fabricengine, internal/fabriccore nor internal/gitrepo, and it limits the other removals to what internal/tenting, internal/shuttleengine, internal/lymcwd, internal/lymdirs and cmd/lym hold only for the shim or the broker. The decision record's Scope and Decisions sections are empty, so nothing chooses between deleting the host git (A) and allowlisting it (B). Per the asker, tent-out-5-rest lists hostgit.go and hostgitrequest.go as its own and waits for test-cut-landing-fabric, whose halted branch changes files that A would delete. I did not verify that state. The asker recommends A, and also asks for the outcome to be recorded as a decision, since both options go past the entry's text.
-- 12-22 15:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:41 settle by ly:RELAY: started an answerer for question #10853 from ly:tent-out-1-exits:darn, because an answerer reads the run's records before its question reaches the orch
-
 ## Events with no entry
 
+- 12-23 15:43 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 15:37 board-write by operator: changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T5 peer-join-and-roles: depends_on; removed T14 heddle-launch-la-followup-a3d1c9
 - 12-23 15:28 board-write by operator: changed T6 beam-ready-own-squash-merge: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T24 cut-teardown-tests: depends_on; removed T39 merge-in-landing-old-commit
 - 12-23 15:24 board-write by operator: changed T5 peer-join-and-roles: depends_on; removed T13 session-windows-and-env; removed T9 farm-window-says-nothing
@@ -505,5 +497,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:50 board-write by operator: changed T20 tent-out-4-sessions: depends_on; changed T21 tent-out-5-rest: depends_on; removed T18 tent-out-2-machine; removed T19 tent-out-3-code-runs
 - 12-22 16:39 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 15:48 board-write by operator: removed T10 session-prices-and-spans; removed T7 board-skill-without-policy
-- 12-22 15:43 settle by ly:RELAY: dropped ly:tent-out-1-exits:darn's reply #10862, because its forward has no entry in the relay record
 
