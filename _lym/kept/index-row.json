@@ -1,0 +1,18 @@
+{
+  "slug": "heddle-launch-la-followup-a3d1c9",
+  "handle": "T14",
+  "title": "Name the Bolt checkout lock's holder",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fc55480180ee8cecf47e99b8ce8b42aaf35f2225",
+  "landing_time": "2026-12-23T15:37:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
