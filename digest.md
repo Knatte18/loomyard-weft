@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:07:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:07:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## S1 repo-rewrite
 
+- 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: body, because The operator approved the cut and the build of the tool (2026-12-23)
 - 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): S1 is only the tool, which can be built at once; running a rewrite with it comes another time
 - 12-23 14:01 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): the rewrite waits until scribe is ready
 - 12-23 08:51 landing by ly:DOBBY: repo-rewrite: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get repo-rewrite shows it
