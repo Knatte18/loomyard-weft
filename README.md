@@ -27,11 +27,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 8d · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **One opt-in per machine: lym peer join with a role, and peers learned over the tailnet or SSH** | [`peer-join-and-roles`](design-peer-join-and-roles.md)<br>[Sketch](decision-peer-join-and-roles.md) | arras · solid |  | 2 |  | 2h<br>2h | farm, gate, creel, process, claude, heddle, docs, pattern |
+| T5 | **One opt-in per machine: lym peer join with a role, and peers learned over the tailnet or SSH** | [`peer-join-and-roles`](design-peer-join-and-roles.md)<br>[Sketch](decision-peer-join-and-roles.md) | arras · solid | starting · Worktree-Create | neve |  | 2h<br>2h | farm, gate, creel, process, claude, heddle, docs, pattern |
 
 ### Layer A (1)
 
