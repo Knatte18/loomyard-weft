@@ -1,0 +1,444 @@
+diff --git a/contracts/stencils/retro/retro-template-task.md b/contracts/stencils/retro/retro-template-task.md
+index 4bffe0347..771cda5c1 100644
+--- a/contracts/stencils/retro/retro-template-task.md
++++ b/contracts/stencils/retro/retro-template-task.md
+@@ -30,8 +30,11 @@ Read what the figures point at, and nothing they do not.
+ Read at most {{.read_cap}} moments in all.
+ A moment is one span of at most 30 turns of one session's transcript,
+ or one stencil, heddle passage or section of `CLAUDE.local.md` that a span showed an agent acting on.
+-A session's transcript is `<session>.jsonl` under the run's directory in `~/.claude/projects`,
+-and a fork's lies under `<session>/subagents/`; read a span with `jq`, never the whole file.
++A session's transcript is `<session>.jsonl` under the run's directory in `~/.claude/projects`
++or in a numbered account's `~/.claude-account<n>/projects`, and one run's sessions can be split over several of them;
++a fork's lies under `<session>/subagents/`.
++When several accounts hold a copy of one transcript, read the most recently written, which is the one `figures.md` counts.
++Read a span with `jq`, never the whole file.
+ 
+ Answer each question for the runs, with the moment that shows the answer:
+ 
+@@ -53,7 +56,7 @@ Route each proposal by the fault it fixes:
+ - A new prompt sentence is the last resort: propose one only when no check, rubric line or deletion fits, and say why.
+ 
+ Each proposal names the file it changes, the route, and the moment it traces to:
+-the run's slug, the session's first eight characters and the turn.
++the run's slug, the session as `figures.md` names it and the turn.
+ 
+ ## 4. The report
+ 
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 206a9f0a2..fde36524f 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -486,7 +486,7 @@ and leaves the rest of the report as it was.
+ - [retro-20261116-115411](retro/retro-20261116-115411/report.md) — ten runs landed up to 2026-11-16T11:54:11Z, audited from their transcripts, with four proposals to the agent environment, most severe first.
+   Outcome: all four proposals were acted on: the reviewer's diff is staged in pieces (`0acf880f6`), refusals say nothing ran (`a3b16a709`), and a rubric line was added and the clause deleted (`7ecfcaeb3`).
+ - [retro-20261223-153109](retro/retro-20261223-153109/report.md) — 17 runs landed up to 2026-12-23T15:31:09Z, audited from their records and transcripts, with six proposals to the agent environment, most severe first.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; proposal 1 is acted on (`retro-reads-every-account`), as `retro.sh` now reads every account's transcripts and fails when it finds none; nothing has yet acted on the other five.
+ - [bug-hunt-runs](bug-hunt-runs.md) — a read-only hunt for faults that break a run or lose data in the run engine's packages, the most harmful filed as bug notes and the rest listed with why they were left.
+   Outcome: open; arbiter-attempt-torn-record and decision-record-inplace-write are fixed, the arbiter records and the decision record now written through an atomic replace.
+ 
+diff --git a/docs/research/retro/retro-20261223-153109/report.md b/docs/research/retro/retro-20261223-153109/report.md
+index 1f949147c..2b25f716c 100644
+--- a/docs/research/retro/retro-20261223-153109/report.md
++++ b/docs/research/retro/retro-20261223-153109/report.md
+@@ -6,7 +6,8 @@ commit: a1be032b1
+ by: retro-20261223-153109, darn writer on claude-opus-5-6
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; proposal 1 is acted on (`retro-reads-every-account`), as `retro.sh` now reads every account's transcripts and fails when it finds none;
++  nothing has yet acted on the other five.
+ ```
+ 
+ ## The runs and the window
+diff --git a/tools/retro/figures.jq b/tools/retro/figures.jq
+index 91dbcf1e8..4b7f00a5a 100644
+--- a/tools/retro/figures.jq
++++ b/tools/retro/figures.jq
+@@ -2,10 +2,17 @@
+ # each passed slurped under its own name: $sessions, $refusals, $rows, $facts, $keys, $missing and $usage.
+ # A producer's outlier is a session of a row with at least three sessions,
+ # whose turns or cost reach twice the row's median.
++# A null cost is unknown: it is in no median and no sum, makes no outlier and is shown as unpriced.
+ 
+-def median: sort | if length == 0 then 0 elif length % 2 == 1 then .[length / 2 | floor] else (.[length / 2 - 1] + .[length / 2]) / 2 end;
+-def money: . * 100 | round / 100 | tostring | "$" + .;
++def median: sort | if length == 0 then null elif length % 2 == 1 then .[length / 2 | floor] else (.[length / 2 - 1] + .[length / 2]) / 2 end;
++def money: if . == null then "unpriced" else . * 100 | round / 100 | tostring | "$" + . end;
++def total_cost: map(values) as $priced
++  | if length == 0 then "-"
++    elif ($priced | length) == 0 then "unpriced"
++    else ($priced | add | money) + (if ($priced | length) < length then " + unpriced" else "" end) end;
+ def cell: tostring | gsub("\\|"; "\\|");
++# shown_id shortens a session's id and keeps a fork's whole, since forks' ids share their first characters.
++def shown_id: if .kind == "fork" then .session else .session[0:8] end;
+ 
+ ($sessions | map(select(.kind == "main"))) as $main
+ | ([$sessions[].slug, $rows[].slug, $usage[].slug] | unique) as $slugs
+@@ -18,7 +25,7 @@ def cell: tostring | gsub("\\|"; "\\|");
+   ($slugs[] as $s
+    | ([$facts[] | select(.slug == $s)] | group_by(.perch) | map("\(.[0].perch) \(map(.round) | max)") | join(", ")) as $rounds
+    | "| \($s) | \([$main[] | select(.slug == $s)] | length) | \([$sessions[] | select(.slug == $s and .kind == "fork")] | length)"
+-     + " | \([$usage[] | select(.slug == $s) | .cost] | add // 0 | money)"
++     + " | \(([$usage[] | select(.slug == $s) | .cost] + [$main[] | select(.slug == $s and (.session as $id | any($usage[]; .session == $id) | not)) | null] | total_cost))"
+      + " | \([$rows[] | select(.slug == $s) | .verify_runs] | add // 0) | \([$rows[] | select(.slug == $s) | .verify_reworks] | add // 0)"
+      + " | \([$main[] | select(.slug == $s and (.title | endswith(":gate-fixer")))] | length) | \(if $rounds == "" then "none" else $rounds end) |"),
+   "",
+@@ -27,8 +34,8 @@ def cell: tostring | gsub("\\|"; "\\|");
+   "| Row | Sessions | Median turns | Median cost | Outliers |",
+   "| --- | --- | --- | --- | --- |",
+   ($main | map(select(.row != "")) | group_by(.row)[]
+-   | (map(.turns) | median) as $mt | (map(.cost) | median) as $mc
+-   | (if length >= 3 then [.[] | select(.turns >= 2 * $mt or .cost >= 2 * $mc) | "\(.slug) \(.session[0:8]) (\(.turns) turns, \(.cost | money))"] else [] end) as $out
++   | (map(.turns) | median) as $mt | (map(.cost | values) | median) as $mc
++   | (if length >= 3 then [.[] | select(.turns >= 2 * $mt or (.cost != null and .cost >= 2 * $mc)) | "\(.slug) \(shown_id) (\(.turns) turns, \(.cost | money))"] else [] end) as $out
+    | "| \(.[0].row) | \(length) | \($mt) | \($mc | money) | \(if ($out | length) == 0 then "-" else $out | join("; ") end) |"),
+   "",
+   "## Serial single lookups",
+@@ -38,7 +45,7 @@ def cell: tostring | gsub("\\|"; "\\|");
+   "| Run | Session | Kind | Title | Turns | Lookup turns | Serial |",
+   "| --- | --- | --- | --- | --- | --- | --- |",
+   ($sessions | map(select(.serial_saved > 0)) | sort_by(-.serial_saved)[]
+-   | "| \(.slug) | \(.session[0:8]) | \(.kind) | \(.title | cell) | \(.turns) | \(.lookup_turns) | \(.serial_saved) |"),
++   | "| \(.slug) | \(shown_id) | \(.kind) | \(.title | cell) | \(.turns) | \(.lookup_turns) | \(.serial_saved) |"),
+   "",
+   "## Refused commands",
+   "",
+@@ -48,13 +55,13 @@ def cell: tostring | gsub("\\|"; "\\|");
+   "",
+   "| Run | Session | Kind | Turn | Tool | Refusal |",
+   "| --- | --- | --- | --- | --- | --- |",
+-  ($refusals[] | "| \(.slug) | \(.session[0:8]) | \(.kind) | \(.turn) | \(.tool) | \(.refusal | cell) |"),
++  ($refusals[] | "| \(.slug) | \(shown_id) | \(.kind) | \(.turn) | \(.tool) | \(.refusal | cell) |"),
+   "",
+   "## Agent gate runs",
+   "",
+   "| Run | Session | Title | Gate runs | Failed |",
+   "| --- | --- | --- | --- | --- |",
+-  ($sessions | map(select(.gate_runs > 0))[] | "| \(.slug) | \(.session[0:8]) | \(.title | cell) | \(.gate_runs) | \(.gate_fails) |"),
++  ($sessions | map(select(.gate_runs > 0))[] | "| \(.slug) | \(shown_id) | \(.title | cell) | \(.gate_runs) | \(.gate_fails) |"),
+   "",
+   "## Review findings by column",
+   "",
+diff --git a/tools/retro/retro.sh b/tools/retro/retro.sh
+index 60183e62c..0644d0561 100755
+--- a/tools/retro/retro.sh
++++ b/tools/retro/retro.sh
+@@ -8,14 +8,20 @@
+ #                   gate_attempts verify_runs verify_reworks routed_to
+ #   facts.jsonl     one object per review round cell: slug perch round column value
+ #   keys.jsonl      one object per ledger key that recurred across a perch's rounds: slug perch key rounds
+-#   missing.jsonl   one object per run with no archive tag or no transcript directory: slug what
++#   missing.jsonl   one object per run with no archive tag or no transcript: slug what
+ #   usage.jsonl     one object per usage record of a session: slug session row role model cost
+ #   figures.md      the tables figures.jq renders from the files above
+-# A run's records are read at its newest archive tag; its transcripts from the transcript directory of its worktree.
++# A run's records are read at its newest archive tag;
++# its transcripts from its worktree's directory under every transcript root, merged.
++# A transcript found under several roots is read once, as its most recently written copy.
+ # The transcript layout is Claude Code's:
+-# a run on another agent engine has no such directory and is listed in missing.jsonl.
+-# A session's row, model and cost come from the run's usage record of that session, and stay empty for a fork.
+-# Environment: PROJECTS names the transcript root (default ~/.claude/projects);
++# a run on another agent engine has no such transcript and is listed in missing.jsonl.
++# A session's row, model and cost come from the run's usage record of that session.
++# For a fork row and model are empty and cost is null;
++# cost is also null for a session with no usage record or whose record holds no price.
++# Exits 1 when no named run has a transcript, with the files written from the records alone.
++# Environment: PROJECTS names the transcript roots, separated by colons
++# (default ~/.claude/projects and the projects directory of every numbered account, ~/.claude-account<n>);
+ # HUB the directory holding the runs' worktrees (default: the parent of the prime worktree);
+ # RECORDS the records repository holding the archive tags (default: the prime worktree's path with -weft appended).
+ # Needs bash, jq, awk and git; writes only under <out-dir>.
+@@ -31,7 +37,11 @@ fi
+ out=$1
+ shift
+ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+-projects=${PROJECTS:-$HOME/.claude/projects}
++if [ -n "${PROJECTS:-}" ]; then
++  IFS=: read -r -a roots <<< "$PROJECTS"
++else
++  roots=("$HOME/.claude/projects" "$HOME"/.claude-account[0-9]*/projects)
++fi
+ if [ -z "${HUB:-}" ] || [ -z "${RECORDS:-}" ]; then
+   prime=$(git -C "$here" worktree list --porcelain | awk 'NR == 1 { print $2 }')
+ fi
+@@ -46,6 +56,26 @@ done
+ # encode turns a worktree path into the name of its directory under the transcript root.
+ encode() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/-/g'; }
+ 
++# transcript_files prints the transcripts of a worktree, each session before its forks:
++# the path relative to the worktree's transcript directory, a tab and the path of the newest copy.
++transcript_files() { # worktree
++  local name root file relative newest
++  name=$(encode "$1")
++  for root in "${roots[@]}"; do
++    for file in "$root/$name"/*.jsonl "$root/$name"/*/subagents/*.jsonl; do
++      if [ -e "$file" ]; then printf '%s\n' "${file#"$root/$name/"}"; fi
++    done
++  done | LC_ALL=C sort -u |
++    while IFS= read -r relative; do
++      newest=
++      for root in "${roots[@]}"; do
++        file=$root/$name/$relative
++        if [ -e "$file" ] && { [ -z "$newest" ] || [ "$file" -nt "$newest" ]; }; then newest=$file; fi
++      done
++      printf '%s\t%s\n' "$relative" "$newest"
++    done
++}
++
+ # transcript appends the rows of one transcript file to sessions.jsonl and refusals.jsonl.
+ transcript() { # file slug session kind
+   local file=$1 slug=$2 session=$3 kind=$4
+@@ -54,7 +84,7 @@ transcript() { # file slug session kind
+       split("\t") as $f
+       | ([$usage[] | select(.session == $session)] | first // {}) as $u
+       | if $f[0] == "S" then
+-          {slug: $slug, session: $session, kind: $kind, title: $f[1], row: ($u.row // ""), model: ($u.model // ""), cost: ($u.cost // 0),
++          {slug: $slug, session: $session, kind: $kind, title: $f[1], row: ($u.row // ""), model: ($u.model // ""), cost: $u.cost,
+            turns: ($f[2] | tonumber), calls: ($f[3] | tonumber), lookup_turns: ($f[4] | tonumber), serial_saved: ($f[5] | tonumber),
+            refusals: ($f[6] | tonumber), gate_runs: ($f[7] | tonumber), gate_fails: ($f[8] | tonumber)}
+         else
+@@ -71,10 +101,9 @@ for slug in "$@"; do
+     jq -cn --arg slug "$slug" '{slug: $slug, what: "archive tag"}' >> "$out/missing.jsonl"
+   else
+     git -C "$records" ls-tree -r --name-only "$tag" -- "$USAGE_DIR" | { grep -E '/session-[^/]*\.json$' || true; } |
+-      while read -r path; do
+-        git -C "$records" show "$tag:$path" |
+-          jq -c --arg slug "$slug" '{slug: $slug, session: .session_id, row: (.row // ""), role: (.role // ""), model: (.model // ""), cost: (.cost_usd // 0)}'
+-      done >> "$out/usage.jsonl"
++      sed "s|^|$tag:|" | xargs -r git -C "$records" show |
++      jq -c --arg slug "$slug" '{slug: $slug, session: .session_id, row: (.row // ""), role: (.role // ""), model: (.model // ""), cost: .cost_usd}' \
++        >> "$out/usage.jsonl"
+     if status=$(git -C "$records" show "$tag:$SHED_DIR/$slug/status.json" 2>/dev/null); then
+       jq -c --arg slug "$slug" '
+         [.history[]? | select(.at != null)] | to_entries[] | .key as $i | .value as $r
+@@ -99,23 +128,25 @@ for slug in "$@"; do
+       done
+   fi
+ 
+-  dir=$projects/$(encode "$hub/$slug")
+-  if [ ! -d "$dir" ]; then
+-    jq -cn --arg slug "$slug" '{slug: $slug, what: "transcript directory (Claude Code layout)"}' >> "$out/missing.jsonl"
++  files=$(transcript_files "$hub/$slug")
++  if [ -z "$files" ]; then
++    jq -cn --arg slug "$slug" '{slug: $slug, what: "transcript (Claude Code layout)"}' >> "$out/missing.jsonl"
+     continue
+   fi
+-  for f in "$dir"/*.jsonl; do
+-    [ -e "$f" ] || continue
+-    sid=$(basename "$f" .jsonl)
+-    transcript "$f" "$slug" "$sid" main
+-    for sub in "$dir/$sid"/subagents/*.jsonl; do
+-      [ -e "$sub" ] || continue
+-      transcript "$sub" "$slug" "$(basename "$sub" .jsonl)" fork
+-    done
+-  done
++  while IFS=$'\t' read -r relative file; do
++    kind=main
++    if [[ $relative == */subagents/* ]]; then kind=fork; fi
++    transcript "$file" "$slug" "$(basename "$file" .jsonl)" "$kind"
++  done <<< "$files"
+ done
+ 
+ jq -rn -f "$here/figures.jq" \
+   --slurpfile sessions "$out/sessions.jsonl" --slurpfile refusals "$out/refusals.jsonl" --slurpfile rows "$out/rows.jsonl" \
+   --slurpfile facts "$out/facts.jsonl" --slurpfile keys "$out/keys.jsonl" --slurpfile missing "$out/missing.jsonl" \
+   --slurpfile usage "$out/usage.jsonl" > "$out/figures.md"
++
++if [ ! -s "$out/sessions.jsonl" ]; then
++  echo "retro.sh: no named run has a transcript under: ${roots[*]}" >&2
++  echo "retro.sh: check the run names and HUB, or name other transcript roots in PROJECTS" >&2
++  exit 1
++fi
+diff --git a/tools/retro/retro_integration_test.go b/tools/retro/retro_integration_test.go
+index 9d90fac5a..2579d73ce 100644
+--- a/tools/retro/retro_integration_test.go
++++ b/tools/retro/retro_integration_test.go
+@@ -1,7 +1,7 @@
+ //go:build !windows
+ 
+-// retro_integration_test.go runs retro.sh over a fixture records repository and transcript root.
+-// It checks the tables the script writes and a row of the figures it renders.
++// retro_integration_test.go runs retro.sh over a fixture records repository and the transcript roots of two accounts.
++// It checks the tables the script writes, a row of the figures it renders and its exit when it finds no transcript.
+ 
+ package retro
+ 
+@@ -9,12 +9,14 @@ import (
+ 	"bufio"
+ 	"bytes"
+ 	"encoding/json"
++	"errors"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+ 	"reflect"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -24,20 +26,21 @@ import (
+ 
+ // session is one row of sessions.jsonl.
+ type session struct {
+-	Slug        string  `json:"slug"`
+-	Session     string  `json:"session"`
+-	Kind        string  `json:"kind"`
+-	Title       string  `json:"title"`
+-	Row         string  `json:"row"`
+-	Model       string  `json:"model"`
+-	Cost        float64 `json:"cost"`
+-	Turns       int     `json:"turns"`
+-	Calls       int     `json:"calls"`
+-	LookupTurns int     `json:"lookup_turns"`
+-	SerialSaved int     `json:"serial_saved"`
+-	Refusals    int     `json:"refusals"`
+-	GateRuns    int     `json:"gate_runs"`
+-	GateFails   int     `json:"gate_fails"`
++	Slug    string `json:"slug"`
++	Session string `json:"session"`
++	Kind    string `json:"kind"`
++	Title   string `json:"title"`
++	Row     string `json:"row"`
++	Model   string `json:"model"`
++	// Cost is nil when the session's price is unknown.
++	Cost        *float64 `json:"cost"`
++	Turns       int      `json:"turns"`
++	Calls       int      `json:"calls"`
++	LookupTurns int      `json:"lookup_turns"`
++	SerialSaved int      `json:"serial_saved"`
++	Refusals    int      `json:"refusals"`
++	GateRuns    int      `json:"gate_runs"`
++	GateFails   int      `json:"gate_fails"`
+ }
+ 
+ // writeFile writes content to path, creating its directory.
+@@ -67,7 +70,7 @@ func readLines(t *testing.T, path string) []string {
+ }
+ 
+ // buildRecords makes a records repository with an archive tag for run-a.
+-// The tag holds three usage records of one row, a shed status and two review facts files.
++// The tag holds four usage records of one row, one of them unpriced, a shed status and two review facts files.
+ func buildRecords(t *testing.T, dir string) {
+ 	t.Helper()
+ 	gitkit.Git(t, dir, "init", "-b", "main")
+@@ -78,6 +81,8 @@ func buildRecords(t *testing.T, dir string) {
+ 		`{"session_id":"s2","row":"Darn-Write","role":"darn","model":"claude-opus-5-5","cost_usd":0.5}`)
+ 	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "usage", "session-s3.json"),
+ 		`{"session_id":"s3","row":"Darn-Write","role":"darn","model":"claude-opus-5-5","cost_usd":1.2}`)
++	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "usage", "session-s5.json"),
++		`{"session_id":"s5","row":"Darn-Write","role":"darn","model":"claude-new","cost_usd":null}`)
+ 	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "shed", "run-a", "status.json"), `{"history":[
+ 		{"producer":"Darn-Write","outcome":"done","at":"2026-11-10T11:00:00Z","gate_attempts":2,"gate_spans":[
+ 			{"gate":"verify","kind":"gate","start":"2026-11-10T10:00:00Z","end":"2026-11-10T10:05:00Z"},
+@@ -127,17 +132,19 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 	}
+ 
+ 	root := t.TempDir()
+-	records, projects, hub, out := filepath.Join(root, "records"), filepath.Join(root, "projects"), filepath.Join(root, "hub"), filepath.Join(root, "out")
++	records, home, hub, out := filepath.Join(root, "records"), filepath.Join(root, "home"), filepath.Join(root, "hub"), filepath.Join(root, "out")
+ 	if err := os.MkdirAll(records, 0o755); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	buildRecords(t, records)
+-	runDir := filepath.Join(projects, strings.Map(func(r rune) rune {
++	runDirName := strings.Map(func(r rune) rune {
+ 		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+ 			return r
+ 		}
+ 		return '-'
+-	}, filepath.Join(hub, "run-a")))
++	}, filepath.Join(hub, "run-a"))
++	defaultDir := filepath.Join(home, ".claude", "projects", runDirName)
++	runDir := filepath.Join(home, ".claude-account1", "projects", runDirName)
+ 	// The sixth call, a gate run moved to the background, fails only in the task notification that follows it.
+ 	notification, _ := json.Marshal(map[string]any{"type": "queue-operation",
+ 		"content": "<task-notification><tool-use-id>tf</tool-use-id><summary>Background command failed (exit code 1)</summary></task-notification>"})
+@@ -153,8 +160,16 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 		[]string{"package a", "a.go:1:Foo", "PreToolUse:Bash hook error: rm on a computed path is refused here", "Exit code 1\nFAIL", "ok",
+ 			"Command was moved to the background with ID: b1"})+string(notification)+"\n")
+ 	edit := []map[string]any{{"name": "Edit", "input": map[string]any{"file_path": "/w/a.go"}}}
+-	writeFile(t, filepath.Join(runDir, "s2.jsonl"), transcriptLines("ly:run-a:darn", append(edit, edit...), []string{"ok", "ok"}))
++	// The default account holds an older copy of s1, made before the session went on under account 1, and s2 alone.
++	olderCopy := filepath.Join(defaultDir, "s1.jsonl")
++	writeFile(t, olderCopy, transcriptLines("ly:run-a:darn", edit, []string{"ok"}))
++	copied := time.Date(2026, 11, 10, 10, 0, 0, 0, time.UTC)
++	if err := os.Chtimes(olderCopy, copied, copied); err != nil {
++		t.Fatal(err)
++	}
++	writeFile(t, filepath.Join(defaultDir, "s2.jsonl"), transcriptLines("ly:run-a:darn", append(edit, edit...), []string{"ok", "ok"}))
+ 	writeFile(t, filepath.Join(runDir, "s3.jsonl"), transcriptLines("ly:run-a:darn", edit, []string{"ok"}))
++	writeFile(t, filepath.Join(runDir, "s5.jsonl"), transcriptLines("ly:run-a:darn", append(edit, edit...), []string{"ok", "ok"}))
+ 	writeFile(t, filepath.Join(runDir, "s4.jsonl"), transcriptLines("ly:run-a:gate-fixer", edit, []string{"ok"}))
+ 	writeFile(t, filepath.Join(runDir, "s1/subagents/agent-f1.jsonl"), transcriptLines("",
+ 		[]map[string]any{{"name": "Glob", "input": map[string]any{"pattern": "*.go"}}}, []string{"a.go"}))
+@@ -163,12 +178,19 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	cmd := execkit.Command("bash", script, out, "run-a", "run-gone")
+-	cmd.Dir = root
+-	cmd.Env = append(os.Environ(), "PROJECTS="+projects, "HUB="+hub, "RECORDS="+records)
+-	if output, err := cmd.CombinedOutput(); err != nil {
++	retro := func(outDir string, slugs ...string) ([]byte, error) {
++		cmd := execkit.Command("bash", append([]string{script, outDir}, slugs...)...)
++		cmd.Dir = root
++		cmd.Env = append(os.Environ(), "HOME="+home, "PROJECTS=", "HUB="+hub, "RECORDS="+records)
++		return cmd.CombinedOutput()
++	}
++	if output, err := retro(out, "run-a", "run-gone"); err != nil {
+ 		t.Fatalf("retro.sh = %v; want success:\n%s", err, output)
+ 	}
++	var exit *exec.ExitError
++	if output, err := retro(filepath.Join(root, "out-gone"), "run-gone"); !errors.As(err, &exit) || exit.ExitCode() != 1 {
++		t.Errorf("retro.sh over a run with no transcript = %v; want exit 1:\n%s", err, output)
++	}
+ 
+ 	var got []session
+ 	for _, line := range readLines(t, filepath.Join(out, "sessions.jsonl")) {
+@@ -178,13 +200,15 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 		}
+ 		got = append(got, row)
+ 	}
++	usd := func(cost float64) *float64 { return &cost }
+ 	want := []session{
+-		{Slug: "run-a", Session: "s1", Kind: "main", Title: "ly:run-a:darn", Row: "Darn-Write", Model: "claude-opus-5-5", Cost: 0.6,
++		{Slug: "run-a", Session: "s1", Kind: "main", Title: "ly:run-a:darn", Row: "Darn-Write", Model: "claude-opus-5-5", Cost: usd(0.6),
+ 			Turns: 6, Calls: 6, LookupTurns: 2, SerialSaved: 1, Refusals: 1, GateRuns: 2, GateFails: 2},
+ 		{Slug: "run-a", Session: "agent-f1", Kind: "fork", Turns: 1, Calls: 1, LookupTurns: 1},
+-		{Slug: "run-a", Session: "s2", Kind: "main", Title: "ly:run-a:darn", Row: "Darn-Write", Model: "claude-opus-5-5", Cost: 0.5, Turns: 2, Calls: 2},
+-		{Slug: "run-a", Session: "s3", Kind: "main", Title: "ly:run-a:darn", Row: "Darn-Write", Model: "claude-opus-5-5", Cost: 1.2, Turns: 1, Calls: 1},
++		{Slug: "run-a", Session: "s2", Kind: "main", Title: "ly:run-a:darn", Row: "Darn-Write", Model: "claude-opus-5-5", Cost: usd(0.5), Turns: 2, Calls: 2},
++		{Slug: "run-a", Session: "s3", Kind: "main", Title: "ly:run-a:darn", Row: "Darn-Write", Model: "claude-opus-5-5", Cost: usd(1.2), Turns: 1, Calls: 1},
+ 		{Slug: "run-a", Session: "s4", Kind: "main", Title: "ly:run-a:gate-fixer", Turns: 1, Calls: 1},
++		{Slug: "run-a", Session: "s5", Kind: "main", Title: "ly:run-a:darn", Row: "Darn-Write", Model: "claude-new", Turns: 2, Calls: 2},
+ 	}
+ 	if !reflect.DeepEqual(got, want) {
+ 		t.Errorf("sessions.jsonl = %+v; want %+v", got, want)
+@@ -213,9 +237,10 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 			`{"slug":"run-a","session":"s1","row":"Darn-Write","role":"darn","model":"claude-opus-5-5","cost":0.6}`,
+ 			`{"slug":"run-a","session":"s2","row":"Darn-Write","role":"darn","model":"claude-opus-5-5","cost":0.5}`,
+ 			`{"slug":"run-a","session":"s3","row":"Darn-Write","role":"darn","model":"claude-opus-5-5","cost":1.2}`,
++			`{"slug":"run-a","session":"s5","row":"Darn-Write","role":"darn","model":"claude-new","cost":null}`,
+ 		}},
+ 		{"keys.jsonl", []string{`{"slug":"run-a","perch":"code","key":"stale-doc","rounds":"1, 2"}`}},
+-		{"missing.jsonl", []string{`{"slug":"run-gone","what":"archive tag"}`, `{"slug":"run-gone","what":"transcript directory (Claude Code layout)"}`}},
++		{"missing.jsonl", []string{`{"slug":"run-gone","what":"archive tag"}`, `{"slug":"run-gone","what":"transcript (Claude Code layout)"}`}},
+ 	}
+ 	for _, table := range tables {
+ 		if got := readLines(t, filepath.Join(out, table.file)); !reflect.DeepEqual(got, table.want) {
+@@ -225,8 +250,8 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 
+ 	figures := readLines(t, filepath.Join(out, "figures.md"))
+ 	for _, want := range []string{
+-		"| run-a | 4 | 1 | $2.3 | 2 | 1 | 1 | code 2 |",
+-		"| Darn-Write | 3 | 2 | $0.6 | run-a s1 (6 turns, $0.6); run-a s3 (1 turns, $1.2) |",
++		"| run-a | 5 | 1 | $2.3 + unpriced | 2 | 1 | 1 | code 2 |",
++		"| Darn-Write | 4 | 2 | $0.6 | run-a s1 (6 turns, $0.6); run-a s3 (1 turns, $1.2) |",
+ 		"| code | Findings | 4 |",
+ 		"| code | design | 3 |",
+ 		"- run-a code: `stale-doc`, rounds 1, 2",
