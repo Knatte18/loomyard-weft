@@ -4,6 +4,8 @@
 
 Decision record: [Sketch](decision-repo-rewrite.md)
 
+Depends on: [`scribe-skill-switch`](design-scribe-skill-switch.md)
+
 ## Wanted (operator, 2026-12-23)
 
 A repository's code, tests, docstrings and docs must be rewritten as a whole when its writing or coding rules change.
