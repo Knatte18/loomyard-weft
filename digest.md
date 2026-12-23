@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## session-windows-and-env
 
+- 12-23 15:13 settle by ly:RELAY: dropped the run-watch item of session-windows-and-env, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 15:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 15:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 15:12 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: keep OperatorLaunch as it is. The switch replaces scribe's LYM_STRAND_NAME check, which never silenced the operator's own session, and that session gets no skill list from lym. The fixer only names lym claude run and lym claude login as left out in the third section of _lym/landing/summary.md; no code change. The round also re-reviews the fix to F1.
