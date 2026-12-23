@@ -188,6 +188,12 @@ Decision: The split has ten darn parts. gitrepo: G1 with G2, then G3. fabriccore
 
 Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must run in series, so fewer parts save five runs, while no review weighs more than about 3,400 net deleted lines.
 
+### Added after Discussion (answerer, 2026-12-23): D12 measurement calls allowed; the entry's 'Changes to D2' apply
+
+Decision: (1) Run the planned calls, one at a time in the foreground: 'lym gate test ./internal/fabriccli --no-carry --tier 1' once before the first edit and once after the last edit, plus one repeat of the after call only if a later fix changes the package's tests. Read each with 'lym gate report --slug cut-fabriccli-tier0'. Add no -run filter, and count the package_costs row only when its 'measured' time is, to the second, the 'start' of that run in tier_runs (D12). (2) Follow the board entry's section 'Changes to D2' wherever it differs from D2 or from a fate of a test the record gives under D2, D5 included.
+
+Rationale: D12 asks each part for tier1 git calls before and after, names this command and this report, and puts the before run ahead of the first edit. The entry's body says of its two changes: "They win over D2 and over any fate of a test that the record gives under it." The record's Goal lacks the section, and no 'Added after Discussion' entry changes or withdraws it; the first such entry says that the parts are changed if the fault study asks for a change to D2. It rests on: Decision record, D12: the paragraph from "Each part states in its change description" through "The row counts only when its `measured` time is, to the second, the `start` of that run in the report's `tier_runs`." Board entry cut-fabriccli-tier0, section 'Changes to D2'. Decision record, 'Added after Discussion (parent, 2026-12-23): Approved; every part also waits for the fault study'.
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: no new fake, recording or imitation of git, a hub or another module.
