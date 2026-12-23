@@ -1,33 +1,79 @@
-# One away button that both the auto mode and Slack follow
+# One away button per orch that both the auto mode and Slack follow
 
 `away-for-auto-and-slack` · Note · feature, slack, orch, reed, dobby
 
 ## What is wrong today
 
-- `away` belongs to Slack alone: `lym slack away` needs Slack set up, and only the Slack hook and the dobby's wait reminders read the presence.
-- The orch and the autonomy module never learn whether the operator is there.
-  At `full` the orch puts the same questions to an operator who is away as to one who is present, and the work waits on the answer.
+- `away` belongs to Slack alone: `lym slack away` starts from Slack's setup, and the presence is read for Slack's sake only.
+- An orch at `full` puts the same questions to an operator who is away as to one who is present, and the work waits on the answer.
+- The presence is one record for the machine, so writing to one orch in Slack makes the operator away for every orch.
 - While away, the final reply of every turn goes to Slack, so knock-offs drown in status text.
+- `WithPresence` in `internal/orchengine/prompt.go` adds a line only while away, and the line speaks only of Slack.
 - The bar draws `slack`, `RC`, `away`, then `auto halts full`.
-  RC depends on neither neighbour, and it splits slack from away.
 
-## The design
+## The controls
 
-Four separate controls, drawn in this order: `RC`, `slack`, `auto halts full`, `away`.
+Four separate controls, drawn on the status bar in this order: `RC`, `slack`, `auto halts full`, `away`.
 
-- **RC**: on or off, independent of the rest.
-- **slack**: on or off per orch, whether the orch has a Slack channel.
-- **auto**: `halts` or `full`, what may be settled without the operator.
-- **away**: whether the operator is at the machine.
-  It is one presence for the machine, read by both auto and Slack, and it works without Slack set up.
+- **RC** is unchanged.
+- **slack**, per orch as today: whether the orch has a Slack channel.
+- **auto**, per worktree as today: `halts` or `full`.
+- **away** becomes per orch, as the slack button is: whether the operator is there for that orch.
+  It works on a hub with no Slack setup.
+  A session whose orch has no button, such as a task's, draws no away toggle.
+
+## What sets and ends away
+
+- The away toggle, `lym slack away` and `lym slack back` change it for the orch of that worktree.
+- `lym away` and `lym back`, written in an orch's Slack channel, change it for that orch.
+- A message the operator writes to an orch in Slack makes that orch away.
+- A line the operator types in an orch's pane ends away for that orch.
+- No change for one orch changes or tells another.
+- The machine's old presence record is dropped, and every orch starts as present.
+  The dobby's Slack reminders and the relay's start read the away state of the orch they concern;
+  what a hub's relay needs is whether any of its orchs with the slack button on is away.
+
+## What the orch is told
+
+An earlier version told every running orch on the machine of each change, idle ones too, and the operator found it very noisy.
+
+- A press of the toggle, or the verb, sends one message to that orch alone, for away and for back.
+- A change made by the operator's own text sends no message of its own: the orch learns of it together with that text.
+- While away, each turn that starts for another reason, such as mail, carries one line:
+  `operator is away since <time>: ask nothing you may settle yourself`.
+  The line follows a turn that starts anyway and never wakes an idle orch.
+  The orch's prompt hook, `lym slack hook`, already runs on those lines, but its output is discarded today.
+- After a start, a restart, a compact, a distill and a refresh, lym always states the current state, away or present,
+  since a summary may hold an old one.
+
+## What away changes
 
 | | Present | Away |
 | --- | --- | --- |
-| `full` | The orch may ask in its pane. | The orch asks nothing it may settle itself: it takes the option it would recommend and reports it. Only knock-offs wait. |
-| `halts` | As today. | What waits for the operator still waits. |
-| slack on | Knock-offs go to Slack, as today. | Slack gets knock-offs, their reminders, and the answer to what the operator asks in Slack. No other turn reply. |
+| `full` | The orch may ask in its pane. | The orch asks nothing it may settle itself. |
+| `halts` | As today. | Nothing but Slack changes: what waits for the operator still waits. |
+| slack on | Knock-offs go to Slack, as today. | Slack gets knock-offs, their reminders and the answers to what the operator asks there. No other turn's reply goes. |
 
-- Away widens no right: a row of the settlement table that reads `operator` stays the operator's.
-- A line the operator types in an orch's pane ends away, and a message from the operator in Slack sets it, both as today.
-- The orch must learn of a change of presence, and a new or compacted session must know the current one.
-- When the operator returns, the orch gives one short report of what it settled and what waits.
+At `full` while away:
+
+- The orch takes the option it would recommend and notes the choice and why.
+  This holds for a question it has already asked and that stands unanswered.
+- Away widens no right: a row of the autonomy table that reads `operator` stays the operator's and becomes a knock-off.
+- When the operator is back, the orch answers what they wrote first.
+  Then it gives one overview, its own choices first, then what waits for the operator.
+  It leaves the overview out when there is nothing to tell.
+
+The orch role and its Slack file hold these rules for the agent, each stated once.
+No text ties away to night or to a time of day.
+`docs/overview.md` says `full` is for an operator who is away; correct it, since the level and the presence are now separate.
+
+## Tests
+
+Extend the existing flows of `internal/slackcli`, `internal/slackengine`, `internal/orchengine` and `internal/reedengine`.
+They must show that:
+
+- away on one orch leaves another orch of the same hub, and one of another hub, present and without a message;
+- mail to an away orch carries the line, and an idle orch gets no turn from it;
+- each of start, restart, compact, distill and refresh states the state, both away and present;
+- only the answer to the operator's Slack message goes to Slack while away, not the reply of a turn other mail started;
+- the toggle works with no Slack setup.
