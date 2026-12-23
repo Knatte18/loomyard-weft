@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:00:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:01:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 away-for-auto-and-slack
+
+- 12-23 19:01 board-write by ly:orch: changed F1 away-for-auto-and-slack: body, brief, profile none → solid, title, touches, because The operator said yes on 2026-12-23 to writing in the agreed rules, away per orch, and starting the work
+- 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
 
 ## farm-skips-run-b-followup-0332a0
 
@@ -88,10 +93,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
 - 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
-
-## F1 away-for-auto-and-slack
-
-- 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
 
 ## P3 unattended-nights
 
