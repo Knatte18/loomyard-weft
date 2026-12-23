@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:02:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:02:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-landing-gate-queue
 
+- 12-23 19:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 19:02 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F9: the worded reasons of the Loosened-Check trailers stand and the removals stay, since the board entry and D2 ask for this cut by a rule about risks and no figure reachable on the branch names a cause. F1 to F8 and F10 to F13 are fixed on the branch, no BLOCKING finding is open and the round's gate is green, so no fixer work is left.
 - 12-23 18:32 settle by ly:RELAY: relayed the answerer's answer to question #11202 to ly:cut-landing-gate-queue:darn, because the answerer answered within the run's records
 - 12-23 18:31 settle by ly:RELAY: started an answerer for question #11202 from ly:cut-landing-gate-queue:darn, because an answerer reads the run's records before its question reaches the orch
