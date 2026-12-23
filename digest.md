@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:27:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:28:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-faults-are-infra-faults
@@ -435,10 +435,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 15:28 settle by ly:orch: resume, because Operator 2026-12-22: let it run; the net-cut decision is recorded and the run stands at plan review
 - 12-22 15:28 settle by ly:orch: hold lift, because Operator 2026-12-22: let it run on Neve
-- 12-22 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:28 settle by ly:orch: goto Plan-Burler-Review, because Operator 2026-12-22: the task must cut test code; the plan needs second deletion cards
-- 12-22 15:28 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
-- 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
 
 ## tent-out-3-code-runs
 
@@ -487,6 +483,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 15:28 board-write by operator: changed T6 beam-ready-own-squash-merge: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T24 cut-teardown-tests: depends_on; removed T39 merge-in-landing-old-commit
 - 12-23 15:24 board-write by operator: changed T5 peer-join-and-roles: depends_on; removed T13 session-windows-and-env; removed T9 farm-window-says-nothing
 - 12-23 15:18 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 15:09 board-write by operator: changed T32 rust-preset-skills: depends_on; removed T3 scribe-skill-switch
