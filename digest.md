@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## secret-files-in-code-commits
 
+- 12-23 17:51 settle by tackler: driver restep at failed of Code-Burler-Review: tackler resume, to Code-Burler-Review
 - 12-23 17:51 settle by tackler: driver spawn at failed of Code-Burler-Review: tackler spawned, to attempt-1
 - 12-23 17:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-23 17:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
