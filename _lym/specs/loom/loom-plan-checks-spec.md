@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=5090708bed4de1deac9607f998b78b349650ddb58cf5d8cbb05bdf0007d37396 build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
+<!-- lym-stencil: sha256=334368d5feed2e166cdb6dbd758f9eee10abf1ae9bd55ec46dfbd8cdc0ad432d build=03e5f4b2dc871e59430859f38b506957ffcb18b3 time=2026-12-23T20:10:57Z -->
 
 # Loom plan-checks spec — the plan gate's validation checks
 
@@ -183,6 +183,11 @@ Under `language: none` the glyph checks are skipped:
   Not run at dispatch or under a part scope.
   It does not see a caller in a file an earlier card creates.
   It does not see an interface break at an assignment site when a re-signed method stops satisfying it.
+- `reference-scan-only` *(planglyph)* — informational:
+  the `go/packages` load failed or returned no type information, or no gate slot freed within its wait,
+  so the import-path scan alone judged `caller-uncovered` and `delete-before-reference`.
+  A plan that passes with it passed the weaker check.
+  Way forward: run `lym loom validate-plan` again; `lym gate status` shows whether a slot is free.
 - `delete-before-reference` *(planglyph)* — a delete that comes too early:
   a deleted member glyph or package self glyph that a later card's `Edit` or `Extends` code still references.
   It blocks per line, and is informational for a method matched by name alone.
