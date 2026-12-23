@@ -1,6 +1,6 @@
 # The farm window on Windows is blank, and closing it can stop the farm
 
-`farm-window-says-nothing` · Task · bug, farm · starting · Worktree-Create
+`farm-window-says-nothing` · Task · bug, farm · starting · Seed-Child
 
 ## Seen
 
