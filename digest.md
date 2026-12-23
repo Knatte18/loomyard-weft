@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:36:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:37:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## retro-reads-every-account
+
+- 12-23 17:37 settle by tackler: driver spawn at failed of Code-Burler-Review: tackler spawned, to attempt-1
+- 12-23 17:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 17:26 run-start by ly:DOBBY: started the run's first pass
+- 12-23 16:49 board-write by ly:orch: changed T2 retro-reads-every-account: released, status draft → none, because operator approved the retro proposal
+- 12-23 16:48 board-write by ly:orch: created T2 retro-reads-every-account (task), because operator said yes to retro proposal 1; remove-webster edits the same stencil and deletes forkaudit
 
 ## landing-solo-paths-and-outage
 
@@ -11,13 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 16:49 settle by ly:orch: decision add: Merge a moved parent and gate again before a landing fixer starts, because Operator decision (2026-12-23), a yes to proposal 4 of docs/research/retro/retro-20261223-153109/report.md as part of this task, since it changes the same landing code. In scribe-skill-switch a landing fixer spent about 12 minutes on a fault that the parent branch had already fixed.
 - 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:44 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: body, because carried review finding of merge-in-landing-old-commit, same file as this task
-
-## retro-reads-every-account
-
-- 12-23 17:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 17:26 run-start by ly:DOBBY: started the run's first pass
-- 12-23 16:49 board-write by ly:orch: changed T2 retro-reads-every-account: released, status draft → none, because operator approved the retro proposal
-- 12-23 16:48 board-write by ly:orch: created T2 retro-reads-every-account (task), because operator said yes to retro proposal 1; remove-webster edits the same stencil and deletes forkaudit
 
 ## gate-outputs-agents-guess-at
 
