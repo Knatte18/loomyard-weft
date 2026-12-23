@@ -1,6 +1,6 @@
 # Sharpen the rewrite worker prompt for the code rounds
 
-`rewrite-worker-points` · Task · enhancement, stencil · running · Code-Burler-Fix
+`rewrite-worker-points` · Task · enhancement, stencil · running · Code-Bouncer
 
 ## What was seen
 
