@@ -1,61 +1,55 @@
-# Remove `lym tenter`, `internal/tenting` and every check for a tent
+# Remove tenting: `lym tenter`, `internal/tenting` and in-tent checks
 
-LoomYard drops all tenting.
-Earlier changes removed the tent around LLM sessions and around the code lym runs in a worktree.
-This change removes what was left, and builds nothing in its place.
+LoomYard drops tenting; a new tenter is designed in a repository of its own that knows nothing of LoomYard.
+This removes what was left of it here, and builds nothing in its place.
 The removed code stays readable at the tag `before-tenting-removal`.
 
 ## What goes
 
-- `lym tenter`, `internal/tenting`, `internal/testkit/tenterkit` and the tenter module in `go.mod` and `go.sum`.
-- The host git policy in `internal/fabriccli` and `internal/fabricengine`, and the freeze in `internal/gitexec`:
-  a git child now runs directly, not under `lym tenter freeze`.
-- Every refusal or other route a command took inside a tent, in the board, beam, landing, GitHub, gate, farm,
-  machine, peer and selfreport code.
-- creel's judgement of whether a sender is tented, the mail it refused for that,
-  and the daily byte budget on such a sender's Slack posts.
-- `shuttleengine.Revival`, which unwrapped stored pane lines, and the read of transcripts under `claude-tent`.
-- `PATTERN-tent-exits`, and the passages on tents in the other `pattern/` entries, the docs and the command help.
-  Its rule on where the token files lie, and how older ones move there, now stands in `PATTERN-lym-files`.
+- `internal/tenting`, `lym tenter` and the `github.com/Knatte18/tenter` module.
+- Every check of whether lym runs inside a tent, with the refusals and reduced behaviour it selected:
+  skipped pushes and daemon starts, the GitHub proxy route, the `lym fabric` guard,
+  and the halts and refusals of pull-request, intake-close, release-key, peer and `selfreport` verbs.
+- The rules on mail from a tented sender and the daily Slack budget of tented senders, with `PATTERN-tent-exits`.
+- The passages on tents in docs, PATTERN entries and command help.
+
+Apart from the git change below, commands behave as they did outside a tent.
+
+## A protection lost outside a tent
+
+While a tenter start that checks git trees was registered, git calls made outside a tent ran under `lym tenter freeze`,
+which froze and checked that start and could refuse the call.
+git now always runs directly, under the overrides listed below.
 
 ## What stays
 
-- `internal/gitexec`'s overrides of the hooks directory, `core.fsmonitor` and the programs a repository's config names.
-- The refusal of executable and sourced-file keys in a worktree's config, and the go command pins in `internal/gocmdenv`.
-- `internal/autorunfiles`, since the landing check on editor and direnv files uses it.
-- A `_tenter/` directory in a hub's Bolt checkout: lym neither reads nor changes it.
-- Research records, benchmarks and the design drawings, unchanged.
+- `internal/gitexec` still overrides the hooks directory, `core.fsmonitor` and the programs a repository's config names.
+- `internal/autorunfiles` stays, since `lym loom autorun-approve` and Finalize use it.
+- `creel.tented_slack_daily_bytes` is now a retired key, as `shuttle.tenting` already was, so a config file holding it still loads.
 
 ## Decisions to know
 
-- `creel.tented_slack_daily_bytes` is a retired key, as `shuttle.tenting` is: a config that sets it loads, and nothing reads it.
-- `lym creel post --parent` is always resolved by the client, which was already so outside a tent.
-- The farm listener no longer reads the caller's network namespace, so it takes a gate call from any namespace.
-  It still refuses a caller whose process has exited.
-  When it cannot read the caller at all, it logs a warning and goes on, where it used to refuse.
-- A skipped test on the farm no longer counts as lacking a host capability for the reasons only tent tests gave:
-  the approval store, a layer tenter does not enforce, `dev.tty.legacy_tiocsti` and an unprivileged network namespace.
-- `lymnet/farmlisten/socketmessages_test.go` is a new test file.
-  It keeps the cases on malformed and unexpected socket messages that stood only in the deleted tent test.
+- The config category `confinement` is removed, since the Slack budget key was what it classified.
+- The farm listener no longer compares network namespaces.
+  It still refuses a lease or repin from a caller that has exited or that it cannot read.
+- A passing farm run no longer reruns locally a test skipped for a reason only tent support gave.
 
-Limits on state that an older build left:
+## What an older build leaves behind
 
-- A stored pane line wrapped in `lym tenter run` is no longer unwrapped, so reviving it fails. Start such a strand anew.
-- A session recorded only under a `claude-tent` config directory is no longer found, so it cannot be resumed.
-- While builds are mixed, mail that an older build marked as from a tented sender may be dropped or left unconfirmed.
-  This holds across hubs and across machines.
+- A stored pane line that starts `lym tenter run` is no longer unwrapped on resume or relaunch,
+  so such a strand has to be removed and added anew.
+- Transcripts under the `claude-tent` directory of lym's per-user state directory are no longer read.
+- A cross-machine Slack message whose envelope ends `tented=1`, from a machine not yet updated, no longer parses.
+- A `_tenter/` directory in a Bolt checkout is ignored and left in place.
 
-## To check by hand
+## To check
 
-No tests were run on this change: it was built and vetted, with the integration files too.
-
-- No strand worth keeping still has a pane line that starts with `lym tenter run` before this build is installed.
-- `TestPeerLinkFlows` in `internal/gatecli` still holds a hub's session until the pairing's listener starts.
-  The hold was there because of the tent check, so it may no longer be needed.
+- The farm listener must not serve a lease or repin to a caller it cannot read
+  (`serveClient` and `exitedPeerRefusal` in `lymnet/farmlisten/socket.go`).
+  The code refuses both; read it by hand, since no test makes that socket read fail.
+- Before updating a machine, check that none of its hubs holds a strand started under `lym tenter run`.
 
 ## Merge danger
 
-**Door:** one-way
-**Blast radius:** hub
-
-`lym config reconcile` drops the retired key from a hub's config, so a revert does not bring back a budget the hub had set.
+**Door:** two-way
+**Blast radius:** lym
