@@ -335,6 +335,18 @@ These lines change in `internal/heddleengine/glossary.md`, and in the core file 
   and carries gate runs, releases and mail over them. Never: daemon, agent.
 - **pairing code**: removed.
 
+### Added after Discussion (parent, 2026-12-23): The farm keeps its check of the hub until D7 replaces it (plan review round 1, F2)
+
+Decision: Option (a) of F2. Card 5 (05-role-decides-runs) keeps AdmitOriginUnaccepted: Admit refuses in the order farm half, coverage, origin, row, and the origin refusal says that the sender has not named that hub yet and that gate.farm.peers on the sender must list this farm. The sentences that drop the check go, the paragraph on what the check lets through speaks of the hubs the sender named, and the overview no longer says that a farm takes any hub of a covered sender. From card 7 (07-peers-learned) on, RecordPeerWord writes those hubs, so the check asks the operator for no approval. AdmitPeerBlocked in card 6 (06-leave-block-and-forget) takes the next free value.
+
+Rationale: This record keeps the text of PATTERN-gate-farm in this part, and that entry has both machines approve the hub at every lease. D2 leaves the new check of the hubs the link names to D7, which is no leave to run without a check until then.
+
+### Added after Discussion (parent, 2026-12-23): Proved keys of unrecorded callers stay outside the cap, and the plan says so (plan review round 1, F8)
+
+Decision: Option (a) of F8. D4 stands: only a key no connection has proved goes past the cap. Card 7 (07-peers-learned) replaces its sentence on the bound with: a caller that completes a proof leaves one key file per name it gives, past the cap, as D4 has it; off WSL only the operator's own untagged nodes can do so; behind the WSL port proxy any process that reaches the port can, and nothing bounds the number of files.
+
+Rationale: D4 already settles which keys go. A cap on proved keys would let a flood of callers push out the key of a real machine, which then needs lym peer forget by hand. Such a caller gains no entry, no run and no mail; what it can do is leave small files, and the plan must state that plainly in place of a bound that does not hold.
+
 ## Constraints
 
 - Today's `farmwire` has a keyed MAC and no encryption,
