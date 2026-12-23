@@ -1,0 +1,17 @@
+{
+  "slug": "session-windows-and-env",
+  "handle": "T13",
+  "title": "Show live agents and paused runs in their windows, and set the reminder switch of scribe",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0fd4a0100eb57b5cde345c0e6d1f9a6116eba124",
+  "landing_time": "2026-12-23T15:20:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
