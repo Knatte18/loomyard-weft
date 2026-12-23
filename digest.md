@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:51:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:51:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## remove-webster
+
+- 12-23 15:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 15:51 settle by ly:RELAY: started an answerer for question #11114 from ly:remove-webster:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:31 board-write by ly:orch: changed T9 remove-webster: released, status draft → none, because operator said yes, 2026-12-23
+- 12-23 15:31 board-write by ly:orch: created T9 remove-webster (task), because operator said yes to removing Webster in one darn once the fault study lands
 
 ## cut-fabriccli-tier0
 
@@ -14,13 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T22 cut-fabriccli-tier0: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 - 12-23 07:38 board-write by ly:orch: changed T22 cut-fabriccli-tier0: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
-
-## remove-webster
-
-- 12-23 15:51 settle by ly:RELAY: started an answerer for question #11114 from ly:remove-webster:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:31 board-write by ly:orch: changed T9 remove-webster: released, status draft → none, because operator said yes, 2026-12-23
-- 12-23 15:31 board-write by ly:orch: created T9 remove-webster (task), because operator said yes to removing Webster in one darn once the fault study lands
 
 ## cut-teardown-tests
 
