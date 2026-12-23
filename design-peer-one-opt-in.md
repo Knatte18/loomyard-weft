@@ -1,6 +1,6 @@
 # Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN
 
-`peer-one-opt-in` · Task · feature, farm, gate · starting · Seed-IDE
+`peer-one-opt-in` · Task · feature, farm, gate · starting · Open-IDE
 
 ## Wanted (operator, 2026-12-22)
 
