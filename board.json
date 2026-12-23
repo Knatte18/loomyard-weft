@@ -931,6 +931,159 @@
       "body": "## What was seen\n\nScribe now ships `rust-code` and `rust-testing`.\nThe `rust` row of `internal/langtable/languages.yaml` sets no `language.skills`,\nso the code roles of a Rust hub load no skill for their language.\nThe section \"Skills, lenses and rename tools\" of `docs/rust-hub.md` says that scribe ships no Rust skills, which no longer holds.\n\n## Idea\n\n- The `rust` preset sets `language.skills` to `scribe:rust-code` and `scribe:rust-testing`, as the Python and TypeScript presets do.\n- `docs/rust-hub.md` says which skills the preset sets.\n- Tests that pin the presets' skill lists cover the Rust row.\n",
       "created": "2026-12-23T13:59:54Z",
       "revised": "2026-12-23T13:59:54Z"
+    },
+    {
+      "id": 3267,
+      "handle": "T5",
+      "slug": "peer-join-and-roles",
+      "title": "One opt-in per machine: lym peer join with a role, and peers learned over the tailnet or SSH",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "farm",
+        "gate",
+        "creel",
+        "process",
+        "claude",
+        "heddle",
+        "docs",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "farm-faults-are-infra-faults",
+        "farm-window-says-nothing",
+        "dobby-pass-wave-c21aa2-decisions",
+        "heddle-launch-la-followup-a3d1c9"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: Today's peer record, offers, approvals and peer link in lymnet/peerengine and lymnet/peerservice, and the refusals farm-faults-are-infra-faults leaves in internal/gatecli and lymnet/farmcore.\nToday's carriers of gate runs stay as they are in this part: the farm server's dial to the hub listener, the login to the farm user and the own-user relay session per hub. The role alone decides which peers they serve, and the link keeps naming what they read, such as the listener's address, until peer-carried-farm-runs replaces them.\nThe four gate.farm keys keep their meaning until farm-hub-one-switch, so a hub still names its farms in gate.farm.peers.\nDelivers: D1: join and leave with every flag but --relay, which D18 brings, and without the form that takes the name of a machine found on the local network, which D17 brings.\nD2: both halves of the role, checked at placement and at every lease; the lease's check of the hubs the link names comes with D7.\nD3: learning, the key proof and the encryption of the link; the encryption of each farm connection comes with D6.\nD4: whole.\nD5: whole for the link, with lym peer admit and the restricted key line; the farm connections over it come with D6.\nD8, D9, D10 and D11: whole, but for what a blocked or forgotten relay drops, which D18 brings.\nD14: lym peer offer, approve, revoke, serve and today's groundwork join go, and lym peer list shows role, link and the runs possible each way; the gate farm verbs go in farm-starts-own-server.\nD15: a machine paired today reads as not joined, and its join drops the old approvals, keys and key lines; step 3, the farm user's script, comes in farm-starts-own-server.\nD16: the lines peer, opt-in and peer service, and the removal of pairing code; the lines role and relay come in peer-lan-and-relay, since both name relaying.\nWhile the farm user's login still takes peer keys, the policy lists only peers that --farm-for covers.\nThe entry PATTERN-gate-farm keeps its text in this part, and peer-carried-farm-runs rewrites it.\nThe pages of docs/gate-farm.md on pairing and peers describe the join.\nExports: The role, block and pool members of the peer record in lymnet/peerengine, called by internal/peercli, lymnet/peerservice, lymnet/farmserve, internal/gatecli and internal/machinecli.\nThe proven and encrypted connection in lymnet/farmwire, called by lymnet/peerservice.\nThe node ID of lymnet/tailnet, called by lymnet/peerservice.\nThe verbs join, leave, block, forget and admit, called by the operator, and link, called by the forced command.\n\nThe part changes these packages:\n\n- lymnet/peerengine (about 1000 changed lines)\n- lymnet/peerservice (about 950 changed lines)\n- lymnet/farmwire (about 250 changed lines)\n- lymnet/tailnet (about 40 changed lines)\n- lymnet/farmcore (about 130 changed lines)\n- lymnet/farmserve (about 120 changed lines)\n- lymnet/testkit/farmkit (about 60 changed lines)\n- internal/peercli (about 1000 changed lines)\n- internal/gatecli (about 180 changed lines)\n- internal/gateslot (about 5 changed lines)\n- internal/machinecli (about 80 changed lines)\n- internal/creelcli (about 70 changed lines)\n- internal/creelengine (about 70 changed lines)\n- internal/shellguard (about 40 changed lines)\n- internal/shuttleengine/claudeengine (about 15 changed lines)\n- internal/stopclass (about 5 changed lines)\n- internal/relayengine (about 5 changed lines)\n- internal/viewcli (about 20 changed lines)\n- internal/farmlive (about 60 changed lines)\n- internal/heddleengine (about 20 changed lines)\n- cmd/lym (about 50 changed lines)\n- docs (about 300 changed lines)\n- pattern (about 60 changed lines)\n",
+      "created": "2026-12-23T14:19:54Z",
+      "revised": "2026-12-23T14:19:54Z",
+      "released": "2026-12-23T14:19:54Z",
+      "profile": "solid",
+      "project": "peer-machines",
+      "discussed": true,
+      "record_body_sha256": "c98659854ac7dc8c68b3fc0937e5d02675e05378e644cad1cce129f97087c767"
+    },
+    {
+      "id": 3268,
+      "handle": "T28",
+      "slug": "peer-carried-farm-runs",
+      "title": "Peer services carry every gate run over one proven connection, and a farm serves with swap on",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "farm",
+        "gate",
+        "docs",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "peer-join-and-roles"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From peer-join-and-roles: the proven, encrypted connection of lymnet/farmwire, the role in the peer record, and the SSH link with its forced command lym peer link.\nDelivers: D6: whole. The hub's listener opens no TCP port and takes farm connections from its peer service over a unix socket, as the farm server does; the hub's token travels over the link; the direct dial, the reverse forward with its pinned ports and the own-user relay session per hub go; stored pairings are removed.\nD3: the encryption of each farm connection between two peer services.\nD5: farm connections in both directions over sessions the side with the login opens.\nD13: whole, with its passage in docs/gate-farm.md.\nThe farm user's server is still started and updated by the sender's login in this part, which hands over no pairing; farm-starts-own-server replaces that.\ngate.farm.listen and gate.farm.transport lose their readers here and stay in the template until farm-hub-one-switch retires the four keys together, as the one criterion of D12 tests them.\nExports: The interface through which lymnet/peerservice hands a farm connection on, implemented by lymnet/farmlisten and lymnet/farmserve and wired in cmd/lym's existing peer service entry through lymnet/farmserve.\nThe unix sockets of the hub listener and the farm server, dialled by lymnet/peerservice.\n\nThe part changes these packages:\n\n- lymnet/peerservice (about 650 changed lines)\n- lymnet/farmlisten (about 300 changed lines)\n- lymnet/farmserve (about 450 changed lines)\n- lymnet/farmwire (about 50 changed lines)\n- lymnet/testkit/farmkit (about 80 changed lines)\n- internal/gatecli (about 150 changed lines)\n- internal/peercli (about 80 changed lines)\n- docs (about 130 changed lines)\n- pattern (about 40 changed lines)\n",
+      "created": "2026-12-23T14:19:54Z",
+      "revised": "2026-12-23T14:19:54Z",
+      "released": "2026-12-23T14:19:54Z",
+      "profile": "light",
+      "project": "peer-machines",
+      "discussed": true,
+      "record_body_sha256": "fa0d95e07183c7e4684264a39ee9dd63422e4ea2d7fb91a79253f6d2b6aad021"
+    },
+    {
+      "id": 3269,
+      "handle": "T29",
+      "slug": "farm-starts-own-server",
+      "title": "A farm starts and updates its own farm server, and senders stop deploying to it",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "farm",
+        "gate",
+        "deploy",
+        "docs",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "peer-carried-farm-runs"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From peer-join-and-roles: the role, the release push over the link and the policy file. From peer-carried-farm-runs: farm connections that need no pairing and no sender's login.\nDelivers: D7: whole, with the loopback login to the farm user, the policy's senders and their hubs, the lease's check of those hubs, the failed release record, and the peer service's own restart on another build.\nD14: lym gate farm pair and lym gate farm start with --repin go, with the sender's deploy and swap back behind them; lym peer start lifts the refusal of a release; no message in the code names a removed verb.\nD15: step 3, the peer setup script named as lacking while the farm user's lym is of an earlier build, and the three steps of the move in docs/gate-farm.md.\ngate.farm.ssh loses its last reader here and leaves the template in farm-hub-one-switch.\nExports: The farm server's start, stop and release steps in lymnet/farmserve, called by the peer service's entry there and by internal/machinecli.\nThe failed release record in lymnet/peerengine, written by lymnet/peerservice and read by internal/peercli's list and start.\n\nThe part changes these packages:\n\n- lymnet/farmserve (about 420 changed lines)\n- lymnet/peerservice (about 230 changed lines)\n- lymnet/peerengine (about 230 changed lines)\n- lymnet/farmlisten (about 40 changed lines)\n- internal/farmlive (about 400 changed lines)\n- internal/peercli (about 80 changed lines)\n- internal/machinecli (about 40 changed lines)\n- internal/gatecli (about 200 changed lines)\n- tools/deploy (about 40 changed lines)\n- docs (about 120 changed lines)\n- pattern (about 20 changed lines)\n",
+      "created": "2026-12-23T14:19:54Z",
+      "revised": "2026-12-23T14:19:54Z",
+      "released": "2026-12-23T14:19:54Z",
+      "profile": "light",
+      "project": "peer-machines",
+      "discussed": true,
+      "record_body_sha256": "c738cf663e0bfb404ef9b41a65ba25a3b3e8f58c3c3e360b836e78124086e928"
+    },
+    {
+      "id": 3270,
+      "handle": "T30",
+      "slug": "peer-lan-and-relay",
+      "title": "Find opted-in machines on the local network, and relay between two peers of one machine",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "farm",
+        "heddle",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "farm-starts-own-server"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From peer-join-and-roles: the join over SSH, the key proof and the rules for a known name. From peer-carried-farm-runs: the connection that carries gate runs, releases and mail. From farm-starts-own-server: releases that travel over the links alone.\nDelivers: D17: whole, with lym peer join \u003cmachine\u003e of D1, D5 and D14, and the found machines in lym peer list.\nD18: whole, with the flag --relay of D1, the relay shown in lym peer list, and what a block or a forget of a relay drops.\nD16: the lines role and relay.\nThe local network code lives in lymnet/peerservice, so no new package joins the module's layer list.\nExports: The announcement and the introduction in lymnet/peerservice, called by its own service loop.\nThe flag --relay and the form lym peer join \u003cmachine\u003e, called by the operator.\n\nThe part changes these packages:\n\n- lymnet/peerservice (about 1050 changed lines)\n- lymnet/peerengine (about 130 changed lines)\n- lymnet/farmwire (about 40 changed lines)\n- lymnet/farmcore (about 40 changed lines)\n- internal/peercli (about 230 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- docs (about 110 changed lines)\n",
+      "created": "2026-12-23T14:19:54Z",
+      "revised": "2026-12-23T14:19:54Z",
+      "released": "2026-12-23T14:19:54Z",
+      "profile": "light",
+      "project": "peer-machines",
+      "discussed": true,
+      "record_body_sha256": "8917204fd7f946f4a5379b96775afce53b5e8c4dd47b924e5eed04500f25d516"
+    },
+    {
+      "id": 3271,
+      "handle": "T31",
+      "slug": "farm-hub-one-switch",
+      "title": "One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "gate",
+        "farm",
+        "config",
+        "cwd",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "peer-lan-and-relay"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From the parts before it: gate.farm.listen, gate.farm.transport and gate.farm.ssh with no reader left, and gate.farm.peers read by placement alone.\nDelivers: D12: whole. The four keys leave the template with a load warning for each, placement weighs every farm that takes this machine's runs, equal candidates go by machine name, lym gate farm throttle names a farm by its machine name, and each hub with gate.farm.enabled true gets the one mail.\nThe docs on the split's work as a whole: docs/gate-farm.md as one guide for a tailnet machine, an SSH machine and a WSL farm, and the lines of docs/overview.md and the language guides that name a removed verb or key.\nExports: The config reinterpretation of gate.farm.enabled in internal/gateslot, registered by internal/configreg and run by the hub's reconcile.\n\nThe part changes these packages:\n\n- internal/gateslot (about 220 changed lines)\n- internal/configreg (about 30 changed lines)\n- internal/gatecli (about 150 changed lines)\n- internal/peercli (about 30 changed lines)\n- internal/hubview (about 20 changed lines)\n- internal/viewcli (about 20 changed lines)\n- internal/hubgeom (about 20 changed lines)\n- cmd/lym (about 30 changed lines)\n- lymnet/farmcore (about 60 changed lines)\n- docs (about 350 changed lines)\n",
+      "created": "2026-12-23T14:19:54Z",
+      "revised": "2026-12-23T14:19:54Z",
+      "released": "2026-12-23T14:19:54Z",
+      "profile": "light",
+      "project": "peer-machines",
+      "discussed": true,
+      "record_body_sha256": "0a0033124fd267b72044e2b9a0db57f13530d3729a74a3d0f8c2903ea7f417b7"
     }
   ],
   "prime_owner": "neve",
