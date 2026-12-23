@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:50:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:51:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-fabriccli-tier0
+
+- 12-23 15:51 settle by ly:RELAY: started an answerer for question #11111 from ly:cut-fabriccli-tier0:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 15:47 board-write by ly:orch: changed T22 cut-fabriccli-tier0: body, because fault study verdict: keep D2 with two additions
+- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-23 14:01 board-write by ly:orch: changed T22 cut-fabriccli-tier0: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T22 cut-fabriccli-tier0: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## cut-fabriccore-small-tables
 
@@ -55,13 +63,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T18 cut-gitrepo-writes-push
 
 - 12-23 15:47 board-write by ly:orch: changed T18 cut-gitrepo-writes-push: body, because fault study verdict: keep D2 with two additions
-
-## T22 cut-fabriccli-tier0
-
-- 12-23 15:47 board-write by ly:orch: changed T22 cut-fabriccli-tier0: body, because fault study verdict: keep D2 with two additions
-- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T22 cut-fabriccli-tier0: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T22 cut-fabriccli-tier0: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## remove-webster
 
