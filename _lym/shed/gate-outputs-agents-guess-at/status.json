@@ -1,12 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/gate-outputs-agents-guess-at/_lym/reviews/code/round-1-escalation.md; decide with `lym loom circling accept gate-outputs-agents-guess-at` or `lym loom circling continue gate-outputs-agents-guess-at`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `gate-outputs-agents-guess-at` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/gate-outputs-agents-guess-at/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept gate-outputs-agents-guess-at\" or \"lym loom circling continue gate-outputs-agents-guess-at\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
-    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
-    "wait": ""
+    "last": "Code-Bouncer → awaiting",
+    "wait": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/gate-outputs-agents-guess-at/_lym/reviews/code/round-1-escalation.md; decide with `lym loom circling accept gate-outputs-agents-guess-at` or `lym loom circling continue gate-outputs-agents-guess-at`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -152,6 +153,13 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Bouncer"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gate-outputs-agents-guess-at/_lym/reviews/code/round-1-bouncer-ledger.md",
+      "at": "2026-12-23T17:34:18Z",
+      "started_at": "2026-12-23T17:33:20Z"
     }
   ],
   "product": {
