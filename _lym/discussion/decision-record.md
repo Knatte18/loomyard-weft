@@ -56,6 +56,14 @@ Rationale: Operator decision (2026-12-23), a yes to proposal 4 of docs/research/
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F5 (class decision, severity LOW, open in rounds 1)
+  - fix-review-and-fixer-before-moved-parent-merge (class design, severity MEDIUM, open in rounds 1)
+  - moved-parent-failing-fixer-change-leaves-fix-caps (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
