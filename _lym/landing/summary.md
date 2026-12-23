@@ -1,42 +1,42 @@
-# Check help text length and test counts before a commit
+# Add lym loom lint-limits for help text caps and test counts
 
-`lym loom lint-limits` reports, with no test run, the two limits that the source alone can break:
+`lym loom lint-limits` reports, from the source and with no test run, two static limits that a change can break:
+a command help text over its byte cap,
+and a Go test package that declares more tests than at the merge base with the parent branch.
+A writer can then fix either before committing, instead of learning of it from a later test run.
+The darn instructions now tell the writer to run it with `lym loom lint-comments` before each commit.
 
-- each command help text over its byte cap;
-- each Go test package that declares more tests than at the merge base with the parent branch.
+## Design
 
-Until now a writer that runs no tests learned of either only from a failed verify run, which cost a fixer or a halt.
-The darn writer's instructions now name the check beside `lym loom lint-comments`, before each commit.
+- **The cap** is read from an integer constant marked `//lym:help-cap`; here that is `maxLongBytes` in `cmd/lym/clitree_test.go`.
+  A repository with no marked constant passes that part.
+- **The help texts** are read from the working tree by the new `internal/helplint`, so uncommitted edits count.
+  It shares the cap with `TestCLIForm_EveryCommand` but not the measurement: the test measures the built commands.
+  A text it cannot read whole, and that is within the cap as far as read, is listed under `partly_read` and does not fail the check.
+  The darn instructions tell a writer who lengthened such a text to measure the built help,
+  or to take out as many bytes as they added.
+  One gap stays silent: when a function's parameter fills `Long` and at least one of its calls is recognised,
+  only the recognised calls are measured.
+  A call through a function value, or a method call from another package, is in neither list.
+- **The test count** shares its reading and judgment with `lym gate test`.
+  A count that cannot be read is an error in `lint-limits`, where a test run logs a warning and carries on.
+  A repository with no Go module or no parent branch passes that part.
 
-## Design decisions
+The new package adds the test `TestLintReportsEachHelpTextOverTheDeclaredCap`.
 
-- **The cap has one home.**
-  `maxLongBytes` in `cmd/lym/clitree_test.go` stays the only declaration, marked `//lym:help-cap`.
-  The new package `internal/helplint` finds the constant by that marker in the working tree,
-  so a repository without the marker has no cap and hears nothing of one.
-  `TestCLIForm_EveryCommand` asserts that the marked cap is the one it enforces.
-- **Help texts are read from source.**
-  The installed binary holds the old texts, so the lint follows literals, constants, concatenations, `fmt.Sprintf`,
-  texts passed through a function's parameter, and functions with one return statement.
-  A part known only at run time counts no byte.
-  Such a text within the cap is listed under `partly_read`, and the test over the built commands still judges it.
-- **The test count is the existing one.**
-  `internal/gatecli/testcounts.go` now shares its count and its judgment between a tier run and the new `TestCountRises`.
-  A rise stated with `lym gate baseline raise` passes both.
-- **No `--base` flag.** The verb always counts from the merge base with the parent branch, as a tier run does.
-- **A count that cannot be read is an error** in the verb, where a tier run only logs it.
+## To check by hand
 
-## Tests
-
-`TestLintReportsEachHelpTextOverTheDeclaredCap` in `internal/helplint/lint_test.go` is a new top-level test:
-the package is new, so no existing test covered reading help texts from source.
-The other cases extend existing tests, including an assertion that the check without a run agrees with a run's findings.
-
-The help text lint was run once over this repository: it took 0.3 seconds, found no text over the cap
-and listed nine texts as partly read.
-The verb itself was not run on a live hub from this branch; run `lym loom lint-limits` once after an install.
+- Help texts dropped without a word, in `helpTexts` and `calls` in `internal/helplint/lint.go`:
+  a filler with no recognised call, a package constant named `Long` and an assignment to `.Long` are now read,
+  so check whether the unrecognised calls described above are acceptable.
+- A reassigned parameter counted as known whole, in `named` in `internal/helplint/eval.go`:
+  it now counts as read in part, so confirm that this covers the ways a function sets a parameter again.
+- The writer not being told of texts read only in part, in `contracts/stencils/darn/darn-fragment-docs-and-commits.md`:
+  the instructions now say what to do with one, so judge whether that is enough for the texts closest to the cap.
+- No test covers a `go.mod` that exists but names no module, which `goModuleOf` in `internal/gatecli/gomodule.go`
+  must report as an error rather than as a repository with no Go module.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** loomcli
+**Blast radius:** gate
