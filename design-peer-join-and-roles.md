@@ -1,6 +1,6 @@
 # One opt-in per machine: lym peer join with a role, and peers learned over the tailnet or SSH
 
-`peer-join-and-roles` · Task · feature, farm, gate, creel, process, claude, heddle, docs, pattern · starting · Seed-Child
+`peer-join-and-roles` · Task · feature, farm, gate, creel, process, claude, heddle, docs, pattern · starting · Open-Window
 
 Decision record: [Sketch](decision-peer-join-and-roles.md)
 
