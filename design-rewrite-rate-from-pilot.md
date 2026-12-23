@@ -1,6 +1,6 @@
 # Size the blocks of lym rewrite from the context earlier workers used
 
-`rewrite-rate-from-pilot` · Task · enhancement, cli · running · Preflight
+`rewrite-rate-from-pilot` · Task · enhancement, cli · running · Record-Write
 
 ## Goal
 
