@@ -9480,3 +9480,4 @@
 {"time":"2026-12-23T13:53:13.672899448Z","id":"fb6a98391279b32f","machine":"neve","actor":"ly:orch","handle":"T10","slug":"test-cut-fault-study","kind":"board-write","what":"changed T10 test-cut-fault-study: released","why":"short or holds other work back"}
 {"time":"2026-12-23T13:53:14.757951377Z","id":"dc72223db9b7c86d","machine":"neve","actor":"ly:DOBBY","slug":"session-windows-and-env","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-23T13:53:22.50764373Z","id":"048f9803251d2a18","machine":"neve","actor":"ly:orch","slug":"dobby-pass-wave-followup-a0c69b","kind":"settle","what":"hold lift","why":"Operator 2026-12-23: the farm is up, lift the pauses"}
+{"time":"2026-12-23T13:53:37.349105292Z","id":"fd6cad751eabb440","machine":"neve","actor":"parent","slug":"dobby-pass-wave-followup-a0c69b","kind":"settle","what":"driver hand-back at failed of Code-Burler-Fix: lym ended the loop on purpose: hand back","why":""}
