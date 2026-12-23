@@ -1,0 +1,1906 @@
+diff --git a/cmd/lym/clitree_test.go b/cmd/lym/clitree_test.go
+index db0bf37ab..3f66372ac 100644
+--- a/cmd/lym/clitree_test.go
++++ b/cmd/lym/clitree_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/helplint"
+ 	"github.com/Knatte18/loomyard/internal/shortcutcli"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -166,6 +167,8 @@ func TestCLITree_EveryCommand(t *testing.T) {
+ 
+ // maxLongBytes caps a command's Long text;
+ // a longer page belongs in the package doc.
++//
++//lym:help-cap
+ const maxLongBytes = 2000
+ 
+ var (
+@@ -408,6 +411,11 @@ func TestCLIForm_EveryCommand(t *testing.T) {
+ 		})
+ 	}
+ 
++	// The help text lint finds the cap by its marker, so a marker that moves off the constant would turn the lint off.
++	if report, err := helplint.Lint(".", []string{".go"}); err != nil || report.Cap != maxLongBytes {
++		t.Errorf("the help text lint reads the cap %d, error %v; want %d", report.Cap, err, maxLongBytes)
++	}
++
+ 	walked := 0
+ 	walkCommands(newRoot(), func(cmd *cobra.Command) {
+ 		walked++
+diff --git a/contracts/stencils/darn/darn-fragment-docs-and-commits.md b/contracts/stencils/darn/darn-fragment-docs-and-commits.md
+index 8c4001e90..d6ee02eaa 100644
+--- a/contracts/stencils/darn/darn-fragment-docs-and-commits.md
++++ b/contracts/stencils/darn/darn-fragment-docs-and-commits.md
+@@ -13,6 +13,10 @@
+ 6. Commit on the task branch after each coherent step, at the point item 3 names, in small commits.
+    Before each commit, check the comments you changed with `lym loom lint-comments --base <the merge base of HEAD with the parent tip>`,
+    which lints the working tree from the commit the verify gate lints comments from.
++   In the same message run `lym loom lint-limits`, which finds in seconds, with no test run,
++   each help text over its byte cap and each package that declares more tests than its budget allows; fix what either reports.
++   A text listed under `partly_read` was measured only in part,
++   so when you lengthened one, measure the built command's help text yourself or take out as many bytes as you added.
+    Never hold the change uncommitted until the end:
+    a stall, a dead session or a reboot then loses at most one step, and your parent sees your progress in the branch's history.
+    Never push: the landing steps that follow push the branch.
+diff --git a/docs/overview.md b/docs/overview.md
+index 4627b56f8..6bffa9efb 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -473,6 +473,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/shell/               provider-invariant pane-shell mechanics leaf (pwsh + posix)
+ ├── internal/shellguard/          the one neutral table of the guards lym installs against shell commands, rendered by each engine
+ ├── internal/commentlint/        the comment line lint: fixed-column wraps and over-long lines in the `//` comment blocks a diff creates, over a told worktree and base
++├── internal/helplint/           the help text lint: command help texts, read from a told worktree's source, over the byte cap the repository declares with `//lym:help-cap`
+ ├── internal/patternlint/        the PATTERN headroom lint: growth of the overview past its headroom line, over a told worktree and base
+ ├── internal/notebooklint/       the Jupyter notebook lint and strip: a notebook a change touches that holds outputs, and the clearing of its outputs and execution counts, over a told worktree and base
+ ├── internal/tierlint/           the test tier lint: a test file whose functions do not each name one tier through `tiergate.Require` (`tiercheck.Require` in the network module), over one file's source or the test files a told worktree changes against a told base
+@@ -1429,7 +1430,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and the run reroutes to the Plan-Review ring to carry them.
+   The packages are `internal/loomcli` + `internal/loomengine` + `internal/loomshed`.
+   Two more packages serve it: `internal/loomrecipe` and `internal/shedverbs`.
+-  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|description-rules|call-rules|output-paths|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision rule|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
++  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|description-rules|call-rules|output-paths|lint-comments|lint-pattern|lint-tiers|lint-limits|fmt|circling accept|continue|decision add|decision replace|decision rule|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
+   `lym loom raddle-propose` checks the raddle agent's proposal against the format checks.
+   `lym loom raddle-approve` records the approval of a proposal that passed:
+   the operator's, or under `beam.autonomy` halts or full the run's parent's, which the raddle agent asks for with a creel post that expects a reply.
+@@ -1694,15 +1695,20 @@ User-facing modules each get one `lym <module>` namespace:
+   `lint-tiers [--base <commit>]` runs `internal/tierlint` over the worktree:
+   it reports each `_test.go` file the working tree changes that breaks the test tier rule, untracked files included.
+   It compares the working tree with HEAD, or with `--base` when given.
++  `lint-limits` checks two limits that the source alone can break, and is no lint step of a gate key.
++  It runs `internal/helplint` for the help texts over the cap the repository declares,
++  and the test count check of `lym gate test` for the packages that declare more tests than at the merge base with the parent branch.
++  A repository without a cap or without Go tests passes that part.
+   The lints only read git and files.
+   `strip-notebooks [--base <commit>]` runs `internal/notebooklint` over the worktree:
+   it clears the outputs and execution counts of each `.ipynb` file the working tree changes against HEAD, or against `--base`,
+   untracked files included, and never rewrites a notebook the change leaves alone.
+   The row verify gate refuses a notebook the branch changed that still holds them.
+-  The same functions run as the lint steps that a `gate.yaml` gate key lists, such as the template's `card` key.
++  The functions of `lint-comments`, `lint-pattern` and `lint-tiers` run as the lint steps that a `gate.yaml` gate key lists,
++  such as the template's `card` key.
+   They run inside that key's `lym gate test` call.
+-  `lint-comments` runs from the anchored directory, any directory below it, or anywhere in the records sibling,
+-  and from each it acts on the same worktree's code checkout.
++  `lint-comments` and `lint-limits` run from the anchored directory, any directory below it, or anywhere in the records sibling,
++  and from each they act on the same worktree's code checkout.
+   `output-paths` prints the output files of the caller's run as absolute paths, by name, from the run's shuttle record.
+   An agent asks it right before it writes an output file, from any directory of the worktree,
+   so no handoff or note of an agent carries an output path.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index f373c3a2e..9f706ca8e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -486,7 +486,7 @@ and leaves the rest of the report as it was.
+ - [retro-20261116-115411](retro/retro-20261116-115411/report.md) — ten runs landed up to 2026-11-16T11:54:11Z, audited from their transcripts, with four proposals to the agent environment, most severe first.
+   Outcome: all four proposals were acted on: the reviewer's diff is staged in pieces (`0acf880f6`), refusals say nothing ran (`a3b16a709`), and a rubric line was added and the clause deleted (`7ecfcaeb3`).
+ - [retro-20261223-153109](retro/retro-20261223-153109/report.md) — 17 runs landed up to 2026-12-23T15:31:09Z, audited from their records and transcripts, with six proposals to the agent environment, most severe first.
+-  Outcome: open; proposal 1 is acted on (`retro-reads-every-account`), as `retro.sh` now reads every account's transcripts and fails when it finds none; proposal 2 is done: Code-Review no longer reviews the change description's text, and Describe is told the changed tests left unrun (`code-review-skips-description`); nothing has yet acted on the other four.
++  Outcome: open; proposal 1 is acted on (`retro-reads-every-account`), as `retro.sh` now reads every account's transcripts and fails when it finds none; proposal 2 is done: Code-Review no longer reviews the change description's text, and Describe is told the changed tests left unrun (`code-review-skips-description`); proposal 3 is done: `lym loom lint-limits` checks help text length and test counts before a commit; nothing has yet acted on the other three.
+ - [bug-hunt-runs](bug-hunt-runs.md) — a read-only hunt for faults that break a run or lose data in the run engine's packages, the most harmful filed as bug notes and the rest listed with why they were left.
+   Outcome: open; arbiter-attempt-torn-record and decision-record-inplace-write are fixed, the arbiter records and the decision record now written through an atomic replace.
+ 
+diff --git a/docs/research/retro/retro-20261223-153109/report.md b/docs/research/retro/retro-20261223-153109/report.md
+index 55c243444..0a92a7380 100644
+--- a/docs/research/retro/retro-20261223-153109/report.md
++++ b/docs/research/retro/retro-20261223-153109/report.md
+@@ -9,7 +9,8 @@ outcome: >-
+   open; proposal 1 is acted on (`retro-reads-every-account`), as `retro.sh` now reads every account's transcripts and fails when it finds none;
+   proposal 2 is done: Code-Review no longer reviews the change description's text,
+   and Describe is told the changed tests left unrun (`code-review-skips-description`);
+-  nothing has yet acted on the other four.
++  proposal 3 is done: `lym loom lint-limits` checks help text length and test counts before a commit;
++  nothing has yet acted on the other three.
+ ```
+ 
+ ## The runs and the window
+diff --git a/internal/gatecli/budget_integration_test.go b/internal/gatecli/budget_integration_test.go
+index c5fe0dd89..80fb5bc9f 100644
+--- a/internal/gatecli/budget_integration_test.go
++++ b/internal/gatecli/budget_integration_test.go
+@@ -158,6 +158,16 @@ func TestBudgetFindings_OverAHubsBranches(t *testing.T) {
+ 		got := e.checkBudget(run, tierResult{packageTimes: times}, func(tierRun) (tierResult, string) {
+ 			return tierResult{packageTimes: times}, ""
+ 		})
++		// A card gate call may leave its count to a later call, so only a call of no key answers as the check without a run.
++		if e.request.gate == "" {
++			rises, err := testCountRises(t.Context(), location, cfg, gateDir, time.Now())
++			if err != nil {
++				t.Fatal(err)
++			}
++			if diff := cmp.Diff(got.record.TestCountFindings, rises); diff != "" {
++				t.Errorf("the check without a run differs from the run's findings (-run +check):\n%s", diff)
++			}
++		}
+ 		return got.record.TestCountFindings, got.record.ExitCode
+ 	}
+ 	if err := os.Mkdir(filepath.Join(pair, "b"), 0o755); err != nil {
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index f2461f21e..fa50d21c4 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -71,6 +71,8 @@
+ // its way forward is a row or an assertion in an existing test, or a stated rise.
+ // It fails the run as a budget finding does, and the closing budget line names its package too.
+ // The baseline is the merge base's tree, so a landing that cuts tests lowers it for every branch that holds the landing.
++// `TestCountRises` counts and judges the same way with no tier run, for every package the change touches.
++// It returns an error for a count that does not read, where the check of a run logs it.
+ //
+ // # Cost ratchet
+ //
+diff --git a/internal/gatecli/changereach.go b/internal/gatecli/changereach.go
+index e5c7391a6..431e2f9dd 100644
+--- a/internal/gatecli/changereach.go
++++ b/internal/gatecli/changereach.go
+@@ -248,7 +248,7 @@ func parentMergeBase(location *lymcwd.Location) (string, bool, error) {
+ 		return "", false, err
+ 	}
+ 	if !found || origin.ParentBranch == "" {
+-		logger.Info("gate test: no parent branch to diff from", "worktree", location.WorktreePath())
++		logger.Info("no parent branch to diff from", "worktree", location.WorktreePath())
+ 		return "", false, nil
+ 	}
+ 	fabric, err := fabricengine.Open(location)
+diff --git a/internal/gatecli/gomodule.go b/internal/gatecli/gomodule.go
+index 0e1e4f5bc..21f892920 100644
+--- a/internal/gatecli/gomodule.go
++++ b/internal/gatecli/gomodule.go
+@@ -22,6 +22,10 @@ import (
+ // moduleTiers are the tiers whose dir names the Go module, lowest first.
+ var moduleTiers = []int{0, 1}
+ 
++// errNoGoModule is the cause of goModuleOf's error when the hub declares no tier that names a module,
++// or the tier's dir inside the worktree holds no go.mod.
++var errNoGoModule = errors.New("no Go module is known")
++
+ // sourceTree reads the files of one tree: the working tree, or the tree a commit stores.
+ type sourceTree interface {
+ 	// file returns the worktree-relative slash path rel as the tree holds it, and whether the tree holds it.
+@@ -143,12 +147,17 @@ func goModuleOf(cfg gateslot.Config, root string) (goModule, error) {
+ 		dir := resolveRunDir(root, tier.Dir)
+ 		rel, err := filepath.Rel(root, dir)
+ 		modulePath := impactset.ModulePath(dir)
+-		if modulePath == "" || err != nil || !filepath.IsLocal(rel) {
+-			return goModule{}, fmt.Errorf("%s holds no go.mod naming a module inside the worktree", dir)
++		inside := err == nil && filepath.IsLocal(rel)
++		if modulePath == "" || !inside {
++			refusal := dir + " holds no go.mod naming a module inside the worktree"
++			if _, statErr := os.Stat(filepath.Join(dir, "go.mod")); inside && errors.Is(statErr, fs.ErrNotExist) {
++				return goModule{}, fmt.Errorf("%s, so %w", refusal, errNoGoModule)
++			}
++			return goModule{}, errors.New(refusal)
+ 		}
+ 		return goModule{dir: dir, rel: filepath.ToSlash(rel), path: modulePath}, nil
+ 	}
+-	return goModule{}, errors.New("the hub declares neither tier0 nor tier1, so no Go module is known")
++	return goModule{}, fmt.Errorf("the hub declares neither tier0 nor tier1, so %w", errNoGoModule)
+ }
+ 
+ // goModulesWithNested returns module followed by the modules nested in it that its go.mod builds with, by directory.
+diff --git a/internal/gatecli/runparentlock.go b/internal/gatecli/runparentlock.go
+index 530b8682f..70093bffd 100644
+--- a/internal/gatecli/runparentlock.go
++++ b/internal/gatecli/runparentlock.go
+@@ -15,7 +15,7 @@ import (
+ func originSlug(location *lymcwd.Location) string {
+ 	_, found, err := fabricengine.ReadOrigin(location)
+ 	if err != nil {
+-		logger.Warn("gate test: could not read the fabric origin record; the run record carries no slug", "cause", err)
++		logger.Warn("could not read the fabric origin record, so the task has no known slug", "cause", err)
+ 		return ""
+ 	}
+ 	if !found {
+diff --git a/internal/gatecli/testcounts.go b/internal/gatecli/testcounts.go
+index f8ed8944e..d2e285ddb 100644
+--- a/internal/gatecli/testcounts.go
++++ b/internal/gatecli/testcounts.go
+@@ -1,16 +1,21 @@
+-// testcounts.go holds the test count check of a tier run.
++// testcounts.go holds the test count check of a tier run, and the same check of a worktree with no run.
+ // It fails a Go test package whose test files declare more tests than at the merge base with the parent branch.
+ 
+ package gatecli
+ 
+ import (
++	"context"
++	"errors"
+ 	"maps"
+ 	"slices"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testreach"
+ )
+@@ -20,6 +25,55 @@ type testCount struct {
+ 	base, head int
+ }
+ 
++// TestCountRises returns the packages of location's working tree that declare more tests than their budget allows.
++// They come sorted by import path, and only packages whose test files the change touches are counted.
++// A hub with no gate config has none, nor has one whose language takes no Go gate extras.
++// A tree with no Go module has none, nor has a worktree with no parent branch.
++// It runs no test.
++func TestCountRises(ctx context.Context, location *lymcwd.Location) ([]gateslot.TestCountRise, error) {
++	cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(location))
++	if errors.Is(err, gateslot.ErrConfigAbsent) {
++		return nil, nil
++	}
++	if err != nil || !cfg.GoExtras() {
++		return nil, err
++	}
++	return testCountRises(ctx, location, cfg.WithDefaultDir(location.AnchorRel), hubgeom.GateDir(location), time.Now())
++}
++
++// testCountRises returns what TestCountRises does under cfg, with the stated rises gateDir's baselines hold at now.
++func testCountRises(ctx context.Context, location *lymcwd.Location, cfg gateslot.Config, gateDir string, now time.Time) ([]gateslot.TestCountRise, error) {
++	counts, err := readTestCounts(ctx, location, cfg, location.WorktreePath())
++	if errors.Is(err, errNoGoModule) || (err == nil && len(counts) == 0) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	baselines, err := gateslot.ReadBaselines(gateslot.BaselinesPath(gateDir))
++	if err != nil {
++		return nil, err
++	}
++	slug, onChain := originSlug(location), onChainCommit(location)
++	var rises []gateslot.TestCountRise
++	for _, pkg := range slices.Sorted(maps.Keys(counts)) {
++		if rise, found := countRise(pkg, counts[pkg], baselines, slug, onChain, now); found {
++			rises = append(rises, rise)
++		}
++	}
++	return rises, nil
++}
++
++// countRise returns the rise of pkg's count, and false when it holds no more tests than at the merge base.
++// A rise the task slug stated, and which still holds at now, is none.
++// On a batch's chain commit, which onChain tells of, any task's holding rise passes the package.
++func countRise(pkg string, count testCount, baselines gateslot.PackageBaselines, slug string, onChain bool, now time.Time) (gateslot.TestCountRise, bool) {
++	if count.head <= count.base || baselines.RaisedBy(pkg, slug, now) || (onChain && baselines.Holds(pkg, now)) {
++		return gateslot.TestCountRise{}, false
++	}
++	return gateslot.TestCountRise{Package: pkg, Baseline: count.base, Counted: count.head}, true
++}
++
+ // checkTestCounts judges the test counts of result, the run of run whose verdict stands.
+ // Each package of it that declares more tests than at the merge base is a finding.
+ // A package whose rise the call's own task stated, and which still holds, is none.
+@@ -33,17 +87,15 @@ func (e *execution) checkTestCounts(run tierRun, result tierResult) tierResult {
+ 	}
+ 	counts := e.packageTestCounts()
+ 	label := runLabel(run)
+-	onChain := len(counts) > 0 && e.onChainCommit()
++	if len(counts) == 0 {
++		return result
++	}
++	onChain := onChainCommit(e.location)
+ 	for _, pkg := range slices.Sorted(maps.Keys(result.packageTimes)) {
+-		count, found := counts[pkg]
+-		if !found || count.head <= count.base {
+-			continue
+-		}
+-		baselines := e.costBaselines()
+-		if baselines.RaisedBy(pkg, e.slug, e.ratchet.now) || (onChain && baselines.Holds(pkg, e.ratchet.now)) {
++		rise, found := countRise(pkg, counts[pkg], e.costBaselines(), e.slug, onChain, e.ratchet.now)
++		if !found {
+ 			continue
+ 		}
+-		rise := gateslot.TestCountRise{Package: pkg, Baseline: count.base, Counted: count.head}
+ 		if e.leavesTestCounts() {
+ 			line := gateslot.TestCountNoticeLine(label, rise)
+ 			result.log = append(result.log, line+"\n"...)
+@@ -80,13 +132,13 @@ func (e *execution) leavesTestCounts() bool {
+ 	return !slices.ContainsFunc(cards, func(card planparser.Card) bool { return card.Number == last })
+ }
+ 
+-// onChainCommit reports whether the worktree holds a batch's chain commit:
++// onChainCommit reports whether location's worktree holds a batch's chain commit:
+ // a detached HEAD that the detach marker says lym made.
+ // A state that cannot be read is logged and reports false.
+-func (e *execution) onChainCommit() bool {
+-	detached, marked, err := fabricengine.ReadHeadDetached(e.location)
++func onChainCommit(location *lymcwd.Location) bool {
++	detached, marked, err := fabricengine.ReadHeadDetached(location)
+ 	if err != nil {
+-		logger.Warn("gate test: could not read whether the worktree holds a batch's chain commit, so only the task's own rise passes a test count", "cause", err)
++		logger.Warn("could not read whether the worktree holds a batch's chain commit, so only the task's own rise passes a test count", "cause", err)
+ 		return false
+ 	}
+ 	return detached && marked
+@@ -104,7 +156,7 @@ func (e *execution) packageTestCounts() map[string]testCount {
+ 	if !e.inHub {
+ 		return e.ratchet.testCounts
+ 	}
+-	counts, err := e.readTestCounts()
++	counts, err := readTestCounts(e.ctx, e.location, e.cfg, e.request.root)
+ 	if err != nil {
+ 		logger.Warn("gate test: could not count the tests the change touches, so no package's test count is judged", "cause", err)
+ 		return e.ratchet.testCounts
+@@ -113,30 +165,33 @@ func (e *execution) packageTestCounts() map[string]testCount {
+ 	return counts
+ }
+ 
+-// readTestCounts reads what packageTestCounts returns, none when the worktree has no parent branch.
+-func (e *execution) readTestCounts() (map[string]testCount, error) {
++// readTestCounts returns, by import path, the test counts of the packages whose test files the tree at root changes.
++// The change is the diff from the merge base of location's worktree with its parent branch,
++// and a worktree with no parent branch has no counts.
++// cfg names the Go module of the tree.
++func readTestCounts(ctx context.Context, location *lymcwd.Location, cfg gateslot.Config, root string) (map[string]testCount, error) {
+ 	counts := map[string]testCount{}
+-	base, found, err := parentMergeBase(e.location)
++	base, found, err := parentMergeBase(location)
+ 	if err != nil || !found {
+ 		return counts, err
+ 	}
+-	changed, err := impactset.ChangedPaths(e.ctx, e.request.root, base)
++	changed, err := impactset.ChangedPaths(ctx, root, base)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	module, err := goModuleOf(e.cfg, e.request.root)
++	module, err := goModuleOf(cfg, root)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	fabric, err := fabricengine.Open(e.location)
++	fabric, err := fabricengine.Open(location)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	modules, baseFiles, headFiles, err := testFileSets(commitTree{fabric: fabric, rev: base}, workingTree{root: e.request.root}, module, changed)
++	modules, baseFiles, headFiles, err := testFileSets(commitTree{fabric: fabric, rev: base}, workingTree{root: root}, module, changed)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	renames, err := impactset.RenamedPaths(e.ctx, e.request.root, base)
++	renames, err := impactset.RenamedPaths(ctx, root, base)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index 01c52afe0..d91d6ae96 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -205,9 +205,14 @@ const (
+ // TestCountFindingLine renders the line of rise, a test count finding in the tier run labelled run.
+ // It opens as a time budget finding's line does, so every reader that drops or finds those lines treats it alike.
+ func TestCountFindingLine(run string, rise TestCountRise) string {
+-	return fmt.Sprintf("%s%s %s declares %d tests, past the %d it declares at the merge base with the parent branch, "+
++	return budgetFindingPrefix + run + " " + TestCountRiseText(rise)
++}
++
++// TestCountRiseText renders rise with both counts and its way forward, naming no run.
++func TestCountRiseText(rise TestCountRise) string {
++	return fmt.Sprintf("%s declares %d tests, past the %d it declares at the merge base with the parent branch, "+
+ 		"counting top-level test functions and subtest calls; way forward: %s",
+-		budgetFindingPrefix, run, rise.Package, rise.Counted, rise.Baseline, testCountWayForward)
++		rise.Package, rise.Counted, rise.Baseline, testCountWayForward)
+ }
+ 
+ // TestCountNoticeLine renders the line of rise in the tier run labelled run when a later call judges the count.
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 0448a1fb9..634dbe768 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -271,6 +271,7 @@
+ // TestCountFindingLine renders the line of its test count finding.
+ // All open alike, and WithoutBudgetLines drops them and the budget line.
+ // TestCountNoticeLine renders the line of a test count that a later call judges, which is no finding.
++// TestCountRiseText renders a rise with no run and no opening of a finding's line.
+ //
+ // # Cost baselines
+ //
+diff --git a/internal/helplint/bindings.go b/internal/helplint/bindings.go
+new file mode 100644
+index 000000000..f64816335
+--- /dev/null
++++ b/internal/helplint/bindings.go
+@@ -0,0 +1,115 @@
++// bindings.go finds what a name is set to within a function, by the declaration that binds it at a place.
++
++package helplint
++
++import (
++	"go/ast"
++	"go/token"
++	"slices"
++)
++
++// localValues returns the declaration that binds name at position within function, and each value it is set to.
++// The declaration is function itself for its parameters, its results and the names of its body's outermost block.
++// It is a nested block, statement or literal for a name of its own.
++// It is nil for a name function does not declare there.
++// The values of a nil declaration are those function sets without declaring the name.
++// A value the source does not give as one expression, such as a loop's or an appended one, is nil.
++func localValues(name string, function ast.Node, position token.Pos) (ast.Node, []ast.Expr) {
++	signature, body := functionParts(function)
++	if body == nil {
++		return nil, nil
++	}
++	// declared maps each scope that declares name to the position the declaration holds from.
++	declared := map[ast.Node]token.Pos{}
++	values := map[ast.Node][]ast.Expr{}
++	declareSignature := func(scope ast.Node, signature *ast.FuncType) {
++		fields := slices.Clone(signature.Params.List)
++		if signature.Results != nil {
++			fields = append(fields, signature.Results.List...)
++		}
++		for _, field := range fields {
++			if slices.ContainsFunc(field.Names, func(ident *ast.Ident) bool { return ident.Name == name }) {
++				declared[scope] = scope.Pos()
++			}
++		}
++	}
++	declareSignature(function, signature)
++
++	open := []ast.Node{function}
++	set := func(statement ast.Node, declares bool, target, value ast.Expr) {
++		if ident, isIdent := target.(*ast.Ident); !isIdent || ident.Name != name {
++			return
++		}
++		innermost := scopeOf(open)
++		if _, already := declared[innermost]; declares && !already {
++			declared[innermost] = statement.End()
++		}
++		var owner ast.Node
++		for _, node := range slices.Backward(open) {
++			if _, found := declared[node]; found {
++				owner = node
++				break
++			}
++		}
++		values[owner] = append(values[owner], value)
++	}
++	ast.Inspect(body, func(node ast.Node) bool {
++		if node == nil {
++			open = open[:len(open)-1]
++			return true
++		}
++		open = append(open, node)
++		switch node := node.(type) {
++		case *ast.FuncLit:
++			declareSignature(node, node.Type)
++		case *ast.AssignStmt:
++			for i, target := range node.Lhs {
++				var value ast.Expr
++				if len(node.Rhs) == len(node.Lhs) && (node.Tok == token.ASSIGN || node.Tok == token.DEFINE) {
++					value = node.Rhs[i]
++				}
++				set(node, node.Tok == token.DEFINE, target, value)
++			}
++		case *ast.ValueSpec:
++			for i, target := range node.Names {
++				if len(node.Values) == len(node.Names) {
++					set(node, true, target, node.Values[i])
++				} else if len(node.Values) > 0 {
++					set(node, true, target, nil)
++				} else if target.Name == name {
++					declared[scopeOf(open)] = node.End()
++				}
++			}
++		case *ast.RangeStmt:
++			declares := node.Tok == token.DEFINE
++			set(node.X, declares, node.Key, nil)
++			set(node.X, declares, node.Value, nil)
++		}
++		return true
++	})
++
++	var binding ast.Node
++	for scope, from := range declared {
++		holds := scope.Pos() <= position && position < scope.End() && from <= position
++		if holds && (binding == nil || scope.Pos() > binding.Pos()) {
++			binding = scope
++		}
++	}
++	return binding, values[binding]
++}
++
++// scopeOf returns the innermost of the open nodes that holds declarations of its own.
++// open starts with a function, whose body's outermost block belongs to it, as a literal's does to the literal.
++func scopeOf(open []ast.Node) ast.Node {
++	for i := len(open) - 1; i > 0; i-- {
++		switch open[i].(type) {
++		case *ast.FuncLit, *ast.IfStmt, *ast.ForStmt, *ast.RangeStmt, *ast.SwitchStmt, *ast.TypeSwitchStmt, *ast.CaseClause, *ast.CommClause:
++			return open[i]
++		case *ast.BlockStmt:
++			if _, isBody := open[i-1].(*ast.FuncLit); i > 1 && !isBody {
++				return open[i]
++			}
++		}
++	}
++	return open[0]
++}
+diff --git a/internal/helplint/doc.go b/internal/helplint/doc.go
+new file mode 100644
+index 000000000..0ea3a202f
+--- /dev/null
++++ b/internal/helplint/doc.go
+@@ -0,0 +1,19 @@
++// Package helplint measures a repository's command help texts, read from source, against the byte cap it declares.
++// It answers for the working tree, uncommitted edits and untracked files included, and builds and runs nothing.
++//
++// A repository declares its cap by the marker `//lym:help-cap` in the comment of an integer constant.
++// The constant may stand in a test file or a production file.
++// A repository with no such constant has no cap, and none of its texts is measured.
++//
++// A help text is the value of a `Long` field in a composite literal of a non-test file, or a value assigned to one.
++// A field that a function's parameter fills is measured at each call of that function instead.
++// With no call found, it is measured where it is set.
++// A value copied from another value's `Long` field is not measured again.
++// A text is read as far as its source tells it: literals, constants, concatenations and formatted constants.
++// The result of a function with one return statement is read too.
++// A variable set in several places counts with the longest text it is set to.
++// The part known only at run time counts no byte.
++// A text within the cap that could not be read whole is named apart, with the bytes read.
++//
++// Lint is told the worktree and the extensions of its source files, and resolves no cwd.
++package helplint
+diff --git a/internal/helplint/eval.go b/internal/helplint/eval.go
+new file mode 100644
+index 000000000..3899af6c8
+--- /dev/null
++++ b/internal/helplint/eval.go
+@@ -0,0 +1,247 @@
++// eval.go reads the text of an expression from its source, as far as the source tells it.
++
++package helplint
++
++import (
++	"go/ast"
++	"go/token"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++// formatVerb matches one verb of a format string.
++// Its first group is the argument index and its second the verb's letter.
++var formatVerb = regexp.MustCompile(`%[-+# 0]*[0-9]*(?:\.[0-9]*)?(?:\[([0-9]+)\])?([a-zA-Z%])`)
++
++// starWidth matches a verb whose width or precision an argument gives.
++var starWidth = regexp.MustCompile(`%[-+# 0]*(?:[0-9]*\.)?(?:\[[0-9]+\])?\*`)
++
++// text is what the source tells of a string or a whole number.
++type text struct {
++	// value is the text's known part; a number's is its decimal digits.
++	value string
++	// whole is false when a part is known only at run time.
++	whole  bool
++	number bool
++}
++
++// scope is where an expression stands.
++type scope struct {
++	file *sourceFile
++	// functions are the functions that enclose the expression, outermost first.
++	functions []ast.Node
++	// called is the one of functions whose parameters hold arguments, nil when no call is followed.
++	called    ast.Node
++	arguments map[string]text
++}
++
++// evaluated is a name of a function, or with no name the function's result, while its text is being read.
++// declaration tells apart the same name declared in two places of the function.
++type evaluated struct {
++	function, declaration ast.Node
++	name                  string
++}
++
++// eval returns the text of expr in at.
++func (t *sourceTree) eval(expr ast.Expr, at scope) text {
++	switch expr := expr.(type) {
++	case *ast.ParenExpr:
++		return t.eval(expr.X, at)
++	case *ast.BasicLit:
++		return literalText(expr)
++	case *ast.BinaryExpr:
++		left, right := t.eval(expr.X, at), t.eval(expr.Y, at)
++		if expr.Op != token.ADD || left.number || right.number {
++			return text{}
++		}
++		return text{value: left.value + right.value, whole: left.whole && right.whole}
++	case *ast.Ident:
++		return t.named(expr, at)
++	case *ast.SelectorExpr:
++		dir, found := t.importedDir(at.file, expr.X)
++		if !found {
++			return text{}
++		}
++		return t.packageValue(dir, expr.Sel.Name)
++	case *ast.CallExpr:
++		return t.callText(expr, at)
++	}
++	return text{}
++}
++
++// once returns what read returns, and an unknown text when the text of what is already being read.
++// A value set from itself so ends.
++func (t *sourceTree) once(what evaluated, read func() text) text {
++	if t.reading[what] {
++		return text{}
++	}
++	t.reading[what] = true
++	defer delete(t.reading, what)
++	return read()
++}
++
++// literalText returns the text of a string or integer literal.
++func literalText(literal *ast.BasicLit) text {
++	switch literal.Kind {
++	case token.STRING:
++		value, err := strconv.Unquote(literal.Value)
++		return text{value: value, whole: err == nil}
++	case token.INT:
++		number, err := strconv.ParseInt(literal.Value, 0, 64)
++		return text{value: strconv.FormatInt(number, 10), whole: err == nil, number: true}
++	}
++	return text{}
++}
++
++// named returns the text of the parameter, variable or constant that ident means in at.
++// A parameter the function sets again is not known whole.
++func (t *sourceTree) named(ident *ast.Ident, at scope) text {
++	name := ident.Name
++	for i, function := range slices.Backward(at.functions) {
++		declaration, values := localValues(name, function, ident.Pos())
++		if declaration == function && slices.Contains(parameterNames(function), name) {
++			if function != at.called {
++				return text{}
++			}
++			argument := at.arguments[name]
++			argument.whole = argument.whole && len(values) == 0
++			return argument
++		}
++		// A name the function does not declare is an enclosing function's or the package's.
++		// A package's name the outermost function sets counts with what that function sets it to.
++		if declaration == nil && (i > 0 || len(values) == 0) {
++			continue
++		}
++		if len(values) == 0 {
++			return text{}
++		}
++		inside := at
++		inside.functions = at.functions[:i+1]
++		return t.once(evaluated{function: function, declaration: declaration, name: name}, func() text { return t.longest(values, inside) })
++	}
++	return t.packageValue(at.file.dir, name)
++}
++
++// longest returns the longest text of values in at, whole when each of them is.
++// A nil value is one known only at run time.
++func (t *sourceTree) longest(values []ast.Expr, at scope) text {
++	longest := text{whole: true}
++	for _, value := range values {
++		candidate := t.eval(value, at)
++		whole := longest.whole && candidate.whole
++		if len(candidate.value) > len(longest.value) {
++			longest = candidate
++		}
++		longest.whole = whole
++	}
++	return longest
++}
++
++// packageValue returns the text of the package-level constant or variable name of the package in dir.
++func (t *sourceTree) packageValue(dir, name string) text {
++	declared, found := t.packageIn(dir).values[name]
++	if !found {
++		return text{}
++	}
++	return t.eval(declared.value, scope{file: declared.file})
++}
++
++// callText returns the text of call's result: a formatted string, a conversion to string,
++// or the result of one of the tree's functions that has one return statement.
++func (t *sourceTree) callText(call *ast.CallExpr, at scope) text {
++	arguments := make([]text, len(call.Args))
++	for i, argument := range call.Args {
++		arguments[i] = t.eval(argument, at)
++	}
++	dir, name := at.file.dir, ""
++	switch function := call.Fun.(type) {
++	case *ast.Ident:
++		name = function.Name
++		if name == "string" && len(arguments) == 1 {
++			if arguments[0].number {
++				return text{}
++			}
++			return arguments[0]
++		}
++	case *ast.SelectorExpr:
++		name = function.Sel.Name
++		if imported, found := importedPath(at.file, function.X); found && imported == "fmt" && name == "Sprintf" && len(arguments) > 0 {
++			return formatted(arguments[0], arguments[1:])
++		}
++		imported, found := t.importedDir(at.file, function.X)
++		if !found {
++			return text{}
++		}
++		dir = imported
++	}
++	declared, found := t.packageIn(dir).functions[name]
++	if !found {
++		return text{}
++	}
++	result := onlyResult(declared.function)
++	if result == nil {
++		return text{}
++	}
++	bound := map[string]text{}
++	for i, parameter := range parameterNames(declared.function) {
++		if i < len(arguments) {
++			bound[parameter] = arguments[i]
++		}
++	}
++	return t.once(evaluated{function: declared.function}, func() text {
++		return t.eval(result, scope{file: declared.file, functions: []ast.Node{declared.function}, called: declared.function, arguments: bound})
++	})
++}
++
++// onlyResult returns the result of function's one return statement, nil when it has several or returns several values.
++func onlyResult(function *ast.FuncDecl) ast.Expr {
++	var results []ast.Expr
++	statements := 0
++	ast.Inspect(function, func(node ast.Node) bool {
++		if returned, isReturn := node.(*ast.ReturnStmt); isReturn {
++			statements++
++			results = returned.Results
++		}
++		_, isLiteral := node.(*ast.FuncLit)
++		return !isLiteral
++	})
++	if statements != 1 || len(results) != 1 {
++		return nil
++	}
++	return results[0]
++}
++
++// formatted returns format with each verb replaced by its argument's text.
++// A verb other than a plain `%s`, `%d` or `%v`, and one whose argument is not known whole, leaves nothing in its place.
++// A verb whose width or precision an argument gives leaves the result not known whole.
++func formatted(format text, arguments []text) text {
++	whole := format.whole && !starWidth.MatchString(strings.ReplaceAll(format.value, "%%", ""))
++	next := 0
++	value := formatVerb.ReplaceAllStringFunc(format.value, func(verb string) string {
++		groups := formatVerb.FindStringSubmatch(verb)
++		index, letter := groups[1], groups[2]
++		if letter == "%" {
++			return "%"
++		}
++		plain := "%" + letter
++		if index != "" {
++			plain = "%[" + index + "]" + letter
++			position, err := strconv.Atoi(index)
++			if err != nil {
++				whole = false
++				return ""
++			}
++			next = position - 1
++		}
++		position := next
++		next++
++		if verb != plain || !strings.Contains("sdv", letter) || position < 0 || position >= len(arguments) || !arguments[position].whole {
++			whole = false
++			return ""
++		}
++		return arguments[position].value
++	})
++	return text{value: value, whole: whole}
++}
+diff --git a/internal/helplint/lint.go b/internal/helplint/lint.go
+new file mode 100644
+index 000000000..7cc9bf10c
+--- /dev/null
++++ b/internal/helplint/lint.go
+@@ -0,0 +1,292 @@
++// lint.go finds the declared cap and the help texts of a source tree, and judges each text against the cap.
++
++package helplint
++
++import (
++	"bytes"
++	"fmt"
++	"go/ast"
++	"go/token"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++const (
++	// capMarker is the comment line that marks the constant holding a repository's cap.
++	capMarker = "//lym:help-cap"
++	// longField is the field of a command, or of a command's texts, that holds its help text.
++	longField = "Long"
++)
++
++// Report is what the help texts of one working tree came to.
++type Report struct {
++	// Cap is the most bytes a help text may hold, 0 for a tree that declares none.
++	Cap int
++	// Findings holds one line per help text over the cap, opening with its `file:line`.
++	Findings []string
++	// Unread holds one line per text known whole only at run time and within the cap as far as it was read.
++	// Each line opens with the text's `file:line`.
++	Unread []string
++}
++
++// Lint measures the help texts of the working tree at root, whose source files end in one of extensions.
++// A tree that declares no cap gives an empty report.
++func Lint(root string, extensions []string) (Report, error) {
++	if len(extensions) == 0 {
++		return Report{}, nil
++	}
++	tree, err := readTree(root, extensions)
++	if err != nil {
++		return Report{}, err
++	}
++	limit, err := tree.helpCap()
++	if err != nil || limit == 0 {
++		return Report{}, err
++	}
++	texts, err := tree.helpTexts()
++	if err != nil {
++		return Report{}, err
++	}
++	report := Report{Cap: limit}
++	for _, text := range texts {
++		size := len(text.value)
++		switch {
++		case size > limit && text.whole:
++			report.Findings = append(report.Findings, fmt.Sprintf("%s: the help text is %d bytes; the cap is %d, so move the long page into the package doc", text.place, size, limit))
++		case size > limit:
++			report.Findings = append(report.Findings, fmt.Sprintf("%s: the help text is at least %d bytes; the cap is %d, so move the long page into the package doc", text.place, size, limit))
++		case !text.whole:
++			report.Unread = append(report.Unread, fmt.Sprintf("%s: at least %d bytes read; the cap is %d", text.place, size, limit))
++		}
++	}
++	return report, nil
++}
++
++// helpCap returns the value of the constant the tree marks as its cap, 0 when it marks none.
++func (t *sourceTree) helpCap() (int, error) {
++	limit, holder := 0, ""
++	for _, file := range t.files {
++		if !bytes.Contains(file.data, []byte(capMarker)) {
++			continue
++		}
++		parsed, err := t.parse(file)
++		if err != nil {
++			return 0, err
++		}
++		for _, spec := range markedConstants(parsed) {
++			place := t.place(file, spec.Pos())
++			if holder != "" {
++				return 0, fmt.Errorf("%s and %s both carry %s; keep it on one constant", holder, place, capMarker)
++			}
++			if len(spec.Values) == 1 {
++				if literal, isLiteral := spec.Values[0].(*ast.BasicLit); isLiteral && literal.Kind == token.INT {
++					limit, _ = strconv.Atoi(literal.Value)
++				}
++			}
++			if limit <= 0 {
++				return 0, fmt.Errorf("%s: a constant that carries %s holds one decimal number above zero", place, capMarker)
++			}
++			holder = place
++		}
++	}
++	return limit, nil
++}
++
++// markedConstants returns the constant specs of file whose comment holds the cap marker.
++func markedConstants(file *ast.File) []*ast.ValueSpec {
++	var marked []*ast.ValueSpec
++	for _, decl := range file.Decls {
++		group, isGroup := decl.(*ast.GenDecl)
++		if !isGroup || group.Tok != token.CONST {
++			continue
++		}
++		for _, spec := range group.Specs {
++			value := spec.(*ast.ValueSpec)
++			if holdsMarker(value.Doc) || (!group.Lparen.IsValid() && holdsMarker(group.Doc)) {
++				marked = append(marked, value)
++			}
++		}
++	}
++	return marked
++}
++
++// holdsMarker reports whether a line of comment is the cap marker.
++func holdsMarker(comment *ast.CommentGroup) bool {
++	return comment != nil && slices.ContainsFunc(comment.List, func(line *ast.Comment) bool {
++		return strings.TrimSpace(line.Text) == capMarker
++	})
++}
++
++// helpText is one help text, with the `file:line` that writes it.
++type helpText struct {
++	text
++	place string
++}
++
++// textSink is a function that fills a help text from its own parameters.
++type textSink struct {
++	name string
++	file *sourceFile
++	// function is the *ast.FuncDecl or *ast.FuncLit, and long the expression it fills the field with.
++	function ast.Node
++	long     ast.Expr
++	// scope is where long stands.
++	scope scope
++}
++
++// helpTexts returns every help text the tree's non-test files write, in file order.
++// Those written through a function's parameter come last.
++func (t *sourceTree) helpTexts() ([]helpText, error) {
++	var texts []helpText
++	var sinks []textSink
++	for _, file := range t.files {
++		if file.test || !(bytes.Contains(file.data, []byte(longField+":")) || bytes.Contains(file.data, []byte("."+longField))) {
++			continue
++		}
++		parsed, err := t.parse(file)
++		if err != nil {
++			return nil, err
++		}
++		names := literalNames(parsed)
++		inspectScopes(parsed, func(node ast.Node, functions []ast.Node) {
++			at := scope{file: file, functions: functions}
++			for _, write := range helpWrites(node, at) {
++				if write.value != nil {
++					if filler := parameterFunction(write.value, functions); filler != nil {
++						if name := functionName(filler, names); name != "" {
++							sinks = append(sinks, textSink{name: name, file: file, function: filler, long: write.value, scope: at})
++							continue
++						}
++					}
++				}
++				texts = append(texts, helpText{text: t.eval(write.value, at), place: t.place(file, write.position)})
++			}
++		})
++	}
++	for _, sink := range sinks {
++		passed, err := t.passedTexts(sink)
++		if err != nil {
++			return nil, err
++		}
++		if len(passed) == 0 {
++			passed = []helpText{{text: t.eval(sink.long, sink.scope), place: t.place(sink.file, sink.long.Pos())}}
++		}
++		texts = append(texts, passed...)
++	}
++	return texts, nil
++}
++
++// helpWrite is one place that sets a help text field.
++type helpWrite struct {
++	// value is nil when the source does not give what is set as one expression.
++	value    ast.Expr
++	position token.Pos
++}
++
++// helpWrites returns the help text fields that node sets, when node is a composite literal or an assignment at at.
++// A value copied from another value's help text field is none, since the text is written where that field is set.
++func helpWrites(node ast.Node, at scope) []helpWrite {
++	var writes []helpWrite
++	switch node := node.(type) {
++	case *ast.CompositeLit:
++		for _, element := range node.Elts {
++			field, isField := element.(*ast.KeyValueExpr)
++			if !isField {
++				continue
++			}
++			if key, isIdent := field.Key.(*ast.Ident); isIdent && key.Name == longField && !copiesHelpText(field.Value, at) {
++				writes = append(writes, helpWrite{value: field.Value, position: field.Value.Pos()})
++			}
++		}
++	case *ast.AssignStmt:
++		for i, target := range node.Lhs {
++			if selector, isSelector := target.(*ast.SelectorExpr); !isSelector || selector.Sel.Name != longField {
++				continue
++			}
++			switch {
++			case node.Tok != token.ASSIGN || len(node.Rhs) != len(node.Lhs):
++				writes = append(writes, helpWrite{position: target.Pos()})
++			case !copiesHelpText(node.Rhs[i], at):
++				writes = append(writes, helpWrite{value: node.Rhs[i], position: node.Rhs[i].Pos()})
++			}
++		}
++	}
++	return writes
++}
++
++// copiesHelpText reports whether value, at at, reads the help text field of another value.
++// A package's constant or variable of the field's name is no such field.
++func copiesHelpText(value ast.Expr, at scope) bool {
++	selector, isSelector := value.(*ast.SelectorExpr)
++	if !isSelector || selector.Sel.Name != longField {
++		return false
++	}
++	if _, imported := importedPath(at.file, selector.X); !imported {
++		return true
++	}
++	// A local name may hide the import of the same name.
++	qualifier := selector.X.(*ast.Ident)
++	return slices.ContainsFunc(at.functions, func(function ast.Node) bool {
++		declaration, _ := localValues(qualifier.Name, function, qualifier.Pos())
++		return declaration != nil
++	})
++}
++
++// passedTexts returns the help text each call of sink passes, at the call's place.
++func (t *sourceTree) passedTexts(sink textSink) ([]helpText, error) {
++	var texts []helpText
++	for _, file := range t.files {
++		if file.test || !bytes.Contains(file.data, []byte(sink.name+"(")) {
++			continue
++		}
++		parsed, err := t.parse(file)
++		if err != nil {
++			return nil, err
++		}
++		inspectScopes(parsed, func(node ast.Node, functions []ast.Node) {
++			call, isCall := node.(*ast.CallExpr)
++			if !isCall || !t.calls(call, file, sink) {
++				return
++			}
++			bound := map[string]text{}
++			for i, name := range parameterNames(sink.function) {
++				if i < len(call.Args) {
++					bound[name] = t.eval(call.Args[i], scope{file: file, functions: functions})
++				}
++			}
++			at := sink.scope
++			at.called, at.arguments = sink.function, bound
++			texts = append(texts, helpText{text: t.eval(sink.long, at), place: t.place(file, call.Pos())})
++		})
++	}
++	return texts, nil
++}
++
++// calls reports whether call, in file, calls sink.
++func (t *sourceTree) calls(call *ast.CallExpr, file *sourceFile, sink textSink) bool {
++	declared, isDeclared := sink.function.(*ast.FuncDecl)
++	switch function := call.Fun.(type) {
++	case *ast.Ident:
++		if !isDeclared {
++			if function.Name != sink.name || file != sink.file {
++				return false
++			}
++			// A local variable that holds the literal is known only where its declaration holds.
++			// A variable no function declares is known to the whole file.
++			declaration, _ := localValues(sink.name, sink.scope.functions[0], sink.function.End())
++			return declaration == nil || (declaration.Pos() <= call.Pos() && call.End() <= declaration.End())
++		}
++		return function.Name == sink.name && declared.Recv == nil && file.dir == sink.file.dir
++	case *ast.SelectorExpr:
++		if !isDeclared || function.Sel.Name != sink.name {
++			return false
++		}
++		if declared.Recv != nil {
++			return file.dir == sink.file.dir
++		}
++		dir, found := t.importedDir(file, function.X)
++		return found && dir == sink.file.dir
++	}
++	return false
++}
+diff --git a/internal/helplint/lint_test.go b/internal/helplint/lint_test.go
+new file mode 100644
+index 000000000..6c6306e84
+--- /dev/null
++++ b/internal/helplint/lint_test.go
+@@ -0,0 +1,142 @@
++// lint_test.go lints small source trees whose help texts reach the declared cap in each form the lint reads.
++
++package helplint_test
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/helplint"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestLintReportsEachHelpTextOverTheDeclaredCap(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const capFile = "package p\n\n// limit caps a help text.\n//\n//lym:help-cap\nconst limit = 10\n"
++	over := func(place, size string) string {
++		return place + ": the help text is " + size + " bytes; the cap is 10, so move the long page into the package doc"
++	}
++	tests := []struct {
++		name    string
++		files   map[string]string
++		want    helplint.Report
++		wantErr bool
++	}{
++		{
++			name:  "a tree with no cap",
++			files: map[string]string{"a.go": "package p\n\nvar c = Command{Long: `12345678901`}\n"},
++		},
++		{
++			name:  "a literal at the cap and one a byte over it",
++			files: map[string]string{"cap_test.go": capFile, "a.go": "package p\n\nvar c = Command{Long: `1234567890`}\nvar d = Command{Long: `12345678901`}\n"},
++			want:  helplint.Report{Cap: 10, Findings: []string{over("a.go:4", "11")}},
++		},
++		{
++			name: "a constant of another package, joined and formatted",
++			files: map[string]string{
++				"go.mod":      "module example.com/m\n",
++				"cap_test.go": capFile,
++				"n/n.go":      "package n\n\nconst Name = \"12345\"\nconst Days = 14\n\nfunc Key(path string) string { return Name + \".\" + path }\n",
++				"a.go": "package p\n\nimport (\n\t\"fmt\"\n\n\t\"example.com/m/n\"\n)\n\n" +
++					"var c = Command{Long: \"123456\" + n.Name}\n" +
++					"var d = Command{Long: fmt.Sprintf(`100%% %[2]d %[1]s`, n.Name, n.Days)}\n" +
++					"var e = Command{Long: n.Key(\"123456\")}\n",
++			},
++			want: helplint.Report{Cap: 10, Findings: []string{over("a.go:9", "11"), over("a.go:10", "13"), over("a.go:11", "12")}},
++		},
++		{
++			name: "a text a function's parameter fills, at its call",
++			files: map[string]string{
++				"go.mod":      "module example.com/m\n",
++				"cap_test.go": capFile,
++				"n/n.go":      "package n\n\nfunc Verb(use, long string) Command { return Command{Use: use, Long: long + \".\"} }\n",
++				"a.go":        "package p\n\nimport \"example.com/m/n\"\n\nvar c = n.Verb(\"c\", \"1234567890\")\nvar d = n.Verb(\"a long use\", \"1\")\n",
++			},
++			want: helplint.Report{Cap: 10, Findings: []string{over("a.go:5", "11")}},
++		},
++		{
++			name: "the longest text a variable is set to",
++			files: map[string]string{"cap_test.go": capFile, "a.go": "package p\n\nfunc verb(on bool) Command {\n\tlong := \"1\"\n" +
++				"\tif on {\n\t\tlong = \"1234567890\"\n\t}\n\treturn Command{Long: long + \".\"}\n}\n"},
++			want: helplint.Report{Cap: 10, Findings: []string{over("a.go:8", "11")}},
++		},
++		{
++			name: "a part known only at run time counts nothing",
++			files: map[string]string{"cap_test.go": capFile, "a.go": "package p\n\n" +
++				"func again() string { return \"1\" + again() }\n" +
++				"var c = Command{Long: \"12345\" + again()}\nvar d = Command{Long: \"12345678901\" + name()}\nvar e = Texts{Long: c.Long}\n"},
++			want: helplint.Report{Cap: 10, Findings: []string{over("a.go:5", "at least 11")}, Unread: []string{"a.go:4: at least 6 bytes read; the cap is 10"}},
++		},
++		{
++			name: "a package constant named Long, an assigned field and a filler with no call",
++			files: map[string]string{
++				"go.mod":      "module example.com/m\n",
++				"cap_test.go": capFile,
++				"n/n.go":      "package n\n\nconst Long = \"12345678901\"\n",
++				"a.go": "package p\n\nimport \"example.com/m/n\"\n\n" +
++					"func verb(long string) Command { return Command{Long: long + \"12345678901\"} }\n" +
++					"var c = Command{Long: n.Long}\n\n" +
++					"func copied(all []Command) {\n\tfor _, n := range all {\n\t\t_ = Command{Long: n.Long}\n\t}\n}\n",
++				"b.go": "package p\n\nfunc set(c *Command) {\n\tc.Long = \"123456789012\"\n\tc.Long += \"1\"\n}\n",
++			},
++			want: helplint.Report{
++				Cap:      10,
++				Findings: []string{over("a.go:6", "11"), over("b.go:4", "12"), over("a.go:5", "at least 11")},
++				Unread:   []string{"b.go:5: at least 0 bytes read; the cap is 10"},
++			},
++		},
++		{
++			name: "a parameter set again and a width an argument gives",
++			files: map[string]string{"cap_test.go": capFile, "a.go": "package p\n\nimport \"fmt\"\n\n" +
++				"func verb(long string) Command {\n\tlong = long + tail()\n\treturn Command{Long: long}\n}\n\n" +
++				"var c = verb(\"12345\")\nvar d = Command{Long: fmt.Sprintf(\"%*d\", 3, 1)}\n"},
++			want: helplint.Report{Cap: 10, Unread: []string{
++				"a.go:11: at least 3 bytes read; the cap is 10",
++				"a.go:10: at least 5 bytes read; the cap is 10",
++			}},
++		},
++		{
++			name: "a name and a closure of the same name declared elsewhere",
++			files: map[string]string{"cap_test.go": capFile, "a.go": "package p\n\n" +
++				"func a() Command {\n\tverb := func(long string) Command { return Command{Long: long} }\n\treturn verb(\"1\")\n}\n\n" +
++				"func b(on bool) Command {\n\tverb := func(use string) Command { return Command{Use: use} }\n\tverb(\"12345678901\")\n" +
++				"\tlong := \"1\"\n\tif on {\n\t\tlong := \"12345678901\"\n\t\tlog(long)\n\t}\n" +
++				"\tfunc(long string) { long = \"12345678901\" }(\"\")\n\treturn Command{Long: long}\n}\n\n" +
++				"var set func(string) Command\n\n" +
++				"func init() {\n\tset = func(long string) Command { return Command{Long: long} }\n}\n\n" +
++				"func c() Command { return set(\"12345678901\") }\n"},
++			want: helplint.Report{Cap: 10, Findings: []string{over("a.go:26", "11")}},
++		},
++		{
++			name:    "two constants that carry the marker",
++			files:   map[string]string{"cap_test.go": capFile, "b_test.go": capFile},
++			wantErr: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			for name, content := range tt.files {
++				file := filepath.Join(root, filepath.FromSlash(name))
++				if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(file, []byte(content), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			got, err := helplint.Lint(root, []string{".go"})
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("Lint error = %v; want an error: %v", err, tt.wantErr)
++			}
++			if !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("Lint = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/helplint/source.go b/internal/helplint/source.go
+new file mode 100644
+index 000000000..563b89617
+--- /dev/null
++++ b/internal/helplint/source.go
+@@ -0,0 +1,297 @@
++// source.go reads the source files of a working tree and finds the packages, functions and scopes in them.
++
++package helplint
++
++import (
++	"fmt"
++	"go/ast"
++	"go/parser"
++	"go/token"
++	"io/fs"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/impactset"
++)
++
++// sourceFile is one source file of a tree.
++type sourceFile struct {
++	// rel and dir are the worktree-relative slash paths of the file and its directory.
++	rel, dir string
++	data     []byte
++	test     bool
++	// parsed is nil until the file is parsed.
++	parsed *ast.File
++}
++
++// sourceTree is the source files of a working tree, sorted by path.
++type sourceTree struct {
++	positions *token.FileSet
++	files     []*sourceFile
++	// modules maps the import path of each module in the tree to its worktree-relative directory.
++	modules map[string]string
++	// packages maps a directory to its package-level names, filled as they are asked for.
++	packages map[string]packageNames
++	// reading holds what the evaluation under way is reading.
++	reading map[evaluated]bool
++}
++
++// packageNames are the package-level names of one package's non-test files.
++type packageNames struct {
++	values    map[string]declaredValue
++	functions map[string]declaredFunction
++}
++
++// declaredValue is a package-level constant or variable with the expression that sets it.
++type declaredValue struct {
++	file  *sourceFile
++	value ast.Expr
++}
++
++// declaredFunction is a package-level function, no method.
++type declaredFunction struct {
++	file     *sourceFile
++	function *ast.FuncDecl
++}
++
++// readTree reads the files under root that end in one of extensions.
++// It passes over fixture directories and those whose name opens with a dot or an underscore.
++func readTree(root string, extensions []string) (*sourceTree, error) {
++	tree := &sourceTree{positions: token.NewFileSet(), modules: map[string]string{}, packages: map[string]packageNames{}, reading: map[evaluated]bool{}}
++	err := filepath.WalkDir(root, func(name string, entry fs.DirEntry, err error) error {
++		if err != nil {
++			return err
++		}
++		rel, err := filepath.Rel(root, name)
++		if err != nil {
++			return err
++		}
++		rel = filepath.ToSlash(rel)
++		if entry.IsDir() {
++			base := entry.Name()
++			if name != root && (strings.Contains(base, "testdata") || strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_")) {
++				return filepath.SkipDir
++			}
++			if module := impactset.ModulePath(name); module != "" {
++				tree.modules[module] = rel
++			}
++			return nil
++		}
++		extension := path.Ext(rel)
++		if !entry.Type().IsRegular() || !slices.Contains(extensions, extension) {
++			return nil
++		}
++		data, err := os.ReadFile(name)
++		if err != nil {
++			return err
++		}
++		tree.files = append(tree.files, &sourceFile{
++			rel: rel, dir: path.Dir(rel), data: data, test: strings.HasSuffix(strings.TrimSuffix(rel, extension), "_test"),
++		})
++		return nil
++	})
++	if err != nil {
++		return nil, fmt.Errorf("read the source files: %w", err)
++	}
++	return tree, nil
++}
++
++// parse returns file's syntax tree, parsed once.
++func (t *sourceTree) parse(file *sourceFile) (*ast.File, error) {
++	if file.parsed != nil {
++		return file.parsed, nil
++	}
++	parsed, err := parser.ParseFile(t.positions, file.rel, file.data, parser.ParseComments|parser.SkipObjectResolution)
++	if err != nil {
++		return nil, fmt.Errorf("parse: %w", err)
++	}
++	file.parsed = parsed
++	return parsed, nil
++}
++
++// place returns the `file:line` of position in file.
++func (t *sourceTree) place(file *sourceFile, position token.Pos) string {
++	return fmt.Sprintf("%s:%d", file.rel, t.positions.Position(position).Line)
++}
++
++// packageIn returns the package-level names of the package in dir.
++// A file that does not parse adds none.
++func (t *sourceTree) packageIn(dir string) packageNames {
++	if names, read := t.packages[dir]; read {
++		return names
++	}
++	names := packageNames{values: map[string]declaredValue{}, functions: map[string]declaredFunction{}}
++	for _, file := range t.files {
++		if file.dir != dir || file.test {
++			continue
++		}
++		parsed, err := t.parse(file)
++		if err != nil {
++			continue
++		}
++		for _, decl := range parsed.Decls {
++			switch decl := decl.(type) {
++			case *ast.FuncDecl:
++				if decl.Recv == nil {
++					names.functions[decl.Name.Name] = declaredFunction{file: file, function: decl}
++				}
++			case *ast.GenDecl:
++				for _, spec := range decl.Specs {
++					value, isValue := spec.(*ast.ValueSpec)
++					if !isValue || len(value.Values) != len(value.Names) {
++						continue
++					}
++					for i, name := range value.Names {
++						names.values[name.Name] = declaredValue{file: file, value: value.Values[i]}
++					}
++				}
++			}
++		}
++	}
++	t.packages[dir] = names
++	return names
++}
++
++// importedPath returns the import path that expr, the qualifier of a selector in file, names.
++func importedPath(file *sourceFile, expr ast.Expr) (string, bool) {
++	qualifier, isIdent := expr.(*ast.Ident)
++	if !isIdent {
++		return "", false
++	}
++	for _, spec := range file.parsed.Imports {
++		imported, err := strconv.Unquote(spec.Path.Value)
++		if err != nil {
++			continue
++		}
++		name := path.Base(imported)
++		if spec.Name != nil {
++			name = spec.Name.Name
++		}
++		if name == qualifier.Name {
++			return imported, true
++		}
++	}
++	return "", false
++}
++
++// importedDir returns the tree's directory of the package that expr, the qualifier of a selector in file, names.
++// A package outside the tree's modules has none.
++func (t *sourceTree) importedDir(file *sourceFile, expr ast.Expr) (string, bool) {
++	imported, found := importedPath(file, expr)
++	if !found {
++		return "", false
++	}
++	dir, longest := "", 0
++	for module, rel := range t.modules {
++		if len(module) <= longest || (imported != module && !strings.HasPrefix(imported, module+"/")) {
++			continue
++		}
++		dir, longest = path.Join(rel, strings.TrimPrefix(imported, module)), len(module)
++	}
++	return dir, longest > 0
++}
++
++// inspectScopes calls visit on each node of file with the functions that enclose it, outermost first.
++func inspectScopes(file *ast.File, visit func(node ast.Node, functions []ast.Node)) {
++	var open, functions []ast.Node
++	ast.Inspect(file, func(node ast.Node) bool {
++		if node == nil {
++			closed := open[len(open)-1]
++			open = open[:len(open)-1]
++			if isFunction(closed) {
++				functions = functions[:len(functions)-1]
++			}
++			return true
++		}
++		visit(node, slices.Clone(functions))
++		open = append(open, node)
++		if isFunction(node) {
++			functions = append(functions, node)
++		}
++		return true
++	})
++}
++
++// isFunction reports whether node declares a function or is a function literal.
++func isFunction(node ast.Node) bool {
++	switch node.(type) {
++	case *ast.FuncDecl, *ast.FuncLit:
++		return true
++	}
++	return false
++}
++
++// functionParts returns the type and the body of function, a declaration or a literal.
++// A declaration without a body has a nil one.
++func functionParts(function ast.Node) (*ast.FuncType, *ast.BlockStmt) {
++	if declared, isDeclared := function.(*ast.FuncDecl); isDeclared {
++		return declared.Type, declared.Body
++	}
++	literal := function.(*ast.FuncLit)
++	return literal.Type, literal.Body
++}
++
++// parameterNames returns the names of function's parameters in order, "" for an unnamed one.
++func parameterNames(function ast.Node) []string {
++	signature, _ := functionParts(function)
++	var names []string
++	for _, field := range signature.Params.List {
++		if len(field.Names) == 0 {
++			names = append(names, "")
++		}
++		for _, name := range field.Names {
++			names = append(names, name.Name)
++		}
++	}
++	return names
++}
++
++// parameterFunction returns the innermost of functions with a parameter that expr names, nil when none has one.
++func parameterFunction(expr ast.Expr, functions []ast.Node) ast.Node {
++	for _, function := range slices.Backward(functions) {
++		parameters := parameterNames(function)
++		named := false
++		ast.Inspect(expr, func(node ast.Node) bool {
++			if ident, isIdent := node.(*ast.Ident); isIdent && slices.Contains(parameters, ident.Name) {
++				named = true
++			}
++			return !named
++		})
++		if named {
++			return function
++		}
++	}
++	return nil
++}
++
++// literalNames maps each function literal of file that a variable is set to, to the variable's name.
++func literalNames(file *ast.File) map[ast.Node]string {
++	names := map[ast.Node]string{}
++	ast.Inspect(file, func(node ast.Node) bool {
++		assignment, isAssignment := node.(*ast.AssignStmt)
++		if !isAssignment || len(assignment.Lhs) != len(assignment.Rhs) {
++			return true
++		}
++		for i, value := range assignment.Rhs {
++			literal, isLiteral := value.(*ast.FuncLit)
++			name, isIdent := assignment.Lhs[i].(*ast.Ident)
++			if isLiteral && isIdent {
++				names[literal] = name.Name
++			}
++		}
++		return true
++	})
++	return names
++}
++
++// functionName returns the name function is called by, "" for a literal that no variable of literals holds.
++func functionName(function ast.Node, literals map[ast.Node]string) string {
++	if declared, isDeclared := function.(*ast.FuncDecl); isDeclared {
++		return declared.Name.Name
++	}
++	return literals[function]
++}
+diff --git a/internal/helplint/testmain_test.go b/internal/helplint/testmain_test.go
+new file mode 100644
+index 000000000..4c8fe7957
+--- /dev/null
++++ b/internal/helplint/testmain_test.go
+@@ -0,0 +1,17 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++
++package helplint_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
++)
++
++// TestMain installs the hermetic git environment and runs the tests under testmain.Main.
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(testmain.Main(m))
++}
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index bc53d2736..eb61078f3 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -236,7 +236,7 @@ func (c *loomCLI) armServing(cwd string, verb string, args []string, servesLoomO
+ // From each it acts on the same checkout:
+ // a session anchored at the records sibling reaches the code it edits without changing directory.
+ func verbActsOnWorktreeFiles(name string) bool {
+-	return name == "lint-comments"
++	return name == "lint-comments" || name == "lint-limits"
+ }
+ 
+ // verbReadsOnlyRunRecords reports whether the named loom subcommand reads only the run's records and takes no path.
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 0d803cd6a..9d5e1f4d9 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -347,7 +347,7 @@ func inReviewGroup(cmd *cobra.Command) bool {
+ // That includes `step`, which drives a producer through `shedengine.Shed.Step`.
+ func verbUsesLightweightWiring(name string) bool {
+ 	switch name {
+-	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", validateDescriptionVerb, "lint-comments", "lint-pattern", "lint-tiers", "strip-notebooks", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
++	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", validateDescriptionVerb, "lint-comments", "lint-pattern", "lint-tiers", "lint-limits", "strip-notebooks", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
+ 		return true
+ 	default:
+ 		return false
+@@ -566,7 +566,7 @@ Example:
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
+ 	c.addGotoWhy(gotoVerb)
+ 
+-	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), descriptionRulesCmd(), callRulesCmd(), c.outputPathsCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.autorunApproveCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd())
++	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), descriptionRulesCmd(), callRulesCmd(), c.outputPathsCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.lintLimitsCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.autorunApproveCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index b18381ad3..c3af11736 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -217,8 +217,10 @@
+ // While `gate.unused_imports.remove` is true, `internal/unusedimports` first removes those files' unused imports.
+ // It commits the removal once the hub's build step passes without them, and else puts the files back and notes it.
+ //
+-// `lint-comments` runs from the anchored directory, any directory below it, or anywhere in the records sibling.
+-// From each it acts on the same worktree's code checkout.
++// `lint-comments` and `lint-limits` run from the anchored directory, any directory below it, or the records sibling.
++// From each they act on the same worktree's code checkout.
++// `lint-limits` checks a help text's byte cap and a package's test count against the merge base with the parent branch.
++// It reads both from the source and runs no test.
+ // `validate-description` runs from any directory of the worktree or its records sibling, above a subdirectory anchor too.
+ // From each it checks the same change description.
+ //
+diff --git a/internal/loomcli/lintfamily_integration_test.go b/internal/loomcli/lintfamily_integration_test.go
+index b30987078..a37a12cac 100644
+--- a/internal/loomcli/lintfamily_integration_test.go
++++ b/internal/loomcli/lintfamily_integration_test.go
+@@ -1,5 +1,6 @@
+ // lintfamily_integration_test.go holds the lint family's one broad test over plain git repositories, with no hub.
+-// It covers the lint-comments, lint-pattern and lint-tiers verbs and the plan gate's headroom parity with validate-plan.
++// It covers the lint-comments, lint-pattern, lint-tiers and lint-limits verbs,
++// and the plan gate's headroom parity with validate-plan.
+ 
+ package loomcli
+ 
+@@ -56,7 +57,8 @@ func TestLintVerbs_OverPlainRepositories(t *testing.T) {
+ // lintStepCommentsAndOverview walks one repository through a wrapped comment, a clean tree and a base commit.
+ // After the clean tree, lint-pattern reads an untouched overview with CRLF line endings.
+ // The steps that run both verbs assert that lint-comments and lint-pattern agree on the same tree.
+-// The last step checks that lint-comments --base also reports an uncommitted edit.
++// A later step checks that lint-comments --base also reports an uncommitted edit.
++// The last ones run lint-limits before and after the repository declares a cap on help texts.
+ func lintStepCommentsAndOverview(t *testing.T) {
+ 	dir := t.TempDir()
+ 	gitkit.Git(t, dir, "init", "-q")
+@@ -78,15 +80,18 @@ func lintStepCommentsAndOverview(t *testing.T) {
+ 	lintCommitAll(t, dir, "clean")
+ 	base := gitkit.Git(t, dir, "rev-parse", "HEAD")
+ 
+-	c := &loomCLI{env: shedrecipe.Env{
++	c := &loomCLI{location: hubLocationAt(t, dir, ""), env: shedrecipe.Env{
+ 		WorktreeRoot:          dir,
+ 		CommentLintExtensions: func() ([]string, error) { return []string{".go"}, nil },
+ 	}}
+ 	lint := func(t *testing.T, verb string, args ...string) (int, envelope.Envelope) {
+ 		t.Helper()
+ 		cmd := c.lintCommentsCmd()
+-		if verb == "lint-pattern" {
++		switch verb {
++		case "lint-pattern":
+ 			cmd = c.lintPatternCmd()
++		case "lint-limits":
++			cmd = c.lintLimitsCmd()
+ 		}
+ 		var out bytes.Buffer
+ 		exitCode := clihelp.Execute(cmd, &out, args)
+@@ -171,6 +176,17 @@ func lintStepCommentsAndOverview(t *testing.T) {
+ 			t.Errorf("findings = %v; want %v", findings, want)
+ 		}
+ 	})
++
++	write("verb.go", "package p\n\nvar verb = Command{Long: \"12345678901\"}\n")
++	if exitCode, env := lint(t, "lint-limits"); exitCode != 0 || !env.OK {
++		t.Errorf("lint-limits with no cap declared: exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
++	}
++	write("cap_test.go", "package p\n\n//lym:help-cap\nconst helpCap = 10\n")
++	exitCode, env := lint(t, "lint-limits")
++	findings, _ := env.Raw["findings"].([]any)
++	if exitCode != 1 || env.OK || len(findings) != 1 || !strings.HasPrefix(findings[0].(string), "verb.go:3: the help text is 11 bytes") {
++		t.Errorf("lint-limits over a help text past the cap: exit code = %d, ok = %v, findings = %v; want 1, false and one naming verb.go:3", exitCode, env.OK, findings)
++	}
+ }
+ 
+ // lintStepParentMerge lints the overview of a branch from its merge base after it merged its parent.
+diff --git a/internal/loomcli/lintlimits.go b/internal/loomcli/lintlimits.go
+new file mode 100644
+index 000000000..1bd8f8d58
+--- /dev/null
++++ b/internal/loomcli/lintlimits.go
+@@ -0,0 +1,83 @@
++// lintlimits.go implements the `lint-limits` loom verb: a check of the limits that the source alone can tell are broken.
++// They are a repository's cap on a command's help text and the test count of each Go test package.
++
++package loomcli
++
++import (
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/gatecli"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/helplint"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/spf13/cobra"
++)
++
++// lintLimitsCmd builds the `lint-limits` subcommand.
++// It only reads git, files and the hub's baselines, and it runs no test.
++func (c *loomCLI) lintLimitsCmd() *cobra.Command {
++	return &cobra.Command{
++		Use:         "lint-limits",
++		Short:       "find help texts over their byte cap and packages that declare more tests than at the merge base",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `lint-limits checks the current worktree against two limits its source alone
++can break, runs no test, and reports the result as one JSON envelope. It reads
++the working tree, uncommitted edits and untracked files included, so a break
++is found before it is committed.
++
++A finding is a command's help text over the cap the repository declares on a
++constant marked //lym:help-cap, read from the source and not from the
++installed lym, or a package that declares more tests than at the merge base
++with the parent branch. The test count is the one lym gate test judges, and a
++rise this task stated with lym gate baseline raise passes it.
++
++A help text known whole only at run time is measured as far as its source
++tells it; the "partly_read" field names each such text within the cap, with
++the bytes read and the cap. A repository with no such constant, no Go tests
++or no parent branch passes that part. It takes no arguments. It runs from the worktree's anchored
++directory, any directory below it, or anywhere in the worktree's records
++sibling, and checks the same worktree from each.
++
++Example:
++  lym loom lint-limits`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			out := cmd.OutOrStdout()
++			fail := func(step string, err error) error {
++				clihelp.SetExit(cmd.Context(), output.Err(out, "loom: lint limits in "+c.env.WorktreeRoot+": "+step+": "+err.Error()))
++				return nil
++			}
++
++			extensions, err := c.env.CommentLintExtensions()
++			if err != nil {
++				return fail("read the gate config", err)
++			}
++			help, err := helplint.Lint(c.env.WorktreeRoot, extensions)
++			if err != nil {
++				return fail("measure the help texts", err)
++			}
++			rises, err := gatecli.TestCountRises(cmd.Context(), c.location)
++			if err != nil {
++				return fail("count the tests", err)
++			}
++
++			findings := help.Findings
++			for _, rise := range rises {
++				findings = append(findings, gateslot.TestCountRiseText(rise))
++			}
++			fields := map[string]any{"worktree": c.env.WorktreeRoot}
++			if len(help.Unread) > 0 {
++				fields["partly_read"] = help.Unread
++			}
++			if len(findings) > 0 {
++				fields["findings"] = findings
++				clihelp.SetExit(cmd.Context(), output.ErrFields(out, "loom: the working tree breaks a limit on help text length or test count; way forward: fix each finding, then re-run the same command", fields))
++				return nil
++			}
++			clihelp.SetExit(cmd.Context(), output.Ok(out, fields))
++			return nil
++		},
++	}
++}
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index b11a81713..57708398f 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -677,6 +677,7 @@ func TestVerbUsesLightweightWiring(t *testing.T) {
+ 		{"LintComments", "lint-comments", true},
+ 		{"LintPattern", "lint-pattern", true},
+ 		{"LintTiers", "lint-tiers", true},
++		{"LintLimits", "lint-limits", true},
+ 		{"StripNotebooks", "strip-notebooks", true},
+ 		{"InsertCard", "insert-card", true},
+ 		{"RemoveCard", "remove-card", true},
+diff --git a/internal/loomcli/wiringfamily_pairhub_test.go b/internal/loomcli/wiringfamily_pairhub_test.go
+index f67897cc9..498e645d2 100644
+--- a/internal/loomcli/wiringfamily_pairhub_test.go
++++ b/internal/loomcli/wiringfamily_pairhub_test.go
+@@ -16,6 +16,8 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/spf13/cobra"
++
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -350,8 +352,8 @@ func wiringWeaverParentBranch(t *testing.T) {
+ 	}
+ }
+ 
+-// wiringArmWorktreeFileVerbs arms lint-comments with the cwd at the template pair's records sibling over hub.
+-// The verb acts on the code checkout beside it and names the checkout as its worktree.
++// wiringArmWorktreeFileVerbs arms lint-comments and lint-limits over hub, from the template pair's records sibling.
++// Each verb acts on the code checkout beside it and names the checkout as its worktree.
+ // It also arms validate-description from a folder below the checkout's root.
+ // From there the verb checks the same change description it checks from the root.
+ func wiringArmWorktreeFileVerbs(t *testing.T, hub *hubforge.Hub) {
+@@ -373,18 +375,20 @@ func wiringArmWorktreeFileVerbs(t *testing.T, hub *hubforge.Hub) {
+ 	}
+ 
+ 	c := newLoomCLI()
+-	if _, err := c.arm(sibling, "lint-comments", nil); err != nil {
+-		t.Fatalf("arm(%s, lint-comments) = %v; want nil", sibling, err)
+-	}
+-	var out bytes.Buffer
+-	exitCode := clihelp.Execute(c.lintCommentsCmd(), &out, nil)
+-	env := envelope.Decode(t, out.String())
++	for verb, build := range map[string]func() *cobra.Command{"lint-comments": c.lintCommentsCmd, "lint-limits": c.lintLimitsCmd} {
++		if _, err := c.arm(sibling, verb, nil); err != nil {
++			t.Fatalf("arm(%s, %s) = %v; want nil", sibling, verb, err)
++		}
++		var out bytes.Buffer
++		exitCode := clihelp.Execute(build(), &out, nil)
++		env := envelope.Decode(t, out.String())
+ 
+-	if exitCode != 0 || !env.OK {
+-		t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
+-	}
+-	if got, _ := env.Raw["worktree"].(string); got != root {
+-		t.Errorf("worktree = %q; want %q", got, root)
++		if exitCode != 0 || !env.OK {
++			t.Fatalf("%s: exit code = %d, ok = %v, error = %q; want 0, true", verb, exitCode, env.OK, env.Error)
++		}
++		if got, _ := env.Raw["worktree"].(string); got != root {
++			t.Errorf("%s: worktree = %q; want %q", verb, got, root)
++		}
+ 	}
+ }
+ 
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index f199582e1..09ee28dcd 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -24,7 +24,7 @@ Every lym CLI module is a cobra subtree assembled under one root in `cmd/lym/mai
+ - `Use` is the command name, then argument tokens: `<arg>`, `[<arg>]`, `<arg>...` or `[<arg>...]`.
+   It may also carry `--flag <value>` for a flag cobra marks required, or a brace-balanced `{...}` payload span.
+   `Short` is one lower-case line with no final period,
+-  and `Long` stays under the byte cap in `cmd/lym/clitree_test.go`.
++  and `Long` stays within the byte cap in `cmd/lym/clitree_test.go`, which `lym loom lint-limits` checks without a test run.
+ - One walk of `newRoot()` in `cmd/lym/clitree_test.go` checks every command.
+   It enforces the audience, `Use`, `Short` and `Long` form, bare-group listing and unknown-subcommand refusal.
+   `cmd/lym/registration_test.go` is the oracle that every `Command()` package is mounted.
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 8fe3eaf5c..58934ddaf 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -76,6 +76,10 @@ A mechanical gate's **closure** and its CLI self-check verb call the same packag
+   The lint step and that gate measure from the same merge base,
+   and the size a merge of the parent left the overview at counts against no branch up to the hard cap.
+ - A gate key's `tiers` lint step in `lym gate test` and `lym loom lint-tiers`: `tierlint.Lint`.
++- The test count check of a tier run and `lym loom lint-limits`: `readTestCounts` and `countRise` in `internal/gatecli/testcounts.go`.
++- `TestCLIForm_EveryCommand` in `cmd/lym` and `lym loom lint-limits` share the help text cap, not the reading:
++  the test measures the built commands, and `helplint.Lint` reads the texts from source
++  against the constant the test marks `//lym:help-cap`.
+ - The round and darn verify gate's notebook lint (`loomshed.NewVerifyGate`, told a merge base) runs `notebooklint.LintCommitRange`.
+   It has no self-check verb.
+   Its fixer verb `lym loom strip-notebooks` runs `notebooklint.StripChanged` over the same notebooks,
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 0afa5a705..4ffa0ebc7 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -428,6 +428,7 @@ The gate holds each Go test package to that by its count of tests.
+   in the calls the cost ratchet judges, and the finding names both counts.
+   A `card` gate call over uncommitted work that does not name the plan's last card passes the rise with a notice,
+   since a later card may delete tests; the call over the batch's committed cards judges the count.
++- `lym loom lint-limits` makes the same count of the working tree with no test run.
+ - A change that needs a new top-level test states why with `lym gate baseline raise <package>... --reason <why>`,
+   and its change description names the test.
+   The rise passes the count in that task's own calls, and on a batch's chain commit, until the task lands.
