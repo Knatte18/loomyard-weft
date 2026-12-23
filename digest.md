@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:53:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:11:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-ready-own-squash-merge
+
+- 12-23 16:11 settle by arbiter: circling accept: Code-Bouncer round 1, because F4 ruled: accept the gap. A beam whose recorded pull request is still open lands by the merge of that pull request on GitHub, even when its tree equals the parent's; closing an open pull request is a step the board entry does not ask for. The ruling leaves no fixer work, F1 is verified closed and the round's gate is green.
+- 12-23 15:27 run-start by ly:DOBBY: started the run's first pass
 
 ## T3 secret-files-in-code-commits
 
@@ -124,10 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:52 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change internal/websterengine
 
 ## farm-faults-are-infra-faults
-
-- 12-23 15:27 run-start by ly:DOBBY: started the run's first pass
-
-## beam-ready-own-squash-merge
 
 - 12-23 15:27 run-start by ly:DOBBY: started the run's first pass
 
@@ -493,8 +494,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 16:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 16:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 16:02 settle by ly:orch: resume, because Operator 2026-12-22: let the run go on with its own plan; the withdrawal of cards 25 to 29 is recorded
-- 12-22 16:02 settle by ly:orch: hold lift, because Operator 2026-12-22: let the run go on with its own plan, cards 1 to 24; the orch's added cards 25 to 29 are withdrawn
 
 ## tent-out-3-code-runs
 
@@ -505,15 +504,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 16:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-22 16:31 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## T23 test-cut-landing-second-round
-
-- 12-22 16:05 board-write by ly:orch: removed T23 test-cut-landing-second-round, because The orch made this draft unasked; operator 2026-12-22: the planned run test-cut-landing-fabric does its own cutting
-
-## F1 gitshim-commit-speed
-
-- 12-22 16:03 board-write by ly:orch: removed F1 gitshim-commit-speed, because Operator 2026-12-22: delete it now; the git shim it would speed up is being removed from Loomyard
 
 ## Events with no entry
 
