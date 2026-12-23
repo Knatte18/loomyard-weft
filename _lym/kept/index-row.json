@@ -1,0 +1,18 @@
+{
+  "slug": "gate-outputs-agents-guess-at",
+  "handle": "T4",
+  "title": "Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fe3035290a21e026355671533443de4b9af45604",
+  "landing_time": "2026-12-23T18:09:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
