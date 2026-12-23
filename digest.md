@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:18:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:18:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## F1 peer-one-opt-in
+## T11 peer-one-opt-in
 
+- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
 - 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
 - 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
 
