@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 07:45 UTC; every age below is as of then.
+Rendered 2026-12-23 07:46 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,13 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN**<br>• Opted-in machines find each other and exchange gate runs by role, with no approval per pair | [`peer-one-opt-in`](design-peer-one-opt-in.md) | motif | Discussion-Burler-Fix | neve | `A [1]` | 15h<br>27m | farm, gate |
-
-## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (0)
-
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 16h · Owner `neve`
-
-Loomyard drops all tenting while the new tenter is built on its own in the hub ten
+| T11 | **Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN**<br>• Opted-in machines find each other and exchange gate runs by role, with no approval per pair | [`peer-one-opt-in`](design-peer-one-opt-in.md) | motif | Discussion-Burler-Fix | neve | `A [1]` | 15h<br>28m | farm, gate |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 

@@ -541,28 +541,6 @@
       "revised": "2026-12-23T07:45:54Z"
     },
     {
-      "id": 3235,
-      "handle": "P2",
-      "slug": "tenter-out-of-loomyard",
-      "title": "Remove tenter from Loomyard",
-      "kind": "project",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "gate",
-        "git",
-        "cli",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Loomyard drops all tenting while the new tenter is built on its own in the hub ten",
-      "body": "Removes every trace of tenter and tenting from Loomyard, in steps that can partly run in parallel, on Neve without the farm (operator, 2026-12-22).\nThe note tenting-removal holds the steps.",
-      "created": "2026-12-22T15:24:02Z",
-      "revised": "2026-12-22T15:24:02Z"
-    },
-    {
       "id": 3242,
       "handle": "B1",
       "slug": "weaver-takes-added-cards",
