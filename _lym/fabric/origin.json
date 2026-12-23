@@ -1,4 +1,4 @@
 {
-  "parent_branch": "main",
-  "parent_worktree": "loomyard"
+  "parent_branch": "test-cut-fault-study",
+  "parent_worktree": "test-cut-fault-study"
 }
