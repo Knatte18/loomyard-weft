@@ -3,6 +3,19 @@
 The important events of the 24 hours up to 2026-12-23T14:15:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## dobby-pass-wave-c21aa2-decisions
+
+- 12-23 14:15 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 14:12 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
+- 12-23 14:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:58 settle by ly:RELAY: closed the user note step-dobby-pass-wave-c2-73038ac1, because the run moved on from where its agent asked for the operator's step
+- 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
+- 12-23 13:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
+
 ## S1 repo-rewrite
 
 - 12-23 14:13 board-write by ly:orch: changed S1 repo-rewrite: brief, title, because The operator said on 2026-12-23 that the title is wrong: the entry builds the tool and rewrites no repository
@@ -25,18 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
 - 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
 - 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
-
-## dobby-pass-wave-c21aa2-decisions
-
-- 12-23 14:12 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-23 14:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:58 settle by ly:RELAY: closed the user note step-dobby-pass-wave-c2-73038ac1, because the run moved on from where its agent asked for the operator's step
-- 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
-- 12-23 13:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
 
 ## merge-in-landing-old-commit
 
