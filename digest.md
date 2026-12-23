@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:31:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:31:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T9 gate-no-go-package
-
-- 12-23 20:31 board-write by ly:orch: changed T9 gate-no-go-package: depends_on, because script-entries shares no path with it; its four parts would hold a gate bug for nothing
-- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: released, status draft → none, because Triage release of the darn task made from note gate-no-go-package
-- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: depends_on, because Waits named by the triage listing for note gate-no-go-package over shared paths
-- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note gate-no-go-package: a bug note becomes a darn task; solid because a wrong change could let a red gate pass
-- 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
 
 ## script-entries
 
+- 12-23 20:31 settle by ly:RELAY: relayed ly:orch's answer to question #11239 to ly:script-entries:raddle, because the orch answered the forward of the question
 - 12-23 20:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 20:24 run-start by ly:DOBBY: started the run's first pass
 - 12-23 20:24 board-write by ly:orch: changed T3 script-entries: handle S1 → T3, kind note → task, recipe none → raddle, released, because its motif run ended and left the approved Sketch; the raddle run splits it into parts and waits on nothing
@@ -24,6 +17,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
+
+## T9 gate-no-go-package
+
+- 12-23 20:31 board-write by ly:orch: changed T9 gate-no-go-package: depends_on, because script-entries shares no path with it; its four parts would hold a gate bug for nothing
+- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: released, status draft → none, because Triage release of the darn task made from note gate-no-go-package
+- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: depends_on, because Waits named by the triage listing for note gate-no-go-package over shared paths
+- 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note gate-no-go-package: a bug note becomes a darn task; solid because a wrong change could let a red gate pass
+- 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
 
 ## T6 farm-skips-run-b-followup-0332a0
 
