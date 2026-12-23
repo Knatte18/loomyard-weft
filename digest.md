@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:45:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:45:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-landing-finalize-flow
 
+- 12-23 17:45 settle by ly:RELAY: relayed the answerer's answer to question #11170 to ly:cut-landing-finalize-flow:darn, because the answerer answered within the run's records
 - 12-23 17:45 settle by ly:RELAY: started an answerer for question #11170 from ly:cut-landing-finalize-flow:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 17:43 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:48 board-write by ly:orch: changed T25 cut-landing-finalize-flow: body, because fault study verdict: keep D2 with two additions
