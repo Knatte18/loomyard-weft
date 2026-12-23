@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T06:44:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T06:44:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## remove-card-ranged-references
+
+- 12-23 06:44 run-start by ly:DOBBY: started the run's first pass
+- 12-22 18:09 board-write by ly:orch: changed T22 remove-card-ranged-references: run_settings, because Operator 2026-12-22: runs on Neve after lym-long-lived-heap-cut while the farm is away
 
 ## lym-long-lived-heap-cut
 
@@ -49,10 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap, build no repair. With shuttle.tenting false the base replays the same unwrapped line on the same claude-tent directory, and the entry says a session resumes as it does with the switch false and that nothing is built in the tent's place. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
 - 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
 - 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## T22 remove-card-ranged-references
-
-- 12-22 18:09 board-write by ly:orch: changed T22 remove-card-ranged-references: run_settings, because Operator 2026-12-22: runs on Neve after lym-long-lived-heap-cut while the farm is away
 
 ## E4 lymtemp-writeowner-unused
 
