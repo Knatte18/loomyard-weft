@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## cut-fabriccli-tier0
 
+- 12-23 15:51 settle by ly:RELAY: relayed the answerer's answer to question #11111 to ly:cut-fabriccli-tier0:darn, because the answerer answered within the run's records
 - 12-23 15:51 settle by ly:RELAY: recorded the answerer's decision "D12 measurement calls allowed; the entry's 'Changes to D2' apply" on question #11111 from ly:cut-fabriccli-tier0:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record, D12: the paragraph from "Each part states in its change description" through "The row counts only when its `measured` time is, to the second, the `start` of that run in the report's `tier_runs`." Board entry cut-fabriccli-tier0, section 'Changes to D2'. Decision record, 'Added after Discussion (parent, 2026-12-23): Approved; every part also waits for the fault study'.
 - 12-23 15:51 board-write by operator: changed T22 cut-fabriccli-tier0: record_body_sha256; replaced the decision record of T22 cut-fabriccli-tier0
 - 12-23 15:51 settle by ly:RELAY: batched the held-turn notice #11115 of ly:cut-fabriccli-tier0:darn, because an answerer works on its question #11111
