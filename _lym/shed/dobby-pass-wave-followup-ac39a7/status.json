@@ -1,12 +1,13 @@
 {
   "current_producer": "Code-Burler-Fix",
-  "state": "blocked",
-  "error": "Code-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip 9526eb8c88db4707aa04cd351016194814ed6757 and ran again on the merged tree; full log: /home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-ac39a7/.lym/verify/verify-6.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again",
+  "state": "paused",
+  "error": "",
   "pause_requested": false,
+  "pause_reason": "re-launched onto Code-Burler-Fix",
   "activity": {
     "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Fix → stuck",
-    "wait": "Code-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip 9526eb8c88db4707aa04cd351016194814ed6757 and ran again on the merged tree; full log: /home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-ac39a7/.lym/verify/verify-6.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again"
+    "last": "Code-Burler-Fix → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -174,6 +175,12 @@
         }
       ],
       "budget_exempt": true
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-23T17:16:44Z"
     }
   ],
   "product": {
