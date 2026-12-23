@@ -1,6 +1,6 @@
 # Show live agents and paused runs in their windows, and set the reminder switch of scribe
 
-`session-windows-and-env` · Task · bug, enhancement, reed, shuttle, tender, claude · running · PR-Review
+`session-windows-and-env` · Task · bug, enhancement, reed, shuttle, tender, claude · landing · Finalize
 
 Three small changes to the windows and the environment of the sessions lym starts.
 
