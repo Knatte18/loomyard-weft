@@ -1063,6 +1063,148 @@
       "revised": "2026-12-23T14:34:16Z",
       "released": "2026-12-23T14:34:18Z",
       "profile": "solid"
+    },
+    {
+      "id": 3274,
+      "handle": "T12",
+      "slug": "rewrite-divide",
+      "title": "lym rewrite: settings, dividing a repository into areas and blocks, the pilot approval, next and lead",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "config",
+        "stencil",
+        "shuttle"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "scribe-skill-switch"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: Nothing from another part. The scope is the decision record's D1, D4, D5, D6, D7, D9 and D12, less the clauses the delivers text leaves to later parts.\nTwo interfaces are fixed here for the parts after it. A rewrite task's worktree is known by one fixed mark line in the run's decision record, a constant of `internal/rewritecore` that this part reads and that the body stencil of rewrite-file-finish writes; the tests of this part write the line themselves. Settings, areas, blocks, claims, measurements and the approval are typed state files under `_lym/rewrite/`, written through `internal/state` under one lock, with the directory's name in `internal/lymdirs`.\nNo command files a rewrite task before rewrite-file-finish lands, so no session can start a half-built rewrite.\nDelivers: D1: the module `rewrite` with its three packages, the refusal outside a rewrite worktree, and the verbs `start`, `set`, `divide`, `approve`, `next` and `lead`; every other verb comes with the part that builds its decision.\nD4: the lead as a session started by `lym rewrite lead \u003carea\u003e` in process through the shuttle runner, with its role name, output file, closing report, deadline and strand on the area, and an entry in the parity table; the lead limit and the worker limit, counted under the lock; the worker and lead stencils. The verb refuses an area whose lead is live; stopping and resuming that lead comes in rewrite-file-finish. The checker comes in rewrite-spot-checks.\nD5: whole, with the config module and its Guard keys. The refusals of `start` and `set` that rest on the coordinator's transcript and plugins, and the refusal of another engine, are D8's and come in rewrite-worker-checks.\nD6: whole.\nD7: areas, blocks, anchors, the split of large files and the rule that one file has one claim. `settle`'s recomputation of anchors comes in rewrite-settle.\nD9: the sizing rule, with the starting values and with measurements as its input. Reading them from transcripts comes in rewrite-settle, so until then every size rests on the starting values.\nD12: `divide --pilot`, `approve` with the commit of the state to the records branch, the lapse of an approval, and the refusals of `lead` and a non-pilot `next`. `checklist`, `redo --pilot`, the projection in `status` and the refusals of `sample` and `verdict` come in rewrite-spot-checks, and the refusal of `finish` in rewrite-file-finish.\n`next` prints one Agent call per block with the model and effort the block's settings name, a description and a prompt that carries the claim's token; the Skill calls in that prompt come in rewrite-worker-checks.\n`internal/commentproof` splits a source file into code tokens and comments with their anchors for each comment kind of the language table, with one registry entry per kind and a test that fails on a missing one. Its grammars are imported in this repository, since quarry keeps its own parser internal, and each package that comes to link them gets its row in the link guard's list in `cmd/lym`. The comparison of two versions comes in rewrite-worker-checks.\nExports: The comment kind of a language row, read by `internal/commentproof` here.\nThe splitter and anchors of `internal/commentproof`, called by `divide` in `internal/rewriteengine` here.\nThe dividing, sizing, claiming and approval rules of `internal/rewritecore`, called by `internal/rewriteengine` here.\nThe state files under `_lym/rewrite/`, written and read by the verbs here.\nThe verbs `start`, `set`, `divide`, `approve`, `next` and `lead`, called by the coordinator's session and its leads.\n\nThe part changes these packages:\n\n- internal/langtable (about 90 changed lines)\n- internal/commentproof (about 680 changed lines)\n- internal/rewritecore (about 1400 changed lines)\n- internal/rewriteengine (about 1140 changed lines)\n- internal/rewritecli (about 520 changed lines)\n- contracts/stencils (about 170 changed lines)\n- internal/configreg (about 30 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- cmd/lym (about 40 changed lines)\n- internal/shuttleparity (about 40 changed lines)\n",
+      "created": "2026-12-23T14:43:29Z",
+      "revised": "2026-12-23T14:43:29Z",
+      "released": "2026-12-23T14:43:29Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "36d0da27cf53b38aea7ebc287838ee55617dbddd49a36ac3a7f44f4f5fa34eae"
+    },
+    {
+      "id": 3275,
+      "handle": "T21",
+      "slug": "rewrite-settle",
+      "title": "lym rewrite settle: check a worker's block, commit or put it back, and measure it",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "fabric",
+        "git",
+        "shuttle",
+        "claude"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "rewrite-divide",
+        "merge-in-landing-old-commit",
+        "session-windows-and-env",
+        "heddle-launch-la-followup-a3d1c9"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: The module, the state files, the claims with their tokens, the worker stencil and the anchors of rewrite-divide, and the sizing rule that takes measurements as input.\nToday's transcript read behind shuttle's interface already gives each entry's model, token use, tool calls with paths and turn ends; only what it lacks for this part is added.\nDelivers: D7: after each accepted block, `settle` recomputes the anchors of the file's pending blocks.\nD9: each accepted block's peak context, start context and growth are read from its transcript and stored, and `divide` sizes by them; `status` counts the blocks past their target.\nD10: `settle` with `--ended`, its refusal while the worker lives, and checks 1, 3, 4 and 6; the commit by path with its trailer, the empty commit, the restore to `HEAD`, the rejection count and the stuck block; `reopen` with `--agent` and with `--reason`; the rules on dirty files. Check 2, check 5 and the git guard of a lead's subagents come in rewrite-worker-checks. Until check 5 lands, `settle` does not prove that only comments changed, and no session can reach it, since no command files a rewrite task yet.\nD15: a block counts as settled by its commit, whatever the state file says; a claim records its session's process, and a claim whose process is gone is settled or released by the next `next`, `settle` or `lead`. Stopping and resuming a live lead, and the attempt number, come in rewrite-file-finish. The commit names that `redo`, `refresh` and `verdict` write are read from rewrite-spot-checks on, and those of `--leave-out` from rewrite-file-finish on.\n`status` lists areas and blocks with their state, each measured block's source bytes and peak context, and the open areas.\nThe fabric additions are general and hold nothing about a rewrite: a code-side commit by path with trailers that may be empty, a restore of paths to a given commit placed with the package's other destructive steps, and a read of the code side's trailer values after a given commit.\nExports: The code-side commit with trailers, the restore of paths and the trailer read of `internal/fabricengine`, called by `settle` and the state read in `internal/rewriteengine` here.\nThe lookup of a subagent's transcript by a text in its first message, in shuttle's transcript interface, called by `settle` here.\nThe verbs `settle`, `reopen` and `status`, called by the coordinator and its leads.\n\nThe part changes these packages:\n\n- internal/gitrepo (about 110 changed lines)\n- internal/fabriccore (about 60 changed lines)\n- internal/fabricengine (about 200 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/shuttleengine (about 60 changed lines)\n- internal/shuttleengine/claudeengine (about 160 changed lines)\n- internal/rewritecore (about 260 changed lines)\n- internal/rewriteengine (about 860 changed lines)\n- internal/rewritecli (about 120 changed lines)\n- contracts/stencils (about 30 changed lines)\n",
+      "created": "2026-12-23T14:43:29Z",
+      "revised": "2026-12-23T14:43:29Z",
+      "released": "2026-12-23T14:43:29Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "6661b5e1ab480a2bda33eaecbd28b0f3640a987ea53dd9daf6d2545b92a00ae8"
+    },
+    {
+      "id": 3276,
+      "handle": "T34",
+      "slug": "rewrite-worker-checks",
+      "title": "Check each rewrite worker's model, effort and skills, and prove that only comments changed",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "shuttle",
+        "claude",
+        "codex",
+        "process",
+        "stencil"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "rewrite-settle"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: The splitter, anchors and kind registry of `internal/commentproof` and the lead's launch from rewrite-divide, and `settle` with its ordered checks and transcript lookup from rewrite-settle.\nDelivers: D8: whole, but for the checks of `verdict` on checkers, which come in rewrite-spot-checks, and the coordinator spec's sentence that the printed Agent call wins, which comes in rewrite-file-finish. This covers the marker for the Skill calls and its wording in the Claude engine package, the ban on nested subagents, the lead's launch with its own sentences on subagent effort and skills, the skills a lead loads and the stop of a lead that did not load them, the refusals of `start` and `set` on the coordinator's skills and plugins, and the refusal of another engine.\nD10: check 2 calls D8's rules and check 5 calls D11's proof, in the order D10 gives; the git guard inside a lead's subagents, as a row of the shell guard's table on a switch that only a lead's launch sets, rendered by both engines.\nD11: whole, with the proof of doc files; the proof over the whole branch that `finish` runs comes in rewrite-file-finish.\n`status` also prints each worker's model, effort and loaded skills as the transcript shows them.\nWhether a Codex hook's payload carries `agent_id` stays unverified, as the record's constraint says, and no lead starts there.\nExports: The effort, Skill results and API error mark of a transcript entry in shuttle's transcript interface, called by check 2 of `settle` here.\nThe launch-spec field that replaces the standing subagent sentences and turns the git guard on, set by the lead's launch in `internal/rewriteengine` here.\nThe proof of `internal/commentproof` for source files and doc files, called by check 5 of `settle` here.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 90 changed lines)\n- internal/shuttleengine/claudeengine (about 330 changed lines)\n- internal/shuttleengine/codexengine (about 70 changed lines)\n- internal/shellguard (about 60 changed lines)\n- internal/shuttleparity (about 10 changed lines)\n- internal/commentproof (about 760 changed lines)\n- internal/rewritecore (about 130 changed lines)\n- internal/rewriteengine (about 260 changed lines)\n- contracts/stencils (about 50 changed lines)\n",
+      "created": "2026-12-23T14:43:29Z",
+      "revised": "2026-12-23T14:43:29Z",
+      "released": "2026-12-23T14:43:29Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "93894261ee212cc167653f6990084e3504b96541e91730d055f60cd214931865"
+    },
+    {
+      "id": 3277,
+      "handle": "T35",
+      "slug": "rewrite-spot-checks",
+      "title": "lym rewrite: spot checks of an area, redo, and taking in the parent's changes",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "fabric",
+        "stencil"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "rewrite-worker-checks"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: Settled blocks and their commits, the restore of paths and the trailer read from rewrite-settle, and the transcript checks of rewrite-worker-checks.\nD4's checker is a fresh subagent of the coordinator that reads a sample and edits nothing; its default model is `opus[medium]`.\nDelivers: D12: `checklist --add` with the checklist in every later worker and checker prompt, `redo --pilot`, the pilot's figures and the projection in `status`, and the refusals of `sample` and `verdict` without a valid approval. The rest stands since rewrite-divide, and the carried D1, D5, D12 flow holds as it does there.\nD13: whole, with the checker stencil and the printed Agent call per checker. `verdict` applies D8's checks to the checkers' transcripts. An area with a dirty file that no worker explains cannot close, as D10 says, and an area that closes has its state committed to the records branch, as D15 says.\nD16: `refresh`, with the fabric merge that stops before its commit. The spec's order of steps and the text in `docs/overview.md` come in rewrite-file-finish.\nThe read that decides whether a block is settled counts the reopening commits of `redo`, `verdict`, `reopen` and `refresh`.\nThe new merge is a function of its own, so `lym fabric merge-in` and its callers stay as they are.\nExports: The merge that stops before its commit in `internal/fabricengine`, called by `refresh` in `internal/rewriteengine` here.\nThe verbs `checklist`, `sample`, `verdict`, `redo` and `refresh`, called by the coordinator.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 90 changed lines)\n- internal/fabricengine (about 260 changed lines)\n- internal/rewritecore (about 380 changed lines)\n- internal/rewriteengine (about 800 changed lines)\n- internal/rewritecli (about 190 changed lines)\n- contracts/stencils (about 90 changed lines)\n",
+      "created": "2026-12-23T14:43:29Z",
+      "revised": "2026-12-23T14:43:29Z",
+      "released": "2026-12-23T14:43:29Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "8f14d094f5a9c5e098a736a436a3da592ad61e0277f10bfa58ffa9fcfb279569"
+    },
+    {
+      "id": 3278,
+      "handle": "T36",
+      "slug": "rewrite-file-finish",
+      "title": "lym rewrite file and finish: file the task, print the coordinator's spec, restart a lead and close the rewrite",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "loom",
+        "docs",
+        "stencil",
+        "pattern",
+        "heddle"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "rewrite-spot-checks"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: The mark line that names a rewrite worktree and the lead's launch from rewrite-divide, claims and `status` from rewrite-settle, the proof from rewrite-worker-checks, and area passes, `redo` and `refresh` from rewrite-spot-checks.\nDelivers: D1: the verbs `file` and `spec`, which work outside a rewrite worktree, and the module's lines in `docs/overview.md`.\nD2: whole. The body stencil writes the mark line of rewrite-divide.\nD3: whole. The spec also says that the printed Agent call wins over the standing passage on subagent effort, as D8 asks.\nD4 and D15: `lead` on an area with a live lead stops that session, settles or releases its claims and resumes it; a resume stays on the lead's account; the area's attempt number; the coordinator's steps after a resume, in the spec.\nD14: `green`, `raise` with `--answer`, and the worker prompt's line that names `raise`.\nD15 also: the state commit at `finish`.\nD16: the spec's order of steps, and how a rewrite meets other runs in `docs/overview.md`.\nD17: whole, with `--leave-out`, the refusal of `finish` without a valid approval that D12 asks for, and the new refusal of `lym loom sampler-done`.\nD18: whole.\nThe entry PATTERN-repo-rewrite in `PATTERN.md` with its background file.\nThe live trial in the sandbox hub `lyt` is the operator's to run, once this part is built and before it lands.\nExports: The read that says whether a worktree's rewrite is started and has a valid pass, in `internal/rewriteengine`, called by `sampler-done` in `internal/loomcli` here.\nThe verbs `file`, called by the operator or the hub orch, and `spec`, `green`, `raise` and `finish`, called by the coordinator and its workers.\n\nThe part changes these packages:\n\n- internal/rewritecore (about 160 changed lines)\n- internal/rewriteengine (about 760 changed lines)\n- internal/rewritecli (about 330 changed lines)\n- internal/loomcli (about 90 changed lines)\n- contracts/stencils (about 60 changed lines)\n- contracts/specs (about 270 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- docs (about 60 changed lines)\n- pattern (about 35 changed lines)\n",
+      "created": "2026-12-23T14:43:29Z",
+      "revised": "2026-12-23T14:43:29Z",
+      "released": "2026-12-23T14:43:29Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "84af3d80e0b88946d70a49d63b7d894a03feb24c8396d05f632025d5194f8773"
     }
   ],
   "prime_owner": "neve",

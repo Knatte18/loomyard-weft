@@ -1,0 +1,241 @@
+{
+  "sketch": "repo-rewrite",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "scribe-skill-switch", "revised": "2026-12-23T08:55:15Z"},
+    {"slug": "farm-window-says-nothing", "revised": "2026-12-23T14:01:32Z"},
+    {"slug": "test-cut-fault-study", "revised": "2026-12-23T07:14:52Z"},
+    {"slug": "launcher-full-names", "revised": "2026-12-23T13:52:46Z"},
+    {"slug": "dobby-pass-wave-c21aa2-decisions", "revised": "2026-12-20T09:08:11Z"},
+    {"slug": "session-windows-and-env", "revised": "2026-12-22T14:21:54Z"},
+    {"slug": "heddle-launch-la-followup-a3d1c9", "revised": "2026-12-20T10:27:07Z"},
+    {"slug": "merge-in-landing-old-commit", "revised": "2026-12-19T20:52:19Z"},
+    {"slug": "farm-faults-are-infra-faults", "revised": "2026-12-20T10:08:54Z"},
+    {"slug": "beam-ready-own-squash-merge", "revised": "2026-12-20T10:08:36Z"},
+    {"slug": "cut-gitrepo-dead-push-reads", "revised": "2026-12-23T07:38:25Z"},
+    {"slug": "cut-gitrepo-writes-push", "revised": "2026-12-23T07:38:25Z"},
+    {"slug": "cut-fabriccore-small-tables", "revised": "2026-12-23T07:38:25Z"},
+    {"slug": "cut-fabriccore-push-merge", "revised": "2026-12-23T07:38:25Z"},
+    {"slug": "lint-comment-length-and-names", "revised": "2026-12-23T14:34:16Z"},
+    {"slug": "landing-solo-paths-and-outage", "revised": "2026-12-20T10:08:57Z"},
+    {"slug": "gate-outputs-agents-guess-at", "revised": "2026-12-20T10:09:00Z"},
+    {"slug": "peer-join-and-roles", "revised": "2026-12-23T14:19:54Z"},
+    {"slug": "peer-carried-farm-runs", "revised": "2026-12-23T14:19:54Z"},
+    {"slug": "farm-starts-own-server", "revised": "2026-12-23T14:19:54Z"},
+    {"slug": "peer-lan-and-relay", "revised": "2026-12-23T14:19:54Z"},
+    {"slug": "farm-hub-one-switch", "revised": "2026-12-23T14:19:54Z"},
+    {"slug": "rust-preset-skills", "revised": "2026-12-23T14:34:08Z"},
+    {"slug": "dobby-pass-wave-followup-ac39a7", "revised": "2026-12-22T15:23:27Z"},
+    {"slug": "dobby-pass-wave-followup-b9e723", "revised": "2026-12-22T15:23:31Z"},
+    {"slug": "card-gate-stale-fixer-reply", "revised": "2026-12-23T13:52:56Z"},
+    {"slug": "peer-machines", "revised": "2026-12-15T15:36:00Z"}
+  ],
+  "parts": [
+    {
+      "slug": "rewrite-divide",
+      "title": "lym rewrite: settings, dividing a repository into areas and blocks, the pilot approval, next and lead",
+      "type": "feature",
+      "labels": ["config", "stencil", "shuttle"],
+      "recipe": "arras",
+      "profile": "light",
+      "decisions": ["D1", "D4", "D5", "D6", "D7", "D9", "D12"],
+      "packages": [
+        {"path": "internal/langtable", "size": 90},
+        {"path": "internal/commentproof", "size": 680},
+        {"path": "internal/rewritecore", "size": 1400},
+        {"path": "internal/rewriteengine", "size": 1140},
+        {"path": "internal/rewritecli", "size": 520},
+        {"path": "contracts/stencils", "size": 170},
+        {"path": "internal/configreg", "size": 30},
+        {"path": "internal/lymdirs", "size": 5},
+        {"path": "cmd/lym", "size": 40},
+        {"path": "internal/shuttleparity", "size": 40}
+      ],
+      "contract": {
+        "takes": "Nothing from another part. The scope is the decision record's D1, D4, D5, D6, D7, D9 and D12, less the clauses the delivers text leaves to later parts.\nTwo interfaces are fixed here for the parts after it. A rewrite task's worktree is known by one fixed mark line in the run's decision record, a constant of `internal/rewritecore` that this part reads and that the body stencil of rewrite-file-finish writes; the tests of this part write the line themselves. Settings, areas, blocks, claims, measurements and the approval are typed state files under `_lym/rewrite/`, written through `internal/state` under one lock, with the directory's name in `internal/lymdirs`.\nNo command files a rewrite task before rewrite-file-finish lands, so no session can start a half-built rewrite.",
+        "delivers": "D1: the module `rewrite` with its three packages, the refusal outside a rewrite worktree, and the verbs `start`, `set`, `divide`, `approve`, `next` and `lead`; every other verb comes with the part that builds its decision.\nD4: the lead as a session started by `lym rewrite lead <area>` in process through the shuttle runner, with its role name, output file, closing report, deadline and strand on the area, and an entry in the parity table; the lead limit and the worker limit, counted under the lock; the worker and lead stencils. The verb refuses an area whose lead is live; stopping and resuming that lead comes in rewrite-file-finish. The checker comes in rewrite-spot-checks.\nD5: whole, with the config module and its Guard keys. The refusals of `start` and `set` that rest on the coordinator's transcript and plugins, and the refusal of another engine, are D8's and come in rewrite-worker-checks.\nD6: whole.\nD7: areas, blocks, anchors, the split of large files and the rule that one file has one claim. `settle`'s recomputation of anchors comes in rewrite-settle.\nD9: the sizing rule, with the starting values and with measurements as its input. Reading them from transcripts comes in rewrite-settle, so until then every size rests on the starting values.\nD12: `divide --pilot`, `approve` with the commit of the state to the records branch, the lapse of an approval, and the refusals of `lead` and a non-pilot `next`. `checklist`, `redo --pilot`, the projection in `status` and the refusals of `sample` and `verdict` come in rewrite-spot-checks, and the refusal of `finish` in rewrite-file-finish.\n`next` prints one Agent call per block with the model and effort the block's settings name, a description and a prompt that carries the claim's token; the Skill calls in that prompt come in rewrite-worker-checks.\n`internal/commentproof` splits a source file into code tokens and comments with their anchors for each comment kind of the language table, with one registry entry per kind and a test that fails on a missing one. Its grammars are imported in this repository, since quarry keeps its own parser internal, and each package that comes to link them gets its row in the link guard's list in `cmd/lym`. The comparison of two versions comes in rewrite-worker-checks.",
+        "exports": "The comment kind of a language row, read by `internal/commentproof` here.\nThe splitter and anchors of `internal/commentproof`, called by `divide` in `internal/rewriteengine` here.\nThe dividing, sizing, claiming and approval rules of `internal/rewritecore`, called by `internal/rewriteengine` here.\nThe state files under `_lym/rewrite/`, written and read by the verbs here.\nThe verbs `start`, `set`, `divide`, `approve`, `next` and `lead`, called by the coordinator's session and its leads."
+      },
+      "depends_on": ["scribe-skill-switch", "dobby-pass-wave-c21aa2-decisions"],
+      "open_risks": [],
+      "criteria": [
+        "D1, D5, D12: a flow over the CLI on a hub fixture (tier1) runs `start`, `set`, `divide` and `approve`.\nIt shows that settings survive a new process, that `agent=` sets every kind, and that a verb outside a rewrite worktree refuses.\nIt also shows that `lead` and a non-pilot `next` refuse before `approve` and after a later model change.",
+        "D4, D7, D9: table tests (tier0) over the dividing and claiming rules show that every file has one area and that no two claims share a file.\nThey also show that blocks stay within target for given measurements, that an oversized file stands alone, that one odd small block does not change the size, and that `next` keeps to the worker limit.",
+        "D6: a tier0 row shows a file with short, long and missing docstrings divided into the right kinds under a given limit, and a test function without a docstring left alone."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": null,
+      "cost_line": "4,115 changed lines; `lym report cost` holds no arras light cell, so no figure is given, and the nearest measured cell, arras solid with a stored record (7 runs), reads 40.57 USD fixed and 0.257 USD per 100 lines; not four darns: the one criterion that names D1, D5 and D12 is a single flow over start, set, divide, approve, next and lead, so no smaller part that creates the module can land with a criterion it meets, and one plan must fix the state files of settings, areas, blocks and claims that all four later parts read; for the same reason no seam holds just under 4,000 lines, and next_best prices the cut; six of its ten packages hold under 100 lines each; it waits for scribe-skill-switch, which changes the language table and configreg, and for dobby-pass-wave-c21aa2-decisions, which changes cmd/lym/main.go, and both are landing now; no edge to rust-preset-skills, which adds two skill lines to one row of the language table; no edge to peer-join-and-roles, farm-hub-one-switch, farm-window-says-nothing, session-windows-and-env or cut-gitrepo-dead-push-reads, which share only cmd/lym or configreg, a few lines each that merge by hand."
+    },
+    {
+      "slug": "rewrite-settle",
+      "title": "lym rewrite settle: check a worker's block, commit or put it back, and measure it",
+      "type": "feature",
+      "labels": ["fabric", "git", "shuttle", "claude"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D7", "D9", "D10", "D15"],
+      "packages": [
+        {"path": "internal/gitrepo", "size": 110},
+        {"path": "internal/fabriccore", "size": 60},
+        {"path": "internal/fabricengine", "size": 200},
+        {"path": "cmd/lym", "size": 10},
+        {"path": "internal/shuttleengine", "size": 60},
+        {"path": "internal/shuttleengine/claudeengine", "size": 160},
+        {"path": "internal/rewritecore", "size": 260},
+        {"path": "internal/rewriteengine", "size": 860},
+        {"path": "internal/rewritecli", "size": 120},
+        {"path": "contracts/stencils", "size": 30}
+      ],
+      "contract": {
+        "takes": "The module, the state files, the claims with their tokens, the worker stencil and the anchors of rewrite-divide, and the sizing rule that takes measurements as input.\nToday's transcript read behind shuttle's interface already gives each entry's model, token use, tool calls with paths and turn ends; only what it lacks for this part is added.",
+        "delivers": "D7: after each accepted block, `settle` recomputes the anchors of the file's pending blocks.\nD9: each accepted block's peak context, start context and growth are read from its transcript and stored, and `divide` sizes by them; `status` counts the blocks past their target.\nD10: `settle` with `--ended`, its refusal while the worker lives, and checks 1, 3, 4 and 6; the commit by path with its trailer, the empty commit, the restore to `HEAD`, the rejection count and the stuck block; `reopen` with `--agent` and with `--reason`; the rules on dirty files. Check 2, check 5 and the git guard of a lead's subagents come in rewrite-worker-checks. Until check 5 lands, `settle` does not prove that only comments changed, and no session can reach it, since no command files a rewrite task yet.\nD15: a block counts as settled by its commit, whatever the state file says; a claim records its session's process, and a claim whose process is gone is settled or released by the next `next`, `settle` or `lead`. Stopping and resuming a live lead, and the attempt number, come in rewrite-file-finish. The commit names that `redo`, `refresh` and `verdict` write are read from rewrite-spot-checks on, and those of `--leave-out` from rewrite-file-finish on.\n`status` lists areas and blocks with their state, each measured block's source bytes and peak context, and the open areas.\nThe fabric additions are general and hold nothing about a rewrite: a code-side commit by path with trailers that may be empty, a restore of paths to a given commit placed with the package's other destructive steps, and a read of the code side's trailer values after a given commit.",
+        "exports": "The code-side commit with trailers, the restore of paths and the trailer read of `internal/fabricengine`, called by `settle` and the state read in `internal/rewriteengine` here.\nThe lookup of a subagent's transcript by a text in its first message, in shuttle's transcript interface, called by `settle` here.\nThe verbs `settle`, `reopen` and `status`, called by the coordinator and its leads."
+      },
+      "depends_on": ["rewrite-divide", "merge-in-landing-old-commit", "session-windows-and-env", "heddle-launch-la-followup-a3d1c9"],
+      "open_risks": [],
+      "criteria": [
+        "D4, D7, D9: table tests (tier0) over the dividing and claiming rules show that every file has one area and that no two claims share a file.\nThey also show that blocks stay within target for given measurements, that an oversized file stands alone, that one odd small block does not change the size, and that `next` keeps to the worker limit.",
+        "D10: a flow over a real git worktree (tier1) settles a good block into one commit with its trailer.\nIt rejects a block with a file its worker never finished, and one whose worker wrote a file outside the block.\nIt shows that rejected files are back at `HEAD`, that another claim's unsaved work is untouched, and that an unexplained dirty file is reported and kept.",
+        "D15: the D10 flow also stops after the commit and before the state write, and shows that the block counts as settled.\nA claim whose process is gone is settled from a complete transcript and released from an incomplete one."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 18.63,
+      "cost_line": "1,870 changed lines on the darn light cell with a stored record (14 runs: 6.77 USD fixed, 0.634 USD per 100 lines); it stays apart from rewrite-worker-checks by size, since the two together pass 2,000 lines; its ten packages hold 60 lines or fewer in four of them; it waits for the three running tasks that change fabricengine, claudeengine and the lock package; no edge to cut-gitrepo-dead-push-reads, cut-gitrepo-writes-push, cut-fabriccore-small-tables or cut-fabriccore-push-merge, which trim tests and dead push code while this part adds functions and test rows of its own that merge by hand, and which wait on a study that may still change them; no edge to lint-comment-length-and-names, since settle counts whatever findings the lint returns; no edge to peer-join-and-roles, farm-hub-one-switch or farm-window-says-nothing, which share only cmd/lym or 15 lines of claudeengine; no edge to dobby-pass-wave-followup-b9e723, which adds a liveness record to shuttleengine and leaves transcript reads alone."
+    },
+    {
+      "slug": "rewrite-worker-checks",
+      "title": "Check each rewrite worker's model, effort and skills, and prove that only comments changed",
+      "type": "feature",
+      "labels": ["shuttle", "claude", "codex", "process", "stencil"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D8", "D10", "D11"],
+      "packages": [
+        {"path": "internal/shuttleengine", "size": 90},
+        {"path": "internal/shuttleengine/claudeengine", "size": 330},
+        {"path": "internal/shuttleengine/codexengine", "size": 70},
+        {"path": "internal/shellguard", "size": 60},
+        {"path": "internal/shuttleparity", "size": 10},
+        {"path": "internal/commentproof", "size": 760},
+        {"path": "internal/rewritecore", "size": 130},
+        {"path": "internal/rewriteengine", "size": 260},
+        {"path": "contracts/stencils", "size": 50}
+      ],
+      "contract": {
+        "takes": "The splitter, anchors and kind registry of `internal/commentproof` and the lead's launch from rewrite-divide, and `settle` with its ordered checks and transcript lookup from rewrite-settle.",
+        "delivers": "D8: whole, but for the checks of `verdict` on checkers, which come in rewrite-spot-checks, and the coordinator spec's sentence that the printed Agent call wins, which comes in rewrite-file-finish. This covers the marker for the Skill calls and its wording in the Claude engine package, the ban on nested subagents, the lead's launch with its own sentences on subagent effort and skills, the skills a lead loads and the stop of a lead that did not load them, the refusals of `start` and `set` on the coordinator's skills and plugins, and the refusal of another engine.\nD10: check 2 calls D8's rules and check 5 calls D11's proof, in the order D10 gives; the git guard inside a lead's subagents, as a row of the shell guard's table on a switch that only a lead's launch sets, rendered by both engines.\nD11: whole, with the proof of doc files; the proof over the whole branch that `finish` runs comes in rewrite-file-finish.\n`status` also prints each worker's model, effort and loaded skills as the transcript shows them.\nWhether a Codex hook's payload carries `agent_id` stays unverified, as the record's constraint says, and no lead starts there.",
+        "exports": "The effort, Skill results and API error mark of a transcript entry in shuttle's transcript interface, called by check 2 of `settle` here.\nThe launch-spec field that replaces the standing subagent sentences and turns the git guard on, set by the lead's launch in `internal/rewriteengine` here.\nThe proof of `internal/commentproof` for source files and doc files, called by check 5 of `settle` here."
+      },
+      "depends_on": ["rewrite-settle"],
+      "open_risks": [],
+      "criteria": [
+        "D8: a table test (tier0) over recorded worker transcripts rejects a wrong model, a wrong effort, a missing skill, a skill loaded after the first edit and an Agent call.\nIt accepts a right one, and one that holds an API error entry and then goes on.\nIt reads the peak context of each and compares it with a literal.",
+        "D10: a flow over a real git worktree (tier1) settles a good block into one commit with its trailer.\nIt rejects a block with a file its worker never finished, and one whose worker wrote a file outside the block.\nIt shows that rejected files are back at `HEAD`, that another claim's unsaved work is untouched, and that an unexplained dirty file is reported and kept.",
+        "D11: one table test (tier0) over every language kind but `none` passes a comment-only change and an end-of-line comment moved above its line.\nIts `none` row refuses a source file.\nIt fails a changed token, a changed directive, a comment-like line inside a string and a changed comment outside the anchors.\nThe registry test fails on a kind with no entry."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 17.93,
+      "cost_line": "1,760 changed lines on the darn light cell with a stored record (14 runs: 6.77 USD fixed, 0.634 USD per 100 lines); it stays apart from rewrite-settle and rewrite-spot-checks by size, since either merge passes 2,000 lines; the proof is not a part of its own, since settle is its only production caller; no edge to peer-join-and-roles, which changes about 40 lines of shellguard for the peer verbs and 15 of claudeengine that merge by hand; no edge to dobby-pass-wave-followup-b9e723, which adds a liveness record to shuttleengine and leaves launch specs and transcript reads alone."
+    },
+    {
+      "slug": "rewrite-spot-checks",
+      "title": "lym rewrite: spot checks of an area, redo, and taking in the parent's changes",
+      "type": "feature",
+      "labels": ["fabric", "stencil"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D12", "D13", "D16"],
+      "packages": [
+        {"path": "internal/fabriccore", "size": 90},
+        {"path": "internal/fabricengine", "size": 260},
+        {"path": "internal/rewritecore", "size": 380},
+        {"path": "internal/rewriteengine", "size": 800},
+        {"path": "internal/rewritecli", "size": 190},
+        {"path": "contracts/stencils", "size": 90}
+      ],
+      "contract": {
+        "takes": "Settled blocks and their commits, the restore of paths and the trailer read from rewrite-settle, and the transcript checks of rewrite-worker-checks.\nD4's checker is a fresh subagent of the coordinator that reads a sample and edits nothing; its default model is `opus[medium]`.",
+        "delivers": "D12: `checklist --add` with the checklist in every later worker and checker prompt, `redo --pilot`, the pilot's figures and the projection in `status`, and the refusals of `sample` and `verdict` without a valid approval. The rest stands since rewrite-divide, and the carried D1, D5, D12 flow holds as it does there.\nD13: whole, with the checker stencil and the printed Agent call per checker. `verdict` applies D8's checks to the checkers' transcripts. An area with a dirty file that no worker explains cannot close, as D10 says, and an area that closes has its state committed to the records branch, as D15 says.\nD16: `refresh`, with the fabric merge that stops before its commit. The spec's order of steps and the text in `docs/overview.md` come in rewrite-file-finish.\nThe read that decides whether a block is settled counts the reopening commits of `redo`, `verdict`, `reopen` and `refresh`.\nThe new merge is a function of its own, so `lym fabric merge-in` and its callers stay as they are.",
+        "exports": "The merge that stops before its commit in `internal/fabricengine`, called by `refresh` in `internal/rewriteengine` here.\nThe verbs `checklist`, `sample`, `verdict`, `redo` and `refresh`, called by the coordinator."
+      },
+      "depends_on": ["rewrite-worker-checks"],
+      "open_risks": [],
+      "criteria": [
+        "D1, D5, D12: a flow over the CLI on a hub fixture (tier1) runs `start`, `set`, `divide` and `approve`.\nIt shows that settings survive a new process, that `agent=` sets every kind, and that a verb outside a rewrite worktree refuses.\nIt also shows that `lead` and a non-pilot `next` refuse before `approve` and after a later model change.",
+        "D13: tier0 rows show the sample's size for a given share, the error rate for given reports and the outcomes pass, blocks reopened, area redone and stop.\nThey also show that reopening a block after the area's pass clears that pass.",
+        "D13, D16: a flow (tier1) refreshes after the parent changed one file of the rewrite cleanly and another in conflict.\nBoth hold the parent's version with their blocks pending, and a later `redo` of the area keeps the parent's change.\n`refresh` refuses while a block is claimed."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 18.25,
+      "cost_line": "1,810 changed lines on the darn light cell with a stored record (14 runs: 6.77 USD fixed, 0.634 USD per 100 lines); spot checks and refresh stand together because one criterion names both and redo needs the base that refresh moves; it stays apart from the parts beside it by size, since either merge passes 2,000 lines; no edge to cut-fabriccore-small-tables or cut-fabriccore-push-merge, which trim test tables of fabriccore while this part adds a rule and test rows of its own that merge by hand."
+    },
+    {
+      "slug": "rewrite-file-finish",
+      "title": "lym rewrite file and finish: file the task, print the coordinator's spec, restart a lead and close the rewrite",
+      "type": "feature",
+      "labels": ["loom", "docs", "stencil", "pattern", "heddle"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1", "D2", "D3", "D4", "D14", "D15", "D16", "D17", "D18"],
+      "packages": [
+        {"path": "internal/rewritecore", "size": 160},
+        {"path": "internal/rewriteengine", "size": 760},
+        {"path": "internal/rewritecli", "size": 330},
+        {"path": "internal/loomcli", "size": 90},
+        {"path": "contracts/stencils", "size": 60},
+        {"path": "contracts/specs", "size": 270},
+        {"path": "internal/heddleengine", "size": 10},
+        {"path": "docs", "size": 60},
+        {"path": "pattern", "size": 35}
+      ],
+      "contract": {
+        "takes": "The mark line that names a rewrite worktree and the lead's launch from rewrite-divide, claims and `status` from rewrite-settle, the proof from rewrite-worker-checks, and area passes, `redo` and `refresh` from rewrite-spot-checks.",
+        "delivers": "D1: the verbs `file` and `spec`, which work outside a rewrite worktree, and the module's lines in `docs/overview.md`.\nD2: whole. The body stencil writes the mark line of rewrite-divide.\nD3: whole. The spec also says that the printed Agent call wins over the standing passage on subagent effort, as D8 asks.\nD4 and D15: `lead` on an area with a live lead stops that session, settles or releases its claims and resumes it; a resume stays on the lead's account; the area's attempt number; the coordinator's steps after a resume, in the spec.\nD14: `green`, `raise` with `--answer`, and the worker prompt's line that names `raise`.\nD15 also: the state commit at `finish`.\nD16: the spec's order of steps, and how a rewrite meets other runs in `docs/overview.md`.\nD17: whole, with `--leave-out`, the refusal of `finish` without a valid approval that D12 asks for, and the new refusal of `lym loom sampler-done`.\nD18: whole.\nThe entry PATTERN-repo-rewrite in `PATTERN.md` with its background file.\nThe live trial in the sandbox hub `lyt` is the operator's to run, once this part is built and before it lands.",
+        "exports": "The read that says whether a worktree's rewrite is started and has a valid pass, in `internal/rewriteengine`, called by `sampler-done` in `internal/loomcli` here.\nThe verbs `file`, called by the operator or the hub orch, and `spec`, `green`, `raise` and `finish`, called by the coordinator and its workers."
+      },
+      "depends_on": ["rewrite-spot-checks"],
+      "open_risks": [
+        "A run that stands past its waiting rows when the rewrite lands still meets the conflicts at its own landing."
+      ],
+      "criteria": [
+        "D2: a flow (tier1) shows that `file` makes one draft with the recipe and `run_settings` stated, and that a run agent's strand is refused.",
+        "D3: `Review:` the coordinator spec states the order pilot, approval, leads, spot checks, refresh, finish; the wider scope than scribe's ordinary rule; that no code changes; and that approval is the operator's.",
+        "D14, D17: a flow (tier1) shows that `finish` refuses on an unsettled block, on a missing or outdated green gate and on a changed code token,\nthat its pass lapses with a new commit, and that `sampler-done` refuses without a valid pass.\n`sampler-done` in an ordinary sampler run is unchanged.",
+        "D4, D15: a tmux test (tier2) with a stand-in provider shows that `lead` on an area with a live lead leaves one live session for it.",
+        "D8, D9: one live trial on a small repository in the sandbox hub `lyt`, which this hub's `creel.sandbox_hubs` lists, runs a pilot of one Haiku and one Sonnet block.\nThe operator runs it, since `lym sandbox` has no row for these verbs; the trial's sessions run in that hub alone.\nThe operator starts them from a shell with the build of the change first on its PATH,\nand `lym rewrite spec` answering in the coordinator's session shows that the session reaches that build.\nThe commands are `lym rewrite file` and the task's release and start on the board,\nthen in its session `lym rewrite start`, `divide`, `divide --pilot`, `next`, `settle` and `status`.\nThe change description records each worker's model, effort, loaded skills, source bytes and peak context as `lym rewrite status` prints them from the transcripts.",
+        "D18: `Review:` `internal/heddleengine/glossary.md` holds the six lines.",
+        "D1, D16: `Review:` `docs/overview.md` lists the module under its modules and names its packages, and says how a rewrite meets other runs."
+      ],
+      "pattern_changes": ["PATTERN-repo-rewrite"],
+      "expected_cost_usd": 18.03,
+      "cost_line": "1,775 changed lines on the darn light cell with a stored record (14 runs: 6.77 USD fixed, 0.634 USD per 100 lines); `file` lands last so that nobody can start a rewrite before every check stands, and the live trial needs it; it stays apart from rewrite-spot-checks by size, since the two together pass 2,000 lines; four of its nine packages hold 60 lines or fewer; the operator must run its live trial before it lands, so the run waits for them; no edge to lint-comment-length-and-names, landing-solo-paths-and-outage, gate-outputs-agents-guess-at or dobby-pass-wave-followup-ac39a7, which change other files of loomcli or a few lines of docs; no edge to launcher-full-names, farm-window-says-nothing, test-cut-fault-study, peer-join-and-roles, peer-carried-farm-runs, farm-starts-own-server, peer-lan-and-relay, farm-hub-one-switch or rust-preset-skills, which share only docs, pattern files or a few glossary lines that merge by hand."
+    }
+  ],
+  "order_departures": [
+    {
+      "parts": ["rewrite-divide", "rewrite-worker-checks"],
+      "record_order": "The record's notes for the plan writer name the comments-only proof (D11) as a part that can be built apart and depends on nothing else.",
+      "cost": "The proof's splitter lands with the first part, whose divide calls it, and the comparison with the third, whose settle check calls it. Built alone it would land code with no production caller. The cost is that the proof cannot be built beside the first part, about 3 hours of run time that no longer overlap."
+    },
+    {
+      "parts": ["rewrite-divide", "rewrite-spot-checks"],
+      "record_order": "The record's notes for the plan writer group leads and the pilot with the spot checks and the texts, after dividing, claiming and settling.",
+      "cost": "Starting a lead and approving the pilot land first, since the one criterion that names D1 and D5 tests their refusals too. It makes the first part about 500 lines larger, and no saving lands later."
+    }
+  ],
+  "parts_reason": "All five parts are cut by size, in one chain, since every part changes the three rewrite packages. rewrite-spot-checks, the fourth, passes 2,000 changed lines when merged with rewrite-worker-checks or rewrite-file-finish. rewrite-file-finish, the fifth, passes it when merged with any darn before it. Neither can join the arras part, which stands at about 4,000 lines already.",
+  "cost": {
+    "expected_usd": null,
+    "line": "5 runs, one per part, all in series; each of the four darn light runs pays 6.77 USD fixed whatever its size, and together they come to 72.84 USD for 7,215 lines; `lym report cost` holds no arras light cell, so the first run and the total have no figure; the arras solid cell reads 40.57 USD fixed; in hours the fits give about 2 fixed for each darn, and about 9 for an arras solid run; the darn cell rests on 14 runs and the arras solid cell on 7.",
+    "next_best": {
+      "split": "Three arras light parts: rewrite-divide as here, rewrite-settle with rewrite-worker-checks (3,630 lines), and rewrite-spot-checks with rewrite-file-finish (3,585 lines)",
+      "expected_usd": null,
+      "line": "No arras light cell exists, so no figure is given; read at the arras solid cell's rates, two arras runs in place of the four darns cost 99.68 USD against 72.84 USD, and the rules prefer darns where they fit. Cutting rewrite-divide into three darns would cost 46.41 USD at the darn cell's rates and make seven runs; it first needs the record to split the criterion that names D1, D5 and D12 and the one that names D4, D7 and D9, and no plan would then fix the state files all later parts read."
+    },
+    "cells": [
+      {"recipe": "arras", "profile": "light", "stored_record": true},
+      {"recipe": "darn", "profile": "light", "stored_record": true}
+    ]
+  }
+}
