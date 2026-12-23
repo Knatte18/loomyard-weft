@@ -2,8 +2,6 @@
 
 `farm-faults-are-infra-faults` · Task · bug, farm, gate, landing · starting · Worktree-Create
 
-Depends on: [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md)
-
 A farm machine's own state, or a farm that cannot take the run, fails a gate as if the tree were wrong.
 Runs then spend fixers, bounces and halts on faults no branch change can mend.
 This task makes every such case an infrastructure fault: retried on the farm, never handed to a fixer, never reported as a failed gate.

@@ -2,7 +2,7 @@
 
 `landing-solo-paths-and-outage` · Task · enhancement, bug, landing, gate, loom
 
-Depends on: [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
+Depends on: [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
 
 Two gaps left by landing-batch-keeps-place make a waiting run merge the moved parent and run its landing gate again.
 

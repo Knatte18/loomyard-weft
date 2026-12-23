@@ -2,8 +2,6 @@
 
 `beam-ready-own-squash-merge` · Task · bug, feature, landing, dobby · starting · Worktree-Create
 
-Depends on: [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md)
-
 A beam whose pull request was merged on GitHub still needs extra steps to close (issue #528).
 
 ## Seen

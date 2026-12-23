@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-cut-teardown-tests.md)
 
-Depends on: [`test-cut-fault-study`](design-test-cut-fault-study.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md)
+Depends on: [`test-cut-fault-study`](design-test-cut-fault-study.md)
 
 Filed from the Sketch `landing-fabric-cut-redo`.
 
