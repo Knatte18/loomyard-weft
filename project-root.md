@@ -52,4 +52,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **A deploy is a task on the board that waits on the tasks it is to hold**<br>• A deploy with depends_on that starts by itself once its tasks have landed, tells the orch how it went, and that other tasks can wait on | [`deploy-as-task`](design-deploy-as-task.md) |  | 0m<br>0m | landing, dobby, board, batten |
+| F1 |  | **A deploy is an entry of its own on the board, D1, that waits on the tasks it is to hold**<br>• Deploys get their own kind, handle letter and board section; one starts by itself once its tasks have landed, tells the orch how it went, and other tasks can wait on it | [`deploy-as-task`](design-deploy-as-task.md) |  | 0m<br>0m | landing, dobby, board, batten |

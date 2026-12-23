@@ -1,4 +1,4 @@
-# A deploy is a task on the board that waits on the tasks it is to hold
+# A deploy is an entry of its own on the board, D1, that waits on the tasks it is to hold
 
 `deploy-as-task` · Note · feature, landing, dobby, board, batten
 
@@ -11,12 +11,18 @@ run the deploy, and release what waited for it.
 
 ## The idea
 
-A deploy is a task of its own on the board, with a recipe that runs no writer and lands no code.
+A deploy is an entry kind of its own, `deploy`, beside task, note and project.
+It runs no writer and lands no code.
 
+- **It has its own place on the board.**
+  The board draws deploys in a section of their own, `Deployments`, above the projects, and `lym board list` groups them too.
+  Its handle letter is `D`, as in `D1`, reserved as `T` and `P` are, so no type label may begin with it.
+  It belongs to no project, since it carries what several projects landed.
+  Its row shows what it waits for, what waits for it, and once it is done the commit it deployed.
 - **It waits as any task does.**
   Its `depends_on` names the tasks the deploy must hold, and the dobby starts it once they have landed.
 - **It runs the repository's own deploy command** in the prime, from the commit at the tip of the parent branch.
-  Which command is hub config, so every repository can use it; a hub with none refuses such a task.
+  Which command is hub config, so every repository can use it; a hub with none refuses such an entry.
 - **Other tasks can wait on it.**
   A task that needs the new version installed names the deploy in `depends_on`, instead of standing as a draft with a wait written in prose.
 - **It keeps out what must not come along.**
