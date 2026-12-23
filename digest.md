@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:58:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:04:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-gitrepo-writes-push
+
+- 12-23 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled: the removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted as they are; D2 drops a check that alone guards none of its risks, and each reason was checked against the code and the kept tests. No fixer work is left, no BLOCKING finding is open and the round's gate is green.
+- 12-23 16:37 settle by ly:RELAY: relayed the answerer's answer to question #11136 to ly:cut-gitrepo-writes-push:darn, because the answerer answered within the run's records
+- 12-23 16:36 settle by ly:RELAY: started an answerer for question #11136 from ly:cut-gitrepo-writes-push:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 16:34 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:47 board-write by ly:orch: changed T18 cut-gitrepo-writes-push: body, because fault study verdict: keep D2 with two additions
 
 ## landing-solo-paths-and-outage
 
@@ -52,13 +60,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
 - 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
 - 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
-
-## cut-gitrepo-writes-push
-
-- 12-23 16:37 settle by ly:RELAY: relayed the answerer's answer to question #11136 to ly:cut-gitrepo-writes-push:darn, because the answerer answered within the run's records
-- 12-23 16:36 settle by ly:RELAY: started an answerer for question #11136 from ly:cut-gitrepo-writes-push:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 16:34 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:47 board-write by ly:orch: changed T18 cut-gitrepo-writes-push: body, because fault study verdict: keep D2 with two additions
 
 ## remove-webster
 
