@@ -529,6 +529,27 @@
           "code_review": false
         }
       }
+    },
+    {
+      "id": 3301,
+      "handle": "F1",
+      "slug": "deploy-as-task",
+      "title": "A deploy is a task on the board that waits on the tasks it is to hold",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "landing",
+        "dobby",
+        "board",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A deploy with depends_on that starts by itself once its tasks have landed, tells the orch how it went, and that other tasks can wait on",
+      "body": "## What is missing\n\n`landing.deploy` runs a command after every landing into a branch of `landing.deploy_branches`.\nThere is no way to say \"deploy once these tasks have landed\".\nToday the orch must keep that in its head: get woken by the right landings, hold back a task that must not come along,\nrun the deploy, and release what waited for it.\n\n## The idea\n\nA deploy is a task of its own on the board, with a recipe that runs no writer and lands no code.\n\n- **It waits as any task does.**\n  Its `depends_on` names the tasks the deploy must hold, and the dobby starts it once they have landed.\n- **It runs the repository's own deploy command** in the prime, from the commit at the tip of the parent branch.\n  Which command is hub config, so every repository can use it; a hub with none refuses such a task.\n- **Other tasks can wait on it.**\n  A task that needs the new version installed names the deploy in `depends_on`, instead of standing as a draft with a wait written in prose.\n- **It keeps out what must not come along.**\n  A task that waits on the deploy cannot start before it.\n  A task already running can still land first, so while a released deploy waits, the task it is to keep out must stop before it lands.\n  The deploy names such tasks.\n- **It tells the orch how it went**: deployed with which commit, or failed with the command's output.\n  A failed deploy is a stop, and what waits on it stays waiting.\n- **Releasing it is the operator's go-ahead to deploy.**\n  No agent and no autonomy level releases one by itself.\n\n## To settle\n\n- For lym itself the deploy replaces the binary that drives the run and restarts the hubs' listeners.\n  The run must survive that and still record its outcome.\n- Whether landings into the parent branch wait while the command runs, so that the installed commit is the one named.\n- What becomes of `landing.deploy`: kept beside this for a repository that deploys on every landing, or replaced.\n\n## The case that raised it\n\nOn 2026-12-23 a deploy was to wait for `rewrite-trial` and `away-for-auto-and-slack`,\ncome before `peer-join-and-roles` landed, and then release `rewrite-trial-rest`, a draft that needed the new version.\nEach of those four was arranged by hand.\n",
+      "created": "2026-12-23T19:15:22Z",
+      "revised": "2026-12-23T19:15:22Z"
     }
   ],
   "prime_owner": "neve",
