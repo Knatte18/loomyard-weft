@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-pass-wave-followup-b9e723",
+  "handle": "T17",
+  "title": "Driver liveness record kept fresh during a long tool call",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "68c05bc419c16d9bb63df2fc48057e6e94892217",
+  "landing_time": "2026-12-23T17:54:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
