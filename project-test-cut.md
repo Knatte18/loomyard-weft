@@ -15,10 +15,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | landing · Finalize | neve | `A [1]` | 11h<br>2h | landing |
+| T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | landing · Finalize | neve | `A [1]` | 12h<br>2h | landing |
 
 ## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **tmuxrec: remove the session-ends recording that no test outside the package plays** | [`cut-landing-pr-c-followup-fb9ab2`](design-cut-landing-pr-c-followup-fb9ab2.md) | darn · light |  |  |  | 3m<br>2m | testkit |
+| T4 | `draft` **tmuxrec: remove the session-ends recording that no test outside the package plays** | [`cut-landing-pr-c-followup-fb9ab2`](design-cut-landing-pr-c-followup-fb9ab2.md) | darn · light |  |  |  | 4m<br>3m | testkit |

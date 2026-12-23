@@ -1,6 +1,6 @@
 # Check help text length and test counts before a writer commits
 
-`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · running · Code-Burler-Review
+`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · running · Code-Burler-Fix
 
 Depends on: [`cut-gatecli-tests`](design-cut-gatecli-tests.md)
 
