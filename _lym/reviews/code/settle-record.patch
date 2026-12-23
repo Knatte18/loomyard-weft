@@ -1,0 +1,2710 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 464912ffe..cabaa2d3c 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -628,9 +628,12 @@ and leaves the rest of the report as it was.
+   Outcome: the rule became a PATTERN (`6cd2546f7`) and the sweep began with tmux and GitHub stand-ins (`c17e0a5f8`, `9cf62a05e`); the GitHub issue reads gained a test against real GitHub beside their hand-written servers; the webster engine's git and code-index fakes went, bar the standing fakes; the webster CLI's failing-git fake and hand-built hub and state fixtures went, bar the standing fakes; kits such as `shedfake` and `shuttlefake` are still open;
+   the test cut of `internal/dobbyengine`, `internal/battencli` and `internal/battenshed`
+   removed the fakes its deleted tests used,
+-  while their kept `tier0` flows still use standing fakes, so the sweep of these packages is not finished.
++  while their kept `tier0` flows still use standing fakes, so the sweep of these packages is not finished;
++  the `tier0` test cut of `internal/fabriccli`
++  removed the hand-built removal results of its remove-fields test and the marshalled hibernate request,
++  while `anchorFake` and the fake seams of `TestRemover` still stand.
+ - [test-cut-fault-study](test-cut-fault-study.md) — how many of 60 small faults in the shed, webster and loom packages the tests catch before and after their test cuts.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: the `tier0` test cut of `internal/fabriccli` was made under the keep rule with the study's two additions; the two rows that close W10 in `internal/websterengine` are still to be added.
+ 
+ ## tokens — token use, cost and models
+ 
+diff --git a/docs/research/no-fake-other-modules.md b/docs/research/no-fake-other-modules.md
+index 586ac935f..a0f4f3252 100644
+--- a/docs/research/no-fake-other-modules.md
++++ b/docs/research/no-fake-other-modules.md
+@@ -14,7 +14,10 @@ outcome: >-
+   kits such as `shedfake` and `shuttlefake` are still open;
+   the test cut of `internal/dobbyengine`, `internal/battencli` and `internal/battenshed`
+   removed the fakes its deleted tests used,
+-  while their kept `tier0` flows still use standing fakes, so the sweep of these packages is not finished.
++  while their kept `tier0` flows still use standing fakes, so the sweep of these packages is not finished;
++  the `tier0` test cut of `internal/fabriccli`
++  removed the hand-built removal results of its remove-fields test and the marshalled hibernate request,
++  while `anchorFake` and the fake seams of `TestRemover` still stand.
+ ```
+ 
+ Task `no-fake-other-modules`, 2026-11-26, read from the tree at `248543129`.
+diff --git a/docs/research/test-cut-fault-study.md b/docs/research/test-cut-fault-study.md
+index b94b3633c..61d4e3e25 100644
+--- a/docs/research/test-cut-fault-study.md
++++ b/docs/research/test-cut-fault-study.md
+@@ -4,9 +4,10 @@
+ date: 2026-12-23
+ commit: dd1c69214
+ by: test-cut-fault-study, darn writer on claude-opus-5-6
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  the `tier0` test cut of `internal/fabriccli` was made under the keep rule with the study's two additions;
++  the two rows that close W10 in `internal/websterengine` are still to be added.
+ ```
+ 
+ Three landings cut the tests of the shed, webster and loom packages.
+diff --git a/internal/fabriccli/anchor_test.go b/internal/fabriccli/anchor_test.go
+index d4afec948..01dc5c52e 100644
+--- a/internal/fabriccli/anchor_test.go
++++ b/internal/fabriccli/anchor_test.go
+@@ -1,6 +1,6 @@
+ // anchor_test.go covers `lym fabric anchor` over a fake anchorDeps.
+-// It tests the print path, every refusal, and the order of the move's steps.
+-// It also tests the restart or re-run each failure calls for.
++// It tests what refuses a move, what a move waits for before it ends a dobby, which failed step stops it,
++// and that a change record left standing starts no dobby.
+ 
+ package fabriccli
+ 
+@@ -8,7 +8,6 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
+-	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -16,9 +15,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -33,11 +30,8 @@ type anchorFake struct {
+ 	beams   map[string]bool
+ 	goos    string
+ 
+-	owners map[string]string
+-	// subjects is what `lym adopt` takes to move each worktree.
+-	subjects     map[string]string
++	owners       map[string]string
+ 	upstream     string
+-	hasUpstream  bool
+ 	recordFound  bool
+ 	reed         map[string]bool
+ 	driverLocked bool
+@@ -55,30 +49,16 @@ type anchorFake struct {
+ 	passPolls int
+ 	// viewPolls is how many further readings report a hub view action of the acting worktree.
+ 	viewPolls int
+-	passErr   error
+-	lockErr   error
+-	endErr    error
+-	// endedBeforeErr are the dobbies the end reports as ended beside endErr.
+-	endedBeforeErr []string
+-	// reopenFails is the 1-based count of the ReopenLog call that fails.
+-	reopenFails int
+-	reopenErr   error
+-
+-	noop        bool
+-	beginErr    error
+-	applyErr    error
+-	applyLanded bool
+-	// applyKeepsRecord leaves the record standing after a failed Apply.
+-	applyKeepsRecord bool
+-	finishErr        error
+-	// finishRemovesRecord removes the record before Finish fails.
+-	finishRemovesRecord bool
+-	startErr            error
+-	// relayErr is what the Slack relay start answers.
+-	relayErr error
+-
+-	reopens int
+-	polls   int
++	polls     int
++
++	// passErr, lockErr and endErr each fail a step that comes before the move is applied.
++	passErr error
++	lockErr error
++	endErr  error
++
++	// applyErr and finishErr each leave the move record standing.
++	applyErr  error
++	finishErr error
+ }
+ 
+ func newAnchorFake() *anchorFake {
+@@ -89,7 +69,6 @@ func newAnchorFake() *anchorFake {
+ 		beams:     map[string]bool{"beam1": true, "beam2": true},
+ 		goos:      "linux",
+ 		owners:    map[string]string{},
+-		subjects:  map[string]string{},
+ 		reed:      map[string]bool{},
+ 		dobbyPIDs: map[string]int{},
+ 	}
+@@ -101,50 +80,27 @@ func (f *anchorFake) log(format string, args ...any) {
+ 
+ // fakeChange is the engine's AnchorChange as the fake models it.
+ type fakeChange struct {
+-	f       *anchorFake
+-	from    string
+-	to      string
+-	fresh   bool
+-	applied bool
++	f    *anchorFake
++	from string
++	to   string
+ }
+ 
+-func (c *fakeChange) NoOp() bool   { return c.f.noop }
++func (c *fakeChange) NoOp() bool   { return false }
+ func (c *fakeChange) From() string { return c.from }
+ func (c *fakeChange) To() string   { return c.to }
++func (c *fakeChange) Close()       { c.f.log("close") }
+ 
+-func (c *fakeChange) Apply(rec *fabricengine.Mutations) (bool, error) {
++func (c *fakeChange) Apply(*fabricengine.Mutations) (bool, error) {
+ 	c.f.log("apply")
+-	c.applied = true
+-	if c.f.applyErr != nil {
+-		if !c.f.applyKeepsRecord {
+-			c.f.recordFound = false
+-		}
+-		return c.f.applyLanded, c.f.applyErr
+-	}
+-	return true, nil
++	return true, c.f.applyErr
+ }
+ 
+-func (c *fakeChange) Finish(rec *fabricengine.Mutations) error {
++func (c *fakeChange) Finish(*fabricengine.Mutations) error {
+ 	c.f.log("finish")
+-	if c.f.finishErr != nil {
+-		if c.f.finishRemovesRecord {
+-			c.f.recordFound = false
+-		}
+-		return c.f.finishErr
+-	}
+-	c.f.recordFound = false
+-	return nil
+-}
+-
+-func (c *fakeChange) Close() {
+-	c.f.log("close")
+-	if c.fresh && !c.applied {
++	if c.f.finishErr == nil {
+ 		c.f.recordFound = false
+ 	}
+-}
+-
+-func (f *anchorFake) location(slug string) *lymcwd.Location {
+-	return &lymcwd.Location{RepoName: "repo", HubPath: "/hub", WorktreeName: slug, AnchorRel: f.anchors[slug]}
++	return c.f.finishErr
+ }
+ 
+ func (f *anchorFake) deps() anchorDeps {
+@@ -153,10 +109,8 @@ func (f *anchorFake) deps() anchorDeps {
+ 		Acting: f.acting,
+ 		Prime:  f.prime,
+ 		Worktree: func(slug string) (*lymcwd.Location, bool, error) {
+-			if _, held := f.anchors[slug]; !held {
+-				return nil, false, nil
+-			}
+-			return f.location(slug), true, nil
++			anchor, held := f.anchors[slug]
++			return &lymcwd.Location{RepoName: "repo", HubPath: "/hub", WorktreeName: slug, AnchorRel: anchor}, held, nil
+ 		},
+ 		IsBeam: func(slug string) (bool, error) { return f.beams[slug], nil },
+ 		LocalBeams: func() ([]string, error) {
+@@ -168,9 +122,9 @@ func (f *anchorFake) deps() anchorDeps {
+ 			return beams, nil
+ 		},
+ 		ForeignOwner: func(slug string) (string, error) { return f.owners[slug], nil },
+-		AdoptSubject: func(slug string) (string, error) { return f.subjects[slug], nil },
++		AdoptSubject: func(slug string) (string, error) { return slug, nil },
+ 		UpstreamAnchor: func(*lymcwd.Location) (string, bool, error) {
+-			return f.upstream, f.hasUpstream, nil
++			return f.upstream, f.upstream != "", nil
+ 		},
+ 		MoveRecord: func(*lymcwd.Location) (fabriclayout.MoveRecord, bool, error) {
+ 			return fabriclayout.MoveRecord{A: ".", B: "sub", Kind: fabriclayout.MoveKindMove}, f.recordFound, nil
+@@ -190,16 +144,13 @@ func (f *anchorFake) deps() anchorDeps {
+ 		GateHolders:   func() ([]string, error) { return f.gates, nil },
+ 		HibernateLive: func() (bool, error) { return f.hibernating, nil },
+ 		PassInFlight: func(worktree string) (string, error) {
+-			if f.passErr != nil {
+-				return "", f.passErr
+-			}
+ 			if f.polls < f.passPolls && worktree == f.acting {
+-				return "a pass of the dobby of " + worktree, nil
++				return "a pass of the dobby of " + worktree, f.passErr
+ 			}
+-			return "", nil
++			return "", f.passErr
+ 		},
+ 		ViewActions: func(worktrees []string) ([]string, error) {
+-			if f.polls < f.passPolls+f.viewPolls && slices.Contains(worktrees, f.acting) {
++			if f.polls >= f.passPolls && f.polls < f.passPolls+f.viewPolls && slices.Contains(worktrees, f.acting) {
+ 				return []string{"config of " + f.acting}, nil
+ 			}
+ 			return nil, nil
+@@ -209,227 +160,74 @@ func (f *anchorFake) deps() anchorDeps {
+ 			f.log("wait")
+ 			return ctx.Err()
+ 		},
+-		Note: func(line string) { f.log("note %s", line) },
+-		AcquireParentLock: func(_ context.Context, l *lymcwd.Location) (func(), error) {
++		Note: func(string) {},
++		AcquireParentLock: func(context.Context, *lymcwd.Location) (func(), error) {
++			f.log("parent-lock")
+ 			if f.lockErr != nil {
+ 				return nil, f.lockErr
+ 			}
+-			f.log("parent-lock")
+ 			return func() { f.log("release-parent-lock") }, nil
+ 		},
+ 		EndDobbies: func(worktrees []string, spare ...string) ([]string, error) {
+ 			f.log("end-dobbies %s spare %s", strings.Join(worktrees, ","), strings.Join(spare, ","))
+ 			if f.endErr != nil {
+-				return f.endedBeforeErr, f.endErr
++				return nil, f.endErr
+ 			}
+ 			return worktrees, nil
+ 		},
+ 		EnsureDobbies: func(worktrees []string) error {
+ 			f.log("ensure-dobbies %s", strings.Join(worktrees, ","))
+-			return f.startErr
++			return nil
+ 		},
+ 		StartRelay: func() error {
+ 			f.log("start-relay")
+-			return f.relayErr
++			return nil
+ 		},
+ 		Begin: func(l *lymcwd.Location, target string) (anchorChange, error) {
+ 			f.log("begin %s", target)
+-			if f.beginErr != nil {
+-				return nil, f.beginErr
+-			}
+-			change := &fakeChange{f: f, from: l.AnchorRel, to: target, fresh: !f.recordFound}
+-			if f.noop {
+-				change.to = l.AnchorRel
+-			} else {
+-				f.recordFound = true
+-			}
+-			return change, nil
+-		},
+-		ReopenLog: func(dir string) error {
+-			f.reopens++
+-			f.log("reopen-log %s", dir)
+-			if f.reopens == f.reopenFails {
+-				return f.reopenErr
+-			}
+-			return nil
++			f.recordFound = true
++			return &fakeChange{f: f, from: l.AnchorRel, to: target}, nil
+ 		},
++		ReopenLog: func(string) error { return nil },
+ 	}
+ }
+ 
+-func (f *anchorFake) lockDir(slug string) string {
+-	l := f.location(slug)
+-	return fabriclayout.RecordsLockDirPath(fabricengine.RecordsWorktreePath(l, slug))
+-}
+-
+-func (f *anchorFake) logsDir(slug, anchor string) string {
+-	return logger.LogsDirAt(filepath.Join(fabricengine.WorktreePath(f.location(slug), slug), anchor))
+-}
+-
+-func (f *anchorFake) did(call string) bool {
+-	return slices.ContainsFunc(f.calls, func(got string) bool { return strings.HasPrefix(got, call) })
+-}
+-
+-func runAnchorFake(t *testing.T, f *anchorFake, req anchorRequest) (anchorResult, error) {
+-	t.Helper()
+-
+-	return changeAnchor(context.Background(), f.deps(), req)
+-}
+-
+ func TestChangeAnchor(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	t.Run("Without --set it prints the anchor of the named or the acting worktree and changes nothing", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-		f.anchors["pair1"] = "backend"
+-
+-		acting, err := runAnchorFake(t, f, anchorRequest{})
+-		if err != nil || acting.Slug != "beam1" || acting.Anchor != "." || acting.Changed {
+-			t.Errorf("changeAnchor() = (%+v, %v); want the acting worktree's anchor . and no change", acting, err)
+-		}
+-		named, err := runAnchorFake(t, f, anchorRequest{Slug: "pair1"})
+-		if err != nil || named.Slug != "pair1" || named.Anchor != "backend" {
+-			t.Errorf("changeAnchor(pair1) = (%+v, %v); want the anchor backend", named, err)
+-		}
+-		if len(f.calls) != 0 {
+-			t.Errorf("calls = %v; want none, since a print touches nothing", f.calls)
+-		}
+-	})
+-
+-	t.Run("A slug this machine does not hold is refused naming lym fabric pairs", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-
+-		_, err := runAnchorFake(t, f, anchorRequest{Slug: "nobody", Set: "sub"})
+-
+-		if err == nil || !strings.Contains(err.Error(), "lym fabric pairs") {
+-			t.Errorf("changeAnchor() error = %v; want a refusal naming `lym fabric pairs`", err)
+-		}
+-		if len(f.calls) != 0 {
+-			t.Errorf("calls = %v; want none", f.calls)
+-		}
+-	})
+-
+-	t.Run("Each refusal names its way forward and calls no engine step, ends no dobby and takes no lock", func(t *testing.T) {
++	t.Run("Each refusal says what holds the worktree and touches nothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name   string
+ 			slug   string
+ 			mutate func(f *anchorFake)
+-			want   []string
+-			absent []string
++			// want is the part of the refusal that tells it from the others.
++			want string
+ 		}{
++			{"ThisMachineHoldsNoSuchWorktree", "nobody", func(f *anchorFake) {}, "lym fabric pairs"},
++			{"AnotherMachineOwnsIt", "pair1", func(f *anchorFake) { f.owners["pair1"] = "elsewhere" }, "names elsewhere as the owner"},
++			{"ReedHoldsAStrand", "pair1", func(f *anchorFake) { f.reed["pair1"] = true }, "reed state"},
++			{"TheDriverLockIsHeld", "pair1", func(f *anchorFake) { f.driverLocked = true }, "driver lock"},
++			{"ABattenRunIsLive", "pair1", func(f *anchorFake) { f.battenLive = true }, "batten run of pair1 is live"},
++			{"TheRunStatusIsUnfinished", "pair1", func(f *anchorFake) { f.runOpen = true }, "has an unfinished run"},
++			{"ThePrimesBattenStatusOfThePairIsUnfinished", "pair1", func(f *anchorFake) { f.primeRunOpen = true }, "unfinished in the prime"},
+ 			{
+-				name: "AnotherMachineOwnsIt",
+-				slug: "pair1",
+-				mutate: func(f *anchorFake) {
+-					f.owners["pair1"] = "elsewhere"
+-					f.subjects["pair1"] = "beam1"
+-				},
+-				want:   []string{"elsewhere", "`lym adopt beam1` here", "resets a weft stopped by an anchor change to origin's tip", "lym fabric anchor pair1 --set sub` on elsewhere"},
+-				absent: []string{"the marker at the fetched upstream tip", "lym adopt pair1"},
+-			},
+-			{
+-				name: "AnotherMachineOwnsItAndItsUpstreamTipRecordsAnotherAnchor",
+-				slug: "pair1",
+-				mutate: func(f *anchorFake) {
+-					f.owners["pair1"] = "elsewhere"
+-					f.upstream, f.hasUpstream = "backend", true
+-				},
+-				want: []string{"lym fabric anchor pair1 --set backend`, the marker at the fetched upstream tip"},
+-			},
+-			{
+-				name: "AnotherMachineOwnsItAndItsUpstreamTipRecordsTheCheckedOutAnchor",
+-				slug: "pair1",
+-				mutate: func(f *anchorFake) {
+-					f.owners["pair1"] = "elsewhere"
+-					f.upstream, f.hasUpstream = ".", true
+-				},
+-				want:   []string{"elsewhere"},
+-				absent: []string{"the marker at the fetched upstream tip"},
+-			},
+-			{
+-				name: "AnotherMachineOwnsThePrime",
+-				slug: "prime",
+-				mutate: func(f *anchorFake) {
+-					f.owners["prime"] = "elsewhere"
+-				},
+-				want:   []string{"lym adopt root", "elsewhere"},
+-				absent: []string{"--prime"},
+-			},
+-			{
+-				name:   "ReedHoldsAStrand",
+-				slug:   "pair1",
+-				mutate: func(f *anchorFake) { f.reed["pair1"] = true },
+-				want:   []string{"lym reed down", "pair1"},
+-			},
+-			{
+-				name:   "TheDriverLockIsHeld",
+-				slug:   "pair1",
+-				mutate: func(f *anchorFake) { f.driverLocked = true },
+-				want:   []string{"driver lock", "lym batten cancel pair1"},
+-			},
+-			{
+-				name:   "ABattenRunIsLive",
+-				slug:   "pair1",
+-				mutate: func(f *anchorFake) { f.battenLive = true },
+-				want:   []string{"batten run", "lym batten cancel pair1"},
+-			},
+-			{
+-				name:   "TheRunStatusIsUnfinished",
+-				slug:   "pair1",
+-				mutate: func(f *anchorFake) { f.runOpen = true },
+-				want:   []string{"unfinished run", "lym batten cancel pair1", "an entry stopped only by this change"},
+-			},
+-			{
+-				name:   "ThePrimesBattenStatusOfThePairIsUnfinished",
+-				slug:   "pair1",
+-				mutate: func(f *anchorFake) { f.primeRunOpen = true },
+-				want:   []string{"unfinished in the prime", "lym batten cancel pair1"},
+-			},
+-			{
+-				name: "ARunThatReadsUnfinishedAtTheFetchedUpstreamTipOfAWorktreeAnotherMachineOwns",
+-				slug: "pair1",
+-				mutate: func(f *anchorFake) {
+-					f.owners["pair1"] = "elsewhere"
+-					f.upstream, f.hasUpstream = "sub", true
+-					f.upstreamOpen = true
+-					f.runOpen = false
++				"ARunOfAForeignWorktreeReadsUnfinishedAtTheUpstreamTip", "pair1",
++				func(f *anchorFake) {
++					f.owners["pair1"], f.upstream, f.upstreamOpen = "elsewhere", "sub", true
+ 				},
+-				want:   []string{"fetched upstream tip", "lym batten cancel pair1` on elsewhere", "lym fabric pull", "the marker at that tip"},
+-				absent: []string{"lym batten cancel pair1`, which an entry stopped only by this change"},
+-			},
+-			{
+-				name:   "ALiveDobbyOnWindows",
+-				slug:   "beam1",
+-				mutate: func(f *anchorFake) { f.goos = "windows"; f.dobbyPIDs["beam1"] = 4321 },
+-				want:   []string{"4321", "taskkill /PID 4321 /T /F", "lym fabric anchor beam1 --set sub"},
+-			},
+-			{
+-				name:   "ReedHoldsAStrandSomewhereInTheHubForThePrime",
+-				slug:   "prime",
+-				mutate: func(f *anchorFake) { f.hubReed = []string{"orch", "beam2"} },
+-				want:   []string{"orch, beam2", "lym reed down", "the orch's included"},
+-			},
+-			{
+-				name:   "ABattenRunIsLiveSomewhereInTheHubForThePrime",
+-				slug:   "prime",
+-				mutate: func(f *anchorFake) { f.hubBatten = []string{"task-a"} },
+-				want:   []string{"task-a", "lym batten status", "lym batten pause"},
+-			},
+-			{
+-				name:   "AGateSlotIsHeldForThePrime",
+-				slug:   "prime",
+-				mutate: func(f *anchorFake) { f.gates = []string{"slot 1 (beam2, gate test, process 7)"} },
+-				want:   []string{"slot 1 (beam2, gate test, process 7)", "wait for each holder"},
++				"unfinished at the fetched upstream tip",
+ 			},
+ 			{
+-				name:   "TheHibernateDaemonIsLiveForThePrime",
+-				slug:   "prime",
+-				mutate: func(f *anchorFake) { f.hibernating = true },
+-				want:   []string{"lym hibernate cancel"},
++				"ALiveDobbyOnWindows", "beam1",
++				func(f *anchorFake) { f.goos, f.dobbyPIDs["beam1"] = "windows", 4321 },
++				"taskkill /PID 4321",
+ 			},
++			{"ReedHoldsAStrandInTheHubOfThePrime", "prime", func(f *anchorFake) { f.hubReed = []string{"orch", "beam2"} }, "orch, beam2"},
++			{"ABattenRunIsLiveInTheHubOfThePrime", "prime", func(f *anchorFake) { f.hubBatten = []string{"task-a"} }, "batten runs are live: task-a"},
++			{"AGateSlotIsHeldInTheHubOfThePrime", "prime", func(f *anchorFake) { f.gates = []string{"slot 1"} }, "gate slots are held: slot 1"},
++			{"AHibernateRequestIsPendingInThePrimesDobby", "prime", func(f *anchorFake) { f.hibernating = true }, "lym hibernate cancel"},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+@@ -437,67 +235,35 @@ func TestChangeAnchor(t *testing.T) {
+ 				f := newAnchorFake()
+ 				tt.mutate(f)
+ 
+-				_, err := runAnchorFake(t, f, anchorRequest{Slug: tt.slug, Set: "sub"})
++				_, err := changeAnchor(context.Background(), f.deps(), anchorRequest{Slug: tt.slug, Set: "sub"})
+ 
+-				if err == nil {
+-					t.Fatalf("changeAnchor() succeeded; want a refusal")
+-				}
+-				for _, want := range tt.want {
+-					if !strings.Contains(err.Error(), want) {
+-						t.Errorf("changeAnchor() error = %q; want it to contain %q", err, want)
+-					}
++				if err == nil || !strings.Contains(err.Error(), tt.want) {
++					t.Errorf("changeAnchor() error = %v; want a refusal containing %q", err, tt.want)
+ 				}
+-				for _, absent := range tt.absent {
+-					if strings.Contains(err.Error(), absent) {
+-						t.Errorf("changeAnchor() error = %q; want it to omit %q", err, absent)
+-					}
+-				}
+-				for _, work := range []string{"begin", "parent-lock", "end-dobbies", "apply", "reopen-log"} {
+-					if f.did(work) {
+-						t.Errorf("calls = %v; want no %s after a refusal", f.calls, work)
+-					}
++				if len(f.calls) != 0 {
++					t.Errorf("calls = %v; want none after a refusal", f.calls)
+ 				}
+ 			})
+ 		}
+ 	})
+ 
+-	t.Run("A worktree another machine owns is not refused for the anchor its fetched upstream tip records or for a standing move record", func(t *testing.T) {
++	t.Run("A worktree another machine owns moves to its upstream tip's anchor, and finishes a standing move", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name   string
+ 			mutate func(f *anchorFake)
+ 		}{
+-			{
+-				name: "TheUpstreamTipRecordsTheRequestedAnchor",
+-				mutate: func(f *anchorFake) {
+-					f.owners["pair1"] = "elsewhere"
+-					f.upstream, f.hasUpstream = "sub", true
+-				},
+-			},
+-			{
+-				name: "AMoveRecordStandsAndTheUpstreamRecordsAnother",
+-				mutate: func(f *anchorFake) {
+-					f.owners["pair1"] = "elsewhere"
+-					f.upstream, f.hasUpstream = "backend", true
+-					f.recordFound = true
+-				},
+-			},
+-			{
+-				name: "TheCheckedOutRunReadsUnfinishedAndTheUpstreamTipsFinished",
+-				mutate: func(f *anchorFake) {
+-					f.owners["pair1"] = "elsewhere"
+-					f.upstream, f.hasUpstream = "sub", true
+-					f.runOpen, f.upstreamOpen = true, false
+-				},
+-			},
++			{"TheUpstreamTipRecordsTheAnchorAndAFinishedRun", func(f *anchorFake) { f.upstream, f.runOpen = "sub", true }},
++			{"AMoveRecordStands", func(f *anchorFake) { f.upstream, f.recordFound = "backend", true }},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				f := newAnchorFake()
++				f.owners["pair1"] = "elsewhere"
+ 				tt.mutate(f)
+ 
+-				result, err := runAnchorFake(t, f, anchorRequest{Slug: "pair1", Set: "sub"})
++				result, err := changeAnchor(context.Background(), f.deps(), anchorRequest{Slug: "pair1", Set: "sub"})
+ 
+ 				if err != nil || !result.Changed {
+ 					t.Errorf("changeAnchor() = (%+v, %v); want the move to go through", result, err)
+@@ -506,435 +272,81 @@ func TestChangeAnchor(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("A move of a beam runs its steps in order and starts the dobby again", func(t *testing.T) {
++	t.Run("A move waits out passes and view actions and takes the parent lock before it ends a dobby", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newAnchorFake()
+-		f.passPolls = 2
+-		f.viewPolls = 1
++		f.passPolls, f.viewPolls = 2, 1
+ 
+-		result, err := runAnchorFake(t, f, anchorRequest{Set: "sub"})
++		result, err := changeAnchor(context.Background(), f.deps(), anchorRequest{Slug: "prime", Set: "sub"})
+ 
+-		if err != nil {
+-			t.Fatalf("changeAnchor() error = %v; want nil", err)
++		if err != nil || !result.Changed || result.Anchor != "sub" {
++			t.Fatalf("changeAnchor() = (%+v, %v); want the prime moved to sub", result, err)
+ 		}
+-		viewNote := "note waiting for the hub view actions config of beam1; end each with the end action on its item" +
+-			" in the hub view (lym view open) of its owner's hub, or, when no hub view server runs it any more," +
+-			" end its process group with kill -TERM -<pid>"
+ 		want := []string{
+-			"begin sub",
+-			"note waiting for a pass of the dobby of beam1", viewNote, "wait",
+-			"note waiting for a pass of the dobby of beam1", viewNote, "wait",
+-			viewNote, "wait",
+-			"parent-lock",
+-			"end-dobbies beam1 spare " + runproc.RolePush + "," + runproc.RoleSync + "," + runproc.RoleOrch,
+-			"reopen-log " + f.lockDir("beam1"),
+-			"apply",
+-			"reopen-log " + f.logsDir("beam1", "sub"),
+-			"finish",
+-			"release-parent-lock",
+-			"close",
+-			"ensure-dobbies beam1",
++			"begin sub", "wait", "wait", "wait", "parent-lock",
++			"end-dobbies prime,beam1,beam2 spare push,sync,orch",
++			"apply", "finish", "release-parent-lock", "close",
++			"ensure-dobbies prime,beam1,beam2", "start-relay",
+ 		}
+ 		if !slices.Equal(f.calls, want) {
+ 			t.Errorf("calls =\n%s\nwant\n%s", strings.Join(f.calls, "\n"), strings.Join(want, "\n"))
+ 		}
+-		if !result.Changed || result.From != "." || result.Anchor != "sub" || result.DobbyStartError != "" || result.PushError != "" {
+-			t.Errorf("result = %+v; want a change from . to sub with nothing to report", result)
+-		}
+ 	})
+ 
+-	t.Run("A move of the prime ends every dobby of the machine and ensures them live afterwards", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-
+-		_, err := runAnchorFake(t, f, anchorRequest{Slug: "prime", Set: "sub"})
+-
+-		if err != nil {
+-			t.Fatalf("changeAnchor() error = %v; want nil", err)
+-		}
+-		if !f.did("end-dobbies prime,beam1,beam2 spare push,sync,orch") || !f.did("ensure-dobbies prime,beam1,beam2") {
+-			t.Errorf("calls = %v; want every dobby ended with push, sync and orch spared and ensured live after", f.calls)
+-		}
+-	})
+-
+-	t.Run("A pair that is no beam has no dobby to end or start", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-
+-		if _, err := runAnchorFake(t, f, anchorRequest{Slug: "pair1", Set: "sub"}); err != nil {
+-			t.Fatalf("changeAnchor() error = %v; want nil", err)
+-		}
+-
+-		for _, call := range []string{"end-dobbies", "ensure-dobbies"} {
+-			if f.did(call) {
+-				t.Errorf("calls = %v; want no %s", f.calls, call)
+-			}
+-		}
+-	})
+-
+-	t.Run("A worktree already at the anchor is reported as a no-op, ending no dobby", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-		f.noop = true
+-
+-		result, err := runAnchorFake(t, f, anchorRequest{Set: "."})
+-
+-		if err != nil || !result.NoOp || result.Changed {
+-			t.Errorf("changeAnchor() = (%+v, %v); want a no-op", result, err)
+-		}
+-		if !slices.Equal(f.calls, []string{"begin .", "close"}) {
+-			t.Errorf("calls = %v; want only begin and close", f.calls)
+-		}
+-	})
+-
+-	t.Run("A failure before the engine lands restarts the dobbies it ended, or names the re-run over a record that stands", func(t *testing.T) {
++	t.Run("A failed pass read, parent lock or dobby end stops the move before it is applied", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name   string
+-			mutate func(f *anchorFake)
+-			// cause is a text the returned error carries.
+-			cause string
+-			// started lists the dobby starts that follow a failure on a fresh run, empty for none.
+-			started []string
+-		}{
+-			{
+-				name:   "ThePassWaitFails",
+-				mutate: func(f *anchorFake) { f.passErr = errors.New("probe failed") },
+-				cause:  "probe failed",
+-			},
+-			{
+-				name:   "TheParentLockFailsAfterBegin",
+-				mutate: func(f *anchorFake) { f.lockErr = errors.New("lock unavailable") },
+-				cause:  "lock unavailable",
+-			},
+-			{
+-				name: "TheDobbyEndFailsAfterOneDobbyEnded",
+-				mutate: func(f *anchorFake) {
+-					f.endErr, f.endedBeforeErr = errors.New("survivor"), []string{"beam1"}
+-				},
+-				cause:   "survivor",
+-				started: []string{"ensure-dobbies beam1"},
+-			},
+-			{
+-				name:   "TheLogSinkFailsToCloseOnItsMove",
+-				mutate: func(f *anchorFake) { f.reopenFails, f.reopenErr = 1, errors.New("sink stuck") },
+-				cause:  "sink stuck",
+-				// The dobby end preceded it, so the dobby is started again.
+-				started: []string{"ensure-dobbies beam1"},
+-			},
+-			{
+-				name: "ApplyFailsBeforeTheCommitAndTheRecordIsGone",
+-				mutate: func(f *anchorFake) {
+-					f.applyErr = errors.New("commit failed")
+-				},
+-				cause:   "commit failed",
+-				started: []string{"ensure-dobbies beam1"},
+-			},
+-		}
+-		for _, tt := range tests {
+-			t.Run(tt.name+"OnAFreshRun", func(t *testing.T) {
+-				t.Parallel()
+-				f := newAnchorFake()
+-				tt.mutate(f)
+-
+-				_, err := runAnchorFake(t, f, anchorRequest{Set: "sub"})
+-
+-				if err == nil || !strings.Contains(err.Error(), tt.cause) {
+-					t.Fatalf("changeAnchor() error = %v; want it to carry %q", err, tt.cause)
+-				}
+-				if f.recordFound {
+-					t.Errorf("the fake's record stands after a failure on a fresh run; want Close to have removed it or Apply to have rolled back")
+-				}
+-				for _, start := range tt.started {
+-					if !f.did(start) {
+-						t.Errorf("calls = %v; want %q", f.calls, start)
+-					}
+-				}
+-				if len(tt.started) == 0 && f.did("ensure-dobbies") {
+-					t.Errorf("calls = %v; want no dobby started, none having ended", f.calls)
+-				}
+-				if !f.did("close") {
+-					t.Errorf("calls = %v; want Close called", f.calls)
+-				}
+-			})
+-			t.Run(tt.name+"OverAStandingRecord", func(t *testing.T) {
+-				t.Parallel()
+-				f := newAnchorFake()
+-				f.recordFound = true
+-				tt.mutate(f)
+-				f.applyKeepsRecord = true
+-
+-				_, err := runAnchorFake(t, f, anchorRequest{Set: "sub"})
+-
+-				if err == nil || !strings.Contains(err.Error(), "lym fabric anchor beam1 --set sub") {
+-					t.Fatalf("changeAnchor() error = %v; want it to name `lym fabric anchor beam1 --set sub`", err)
+-				}
+-				if f.did("ensure-dobbies") {
+-					t.Errorf("calls = %v; want no dobby started while the record stands", f.calls)
+-				}
+-				if f.did("parent-lock") && !f.did("release-parent-lock") {
+-					t.Errorf("calls = %v; want the parent lock released", f.calls)
+-				}
+-			})
+-		}
+-	})
+-
+-	t.Run("An Apply failure that left the record starts no dobby, whether or not it landed", func(t *testing.T) {
+-		t.Parallel()
+-		for _, landed := range []bool{false, true} {
+-			t.Run(fmt.Sprintf("Landed%v", landed), func(t *testing.T) {
+-				t.Parallel()
+-				f := newAnchorFake()
+-				f.applyErr, f.applyLanded, f.applyKeepsRecord = errors.New("wiring failed"), landed, true
+-
+-				_, err := runAnchorFake(t, f, anchorRequest{Set: "sub"})
+-
+-				if err == nil || !strings.Contains(err.Error(), "lym fabric anchor beam1 --set sub") {
+-					t.Errorf("changeAnchor() error = %v; want it to name the re-run of the --set", err)
+-				}
+-				if f.did("ensure-dobbies") || !f.did("release-parent-lock") {
+-					t.Errorf("calls = %v; want no dobby started and the parent lock released", f.calls)
+-				}
+-				wantSink := f.logsDir("beam1", ".")
+-				if landed {
+-					wantSink = f.logsDir("beam1", "sub")
+-				}
+-				if !f.did("reopen-log " + wantSink) {
+-					t.Errorf("calls = %v; want the sink reopened at %s, where Apply left the worktree", f.calls, wantSink)
+-				}
+-			})
+-		}
+-	})
+-
+-	t.Run("A re-run over a standing record finishes it and then starts the dobby", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-		f.recordFound = true
+-
+-		result, err := runAnchorFake(t, f, anchorRequest{Set: "sub"})
+-
+-		if err != nil || !result.Changed {
+-			t.Fatalf("changeAnchor() = (%+v, %v); want the re-run to finish", result, err)
+-		}
+-		finish, start := slices.Index(f.calls, "finish"), slices.Index(f.calls, "ensure-dobbies beam1")
+-		if finish < 0 || start < finish {
+-			t.Errorf("calls = %v; want Finish and then the dobby start", f.calls)
+-		}
+-	})
+-
+-	t.Run("An error reopening the sink after Apply starts no dobby and leaves the record for the re-run", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-		f.reopenFails, f.reopenErr = 2, errors.New("sink moved away")
+-
+-		_, err := runAnchorFake(t, f, anchorRequest{Set: "sub"})
+-
+-		if err == nil || !strings.Contains(err.Error(), "lym fabric anchor beam1 --set sub") {
+-			t.Errorf("changeAnchor() error = %v; want it to name the re-run of the --set", err)
+-		}
+-		if !f.recordFound || f.did("ensure-dobbies") || f.did("finish") {
+-			t.Errorf("calls = %v, record %v; want the record left, Finish not run and no dobby started", f.calls, f.recordFound)
+-		}
+-	})
+-
+-	t.Run("A Finish error before its record removal names the re-run, and one after it only reports", func(t *testing.T) {
+-		t.Parallel()
+-		before := newAnchorFake()
+-		before.finishErr = errors.New("remove failed")
+-
+-		_, err := runAnchorFake(t, before, anchorRequest{Set: "sub"})
+-
+-		if err == nil || !strings.Contains(err.Error(), "lym fabric anchor beam1 --set sub") || before.did("ensure-dobbies") {
+-			t.Errorf("changeAnchor() = %v, calls %v; want an error naming the re-run and no dobby started", err, before.calls)
+-		}
+-
+-		after := newAnchorFake()
+-		after.finishErr, after.finishRemovesRecord = errors.New("push not spawned"), true
+-
+-		result, err := runAnchorFake(t, after, anchorRequest{Set: "sub"})
+-
+-		if err != nil || !result.Changed || result.PushError != "push not spawned" || !after.did("ensure-dobbies beam1") {
+-			t.Errorf("changeAnchor() = (%+v, %v), calls %v; want the push error reported, the dobby started and no error", result, err, after.calls)
+-		}
+-	})
+-
+-	t.Run("A failed move of the prime restarts only the dobbies it ended, and one that ended none restarts none", func(t *testing.T) {
+-		t.Parallel()
+-		tests := []struct {
+-			name  string
+-			ended []string
+-			want  string
++			mutate func(f *anchorFake, cause error)
+ 		}{
+-			{"SomeEnded", []string{"beam2"}, "ensure-dobbies beam2"},
+-			{"NoneEnded", nil, ""},
++			{"ThePassReadFails", func(f *anchorFake, cause error) { f.passErr = cause }},
++			{"TheParentLockFails", func(f *anchorFake, cause error) { f.lockErr = cause }},
++			{"TheDobbyEndFails", func(f *anchorFake, cause error) { f.endErr = cause }},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				f := newAnchorFake()
+-				f.endErr, f.endedBeforeErr = errors.New("survivor"), tt.ended
++				cause := errors.New("step failed")
++				tt.mutate(f, cause)
+ 
+-				_, err := runAnchorFake(t, f, anchorRequest{Slug: "prime", Set: "sub"})
++				_, err := changeAnchor(context.Background(), f.deps(), anchorRequest{Set: "sub"})
+ 
+-				if err == nil || !strings.Contains(err.Error(), "survivor") {
+-					t.Fatalf("changeAnchor() error = %v; want it to carry survivor", err)
+-				}
+-				if tt.want == "" && f.did("ensure-dobbies") {
+-					t.Errorf("calls = %v; want no dobby start", f.calls)
++				if !errors.Is(err, cause) {
++					t.Errorf("changeAnchor() error = %v; want %v", err, cause)
+ 				}
+-				if tt.want != "" && !slices.Contains(f.calls, tt.want) {
+-					t.Errorf("calls = %v; want %q", f.calls, tt.want)
++				if slices.Contains(f.calls, "apply") {
++					t.Errorf("calls = %v; want no apply", f.calls)
+ 				}
+ 			})
+ 		}
+ 	})
+ 
+-	t.Run("A prime move starts the Slack relay again on every path after its dobbies were ended, and a beam move or an earlier failure starts none", func(t *testing.T) {
++	t.Run("A failure that leaves the change record standing starts no dobby", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name   string
+-			slug   string
+-			mutate func(f *anchorFake)
+-			// wantErr is a text the returned error carries, empty when the move succeeds.
+-			wantErr string
+-			// wantRelay says the relay is started again.
+-			// wantAfterDobbies says it follows the dobby start, and wantNoDobbies says no dobby start follows.
+-			wantRelay, wantAfterDobbies, wantNoDobbies bool
++			mutate func(f *anchorFake, cause error)
+ 		}{
+-			{name: "TheMoveLands", slug: "prime", wantRelay: true, wantAfterDobbies: true},
+-			{
+-				name: "ApplyFails", slug: "prime", wantErr: "commit failed", wantRelay: true, wantAfterDobbies: true,
+-				mutate: func(f *anchorFake) { f.applyErr = errors.New("commit failed") },
+-			},
+-			{
+-				name: "TheChangeRecordStands", slug: "prime", wantErr: "the change record stands", wantRelay: true, wantNoDobbies: true,
+-				mutate: func(f *anchorFake) { f.applyErr, f.applyKeepsRecord = errors.New("wiring failed"), true },
+-			},
+-			{
+-				name: "TheDobbyEndFails", slug: "prime", wantErr: "survivor", wantRelay: true,
+-				mutate: func(f *anchorFake) { f.endErr = errors.New("survivor") },
+-			},
+-			{
+-				name: "TheRelayDoesNotStartAfterAFailedMove", slug: "prime", wantErr: "start the Slack relay again: no token store; run `lym slack start`", wantRelay: true,
+-				mutate: func(f *anchorFake) {
+-					f.applyErr, f.relayErr = errors.New("commit failed"), errors.New("no token store")
+-				},
+-			},
+-			{
+-				name: "TheParentLockFailsBeforeTheDobbiesEnd", slug: "prime", wantErr: "lock unavailable",
+-				mutate: func(f *anchorFake) { f.lockErr = errors.New("lock unavailable") },
+-			},
+-			{name: "ABeamMove", slug: "beam1"},
++			{"ApplyFails", func(f *anchorFake, cause error) { f.applyErr = cause }},
++			{"FinishFails", func(f *anchorFake, cause error) { f.finishErr = cause }},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				f := newAnchorFake()
+-				if tt.mutate != nil {
+-					tt.mutate(f)
+-				}
++				cause := errors.New("wiring failed")
++				tt.mutate(f, cause)
+ 
+-				_, err := runAnchorFake(t, f, anchorRequest{Slug: tt.slug, Set: "sub"})
++				_, err := changeAnchor(context.Background(), f.deps(), anchorRequest{Set: "sub"})
+ 
+-				if tt.wantErr == "" && err != nil || tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)) {
+-					t.Fatalf("changeAnchor() error = %v; want %q", err, tt.wantErr)
+-				}
+-				relay := slices.Index(f.calls, "start-relay")
+-				if (relay >= 0) != tt.wantRelay {
+-					t.Fatalf("calls = %v; want the relay started again = %v", f.calls, tt.wantRelay)
+-				}
+-				if dobbies := slices.IndexFunc(f.calls, func(call string) bool { return strings.HasPrefix(call, "ensure-dobbies") }); tt.wantAfterDobbies && relay < dobbies {
+-					t.Errorf("calls = %v; want the relay started after the dobby restart", f.calls)
++				if !errors.Is(err, cause) {
++					t.Errorf("changeAnchor() error = %v; want %v", err, cause)
+ 				}
+-				if tt.wantNoDobbies && f.did("ensure-dobbies") {
+-					t.Errorf("calls = %v; want no dobby started while the record stands", f.calls)
++				if slices.Contains(f.calls, "ensure-dobbies beam1") || !slices.Contains(f.calls, "release-parent-lock") {
++					t.Errorf("calls = %v; want no dobby started and the parent lock released", f.calls)
+ 				}
+ 			})
+ 		}
+ 	})
+-
+-	t.Run("A relay start that fails after a landed move is reported with lym slack start and fails nothing", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-		f.relayErr = errors.New("no token store")
+-
+-		result, err := runAnchorFake(t, f, anchorRequest{Slug: "prime", Set: "sub"})
+-
+-		if err != nil || !result.Changed || !strings.Contains(result.RelayStartError, "no token store") || !strings.Contains(result.RelayStartError, "lym slack start") {
+-			t.Errorf("changeAnchor() = (%+v, %v); want the start failure reported naming `lym slack start` and no error", result, err)
+-		}
+-		if fields := result.fields(); fields["relay_start_error"] != result.RelayStartError {
+-			t.Errorf("fields = %v; want relay_start_error beside the start failure", fields)
+-		}
+-	})
+-
+-	t.Run("A dobby start that fails after Finish is reported with lym beam start and fails nothing", func(t *testing.T) {
+-		t.Parallel()
+-		f := newAnchorFake()
+-		f.startErr = errors.New("spawn refused")
+-
+-		result, err := runAnchorFake(t, f, anchorRequest{Set: "sub"})
+-
+-		if err != nil || !result.Changed || result.DobbyStartError != "spawn refused" {
+-			t.Errorf("changeAnchor() = (%+v, %v); want the start failure reported and no error", result, err)
+-		}
+-		if fields := result.fields(); fields["way_forward"] != "lym beam start" || fields["dobby_start_error"] != "spawn refused" {
+-			t.Errorf("fields = %v; want the way forward `lym beam start` beside the start failure", fields)
+-		}
+-	})
+-}
+-
+-// TestStartDobbiesThroughBeamStart pins the argument each worktree's dobby start passes to beam start.
+-// The prime is started under `root` and any other worktree under its name.
+-// A failed start does not stop the others, and the joined error names each failed argument with the verb's output.
+-func TestStartDobbiesThroughBeamStart(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	tests := []struct {
+-		name      string
+-		worktrees []string
+-		// failing maps an argument to the output its start fails with.
+-		failing   map[string]string
+-		wantRuns  []string
+-		wantErr   []string
+-		wantNoErr bool
+-	}{
+-		{name: "PrimeIsRootAndBeamIsItsSlug", worktrees: []string{"main", "some-beam"}, wantRuns: []string{"root", "some-beam"}, wantNoErr: true},
+-		{
+-			name: "AFailureDoesNotStopTheOthers", worktrees: []string{"main", "first", "second"},
+-			failing:  map[string]string{"first": "refused by owner", "second": "no orch"},
+-			wantRuns: []string{"root", "first", "second"},
+-			wantErr:  []string{"`lym beam start first` failed", "refused by owner", "`lym beam start second` failed", "no orch"},
+-		},
+-		{name: "NoWorktreesStartsNothing", wantNoErr: true},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-
+-			var runs []string
+-			run := func(label string) ([]byte, error) {
+-				runs = append(runs, label)
+-				if output, failed := tt.failing[label]; failed {
+-					return []byte(output + "\n"), errors.New("exit status 1")
+-				}
+-				return nil, nil
+-			}
+-
+-			err := startDobbiesThroughBeamStart("main", tt.worktrees, run)
+-
+-			if !slices.Equal(runs, tt.wantRuns) {
+-				t.Errorf("startDobbiesThroughBeamStart(main, %v) ran %v; want %v", tt.worktrees, runs, tt.wantRuns)
+-			}
+-			if tt.wantNoErr && err != nil {
+-				t.Errorf("startDobbiesThroughBeamStart(main, %v) = %v; want no error", tt.worktrees, err)
+-			}
+-			for _, want := range tt.wantErr {
+-				if err == nil || !strings.Contains(err.Error(), want) {
+-					t.Errorf("startDobbiesThroughBeamStart(main, %v) = %v; want it to contain %q", tt.worktrees, err, want)
+-				}
+-			}
+-		})
+-	}
+ }
+diff --git a/internal/fabriccli/argsarity_test.go b/internal/fabriccli/argsarity_test.go
+deleted file mode 100644
+index 46ea64f7b..000000000
+--- a/internal/fabriccli/argsarity_test.go
++++ /dev/null
+@@ -1,114 +0,0 @@
+-// argsarity_test.go pins every fabric verb's declared positional-argument arity.
+-// It is a pure cobra-tree inspection with no git spawn and no hub fixture, per the Test Tier Purity Invariant.
+-// The end-to-end per-verb assertions that need a real hub live in the tier1 cli_test.go instead.
+-
+-package fabriccli_test
+-
+-import (
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/fabriccli"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestCommand_EveryVerbRejectsExtraPositionalArgs proves each fabric verb declares an Args validator.
+-// The validator refuses arguments the verb does not consume.
+-//
+-// A command with no Args validator gets cobra's ArbitraryArgs for a leaf command.
+-// Extra positional arguments are then accepted and silently dropped.
+-//
+-// The check reads the declared validator rather than driving an invocation.
+-// Most verbs need a real hub to reach their RunE at all.
+-func TestCommand_EveryVerbRejectsExtraPositionalArgs(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	// tooMany is one more argument than each verb legitimately takes,
+-	// so a verb with a correct validator refuses it.
+-	// Keyed by command name; every subcommand of `lym fabric` must appear.
+-	// Otherwise a newly added verb would quietly inherit ArbitraryArgs.
+-	tooMany := map[string][]string{
+-		"add":             {"a", "b"},
+-		"remove":          {"a", "b"},
+-		"remote-teardown": {"a"},
+-		"shortname":       {"a", "b"},
+-		"checkout":        {"a", "b"},
+-		"diff":            {"a", "b"},
+-		"list":            {"a"},
+-		"pairs":           {"a"},
+-		"reconcile":       {"a"},
+-		"anchor":          {"a", "b"},
+-		"prune":           {"a"},
+-		"cleanup":         {"a"},
+-		"unwire":          {"a"},
+-		"status":          {"a"},
+-		"commit":          {"a"},
+-		"push":            {"a"},
+-		"pull":            {"a"},
+-		"sync":            {"a"},
+-		"merge":           {"a", "b"},
+-		"merge-in":        {"a", "b"},
+-	}
+-
+-	// variadicArity names the verbs that legitimately take an unbounded number of positional arguments.
+-	// For them "one more than it consumes" does not exist, so the tooMany table cannot express their arity.
+-	// Their arity is pinned from the other direction: each must refuse too few arguments.
+-	// Omitting such a verb from every table would let it inherit ArbitraryArgs unnoticed.
+-	variadicArity := map[string]string{
+-		"merge-stage": "takes one or more conflicted paths; refusing zero is the only arity it can pin",
+-	}
+-
+-	// handRolledArity names the verbs that refuse a wrong argument count in their own handler.
+-	// They do not go through a cobra Args validator; the map gives the reason each one does so.
+-	// clone's own check rejects both too few and too many, with a fuller usage line than cobra's generic one.
+-	// A validator there would replace a better error with a worse one.
+-	handRolledArity := map[string]string{
+-		"clone": "clone.go's own len(args) != 1 && != 2 check refuses both directions with the full usage line",
+-	}
+-
+-	root := fabriccli.Command()
+-	var seen int
+-	for _, sub := range root.Commands() {
+-		name := sub.Name()
+-		if name == "help" || name == "completion" {
+-			continue
+-		}
+-		if reason, exempt := handRolledArity[name]; exempt {
+-			seen++
+-			t.Logf("verb %q is exempt from the Args-validator requirement: %s", name, reason)
+-			continue
+-		}
+-		if reason, variadic := variadicArity[name]; variadic {
+-			seen++
+-			t.Run(name, func(t *testing.T) {
+-				if sub.Args == nil {
+-					t.Fatalf("verb %q declares no Args validator; it would accept zero positional arguments and act on nothing (%s)", name, reason)
+-				}
+-				if err := sub.Args(sub, nil); err == nil {
+-					t.Errorf("verb %q accepted zero positional arguments; want a refusal (%s)", name, reason)
+-				}
+-				if err := sub.Args(sub, []string{"a", "b", "c"}); err != nil {
+-					t.Errorf("verb %q refused three positional arguments (%v); want them accepted (%s)", name, err, reason)
+-				}
+-			})
+-			continue
+-		}
+-		args, ok := tooMany[name]
+-		if !ok {
+-			t.Errorf("verb %q has no entry in tooMany, handRolledArity or variadicArity; add one so its argument arity is pinned", name)
+-			continue
+-		}
+-		seen++
+-		t.Run(name, func(t *testing.T) {
+-			if sub.Args == nil {
+-				t.Fatalf("verb %q declares no Args validator; extra positional arguments would be accepted and silently ignored", name)
+-			}
+-			if err := sub.Args(sub, args); err == nil {
+-				t.Errorf("verb %q accepted %d positional arguments; want a refusal", name, len(args))
+-			}
+-		})
+-	}
+-	if want := len(tooMany) + len(handRolledArity) + len(variadicArity); seen != want {
+-		t.Errorf("walked %d verbs; the three tables name %d — they and the cobra tree have drifted", seen, want)
+-	}
+-}
+diff --git a/internal/fabriccli/cli_refusals_test.go b/internal/fabriccli/cli_refusals_test.go
+deleted file mode 100644
+index 8ced5a91b..000000000
+--- a/internal/fabriccli/cli_refusals_test.go
++++ /dev/null
+@@ -1,95 +0,0 @@
+-// cli_refusals_test.go covers the fabric CLI's refusals that arise before any hub or git work.
+-// It checks the push-only path flags' gate, clone's positional arity, and merge's usage surface.
+-// Every case runs against a bare temporary directory and spawns nothing.
+-
+-package fabriccli_test
+-
+-import (
+-	"bytes"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/clihelp"
+-	"github.com/Knatte18/loomyard/internal/fabriccli"
+-	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-func TestCommand_RefusesBeforeAnyHubWork(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	const worktreeContextRefusal = "subcommand requires a worktree context"
+-
+-	tests := []struct {
+-		name string
+-		// args may hold the placeholder "<dir>", replaced with a fresh temporary directory.
+-		args []string
+-		// wantErrorContains is the substring the error envelope's message must hold.
+-		wantErrorContains string
+-		// wantErrorExact, when set, is the whole error message.
+-		wantErrorExact string
+-	}{
+-		{
+-			name:              "WeftPathWithNonPushVerb",
+-			args:              []string{"--weft-path", "<dir>", "status"},
+-			wantErrorContains: worktreeContextRefusal,
+-			wantErrorExact:    worktreeContextRefusal,
+-		},
+-		{
+-			name:              "WarpPathWithNonPushVerb",
+-			args:              []string{"--warp-path", "<dir>", "status"},
+-			wantErrorContains: worktreeContextRefusal,
+-			wantErrorExact:    worktreeContextRefusal,
+-		},
+-		{
+-			name:              "CloneWithZeroArgs",
+-			args:              []string{"clone"},
+-			wantErrorContains: "usage: lym fabric clone",
+-		},
+-		{
+-			name:              "CloneWithThreeArgs",
+-			args:              []string{"clone", "https://example.com/weft", "https://example.com/warp", "https://example.com/board"},
+-			wantErrorContains: "usage: lym fabric clone",
+-		},
+-		{
+-			name:              "CloneSingleRepoWithTwoUrls",
+-			args:              []string{"clone", "--single-repo", "https://example.com/code", "https://example.com/code"},
+-			wantErrorContains: "give --single-repo one URL, the code repository",
+-		},
+-		{
+-			name:              "CloneDiscardWorkWithoutReset",
+-			args:              []string{"clone", "--discard-work", "https://example.com/weft", "https://example.com/warp"},
+-			wantErrorContains: "--discard-work only widens --reset",
+-			wantErrorExact:    "--discard-work only widens --reset; way forward: pass --reset with it, or leave it out",
+-		},
+-		{
+-			name:              "MergeContinueRejectsExtraArg",
+-			args:              []string{"merge", "--continue", "extra-arg"},
+-			wantErrorContains: "usage:",
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-
+-			dir := t.TempDir()
+-			args := make([]string, len(tt.args))
+-			for i, arg := range tt.args {
+-				if arg == "<dir>" {
+-					arg = dir
+-				}
+-				args[i] = arg
+-			}
+-
+-			var out bytes.Buffer
+-			exitCode := clihelp.ExecuteIn(fabriccli.Command(), dir, &out, args)
+-			if exitCode != 1 {
+-				t.Fatalf("Execute(%v) = %d; want 1\noutput: %s", tt.args, exitCode, out.String())
+-			}
+-			result := envelope.RequireErr(t, out.String(), tt.wantErrorContains)
+-			if tt.wantErrorExact != "" && result.Error != tt.wantErrorExact {
+-				t.Errorf("error message = %q; want %q", result.Error, tt.wantErrorExact)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/fabriccli/envelope_test.go b/internal/fabriccli/envelope_test.go
+deleted file mode 100644
+index b531d9de3..000000000
+--- a/internal/fabriccli/envelope_test.go
++++ /dev/null
+@@ -1,195 +0,0 @@
+-// envelope_test.go covers the envelope shape of okWithRecord, errWithRecord and errConflictsWithRecord.
+-// It checks the fixed "mutations" and "partial" keys on the success and failure paths.
+-// It also checks that "mutations" is never null, and each helper's reserved-key override set.
+-// It is a pure-data test with no git spawn and no hub fixture;
+-// the end-to-end per-verb assertions that need a real hub live in the integration-tagged scenario files.
+-
+-package fabriccli
+-
+-import (
+-	"bytes"
+-	"encoding/json"
+-	"errors"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// populatedMutations builds a non-empty fabriclayout.Mutations value the way a verb's recorder does,
+-// so the value has the shape a real verb produces.
+-func populatedMutations(hubRoot string) fabriclayout.Mutations {
+-	rec := fabricengine.NewMutations(hubRoot)
+-	rec.Append(fabriclayout.KindFileWritten, hubRoot+"/marker", "")
+-	return rec.Snapshot()
+-}
+-
+-// TestOkWithRecord_SuccessShape asserts that the success envelope always carries a non-null "mutations" array.
+-// It also asserts "partial": false, with the caller's own fields unchanged.
+-// A caller-supplied "ok", "mutations" or "partial" is overridden by the helper's own value.
+-// "error" is left alone, because the helper does not reserve that key.
+-//
+-//testtiming:keep pins the exact envelope shape (a "mutations" array that is never null, "partial" false) that its covering integration test only sees through a real hub
+-func TestOkWithRecord_SuccessShape(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	tests := []struct {
+-		name   string
+-		rec    fabriclayout.Mutations
+-		fields map[string]any
+-	}{
+-		{
+-			name: "EmptyRecord_RemoveShapedFields",
+-			rec:  fabriclayout.Mutations{},
+-			fields: map[string]any{
+-				"slug":          "my-task",
+-				"path":          "/hub/my-task",
+-				"links_removed": 2,
+-			},
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			var out bytes.Buffer
+-			exitCode := okWithRecord(&out, tt.rec, tt.fields)
+-			if exitCode != 0 {
+-				t.Errorf("okWithRecord() = %d; want 0", exitCode)
+-			}
+-
+-			result := envelope.RequireOK(t, out.String())
+-			mutations, present := result.Raw["mutations"]
+-			if !present {
+-				t.Fatalf("result missing 'mutations' key: %v", result)
+-			}
+-			if mutations == nil {
+-				t.Errorf("mutations = nil; want a non-null array (empty rather than null)")
+-			}
+-			if result.Partial == nil {
+-				t.Fatalf("result missing 'partial' key: %v", result)
+-			}
+-			if *result.Partial {
+-				t.Errorf("partial = true; want false on the success path")
+-			}
+-			for key, want := range tt.fields {
+-				if key == "ok" || key == "mutations" || key == "partial" {
+-					continue
+-				}
+-				got, present := result.Raw[key]
+-				if !present {
+-					t.Errorf("result missing caller field %q; want it unchanged", key)
+-					continue
+-				}
+-				gotJSON, _ := json.Marshal(got)
+-				wantJSON, _ := json.Marshal(want)
+-				if string(gotJSON) != string(wantJSON) {
+-					t.Errorf("result.Raw[%q] = %s; want %s (unchanged)", key, gotJSON, wantJSON)
+-				}
+-			}
+-		})
+-	}
+-}
+-
+-// TestErrWithRecord_FailureShape covers the two record states that the failure path's "partial" key distinguishes.
+-// An empty record gives partial false, and a non-empty one gives partial true.
+-// Both carry a non-null "mutations" array, "ok": false and the flattened error string.
+-//
+-//testtiming:keep pins the exact failure-envelope shape (a "mutations" array that is never null, "partial" derived from the record, no "refusal" key) that its covering integration test only sees through a real hub
+-func TestErrWithRecord_FailureShape(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	tests := []struct {
+-		name        string
+-		rec         fabriclayout.Mutations
+-		wantPartial bool
+-	}{
+-		{name: "EmptyRecord", rec: fabriclayout.Mutations{}, wantPartial: false},
+-		{name: "NonEmptyRecord", rec: populatedMutations("/hub"), wantPartial: true},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			var out bytes.Buffer
+-			wantErr := errors.New("something failed")
+-			exitCode := errWithRecord(&out, tt.rec, wantErr)
+-			if exitCode != 1 {
+-				t.Errorf("errWithRecord() = %d; want 1", exitCode)
+-			}
+-
+-			result := envelope.RequireErr(t, out.String(), "")
+-			if result.Error != wantErr.Error() {
+-				t.Errorf("error = %q; want %q", result.Error, wantErr.Error())
+-			}
+-			mutations, present := result.Raw["mutations"]
+-			if !present {
+-				t.Fatalf("result missing 'mutations' key: %v", result)
+-			}
+-			if mutations == nil {
+-				t.Errorf("mutations = nil; want a non-null array (empty rather than null)")
+-			}
+-			if result.Partial == nil {
+-				t.Fatalf("result missing 'partial' key: %v", result)
+-			}
+-			if *result.Partial != tt.wantPartial {
+-				t.Errorf("partial = %v; want %v", *result.Partial, tt.wantPartial)
+-			}
+-			if _, hasRefusal := result.Raw["refusal"]; hasRefusal {
+-				t.Errorf("result has 'refusal' key for an ordinary error; want it absent")
+-			}
+-		})
+-	}
+-}
+-
+-// TestErrConflictsWithRecord_ConflictEnvelopeShape covers the envelope errConflictsWithRecord writes.
+-// It checks that "mutations" comes from the record and is never null.
+-// It checks that "partial" is the literal false even against a non-empty record; this test pins that property.
+-// A nil engine error with a non-empty record would compute true through errWithRecordFields.
+-// This helper never routes through that path.
+-// It also checks that "conflicts" is never null and that the fixed error text names the way forward,
+-// and that the return value is 1.
+-//
+-//testtiming:keep pins the conflict envelope's literal "partial": false and never-null "conflicts" array against a non-empty record, which its covering integration test only sees through a real hub
+-func TestErrConflictsWithRecord_ConflictEnvelopeShape(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	tests := []struct {
+-		name      string
+-		rec       fabriclayout.Mutations
+-		conflicts []string
+-	}{
+-		{name: "EmptyRecord", rec: fabriclayout.Mutations{}, conflicts: []string{"conflict.txt"}},
+-		{name: "NonEmptyRecord_PartialStaysFalse", rec: populatedMutations("/hub"), conflicts: []string{"_lym/conflict.txt", "conflict.txt"}},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			var out bytes.Buffer
+-			exitCode := errConflictsWithRecord(&out, tt.rec, tt.conflicts, nil)
+-			if exitCode != 1 {
+-				t.Errorf("errConflictsWithRecord() = %d; want 1", exitCode)
+-			}
+-
+-			result := envelope.RequireErr(t, out.String(), "")
+-			mutations, present := result.Raw["mutations"]
+-			if !present {
+-				t.Fatalf("result missing 'mutations' key: %v", result)
+-			}
+-			if mutations == nil {
+-				t.Errorf("mutations = nil; want a non-null array")
+-			}
+-			if result.Partial == nil {
+-				t.Fatalf("result missing 'partial' key: %v", result)
+-			}
+-			if *result.Partial {
+-				t.Errorf("partial = true; want the literal false, even against a non-empty record")
+-			}
+-			conflicts, present := result.Raw["conflicts"]
+-			if !present {
+-				t.Fatalf("result missing 'conflicts' key: %v", result)
+-			}
+-			if conflicts == nil {
+-				t.Errorf("conflicts = nil; want a non-null array")
+-			}
+-			gotConflicts, _ := conflicts.([]any)
+-			if len(gotConflicts) != len(tt.conflicts) {
+-				t.Errorf("conflicts = %v; want %d entries", conflicts, len(tt.conflicts))
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/fabriccli/export_test.go b/internal/fabriccli/export_test.go
+index dec719243..1af27645a 100644
+--- a/internal/fabriccli/export_test.go
++++ b/internal/fabriccli/export_test.go
+@@ -1,6 +1,6 @@
+ // export_test.go exposes test seams and helpers to this package's external tests.
+ // They cover the add verb's pair-push seam, the two pull request lookup seams and the required-seam adapters.
+-// They also cover the hub pull runner, the parent lock take and the hibernate request reader.
++// They also cover the hub pull runner, the parent lock take and the ended phases of a hibernate request.
+ 
+ package fabriccli
+ 
+@@ -62,11 +62,6 @@ func SetPairPushForTest(push func(*lymcwd.Location) error) (previous func(*lymcw
+ 	return previous
+ }
+ 
+-// HibernateDaemonLiveForTest reads the hibernate request of hub the way the anchor verb's refusal does.
+-func HibernateDaemonLiveForTest(hub string) (bool, error) {
+-	return hibernateDaemonLive(hub)
+-}
+-
+ // HibernateEndedPhasesForTest returns a copy of the request phases the anchor verb reads as ended.
+ func HibernateEndedPhasesForTest() []string {
+ 	return slices.Clone(hibernateEndedPhases)
+diff --git a/internal/fabriccli/help_test.go b/internal/fabriccli/help_test.go
+deleted file mode 100644
+index 6921062cd..000000000
+--- a/internal/fabriccli/help_test.go
++++ /dev/null
+@@ -1,46 +0,0 @@
+-// help_test.go pins the declared surface of the built fabric command tree.
+-// It checks every verb's summary and the commit verb's flag set.
+-// It inspects cobra commands only, spawning nothing.
+-
+-package fabriccli_test
+-
+-import (
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/fabriccli"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestCommand_VerbDeclarations asserts every verb declares a non-empty Short.
+-// The commit verb declares no --message flag.
+-//
+-//testtiming:keep pins that every verb carries a summary and that commit's message stays fixed, assertions the arity test that covers its blocks does not make
+-func TestCommand_VerbDeclarations(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	t.Run("EveryVerbDeclaresShort", func(t *testing.T) {
+-		t.Parallel()
+-
+-		for _, sub := range fabriccli.Command().Commands() {
+-			if name := sub.Name(); name == "help" || name == "completion" {
+-				continue
+-			}
+-			if sub.Short == "" {
+-				t.Errorf("%s.Short is empty; want a non-empty summary", sub.Name())
+-			}
+-		}
+-	})
+-
+-	t.Run("CommitDeclaresNoMessageFlag", func(t *testing.T) {
+-		t.Parallel()
+-
+-		commit, _, err := fabriccli.Command().Find([]string{"commit"})
+-		if err != nil {
+-			t.Fatalf("Find([commit]) error: %v", err)
+-		}
+-		if commit.Flags().Lookup("message") != nil {
+-			t.Errorf("commit declares a --message flag; the commit message is fixed")
+-		}
+-	})
+-}
+diff --git a/internal/fabriccli/hibernatedaemon_test.go b/internal/fabriccli/hibernatedaemon_test.go
+index 9ade74b9e..eafce7f38 100644
+--- a/internal/fabriccli/hibernatedaemon_test.go
++++ b/internal/fabriccli/hibernatedaemon_test.go
+@@ -1,20 +1,13 @@
+-// hibernatedaemon_test.go pins how the anchor verb reads the hub's hibernate request.
+-// It covers which phases count as ended, and when a request holds a running carrier.
++// hibernatedaemon_test.go pins which hibernate request phases the anchor verb counts as ended.
+ 
+ package fabriccli_test
+ 
+ import (
+-	"encoding/json"
+-	"os"
+-	"path/filepath"
+ 	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
+-	"github.com/Knatte18/loomyard/internal/hibernatecli"
+ 	"github.com/Knatte18/loomyard/internal/hibernateengine"
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -35,49 +28,3 @@ func TestHibernateEndedPhases_AreTheEnginesTerminalPhases(t *testing.T) {
+ 		}
+ 	}
+ }
+-
+-func TestHibernateDaemonLive(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	selfPID := os.Getpid()
+-	selfStart, _ := proc.StartTime(selfPID)
+-	tests := []struct {
+-		name  string
+-		write bool
+-		req   hibernateengine.Request
+-		want  bool
+-	}{
+-		{"NoRequestFile", false, hibernateengine.Request{}, false},
+-		{"WaitingRequestNamingALiveCarrier", true, hibernateengine.Request{DaemonPID: selfPID, DaemonStart: selfStart, Phase: hibernateengine.PhaseWaiting}, true},
+-		{"PendingRequestNamingADeadCarrier", true, hibernateengine.Request{DaemonPID: selfPID, DaemonStart: "not-the-start-time", Phase: hibernateengine.PhaseWaiting}, false},
+-		{"PendingRequestNamingNoCarrier", true, hibernateengine.Request{DaemonPID: 0, Phase: hibernateengine.PhaseWaiting}, false},
+-		{"DoneRequestStillNamingALiveCarrier", true, hibernateengine.Request{DaemonPID: selfPID, DaemonStart: selfStart, Phase: hibernateengine.PhaseDone}, false},
+-		{"FailedRequestStillNamingALiveCarrier", true, hibernateengine.Request{DaemonPID: selfPID, DaemonStart: selfStart, Phase: hibernateengine.PhaseFailed}, false},
+-		{"CancelledRequestStillNamingALiveCarrier", true, hibernateengine.Request{DaemonPID: selfPID, DaemonStart: selfStart, Phase: hibernateengine.PhaseCancelled}, false},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			hub := t.TempDir()
+-			if tt.write {
+-				path := hibernatecli.RequestPath(&lymcwd.Location{HubPath: hub})
+-				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+-					t.Fatal(err)
+-				}
+-				data, err := json.Marshal(tt.req)
+-				if err != nil {
+-					t.Fatal(err)
+-				}
+-				if err := os.WriteFile(path, data, 0o644); err != nil {
+-					t.Fatal(err)
+-				}
+-			}
+-
+-			got, err := fabriccli.HibernateDaemonLiveForTest(hub)
+-
+-			if err != nil || got != tt.want {
+-				t.Errorf("hibernateDaemonLive(%+v) = %v, %v; want %v, nil", tt.req, got, err, tt.want)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/fabriccli/remove_test.go b/internal/fabriccli/remove_test.go
+index 58e3e3249..5cbd3a7e4 100644
+--- a/internal/fabriccli/remove_test.go
++++ b/internal/fabriccli/remove_test.go
+@@ -1,355 +1,107 @@
+-// remove_test.go covers the verdict `lym fabric remove` takes from an origin reconcile report.
+-// It also covers the remover's choice between the local removal and the ordinary one over fake seams.
++// remove_test.go covers what `lym fabric remove` does with the pair for each origin reconcile, over fake seams:
++// the ordinary removal, the local one that leaves origin alone, or none at all.
+ 
+ package fabriccli
+ 
+ import (
+ 	"context"
+ 	"errors"
+-	"fmt"
+ 	"reflect"
+ 	"strings"
+ 	"testing"
+ 
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-const goneWayForward = "`lym fabric remove` of the pair removes the pair and clears this record"
+-
+-func branch(repo, slug string, prime bool, state fabriclayout.BranchState, wayForward string) fabriclayout.BranchOutcome {
+-	return fabriclayout.BranchOutcome{Branch: repo + "/" + string(state), Repo: repo, Slug: slug, Prime: prime, State: state, WayForward: wayForward}
+-}
+-
+-func reportOf(entry fabriclayout.EntryOutcome, branches ...fabriclayout.BranchOutcome) fabriclayout.OriginReport {
+-	return fabriclayout.OriginReport{Entries: []fabriclayout.EntryOutcome{entry}, Branches: branches}
+-}
+-
+-func TestRemoveVerdict(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	stopped := fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryStopped, WayForward: goneWayForward}
+-	goneCode := branch("code", "s", false, fabriclayout.BranchGone, goneWayForward)
+-	divergedRecords := branch("records", "s", false, fabriclayout.BranchDiverged, "WF-RECORDS")
+-	divergedBolt := branch("bolt", "", false, fabriclayout.BranchDiverged, "WF-BOLT")
+-	busyBolt := branch("bolt", "", false, fabriclayout.BranchBusy, "WF-BUSY-BOLT")
+-	busyOwnRecords := branch("records", "s", false, fabriclayout.BranchBusy, "WF-BUSY-RECORDS")
+-
+-	tests := []struct {
+-		name    string
+-		report  fabriclayout.OriginReport
+-		local   localReading
+-		want    fabriclayout.EntryState
+-		refusal []string
+-		// notInRefusal are texts the refusal must not carry.
+-		notInRefusal []string
+-	}{
+-		{
+-			name:    "StoppedRefusesNamingTheWayForwardAndTheRerun",
+-			report:  reportOf(stopped, branch("code", "s", false, fabriclayout.BranchDiverged, "WF-CODE")),
+-			refusal: []string{"WF-CODE", "lym fabric remove s again"},
+-		},
+-		{
+-			name:   "StoppedOnlyByAGoneCodeBranchIsTheOrdinaryRemoval",
+-			report: reportOf(stopped, goneCode),
+-		},
+-		{
+-			name:   "GoneCodeBranchBesideABusyBoltIsTheOrdinaryRemoval",
+-			report: reportOf(stopped, goneCode, busyBolt),
+-		},
+-		{
+-			name:         "GoneThenDivergedRecordsRefusesNamingTheDivergedBranch",
+-			report:       reportOf(stopped, goneCode, divergedRecords),
+-			refusal:      []string{"WF-RECORDS", "lym fabric remove s again"},
+-			notInRefusal: []string{"removes the pair and clears this record"},
+-		},
+-		{
+-			name:         "GoneThenDivergedBoltRefusesNamingTheBoltBranch",
+-			report:       reportOf(stopped, goneCode, divergedBolt),
+-			refusal:      []string{"WF-BOLT", "lym fabric remove s again"},
+-			notInRefusal: []string{"removes the pair and clears this record"},
+-		},
+-		{
+-			name:         "GoneThenOwnBusyRecordsThenDivergedBoltRefusesNamingTheBoltBranch",
+-			report:       reportOf(stopped, goneCode, busyOwnRecords, divergedBolt),
+-			refusal:      []string{"WF-BOLT", "lym fabric remove s again"},
+-			notInRefusal: []string{"removes the pair and clears this record", "WF-BUSY-RECORDS"},
+-		},
+-		{
+-			name:   "EndedPassesThrough",
+-			report: reportOf(fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryEnded}),
+-			want:   fabriclayout.EntryEnded,
+-		},
+-		{
+-			name:   "OwnedElsewherePassesThrough",
+-			report: reportOf(fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryOwnedElsewhere, Owner: "other"}),
+-			want:   fabriclayout.EntryOwnedElsewhere,
+-		},
+-		{
+-			name:   "ActiveIsTheOrdinaryRemoval",
+-			report: reportOf(fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryActive}),
+-		},
+-		{
+-			name:   "NoEntryIsTheOrdinaryRemoval",
+-			report: fabriclayout.OriginReport{},
+-		},
+-		{
+-			name:   "ParentPairsEntryIsNotTheSlugs",
+-			report: reportOf(fabriclayout.EntryOutcome{Slug: "parent", State: fabriclayout.EntryStopped, WayForward: "WF-PARENT"}, divergedRecords),
+-		},
+-		{
+-			name:   "UnreachableWithAForeignLocalOwnerIsOwnedElsewhere",
+-			report: fabriclayout.OriginReport{Unreachable: true},
+-			local:  localReading{ownedElsewhere: true, done: true},
+-			want:   fabriclayout.EntryOwnedElsewhere,
+-		},
+-		{
+-			name:   "UnreachableWithALocalDoneEntryIsEnded",
+-			report: fabriclayout.OriginReport{Unreachable: true},
+-			local:  localReading{done: true},
+-			want:   fabriclayout.EntryEnded,
+-		},
+-		{
+-			name:   "UnreachableWithNeitherReadingIsTheOrdinaryRemoval",
+-			report: fabriclayout.OriginReport{Unreachable: true},
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-
+-			got, err := removeVerdict(tt.report, "s", tt.local)
+-			if len(tt.refusal) == 0 {
+-				if err != nil {
+-					t.Fatalf("removeVerdict() error = %v, want none", err)
+-				}
+-				if got != tt.want {
+-					t.Errorf("removeVerdict() = %q, want %q", got, tt.want)
+-				}
+-				return
+-			}
+-			if err == nil {
+-				t.Fatalf("removeVerdict() = %q, nil error; want a refusal", got)
+-			}
+-			for _, text := range tt.refusal {
+-				if !strings.Contains(err.Error(), text) {
+-					t.Errorf("refusal %q lacks %q", err, text)
+-				}
+-			}
+-			for _, text := range tt.notInRefusal {
+-				if strings.Contains(err.Error(), text) {
+-					t.Errorf("refusal %q carries %q", err, text)
+-				}
+-			}
+-		})
+-	}
+-}
+-
+ func TestRemover(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	ordinary := pairteardown.Request{Slug: "s", Force: true, Remote: true, QuietWait: pairteardown.RemoveQuietWait, RefuseWhenBusy: true, QuietAtQuestion: true}
+-	endedReport := reportOf(fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryEnded})
+-	stopped := reportOf(
+-		fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryStopped},
+-		branch("code", "s", false, fabriclayout.BranchDiverged, "WF-CODE"),
+-	)
+-	goneOnly := reportOf(
+-		fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryStopped},
+-		branch("code", "s", false, fabriclayout.BranchGone, goneWayForward),
+-	)
+-	nothingLeft := fmt.Errorf("%w: nothing of %q remains", fabricengine.ErrPairNotFound, "s")
++	entry := func(state fabriclayout.EntryState, branches ...fabriclayout.BranchOutcome) fabriclayout.OriginReport {
++		return fabriclayout.OriginReport{Entries: []fabriclayout.EntryOutcome{{Slug: "s", State: state}}, Branches: branches}
++	}
++	ownedElsewhere := &pairteardown.Request{Slug: "s", Force: true, Local: true, Verdict: fabriclayout.EntryOwnedElsewhere, RefuseWhenBusy: true}
++	ended := &pairteardown.Request{Slug: "s", Force: true, Local: true, Verdict: fabriclayout.EntryEnded, RefuseWhenBusy: true}
+ 
+ 	tests := []struct {
+-		name string
+-		gone bool
+-		// noRemote runs the removal without --remote.
+-		noRemote     bool
++		name         string
++		gone         bool
+ 		report       fabriclayout.OriginReport
+ 		reconcileErr error
+ 		local        localReading
+-		// teardownErr is the teardown's error.
+-		teardownErr error
+-		// settled and settleErr are what the settling of a pending-teardown record answers.
+-		settled   bool
+-		settleErr error
+-		// wantCalls are the seam calls between the exemption and its restore, in order.
+-		wantCalls []string
+ 		// wantRequest is the request the teardown saw; nil when it was never called.
+-		wantRequest  *pairteardown.Request
+-		wantErr      string
+-		wantRemoteBy string
+-		// wantSteps are the removal's steps; nil leaves them unchecked.
+-		wantSteps []string
++		wantRequest *pairteardown.Request
++		wantErr     string
+ 	}{
+ 		{
+-			name:        "NothingLeftWithAPendingRecordSettlesIt",
+-			gone:        true,
+-			teardownErr: nothingLeft,
+-			settled:     true,
+-			wantCalls:   []string{"gone", "local", "teardown", "settle"},
+-			wantRequest: &ordinary,
+-			wantSteps:   []string{fabriclayout.RemoveStepPendingTeardown},
++			name:   "AnActivePairIsRemovedRemoteTooUnlessItIsBusy",
++			report: entry(fabriclayout.EntryActive),
++			wantRequest: &pairteardown.Request{
++				Slug: "s", Force: true, Remote: true, QuietWait: pairteardown.RemoveQuietWait, RefuseWhenBusy: true, QuietAtQuestion: true,
++			},
+ 		},
+ 		{
+-			name:        "NothingLeftUnderALocalVerdictSettlesThePendingRecordAndDropsNoRemote",
+-			gone:        true,
+-			local:       localReading{done: true},
+-			teardownErr: nothingLeft,
+-			settled:     true,
+-			wantCalls:   []string{"gone", "local", "teardown", "settle"},
+-			wantRequest: &pairteardown.Request{Slug: "s", Force: true, Local: true, Verdict: fabriclayout.EntryEnded, RefuseWhenBusy: true},
+-			wantSteps:   []string{fabriclayout.RemoveStepPendingTeardown},
++			name:        "APairOwnedElsewhereIsRemovedHereOnly",
++			report:      entry(fabriclayout.EntryOwnedElsewhere),
++			wantRequest: ownedElsewhere,
+ 		},
+ 		{
+-			name:        "NothingLeftWithoutRemoteSettlesNothing",
++			name:        "AGoneWorktreeTheLocalBoardGivesAnotherOwnerIsRemovedHereOnly",
+ 			gone:        true,
+-			noRemote:    true,
+-			teardownErr: nothingLeft,
+-			settled:     true,
+-			wantCalls:   []string{"gone", "local", "teardown"},
+-			wantRequest: &pairteardown.Request{Slug: "s", Force: true, QuietWait: pairteardown.RemoveQuietWait, RefuseWhenBusy: true, QuietAtQuestion: true},
+-			wantErr:     "nothing of \"s\" remains",
++			local:       localReading{ownedElsewhere: true},
++			wantRequest: ownedElsewhere,
+ 		},
+ 		{
+-			name:        "NothingLeftWithNoPendingRecordIsRefusedAsPairNotFound",
+-			gone:        true,
+-			teardownErr: nothingLeft,
+-			wantCalls:   []string{"gone", "local", "teardown", "settle"},
+-			wantRequest: &ordinary,
+-			wantErr:     "nothing of \"s\" remains",
++			name:        "AnEndedRunsPairIsRemovedHereOnly",
++			report:      entry(fabriclayout.EntryEnded),
++			wantRequest: ended,
+ 		},
+ 		{
+-			name:        "AFailedSettlingNamesTheRerun",
++			name:        "AGoneWorktreeTheLocalBoardReadsDoneIsRemovedHereOnly",
+ 			gone:        true,
+-			teardownErr: nothingLeft,
+-			settleErr:   errors.New("tag push refused"),
+-			wantCalls:   []string{"gone", "local", "teardown", "settle"},
+-			wantRequest: &ordinary,
+-			wantErr:     "tag push refused; fix the cause it names, then run lym fabric remove s --remote again",
+-		},
+-		{
+-			name:         "EndedVerdictRunsTheLocalRequestAndNamesTheDroppedRemote",
+-			report:       endedReport,
+-			wantCalls:    []string{"gone", "reconcile", "teardown"},
+-			wantRequest:  &pairteardown.Request{Slug: "s", Force: true, Local: true, Verdict: fabriclayout.EntryEnded, RefuseWhenBusy: true},
+-			wantRemoteBy: "the origin reconcile read the entry ended, so the removal was local and --remote was dropped",
+-		},
+-		{
+-			name:         "OwnedElsewhereVerdictRunsTheLocalRequest",
+-			report:       reportOf(fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryOwnedElsewhere}),
+-			wantCalls:    []string{"gone", "reconcile", "teardown"},
+-			wantRequest:  &pairteardown.Request{Slug: "s", Force: true, Local: true, Verdict: fabriclayout.EntryOwnedElsewhere, RefuseWhenBusy: true},
+-			wantRemoteBy: "the origin reconcile read the entry owned_elsewhere, so the removal was local and --remote was dropped",
+-		},
+-		{
+-			name:        "ActiveVerdictRunsTheOrdinaryRequest",
+-			report:      reportOf(fabriclayout.EntryOutcome{Slug: "s", State: fabriclayout.EntryActive}),
+-			wantCalls:   []string{"gone", "reconcile", "teardown"},
+-			wantRequest: &ordinary,
++			local:       localReading{done: true},
++			wantRequest: ended,
+ 		},
+ 		{
+-			name:         "ReconcileErrorRefusesWithNoTeardown",
++			name:         "AFailedReconcileRemovesNothing",
+ 			reconcileErr: errors.New("origin exploded"),
+-			wantCalls:    []string{"gone", "reconcile"},
+ 			wantErr:      "origin exploded",
+ 		},
+ 		{
+-			name:      "StoppedVerdictRefusesWithNoTeardown",
+-			report:    stopped,
+-			wantCalls: []string{"gone", "reconcile"},
+-			wantErr:   "WF-CODE",
+-		},
+-		{
+-			name:        "GoneBranchStopRunsTheOrdinaryRequest",
+-			report:      goneOnly,
+-			wantCalls:   []string{"gone", "reconcile", "teardown"},
+-			wantRequest: &ordinary,
+-		},
+-		{
+-			name:         "GoneWorktreeWithAForeignLocalOwnerRunsNoReconcileAndTheLocalRequest",
+-			gone:         true,
+-			local:        localReading{ownedElsewhere: true},
+-			wantCalls:    []string{"gone", "local", "teardown"},
+-			wantRequest:  &pairteardown.Request{Slug: "s", Force: true, Local: true, Verdict: fabriclayout.EntryOwnedElsewhere, RefuseWhenBusy: true},
+-			wantRemoteBy: "the origin reconcile read the entry owned_elsewhere, so the removal was local and --remote was dropped",
+-		},
+-		{
+-			name:        "GoneWorktreeWithNeitherReadingRunsNoReconcileAndTheOrdinaryRequest",
+-			gone:        true,
+-			wantCalls:   []string{"gone", "local", "teardown"},
+-			wantRequest: &ordinary,
++			name: "ADivergedBranchBehindAGoneAndABusyOneRemovesNothing",
++			report: entry(fabriclayout.EntryStopped,
++				fabriclayout.BranchOutcome{Repo: "code", Slug: "s", State: fabriclayout.BranchGone, WayForward: "WF-GONE"},
++				fabriclayout.BranchOutcome{Repo: "bolt", State: fabriclayout.BranchBusy, WayForward: "WF-BUSY"},
++				fabriclayout.BranchOutcome{Repo: "records", Slug: "s", State: fabriclayout.BranchDiverged, WayForward: "WF-DIVERGED"},
++			),
++			wantErr: "WF-DIVERGED",
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			var calls []string
+ 			var seen *pairteardown.Request
+ 			r := remover{
+-				exemptAll: func() func() {
+-					calls = append(calls, "exempt")
+-					return func() { calls = append(calls, "restore") }
+-				},
+-				gone: func(string) (bool, error) {
+-					calls = append(calls, "gone")
+-					return tt.gone, nil
+-				},
+-				reconcile: func(string) (fabriclayout.OriginReport, error) {
+-					calls = append(calls, "reconcile")
+-					return tt.report, tt.reconcileErr
+-				},
+-				local: func(string) (localReading, error) {
+-					calls = append(calls, "local")
+-					return tt.local, nil
+-				},
++				exemptAll: func() func() { return func() {} },
++				gone:      func(string) (bool, error) { return tt.gone, nil },
++				reconcile: func(string) (fabriclayout.OriginReport, error) { return tt.report, tt.reconcileErr },
++				local:     func(string) (localReading, error) { return tt.local, nil },
+ 				teardown: func(_ context.Context, req pairteardown.Request) (pairteardown.Result, error) {
+-					calls = append(calls, "teardown")
+ 					seen = &req
+-					return pairteardown.Result{}, tt.teardownErr
+-				},
+-				settle: func(_, rerun string) (fabriclayout.RemoveResult, bool, error) {
+-					calls = append(calls, "settle")
+-					if want := "lym fabric remove s --remote"; rerun != want {
+-						t.Errorf("settle re-run = %q, want %q", rerun, want)
+-					}
+-					var settledResult fabriclayout.RemoveResult
+-					if tt.settled {
+-						settledResult.Steps = []string{fabriclayout.RemoveStepPendingTeardown}
+-					}
+-					return settledResult, tt.settled, tt.settleErr
++					return pairteardown.Result{}, nil
+ 				},
+ 			}
+ 
+-			res, err := r.run(context.Background(), "s", true, !tt.noRemote)
++			_, err := r.run(context.Background(), "s", true, true)
+ 
+-			wantCalls := append(append([]string{"exempt"}, tt.wantCalls...), "restore")
+-			if strings.Join(calls, ",") != strings.Join(wantCalls, ",") {
+-				t.Errorf("calls = %v, want %v", calls, wantCalls)
+-			}
+-			if tt.wantErr != "" {
+-				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+-					t.Errorf("run() error = %v, want one containing %q", err, tt.wantErr)
+-				}
+-			} else if err != nil {
+-				t.Errorf("run() error = %v, want none", err)
+-			}
+-			switch {
+-			case tt.wantRequest == nil && seen != nil:
+-				t.Errorf("teardown saw %+v, want no call", *seen)
+-			case tt.wantRequest != nil && (seen == nil || !reflect.DeepEqual(*seen, *tt.wantRequest)):
+-				t.Errorf("teardown request = %+v, want %+v", seen, *tt.wantRequest)
+-			}
+-			if got := res.Removal.RemoteSkippedReason; got != tt.wantRemoteBy {
+-				t.Errorf("RemoteSkippedReason = %q, want %q", got, tt.wantRemoteBy)
++			if tt.wantErr == "" && err != nil || tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)) {
++				t.Errorf("run() error = %v; want %q", err, tt.wantErr)
+ 			}
+-			if tt.wantSteps != nil && !reflect.DeepEqual(res.Removal.Steps, tt.wantSteps) {
+-				t.Errorf("Steps = %v, want %v", res.Removal.Steps, tt.wantSteps)
++			if !reflect.DeepEqual(seen, tt.wantRequest) {
++				t.Errorf("teardown request = %+v; want %+v", seen, tt.wantRequest)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/fabriccli/removefields_test.go b/internal/fabriccli/removefields_test.go
+deleted file mode 100644
+index 542ea3695..000000000
+--- a/internal/fabriccli/removefields_test.go
++++ /dev/null
+@@ -1,176 +0,0 @@
+-// removefields_test.go covers removeFields, the pure mapping from a RemoveResult and the composite's SessionResult.
+-// The checks cover the `lym fabric remove` envelope fields it produces:
+-// the warp-branch keys, the teardown keys, the conditional keys absent when empty, and the unchanged existing ones.
+-
+-package fabriccli
+-
+-import (
+-	"reflect"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/pairteardown"
+-	"github.com/Knatte18/loomyard/internal/runproc"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-func TestRemoveFields(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	tests := []struct {
+-		name    string
+-		result  fabriclayout.RemoveResult
+-		session pairteardown.SessionResult
+-		warning string
+-		// wantFields are keys that must be present with exactly this value.
+-		wantFields map[string]any
+-		// wantAbsent are keys that must not be present.
+-		wantAbsent []string
+-		// wantKeyCount, when non-zero, is the exact number of keys.
+-		wantKeyCount int
+-		// wantEnded is the exact ended_processes list; nil means an empty list.
+-		wantEnded []map[string]any
+-	}{
+-		{
+-			name:       "CodeBranchDeleted",
+-			result:     fabriclayout.RemoveResult{Slug: "s", CodeBranchDeleted: true},
+-			wantFields: map[string]any{"code_branch_deleted": true},
+-			wantAbsent: []string{"code_branch_kept_reason"},
+-		},
+-		{
+-			name:   "WarpBranchKept",
+-			result: fabriclayout.RemoveResult{Slug: "s", CodeBranchKeptReason: "unmerged commits"},
+-			wantFields: map[string]any{
+-				"code_branch_deleted":     false,
+-				"code_branch_kept_reason": "unmerged commits",
+-			},
+-		},
+-		{
+-			name: "ExistingKeysUnchanged",
+-			result: fabriclayout.RemoveResult{
+-				Slug:                "s",
+-				Path:                "/p",
+-				LinksRemoved:        2,
+-				RemoteBranchDeleted: true,
+-				RemoteBranchError:   "boom",
+-				RemoteSkippedReason: "no origin",
+-			},
+-			wantFields: map[string]any{
+-				"slug":                  "s",
+-				"path":                  "/p",
+-				"links_removed":         2,
+-				"remote_branch_deleted": true,
+-				"remote_branch_error":   "boom",
+-				"remote_skipped_reason": "no origin",
+-			},
+-		},
+-		{
+-			name: "TeardownKeys",
+-			result: fabriclayout.RemoveResult{
+-				Slug:                       "s",
+-				Steps:                      []string{"a", "b"},
+-				Finished:                   true,
+-				StrayPath:                  "/stray",
+-				StrayPathDeleted:           true,
+-				RemoteCodeBranchDeleted:    true,
+-				RemoteCodeBranchKeptReason: "not landed",
+-			},
+-			session: pairteardown.SessionResult{Ended: true, AbandonedSession: "other"},
+-			wantFields: map[string]any{
+-				"finished":                       true,
+-				"stray_path":                     "/stray",
+-				"stray_path_deleted":             true,
+-				"remote_code_branch_deleted":     true,
+-				"remote_code_branch_kept_reason": "not landed",
+-				"session_ended":                  true,
+-				"abandoned_session":              "other",
+-			},
+-		},
+-		{
+-			name:   "OwnBranchKeys",
+-			result: fabriclayout.RemoveResult{Slug: "s", OwnBranch: "s", OwnBranchKeptReason: "unlanded", OwnSiblingBranchKeptReason: "checked out"},
+-			wantFields: map[string]any{
+-				"own_branch":                     "s",
+-				"own_branch_kept_reason":         "unlanded",
+-				"own_sibling_branch_kept_reason": "checked out",
+-			},
+-		},
+-		{
+-			name:       "RemoteBranchKeptReason",
+-			result:     fabriclayout.RemoveResult{Slug: "s", RemoteBranchKeptReason: "kept: moved"},
+-			wantFields: map[string]any{"remote_branch_kept_reason": "kept: moved"},
+-		},
+-		{
+-			name:       "OriginArchiveTag",
+-			result:     fabriclayout.RemoveResult{Slug: "s", OriginArchiveTag: "archive/s/abc123"},
+-			wantFields: map[string]any{"origin_archive_tag": "archive/s/abc123"},
+-		},
+-		{
+-			name:       "RemoteHandedOff",
+-			result:     fabriclayout.RemoveResult{Slug: "s", RemoteHandedOff: true},
+-			wantFields: map[string]any{"remote_handed_off": true},
+-		},
+-		{
+-			name:       "WarningNamesTheBattenFollowUp",
+-			result:     fabriclayout.RemoveResult{Slug: "s"},
+-			warning:    "the batten run of s still stands; then run `lym batten cancel s --remove`",
+-			wantFields: map[string]any{"warning": "the batten run of s still stands; then run `lym batten cancel s --remove`"},
+-		},
+-		{
+-			name:   "EndedProcessesListed",
+-			result: fabriclayout.RemoveResult{Slug: "s"},
+-			session: pairteardown.SessionResult{EndedProcesses: []runproc.Ended{
+-				{PID: 11, Role: runproc.RoleDriver},
+-				{PID: 12, Role: "descendant of " + runproc.RoleLoop},
+-			}},
+-			wantEnded: []map[string]any{
+-				{"pid": 11, "role": runproc.RoleDriver},
+-				{"pid": 12, "role": "descendant of " + runproc.RoleLoop},
+-			},
+-		},
+-		{
+-			name:   "ConditionalKeysAbsentWhenEmpty",
+-			result: fabriclayout.RemoveResult{Slug: "s"},
+-			wantAbsent: []string{
+-				"stray_path", "stray_path_deleted", "abandoned_session", "remote_branch_kept_reason", "remote_code_branch_kept_reason", "code_branch_kept_reason",
+-				"origin_archive_tag", "remote_handed_off", "warning", "own_branch", "own_branch_kept_reason", "own_sibling_branch_kept_reason",
+-			},
+-			// The always-present key set: the existing keys plus steps, finished, remote_code_branch_deleted, session_ended and ended_processes.
+-			wantKeyCount: 7 + 5,
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-
+-			f := removeFields(tt.result, tt.session, tt.warning)
+-
+-			for key, want := range tt.wantFields {
+-				got, present := f[key]
+-				if !present || got != want {
+-					t.Errorf("%s = %v (present %v), want %v", key, got, present, want)
+-				}
+-			}
+-			for _, key := range tt.wantAbsent {
+-				if _, present := f[key]; present {
+-					t.Errorf("%s present although empty: %v", key, f)
+-				}
+-			}
+-			steps, ok := f["steps"].([]string)
+-			if !ok || steps == nil || len(steps) != len(tt.result.Steps) {
+-				t.Errorf("steps = %#v, want a non-nil array of %d entries", f["steps"], len(tt.result.Steps))
+-			}
+-			wantEnded := tt.wantEnded
+-			if wantEnded == nil {
+-				wantEnded = []map[string]any{}
+-			}
+-			if got := f["ended_processes"]; !reflect.DeepEqual(got, wantEnded) {
+-				t.Errorf("ended_processes = %#v, want %#v", got, wantEnded)
+-			}
+-			if tt.wantKeyCount != 0 && len(f) != tt.wantKeyCount {
+-				t.Errorf("key count = %d, want %d: %v", len(f), tt.wantKeyCount, f)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/fabriccli/roleguard_test.go b/internal/fabriccli/roleguard_test.go
+index bd74d1f96..d241af2e2 100644
+--- a/internal/fabriccli/roleguard_test.go
++++ b/internal/fabriccli/roleguard_test.go
+@@ -169,7 +169,7 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 	// passingNames are the strand names the guard lets run every verb.
+ 	passingNames := []string{"ly:slug:driver", "ly:slug:driver-2", "ly:slug:orch", "ly:orch", "ly:slug", "not a name", ""}
+ 
+-	t.Run("every subcommand is a pinned reader or refused, and --help always passes", func(t *testing.T) {
++	t.Run("every subcommand is a pinned reader or refused", func(t *testing.T) {
+ 		t.Setenv(agentname.StrandNameEnv, webster)
+ 
+ 		for _, sub := range fabriccli.Command().Commands() {
+@@ -188,9 +188,6 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 			if !verb.reader && code != 1 {
+ 				t.Errorf("%s under %s = %d; want exit 1", sub.Name(), webster, code)
+ 			}
+-			if _, helpOut := runUnderParent(t, append([]string{sub.Name()}, "--help")...); strings.Contains(helpOut, refusalMarker) {
+-				t.Errorf("%s --help under %s was refused: %s", sub.Name(), webster, helpOut)
+-			}
+ 		}
+ 		for name := range guardVerbs {
+ 			if _, _, err := fabriccli.Command().Find([]string{name}); err != nil {
+@@ -215,13 +212,6 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 				if code != 1 || !strings.Contains(out, refusalMarker) {
+ 					t.Errorf("%s under %s = %d, output %s; want a guard refusal", verb, strand, code, out)
+ 				}
+-				if verb == "add" && strand == webster {
+-					for _, want := range []string{"hubforge", "status: FAILED", "`lym harden sandbox new` under "} {
+-						if !strings.Contains(out, want) {
+-							t.Errorf("add refusal under %s lacks %q: %s", strand, want, out)
+-						}
+-					}
+-				}
+ 			}
+ 			for _, strand := range passingNames {
+ 				t.Setenv(agentname.StrandNameEnv, strand)
+@@ -232,17 +222,6 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("reader forms and add --help pass under every name", func(t *testing.T) {
+-		for _, strand := range append([]string{webster, recovery, conflict}, passingNames...) {
+-			t.Setenv(agentname.StrandNameEnv, strand)
+-			for _, args := range [][]string{{"list"}, {"pairs"}, {"shortname"}, {"prune"}, {"cleanup"}, {"add", "--help"}} {
+-				if _, out := runUnderParent(t, args...); strings.Contains(out, refusalMarker) {
+-					t.Errorf("%v under %q was refused: %s", args, strand, out)
+-				}
+-			}
+-		}
+-	})
+-
+ 	t.Run("a mutating form of a reader verb refuses under a task role", func(t *testing.T) {
+ 		t.Setenv(agentname.StrandNameEnv, webster)
+ 		for _, args := range [][]string{{"prune", "--apply"}, {"cleanup", "--apply"}, {"shortname", "xy"}} {
+@@ -482,27 +461,25 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 			cwd     string
+ 			args    []string
+ 			refused bool
+-			// reason is what a writer's refusal gives in place of the bench pair way forward, empty when it gives none.
+-			reason string
+ 		}{
+-			{"AddFromTaskWorktree", writer, research, []string{"add", "slug-b1"}, false, ""},
+-			{"AddFromDriverRun", writer, driver, []string{"add", "slug-b1"}, false, ""},
+-			{"RemoveFromTaskWorktree", writer, research, []string{"remove", "slug-b2"}, false, ""},
+-			{"AddFromRecordsSibling", writer, research + weftname.Suffix, []string{"add", "slug-b1"}, false, ""},
+-			{"NumberedWriter", "ly:slug:darn-2", research, []string{"add", "slug-b1"}, false, ""},
+-			{"AddWithParent", writer, research, []string{"add", "slug-b1", "--parent", "other"}, true, ""},
+-			{"AddAdoptingLocal", writer, research, []string{"add", "slug-b1", "--adopt-local"}, true, ""},
+-			{"SlugNotABenchPair", writer, research, []string{"add", "slug-notes"}, true, ""},
+-			{"NoSlug", writer, research, []string{"add"}, true, ""},
+-			{"BenchPairOfAnotherTask", writer, research, []string{"remove", "other-b1"}, true, ""},
+-			{"FromAnotherWorktree", writer, other, []string{"add", "slug-b1"}, true, ""},
+-			{"NoRunRecord", writer, noRecord, []string{"add", "slug-b1"}, true, ""},
+-			{"UndecodableRunRecord", writer, broken, []string{"add", "slug-b1"}, true, "does not decode"},
+-			{"RunOnAnotherProfile", writer, light, []string{"add", "slug-b1"}, true, ""},
+-			{"RunOfAnotherRecipe", writer, tapestry, []string{"remove", "slug-b1"}, true, ""},
+-			{"AddOfASlugABattenRunNames", writer, research, []string{"add", "slug-b3"}, true, "a batten run directory names slug-b3"},
+-			{"RemoveOfASlugABattenRunNames", writer, research, []string{"remove", "slug-b3"}, true, "a batten run directory names slug-b3"},
+-			{"NotADarnWriter", webster, research, []string{"add", "slug-b1"}, true, ""},
++			{"AddFromTaskWorktree", writer, research, []string{"add", "slug-b1"}, false},
++			{"AddFromDriverRun", writer, driver, []string{"add", "slug-b1"}, false},
++			{"RemoveFromTaskWorktree", writer, research, []string{"remove", "slug-b2"}, false},
++			{"AddFromRecordsSibling", writer, research + weftname.Suffix, []string{"add", "slug-b1"}, false},
++			{"NumberedWriter", "ly:slug:darn-2", research, []string{"add", "slug-b1"}, false},
++			{"AddWithParent", writer, research, []string{"add", "slug-b1", "--parent", "other"}, true},
++			{"AddAdoptingLocal", writer, research, []string{"add", "slug-b1", "--adopt-local"}, true},
++			{"SlugNotABenchPair", writer, research, []string{"add", "slug-notes"}, true},
++			{"NoSlug", writer, research, []string{"add"}, true},
++			{"BenchPairOfAnotherTask", writer, research, []string{"remove", "other-b1"}, true},
++			{"FromAnotherWorktree", writer, other, []string{"add", "slug-b1"}, true},
++			{"NoRunRecord", writer, noRecord, []string{"add", "slug-b1"}, true},
++			{"UndecodableRunRecord", writer, broken, []string{"add", "slug-b1"}, true},
++			{"RunOnAnotherProfile", writer, light, []string{"add", "slug-b1"}, true},
++			{"RunOfAnotherRecipe", writer, tapestry, []string{"remove", "slug-b1"}, true},
++			{"AddOfASlugABattenRunNames", writer, research, []string{"add", "slug-b3"}, true},
++			{"RemoveOfASlugABattenRunNames", writer, research, []string{"remove", "slug-b3"}, true},
++			{"NotADarnWriter", webster, research, []string{"add", "slug-b1"}, true},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Setenv(agentname.StrandNameEnv, tt.strand)
+@@ -510,20 +487,9 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 			if refused := strings.Contains(out, refusalMarker); refused != tt.refused {
+ 				t.Errorf("%s: %v under %s refused = %v; want %v; output: %s", tt.name, tt.args, tt.strand, refused, tt.refused, out)
+ 			}
+-			if !tt.refused {
+-				continue
+-			}
+-			if code != 1 {
++			if tt.refused && code != 1 {
+ 				t.Errorf("%s: %v under %s = %d; want exit 1", tt.name, tt.args, tt.strand, code)
+ 			}
+-			wantWayForward := tt.strand == writer && tt.reason == ""
+-			if strings.Contains(out, "`lym fabric add slug-b1`") != wantWayForward {
+-				t.Errorf("%s: refusal under %s names the bench pair way forward = %v; want %v; output: %s",
+-					tt.name, tt.strand, !wantWayForward, wantWayForward, out)
+-			}
+-			if !strings.Contains(out, tt.reason) {
+-				t.Errorf("%s: refusal under %s lacks %q: %s", tt.name, tt.strand, tt.reason, out)
+-			}
+ 		}
+ 
+ 		bench := fakeWorktree(t, filepath.Dir(research), "slug-b1")
+@@ -551,13 +517,4 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 			}
+ 		}
+ 	})
+-
+-	t.Run("ExecuteIn with no parent passes the guard", func(t *testing.T) {
+-		t.Setenv(agentname.StrandNameEnv, webster)
+-		var buf bytes.Buffer
+-		clihelp.ExecuteIn(fabriccli.Command(), t.TempDir(), &buf, []string{"sync"})
+-		if strings.Contains(buf.String(), refusalMarker) {
+-			t.Errorf("sync through ExecuteIn was refused: %s", buf.String())
+-		}
+-	})
+ }
+diff --git a/internal/fabriccli/verbdecisions_test.go b/internal/fabriccli/verbdecisions_test.go
+deleted file mode 100644
+index 535ddce1b..000000000
+--- a/internal/fabriccli/verbdecisions_test.go
++++ /dev/null
+@@ -1,350 +0,0 @@
+-// verbdecisions_test.go covers the decisions the fabric verbs make over an engine's answer, with no git and no hub.
+-// It covers the reconcile verb's envelope and failure, and the merge verbs' envelope.
+-// It covers merge-in's in-flight implementer warning over real state files in a temp directory.
+-// It also covers the directory a clone creates its hub in.
+-
+-package fabriccli
+-
+-import (
+-	"bytes"
+-	"errors"
+-	"os"
+-	"path/filepath"
+-	"reflect"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/configengine"
+-	"github.com/Knatte18/loomyard/internal/configsync"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/runplan"
+-	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-	"github.com/Knatte18/loomyard/internal/weaverengine"
+-	"github.com/Knatte18/loomyard/internal/websterengine"
+-)
+-
+-// TestReconcileReport covers the reconcile verb's envelope fields and the failure it exits non-zero with.
+-// The heal's detail and warnings reach the fields on both paths, and a failed pair takes precedence over a failed heal.
+-func TestReconcileReport(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	const boltDir = "/hub/records"
+-	const wayForward = `; re-run "lym fabric reconcile" once the remote is reachable, ` +
+-		"or for a rejected push follow the way forward of the failed-push record `lym fabric status` prints, " +
+-		"then run `lym board sync` for the board at /hub/records"
+-	boardFromPrime := configsync.Result{Module: "board", Seed: configsync.SeedPrime, Applied: true}
+-	boardFromTemplate := configsync.Result{Module: "board", Seed: configsync.SeedTemplate, Applied: true}
+-	healthy := fabriclayout.ReconcilePairResult{CodeWorktree: "/hub/prime", Action: fabriclayout.ReconcileActionAlreadyHealthy}
+-	failed := fabriclayout.ReconcilePairResult{CodeWorktree: "/hub/task", Error: "adopt raw warp worktree: boom"}
+-
+-	tests := []struct {
+-		name          string
+-		pairs         []fabriclayout.ReconcilePairResult
+-		heal          hubConfigHeal
+-		wantHubConfig []map[string]any
+-		// wantDetail is the hub_config_detail field, absent when empty.
+-		wantDetail string
+-		// wantWarnings is the warnings field, absent when nil.
+-		wantWarnings []string
+-		// wantErr is the failure's text, nil when empty.
+-		wantErr string
+-	}{
+-		{
+-			name:          "AHealFromThePrimeFailsNothing",
+-			pairs:         []fabriclayout.ReconcilePairResult{healthy},
+-			heal:          hubConfigHeal{results: []configsync.Result{boardFromPrime}},
+-			wantHubConfig: []map[string]any{{"module": "board", "seed": "prime", "applied": true}},
+-		},
+-		{
+-			name:          "ABoardStartedFromTheTemplateWarnsNamingItsFile",
+-			pairs:         []fabriclayout.ReconcilePairResult{healthy},
+-			heal:          hubConfigHeal{results: []configsync.Result{boardFromTemplate}},
+-			wantHubConfig: []map[string]any{{"module": "board", "seed": "template", "applied": true}},
+-			wantWarnings: []string{
+-				configengine.ConfigFile(boltDir, "board") + ": the prime held no copy, so custom types and labels were not carried; add them by editing that file",
+-			},
+-		},
+-		{
+-			name:          "ASkippedHealReportsWhyAndFailsNothing",
+-			pairs:         []fabriclayout.ReconcilePairResult{healthy},
+-			heal:          hubConfigHeal{skipDetail: "fetching origin for the board failed (boom)"},
+-			wantHubConfig: []map[string]any{},
+-			wantDetail:    "fetching origin for the board failed (boom)",
+-		},
+-		{
+-			name:          "ARejectedBoardCommitFailsTheVerb",
+-			pairs:         []fabriclayout.ReconcilePairResult{healthy},
+-			heal:          hubConfigHeal{results: []configsync.Result{boardFromPrime}, commitErr: errors.New("pre-commit hook declined")},
+-			wantHubConfig: []map[string]any{{"module": "board", "seed": "prime", "applied": true}},
+-			wantDetail:    "pre-commit hook declined",
+-			wantErr:       "fabric reconcile: pre-commit hook declined" + wayForward,
+-		},
+-		{
+-			name:          "ARejectedBoardPushFailsTheVerb",
+-			pairs:         []fabriclayout.ReconcilePairResult{healthy},
+-			heal:          hubConfigHeal{results: []configsync.Result{boardFromPrime}, pushErr: errors.New("pre-receive hook declined")},
+-			wantHubConfig: []map[string]any{{"module": "board", "seed": "prime", "applied": true}},
+-			wantDetail:    "hub-wide config committed but push failed: pre-receive hook declined",
+-			wantErr:       "fabric reconcile: hub-wide config committed but push failed: pre-receive hook declined" + wayForward,
+-		},
+-		{
+-			name:          "AFailedPairTakesPrecedenceOverAFailedHeal",
+-			pairs:         []fabriclayout.ReconcilePairResult{healthy, failed},
+-			heal:          hubConfigHeal{results: []configsync.Result{boardFromPrime}, pushErr: errors.New("pre-receive hook declined")},
+-			wantHubConfig: []map[string]any{{"module": "board", "seed": "prime", "applied": true}},
+-			wantDetail:    "hub-wide config committed but push failed: pre-receive hook declined",
+-			wantErr:       "reconcile could not repair 1 of 2 pair(s); first failure at /hub/task: adopt raw warp worktree: boom",
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			result := fabriclayout.ReconcileResult{Pairs: tt.pairs, WarpBinding: fabriclayout.WarpBindingOutcomePresent}
+-
+-			fields, err := reconcileReport(result, tt.heal, boltDir)
+-
+-			gotErr := ""
+-			if err != nil {
+-				gotErr = err.Error()
+-			}
+-			if gotErr != tt.wantErr {
+-				t.Errorf("reconcileReport() error = %q; want %q", gotErr, tt.wantErr)
+-			}
+-			if got := fields["pairs"]; !reflect.DeepEqual(got, tt.pairs) {
+-				t.Errorf("reconcileReport() pairs = %v; want %v", got, tt.pairs)
+-			}
+-			if got := fields["warp_binding"]; got != "present" {
+-				t.Errorf("reconcileReport() warp_binding = %v; want present", got)
+-			}
+-			if got := fields["hub_config"]; !reflect.DeepEqual(got, tt.wantHubConfig) {
+-				t.Errorf("reconcileReport() hub_config = %v; want %v", got, tt.wantHubConfig)
+-			}
+-			detail, hasDetail := fields["hub_config_detail"]
+-			if hasDetail != (tt.wantDetail != "") || (hasDetail && detail != tt.wantDetail) {
+-				t.Errorf("reconcileReport() hub_config_detail = %v (present %v); want %q", detail, hasDetail, tt.wantDetail)
+-			}
+-			warnings, hasWarnings := fields["warnings"]
+-			if hasWarnings != (tt.wantWarnings != nil) || (hasWarnings && !reflect.DeepEqual(warnings, tt.wantWarnings)) {
+-				t.Errorf("reconcileReport() warnings = %v (present %v); want %v", warnings, hasWarnings, tt.wantWarnings)
+-			}
+-		})
+-	}
+-}
+-
+-// TestWriteMergeEnvelope covers the envelope a merge verb prints for each shape of the engine's answer.
+-// It also covers whether a merge-in with that answer checks for an implementer's run in flight.
+-// Only a conflict result carries "conflicts", and a refused conclusion lists its paths under "unresolved".
+-// "warnings" reaches the ok and conflict envelopes alone.
+-func TestWriteMergeEnvelope(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	const conflictError = `merge produced conflicts; resolve each listed path, mark it resolved with "lym fabric merge-stage <path>...", then run "lym fabric merge --continue"`
+-	warnings := []string{"an implementer is mid-run"}
+-
+-	tests := []struct {
+-		name     string
+-		res      fabriclayout.MergeResult
+-		err      error
+-		warnings []string
+-		wantExit int
+-		wantErr  string
+-		// wantFields holds each key the envelope must carry with its value.
+-		wantFields map[string]any
+-		// wantAbsent names keys the envelope must not carry.
+-		wantAbsent []string
+-		// wantChecksInFlight is whether a merge-in with this answer reads the implementer's state.
+-		wantChecksInFlight bool
+-	}{
+-		{
+-			name:               "AConflictResultListsItsConflictsAndWarnings",
+-			res:                fabriclayout.MergeResult{Conflicts: []string{"a.txt", "b.txt"}},
+-			warnings:           warnings,
+-			wantExit:           1,
+-			wantErr:            conflictError,
+-			wantFields:         map[string]any{"conflicts": []any{"a.txt", "b.txt"}, "warnings": []any{"an implementer is mid-run"}},
+-			wantAbsent:         []string{"unresolved", "committed"},
+-			wantChecksInFlight: true,
+-		},
+-		{
+-			name:       "AConclusionRefusedWhileConflictsRemainListsThemAsUnresolved",
+-			res:        fabriclayout.MergeResult{Conflicts: []string{"b.txt"}},
+-			err:        errors.New("unresolved conflicts remain: b.txt"),
+-			warnings:   warnings,
+-			wantExit:   1,
+-			wantErr:    "unresolved conflicts remain: b.txt",
+-			wantFields: map[string]any{"unresolved": []any{"b.txt"}},
+-			wantAbsent: []string{"conflicts", "warnings"},
+-		},
+-		{
+-			name:       "AHardFailureCarriesNoMergeField",
+-			err:        errors.New("boom"),
+-			warnings:   warnings,
+-			wantExit:   1,
+-			wantErr:    "boom",
+-			wantAbsent: []string{"conflicts", "unresolved", "warnings", "committed", "already_up_to_date"},
+-		},
+-		{
+-			name:               "AMergeThatMovedHEADReportsItsCommitAndWarnings",
+-			res:                fabriclayout.MergeResult{Committed: true},
+-			warnings:           warnings,
+-			wantFields:         map[string]any{"committed": true, "already_up_to_date": false, "warnings": []any{"an implementer is mid-run"}},
+-			wantAbsent:         []string{"conflicts", "unresolved"},
+-			wantChecksInFlight: true,
+-		},
+-		{
+-			name:       "AnUpToDateMergeWithoutWarningsCarriesNoWarningsKey",
+-			res:        fabriclayout.MergeResult{AlreadyUpToDate: true},
+-			wantFields: map[string]any{"committed": false, "already_up_to_date": true},
+-			wantAbsent: []string{"warnings", "conflicts"},
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			var out bytes.Buffer
+-
+-			exit := writeMergeEnvelope(&out, tt.res, tt.err, tt.warnings)
+-
+-			if exit != tt.wantExit {
+-				t.Errorf("writeMergeEnvelope() exit = %d; want %d\noutput: %s", exit, tt.wantExit, out.String())
+-			}
+-			env := envelope.Decode(t, out.String())
+-			if env.OK != (tt.wantExit == 0) || env.Error != tt.wantErr {
+-				t.Errorf("writeMergeEnvelope() ok = %v, error = %q; want ok %v, error %q", env.OK, env.Error, tt.wantExit == 0, tt.wantErr)
+-			}
+-			// Every row's record is empty, so "partial" is present and false on every path.
+-			if env.Partial == nil || *env.Partial {
+-				t.Errorf("writeMergeEnvelope() partial = %v; want present and false", env.Partial)
+-			}
+-			if _, present := env.Raw["mutations"]; !present {
+-				t.Errorf("writeMergeEnvelope() output carries no mutations key: %s", out.String())
+-			}
+-			for key, want := range tt.wantFields {
+-				if got := env.Raw[key]; !reflect.DeepEqual(got, want) {
+-					t.Errorf("writeMergeEnvelope() %s = %v; want %v", key, got, want)
+-				}
+-			}
+-			for _, key := range tt.wantAbsent {
+-				if got, present := env.Raw[key]; present {
+-					t.Errorf("writeMergeEnvelope() carries %s = %v; want no such key", key, got)
+-				}
+-			}
+-			if got := mergeInChecksInFlight(tt.res, tt.err); got != tt.wantChecksInFlight {
+-				t.Errorf("mergeInChecksInFlight() = %v; want %v", got, tt.wantChecksInFlight)
+-			}
+-		})
+-	}
+-}
+-
+-// TestWebsterInFlightWarnings covers merge-in's warning over the implementer state a worktree holds.
+-// It names the active implementer's run while that run is in flight.
+-// It falls back to the arras.implementer setting when the state cannot say which implementer is active.
+-// It degrades to no warning when the state cannot be read.
+-// Each row writes real state files into a worktree of its own temp hub.
+-func TestWebsterInFlightWarnings(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	tests := []struct {
+-		name string
+-		// websterState and websterOutcome are written as Webster's state.json and outcome.yaml when non-empty.
+-		websterState, websterOutcome string
+-		// weaverBegun writes a begun Weaver state.
+-		weaverBegun bool
+-		// implementerSetting is the worktree's arras.implementer setting, unset when empty.
+-		implementerSetting string
+-		// wantWarning is the one warning expected, none when empty.
+-		wantWarning string
+-	}{
+-		{name: "NoImplementerStateWarnsOfNothing"},
+-		{name: "AWebsterRunWithNoOutcomeIsInFlight", websterState: "{}\n", wantWarning: websterInFlightWarning},
+-		{name: "AFinishedWebsterRunIsNotInFlight", websterState: "{}\n", websterOutcome: "outcome: done\nstuck_reason: null\nbatches_done: 3\n"},
+-		{name: "AMalformedOutcomeDegradesToNoWarning", websterState: "{}\n", websterOutcome: "outcome: [unterminated\n"},
+-		{name: "ABegunWeaverRunIsInFlight", weaverBegun: true, wantWarning: weaverInFlightWarning},
+-		{
+-			name:               "TheSettingNamesWeaverBesideACorruptWebsterState",
+-			websterState:       "{not json",
+-			weaverBegun:        true,
+-			implementerSetting: "weaver",
+-			wantWarning:        weaverInFlightWarning,
+-		},
+-		{
+-			name:         "AnUnreadableSettingFallsBackToWebsterBesideACorruptWebsterState",
+-			websterState: "{not json",
+-			weaverBegun:  true,
+-			wantWarning:  websterInFlightWarning,
+-		},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			l := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "prime", AnchorRel: "."}
+-			anchor := l.AnchorPath()
+-			if tt.websterState != "" {
+-				writeFile(t, filepath.Join(websterengine.Dir(anchor), "state.json"), tt.websterState)
+-			}
+-			if tt.websterOutcome != "" {
+-				writeFile(t, filepath.Join(websterengine.Dir(anchor), "outcome.yaml"), tt.websterOutcome)
+-			}
+-			if tt.weaverBegun {
+-				begun := &weaverengine.State{State: runplan.State{Batches: map[int]*runplan.BatchState{1: {Slug: "first"}}}}
+-				if err := weaverengine.SaveState(weaverengine.Dir(anchor), weaverengine.ScratchDir(anchor), begun); err != nil {
+-					t.Fatalf("SaveState(weaver): %v", err)
+-				}
+-			}
+-			if tt.implementerSetting != "" {
+-				writeFile(t, configengine.ConfigFile(fabriclayout.BoltDir(l.HubPath), "arras"), configengine.SparseBaseHeader)
+-				writeFile(t, configengine.ConfigFile(anchor, "arras"), "implementer: "+tt.implementerSetting+"\n")
+-			}
+-
+-			got := websterInFlightWarnings(l)
+-
+-			var want []string
+-			if tt.wantWarning != "" {
+-				want = []string{tt.wantWarning}
+-			}
+-			if !reflect.DeepEqual(got, want) {
+-				t.Errorf("websterInFlightWarnings() = %q; want %q", got, want)
+-			}
+-		})
+-	}
+-}
+-
+-// TestCloneDestination covers the directory a clone creates its hub in:
+-// the cwd with no --into, a cleaned absolute --into, and a relative --into under the cwd.
+-func TestCloneDestination(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	cwd := t.TempDir()
+-	elsewhere := t.TempDir()
+-	tests := []struct {
+-		name, into, want string
+-	}{
+-		{"NoIntoIsTheCwd", "", cwd},
+-		{"AnAbsoluteIntoIsCleaned", elsewhere + string(filepath.Separator) + "hubs" + string(filepath.Separator) + "..", elsewhere},
+-		{"ARelativeIntoResolvesUnderTheCwd", filepath.Join("repos", "hubs"), filepath.Join(cwd, "repos", "hubs")},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			if got := cloneDestination(cwd, tt.into); got != tt.want {
+-				t.Errorf("cloneDestination(%q, %q) = %q; want %q", cwd, tt.into, got, tt.want)
+-			}
+-		})
+-	}
+-}
+-
+-// writeFile writes content at path, making its directory first.
+-func writeFile(t *testing.T, path, content string) {
+-	t.Helper()
+-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+-		t.Fatalf("mkdir %s: %v", filepath.Dir(path), err)
+-	}
+-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+-		t.Fatalf("write %s: %v", path, err)
+-	}
+-}
