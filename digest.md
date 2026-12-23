@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:35:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:35:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 landing-fabric-cut-redo
+## landing-fabric-cut-redo
 
+- 12-23 07:35 settle by ly:RELAY: relayed ly:orch's answer to question #10941 to ly:landing-fabric-cut-redo:raddle, because the orch answered the forward of the question
 - 12-23 07:35 board-write by operator: replaced the decision record of T3 landing-fabric-cut-redo
 - 12-23 07:35 settle by ly:orch: decision add: Ten parts in place of fifteen, because The operator chose ten parts on 2026-12-23. Parts of one package must run in series, so fewer parts save five runs, while no review weighs more than about 3,400 net deleted lines.
 - 12-23 07:27 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
