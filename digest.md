@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:17:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:17:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-gatecli-tests
 
+- 12-23 19:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 19:17 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: the live farm flows already share one farm per group, and 34b2b4896 split them over two farms on purpose, since one farm made one long serial flow. F1 and F3 are fixed, no BLOCKING finding is open and the gate is green, so no fixer work is left.
 - 12-23 18:55 settle by ly:RELAY: relayed the answerer's answer to question #11210 to ly:cut-gatecli-tests:darn, because the answerer answered within the run's records
 - 12-23 18:55 settle by ly:RELAY: batched the held-turn notice #11211 of ly:cut-gatecli-tests:darn, because an answerer works on its question #11210
