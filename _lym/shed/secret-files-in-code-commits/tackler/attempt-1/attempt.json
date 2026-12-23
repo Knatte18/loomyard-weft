@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Burler-Review",
+    "history_length": 8,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "42621b583234602b609c11d4d31323e41cff17a1",
+    "branch": "secret-files-in-code-commits",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-23T18:51:06.86568877+01:00",
+  "deadline": "2026-12-23T19:01:06.86568877+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/secret-files-in-code-commits/_lym/shed/secret-files-in-code-commits/drive-reports/drive-envelope-20261223-185106-80f2.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/secret-files-in-code-commits/_lym/shed/secret-files-in-code-commits/drive-reports/drive-report-20261223-185106-3abe.md",
+  "strand_guid": "a34aab214a62587043a7a22a2a01777f"
+}
