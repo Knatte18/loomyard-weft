@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T18:48:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 farm-skips-run-b-followup-0332a0
-
-- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
-
 ## farm-skips-run-beside-farm
 
+- 12-23 18:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 18:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 18:47 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled: accept the gap. The figures after the change need this version installed, which no run agent can do; the scripted-farm rows of TestFallbacksOverAScriptedFarm prove the overlap and the subtest selection, the description says the effect on a real farm call is not measured, and the measurement is filed as follow-up. F1 and F3 to F10 are fixed, no BLOCKING finding is open and the gate passed on 4ad6c1472.
 - 12-23 18:10 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
 - 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: touches, because Names the files the change needs, so it and card-gate-stale-fixer-reply, which changes other files of the package, can run at the same time
 - 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
+
+## E2 farm-skips-run-b-followup-0332a0
+
+- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## rewrite-worker-points
 
