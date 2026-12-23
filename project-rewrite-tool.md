@@ -38,4 +38,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T36 | **lym rewrite file and finish: file the task, print the coordinator's spec, restart a lead and close the rewrite** | [`rewrite-file-finish`](design-rewrite-file-finish.md)<br>[Sketch](decision-rewrite-file-finish.md) | darn · light | T35 |  |  | 10m<br>3m | loom, docs, stencil, pattern, heddle |
+| T36 | `parked` **lym rewrite file and finish: file the task, print the coordinator's spec, restart a lead and close the rewrite**<br>• **Parked**: operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built | [`rewrite-file-finish`](design-rewrite-file-finish.md)<br>[Sketch](decision-rewrite-file-finish.md) | darn · light | T35 |  |  | 10m<br>3m | loom, docs, stencil, pattern, heddle |
