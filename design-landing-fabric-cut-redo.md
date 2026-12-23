@@ -1,6 +1,6 @@
 # Design a proper test cut of the landing, fabric and git packages
 
-`landing-fabric-cut-redo` · Task · sketch, testkit, landing, fabric, git · running · Raddle-Write
+`landing-fabric-cut-redo` · Task · sketch, testkit, landing, fabric, git · running · Raddle-File
 
 Decision record: [Sketch](decision-landing-fabric-cut-redo.md)
 
