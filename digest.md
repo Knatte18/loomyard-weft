@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-one-opt-in
 
+- 12-23 08:07 settle by ly:RELAY: dropped the run-watch item of peer-one-opt-in, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 08:07 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-23 08:07 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-23 08:06 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F3 (swap-back copy) was a true finding and D7 now answers it; findings fell from 26 to 3 and all three are fixed. No reviewer has read the round 2 fixes, the new key exchange in D3 among them, and the round is below the hard cap.
