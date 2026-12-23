@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:39:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:41:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-fabriccore-push-merge
+
+- 12-23 16:41 settle by ly:RELAY: started an answerer for question #11141 from ly:cut-fabriccore-push-merge:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 16:38 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:48 board-write by ly:orch: changed T20 cut-fabriccore-push-merge: body, because fault study verdict: keep D2 with two additions
 
 ## T33 lint-comment-length-and-names
 
@@ -13,11 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
 - 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
 - 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
-
-## cut-fabriccore-push-merge
-
-- 12-23 16:38 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:48 board-write by ly:orch: changed T20 cut-fabriccore-push-merge: body, because fault study verdict: keep D2 with two additions
 
 ## cut-gitrepo-writes-push
 
@@ -574,5 +575,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:53 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 16:52 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 16:50 board-write by operator: changed T20 tent-out-4-sessions: depends_on; changed T21 tent-out-5-rest: depends_on; removed T18 tent-out-2-machine; removed T19 tent-out-3-code-runs
-- 12-22 16:39 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 
