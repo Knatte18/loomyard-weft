@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:37:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:37:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-gitrepo-writes-push
@@ -523,6 +523,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 16:37 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 16:35 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T18 cut-gitrepo-writes-push: depends_on; changed T25 cut-landing-finalize-flow: depends_on; removed T6 beam-ready-own-squash-merge; removed T16 cut-gitrepo-dead-push-reads; removed T24 cut-teardown-tests; removed T7 rewrite-command
 - 12-23 16:18 board-write by operator: changed T16 cut-gitrepo-dead-push-reads: depends_on; changed T19 cut-fabriccore-small-tables: depends_on; changed T23 cut-fabriccli-flows: depends_on; changed T24 cut-teardown-tests: depends_on; changed T25 cut-landing-finalize-flow: depends_on; changed T9 remove-webster: depends_on; changed F1 test-cut-fault-study-decisions: depends_on; changed T3 secret-files-in-code-commits: depends_on; removed T10 test-cut-fault-study; removed T22 cut-fabriccli-tier0
 - 12-23 15:53 settle by ly:triage: the triage agent settled its line: tasks made: `secret-files-in-code-commits` (`secret-files-in-code-commits`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `secret-files-in-code-commits`, because Made the lone enhancement note secret-files-in-code-commits (now T3) a darn task of profile solid and released it, waiting on remove-webster and the five tasks its line item names. The cut-fabriccore-small-tables, cut-fabriccore-push-merge, cut-fabriccli-tier0 and cut-fabriccli-flows tasks record no touches, so those waits rest on the shared fabric label and the orch may want to fill their touches.
