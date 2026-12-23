@@ -1,11 +1,11 @@
 {
   "runGuid": "b2e7722097d70b9ebf6267135786c502",
   "planRecordsCommit": "faee0ee919b9b5a0ec8da1f1983553361f45b122",
-  "planFingerprint": "7c8eef6407751d6ad5efbb733be6bf4487da9a3b4a8727156e1f534dc48cac7a",
+  "planFingerprint": "eb35e5b668d07610a3b848dc478cf41ff9e0077af0518507ef34bce703ad0c22",
   "planFileHashes": {
     "00-overview.md": "4b4b1ff00e09251bda72b8b00988d917f69652756a67bd45f04e7259b584f155",
     "01-tailnet-node-id.md": "4f690234f079b4ce91142a13964c698075cf0ede72633baf46701f6daaa15a07",
-    "02-encrypted-peer-link.md": "a60a2b1bc7ef28f35534aa856077225eae2fd450c9b29414a740191b7b59fc19",
+    "02-encrypted-peer-link.md": "38f390f2d49823174fab35ba0f2f9cccc65c6d053efbe21a564c6af564402b40",
     "03-one-slot-pool.md": "7985dc231fd214f84e805e684fdfb5bf2756dcdbb6fd5ba19b82471ee88d244a",
     "04-join-with-a-role.md": "49ad33402acefca346949711d20e5c5d5e8e3aecef8eadc85019328f049709a0",
     "05-role-decides-runs.md": "7103f547bd1bbb20ae19c002eb2e1110b48634d05dfe58a9f3ae1f4cb79a64ef",
@@ -660,7 +660,7 @@
         "11-wsl-status-feed"
       ],
       "profile": "dag",
-      "estimate": 334426,
+      "estimate": 334462,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -676,7 +676,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 56716,
+        "read_union": 56752,
         "cards": [
           {
             "card": 11,
@@ -687,7 +687,7 @@
               "file:lymnet/farmserve/doc.go": 7428,
               "file:lymnet/peerengine/doc.go": 1548,
               "file:lymnet/peerservice/doc.go": 888,
-              "file:lymnet/tailnet/doc.go": 240,
+              "file:lymnet/tailnet/doc.go": 276,
               "file:pattern/PATTERN-lym-files.md": 2988,
               "file:pattern/PATTERN-peer-join.md": 684,
               "package:docs": 2000,
@@ -849,6 +849,37 @@
       "cardShas": [
         "e536817129717efaeadd18ce9d7e2693b6fd3c5d"
       ]
+    },
+    "2": {
+      "slug": "encrypted-peer-link",
+      "cards": [
+        "02-encrypted-peer-link"
+      ],
+      "cardHashes": {
+        "02-encrypted-peer-link": "38f390f2d49823174fab35ba0f2f9cccc65c6d053efbe21a564c6af564402b40"
+      },
+      "startSha": "e536817129717efaeadd18ce9d7e2693b6fd3c5d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-23T17:44:41Z",
+      "begunAt": "2026-12-23T17:44:41Z",
+      "endedAt": "2026-12-23T17:54:23Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-encrypted-peer-link",
+        "status": "done",
+        "head_sha": "0aede586e6df323bbcc483eb09941f4d76647a6c",
+        "deviations": [
+          "lymnet/farmwire/conn.go",
+          "lymnet/farmwire/messages.go",
+          "lymnet/peerservice/exchange.go",
+          "lymnet/peerservice/link.go",
+          "lymnet/peerservice/meeting_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "0aede586e6df323bbcc483eb09941f4d76647a6c"
+      ]
     }
   },
   "attempts": [
@@ -861,10 +892,21 @@
       "strandName": "ly:peer-join-and-roles:weaver",
       "outcome": "done",
       "beganAt": "2026-12-23T17:39:17Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/02-encrypted-peer-link-a1.yaml",
+      "strandGuid": "ccad9522592e1420c8af1b576ef39e51",
+      "strandName": "ly:peer-join-and-roles:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-23T17:44:41Z"
     }
   ],
   "batchEnds": {
-    "1": "e536817129717efaeadd18ce9d7e2693b6fd3c5d"
+    "1": "e536817129717efaeadd18ce9d7e2693b6fd3c5d",
+    "2": "0aede586e6df323bbcc483eb09941f4d76647a6c"
   },
-  "lastEnd": "e536817129717efaeadd18ce9d7e2693b6fd3c5d"
+  "lastEnd": "0aede586e6df323bbcc483eb09941f4d76647a6c"
 }

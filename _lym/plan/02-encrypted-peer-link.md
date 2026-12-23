@@ -2,16 +2,16 @@
 
 **Create:**
 - `lymnet/farmwire/peerproof.go`
-- `plan:lymnet/farmwire#PeerHandshake` -> `type PeerHandshake struct`
-- `plan:lymnet/farmwire#DialPeer` -> `func DialPeer(ctx context.Context, conn net.Conn, own PeerHello, random io.Reader, timing Timing) (*PeerHandshake, error)`
-- `plan:lymnet/farmwire#AcceptPeer` -> `func AcceptPeer(ctx context.Context, conn net.Conn, answer func(theirs PeerHello) (PeerHello, error), random io.Reader, timing Timing) (*PeerHandshake, error)`
-- `plan:lymnet/farmwire#PeerHandshake.Prove` -> `func (h *PeerHandshake) Prove(identify func(claimed ed25519.PublicKey) (ed25519.PrivateKey, error)) (*Conn, ed25519.PublicKey, error)`
-- `plan:lymnet/farmwire#PeerKey` -> `type PeerKey struct`
-- `plan:lymnet/farmwire#PeerProof` -> `type PeerProof struct`
-- `plan:lymnet/farmwire#PeerVerdict` -> `type PeerVerdict struct`
-- `plan:lymnet/farmwire#FramePeerVerdict` -> `const FramePeerVerdict FrameType = 31`
-- `plan:lymnet/peerengine#PeerPrivateKey` -> `func PeerPrivateKey(dirs Dirs, peer string) (ed25519.PrivateKey, error)`
-- `plan:lymnet/peerengine#PeerKeyText` -> `func PeerKeyText(key ed25519.PublicKey) (string, error)`
+- `lymnet/farmwire#PeerHandshake`
+- `lymnet/farmwire#DialPeer`
+- `lymnet/farmwire#AcceptPeer`
+- `lymnet/farmwire#PeerHandshake.Prove`
+- `lymnet/farmwire#PeerKey`
+- `lymnet/farmwire#PeerProof`
+- `lymnet/farmwire#PeerVerdict`
+- `lymnet/farmwire#FramePeerVerdict`
+- `lymnet/peerengine#PeerPrivateKey`
+- `lymnet/peerengine#PeerKeyText`
 
 **Edit:**
 - `lymnet/farmwire#PeerHello`

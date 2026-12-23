@@ -1,0 +1,28 @@
+status: OK
+head_sha: 0aede586e6df323bbcc483eb09941f4d76647a6c
+journal: |
+  Change description: no new top-level test function or test file. The one new test table is `relayCases`, run as three
+  subtests inside `TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending`, since no test of `lymnet/peerservice`
+  put a process between the two services. The gate's test-count baseline of `lymnet/peerservice` was raised for it.
+  The two services open with `farmwire.DialPeer` or `AcceptPeer`, then `Prove`; `Discovery.provePeer` in `exchange.go` drives both.
+  No caller sets `PeerHello.Asking` yet; `exchange` closes such a connection after the answering hello.
+  `readPeerOffer` takes the proved key in text form; on an open link that is `heldLink.publicKey` (`link.go`).
+  `FramePeerHello` (25) is no longer sent; its number stays taken. `FramePeerVerdict` is 31.
+  Meeting tests can route the dialling service through a relay with `startPairOnPort`.
+reads:
+  - path: lymnet/peerservice/exchange.go
+    holds: exchange, provePeer, answerPeer, peerKey, swapVerdicts, readPeerOffer, ownOffer, needsApproval, sendFrame and receiveFrame
+  - path: lymnet/farmwire/peerproof.go
+    holds: PeerKey, PeerProof, PeerVerdict, PeerHandshake, DialPeer, AcceptPeer and Prove
+  - path: lymnet/peerservice/link.go
+    lines: 122-279
+    holds: link, serveLink, dropLink and takeFrame, which reads a peer's fresh offers
+  - path: lymnet/peerengine/pending.go
+    lines: 145-247
+    holds: DiscoveryKey, the marks on keys and removePeerKey
+  - path: lymnet/peerengine/offer.go
+    lines: 280-400
+    holds: ensurePeerKey, PeerPrivateKey and PeerKeyText
+  - path: lymnet/peerservice/meeting_integration_test.go
+    lines: 106-200
+    holds: the pair helpers startPair, startPairOnPort, recheck and fire
