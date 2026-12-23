@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:32:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:32:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## script-entries
 
+- 12-23 20:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 20:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 20:32 board-write by operator: changed T3 script-entries: status running · Raddle-File → done
 - 12-23 20:32 settle by ly:RELAY: batched the held-turn notice #11246 of ly:script-entries:raddle, because its last question was answered at 2026-12-23T20:32:46Z and it has posted nothing since
