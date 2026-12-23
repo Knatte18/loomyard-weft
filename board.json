@@ -350,34 +350,6 @@
       "released": "2026-12-20T10:09:22Z"
     },
     {
-      "id": 3216,
-      "handle": "T9",
-      "slug": "machine-start-fa-followup-a9db22",
-      "title": "Gate peer start and the boot unit on an accepted hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-faults-are-infra-faults"
-      ],
-      "touches": [
-        "internal/peercli",
-        "internal/machinecli/farmserver.go",
-        "lymnet/peerengine"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "On a machine that serves no peer's hub, `lym peer start` (internal/peercli/start.go keepAndStart) still keeps and starts the own-user farm server and runs its swap probe, because it gates only on own-user mode and ServingOff. It exits non-zero when that start fails. The enabled farm-server unit (lymnet/farmserve/units.go OwnUserServerUnit, WantedBy=default.target) probes again at every boot. Neve is one such machine: it only uses septim as its farm and keeps its own swap file. There is a second gap: `lym machine start` now starts the server only while an approved peer has an accepted hub, and internal/peercli/approve.go starts no process. So a machine without a usable unit that approves its first hub gets no server until the next start. Wanted: gate keepAndStart's OwnUserServer start and unit keep on an accepted hub, as `lym machine start` now does. Also, have `lym peer approve` start the own-user server, or name `lym machine start` as its next step, when it adds the machine's first accepted hub. The machine-start-farm-on-non-farm run left this out because its Goal covers only `lym machine start`.\n\nThe arbiter of run machine-start-farm-on-non-farm left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap. The Goal covers only `lym machine start`, so `lym peer start`, the boot unit and `lym peer approve` stay as they are in this run, and the work goes to a follow-up note.\n",
-      "created": "2026-12-20T10:24:23Z",
-      "revised": "2026-12-20T10:24:57Z",
-      "released": "2026-12-20T10:25:01Z",
-      "profile": "light"
-    },
-    {
       "id": 3217,
       "handle": "T14",
       "slug": "heddle-launch-la-followup-a3d1c9",
