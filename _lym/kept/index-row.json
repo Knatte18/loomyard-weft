@@ -1,0 +1,16 @@
+{
+  "slug": "secret-files-in-code-commits",
+  "handle": "T3",
+  "title": "Refuse the push of a task branch that adds a secret file",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "77e79210aab029eb830d1947667d4aa356d49e60",
+  "landing_time": "2026-12-23T18:26:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
