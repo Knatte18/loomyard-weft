@@ -1,0 +1,14 @@
+{
+  "session_id": "2b8f1873-a7f0-4c19-9cc0-7e3b7475a264",
+  "row": "Describe",
+  "role": "describe",
+  "model": "claude-sonnet-5-6",
+  "engine": "claude",
+  "input_tokens": 30,
+  "cache_write_tokens": 77035,
+  "cache_read_tokens": 598711,
+  "output_tokens": 6489,
+  "cost_usd": 0.3174086,
+  "started": "2026-12-23T19:49:54Z",
+  "ended": "2026-12-23T19:51:28Z"
+}
