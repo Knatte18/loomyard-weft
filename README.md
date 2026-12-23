@@ -86,7 +86,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T24 | `draft` **pairteardown: extend the three tier2 flows, trim the tables over fakes and drop pairRemover** | [`cut-teardown-tests`](design-cut-teardown-tests.md)<br>[Sketch](decision-cut-teardown-tests.md) | darn · light | T10<br>T39 |  |  | 6h<br>6h | landing |
 | T25 | `draft` **landingshed: real-gate steps in TestFinalize_OverRealHub, and the Finalize tests they replace** | [`cut-landing-finalize-flow`](design-cut-landing-finalize-flow.md)<br>[Sketch](decision-cut-landing-finalize-flow.md) | darn · light | T10<br>T1<br>T6 |  |  | 6h<br>6h | landing |
 
-## [P0 Root: entries under no project](project-root.md) (18)
+## [P0 Root: entries under no project](project-root.md) (17)
 
 Owner `neve`
 
@@ -128,12 +128,6 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T2<br>T4<br>T21 |  |  | 3d<br>5m | gate, webster |
-
-### Operator steps (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Operator step for dobby-pass-wave-c21aa2-decisions, asked in question #10610** | [`step-dobby-pass-wave-c2-73038ac1`](design-step-dobby-pass-wave-c2-73038ac1.md) |  | 3d<br>3d |  |
 
 ### Sketches (1)
 
