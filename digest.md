@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:50:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:50:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-memory-test
+
+- 12-23 17:50 board-write by ly:orch: changed U1 septim-memory-test: body, title, because second toolchain crash on Septim the same day
+- 12-23 14:29 board-write by ly:triage: changed U1 septim-memory-test: triage_skip, because septim-memory-test is labelled user, which entry-types makes never a task, and its step needs the operator at the machine
+- 12-23 14:28 board-write by ly:orch: created U1 septim-memory-test (note), because a gate run on Septim crashed in the Go toolchain with a pointer one bit off, and only the operator can test the memory of that machine
 
 ## gate-outputs-agents-guess-at
 
@@ -377,11 +383,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
 - 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
 - 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
-
-## U1 septim-memory-test
-
-- 12-23 14:29 board-write by ly:triage: changed U1 septim-memory-test: triage_skip, because septim-memory-test is labelled user, which entry-types makes never a task, and its step needs the operator at the machine
-- 12-23 14:28 board-write by ly:orch: created U1 septim-memory-test (note), because a gate run on Septim crashed in the Go toolchain with a pointer one bit off, and only the operator can test the memory of that machine
 
 ## dobby-pass-wave-c21aa2-decisions
 
