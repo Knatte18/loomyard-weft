@@ -1,6 +1,6 @@
 # Rewrite a whole repository to new writing and coding rules, from one lym command
 
-`repo-rewrite` · Task · feature, loom, shuttle, lint, docs · starting · Seed-IDE
+`repo-rewrite` · Task · feature, loom, shuttle, lint, docs · starting · Open-IDE
 
 ## Wanted (operator, 2026-12-23)
 
