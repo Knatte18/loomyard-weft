@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:44:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:45:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## peer-one-opt-in
+## T7 peer-one-opt-in
 
+- 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: record_body_sha256, because The record covers the body; only the approval line was added after it
 - 12-23 08:44 run-start by ly:DOBBY: started the run's first pass
 - 12-23 08:44 board-write by ly:orch: changed T7 peer-one-opt-in: handle S1 → T7, kind note → task, recipe none → raddle, released, because Operator go-ahead 2026-12-23 after the walk-through
 - 12-23 08:44 board-write by ly:orch: changed S1 peer-one-opt-in: body, because The operator approved the revised Sketch for its raddle run
