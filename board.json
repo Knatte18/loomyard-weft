@@ -706,6 +706,34 @@
       "revised": "2026-12-23T18:04:00Z",
       "released": "2026-12-23T18:04:03Z",
       "profile": "light"
+    },
+    {
+      "id": 3296,
+      "handle": "T13",
+      "slug": "rewrite-leads-start-safely",
+      "title": "lym rewrite: let the coordinator start its leads, ask how many, and check their skills",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "cli",
+        "stencil"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "rewrite-rate-from-pilot"
+      ],
+      "touches": [
+        "contracts/specs/rewrite-coordinator-spec.md",
+        "contracts/stencils/engine"
+      ],
+      "isolated": false,
+      "brief": "The coordinator spec and the shell rule disagree on background starts, and nothing asks for the number of leads",
+      "body": "## Goal\n\nThe coordinator of `lym rewrite` can start its leads with no doubt about whether it may, how many, or whether they have their skills.\n\n## What was seen\n\n- `contracts/specs/rewrite-coordinator-spec.md` has each lead started with `lym shuttle run` as a background command,\n  while the coordinator's own prompt says `Never start a background or detached process from the shell`.\n  That rule stands in `contracts/stencils/engine/claude/edit-directive.md` and its codex counterpart.\n- The spec allows 6 leads at once unless the operator says otherwise, but never has the coordinator ask.\n- `lym shuttle run` skips a skill that does not load with a logged warning alone.\n  Commit `75213d1de`, which gave it `--skill`, says the flag was not tried against a real session.\n- No rewrite has been run with leads yet.\n\n## The change\n\n- Settle the two texts so that they agree:\n  the coordinator may start its leads, and knows by which means, such as the background mode of its shell tool.\n  Keep the rule against stray background processes for everything else.\n- The agreement with the operator in step 1 of the spec also settles how many leads run at once, with 6 as the default.\n- A lead checks that its skills are loaded before it starts a worker.\n  When one is missing, it starts none, writes which in its report and ends.\n- A round starts with one lead on one area.\n  The coordinator starts the others once that area's blocks pass their checks.\n",
+      "status": "draft",
+      "created": "2026-12-23T18:06:32Z",
+      "revised": "2026-12-23T18:06:32Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
