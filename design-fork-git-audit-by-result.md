@@ -1,6 +1,6 @@
 # Judge a review fork by what changed in the target, not by reading its shell commands
 
-`fork-git-audit-by-result` · Task · bug, burler, stencil · draft
+`fork-git-audit-by-result` · Task · bug, burler, stencil
 
 Depends on: [`code-review-skips-description`](design-code-review-skips-description.md), [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md)
 
