@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 06:27 UTC; every age below is as of then.
+Rendered 2026-12-23 06:28 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | `parked` **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• **Parked**: operator, 2026-12-22: the hub is paused; starts when the operator lifts the pause<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid |  | 1 |  | 14h<br>13h | shuttle, git, cli, docs |
+| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid |  | 1 |  | 14h<br>13h | shuttle, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
