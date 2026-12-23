@@ -1,14 +1,14 @@
 {
   "current_producer": "Finalize",
-  "state": "blocked",
-  "error": "landing stop: landing gate's only failures are test packages over their time budget, their cost baseline or their merge base's test count: github.com/Knatte18/loomyard/internal/fabricengine; the change under test edits the test or fixture files of github.com/Knatte18/loomyard/internal/fabricengine, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-c21aa2-decisions/.lym/verify/verify-14.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, to make a new test a row or an assertion of an existing table-driven test or flow, or, for a cost or a test count the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then run \"lym loom goto --to Finalize\" and \"lym loom resume\" in the task worktree; each package's budget finding line in the output names what rose",
-  "halt_kind": "budget-only",
-  "pending_by": "shed",
+  "state": "paused",
+  "error": "",
+  "entered_row": "Finalize",
   "pause_requested": false,
+  "pause_reason": "goto to Finalize by orch",
   "activity": {
     "now": "Finalize",
-    "last": "Finalize → stuck",
-    "wait": "landing stop: landing gate's only failures are test packages over their time budget, their cost baseline or their merge base's test count: github.com/Knatte18/loomyard/internal/fabricengine; the change under test edits the test or fixture files of github.com/Knatte18/loomyard/internal/fabricengine, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-c21aa2-decisions/.lym/verify/verify-14.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, to make a new test a row or an assertion of an existing table-driven test or flow, or, for a cost or a test count the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then run \"lym loom goto --to Finalize\" and \"lym loom resume\" in the task worktree; each package's budget finding line in the output names what rose"
+    "last": "Finalize → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -317,6 +317,13 @@
       "settle": "orch",
       "halts_at_row": 2,
       "halt": "Finalize/20261223T141552.780937612Z-4"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-23T14:16:11Z",
+      "by": "orch"
     }
   ],
   "product": {
