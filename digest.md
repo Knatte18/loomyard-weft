@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:56:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:57:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-fault-study
 
+- 12-23 13:57 settle by ly:RELAY: batched the held-turn notice #11023 of ly:test-cut-fault-study:darn, because an answerer works on its question #11021
 - 12-23 13:56 settle by ly:RELAY: started an answerer for question #11021 from ly:test-cut-fault-study:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, because short or holds other work back
 - 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
