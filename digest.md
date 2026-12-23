@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T15:10:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 compact-keeps-nothing-twice
+## compact-keeps-nothing-twice
 
+- 12-23 15:10 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:10 board-write by ly:orch: changed T3 compact-keeps-nothing-twice: released, status draft → none, because operator ordered the change, 2026-12-23
 - 12-23 15:10 board-write by ly:orch: created T3 compact-keeps-nothing-twice (task), because operator asked to clean up what a compact keeps twice, and to call the file the handoff
 
