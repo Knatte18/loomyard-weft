@@ -285,7 +285,7 @@
       "isolated": false,
       "brief": "A plain git push by an agent passes no secret check",
       "body": "## Seen\n\nlym's own push paths refuse a code commit that adds a secret file, since `secret-files-in-code-commits`.\nA run's agent can still push its worktree's commits with plain `git push`, which passes no lym check:\n`edit-directive.md` of both engines, under `contracts/stencils/engine/`, allows it.\nIn a public repository a secret pushed that way is out before any review.\n\n## Idea\n\nTake the push away from a run's agents, since lym pushes their commits anyway:\n\n- Drop the two sentences on pushing from both `edit-directive.md` files, and say that lym pushes the commits.\n- Refuse `git push` in the sessions of a run through a row of `internal/shellguard`,\n  reusing the reading of a git push command that `internal/shellguard/publish.go` has.\n  The refusal says that lym pushes the commits by itself.\n- Leave the orch, which pushes its own branch by hand, and the operator's own shell as they are.\n- Install no git hook.\n\n## To check\n\nFind any role of a run whose stencil needs a push of its own, such as a pull request's fixer, and give it a lym push that runs the check.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-23T17:42:11Z",
       "revised": "2026-12-23T17:42:50Z",
       "released": "2026-12-23T17:42:55Z",
