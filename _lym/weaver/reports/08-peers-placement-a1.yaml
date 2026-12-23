@@ -1,0 +1,19 @@
+status: OK
+head_sha: 9b4b9c1026e3bc1ca54c117a0207d853bd66c1ae
+journal: |
+  The card gate passed on head_sha, and TestPeerLinkFlows with the other live farm flows of internal/gatecli
+  passed in their own tier1 call (35 of 35).
+  Changes outside the card's targets: PeerChoice gained NotFarming, Blocking and Machine (the last set only with
+  PeerNotFarming or PeerBlocksUs); keptOffStays in internal/peercli/list.go now fills Farms and BlockedBy,
+  without which every hub would read as not farmed for. Live entries of ChoosePeer now carry Farms.
+  farm_test.go gained stopFarmingForUs and blockUs, and TestChoosePeerFarm's sendOff column became a `then` func.
+  farmkit.WriteSenderRecord already records every peer as farming for this machine, so no tier1 fixture needed an edit.
+reads:
+  - path: lymnet/farmcore/peers.go
+    lines: 10-205
+    holds: "PeerEntry, PeerFacts, the PeerBar values, PeerChoice and ChoosePeer"
+  - path: internal/gatecli/farmpeer.go
+    holds: "resolvePeer, choosePeerFarm, otherPeerLine and peerCause"
+  - path: internal/peercli/list.go
+    lines: 185-270
+    holds: "keptOffStays and noFarmCause"

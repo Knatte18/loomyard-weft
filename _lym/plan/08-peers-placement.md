@@ -1,8 +1,8 @@
 # Card 8 — The sender places a run by the peer's own half of the role
 
 **Create:**
-- `plan:lymnet/farmcore#PeerNotFarming` -> `const PeerNotFarming PeerBar = 7`
-- `plan:lymnet/farmcore#PeerBlocksUs` -> `const PeerBlocksUs PeerBar = 8`
+- `lymnet/farmcore#PeerNotFarming`
+- `lymnet/farmcore#PeerBlocksUs`
 
 **Edit:**
 - `lymnet/farmcore#PeerEntry`

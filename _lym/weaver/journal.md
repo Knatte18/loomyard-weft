@@ -140,3 +140,18 @@ Reads:
 - `lymnet/peerservice/meeting_integration_test.go` lines whole: pair, linkThrough and the scripted-relay subtests; only alpha dials
 - `lymnet/farmserve/pairings.go` lines 50-91: the way forward and warning for a pairing with no peer or origin; both name `lym peer join` alone
 - `internal/gatecli/farmpeerlink_integration_linux_test.go` lines 110-135, 553-583: TestPeerLinkFlows steps and the assertion on the server log
+
+## Batch 08-peers-placement, attempt 1
+
+The card gate passed on head_sha, and TestPeerLinkFlows with the other live farm flows of internal/gatecli
+passed in their own tier1 call (35 of 35).
+Changes outside the card's targets: PeerChoice gained NotFarming, Blocking and Machine (the last set only with
+PeerNotFarming or PeerBlocksUs); keptOffStays in internal/peercli/list.go now fills Farms and BlockedBy,
+without which every hub would read as not farmed for. Live entries of ChoosePeer now carry Farms.
+farm_test.go gained stopFarmingForUs and blockUs, and TestChoosePeerFarm's sendOff column became a `then` func.
+farmkit.WriteSenderRecord already records every peer as farming for this machine, so no tier1 fixture needed an edit.
+
+Reads:
+- `lymnet/farmcore/peers.go` lines 10-205: PeerEntry, PeerFacts, the PeerBar values, PeerChoice and ChoosePeer
+- `internal/gatecli/farmpeer.go`: resolvePeer, choosePeerFarm, otherPeerLine and peerCause
+- `internal/peercli/list.go` lines 185-270: keptOffStays and noFarmCause
