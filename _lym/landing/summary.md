@@ -1,34 +1,35 @@
 # Refuse a git commit that credits an LLM or links its session
 
-Every session lym starts, on Claude and on Codex, now refuses a `git commit` whose command text holds either of these lines, in any letter case:
+Agents add a `Co-Authored-By` line for Claude, or a `Claude-Session` link, to commit messages on their own,
+and the operator wants neither.
+Claude Code's `attribution` setting only drops its instruction to add the line, so it does not stop an agent that writes it.
+The line stays in history wherever an agent commits straight to a lasting branch.
 
-- a `Co-Authored-By` line naming Claude, Anthropic, Codex or OpenAI;
+A new `llm-credit` shell guard row in `internal/shellguard` refuses a `git commit` whose command text holds either:
+
+- a `Co-Authored-By` line naming Claude, Anthropic, Codex or OpenAI, or
 - a `Claude-Session` line.
 
-Agents added these lines on their own, and nobody wants them.
-The empty `attribution` setting only drops Claude Code's own instruction to add a line; it does not stop an agent that writes one.
-The lines stayed in history where an agent commits straight to a lasting branch.
-
-The refusal is a new row, `llm-credit`, in `internal/shellguard`.
-Its steer tells the agent to make the same commit again without the line.
-Its notice in the system prompt tells the agent never to add one.
+Matching ignores letter case and covers one or several `-m` flags, `--trailer`, and a heredoc in the same command.
+The refusal tells the agent to make the same commit again without the line,
+and the row's notice tells it never to add one.
+A `Co-Authored-By` line naming a person passes, as does a command that mentions such a line without committing.
+The row has no config key and is installed for every run, like the `git commit --amend` row.
 
 ## Design decisions
 
-- The row has two patterns that must both match: a `git commit` in command position, and the line anywhere in the same command text.
-  This covers one `-m`, several `-m`, `--trailer`, a heredoc and `$'...'`.
-- A command that first writes the message to a file by heredoc and then commits with `-F` is refused too, since the line stands in the command.
-- A message file is never read, so a line that stands only in a file given with `-F` passes.
-  So does a commit made inside a script, a git alias or `eval`.
-- The line must open after a newline, a quote or `--trailer`, so a message that mentions one mid-sentence passes.
-- A line naming a person passes, unless the name or address holds one of the four names as a word, such as Claude Monet.
-- A commit beside another command that holds such a line, such as a `grep` for it, is falsely denied.
-- The `--amend` row's reading of `git` and its flags moved into a function both rows use; what that row matches is unchanged.
-- No shipped stencil, spec or skill told an agent to add such a line, so none changed.
-- The credit block a landing appends is unchanged.
-
-`internal/shuttleengine/claudeengine/testdata/settings-golden.json` does not hold the new row.
-No Go file names it, so it was left as it is.
+- This is a command guard only.
+  It adds no git hook and changes no git config, and it never reads a message file.
+- It is a guardrail, not a barrier.
+  A line that stands only in a `-F` file passes, as does a commit made inside a script file or behind a git alias.
+  The comment on `llmCreditRow` lists the other forms that pass.
+- It accepts some false denies, also listed in that comment.
+  Examples are a co-author whose own name holds one of the four names as a word,
+  and a commit message that quotes such a line at the start of a line.
+- The commit match also reads past closed heredocs, so writing a message to a file and then committing it in one command
+  is refused when the heredoc holds the line.
+- The `--amend` row now shares its `git commit` matcher with the new row,
+  and the in-place edit match shares the heredoc prefix.
 
 ## Merge danger
 
