@@ -10,11 +10,11 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Actions: a board entry that runs a named script, such as a deploy, once the tasks it waits on have landed**<br>• A kind of its own on the board for scripts named in the hub config: it waits through depends_on, starts by itself, tells the orch how it went, and other entries can wait on it | [`script-entries`](design-script-entries.md) | motif · solid |  | 1 |  | 1m<br>0m | landing, dobby, board, batten |
+| T3 | **Actions: a board entry that runs a named script, such as a deploy, once the tasks it waits on have landed**<br>• A kind of its own on the board for scripts named in the hub config: it waits through depends_on, starts by itself, tells the orch how it went, and other entries can wait on it | [`script-entries`](design-script-entries.md) | motif · solid | starting · Worktree-Create | neve |  | 2m<br>0m | landing, dobby, board, batten |
 
 ## Layer A (2)
 
