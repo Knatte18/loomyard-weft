@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:40:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:45:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-trial
+
+- 12-23 18:45 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 17:40 run-start by ly:DOBBY: started the run's first pass
+- 12-23 17:40 board-write by ly:orch: changed T9 rewrite-trial: released, status draft → none, because operator said start T9
+- 12-23 17:38 board-write by ly:orch: changed T9 rewrite-trial: body, brief, title, touches, because operator asked to try the rewrite on one package first
+- 12-23 17:38 board-write by ly:orch: created T9 rewrite-trial (task)
 
 ## T3 beam-starts-pr-off
 
@@ -178,13 +186,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:25 board-write by operator: replaced the decision record of T5 peer-join-and-roles
 - 12-23 17:25 settle by ly:orch: decision add: The farm keeps its check of the hub until D7 replaces it (plan review round 1, F2); Proved keys of unrecorded callers stay outside the cap, and the plan says so (plan review round 1, F8), because This record keeps the text of PATTERN-gate-farm in this part, and that entry has both machines approve the hub at every lease. D2 leaves the new check of the hubs the link names to D7, which is no leave to run without a check until then.; D4 already settles which keys go. A cap on proved keys would let a flood of callers push out the key of a real machine, which then needs lym peer forget by hand. Such a caller gains no entry, no run and no mail; what it can do is leave small files, and the plan must state that plainly in place of a bound that does not hold.
 - 12-23 17:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## rewrite-trial
-
-- 12-23 17:40 run-start by ly:DOBBY: started the run's first pass
-- 12-23 17:40 board-write by ly:orch: changed T9 rewrite-trial: released, status draft → none, because operator said start T9
-- 12-23 17:38 board-write by ly:orch: changed T9 rewrite-trial: body, brief, title, touches, because operator asked to try the rewrite on one package first
-- 12-23 17:38 board-write by ly:orch: created T9 rewrite-trial (task)
 
 ## landing-solo-paths-and-outage
 
