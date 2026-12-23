@@ -67,7 +67,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **One away button that both the auto mode and Slack follow**<br>• While the operator is away the orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; the bar shows RC, slack, auto and away as separate controls | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) |  | 20m<br>20m | slack, orch, reed, dobby |
+| F1 |  | **One away button that both the auto mode and Slack follow**<br>• While the operator is away the orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; the bar shows RC, slack, auto and away as separate controls | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) |  | 21m<br>21m | slack, orch, reed, dobby |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (3)
 
@@ -95,7 +95,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate**<br>• A landing gate waits 40 to 56 seconds after the farm part, mostly for tests the farm cannot run | [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 38m<br>38m | gate, farm |
-| T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | starting · Open-Window | neve |  | 0m<br>0m | workspaces, config |
+| T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | starting · Seed-IDE | neve |  | 0m<br>0m | workspaces, config |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3d<br>1h | gate, weaver |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 1h<br>1h |  |
 

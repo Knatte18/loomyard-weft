@@ -1,6 +1,6 @@
 # A new project starts with pull requests off
 
-`beam-starts-pr-off` · Task · enhancement, workspaces, config · starting · Open-Window
+`beam-starts-pr-off` · Task · enhancement, workspaces, config · starting · Seed-IDE
 
 ## What was seen
 
