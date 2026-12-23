@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:35:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:35:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 cut-landing-pr-c-followup-fb9ab2
+
+- 12-23 19:35 board-write by ly:triage: changed T4 cut-landing-pr-c-followup-fb9ab2: body, handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cut-landing-pr-c-followup-fb9ab2: an enhancement note becomes a darn task of profile light by lym board entry-types
+- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
 
 ## cut-landing-pr-config
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:09 run-start by ly:DOBBY: started the run's first pass
 - 12-23 16:49 board-write by ly:orch: changed T27 cut-landing-pr-config: depends_on, because both change the Describe tests in internal/landingshed
 - 12-23 15:48 board-write by ly:orch: changed T27 cut-landing-pr-config: body, because fault study verdict: keep D2 with two additions
-
-## E2 cut-landing-pr-c-followup-fb9ab2
-
-- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
 
 ## lint-static-limits-before-commit
 
