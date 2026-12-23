@@ -1052,10 +1052,6 @@
     "scr:skill-text-fixes": {
       "handle": "T1",
       "state": "done"
-    },
-    "scr:skills-new-texts": {
-      "handle": "T1",
-      "state": "done"
     }
   },
   "draft_status": true
