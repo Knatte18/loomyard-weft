@@ -44,7 +44,8 @@ The way forward it names: say what the code itself does, or drop the name.
 
 ## Held against scribe's rules
 
-The operator said on 2026-12-23 that scribe's rewrite of its skills is not finished.
+The operator said on 2026-12-23 that scribe's rewrite of its skills is not finished, and that they say when it is.
+This task stays a draft until then: release it only on the operator's word that scribe is finished.
 Hold both findings against the finished `code-quality` and `golang-code` skills before this is built:
 where a rule there allows a comment a finding would flag, the limit or the exemption follows scribe.
 
