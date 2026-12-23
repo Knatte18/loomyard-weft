@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:51:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:51:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T24 cut-teardown-tests
+## cut-teardown-tests
 
+- 12-23 15:51 settle by ly:RELAY: recorded the answerer's decision "Measurement calls under D12, and D2 with the fault study's two additions" on question #11108 from ly:cut-teardown-tests:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record D12 (before and after figures, `--no-carry --tier 1`, the `--tier 2` run for T1 and T2, "The writer cuts further"). Decision record Constraints: "A run may run `lym gate test` on the named package `internal/pairteardown` at tier2, never the whole tier." Decision record "Added after Discussion (parent, 2026-12-23)": "If its verdict asks for a change to D2, the parts are changed before they are released." Decision record Acceptance criteria: a kept test off D4's list is named in the change description with its risk. Board entry cut-teardown-tests, "## Changes to D2": "These win over D2 and over any fate of a test that the record gives under it." docs/research/test-cut-fault-study.md, "Verdict on the standard for the next cut".
 - 12-23 15:51 board-write by operator: changed T24 cut-teardown-tests: record_body_sha256; replaced the decision record of T24 cut-teardown-tests
 - 12-23 15:50 settle by ly:RELAY: started an answerer for question #11108 from ly:cut-teardown-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 15:47 board-write by ly:orch: changed T24 cut-teardown-tests: body, because fault study verdict: keep D2 with two additions
