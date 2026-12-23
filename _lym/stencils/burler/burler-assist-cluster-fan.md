@@ -8,7 +8,7 @@
      {{.fan_member}} is the word for one member of the fan;
      {{.lens_report_path}} is the path each subagent's report is saved at;
      and {{.lens_report_spec_path}} is the deployed spec of that report's format.
-lym-stencil: sha256=ee9a768beeac032f753836e875515c60dc511e4d8057c06e3b98a787c51d12cc build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
+lym-stencil: sha256=23988a8fcb97d404ee512cece30e28e80ad954034be21f2f6fe55ce212071ca7 build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
 This is a cluster round: after exploring the target fully, run one subagent per lens listed here, inside this one turn.
 
 Lenses for this round:
@@ -26,5 +26,5 @@ While the subagents run, YOU (the handler) do your own HOLISTIC review: what no 
 {{template "fan-fragment-run"}}
 These lens reports are part of your write surface, beside your report, as the write-surface rules in your prompt name them.
 
-Consolidation: judge every subagent finding and your own holistic findings with EQUAL skepticism, dedup findings that describe the same defect across lenses, tag every kept finding's frontmatter with an `origin:` key (`lens:<name>` or `handler`; a finding that raises the plan executor's halt reason keeps `origin: webster` instead, and a `decision`-class finding that records an undriven or WARN focus entry keeps `origin: focus`), move false positives to a `## Rejected` prose section below the frontmatter with a one-line reason each, and order kept findings by severity.
+Consolidation: judge every subagent finding and your own holistic findings with EQUAL skepticism, dedup findings that describe the same defect across lenses, tag every kept finding's frontmatter with an `origin:` key (`lens:<name>` or `handler`; a `decision`-class finding that records an undriven or WARN focus entry keeps `origin: focus`), move false positives to a `## Rejected` prose section below the frontmatter with a one-line reason each, and order kept findings by severity.
 The consolidated report is your ONE report, and the review is complete once it is fully written to disk.

@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=89c98f10be0113ee8234aa148ae73e260e1dd30ce00258ffbafd33200c388b43 build=fef55f16b83e6ef41520c5aa84d2e6e137be09ff time=2026-11-17T06:34:45Z -->
+<!-- lym-stencil: sha256=a1f4edde2a3ae320866ccf4893341d3ae1390e4c3d097e0ff4776b018e81792a build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
 
 ## Goal
 
@@ -22,10 +22,8 @@ Run each of these once from the repository root, before you read anything else:
   Its header names each table and column.
 - `tools/tokencount/tokencount.sh -out {{.report_dir}}/tokencount.md {{.run_slugs}}`
   writes each run's cost per segment and part.
-- `tools/forkaudit/forkaudit.sh --runs {{.run_list}} --out {{.report_dir}}/forkaudit.md --work .scratch/forkaudit`
-  writes what the Webster implementer forks read; a run with no Webster fork matches none.
 
-Keep every file they write beside the report, and remove `.scratch/forkaudit` after.
+Keep every file they write beside the report.
 When a script fails, say so in the report with its error, and work from the figures the others gave.
 
 ## 2. The reading

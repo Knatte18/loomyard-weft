@@ -4,7 +4,7 @@
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills.
      ReadRubric fills gate_tiers from the hub's gate.yaml tiers and gate lists, or with none.
      internal/stencil's StripLeadingComment removes this leading comment before either consumer sees it.
-lym-stencil: sha256=35507607fdbfb64ecac732bafe4bab2e8ec3c6df24f54e9c1369e485f06147b0 build=ee855466727454189d0bdca911ba1ac9c4546f6d time=2026-12-19T15:38:25Z -->
+lym-stencil: sha256=ae7e99a7ebd70f50fd35654202406a7f982c39c8c072b7b374cedf8de7679c35 build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
 
 # Plan-Review rubric
 
@@ -14,7 +14,7 @@ they are out of scope, and a finding raised against one is never legitimate.
 
 The format contract, and the Card model it implements, are both `{{.specs_dir}}/loom/loom-plan-spec.md`, and `{{.specs_dir}}/loom/loom-plan-checks-spec.md` lists the contract's validation checks.
 This rubric points at them and restates neither.
-The mechanical checks over that contract are already enforced by this round's own gate over this round's own output — every check but `plan-unapproved` and `delete-target-gone` — while `plan-unapproved` is enforced at no row at all, resting on the review segment's own approve seam failing loudly if ever wired nil, and `delete-target-gone` fires only at Webster's dispatch, after this round.
+The mechanical checks over that contract are already enforced by this round's own gate over this round's own output — every check but `plan-unapproved` and `delete-target-gone` — while `plan-unapproved` is enforced at no row at all, resting on the review segment's own approve seam failing loudly if ever wired nil, and `delete-target-gone` fires only at Weaver's dispatch, after this round.
 
 `Plan-Review` is the LLM producer, not the mechanical one — over-flagging is a judgment failure mode a mechanical producer, which has only checks and never judgment, cannot exhibit.
 Sitting behind a mechanical gate over this round's own output makes this gate's over-flagging surface larger than that of a gate with no validator ahead of it, not smaller.
@@ -25,9 +25,9 @@ It appears in neither the artifact list nor the answer key, and it must not be r
 
 ## Write surface
 
-{{.webster_record}}
+{{.run_record}}
 
-`none` means webster has begun no batch, and no card is frozen.
+`none` means Weaver has begun no batch, and no card is frozen.
 Otherwise a done card is frozen: a fix never edits its file.
 `00-overview.md` outside its Card Index is frozen too, since it carries the plan's integration verify: a fix edits only its Card Index, and the gate refuses any other edit to it.
 On a run with no recorded overview frame and no baseline copy to take it from, the gate refuses every edit to `00-overview.md`, so a card-set change there needs a fresh run.
@@ -40,7 +40,7 @@ Do not flag any of the following as a finding:
 
 - **Anything this round's own gate already checks.**
   Every check ID `{{.specs_dir}}/loom/loom-plan-checks-spec.md` lists is enforced deterministically by this round's own gate over this round's own output, except `plan-unapproved`, which is enforced at no row at all, resting on the review segment's own approve seam failing loudly if ever wired nil, and `delete-target-gone`.
-  `delete-target-gone` fires only at Webster's dispatch, after this round, so no plan this round reviews can carry it.
+  `delete-target-gone` fires only at Weaver's dispatch, after this round, so no plan this round reviews can carry it.
   Re-deriving any of them here is duplicated work whose only possible outcome is disagreement with the gate.
 - **A missing `Produces` field, or an incomplete `Uses` list read as a dependency list.**
   Dependency edges are derived from a card's `Uses` intersected against every other card's target list, and declared by its `**After:**` field.

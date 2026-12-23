@@ -5,7 +5,7 @@
      It declares no marker and must stay marker-free.
      Like the driver stencil, it names no recipe and no recipe-owned command.
      Refusal text and its ways forward live in the refusal messages, never restated here.
-lym-stencil: sha256=a99507861890d5b27bac4e7d775c12e6561f5f4845bb890ce7d4f431227bc05a build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
+lym-stencil: sha256=b58db776ae0204adc641ef3b55422587793a39e273f70ef757ae639cc5baf6ff build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
 
 # Repair guide for a stopped run
 
@@ -34,7 +34,7 @@ A crash window outside this list, or one no `lym` verb can repair, escalates by 
 
 Prefer not to merge the parent into a task worktree while its in-flight producer is still running;
 when a parent fix is needed mid-run, `lym fabric merge-in` is survivable and will warn.
-Only a clean merge survives: a conflicted merge-in, once resolved, is refused by record-batch until HEAD returns to the batch report's `head_sha`.
+A merge-in made after the running attempt reported survives only when it is a clean merge: one whose conflicts were resolved by hand fails that attempt.
 
 Traces can be swept before a later read, so each repair record copies the trace lines it acted on.
 

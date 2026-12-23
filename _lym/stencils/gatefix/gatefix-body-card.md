@@ -1,14 +1,14 @@
-<!-- This is the job body of the cold fixer for a Webster card gate's red `lym gate test --gate card` call.
+<!-- This is the job body of the cold fixer for a card gate's red `lym gate test --gate card` call.
      internal/gatefixer's RenderPrompt joins it behind the shared cold frame gatefix-frame-cold and fills it via internal/stencil.
      Its markers are required top-level {{.X}} substitutions ({{.card_ids}}, {{.gate_call}}, {{.earlier_commits}}),
      and stencil.FillOptional requires each to be non-empty; the fix-rules fragment it includes adds {{.worktree_root}}.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=607af5e504d3924a7226873dc787c23c81e504f21e9a496eaca125b76a04a93d build=10a80ec9a514253254384bea069ef9e224b71a1b time=2026-12-18T17:40:13Z -->
+lym-stencil: sha256=d64d22ee1db8de661ae1984308190d599bb132d7ac8816756e1e4a19ae6e7282 build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
 
 ## The failure
 
-An implementer fork's card gate call failed, and the report names each failure.
-The fork is implementing the card or cards `{{.card_ids}}` of the plan, and it has not committed them yet: their uncommitted change is in the worktree.
+An implementer's card gate call failed, and the report names each failure.
+The implementer is building the card or cards `{{.card_ids}}` of the plan, and it has not committed them yet: their uncommitted change is in the worktree.
 You fix the code the failures point at.
 
 ## The earlier commits
@@ -17,21 +17,21 @@ The task branch already holds these commits beyond its parent branch, oldest fir
 
 {{.earlier_commits}}
 
-A failure in code the fork's uncommitted diff does not touch often comes from one of them.
+A failure in code the implementer's uncommitted diff does not touch often comes from one of them.
 Read such a commit with `git show <commit>` before you change the code it touched.
 
 ## The rules
 
 {{template "gatefix-fragment-fix-rules"}}
-- Read the card file or files under `_lym/plan/` that the ids name, and the worktree's uncommitted diff, before you change anything: the card says what the change is for, and the diff says what the fork has done so far.
-- Commit only each edit you make to a file outside the fork's uncommitted diff, the files `git status` listed before your first edit.
+- Read the card file or files under `_lym/plan/` that the ids name, and the worktree's uncommitted diff, before you change anything: the card says what the change is for, and the diff says what the implementer has done so far.
+- Commit only each edit you make to a file outside the implementer's uncommitted diff, the files `git status` listed before your first edit.
   Stage those files by path with `git add <path>...`, never with `-A`, `-u` or a directory:
-  those take the fork's card work into your commit.
-  The fork's card commit then holds only the card's work,
+  those take the implementer's card work into your commit.
+  The implementer's card commit then holds only the card's work,
   and an edit you leave uncommitted outside that diff fails the card gate call.
 {{template "gatefix-fragment-commit-subject"}}
-- Leave uncommitted each edit you make to a file the fork's uncommitted diff already touches:
-  it is the card's work, which the fork reads and commits.
+- Leave uncommitted each edit you make to a file the implementer's uncommitted diff already touches:
+  it is the card's work, which the implementer reads and commits.
 - Re-run only each check that failed, as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
   The report heads each failed run with its label, such as `tier0`, `vet tier1`, `build` or `lint comments`, and the label decides the re-run:
   - A failed C# test of a `tier<N>` run: `lym gate test --tier <N> <its test project> -- --filter 'FullyQualifiedName~<its name without arguments>'`.
