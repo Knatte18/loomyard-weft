@@ -1,6 +1,6 @@
 # Switch the language presets and hub configs to the new scribe skill names
 
-`scribe-skill-switch` · Task · enhancement, profiles, reconcile, stencil, docs · starting · Worktree-Create
+`scribe-skill-switch` · Task · enhancement, profiles, reconcile, stencil, docs · starting · Seed-Child
 
 Depends on: `scr:skills-new-texts`
 
