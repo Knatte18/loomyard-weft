@@ -9793,3 +9793,4 @@
 {"time":"2026-12-23T17:37:50.021027589Z","id":"cdd7392f9dce32c8","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"gate.gates.webster.scope diff → absent in the default layer","why":""}
 {"time":"2026-12-23T17:37:50.02102759Z","id":"248f21c8ea975baa","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"gate.gates.webster.tiers [0 1] → absent in the default layer","why":""}
 {"time":"2026-12-23T17:37:50.021027591Z","id":"a7a72f2751545ab4","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"profiles.lean.arras.arras.implementer weaver → absent in the default layer","why":""}
+{"time":"2026-12-23T17:38:18.084159227Z","id":"41afe4b8e05aef0b","machine":"neve","actor":"ly:orch","handle":"T8","slug":"card-gate-stale-fixer-reply","kind":"board-write","what":"changed T8 card-gate-stale-fixer-reply: labels","why":"Webster is removed; Weaver runs the card gate now"}
