@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e4aa7662680c02227e94397c9f188602",
+    "sessionId": "5cb96829-e3c7-4d53-831d-1525abfce3fe",
+    "engine": "claude",
+    "spawnedAt": "2026-12-23T15:47:59Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/.lym/shuttle/f2604548d461fa0cec9e67f5ebf8612d",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/.lym/shuttle/f2604548d461fa0cec9e67f5ebf8612d/events.jsonl",
+    "eventsOffset": 2252,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-23T15:50:37Z",
+    "verdict": "terminal"
+  }
+]
