@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:52:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:52:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 fork-git-audit-by-result
 
+- 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: released, status draft → none, because triage of bug note fork-git-audit-by-result: no feature label and no operator hold
 - 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: depends_on, because the waits the triage line names for note fork-git-audit-by-result
 - 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note fork-git-audit-by-result: a bug becomes a darn task; solid because it changes what a safety audit of review forks lets through
 - 12-23 17:51 board-write by ly:orch: created B1 fork-git-audit-by-result (note), because two false halts within 15 minutes, in retro-reads-every-account and secret-files-in-code-commits
