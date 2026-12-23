@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:20:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:21:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## secret-files-in-code-commits
+
+- 12-23 18:21 settle by arbiter: circling accept: Code-Bouncer round 1, because F11 ruled: the gap of an agent's own plain git push is accepted for this task; the board entry allows leaving it open when reported, the change description reports it, and task run-agents-push-through-lym closes it. F1 and F2 are verified closed, the gate is green, and no fixer work is left.
+- 12-23 17:51 settle by tackler: driver restep at failed of Code-Burler-Review: tackler resume, to Code-Burler-Review
+- 12-23 17:51 settle by tackler: driver spawn at failed of Code-Burler-Review: tackler spawned, to attempt-1
+- 12-23 17:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 17:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: released, status draft → none, because triage: darn task made by the triage agent, no feature label, no operator hold
+- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
+- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
+- 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
 
 ## F1 away-for-auto-and-slack
 
@@ -86,18 +99,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: depends_on, because the waits the triage line names for note fork-git-audit-by-result
 - 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note fork-git-audit-by-result: a bug becomes a darn task; solid because it changes what a safety audit of review forks lets through
 - 12-23 17:51 board-write by ly:orch: created B1 fork-git-audit-by-result (note), because two false halts within 15 minutes, in retro-reads-every-account and secret-files-in-code-commits
-
-## secret-files-in-code-commits
-
-- 12-23 17:51 settle by tackler: driver restep at failed of Code-Burler-Review: tackler resume, to Code-Burler-Review
-- 12-23 17:51 settle by tackler: driver spawn at failed of Code-Burler-Review: tackler spawned, to attempt-1
-- 12-23 17:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 17:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 17:29 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: released, status draft → none, because triage: darn task made by the triage agent, no feature label, no operator hold
-- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
-- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
-- 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
 
 ## T2 retro-reads-every-account
 
