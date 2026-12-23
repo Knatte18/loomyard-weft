@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:18:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:24:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## session-windows-and-env
@@ -289,7 +289,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P2 tenter-out-of-loomyard
 
 - 12-23 07:46 board-write by ly:orch: removed P2 tenter-out-of-loomyard, because The operator asked for it on 2026-12-23: every part has landed and main holds no tenter code
-- 12-22 15:24 board-write by ly:orch: created P2 tenter-out-of-loomyard (project), because Operator 2026-12-22: a new project to remove tenter from Loomyard
 
 ## T7 no-llm-line-in-commits
 
@@ -473,40 +472,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 tenting-removal
 
 - 12-22 15:37 board-write by ly:orch: removed E2 tenting-removal, because Operator 2026-12-22: started, as the five tent-out tasks
-- 12-22 15:24 board-write by ly:orch: changed E2 tenting-removal: body, brief, project none → tenter-out-of-loomyard, because Operator 2026-12-22: the note for the removal goes in the new project, in steps
 
 ## E3 comment-cleanup
 
 - 12-22 15:37 board-write by ly:orch: changed E3 comment-cleanup: depends_on, because tenting-removal became five tasks; the last one ends it
 
-## P7 closed-area
-
-- 12-22 15:24 board-write by ly:orch: removed P7 closed-area, because Operator 2026-12-22: tenter goes out of Loomyard; the project that brought it in is deleted
-
-## tenter-start-label-attribution
-
-- 12-22 15:23 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:23 board-write by ly:orch: removed T11 tenter-start-label-attribution, because Operator 2026-12-22: dropped, since tenter is being removed from Loomyard
-- 12-22 15:23 settle by ly:orch: cancel --remove, because Operator 2026-12-22: drop it; tenter is being removed from Loomyard, and this run labels starts of the old tenter
-- 12-22 15:23 board-write by operator: changed T11 tenter-start-label-attribution: status halted · Finalize → draft
-- 12-22 15:22 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## T17 dobby-pass-wave-followup-b9e723
-
-- 12-22 15:23 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: depends_on, because Operator 2026-12-22: the tenter label task is dropped
-
-## T15 dobby-pass-wave-followup-ac39a7
-
-- 12-22 15:23 board-write by ly:orch: changed T15 dobby-pass-wave-followup-ac39a7: depends_on, because Operator 2026-12-22: the tenter label task is dropped
-
-## board-skill-without-policy
-
-- 12-22 15:19 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:19 board-write by ly:orch: changed T7 board-skill-without-policy: released, status draft → none, because The operator asked for its release in chat 2026-12-22
-- 12-22 15:19 board-write by ly:orch: created T7 board-skill-without-policy (task), because The operator approved it in chat 2026-12-22; gates run on Neve since the farm is down
-
 ## Events with no entry
 
+- 12-23 15:24 board-write by operator: changed T5 peer-join-and-roles: depends_on; removed T13 session-windows-and-env; removed T9 farm-window-says-nothing
 - 12-23 15:18 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 15:09 board-write by operator: changed T32 rust-preset-skills: depends_on; removed T3 scribe-skill-switch
 - 12-23 14:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
