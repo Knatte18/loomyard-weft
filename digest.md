@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:48:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:48:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-skips-run-beside-farm
@@ -644,6 +644,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 18:48 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-23 18:48 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-skips-run-b-followup-0332a0, because the note-to-task row gives the module the line's notes
 - 12-23 18:40 board-write by operator: changed T7 lint-static-limits-before-commit: depends_on; changed T11 cut-gatecli-tests: depends_on; removed T8 card-gate-stale-fixer-reply
 - 12-23 18:31 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
