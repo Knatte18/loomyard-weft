@@ -1,6 +1,6 @@
 # Keep nothing twice across a compact, and call the orch file the handoff
 
-`compact-keeps-nothing-twice` · Task · enhancement, orch, stencil · running · Drift-Await
+`compact-keeps-nothing-twice` · Task · enhancement, orch, stencil · running · Drift-Expect
 
 ## Why
 
