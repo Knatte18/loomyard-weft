@@ -2,8 +2,6 @@
 
 `run-agents-push-through-lym` · Task · enhancement, process, stencil, fabric
 
-Depends on: [`peer-join-and-roles`](design-peer-join-and-roles.md)
-
 ## Seen
 
 lym's own push paths refuse a code commit that adds a secret file, since `secret-files-in-code-commits`.

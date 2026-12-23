@@ -2,7 +2,7 @@
 
 `rust-preset-skills` · Task · enhancement, profiles, docs
 
-Depends on: [`peer-join-and-roles`](design-peer-join-and-roles.md), [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md), [`farm-starts-own-server`](design-farm-starts-own-server.md), [`peer-lan-and-relay`](design-peer-lan-and-relay.md), [`farm-hub-one-switch`](design-farm-hub-one-switch.md)
+Depends on: [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md), [`farm-starts-own-server`](design-farm-starts-own-server.md), [`peer-lan-and-relay`](design-peer-lan-and-relay.md), [`farm-hub-one-switch`](design-farm-hub-one-switch.md)
 
 ## What was seen
 

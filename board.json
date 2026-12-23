@@ -109,7 +109,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "peer-join-and-roles",
         "peer-carried-farm-runs",
         "farm-starts-own-server",
         "peer-lan-and-relay",
@@ -129,38 +128,6 @@
       "profile": "light"
     },
     {
-      "id": 3267,
-      "handle": "T5",
-      "slug": "peer-join-and-roles",
-      "title": "One opt-in per machine: lym peer join with a role, and peers learned over the tailnet or SSH",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "gate",
-        "creel",
-        "process",
-        "claude",
-        "heddle",
-        "docs",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: Today's peer record, offers, approvals and peer link in lymnet/peerengine and lymnet/peerservice, and the refusals farm-faults-are-infra-faults leaves in internal/gatecli and lymnet/farmcore.\nToday's carriers of gate runs stay as they are in this part: the farm server's dial to the hub listener, the login to the farm user and the own-user relay session per hub. The role alone decides which peers they serve, and the link keeps naming what they read, such as the listener's address, until peer-carried-farm-runs replaces them.\nThe four gate.farm keys keep their meaning until farm-hub-one-switch, so a hub still names its farms in gate.farm.peers.\nDelivers: D1: join and leave with every flag but --relay, which D18 brings, and without the form that takes the name of a machine found on the local network, which D17 brings.\nD2: both halves of the role, checked at placement and at every lease; the lease's check of the hubs the link names comes with D7.\nD3: learning, the key proof and the encryption of the link; the encryption of each farm connection comes with D6.\nD4: whole.\nD5: whole for the link, with lym peer admit and the restricted key line; the farm connections over it come with D6.\nD8, D9, D10 and D11: whole, but for what a blocked or forgotten relay drops, which D18 brings.\nD14: lym peer offer, approve, revoke, serve and today's groundwork join go, and lym peer list shows role, link and the runs possible each way; the gate farm verbs go in farm-starts-own-server.\nD15: a machine paired today reads as not joined, and its join drops the old approvals, keys and key lines; step 3, the farm user's script, comes in farm-starts-own-server.\nD16: the lines peer, opt-in and peer service, and the removal of pairing code; the lines role and relay come in peer-lan-and-relay, since both name relaying.\nWhile the farm user's login still takes peer keys, the policy lists only peers that --farm-for covers.\nThe entry PATTERN-gate-farm keeps its text in this part, and peer-carried-farm-runs rewrites it.\nThe pages of docs/gate-farm.md on pairing and peers describe the join.\nExports: The role, block and pool members of the peer record in lymnet/peerengine, called by internal/peercli, lymnet/peerservice, lymnet/farmserve, internal/gatecli and internal/machinecli.\nThe proven and encrypted connection in lymnet/farmwire, called by lymnet/peerservice.\nThe node ID of lymnet/tailnet, called by lymnet/peerservice.\nThe verbs join, leave, block, forget and admit, called by the operator, and link, called by the forced command.\n\nThe part changes these packages:\n\n- lymnet/peerengine (about 1000 changed lines)\n- lymnet/peerservice (about 950 changed lines)\n- lymnet/farmwire (about 250 changed lines)\n- lymnet/tailnet (about 40 changed lines)\n- lymnet/farmcore (about 130 changed lines)\n- lymnet/farmserve (about 120 changed lines)\n- lymnet/testkit/farmkit (about 60 changed lines)\n- internal/peercli (about 1000 changed lines)\n- internal/gatecli (about 180 changed lines)\n- internal/gateslot (about 5 changed lines)\n- internal/machinecli (about 80 changed lines)\n- internal/creelcli (about 70 changed lines)\n- internal/creelengine (about 70 changed lines)\n- internal/shellguard (about 40 changed lines)\n- internal/shuttleengine/claudeengine (about 15 changed lines)\n- internal/stopclass (about 5 changed lines)\n- internal/relayengine (about 5 changed lines)\n- internal/viewcli (about 20 changed lines)\n- internal/farmlive (about 60 changed lines)\n- internal/heddleengine (about 20 changed lines)\n- cmd/lym (about 50 changed lines)\n- docs (about 300 changed lines)\n- pattern (about 60 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-23T14:19:54Z",
-      "revised": "2026-12-23T14:19:54Z",
-      "released": "2026-12-23T14:19:54Z",
-      "profile": "solid",
-      "project": "peer-machines",
-      "discussed": true,
-      "record_body_sha256": "c98659854ac7dc8c68b3fc0937e5d02675e05378e644cad1cce129f97087c767"
-    },
-    {
       "id": 3268,
       "handle": "T28",
       "slug": "peer-carried-farm-runs",
@@ -175,9 +142,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-join-and-roles"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From peer-join-and-roles: the proven, encrypted connection of lymnet/farmwire, the role in the peer record, and the SSH link with its forced command lym peer link.\nDelivers: D6: whole. The hub's listener opens no TCP port and takes farm connections from its peer service over a unix socket, as the farm server does; the hub's token travels over the link; the direct dial, the reverse forward with its pinned ports and the own-user relay session per hub go; stored pairings are removed.\nD3: the encryption of each farm connection between two peer services.\nD5: farm connections in both directions over sessions the side with the login opens.\nD13: whole, with its passage in docs/gate-farm.md.\nThe farm user's server is still started and updated by the sender's login in this part, which hands over no pairing; farm-starts-own-server replaces that.\ngate.farm.listen and gate.farm.transport lose their readers here and stay in the template until farm-hub-one-switch retires the four keys together, as the one criterion of D12 tests them.\nExports: The interface through which lymnet/peerservice hands a farm connection on, implemented by lymnet/farmlisten and lymnet/farmserve and wired in cmd/lym's existing peer service entry through lymnet/farmserve.\nThe unix sockets of the hub listener and the farm server, dialled by lymnet/peerservice.\n\nThe part changes these packages:\n\n- lymnet/peerservice (about 650 changed lines)\n- lymnet/farmlisten (about 300 changed lines)\n- lymnet/farmserve (about 450 changed lines)\n- lymnet/farmwire (about 50 changed lines)\n- lymnet/testkit/farmkit (about 80 changed lines)\n- internal/gatecli (about 150 changed lines)\n- internal/peercli (about 80 changed lines)\n- docs (about 130 changed lines)\n- pattern (about 40 changed lines)\n",
@@ -310,9 +275,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-join-and-roles"
-      ],
+      "depends_on": [],
       "touches": [
         "contracts/stencils/engine",
         "internal/shellguard",
@@ -399,7 +362,6 @@
       "recipe": "darn",
       "depends_on": [
         "rust-preset-skills",
-        "peer-join-and-roles",
         "peer-carried-farm-runs",
         "farm-starts-own-server",
         "farm-hub-one-switch"
@@ -483,9 +445,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-join-and-roles"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `script-entries`.\n\nTakes: Today's kinds task, note and project in internal/boardengine, and the hub-wide config modules of internal/configreg. The config module action lives in a leaf package of its own, internal/actionconfig (new), so that internal/boardengine can read the script names without importing the runner. internal/boardengine/store.go, internal/boardengine/render.go and internal/boardcli/cli.go may not grow, so new code goes into files of its own.\nDelivers: D1: whole, but for the field holds, which action-landing-holds adds together with everything that reads it. The guards on the status running are built here over the stored status, although action-runner is the first to write it. D2: the module, its guard on --set, --unset and the editor, and the row set-action-script, with the keys command, timeout_min and operator_release. The key replaces_lym comes with action-stop-and-report and the key holds_landings with action-landing-holds, each with the code that reads it. D6: the release guard, the operator's stamp with its script name, its renewal at every release, and the return to draft after another session's change of script or depends_on. The dobby's check of the stamp at a start comes with action-runner, and the same rule for a change of holds with action-landing-holds. D12: whole. Of D9, which action-landing-holds completes: the section Actions in the README, the hub view and the static board page, outside every project, with handle, title, script, what the action waits for, what waits for it and status; the layer Action in lym board list, weighed as a task in another entry's layer; release and removal in the hub view; the refusal of removal, of rename and of a change of script or depends_on while the action is running, and of a change of those two fields once it is done, with slugs the board strips or rewrites by itself let through. Of D3, the rules on a write of depends_on: a write that adds an entry under an open beam is refused with the outermost open beam named, the board's own rewrites excepted, and the cycle check counts every action that is not done as waiting for every front task of the prime that is not done or abandoned, for that check alone. Until action-runner lands, a released action waits and nothing starts it.\nExports: The config loader of internal/actionconfig, called by the script check and the release guard in internal/boardengine and registered in internal/configreg. The entry field script and the operator's stamp, read by the release guard, the listing and the hub view in this part. The board's reading of what waits on an action, called by the README, the hub view and the static page in this part.\n\nThe part changes these packages:\n\n- internal/boardengine (about 1130 changed lines)\n- internal/actionconfig (about 210 changed lines)\n- internal/configcli (about 130 changed lines)\n- internal/hubview (about 120 changed lines)\n- internal/boardcli (about 90 changed lines)\n- internal/stopclass (about 50 changed lines)\n- internal/configreg (about 10 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- contracts/specs (about 20 changed lines)\n- docs (about 60 changed lines)\n",

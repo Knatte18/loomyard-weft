@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-action-entry-kind.md)
 
-Depends on: [`peer-join-and-roles`](design-peer-join-and-roles.md)
-
 Filed from the Sketch `script-entries`.
 
 Takes: Today's kinds task, note and project in internal/boardengine, and the hub-wide config modules of internal/configreg. The config module action lives in a leaf package of its own, internal/actionconfig (new), so that internal/boardengine can read the script names without importing the runner. internal/boardengine/store.go, internal/boardengine/render.go and internal/boardcli/cli.go may not grow, so new code goes into files of its own.

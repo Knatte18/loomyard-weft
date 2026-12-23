@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-peer-carried-farm-runs.md)
 
-Depends on: [`peer-join-and-roles`](design-peer-join-and-roles.md)
-
 Filed from the Sketch `peer-one-opt-in`.
 
 Takes: From peer-join-and-roles: the proven, encrypted connection of lymnet/farmwire, the role in the peer record, and the SSH link with its forced command lym peer link.
