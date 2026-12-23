@@ -1,6 +1,6 @@
 # fabriccore: one walk driver, the small tables trimmed and two unused fields gone
 
-`cut-fabriccore-small-tables` · Task · enhancement, fabric
+`cut-fabriccore-small-tables` · Task · enhancement, fabric · starting · Worktree-Create
 
 Decision record: [Sketch](decision-cut-fabriccore-small-tables.md)
 
