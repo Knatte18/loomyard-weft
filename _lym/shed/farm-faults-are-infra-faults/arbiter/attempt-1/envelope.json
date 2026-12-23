@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "F8 is the round's only open question, and the Goal's operator rule covers it: gate runs stay on the farm, never fall back to `--host local`, and no way forward names it.\nA timed call is a gate run, and lines 17-21 of contracts/specs/gate-timed-host-spec.md send a comparison the farm cannot run to `--host local`.\nThe diff already took that way forward out of the gate's own messages and docs/gate-farm.md, the case of a package the farm lacks included, so leaving the spec would contradict them.\nF8 is ruled in scope for the next round's fixer. Round 1 is below the hard cap, the brief names no refusal, and the verifier closed the one BLOCKING finding, F1.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-faults-are-infra-faults --in-scope F8 --why \"F8: the Goal's rule never to fall back to --host local nor name it in a way forward covers timed gate calls, so gate-timed-host-spec reports a comparison the farm cannot run to the parent instead of moving it to --host local\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/_lym/shed/farm-faults-are-infra-faults/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/_lym/shed/farm-faults-are-infra-faults/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-faults-are-infra-faults --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F8",
+      "call": "In scope: in contracts/specs/gate-timed-host-spec.md, replace the sentence that reruns the whole comparison with `--host local` by a report to the parent, keeping the lines that say when the farm cannot run a side; keep the earlier line that allows `--host local` when no farm serves the package or the decision record names local times, since it picks the host before any farm run and is no fallback."
+    }
+  ]
+}

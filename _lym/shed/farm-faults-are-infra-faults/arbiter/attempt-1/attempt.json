@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 12,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-23T17:26:52.323889886+01:00",
+  "deadline": "2026-12-23T17:56:52.323889886+01:00",
+  "strand_guid": "3129a0e51877dc9c425e9b5340e44881",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/_lym/shed/farm-faults-are-infra-faults/drive-reports/drive-envelope-20261223-172651-aee1.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-faults-are-infra-faults/_lym/shed/farm-faults-are-infra-faults/drive-reports/drive-report-20261223-172651-7776.md",
+  "snapshot": {
+    "head": "3ed2ba3c13b51e0acd286bd5a49540cdb6967b66",
+    "branch": "farm-faults-are-infra-faults",
+    "dirty": {}
+  }
+}
