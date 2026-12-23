@@ -1,6 +1,6 @@
 # Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN
 
-`peer-one-opt-in` · Task · feature, farm, gate
+`peer-one-opt-in` · Task · feature, farm, gate · starting · Worktree-Create
 
 ## Wanted (operator, 2026-12-22)
 
