@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:59:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:59:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T34 rewrite-worker-checks
+
+- 12-23 14:59 board-write by ly:orch: removed T34 rewrite-worker-checks, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
+- 12-23 14:53 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
+- 12-23 14:50 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
+- 12-23 14:49 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
 
 ## T35 rewrite-spot-checks
 
@@ -32,12 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
 - 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
 - 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
-
-## T34 rewrite-worker-checks
-
-- 12-23 14:53 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
-- 12-23 14:50 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
-- 12-23 14:49 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
 
 ## T21 rewrite-settle
 
