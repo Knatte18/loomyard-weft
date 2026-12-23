@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-worker-points",
+  "handle": "T4",
+  "title": "Sharpen the rewrite worker prompt for the code rounds",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4c5459cd03c1829f097984df881dc072f59ef607",
+  "landing_time": "2026-12-23T18:58:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
