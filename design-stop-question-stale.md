@@ -1,6 +1,6 @@
 # A run's second stop posts the first stop's question
 
-`stop-question-stale` · Task · bug, shed, loom
+`stop-question-stale` · Task · bug, shed, loom · starting · Worktree-Create
 
 ## What was seen
 
