@@ -1,0 +1,17 @@
+{
+  "slug": "away-for-auto-and-slack",
+  "handle": "T8",
+  "title": "One away button per orch that both the auto mode and Slack follow",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "03e5f4b2dc871e59430859f38b506957ffcb18b3",
+  "landing_time": "2026-12-23T20:10:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
