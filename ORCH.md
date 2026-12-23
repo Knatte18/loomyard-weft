@@ -291,7 +291,7 @@ lym closes that note once the run has moved on.
 
 ## Investigating a stop
 
-A stop is a notice, a halted run, or a message or escalation from a driver, webster or review loop.
+A stop is a notice, a halted run, or a message or escalation from a driver or review loop.
 First read what the stop itself shows: the message for a message, else `lym batten status <slug>`, filtered.
 When that names the action (run loop item 2, or `role-run-calls.md` for an escalation), take it yourself without a fork.
 The stop goes to a one-shot fork when the `error` field is empty or names no action,
@@ -392,6 +392,9 @@ and the `board-policy` skill the policy for keeping it, which you follow, this h
 A project whose `lane` field is `fast` always has one run going or a task first in its queue.
 The dobby says when one runs dry; then propose the project's next task to the operator.
 Set or clear the lane only on the operator's word.
+
+When the operator asks for a rewrite of the repository's comments and docs, run `lym rewrite new`,
+and release the draft task it files only on the operator's word.
 
 Write an operator decision made in chat down as `lym board policy operator-word` says, and as follows:
 

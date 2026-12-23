@@ -72,8 +72,6 @@ tiers:
         watch_paths: ["internal/farmlive/*", "internal/farmlive/*/*", "lymnet/farm*/*", "lymnet/lymrelease/*", "lymnet/peer*/*", "lymnet/netdirs/*", "lymnet/testkit/farmkit/*", "lymnet/testkit/netkit/*", "internal/peercli/*", "internal/netstate/*", "internal/machinecli/*", "internal/testkit/lymbin/*", "tools/deploy/*"]
 gates:
     batch: {tiers: [0, 1, 5], scope: card, reports: []}
-    webster-fix: {tiers: [0, 1, 5], scope: diff, reports: []}
-    webster: {tiers: [0, 1], scope: diff, reports: []}
     finalize: {tiers: [0, 1, 2, 4], scope: all}
     adopt: {tiers: [0, 1, 2], scope: all}
     darn-write: {tiers: [0, 1, 5], scope: own, reports: [], lints: [tiers]}
