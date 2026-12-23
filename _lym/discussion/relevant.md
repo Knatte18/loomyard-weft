@@ -1,0 +1,41 @@
+# Relevant files
+
+- `internal/boardengine/task.go` `Task`, `normalizeTask` — defines the kinds and the field rules per kind
+- `internal/boardengine/dependency.go` `Dependencies`, `Reaches`, `findCycle` — when a dependency is met, the wait edges and the cycle walk
+- `internal/boardengine/taskguard.go` `checkTaskCreation`, `isOperatorOrOrchSession`, `IsRunAgentSession` — which session may write what
+- `internal/boardengine/draft.go` `applyDraftRule` — drafts new tasks
+- `internal/boardengine/runlock.go` `IsRunStatus`, `RunStatus` — the run status form an action must not use
+- `internal/boardengine/layer.go` `ComputeLayers` — the layers the list and the README show
+- `internal/boardengine/handles.go` — the handle letters and their reservation
+- `internal/boardengine/render.go` — the README's sections, which leave an unknown kind out
+- `internal/boardengine/view.go` — the sections of the viewer
+- `internal/boardengine/store.go` `Store.Prune` — removes done entries and strips their slugs
+- `internal/hubview/boardpanel.go` — the hub view's board sections and columns
+- `internal/dobbyengine/starts.go` `slotsTaken` — the start conditions, the caps and the slots
+- `internal/dobbyengine/reexechold.go` — how a replaced binary holds the passes
+- `internal/dobbyengine/scope.go` — the dobby's memory-capped scope
+- `internal/dobbyengine/passes.go` — `NoSlot` on a run's view
+- `internal/selfexec/selfexec.go` `Watcher` — tells that the binary was replaced
+- `internal/relayengine/item.go` `Kind`, `Item` — the kinds a dobby line has and the step each gives the orch
+- `internal/battenshed/land.go` `NewLand` — the clean wait, the pull, the push wait and the deploy
+- `internal/battenshed/innerrun.go` — a pass over a waiting run yields after one check
+- `internal/adoptcli/deploy.go` `deployStale` — the second caller of the landing deploy, which takes no land lock
+- `internal/battencli/land.go` `RunDeploy` — runs a config command in the prime with a log and a timeout
+- `internal/landingshed/finalize.go` `Finalize.Call` — the passes of a landing and the checks under the lock
+- `internal/landingshed/finalize_batch.go` — which queued runs a batch takes
+- `internal/landingshed/finalize_gather.go` — which runs the batch wait waits for
+- `internal/landingshed/finalize_queue.go` — joining the landing queue
+- `internal/parentlock/doc.go` — the parent lock's owner, queue and liveness rules
+- `internal/runpusher/parentseams.go` — a holder of the parent lock that is no run
+- `internal/hibernatecli/deps.go` — hibernate waits while the land lock is held
+- `internal/configcli/hubwide.go` — the operator-only config guard to follow
+- `internal/stopclass/actions.go` — the settlement table's action rows
+- `internal/hubevents/importance.go` `Important` — which events the digest keeps
+- `internal/gatecli/detachfront.go` — a detached runner with a run directory
+- `internal/runproc/record.go` `HubOwner` — the roles and the hub's owner record
+- `internal/verifyrun/run.go` `RunTied` — runs a command that ends with its starter
+- `tools/deploy/doc.go` — what a deploy checks, installs and restarts
+- `pattern/PATTERN-landing.md` — the landing rules the hold joins
+- `pattern/PATTERN-dobby-runs.md` — the start rules an action joins
+- `contracts/specs/board-entry-types-spec.md` — what each type of entry becomes
+- `internal/heddleengine/glossary-core.md` — the core glossary that gets the term
