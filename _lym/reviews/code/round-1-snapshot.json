@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "704c3e4d799380f05e9f166b6eab269c0527c1d8",
+  "added_decisions": [
+    {
+      "title": "The leads of a rewrite are part of this task",
+      "digest": "c944a44bbd39e6e663ac244dc0a44d975db6d69cd3bf950cfdffa10690a5f854"
+    }
+  ]
+}
