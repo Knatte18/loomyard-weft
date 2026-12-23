@@ -2,8 +2,6 @@
 
 `lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · running · Code-Burler-Fix
 
-Depends on: [`cut-gatecli-tests`](design-cut-gatecli-tests.md)
-
 A darn writer runs no gate, so it learns that it broke a static limit only from a fixer or a halt.
 
 ## What was seen
