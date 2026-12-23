@@ -1,0 +1,13 @@
+attempt: 1
+cap: 2
+command: lym gate test --wait --gate weave
+exit_code: 1
+failures:
+    - id: github.com/Knatte18/loomyard/internal/viewcli.TestViewFarm_SwitchesRunTheirVerbsAndAHungChildEnds
+      kind: test
+      package: github.com/Knatte18/loomyard/internal/viewcli
+      tail: 'internal/viewcli/farm_linux_integration_test.go:93: lym gate farm pair --ssh ssh://lymfarm@127.0.0.1:34557 = exit 1, <nil>, {"error":"gate farm pair: this machine has not joined, so no tier run of the hub leaves it; way forward: the operator runs `lym peer join` on this machine from a shell outs...'
+log_path: /home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/.lym/verify/verify-17.log
+hint:
+    - 13-peer-list-both-ways
+fixer: verify fixer

@@ -1529,5 +1529,26 @@
     "8": "9b4b9c1026e3bc1ca54c117a0207d853bd66c1ae",
     "9": "cabfd5d3434893fc61704c02002aa062cbe9264d"
   },
-  "lastEnd": "542b4ec3c04caa6a9d036104af270a6d406a9c0c"
+  "lastEnd": "542b4ec3c04caa6a9d036104af270a6d406a9c0c",
+  "fixers": [
+    {
+      "number": 1,
+      "replyPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/fix-1.md",
+      "rung": 0,
+      "record": {
+        "strandGuid": "159decf049dbf927a674d93ff61452c1",
+        "sessionId": "0135d3e9-0e52-4e8f-bad6-09e7b0f75af2",
+        "engine": "claude",
+        "spawnedAt": "2026-12-23T20:42:08Z",
+        "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/.lym/shuttle/f57d86378bdeac9c87f8ab707006122f",
+        "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/.lym/shuttle/f57d86378bdeac9c87f8ab707006122f/events.jsonl",
+        "eventsOffset": 2176,
+        "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/verify-gate.yaml",
+        "replyPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/fix-1.md",
+        "status": "done"
+      },
+      "outcome": "done",
+      "findings": "Weaver hands this failure to a verify fixer, which fixes it and commits; Weaver then runs the verify again.\nVerify gate failed (evaluation 1; the session may be re-prompted 2 time(s)).\nFailing identities:\n- github.com/Knatte18/loomyard/internal/viewcli.TestViewFarm_SwitchesRunTheirVerbsAndAHungChildEnds (test)\n    internal/viewcli/farm_linux_integration_test.go:93: lym gate farm pair --ssh ssh://lymfarm@127.0.0.1:34557 = exit 1, \u003cnil\u003e, {\"error\":\"gate farm pair: this machine has not joined, so no tier run of the hub leaves it; way forward: the operator runs `lym peer join` on this machine from a shell outs...\nFull log: /home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/.lym/verify/verify-17.log\nCards whose commits touched a failing package: 13-peer-list-both-ways\n"
+    }
+  ]
 }
