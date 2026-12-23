@@ -1,0 +1,17 @@
+{
+  "slug": "beam-ready-own-squash-merge",
+  "handle": "T6",
+  "title": "Close a beam whose pull request is merged without a merge-in, and finalize it on its own",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e6b0dc58ba80d6e06b88460479f3b8910a65d50e",
+  "landing_time": "2026-12-23T16:15:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
