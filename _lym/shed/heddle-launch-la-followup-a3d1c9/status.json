@@ -70,6 +70,28 @@
       "routed_to": "Run-Shed",
       "reason": "child blocked → running at Darn-Write",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → failed at Darn-Write",
+      "at": "2026-12-23T13:55:34Z",
+      "started_at": "2026-12-23T13:55:33Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → failed at Darn-Write",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child failed → running at Darn-Write",
+      "at": "2026-12-23T13:58:49Z",
+      "started_at": "2026-12-23T13:58:49Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child failed → running at Darn-Write",
+      "machine": "neve"
     }
   ]
 }
