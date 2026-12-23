@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:37:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:37:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## retro-reads-every-account
 
+- 12-23 17:37 settle by tackler: driver restep at failed of Code-Burler-Review: tackler resume
 - 12-23 17:37 settle by tackler: driver spawn at failed of Code-Burler-Review: tackler spawned, to attempt-1
 - 12-23 17:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-23 17:26 run-start by ly:DOBBY: started the run's first pass
