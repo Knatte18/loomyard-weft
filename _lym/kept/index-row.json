@@ -1,0 +1,16 @@
+{
+  "slug": "farm-skips-run-beside-farm",
+  "handle": "T2",
+  "title": "Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "985e88b313d0f6571421733de8a4330abfc66c0b",
+  "landing_time": "2026-12-23T18:52:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
