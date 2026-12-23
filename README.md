@@ -148,4 +148,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on the findings of the test cut fault study**<br>• Test rows for the gaps the test cut fault study found | [`test-cut-fault-study-decisions`](design-test-cut-fault-study-decisions.md) |  | 55m<br>4m |  |
+| F1 |  | **Decide on the findings of the test cut fault study**<br>• Test rows for the gaps the test cut fault study found | [`test-cut-fault-study-decisions`](design-test-cut-fault-study-decisions.md) |  | 56m<br>4m |  |
