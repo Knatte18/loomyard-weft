@@ -325,3 +325,14 @@ Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must
 - Review: the change description of each part states production lines, test lines, top-level tests and git calls
   before and after, measured as D12 says, with fewer test lines and no more git calls (D12).
 - Review: no doc, pattern background, guard list or comment names a test, test file or function the part deleted (D11).
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-e608ed -->
+- Ruled by arbiter on 2026-12-23, on finding loosened-checks-name-no-measured-cause, at round 1 at Code-Bouncer of run cut-landing-pr-config: Accept the gap: the worded reasons of the Loosened-Check trailers stand in place of a measured cause and the removals stay, since the board entry and D2 and D3 ask for them by a rule about risks.
+<!-- /lym:ruling arbiter-r1-e608ed -->
+
+<!-- lym:ruling arbiter-r1-fb9ab2 -->
+- Ruled by arbiter on 2026-12-23, on finding session-ends-recording-without-a-user, at round 1 at Code-Bouncer of run cut-landing-pr-config: Accept the gap: the session-ends scenario and its recording stay in this run, since their removal lies outside the package the decision record gives this part.
+  Follow-up work outside the run, filed as the board note cut-landing-pr-c-followup-fb9ab2 (tmuxrec: remove the session-ends recording that no test outside the package plays).
+<!-- /lym:ruling arbiter-r1-fb9ab2 -->
