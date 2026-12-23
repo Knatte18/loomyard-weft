@@ -1,13 +1,13 @@
 {
   "current_producer": "Raddle-Write",
-  "state": "failed",
-  "error": "shedverbs: step Raddle-Write interrupted (loop-exited); way forward: read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step peer-one-opt-in --until-stop",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Raddle-Write",
     "last": "Record-Write → done",
-    "wait": "shedverbs: step Raddle-Write interrupted (loop-exited); way forward: read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step peer-one-opt-in --until-stop"
+    "wait": ""
   },
   "history": [
     {
