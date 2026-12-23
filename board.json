@@ -121,35 +121,6 @@
       "revised": "2026-12-19T14:20:29Z"
     },
     {
-      "id": 3185,
-      "handle": "T3",
-      "slug": "lym-long-lived-heap-cut",
-      "title": "Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "dobby",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/loomcli",
-        "internal/dobbyengine",
-        "internal/runpusher",
-        "internal/gatecli"
-      ],
-      "isolated": false,
-      "brief": "Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold",
-      "body": "## Why\n\n`docs/research/wait-process-live-after-figures.md` measured the long-lived lym processes on build `2cf93d863`, after the loop fold and the object-cache bound.\nStill heavy for a CLI with no graphics:\n\n- a waiting `loom step` holds about 150 MiB and does not fall while it waits, so it is not the object cache;\n- the dobby and the board worktree pusher grow back to about 210-220 MiB within two minutes of work;\n- `gate test --gate card` holds 166-170 MiB while it waits on its detached run, where `gate test --wait` and `gate run-detached` fall to about 40 MiB.\n\n## Scope\n\n- Take a heap profile of a waiting `loom step`, of the dobby and of the board worktree pusher while they work, and name what each keeps live.\n- Cut what they keep live that the wait or the next pass does not need: drop it before waiting, load it per pass, or move the work into a short-lived child.\n- Make `gate test --gate card` release what it loaded before it waits on its detached run, as `gate test --wait` does.\n- Each long-lived kind gets a heap bound in a test that fails if it grows back.\n\n## Measure\n\nState the anonymous memory of each kind before and after in the change description, read from `/proc/\u003cpid\u003e/smaps_rollup` at the same point of its work.\nNo second measurement after hours: the profiles name the cause.\n",
-      "status": "done",
-      "created": "2026-12-19T20:19:19Z",
-      "revised": "2026-12-19T20:38:54Z",
-      "released": "2026-12-19T20:38:56Z"
-    },
-    {
       "id": 3186,
       "handle": "T12",
       "slug": "dobby-pass-wave-c21aa2-decisions",
@@ -191,8 +162,7 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-wave-followup-a0c69b",
-        "lym-long-lived-heap-cut"
+        "dobby-pass-wave-followup-a0c69b"
       ],
       "touches": [
         "internal/landingshed",
@@ -206,44 +176,6 @@
       "revised": "2026-12-19T20:52:19Z",
       "released": "2026-12-19T20:52:46Z",
       "profile": "solid"
-    },
-    {
-      "id": 3197,
-      "handle": "T22",
-      "slug": "remove-card-ranged-references",
-      "title": "loom remove-card leaves ranged, listed and table-cell card numbers wrong",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "parsers"
-      ],
-      "issues": [
-        518,
-        531
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "lym-long-lived-heap-cut"
-      ],
-      "touches": [
-        "internal/planparser",
-        "internal/loomcli/renumber.go",
-        "internal/loomcli/renumber_test.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "`lym loom remove-card` renumbers only part of the card references in plan prose, reports nothing, and `validate-plan` passes with the wrong numbers.\n\n## Seen (issues #518, #531)\n\n\u003e `remove-card` rewrites only the first number of a range written `cards N to M`, or of a long comma list mixed with a range.\n\u003e Removing card 3 turned `cards 4 to 8` into `cards 3 to 8` (correct is 3 to 7), turned `cards 21 to 23` into `cards 20 to 23`, and left the tail of `cards 1, 4 to 9, 12, 13, 18, 20, 25 and 26` unrewritten.\n\u003e It reported no `prose_mentions` for any of them, and `validate-plan` passes with the wrong numbers, so they were found only by grepping every card reference afterwards.\n\nIt also leaves card numbers in table cells untouched.\n\n## What to do\n\nRewrite every number of a range or list reference, and card numbers in table cells,\nor report any reference the verb cannot rewrite in `prose_mentions`.\nCover `cards N to M`, comma lists mixed with ranges, and table cells in the verb's tests.\n\nProvenance: test-cut-board-creel-slack/burler-plan-r1.md, test-cut-cli-misc/burler-plan-r1.md\n",
-      "status": "done",
-      "created": "2026-12-20T07:08:25Z",
-      "revised": "2026-12-20T10:08:34Z",
-      "released": "2026-12-20T07:11:07Z",
-      "run_settings": {
-        "beam": {
-          "gate_host": "local"
-        }
-      },
-      "profile": "light"
     },
     {
       "id": 3200,
@@ -293,7 +225,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "lym-long-lived-heap-cut",
         "farm-faults-are-infra-faults",
         "gate-outputs-agents-guess-at"
       ],
@@ -333,7 +264,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "lym-long-lived-heap-cut",
         "merge-in-landing-old-commit"
       ],
       "touches": [
@@ -368,7 +298,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "lym-long-lived-heap-cut",
         "merge-in-landing-old-commit",
         "farm-faults-are-infra-faults"
       ],
@@ -404,7 +333,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "lym-long-lived-heap-cut",
         "farm-faults-are-infra-faults"
       ],
       "touches": [
@@ -492,7 +420,6 @@
       "depends_on": [
         "dobby-pass-wave-c21aa2-decisions",
         "dobby-pass-wave-followup-a0c69b",
-        "lym-long-lived-heap-cut",
         "merge-in-landing-old-commit",
         "beam-ready-own-squash-merge"
       ],
@@ -525,7 +452,6 @@
       "depends_on": [
         "dobby-pass-wave-followup-a0c69b",
         "heddle-launch-la-followup-a3d1c9",
-        "lym-long-lived-heap-cut",
         "merge-in-landing-old-commit",
         "beam-ready-own-squash-merge",
         "dobby-pass-wave-followup-ac39a7"

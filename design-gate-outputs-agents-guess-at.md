@@ -2,7 +2,7 @@
 
 `gate-outputs-agents-guess-at` · Task · enhancement, bug, gate, loom, dotnet
 
-Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
+Depends on: [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
 
 Three gate outputs leave an agent guessing, and each costs an extra run to work out.
 
