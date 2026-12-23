@@ -95,3 +95,13 @@ Rationale: The operator decided on 2026-12-23: auto has only two states now, so 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-719193 -->
+- Ruled by arbiter on 2026-12-23, on finding F7, at round 1 at Code-Bouncer of run away-for-auto-and-slack: Accept the gap and document it, changing no behaviour: a slash command typed in an orch's pane does not end the away, because the prompt hook cannot tell the operator's from one typed by lym or by \`lym creel inject\`. State this in the help of \`lym slack\` and \`lym slack back\`, in the slack entry of docs/overview.md and under Known limits of the change description; the help of \`lym slack hook\` already lists a slash command among the prompts that do not end it, so only add the reason there if it reads better.
+<!-- /lym:ruling arbiter-r1-719193 -->
+
+<!-- lym:ruling arbiter-r1-cdb244 -->
+- Ruled by arbiter on 2026-12-23, on finding F8, at round 1 at Code-Bouncer of run away-for-auto-and-slack: Accept the gap as Known limits of the change description already states it: a beam removed without the relay retiring its orch leaves its away state behind. Build no removal at the beam's teardown; this leaves the fixer no work.
+<!-- /lym:ruling arbiter-r1-cdb244 -->
