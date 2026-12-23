@@ -125,7 +125,7 @@ Owner `neve`
 | T3 | **Keep nothing twice across a compact, and call the orch file the handoff**<br>• The text after /compact leaves out old messages and what the handoff, role file, heddle and board hold; every shipped text says handoff in place of orch note. | [`compact-keeps-nothing-twice`](design-compact-keeps-nothing-twice.md) | darn · light | Darn-Write | neve | `B [2]` | 7m<br>7m | orch, stencil |
 | T7 | **Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text**<br>• Three commands, new, divide and check, at most 1,500 lines with tests; everything else is instructions to the coordinator | [`rewrite-command`](design-rewrite-command.md) | darn · light | Darn-Write | neve | `B [2]` | 18m<br>18m | loom, shuttle, docs |
 | T13 | **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1d<br>1d | reed, shuttle, tender, claude |
-| T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Describe | neve | `B [2]` | 3d<br>3d | fsutil, heddle |
+| T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | PR-Review | neve | `B [2]` | 3d<br>3d | fsutil, heddle |
 | T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | Describe | neve | `B [2]` | 3d<br>3d | landing, dobby |
 
 ### Layer A (2)
@@ -159,7 +159,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 44m<br>43m | lint |
+| T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 45m<br>44m | lint |
 
 ### Operator steps (1)
 
