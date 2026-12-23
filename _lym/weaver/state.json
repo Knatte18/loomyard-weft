@@ -1,7 +1,7 @@
 {
   "runGuid": "b2e7722097d70b9ebf6267135786c502",
   "planRecordsCommit": "faee0ee919b9b5a0ec8da1f1983553361f45b122",
-  "planFingerprint": "73d0f8dc66872d15018b1427a0c9908b813f549e9f36eb6601547be74c9af440",
+  "planFingerprint": "4303fc161637da0376221b139065e7dd57e14510f01896661dcc7790ea55f0a9",
   "planFileHashes": {
     "00-overview.md": "4b4b1ff00e09251bda72b8b00988d917f69652756a67bd45f04e7259b584f155",
     "01-tailnet-node-id.md": "4f690234f079b4ce91142a13964c698075cf0ede72633baf46701f6daaa15a07",
@@ -14,7 +14,7 @@
     "08-peers-placement.md": "10118c543088864cf12ae75169fc82f85362ca671234a1de3ccc3ff7ea6112f2",
     "09-join-round-and-release-key.md": "e6cd9b45f51c07fed8b2a82d19d4e98b550487b1c235b36184bfab3902be0b8b",
     "10-join-over-ssh.md": "03a0bb908f2db42397f32c20d66cb9b027412e0397f4cd73fe42f1a3f5141a6e",
-    "11-wsl-status-feed.md": "0da4556a02609994307f2880e0c7a2da182cdf8926881669c27b06f5582ee420",
+    "11-wsl-status-feed.md": "985b0f798f3dc15da1f347bd7c8f2f4cc095841c8146d7c4e37816b2824f2a41",
     "12-orch-trust-per-machine.md": "f1fcce9afc7092ae37fd5839df9ad9777707a033ff9e08655ec2bcf909a3fb6b",
     "13-peer-list-both-ways.md": "dd75fd10e15fc7690065b0eb98bff2fb395edc7400ebfb5a58d8fb00b8e84dd7"
   },
@@ -899,14 +899,40 @@
         "11-wsl-status-feed"
       ],
       "cardHashes": {
-        "11-wsl-status-feed": "0da4556a02609994307f2880e0c7a2da182cdf8926881669c27b06f5582ee420"
+        "11-wsl-status-feed": "985b0f798f3dc15da1f347bd7c8f2f4cc095841c8146d7c4e37816b2824f2a41"
       },
       "startSha": "dcca9435d2b279f7ffe04802662d436f88d7d0f8",
       "kind": "strand",
       "spawnedAt": "2026-12-23T20:17:00Z",
       "begunAt": "2026-12-23T20:17:00Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-23T20:30:50Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "11-wsl-status-feed",
+        "status": "done",
+        "head_sha": "c704e96843f3e8ec89acdc6b7a90a26495ad7e38",
+        "deviations": [
+          "internal/peercli/cli_test.go",
+          "internal/peercli/join.go",
+          "internal/peercli/start.go",
+          "internal/peercli/start_test.go",
+          "lymnet/farmserve/modes.go",
+          "lymnet/netdirs/netdirs.go",
+          "lymnet/peerengine/peerengine_test.go",
+          "lymnet/peerengine/setup.go",
+          "lymnet/peerengine/setuprecord.go",
+          "lymnet/peerengine/start.go",
+          "lymnet/peerengine/windowssetup.go",
+          "lymnet/peerservice/discovery.go",
+          "lymnet/peerservice/exchange.go",
+          "lymnet/peerservice/link.go",
+          "lymnet/peerservice/meeting_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "c704e96843f3e8ec89acdc6b7a90a26495ad7e38"
+      ]
     },
     "2": {
       "slug": "encrypted-peer-link",
@@ -1398,16 +1424,25 @@
       "number": 1,
       "rung": 0,
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/11-wsl-status-feed-a1.yaml",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-23T20:17:00Z"
+    },
+    {
+      "batch": 11,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/11-wsl-status-feed-a2.yaml",
+      "strandGuid": "869ea4f1349355a972b7aae475882da2",
+      "strandName": "ly:peer-join-and-roles:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-23T20:17:04Z"
     }
   ],
   "batchEnds": {
     "1": "e536817129717efaeadd18ce9d7e2693b6fd3c5d",
     "10": "dcca9435d2b279f7ffe04802662d436f88d7d0f8",
-    "11": "dcca9435d2b279f7ffe04802662d436f88d7d0f8",
+    "11": "c704e96843f3e8ec89acdc6b7a90a26495ad7e38",
     "2": "0aede586e6df323bbcc483eb09941f4d76647a6c",
     "3": "696f4ba87e938e30751f1b01965c6bef4d565da3",
     "4": "87cbeba4009909e63bb521972eecb838edcd3795",
@@ -1417,5 +1452,5 @@
     "8": "9b4b9c1026e3bc1ca54c117a0207d853bd66c1ae",
     "9": "cabfd5d3434893fc61704c02002aa062cbe9264d"
   },
-  "lastEnd": "dcca9435d2b279f7ffe04802662d436f88d7d0f8"
+  "lastEnd": "c704e96843f3e8ec89acdc6b7a90a26495ad7e38"
 }

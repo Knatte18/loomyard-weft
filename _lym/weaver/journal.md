@@ -196,3 +196,22 @@ Reads:
 - `internal/peercli/admit.go`: the admit verb, the sshAdmission session and its line protocol
 - `internal/peercli/join.go`: runJoin, the join over SSH and finishJoin
 - `internal/peercli/link.go`: the forced command, the peer word included
+
+## Batch 11-wsl-status-feed, attempt 2
+
+Card committed as 30d5c298e; the card gate's cold fixer then committed c704e9684, with a "fix:" subject rather
+than "11: ... (fix)". It fixed a startup race in the new port-proxy link subtest, folded the feed subtest into
+the recording subtest for the test-count baseline, and rewrapped comments. The gate then passed.
+Beyond the card's targets: netdirs.PeerTailnetFeedName, SetupRecord.Farm, StartRequest.Farm,
+SetupRecords.FeedsStatus, peerservice.FeedWayForward, and peercli readyMachine now takes a readying struct,
+so the join can write the scripts and start nothing for a record that is not yet joined.
+The feed task runs cmd under "conhost.exe --headless" so no window shows each minute.
+checkWindowsSteps also refuses '%' in the lym path, which cmd would read as a variable.
+writeSetupRecordFile is unchanged; the RAM-size rows write "farm":true directly.
+The feed task's run on a real Windows host is not exercised by any test.
+
+Reads:
+- `lymnet/peerengine/windowssetup.go` lines whole: the two forms of the Windows script, the logon command parts and the feed task registration
+- `lymnet/peerservice/discovery.go` lines whole: HiddenSource, the stale-feed round and FeedWayForward
+- `lymnet/peerservice/exchange.go` lines whole: what an accepted caller behind the port proxy is told and what is not recorded of it
+- `internal/peercli/join.go` lines whole: where a WSL join stops until a Windows script with the feed has run

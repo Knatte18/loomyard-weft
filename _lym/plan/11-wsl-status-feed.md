@@ -2,15 +2,15 @@
 
 **Create:**
 - `lymnet/tailnet/feed.go`
-- `plan:lymnet/tailnet#ErrStaleFeed` -> `var ErrStaleFeed = errors.New("tailnet: the status feed of the Windows host is missing or older than three minutes")`
-- `plan:lymnet/tailnet#WriteFeed` -> `func WriteFeed(path string, status io.Reader) error`
-- `plan:lymnet/tailnet#ReadFeed` -> `func ReadFeed(path string, now time.Time) (Status, error)`
-- `plan:lymnet/tailnet#Installed` -> `func Installed() bool`
-- `plan:lymnet/tailnet#Reader` -> `func Reader(feedPath string, hiddenSource bool) func(ctx context.Context) (Status, error)`
-- `plan:lymnet/farmserve#runTailnetFeedMode` -> `func runTailnetFeedMode(host Host, args []string) int`
-- `plan:lymnet/peerengine#TailnetFeedMode` -> `const TailnetFeedMode = "tailnet-feed"`
-- `plan:lymnet/peerengine#TailnetFeedTask` -> `const TailnetFeedTask = "lym tailnet feed"`
-- `plan:lymnet/peerengine#Dirs.TailnetFeedPath` -> `func (d Dirs) TailnetFeedPath() string`
+- `lymnet/tailnet#ErrStaleFeed`
+- `lymnet/tailnet#WriteFeed`
+- `lymnet/tailnet#ReadFeed`
+- `lymnet/tailnet#Installed`
+- `lymnet/tailnet#Reader`
+- `lymnet/farmserve#runTailnetFeedMode`
+- `lymnet/peerengine#TailnetFeedMode`
+- `lymnet/peerengine#TailnetFeedTask`
+- `lymnet/peerengine#Dirs.TailnetFeedPath`
 
 **Edit:**
 - `lymnet/tailnet/doc.go`
