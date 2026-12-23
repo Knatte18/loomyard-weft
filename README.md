@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 7d 4h left, until Dec 30 19:48 UTC; `B [2]` 4d 17h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 7d 3h left, until Dec 30 19:48 UTC; `B [2]` 4d 17h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -78,7 +78,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **gitrepo: remove the dead push code and fold the read, parity and tree stream tests** | [`cut-gitrepo-dead-push-reads`](design-cut-gitrepo-dead-push-reads.md)<br>[Sketch](decision-cut-gitrepo-dead-push-reads.md) | darn · light | starting · Open-IDE | neve |  | 8h<br>8h | git |
-| T19 | **fabriccore: one walk driver, the small tables trimmed and two unused fields gone** | [`cut-fabriccore-small-tables`](design-cut-fabriccore-small-tables.md)<br>[Sketch](decision-cut-fabriccore-small-tables.md) | darn · light | starting · Open-Window | neve |  | 8h<br>8h | fabric |
+| T19 | **fabriccore: one walk driver, the small tables trimmed and two unused fields gone** | [`cut-fabriccore-small-tables`](design-cut-fabriccore-small-tables.md)<br>[Sketch](decision-cut-fabriccore-small-tables.md) | darn · light | starting · Seed-IDE | neve |  | 8h<br>8h | fabric |
 | T24 | **pairteardown: extend the three tier2 flows, trim the tables over fakes and drop pairRemover** | [`cut-teardown-tests`](design-cut-teardown-tests.md)<br>[Sketch](decision-cut-teardown-tests.md) | darn · light | starting · Worktree-Create | neve |  | 8h<br>0m | landing |
 
 ### Ready (2)
@@ -130,7 +130,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Batch the landings that still land alone, and hold the landing lock through a farm outage**<br>• Close the two gaps landing-batch-keeps-place left that make waiting runs gate again | [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md) | darn | T2 |  |  | 3d<br>3m | landing, gate, loom |
+| T1 | **Batch the landings that still land alone, and hold the landing lock through a farm outage**<br>• Close the two gaps landing-batch-keeps-place left that make waiting runs gate again | [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md) | darn | T2 |  |  | 3d<br>4m | landing, gate, loom |
 | T4 | **Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback**<br>• Make three gate outputs state what an agent now learns by an extra run | [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md) | darn | T2 |  |  | 3d<br>3d | gate, loom, dotnet |
 | T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | T6 |  |  | 3d<br>1d | dobby, fabric |
 
