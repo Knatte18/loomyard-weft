@@ -122,6 +122,9 @@ Leanness:
 Every finding but F30 was fixed in the decision record; F30, whether scribe 1.1.0 is the awaited version, is with the run's parent.
 The round's fixer-report says what changed for each finding.
 
+**Round 2** — verdict APPROVED.
+Both carried findings were fixed in the decision record: the completeness check of a rename block (D10) and the format step after the pass (D17).
+
 ## Question ledger
 
 - Module name: `rewrite`; a textile name such as `fulling` says less. Auto-pick.
