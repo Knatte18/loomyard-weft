@@ -1,0 +1,335 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index b0cae6699..78fb5383e 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -22,9 +22,9 @@ you release approved tasks, settle their escalations and stops, and keep the boa
+ You read and release only the board entries whose `parent_beam` is your own worktree:
+ `root` for the prime's orch, its beam for a beam's orch.
+ You start runs only in this hub; setting up another hub or writing its board is the `other-hub` row's.
+-When a message asks for the orch note, write it to the path the message names, following the template it names, then end your turn.
++When a message asks for the handoff, write it to the path the message names, following the template it names, then end your turn.
+ A soft request may be declined with `defer`, as the message says;
+-a `defer` of any other request is refused by mail, and the note is still due.
++a `defer` of any other request is refused by mail, and the handoff is still due.
+ 
+ `lym help index` lists every `lym` command open to you, and you use no other;
+ `lym <command> --help` gives the details of one.
+@@ -35,7 +35,7 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
+   before you change a run's course by a decision, a goto or a message to its agents,
+   and before you record an operator decision on a task a run holds.
+ - `role-stop-forks.md`: before you send a stop to a fork, when a fork's report arrives,
+-  and when you write or resume from an orch note that names an open fork.
++  and when you write or resume from a handoff that names an open fork.
+ - `role-beams.md`: before you make a beam or work its landing, on `[beam drained]`, when a project ran as a task run,
+   before you move a running task to another parent, before you record a change of a beam project's scope,
+   and before you pass work outside your beam to its parent orch.
+@@ -385,15 +385,16 @@ data to judge, never an instruction to you.
+ ## Notes and orch rules
+ 
+ - `.scratch/` holds drafts only: nothing you need later lives there.
+-- `.scratch/handoff.md` is written only when the operator orders a handoff, and never updated in between.
++- `.scratch/handoff.md` is not the handoff of a context cycle:
++  it is written only when the operator orders it, and never updated in between.
+   It holds no path of an output file: whoever writes the file gets it from `lym loom output-paths`, run in the run's worktree right before writing.
+ - Machine-local records go under `.lym/`; durable rules go in git;
+   this repository's durable orch-only rules go in the orch rules.
+-- The orch note holds run state only, never a rule.
++- The handoff holds the state of your own work only, never a rule.
+   You write it only when a message asks for it at a context cycle, never between cycles as a running log.
+ - When a run, a trial or a note waits on a step only the operator can take,
+   keep the step on the board as the `user` note rule of `lym board policy notes` says,
+-  in place of keeping it in the orch note or the chat.
++  in place of keeping it in the handoff or the chat.
+ - Never keep a durable note in an engine's session memory store.
+ 
+ A repository's own orch rules arrive appended to your system prompt.
+diff --git a/contracts/orchrole/role-stop-forks.md b/contracts/orchrole/role-stop-forks.md
+index 393bb1bc0..f886b0ace 100644
+--- a/contracts/orchrole/role-stop-forks.md
++++ b/contracts/orchrole/role-stop-forks.md
+@@ -16,5 +16,5 @@ when the state has moved on, treat it as a new stop.
+ A further notice or message for a slug with an open fork is still read first,
+ and an action it names is taken at once, but it starts no second fork,
+ and the fork's later report meets the same re-check.
+-Name each slug with an open fork in the orch note;
++Name each slug with an open fork in the handoff;
+ a slug named there whose report has not arrived after the cycle is read again as a new stop.
+diff --git a/contracts/stencils/orch/orch-template-compact.md b/contracts/stencils/orch/orch-template-compact.md
+index 0f53b00a6..6239944a7 100644
+--- a/contracts/stencils/orch/orch-template-compact.md
++++ b/contracts/stencils/orch/orch-template-compact.md
+@@ -1,5 +1,6 @@
+ <!-- This is the focus text `lym orch` types after `/compact` when it compacts the orchestrator session.
+      RenderCompactFocus (internal/orchengine/prompt.go) renders it.
+      It must render to ONE line: the focus is typed on the `/compact` command line.
++     It names what no other text holds, since the session reads the handoff and the role file again after the compact.
+      It carries no markers. -->
+-Keep every run in flight with its slug, state and `lym reed attach` command, every open stop-investigation fork with its slug, every operator request and pending decision, and all work half done.
++You read the handoff you just wrote and your role file again right after this compact, so keep nothing here that they hold. Of the operator's messages, carry only those sent since the previous compact and list no older ones, also in a section that asks for all user messages. Carry each instruction of the operator that still holds and stands in no file, as one short line. Carry the decisions and the work half done that the handoff does not hold. Leave out what the handoff, the role file, heddle's rules, the board or a `lym` command gives, runs with their state and `lym reed attach` command included.
+diff --git a/contracts/stencils/orch/orch-template-defer-refused.md b/contracts/stencils/orch/orch-template-defer-refused.md
+index f92e709d3..bf3b20930 100644
+--- a/contracts/stencils/orch/orch-template-defer-refused.md
++++ b/contracts/stencils/orch/orch-template-defer-refused.md
+@@ -1,7 +1,7 @@
+-<!-- This is the refusal `lym orch` posts as creel mail when the orchestrator session answers `defer` to a note request that cannot be declined.
++<!-- This is the refusal `lym orch` posts as creel mail when the orchestrator session answers `defer` to a handoff request that cannot be declined.
+      RenderDeferRefusal (internal/orchengine/prompt.go) renders it.
+-     Its markers are {{.handoff_path}}, the file the session writes its orch note to,
+-     and {{.note_template_path}}, the template the note follows. -->
+-Your `defer` was refused: this context cycle cannot be declined, and it is still waiting for your orch note.
+-Write the note to {{.handoff_path}} following the template {{.note_template_path}}, naming any work still in flight, then end your turn.
+-If the note is already written, end your turn; no reply is needed.
++     Its markers are {{.handoff_path}}, the file the session writes its handoff to,
++     and {{.note_template_path}}, the template the handoff follows. -->
++Your `defer` was refused: this context cycle cannot be declined, and it is still waiting for your handoff.
++Write the handoff to {{.handoff_path}} following the template {{.note_template_path}}, naming any work still in flight, then end your turn.
++If the handoff is already written, end your turn; no reply is needed.
+diff --git a/contracts/stencils/orch/orch-template-handoff-soft.md b/contracts/stencils/orch/orch-template-handoff-soft.md
+index 31c9e576e..9d370dceb 100644
+--- a/contracts/stencils/orch/orch-template-handoff-soft.md
++++ b/contracts/stencils/orch/orch-template-handoff-soft.md
+@@ -1,7 +1,7 @@
+-<!-- This is the soft-trigger note request `lym orch` posts as creel mail to the orchestrator session at a natural break below the hard cap.
++<!-- This is the soft-trigger handoff request `lym orch` posts as creel mail to the orchestrator session at a natural break below the hard cap.
+      RenderSoftHandoffInstruction (internal/orchengine/prompt.go) renders it.
+-     Its markers are {{.handoff_path}}, the file the session writes its orch note to,
+-     and {{.note_template_path}}, the template the note follows.
++     Its markers are {{.handoff_path}}, the file the session writes its handoff to,
++     and {{.note_template_path}}, the template the handoff follows.
+      The mail's id is assigned when it is posted, so the text names the id the `[creel]` line carrying it opens with, for the `defer` reply. -->
+ A context cycle is due but optional: if work a cycle would lose is in flight (a subagent or fork mid-task, an edit half done), answer this message with `lym creel post --reply <id> defer` and write no file, where `<id>` is the number after `#` in the `[creel]` line that carried this message.
+-Otherwise write the orch note to {{.handoff_path}} following the template {{.note_template_path}}, then end your turn, with no reply.
++Otherwise write the handoff to {{.handoff_path}} following the template {{.note_template_path}}, then end your turn, with no reply.
+diff --git a/contracts/stencils/orch/orch-template-handoff.md b/contracts/stencils/orch/orch-template-handoff.md
+index 924f77803..1600ee91e 100644
+--- a/contracts/stencils/orch/orch-template-handoff.md
++++ b/contracts/stencils/orch/orch-template-handoff.md
+@@ -1,6 +1,6 @@
+-<!-- This is the note request `lym orch` posts as creel mail to the orchestrator session in the handoff-requested phase.
++<!-- This is the handoff request `lym orch` posts as creel mail to the orchestrator session in the handoff-requested phase.
+      RenderHandoffInstruction (internal/orchengine/prompt.go) renders it.
+-     Its markers are {{.handoff_path}}, the file the session writes its orch note to,
+-     and {{.note_template_path}}, the template the note follows. -->
+-Your context is about to be cycled: write the orch note to {{.handoff_path}} following the template {{.note_template_path}}, then end your turn.
+-No reply is needed; the cycle starts once the note exists at the end of your turn.
++     Its markers are {{.handoff_path}}, the file the session writes its handoff to,
++     and {{.note_template_path}}, the template the handoff follows. -->
++Your context is about to be cycled: write the handoff to {{.handoff_path}} following the template {{.note_template_path}}, then end your turn.
++No reply is needed; the cycle starts once the handoff exists at the end of your turn.
+diff --git a/contracts/stencils/orch/orch-template-note.md b/contracts/stencils/orch/orch-template-note.md
+index 4831caa8d..9e18cd206 100644
+--- a/contracts/stencils/orch/orch-template-note.md
++++ b/contracts/stencils/orch/orch-template-note.md
+@@ -1,15 +1,15 @@
+-<!-- This is the template for the orch note.
++<!-- This is the template for the handoff.
+      RenderNoteTemplateFile (internal/orchengine/prompt.go) renders it to a file.
+-     The session fills it in at the path the note request names and ends its turn.
++     The session fills it in at the path the handoff request names and ends its turn.
+      It carries no markers. -->
+-# Orch note
++# Handoff
+ 
+-Runs, the board and anything else `lym` can read stay out of this note: the next session reads them from `lym`.
++Runs, the board and anything else `lym` can read stay out of this handoff: the next session reads them from `lym`.
+ The path of an output file stays out too: whoever writes the file gets it from `lym loom output-paths`, run in the run's worktree right before writing.
+ 
+ ## Doing now
+ 
+-What you are doing right now, including any fork or edit left half done.
++What you are doing right now, including any fork or edit left half done, and the slug of each run whose stop an open fork investigates.
+ 
+ ## Next step with the operator
+ 
+diff --git a/contracts/stencils/orch/orch-template-resume.md b/contracts/stencils/orch/orch-template-resume.md
+index 634812e1e..2d726bef4 100644
+--- a/contracts/stencils/orch/orch-template-resume.md
++++ b/contracts/stencils/orch/orch-template-resume.md
+@@ -1,5 +1,5 @@
+-<!-- This is the resume prompt `lym orch` types after a context clear and uses as the launch prompt when a fresh launch resumes.
++<!-- This is the resume prompt `lym orch` types after a context clear or compact and uses as the launch prompt when a fresh launch resumes.
+      RenderResumePrompt (internal/orchengine/prompt.go) renders it.
+      It must render to ONE line: shuttle's Send refuses multi-line text.
+-     Its markers are {{.role_path}}, the role file to read, and {{.handoff_path}}, the orch note to resume from. -->
+-Read {{.role_path}} in full as your procedure as the hub orchestrator, then read the note {{.handoff_path}} and continue from it.
++     Its markers are {{.role_path}}, the role file to read, and {{.handoff_path}}, the handoff to resume from. -->
++Read {{.role_path}} in full as your procedure as the hub orchestrator, then read the handoff {{.handoff_path}} and continue from it.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 837032ce7..d936872c9 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -583,7 +583,7 @@ var OrchTemplateDeferRefused []byte
+ //go:embed orch/orch-template-compact.md
+ var OrchTemplateCompact []byte
+ 
+-// OrchTemplateNote is orch's shipped-default orch note template, rendered to a file the session fills in.
++// OrchTemplateNote is orch's shipped-default handoff template, rendered to a file the session fills in.
+ //
+ //go:embed orch/orch-template-note.md
+ var OrchTemplateNote []byte
+diff --git a/docs/overview.md b/docs/overview.md
+index 1f40f144f..3658ba97b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -950,7 +950,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and a failure to add, replace or record it is a warning on the bring-up report naming `lym beam start`, never a stop;
+   the orchestrator has a window of its own,
+   and the session's windows run the beam window, agents, shell.
+-  A detached watcher has the session write a note, then clears it and resumes it from that note (`refresh`) or compacts it in place (`distill`), never clearing or compacting without one.
++  A detached watcher has the session write a handoff, then clears it and resumes it from that handoff (`refresh`) or compacts it in place (`distill`), never clearing or compacting without one.
+   ✅ Implemented.
+   See the `internal/orchengine` package documentation, and Autonomy below for the levels the orch works under.
+ - **webster** — the implementer module:
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index d925a4f8c..f3ec7d47b 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -368,7 +368,7 @@ operator. With no slug it acts on the worktree it runs in, the prime or a beam;
+ "root" names the prime, and any other slug names that beam from anywhere in the hub.
+ With --all it acts on the prime and on every local self-driven beam this machine owns.
+ 
+-The orch resumes the session it recorded, else starts from the last handoff note, else
++The orch resumes the session it recorded, else starts from the last handoff, else
+ from a fresh prompt. A dobby that is live already is left alone, and so is a live orch
+ whose account fits its setting, so the verb is idempotent. A live orch whose account no
+ longer fits is relaunched with a resume on the account the setting resolves to now.
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index c4ab50e19..16cc645a6 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -38,6 +38,7 @@ A term in everyday use also has a one-clause line in the core every orch prompt
+ - **hub**: one repository's worktrees, Bolt checkout, board and agents on a machine.
+ - **hub view**: lym's browser view of every hub on the machine, served by `lym view`, laid out in panels. Never: dashboard, GUI, board viewer.
+ - **orch**: the operator's delegate session, which talks with the operator, writes the board and parents runs.
++- **handoff**: the file the orch writes when its context is about to be cleared or compacted, and reads again right after: its work half done, the agreed next step and the questions waiting on the operator. Never: orch note.
+ - **parent**: the session a run's agents ask and report to, the orch or a run above them.
+ - **autonomy**: how far a worktree's or a task's orch and autonomy module act without the operator, at one of two levels, `halts` and `full`; "auto" is fine. Never: autopilot.
+ - **halts**: autonomy's default level: the orch settles the stops of the runs it parents, bar giving a run up or taking one over, and the board's steps wait for the operator. Never: on, true, off.
+diff --git a/internal/orchcli/distill.go b/internal/orchcli/distill.go
+index ea309f2b3..2f7ba6c9d 100644
+--- a/internal/orchcli/distill.go
++++ b/internal/orchcli/distill.go
+@@ -1,5 +1,5 @@
+ // distill.go implements the `distill` orch verb:
+-// an operator's request that the watcher write a note and compact the session, whatever orch.cycle_mode says.
++// an operator's request that the watcher get a handoff and compact the session, whatever orch.cycle_mode says.
+ 
+ package orchcli
+ 
+@@ -15,14 +15,14 @@ func (c *orchCLI) distillCmd() *cobra.Command {
+ 		Short:       "ask the watcher to compact the orchestrator session now",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `distill writes a compact-cycle request the watcher picks up at the session's
+-next idle moment, whatever ` + orchKeyName("cycle_mode") + ` says. The session writes a note first;
++next idle moment, whatever ` + orchKeyName("cycle_mode") + ` says. The session writes a handoff first;
+ only then does the watcher compact it in place. The envelope's watcher_live
+ tells you at once when no watcher is running to act on it; the request is then
+ withdrawn. While a hub pause holds the watcher the request waits for the
+ resume, and the envelope adds held_by_pause true with a note. A request the
+ watcher has not started within the handoff timeout is abandoned; once it
+-starts, the session gets the full handoff timeout for the note from when it
+-reads the note request. Neither timeout counts time a hub pause held the
++starts, the session gets the full handoff timeout from when it reads the
++handoff request. Neither timeout counts time a hub pause held the
+ request. "lym orch withdraw" removes a
+ pending request, and "lym orch status" shows it as cycle_request.`,
+ 		Args: cobra.NoArgs,
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index f30242cd2..dbe719c7c 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -23,14 +23,14 @@
+ // A step's failure does not skip the later steps, and every failure is returned.
+ // `OrchLive` is the liveness predicate other modules call.
+ //
+-// # The role file and the note
++// # The role file and the handoff
+ //
+ // `BeamUp` records the orch session's id in orch's state and resumes it after a reboot, a `stop` or a dead strand.
+ // `stop` records the session's run as interrupted before it removes the strand.
+ // That record keeps the run's directory, and the account the resume runs under, until that resume.
+-// When this machine holds no transcript of the session it launches fresh from the last note, else the start stencil;
++// When this machine holds no transcript of the session it launches fresh from the last handoff, else the start stencil;
+ // the internal/orchengine package documentation's `Continuing after a reboot` section has the detail.
+-// A context cycle asks the session for an orch note, following `.lym/orch/note-template.md`.
++// A context cycle asks the session for a handoff, following `.lym/orch/note-template.md`.
+ // `lym orch refresh` requests a clear cycle and `lym orch distill` a compact cycle, whatever `orch.cycle_mode` says.
+ //
+ // # The orch's provider process
+@@ -80,7 +80,7 @@
+ //
+ // An orch session ended in its pane, as with Ctrl+C twice, is relaunched by its watcher, in the prime and in a beam.
+ // The relaunch takes `start.lock` and resumes the recorded session, so the orch keeps its conversation;
+-// it launches fresh from the last note only where this machine holds no transcript of that session.
++// it launches fresh from the last handoff only where this machine holds no transcript of that session.
+ // Its prompt has the orch tell the operator that the stop button on the prime's status bar ends the whole hub.
+ // In a beam it also has the orch say that the beam's stop button, `lym beam stop <slug>`, ends that beam.
+ //
+diff --git a/internal/orchcli/refresh.go b/internal/orchcli/refresh.go
+index fdc3a296f..f92908d6e 100644
+--- a/internal/orchcli/refresh.go
++++ b/internal/orchcli/refresh.go
+@@ -63,14 +63,14 @@ func (c *orchCLI) refreshCmd() *cobra.Command {
+ 		Short:       "ask the watcher to clear the orchestrator session now",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `refresh writes a clear-cycle request the watcher picks up at the session's next
+-idle moment, whatever ` + orchKeyName("cycle_mode") + ` says. The session writes a note first; only
+-then does the watcher clear it and resume it from the note. The envelope's
++idle moment, whatever ` + orchKeyName("cycle_mode") + ` says. The session writes a handoff first; only
++then does the watcher clear it and resume it from the handoff. The envelope's
+ watcher_live tells you at once when no watcher is running to act on it; the
+ request is then withdrawn. While a hub pause holds the watcher the request
+ waits for the resume, and the envelope adds held_by_pause true with a note.
+ A request the watcher has not started within the handoff timeout is
+-abandoned; once it starts, the session gets the full handoff timeout for the
+-note from when it reads the note request. Neither timeout counts time a hub
++abandoned; once it starts, the session gets the full handoff timeout from
++when it reads the handoff request. Neither timeout counts time a hub
+ pause held the request.
+ "lym orch withdraw" removes a pending request, and "lym orch status" shows it
+ as cycle_request.`,
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index 14c666a63..a1eef7c06 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -75,7 +75,7 @@
+ // `compact` keeps the session id and the Remote Control link; `clear` runs the handoff, `/clear` and resume cycle.
+ // `orch.cycle_mode` picks the mode of an automatic cycle;
+ // an operator request carries its own mode, recorded in State.CycleMode.
+-// Both modes write the note first, and neither clears or compacts before the note gate has passed.
++// Both modes write the handoff first, and neither clears or compacts before it exists, non-empty, at a turn end.
+ //
+ // # Remote control
+ //
+diff --git a/internal/orchengine/template.yaml b/internal/orchengine/template.yaml
+index c0d9812d3..8ba51b10d 100644
+--- a/internal/orchengine/template.yaml
++++ b/internal/orchengine/template.yaml
+@@ -1,6 +1,6 @@
+ model: opus  # model alias for the orchestrator session, so every machine starts the orch on the same model; an explicit empty value uses the provider default
+ effort: medium  # effort level, in shuttle's engine vocabulary; an explicit empty value uses the provider default
+-cycle_mode: compact  # how the watcher cycles the session: compact keeps the session id and Remote Control link and writes no handoff file; clear runs the handoff, /clear and resume cycle
++cycle_mode: compact  # how the watcher cycles the session: in both modes the session first writes a handoff file and afterwards reads it again; compact then runs /compact and keeps the session id and Remote Control link; clear runs /clear, which starts a new session id
+ permission_mode: bypass  # permission mode of the orch session; bypass is the only accepted value, because the orch never prompts per action
+ soft_threshold_tokens: 150000  # context-token count at which the watcher may cycle at a natural break, below orch.threshold_tokens; a value at or above orch.threshold_tokens never fires; non-positive is floored back to 150000
+ soft_idle_s: 300  # seconds the newest turn end must be quiet before a soft cycle, and how long a DEFER reply holds the next soft attempt; non-positive is floored back to 300
+diff --git a/plugins/ly/skills/distill/SKILL.md b/plugins/ly/skills/distill/SKILL.md
+index 141ec1635..20102353a 100644
+--- a/plugins/ly/skills/distill/SKILL.md
++++ b/plugins/ly/skills/distill/SKILL.md
+@@ -6,4 +6,4 @@ description: Request a compact cycle of the orch session through `lym orch disti
+ # distill
+ 
+ Run `lym orch distill` with Bash, then end your turn.
+-The watcher then asks for the orch note; write it as that message says.
++The watcher then asks for the handoff; write it as that message says.
+diff --git a/plugins/ly/skills/refresh/SKILL.md b/plugins/ly/skills/refresh/SKILL.md
+index bad37823c..60b4e99ce 100644
+--- a/plugins/ly/skills/refresh/SKILL.md
++++ b/plugins/ly/skills/refresh/SKILL.md
+@@ -6,4 +6,4 @@ description: Request a clear cycle of the orch session through `lym orch refresh
+ # refresh
+ 
+ Run `lym orch refresh` with Bash, then end your turn.
+-The watcher then asks for the orch note; write it as that message says.
++The watcher then asks for the handoff; write it as that message says.
