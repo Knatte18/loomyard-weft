@@ -1,0 +1,1099 @@
+diff --git a/internal/battencli/cancelmarker.go b/internal/battencli/cancelmarker.go
+index 9e038a1e7..8a73cd5b7 100644
+--- a/internal/battencli/cancelmarker.go
++++ b/internal/battencli/cancelmarker.go
+@@ -153,7 +153,7 @@ func takeCancelMarker(location *lymcwd.Location, slug string, wait time.Duration
+ 		// The reading is best effort: an intent that cannot be read still refuses, with no start time to name.
+ 		reading, _ := readCancelMarker(location, slug)
+ 		reading.Present, reading.WriterAlive = true, true
+-		return heldCancelMarker{}, cancelMarkerRefusal(slug, reading)
++		return heldCancelMarker{}, fmt.Errorf("%w (%s)", cancelMarkerRefusal(slug, reading), lock.HolderNote(lockPath))
+ 	}
+ 	return heldCancelMarker{held: held}, nil
+ }
+diff --git a/internal/battencli/cleanup.go b/internal/battencli/cleanup.go
+index 429cbfd9d..c5abf4798 100644
+--- a/internal/battencli/cleanup.go
++++ b/internal/battencli/cleanup.go
+@@ -19,7 +19,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -389,9 +388,9 @@ func cleanupSlug(location *lymcwd.Location, slug string, apply bool, deps cleanu
+ 	}
+ 
+ 	// Read before any lock file is created:
+-	// taking a lock in an empty scratch directory would otherwise make an orphan look fresh.
++	// creating one changes its directory's modification time, which would make an orphan look fresh.
+ 	scratchDir := shedrun.ScratchDir(location, slug)
+-	scratchNewest, scratchErr := fsx.NewestModTime(scratchDir)
++	scratchNewest, scratchErr := newestScratchModTime(scratchDir)
+ 
+ 	if apply {
+ 		if err := os.MkdirAll(scratchDir, 0o755); err != nil {
+@@ -626,6 +625,29 @@ func releaseLock(held *lock.FileLock) {
+ 	}
+ }
+ 
++// newestScratchModTime returns the newest modification time of dir and of every entry below it, lock files left out.
++// A missing dir returns an error satisfying errors.Is(err, fs.ErrNotExist).
++func newestScratchModTime(dir string) (time.Time, error) {
++	var newest time.Time
++	err := filepath.WalkDir(dir, func(_ string, entry fs.DirEntry, walkErr error) error {
++		if walkErr != nil {
++			return walkErr
++		}
++		if !entry.IsDir() && strings.HasSuffix(entry.Name(), lockFileSuffix) {
++			return nil
++		}
++		info, err := entry.Info()
++		if err != nil {
++			return err
++		}
++		if info.ModTime().After(newest) {
++			newest = info.ModTime()
++		}
++		return nil
++	})
++	return newest, err
++}
++
+ // emptyScratch removes every file under dir whose name does not end in ".lock".
+ // It then removes every directory left empty below dir.
+ // Lock files, their directories and dir itself stay, so no lock is deleted while held or recreated beside a held one.
+diff --git a/internal/battencli/cleanup_test.go b/internal/battencli/cleanup_test.go
+index ed3427c0d..077e44b69 100644
+--- a/internal/battencli/cleanup_test.go
++++ b/internal/battencli/cleanup_test.go
+@@ -140,8 +140,9 @@ func TestCleanup(t *testing.T) {
+ 			fixtures: []cleanupFixture{
+ 				{slug: "old", scratchAge: 48 * time.Hour},
+ 				{slug: "new", scratchAge: time.Hour},
++				{slug: "relocked", scratchAge: 48 * time.Hour, freshLocks: true},
+ 			},
+-			wantEmptied: []string{"old"},
++			wantEmptied: []string{"old", "relocked"},
+ 			wantSkipped: map[string]string{"new": "newer than"},
+ 		},
+ 		{
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index 817871724..a3eafda99 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -162,13 +162,18 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 			logger.Info("battencli: land board prune", "slug", slug, "removed", pruned.Removed, "raddle_stores", pruned.RaddleStores)
+ 			return err
+ 		},
+-		LandLock:        battenshed.PrimeLock{Path: landLockPath, Acquire: tryWriteLock(landLockPath)},
++		LandLock:        battenshed.PrimeLock{Path: landLockPath, Holder: holderNoteOf(landLockPath), Acquire: tryWriteLock(landLockPath)},
+ 		FrictionHandOff: frictionHandOff(location, slug, locateTask),
+ 		PauseRequested:  pauseRequested(location, slug),
+ 		Notices:         rowNotices(location, slug),
+ 	}
+ }
+ 
++// holderNoteOf returns the closure that names the holder of the lock at lockPath.
++func holderNoteOf(lockPath string) func() string {
++	return func() string { return lock.HolderNote(lockPath) }
++}
++
+ // tryWriteLock returns the closure that takes the write lock at lockPath without blocking, creating its directory.
+ // It answers a nil release and false for a lock held elsewhere.
+ func tryWriteLock(lockPath string) func() (release func() error, ok bool, err error) {
+@@ -213,7 +218,7 @@ func frictionHandOff(location *lymcwd.Location, slug string, locateTask func() (
+ 			runDir := filepath.Join(hubFrictionDir, lymdirs.HubFrictionRunsDirName, slug)
+ 			return friction.CopyNotes(loomengine.LoomFrictionDir(taskLocation), runDir, skip, handed)
+ 		},
+-		Lock: battenshed.PrimeLock{Path: lockPath, Acquire: tryWriteLock(lockPath)},
++		Lock: battenshed.PrimeLock{Path: lockPath, Holder: holderNoteOf(lockPath), Acquire: tryWriteLock(lockPath)},
+ 	}
+ }
+ 
+diff --git a/internal/battencli/rig_test.go b/internal/battencli/rig_test.go
+index 5802ada03..4f4fa06c8 100644
+--- a/internal/battencli/rig_test.go
++++ b/internal/battencli/rig_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -657,6 +658,8 @@ type cleanupFixture struct {
+ 	rawStatus string
+ 	// scratchAge, when positive, creates the scratch directory with every entry modified that long before cleanupNow.
+ 	scratchAge time.Duration
++	// freshLocks leaves the scratch lock files modified at cleanupNow, whatever scratchAge is.
++	freshLocks bool
+ 	// committedStatus is the state the records HEAD holds for the slug; empty means none.
+ 	committedStatus string
+ 	// committedSeed reports whether the records HEAD holds the slug's seed.
+@@ -755,6 +758,9 @@ func buildCleanupFixture(t *testing.T, location *lymcwd.Location, stubs *cleanup
+ 		if walkErr != nil {
+ 			return walkErr
+ 		}
++		if fixture.freshLocks && strings.HasSuffix(path, lockFileSuffix) {
++			return os.Chtimes(path, cleanupNow, cleanupNow)
++		}
+ 		return os.Chtimes(path, modTime, modTime)
+ 	})
+ 	if err != nil {
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index ec6d31460..37bf4b842 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -954,7 +954,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 	c.wireCatchUpSeams(location, slug)
+ 	primeRunLockPath := PrimeRunLock(location)
+ 	primeLock := battenshed.PrimeLock{
+-		Path: primeRunLockPath,
++		Path: primeRunLockPath, Holder: holderNoteOf(primeRunLockPath),
+ 		Acquire: func() (release func() error, ok bool, err error) {
+ 			// Producers holding this lock write their stuck-reason files in the per-slug scratch directory, so it is made here.
+ 			// The two shedrun constructors state no relationship, so neither may be left to the other's MkdirAll.
+diff --git a/internal/battenshed/create.go b/internal/battenshed/create.go
+index cf39855e0..d10625ec6 100644
+--- a/internal/battenshed/create.go
++++ b/internal/battenshed/create.go
+@@ -110,8 +110,8 @@ func NewWorktreeCreate(name, slug string, createWorktree func(context.Context, H
+ // A context cancelled at any point returns the cancelled-during-run error.
+ // An Acquire error at any attempt is a returned hard error:
+ // the lock mechanism itself failed, which is not a producer verdict.
+-// The bound spent with the lock still held is Stuck, with a reason naming the lock path and the wait.
+-// It never names a holder identity: the lock file carries no record of one, so it cannot report one.
++// The bound spent with the lock still held is Stuck.
++// Its reason names the lock path, the wait and the holder clause where the lock supplies one.
+ // Any other createWorktree error is Stuck with that error's own text passed through verbatim:
+ // fabric's own refusals already name their own remedies, and reworking that text would only drop information.
+ // A PreconditionError from createWorktree is instead a Halt Stuck:
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 1e7d16645..05303c7f8 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -84,11 +84,12 @@ var ErrChildRunBusy = errors.New("battenshed: the child's run lock is held")
+ //
+ // Producers that mutate the hub's worktree registry concurrently with each other hold it so they never race.
+ // The producers wait out contention themselves, polling Acquire through Sleep for a bounded time.
+-// The lock file carries no holder record, so a contention stuck reason can name Path and nothing else.
+-// There is no way to say who holds it.
++// A contention stuck reason names Path, and the holder where Holder is set.
+ type PrimeLock struct {
+ 	// Path is the told absolute lock-file path, named in a contention stuck reason.
+ 	Path string
++	// Holder returns a clause naming the process that holds the lock; a nil Holder adds none to a reason.
++	Holder func() string
+ 	// Acquire attempts the lock without blocking.
+ 	// A (nil, false, nil) return is contention: the lock is held elsewhere right now.
+ 	// A non-nil release, when returned, must be called exactly once by the caller to release the lock.
+diff --git a/internal/battenshed/land.go b/internal/battenshed/land.go
+index 667eb7f81..29c06caa9 100644
+--- a/internal/battenshed/land.go
++++ b/internal/battenshed/land.go
+@@ -444,7 +444,7 @@ func (p *landProducer) acquirePolled(ctx context.Context, lock PrimeLock, label
+ 			logger.Info("battenshed: "+label+" contended, waiting", "producer", p.name, "path", lock.Path, "slug", p.slug)
+ 		}
+ 		if bound > 0 && !p.deps.Now().Before(deadline) {
+-			return nil, fmt.Sprintf("%s failed: %q still held after %s", label, lock.Path, bound), false, nil
++			return nil, fmt.Sprintf("%s failed: %q still held after %s%s", label, lock.Path, bound, holderSuffix(lock)), false, nil
+ 		}
+ 		pauseRequested, pauseErr := p.deps.PauseRequested()
+ 		if cerr := cancelErr(ctx, p.name); cerr != nil {
+diff --git a/internal/battenshed/primelockwait.go b/internal/battenshed/primelockwait.go
+index ed1f3a8af..014c1b3d2 100644
+--- a/internal/battenshed/primelockwait.go
++++ b/internal/battenshed/primelockwait.go
+@@ -53,7 +53,7 @@ func acquirePrimeLock(ctx context.Context, producer, slug string, lock PrimeLock
+ 			logger.Info("battenshed: prime lock contended, waiting", "producer", producer, "path", lock.Path, "slug", slug)
+ 		}
+ 		if attempt >= maxSleeps {
+-			return nil, fmt.Sprintf("prime lock %q is still held after waiting %s; another batten producer is creating or tearing down a task worktree", lock.Path, primeLockWaitBound), nil
++			return nil, fmt.Sprintf("prime lock %q is still held after waiting %s%s; another batten producer is creating or tearing down a task worktree", lock.Path, primeLockWaitBound, holderSuffix(lock)), nil
+ 		}
+ 		sleep(ctx, primeLockPollInterval)
+ 		if cerr := cancelErr(ctx, producer); cerr != nil {
+@@ -61,3 +61,12 @@ func acquirePrimeLock(ctx context.Context, producer, slug string, lock PrimeLock
+ 		}
+ 	}
+ }
++
++// holderSuffix returns the holder clause of lock in parentheses with a leading space.
++// It returns "" for a lock with no Holder.
++func holderSuffix(lock PrimeLock) string {
++	if lock.Holder == nil {
++		return ""
++	}
++	return " (" + lock.Holder() + ")"
++}
+diff --git a/internal/boardengine/sync.go b/internal/boardengine/sync.go
+index 9a3b6d724..d75055f37 100644
+--- a/internal/boardengine/sync.go
++++ b/internal/boardengine/sync.go
+@@ -187,7 +187,7 @@ func acquireBoardWriteLock(lockPath string, lockWait time.Duration) (*flock.File
+ 		return nil, fmt.Errorf("acquire write lock: %w", err)
+ 	}
+ 	if !acquired {
+-		return nil, fmt.Errorf("%w: board write lock %s is still held after %s", fabricengine.ErrPushLockBusy, lockPath, lockWait)
++		return nil, fmt.Errorf("%w: board write lock %s is still held after %s (%s)", fabricengine.ErrPushLockBusy, lockPath, lockWait, flock.HolderNote(lockPath))
+ 	}
+ 	return lock, nil
+ }
+diff --git a/internal/driftengine/capture.go b/internal/driftengine/capture.go
+index be48da0c1..36ef5caa9 100644
+--- a/internal/driftengine/capture.go
++++ b/internal/driftengine/capture.go
+@@ -61,7 +61,7 @@ type CaptureRequest struct {
+ 
+ // lockHeldRefusal is the refusal of a capture or a spawn that finds the capture lock held.
+ func lockHeldRefusal(lockPath string) error {
+-	return fmt.Errorf("drift: a capture already holds %s; way forward: wait for it to end (lym drift status shows it), then lym loom resume", lockPath)
++	return fmt.Errorf("drift: a capture already holds %s (%s); way forward: wait for it to end (lym drift status shows it), then lym loom resume", lockPath, lock.HolderNote(lockPath))
+ }
+ 
+ // RunCapture runs the main capture under the capture lock and returns its final record.
+diff --git a/internal/driftengine/compare.go b/internal/driftengine/compare.go
+index 795f9c8e9..0066d0cbc 100644
+--- a/internal/driftengine/compare.go
++++ b/internal/driftengine/compare.go
+@@ -71,7 +71,7 @@ func RunCompare(ctx context.Context, req CompareRequest) (CompareResult, error)
+ 		return CompareResult{}, err
+ 	}
+ 	if !taken {
+-		return CompareResult{}, fmt.Errorf("drift: a compare is already running; way forward: wait for it, then run it again")
++		return CompareResult{}, fmt.Errorf("drift: a compare is already running (%s); way forward: wait for it, then run it again", lock.HolderNote(p.CompareMarker))
+ 	}
+ 	defer marker.Release()
+ 
+diff --git a/internal/fabricengine/coalesce.go b/internal/fabricengine/coalesce.go
+index 6e0456588..7879f2491 100644
+--- a/internal/fabricengine/coalesce.go
++++ b/internal/fabricengine/coalesce.go
+@@ -40,7 +40,7 @@ func coalescePush(ctx context.Context, lockPath string, lockWait time.Duration,
+ 		return err
+ 	}
+ 	if !acquired {
+-		return fmt.Errorf("%w: %s is still held after %s", ErrPushLockBusy, lockPath, lockWait)
++		return fmt.Errorf("%w: %s is still held after %s (%s)", ErrPushLockBusy, lockPath, lockWait, lock.HolderNote(lockPath))
+ 	}
+ 	defer func() { _ = l.Release() }()
+ 
+diff --git a/internal/fabricengine/handover.go b/internal/fabricengine/handover.go
+index 97eb6463e..802be7589 100644
+--- a/internal/fabricengine/handover.go
++++ b/internal/fabricengine/handover.go
+@@ -196,12 +196,13 @@ func (h *handOverRead) lock(phase fabriccore.Phase) (func(), error) {
+ 	if err := ensureTeardownLockDir(h.hubPath, h.req.Slug); err != nil {
+ 		return nil, err
+ 	}
+-	held, acquired, err := lock.AcquireWriteLockWithin(fabriclayout.TeardownLockPath(h.hubPath, h.req.Slug), fabriclayout.StatusPushLockWait)
++	lockPath := fabriclayout.TeardownLockPath(h.hubPath, h.req.Slug)
++	held, acquired, err := lock.AcquireWriteLockWithin(lockPath, fabriclayout.StatusPushLockWait)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("take the teardown lock of the run %q: %w", h.req.Slug, err)
+ 	}
+ 	if !acquired {
+-		return nil, fmt.Errorf("a push or removal of the pair %q still holds its teardown lock: %w", h.req.Slug, ErrPairPushRunning)
++		return nil, fmt.Errorf("a push or removal of the pair %q still holds its teardown lock (%s): %w", h.req.Slug, lock.HolderNote(lockPath), ErrPairPushRunning)
+ 	}
+ 	return func() { _ = held.Release() }, nil
+ }
+diff --git a/internal/fabricengine/hubworkspace.go b/internal/fabricengine/hubworkspace.go
+index 402e2e913..aade526f8 100644
+--- a/internal/fabricengine/hubworkspace.go
++++ b/internal/fabricengine/hubworkspace.go
+@@ -273,7 +273,7 @@ func lockHubWorkspace(rec *Mutations, hubPath string, wait time.Duration) (func(
+ 		return nil, fmt.Errorf("take the hub workspace lock %s: %w", lockPath, err)
+ 	}
+ 	if !acquired {
+-		return nil, fmt.Errorf("the hub workspace lock %s is still held after %s; re-run once the other regeneration finishes: %w", lockPath, wait, errHubWorkspaceLockHeld)
++		return nil, fmt.Errorf("the hub workspace lock %s is still held after %s (%s); re-run once the other regeneration finishes: %w", lockPath, wait, lock.HolderNote(lockPath), errHubWorkspaceLockHeld)
+ 	}
+ 	return func() { _ = held.Release() }, nil
+ }
+diff --git a/internal/fabricengine/ownerarchive.go b/internal/fabricengine/ownerarchive.go
+index 2c929a7ad..470c3d90a 100644
+--- a/internal/fabricengine/ownerarchive.go
++++ b/internal/fabricengine/ownerarchive.go
+@@ -55,12 +55,13 @@ func archiveOwnerPair(rec *Mutations, reader *snapshotReader, hubPath string, pa
+ 	if err := ensureTeardownLockDir(hubPath, pair.Slug); err != nil {
+ 		return nil, err
+ 	}
+-	held, acquired, err := lock.AcquireWriteLockWithin(fabriclayout.TeardownLockPath(hubPath, pair.Slug), fabriclayout.StatusPushLockWait)
++	lockPath := fabriclayout.TeardownLockPath(hubPath, pair.Slug)
++	held, acquired, err := lock.AcquireWriteLockWithin(lockPath, fabriclayout.StatusPushLockWait)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("take the teardown lock: %w", err)
+ 	}
+ 	if !acquired {
+-		return nil, fmt.Errorf("a push or removal of the pair still holds its teardown lock: %w", ErrPairPushRunning)
++		return nil, fmt.Errorf("a push or removal of the pair still holds its teardown lock (%s): %w", lock.HolderNote(lockPath), ErrPairPushRunning)
+ 	}
+ 	defer func() { _ = held.Release() }()
+ 
+diff --git a/internal/fabricengine/pushanchored.go b/internal/fabricengine/pushanchored.go
+index 2b41caec0..2df20888b 100644
+--- a/internal/fabricengine/pushanchored.go
++++ b/internal/fabricengine/pushanchored.go
+@@ -411,7 +411,8 @@ func teardownLockOwedError(weft *gitrepo.Repo, hubPath, weftPath, slug string, w
+ 	if err != nil {
+ 		return refusal
+ 	}
+-	refusal = fmt.Errorf("the teardown lock of the pair %q was still held after %s, so nothing was pushed and its commits stay local for the pair's next push: %w", slug, wait, ErrPairPushRunning)
++	holder := lock.HolderNote(fabriclayout.TeardownLockPath(hubPath, slug))
++	refusal = fmt.Errorf("the teardown lock of the pair %q was still held after %s (%s), so nothing was pushed and its commits stay local for the pair's next push: %w", slug, wait, holder, ErrPairPushRunning)
+ 	opts.RunSlug = slug
+ 	return recordOwedRecordsPushOnBranch(hubPath, weftPath, branch, fabriclayout.PushFailureTeardownLock, refusal, opts)
+ }
+diff --git a/internal/fabricengine/remoteteardown.go b/internal/fabricengine/remoteteardown.go
+index 345a38dab..373ed3ce2 100644
+--- a/internal/fabricengine/remoteteardown.go
++++ b/internal/fabricengine/remoteteardown.go
+@@ -568,7 +568,7 @@ func spawnTeardownHold(rec *Mutations, l *lymcwd.Location, slug string, try bool
+ 	_ = stdin.Close()
+ 	_ = cmd.Wait()
+ 	if answer == teardownBusySignal {
+-		return nil, teardownLockRefusal(slug, try, rerun)
++		return nil, teardownLockRefusal(lockPath, slug, try, rerun)
+ 	}
+ 	if answer == "" && readErr != nil {
+ 		answer = readErr.Error()
+diff --git a/internal/fabricengine/takeoverwrite.go b/internal/fabricengine/takeoverwrite.go
+index 8c5295af9..8621df22b 100644
+--- a/internal/fabricengine/takeoverwrite.go
++++ b/internal/fabricengine/takeoverwrite.go
+@@ -144,7 +144,7 @@ func (s *takeOverRead) lock(phase fabriccore.Phase) (func(), error) {
+ 		}
+ 		if !acquired {
+ 			release()
+-			return nil, fmt.Errorf("%s: %w", fabriccore.TakeoverLockRefusal(slug, s.facts.Slug), ErrPairPushRunning)
++			return nil, fmt.Errorf("%s (%s): %w", fabriccore.TakeoverLockRefusal(slug, s.facts.Slug), lock.HolderNote(lockPath), ErrPairPushRunning)
+ 		}
+ 		held = append(held, fileLock)
+ 	}
+@@ -291,12 +291,13 @@ func (l *takeoverLanding) lock(phase fabriccore.Phase) (func(), error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	held, acquired, err := lock.AcquireWriteLockWithin(filepath.Join(lockDir, weftPushLockFile), fabriclayout.StatusPushLockWait)
++	lockPath := filepath.Join(lockDir, weftPushLockFile)
++	held, acquired, err := lock.AcquireWriteLockWithin(lockPath, fabriclayout.StatusPushLockWait)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("take the push lock of %s for the takeover of run %q: %w", l.facts.Weft, l.facts.Slug, err)
+ 	}
+ 	if !acquired {
+-		return nil, fmt.Errorf("the push lock of %s stayed held, so the takeover entry of run %q is not written: %w", l.facts.Weft, l.facts.Slug, ErrPushLockBusy)
++		return nil, fmt.Errorf("the push lock of %s stayed held (%s), so the takeover entry of run %q is not written: %w", l.facts.Weft, lock.HolderNote(lockPath), l.facts.Slug, ErrPushLockBusy)
+ 	}
+ 	return func() { _ = held.Release() }, nil
+ }
+diff --git a/internal/fabricengine/teardownlock.go b/internal/fabricengine/teardownlock.go
+index 38b47d640..e121000fd 100644
+--- a/internal/fabricengine/teardownlock.go
++++ b/internal/fabricengine/teardownlock.go
+@@ -163,17 +163,17 @@ func (t *Topology) lockPairTeardown(rec *Mutations, l *lymcwd.Location, slug str
+ 		return nil, fmt.Errorf("take the teardown lock of the pair %q: %w", slug, err)
+ 	}
+ 	if !acquired {
+-		return nil, teardownLockRefusal(slug, try, rerun)
++		return nil, teardownLockRefusal(lockPath, slug, try, rerun)
+ 	}
+ 	return func() { _ = held.Release() }, nil
+ }
+ 
+-// teardownLockRefusal is the refusal for a teardown lock of slug that another holder kept.
++// teardownLockRefusal is the refusal for the teardown lock of slug at lockPath that another holder kept.
+ // With try set it wraps ErrPairBusy after one attempt; otherwise it wraps ErrPairPushRunning and names rerun.
+-func teardownLockRefusal(slug string, try bool, rerun string) error {
++func teardownLockRefusal(lockPath, slug string, try bool, rerun string) error {
+ 	sentinel := ErrPairPushRunning
+ 	if try {
+ 		sentinel = ErrPairBusy
+ 	}
+-	return fmt.Errorf("%s: %w", fabriccore.TeardownLockRefusal(slug, try, rerun), sentinel)
++	return fmt.Errorf("%s (%s): %w", fabriccore.TeardownLockRefusal(slug, try, rerun), lock.HolderNote(lockPath), sentinel)
+ }
+diff --git a/internal/gateslot/priority.go b/internal/gateslot/priority.go
+index c290eada5..ef8d3bce2 100644
+--- a/internal/gateslot/priority.go
++++ b/internal/gateslot/priority.go
+@@ -227,7 +227,7 @@ func (p *Pool) heldTickets() ([]heldTicket, error) {
+ 		// Taking the lock creates a file that is gone.
+ 		// A file other than the listed one, or one with a different modification time, is therefore the probe's own.
+ 		// The modification time is compared too because the filesystem may reuse the freed inode number,
+-		// and a ticket is never written after it is created, so a live ticket's modification time does not change.
++		// and only a ticket's exclusive holder writes it, which none can be while the probe holds its shared lock.
+ 		locked, err := os.Stat(path)
+ 		recreated := err == nil && (!os.SameFile(listed, locked) || !locked.ModTime().Equal(listed.ModTime()))
+ 		// The file is removed while the probe holds its lock, so no waiter can be holding it meanwhile.
+diff --git a/internal/heddlecli/verbs.go b/internal/heddlecli/verbs.go
+index ef62a90c9..9b40c7274 100644
+--- a/internal/heddlecli/verbs.go
++++ b/internal/heddlecli/verbs.go
+@@ -618,7 +618,7 @@ func (c *heddleCLI) saveLocked(file storeFile, change func(*heddleengine.Store)
+ 		return fmt.Errorf("heddle: %w", err)
+ 	}
+ 	if !acquired {
+-		return fmt.Errorf("heddle: the Bolt checkout stayed locked for %s, so nothing was saved; way forward: run the verb again", c.writeLockWait())
++		return fmt.Errorf("heddle: the Bolt checkout stayed locked for %s (%s), so nothing was saved; way forward: run the verb again", c.writeLockWait(), lock.HolderNote(lockPath))
+ 	}
+ 	defer func() { _ = boltLock.Release() }()
+ 
+diff --git a/internal/heddleengine/render.go b/internal/heddleengine/render.go
+index 70c6c1843..55cb8f811 100644
+--- a/internal/heddleengine/render.go
++++ b/internal/heddleengine/render.go
+@@ -184,7 +184,8 @@ func (r *Report) warn(text string) {
+ // When the lock wait runs out, it reads once more without the lock:
+ // a file absent or blank after the whole wait is taken for a lasting state, and that read is kept.
+ // One read cannot tell such a file from one a git operation has in mid-move at that instant.
+-// It is an error only when that read fails too, naming its cause and the render verb as the way to run it again.
++// It is an error only when that read fails too.
++// The error names its cause, the lock's recorded holder and the render verb as the way to run it again.
+ // A kept lock-free read can also see origin's heddle.json while a Bolt pull has not yet re-applied the local commits.
+ // It can also catch heddle.yaml mid-rewrite, which drops the override layer.
+ func (r Renderer) read(boltDir string) (Layers, error) {
+@@ -206,7 +207,7 @@ func (r Renderer) read(boltDir string) (Layers, error) {
+ 	if !acquired {
+ 		layers, err := ReadLayers(boltDir)
+ 		if err != nil {
+-			return Layers{}, fmt.Errorf("the Bolt checkout stayed locked for %s and the store did not read: %w; way forward: run `%s` again once the lock is free", wait, err, renderVerb)
++			return Layers{}, fmt.Errorf("the Bolt checkout stayed locked for %s (%s) and the store did not read: %w; way forward: run `%s` again once the lock is free", wait, lock.HolderNote(lockPath), err, renderVerb)
+ 		}
+ 		return layers, nil
+ 	}
+diff --git a/internal/hubevents/record.go b/internal/hubevents/record.go
+index b9a772cd2..49f4efb3f 100644
+--- a/internal/hubevents/record.go
++++ b/internal/hubevents/record.go
+@@ -143,7 +143,7 @@ func (r Recorder) appendLocking(file recordFile, drafts []Draft) error {
+ 		return err
+ 	}
+ 	if !acquired {
+-		return fmt.Errorf("the board write lock was still held after %s", wait)
++		return fmt.Errorf("the board write lock was still held after %s (%s)", wait, lock.HolderNote(lockPath))
+ 	}
+ 	defer func() { _ = held.Release() }()
+ 	return r.write(file, drafts)
+diff --git a/internal/hubreconcile/hubreconcile.go b/internal/hubreconcile/hubreconcile.go
+index 438862e02..f0108826c 100644
+--- a/internal/hubreconcile/hubreconcile.go
++++ b/internal/hubreconcile/hubreconcile.go
+@@ -80,11 +80,13 @@ type LockTimeoutError struct {
+ 	Path string
+ 	// Wait is how long the caller waited for it.
+ 	Wait time.Duration
++	// Holder is a clause naming the process that held the lock when the wait ran out.
++	Holder string
+ }
+ 
+-// Error names the lock and ends with the way forward.
++// Error names the lock and its holder and ends with the way forward.
+ func (e *LockTimeoutError) Error() string {
+-	return fmt.Sprintf("hubreconcile: another lym command holds the hub's reconcile lock %s (waited %s); re-run this command once it finishes", e.Path, e.Wait)
++	return fmt.Sprintf("hubreconcile: another lym command holds the hub's reconcile lock %s (waited %s; %s); re-run this command once it finishes", e.Path, e.Wait, e.Holder)
+ }
+ 
+ // WorktreeError reports a reconcile or commit failure in one worktree.
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index 456b21cdd..385017709 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -67,7 +67,7 @@ func ensure(geom Geometry, opts Options, hooks walkHooks) error {
+ 		return fmt.Errorf("hubreconcile: %w", err)
+ 	}
+ 	if !acquired {
+-		return &LockTimeoutError{Path: geom.LockPath(), Wait: wait}
++		return &LockTimeoutError{Path: geom.LockPath(), Wait: wait, Holder: lock.HolderNote(geom.LockPath())}
+ 	}
+ 	defer func() { _ = hubLock.Release() }()
+ 
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index 583fefcff..c1d0d59b8 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -268,9 +268,11 @@ func (f Flow) takeLock(ctx context.Context, run *flowRun) (*lock.FileLock, error
+ 	if err := ctx.Err(); err != nil {
+ 		return nil, err
+ 	}
+-	busy := transientError{fmt.Errorf("kwinplace: placement lock %s not free within %s of waiting", f.lockPath, f.lockWait)}
++	busy := func() error {
++		return transientError{fmt.Errorf("kwinplace: placement lock %s not free within %s of waiting (%s)", f.lockPath, f.lockWait, lock.HolderNote(f.lockPath))}
++	}
+ 	if run.lockBudget <= 0 {
+-		return nil, busy
++		return nil, busy()
+ 	}
+ 	started := f.now()
+ 	held, taken, err := acquireWithin(ctx, f.lockPath, run.lockBudget, f.acquireLock)
+@@ -279,7 +281,7 @@ func (f Flow) takeLock(ctx context.Context, run *flowRun) (*lock.FileLock, error
+ 		return nil, fmt.Errorf("kwinplace: placement lock: %w", err)
+ 	}
+ 	if !taken {
+-		return nil, busy
++		return nil, busy()
+ 	}
+ 	return held, nil
+ }
+diff --git a/internal/kwinplace/retile.go b/internal/kwinplace/retile.go
+index 6e4d212e3..b8a96f35c 100644
+--- a/internal/kwinplace/retile.go
++++ b/internal/kwinplace/retile.go
+@@ -11,6 +11,7 @@ import (
+ 	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -80,7 +81,7 @@ func (f Flow) lockPlacements(ctx context.Context) (func(), error) {
+ 		return nil, fmt.Errorf("kwinplace: placement lock: %w", err)
+ 	}
+ 	if !taken {
+-		return nil, fmt.Errorf("kwinplace: placement lock %s not free within %s of waiting", f.lockPath, f.lockWait)
++		return nil, fmt.Errorf("kwinplace: placement lock %s not free within %s of waiting (%s)", f.lockPath, f.lockWait, lock.HolderNote(f.lockPath))
+ 	}
+ 	return func() {
+ 		if err := held.Release(); err != nil {
+diff --git a/internal/kwinplace/retile_test.go b/internal/kwinplace/retile_test.go
+index 4e124f794..bf29345c8 100644
+--- a/internal/kwinplace/retile_test.go
++++ b/internal/kwinplace/retile_test.go
+@@ -6,7 +6,9 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -353,9 +355,10 @@ func TestFlow_Retile(t *testing.T) {
+ 		}
+ 		t.Cleanup(func() { _ = holder.Release() })
+ 		h.flow.lockWait = 50 * time.Millisecond
+-		want := fmt.Sprintf("kwinplace: placement lock %s not free within 50ms of waiting", h.flow.lockPath)
+-		if _, err := h.retile(nil); err == nil || err.Error() != want {
+-			t.Errorf("Retile() error = %v; want %q", err, want)
++		// The note ends with this process's command line and take time, so only its start is fixed.
++		want := fmt.Sprintf("kwinplace: placement lock %s not free within 50ms of waiting (held by pid %d running `", h.flow.lockPath, os.Getpid())
++		if _, err := h.retile(nil); err == nil || !strings.HasPrefix(err.Error(), want) {
++			t.Errorf("Retile() error = %v; want it to start with %q", err, want)
+ 		}
+ 		if len(h.queries) != 0 || len(h.applies) != 0 {
+ 			t.Errorf("queries, applies = %d, %d; want none", len(h.queries), len(h.applies))
+diff --git a/internal/kwinplace/runner.go b/internal/kwinplace/runner.go
+index 9411a0816..c82153e0b 100644
+--- a/internal/kwinplace/runner.go
++++ b/internal/kwinplace/runner.go
+@@ -294,12 +294,13 @@ func (r *Runner) lockScripts(ctx context.Context, within time.Duration) (*lock.F
+ 	if err := os.MkdirAll(r.stateDir, 0o700); err != nil {
+ 		return nil, fmt.Errorf("kwinplace: state directory: %w", err)
+ 	}
+-	scriptLock, taken, err := acquireWithin(ctx, filepath.Join(r.stateDir, scriptLockFileName), min(within, r.scriptLockWait), lock.AcquireWriteLock)
++	lockPath := filepath.Join(r.stateDir, scriptLockFileName)
++	scriptLock, taken, err := acquireWithin(ctx, lockPath, min(within, r.scriptLockWait), lock.AcquireWriteLock)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("kwinplace: script lock: %w", err)
+ 	}
+ 	if !taken {
+-		return nil, errScriptLockBusy
++		return nil, fmt.Errorf("%w (%s)", errScriptLockBusy, lock.HolderNote(lockPath))
+ 	}
+ 	return scriptLock, nil
+ }
+diff --git a/internal/lock/lock.go b/internal/lock/lock.go
+index cd2dbe994..0474857fb 100644
+--- a/internal/lock/lock.go
++++ b/internal/lock/lock.go
+@@ -1,13 +1,16 @@
+ // lock.go holds the advisory file locks, exclusive and shared, that lym processes take to coordinate with each other.
+ // Every acquire refuses a lock path inside a tracked lym directory or a tracked directory of the Bolt checkout.
+ // That keeps every lock file out of the changes a commit stages.
++// It also names the recorded holder of an exclusive lock, for the refusal of a bounded wait that ran out.
+ 
+ package lock
+ 
+ import (
++	"fmt"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lock/oslock"
++	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+ // ProbeGrace is how long an acquirer waits on a held lock before it refuses.
+@@ -61,3 +64,31 @@ func TryAcquireReadLock(lockPath string) (*FileLock, bool, error) {
+ 	}
+ 	return oslock.TryAcquireRead(lockPath)
+ }
++
++// HolderNote returns a clause naming the process that holds the lock at lockPath.
++// It names the recorded holder's pid, command line and the time it took the lock.
++// The pid is the one the caller sees.
++// A record from a PID namespace the caller cannot look into yields a clause saying its pid could not be checked.
++// A lock file with no record, as a free lock and shared holders leave it, yields a clause saying no holder is recorded.
++// So does a record whose process has exited, and that clause names the exited pid.
++// A holder is recorded on Linux only.
++func HolderNote(lockPath string) string {
++	holder, recorded := oslock.ReadHolder(lockPath)
++	if !recorded {
++		return "no holder is recorded"
++	}
++	pid := holder.PID
++	if namespace, _ := proc.PIDNamespace(); holder.PIDNamespace != "" && holder.PIDNamespace != namespace {
++		translated, found, err := proc.PIDInNamespace(holder.PIDNamespace, holder.PID)
++		if err != nil || !found {
++			return fmt.Sprintf("the last record names pid %d running `%s`, a pid of another PID namespace that could not be checked", holder.PID, holder.Command)
++		}
++		pid = translated
++	}
++	startTime, readable := proc.StartTime(pid)
++	reused := readable && holder.StartTime != "" && startTime != holder.StartTime
++	if reused || !proc.IsAlive(pid) {
++		return fmt.Sprintf("no holder is recorded; the last record names pid %d running `%s`, which has exited", holder.PID, holder.Command)
++	}
++	return fmt.Sprintf("held by pid %d running `%s` since %s", pid, holder.Command, holder.Since.UTC().Format(time.RFC3339))
++}
+diff --git a/internal/lock/lock_test.go b/internal/lock/lock_test.go
+index e68139f3e..fa0457997 100644
+--- a/internal/lock/lock_test.go
++++ b/internal/lock/lock_test.go
+@@ -4,8 +4,11 @@
+ package lock_test
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -73,7 +76,7 @@ func TestTryAcquireWriteLock(t *testing.T) {
+ 
+ 	tmpDir := t.TempDir()
+ 
+-	t.Run("succeeds and creates the lock file", func(t *testing.T) {
++	t.Run("succeeds, creates the lock file and writes no holder record through a symlink", func(t *testing.T) {
+ 		lockPath := filepath.Join(tmpDir, "try1.lock")
+ 
+ 		l, ok, err := lock.TryAcquireWriteLock(lockPath)
+@@ -88,6 +91,30 @@ func TestTryAcquireWriteLock(t *testing.T) {
+ 		if _, err := os.Stat(lockPath); err != nil {
+ 			t.Fatalf("lock file not created: %v", err)
+ 		}
++
++		// A holder is recorded on Linux only.
++		if runtime.GOOS != "linux" {
++			return
++		}
++		kept := filepath.Join(t.TempDir(), "kept")
++		if err := os.WriteFile(kept, []byte("keep me"), 0o600); err != nil {
++			t.Fatalf("WriteFile() = %v", err)
++		}
++		link := filepath.Join(t.TempDir(), "by-path.lock")
++		if err := os.Symlink(kept, link); err != nil {
++			t.Fatalf("Symlink() = %v", err)
++		}
++		byPath, ok, err := lock.TryAcquireWriteLock(link)
++		if err != nil {
++			t.Fatalf("TryAcquireWriteLock() over a symlink = %v; want nil", err)
++		}
++		if ok {
++			defer byPath.Release()
++		}
++		content, err := os.ReadFile(kept)
++		if err != nil || string(content) != "keep me" {
++			t.Errorf("the link's target reads %q (error %v); want it unchanged", content, err)
++		}
+ 	})
+ 
+ 	t.Run("fails fast, without an error, against an already-held path", func(t *testing.T) {
+@@ -136,16 +163,27 @@ func TestAcquireWriteLockWithin(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	// The expected note of an exclusive holder in this process, cut before its command line, which the record may shorten.
++	thisProcessNote := fmt.Sprintf("held by pid %d running `", os.Getpid())
++	// A holder is recorded on Linux only.
++	if runtime.GOOS != "linux" {
++		thisProcessNote = "no holder is recorded"
++	}
++
+ 	tests := []struct {
+ 		name         string
+ 		held         bool
++		sharedHolder bool
+ 		releaseAfter time.Duration
+ 		wait         time.Duration
+ 		wantLocked   bool
++		// wantNotePrefix is what HolderNote starts with once the wait ran out; empty asserts nothing.
++		wantNotePrefix string
+ 	}{
+ 		{name: "free lock is acquired within the wait", wait: time.Minute, wantLocked: true},
+-		{name: "held lock expires without an error", held: true, wait: 50 * time.Millisecond, wantLocked: false},
++		{name: "held lock expires without an error and names its holder", held: true, wait: 50 * time.Millisecond, wantLocked: false, wantNotePrefix: thisProcessNote},
+ 		{name: "lock released during the wait is acquired", held: true, releaseAfter: 20 * time.Millisecond, wait: 2 * time.Second, wantLocked: true},
++		{name: "a lock only a shared holder holds names no holder, once an exclusive holder released it", sharedHolder: true, wait: 50 * time.Millisecond, wantLocked: false, wantNotePrefix: "no holder is recorded"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -163,8 +201,27 @@ func TestAcquireWriteLockWithin(t *testing.T) {
+ 					defer holder.Release()
+ 				}
+ 			}
++			if tt.sharedHolder {
++				earlier, err := lock.AcquireWriteLock(lockPath)
++				if err != nil {
++					t.Fatalf("AcquireWriteLock() error = %v; want nil", err)
++				}
++				if err := earlier.Release(); err != nil {
++					t.Fatalf("Release() error = %v; want nil", err)
++				}
++				shared, err := lock.AcquireReadLock(lockPath)
++				if err != nil {
++					t.Fatalf("AcquireReadLock() error = %v; want nil", err)
++				}
++				defer shared.Release()
++			}
+ 
+ 			got, ok, err := lock.AcquireWriteLockWithin(lockPath, tt.wait)
++			if tt.wantNotePrefix != "" {
++				if note := lock.HolderNote(lockPath); !strings.HasPrefix(note, tt.wantNotePrefix) {
++					t.Errorf("HolderNote() = %q; want it to start with %q", note, tt.wantNotePrefix)
++				}
++			}
+ 			if err != nil {
+ 				t.Fatalf("AcquireWriteLockWithin() error = %v; want nil", err)
+ 			}
+diff --git a/internal/lock/oslock/flock_linux.go b/internal/lock/oslock/flock_linux.go
+new file mode 100644
+index 000000000..9cb180e59
+--- /dev/null
++++ b/internal/lock/oslock/flock_linux.go
+@@ -0,0 +1,28 @@
++// flock_linux.go opens a lock file for its holder record.
++
++package oslock
++
++import (
++	"fmt"
++	"os"
++	"syscall"
++)
++
++// openRecordFile opens the existing lock file at lockPath with flag, one of the access modes of os.OpenFile.
++// It follows no symlink at lockPath itself and takes only a regular file.
++func openRecordFile(lockPath string, flag int) (*os.File, error) {
++	// O_NONBLOCK keeps the open of a FIFO standing at the path from waiting for its other end.
++	file, err := os.OpenFile(lockPath, flag|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
++	if err != nil {
++		return nil, err
++	}
++	info, err := file.Stat()
++	if err == nil && !info.Mode().IsRegular() {
++		err = fmt.Errorf("%s is not a regular file", lockPath)
++	}
++	if err != nil {
++		_ = file.Close()
++		return nil, err
++	}
++	return file, nil
++}
+diff --git a/internal/lock/oslock/flock_other.go b/internal/lock/oslock/flock_other.go
+new file mode 100644
+index 000000000..6bc3cd7fa
+--- /dev/null
++++ b/internal/lock/oslock/flock_other.go
+@@ -0,0 +1,15 @@
++//go:build !linux
++
++// flock_other.go refuses the open for a holder record on the platforms that keep none.
++
++package oslock
++
++import (
++	"errors"
++	"os"
++)
++
++// openRecordFile refuses: a holder record is kept on Linux only.
++func openRecordFile(lockPath string, flag int) (*os.File, error) {
++	return nil, errors.New("lock: a holder record is kept on Linux only")
++}
+diff --git a/internal/lock/oslock/oslock.go b/internal/lock/oslock/oslock.go
+index a608ad32d..ffff4d0a8 100644
+--- a/internal/lock/oslock/oslock.go
++++ b/internal/lock/oslock/oslock.go
+@@ -4,25 +4,80 @@
+ // That refusal reads lym's directory names.
+ // A package whose lock files sit only in the system temp directory takes its locks here and imports none of them.
+ //
+-// The package imports only the standard library and gofrs/flock.
++// An exclusive holder writes its holder record into the lock file and empties the file before it releases,
++// so a bounded wait that runs out can name the process that holds the lock.
++// A shared lock writes no record, since many processes hold it at once.
++// A holder is recorded on Linux only.
++//
++// The package imports only the standard library, gofrs/flock and the process facts of internal/proc.
+ package oslock
+ 
+ import (
+ 	"context"
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"io"
++	"os"
++	"strings"
+ 	"time"
++	"unicode"
+ 
++	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/gofrs/flock"
+ )
+ 
+ // boundedWaitRetryDelay is the pause between acquisition attempts while a bounded wait polls a held lock.
+ const boundedWaitRetryDelay = 10 * time.Millisecond
+ 
++// holderCommandLimit bounds the recorded command line, in runes,
++// so a long argument cannot fill the refusal that names the holder.
++const holderCommandLimit = 200
++
+ // Lock is a held file-based advisory lock, exclusive or shared.
+ // Being an OS file lock, it coordinates across processes, since each lym command runs as one short-lived process.
+ type Lock struct {
+ 	fl *flock.Flock
++	// record is the file opened for writing that holds this holder's record, and nil when none was written.
++	// Release empties that file.
++	// It is not the locked file when the path was replaced between the take and the open.
++	record *os.File
++}
++
++// Holder names the process that holds an exclusive lock, as the lock file records it.
++type Holder struct {
++	// PID is the holder's process id.
++	PID int `json:"pid"`
++	// PIDNamespace names the PID namespace PID belongs to, and is empty where none is readable.
++	PIDNamespace string `json:"pid_namespace,omitempty"`
++	// StartTime is the holder's start time, which tells it from a later process under the same pid.
++	// It is empty where none is readable.
++	StartTime string `json:"start_time,omitempty"`
++	// Command is the holder's command line, with control characters made spaces and cut to a bounded length.
++	Command string `json:"command"`
++	// Since is when the holder took the lock.
++	Since time.Time `json:"since"`
++}
++
++// ReadHolder reads the holder record of the lock file at lockPath.
++// It reports false for a path that is absent, a symlink or no regular file.
++// It reports false too for an empty file and for one that holds no record that decodes.
++// The file of a released lock is empty, as is that of a lock only shared holders hold.
++func ReadHolder(lockPath string) (Holder, bool) {
++	file, err := openRecordFile(lockPath, os.O_RDONLY)
++	if err != nil {
++		return Holder{}, false
++	}
++	defer file.Close()
++	content, err := io.ReadAll(file)
++	if err != nil || len(content) == 0 {
++		return Holder{}, false
++	}
++	var holder Holder
++	if err := json.Unmarshal(content, &holder); err != nil || holder.PID <= 0 {
++		return Holder{}, false
++	}
++	return holder, true
+ }
+ 
+ // AcquireWrite acquires an exclusive lock on the file at lockPath, blocking until available.
+@@ -31,7 +86,7 @@ func AcquireWrite(lockPath string) (*Lock, error) {
+ 	if err := fl.Lock(); err != nil {
+ 		return nil, fmt.Errorf("acquire write lock: %w", err)
+ 	}
+-	return &Lock{fl: fl}, nil
++	return &Lock{fl: fl, record: recordHolderAt(lockPath)}, nil
+ }
+ 
+ // TryAcquireWrite attempts to acquire an exclusive lock on the file at lockPath without blocking.
+@@ -45,7 +100,7 @@ func TryAcquireWrite(lockPath string) (*Lock, bool, error) {
+ 	if !locked {
+ 		return nil, false, nil
+ 	}
+-	return &Lock{fl: fl}, true, nil
++	return &Lock{fl: fl, record: recordHolderAt(lockPath)}, true, nil
+ }
+ 
+ // AcquireWriteWithin acquires an exclusive lock on the file at lockPath, waiting at most wait for it.
+@@ -63,7 +118,7 @@ func AcquireWriteWithin(lockPath string, wait time.Duration) (*Lock, bool, error
+ 	if err != nil {
+ 		return nil, false, fmt.Errorf("acquire write lock within %s: %w", wait, err)
+ 	}
+-	return &Lock{fl: fl}, true, nil
++	return &Lock{fl: fl, record: recordHolderAt(lockPath)}, true, nil
+ }
+ 
+ // AcquireRead acquires a shared lock on the file at lockPath, blocking until available.
+@@ -89,10 +144,69 @@ func TryAcquireRead(lockPath string) (*Lock, bool, error) {
+ 	return &Lock{fl: fl}, true, nil
+ }
+ 
+-// Release gives up the lock, so that another holder can acquire it.
++// Release empties the holder record it wrote and gives up the lock, so that another holder can acquire it.
++// A record that cannot be emptied stays until the next exclusive holder overwrites it.
+ func (l *Lock) Release() error {
++	if l.record != nil {
++		_ = l.record.Truncate(0)
++		_ = l.record.Close()
++		l.record = nil
++	}
+ 	if err := l.fl.Unlock(); err != nil {
+ 		return fmt.Errorf("release lock: %w", err)
+ 	}
+ 	return nil
+ }
++
++// recordHolderAt writes this process's holder record into the held lock file at lockPath.
++// It returns the file opened for writing, which the lock keeps to clear the record on release.
++// It creates no file, so a lock file removed since the take gets no record.
++// A record that cannot be written returns nil: the lock stays held, and a refusal cannot name its holder.
++func recordHolderAt(lockPath string) *os.File {
++	file, err := openRecordFile(lockPath, os.O_WRONLY)
++	if err != nil {
++		return nil
++	}
++	if err := writeHolder(file); err != nil {
++		_ = file.Close()
++		return nil
++	}
++	return file
++}
++
++// writeHolder replaces the content of the held lock file with this process's holder record.
++func writeHolder(file *os.File) error {
++	// Either fact is empty where it cannot be read.
++	namespace, _ := proc.PIDNamespace()
++	startTime, _ := proc.StartTime(os.Getpid())
++	content, err := json.Marshal(Holder{
++		PID:          os.Getpid(),
++		PIDNamespace: namespace,
++		StartTime:    startTime,
++		Command:      holderCommand(os.Args),
++		Since:        time.Now().UTC(),
++	})
++	if err != nil {
++		return err
++	}
++	if err := file.Truncate(0); err != nil {
++		return err
++	}
++	_, err = file.WriteAt(content, 0)
++	return err
++}
++
++// holderCommand joins args into one line and makes each control character a space.
++// A line past holderCommandLimit runes is cut there and marked with an ellipsis.
++func holderCommand(args []string) string {
++	line := []rune(strings.Map(func(r rune) rune {
++		if unicode.IsControl(r) {
++			return ' '
++		}
++		return r
++	}, strings.Join(args, " ")))
++	if len(line) <= holderCommandLimit {
++		return string(line)
++	}
++	return string(line[:holderCommandLimit]) + "…"
++}
+diff --git a/internal/orchcli/stop.go b/internal/orchcli/stop.go
+index f1d41f30f..b20238d4e 100644
+--- a/internal/orchcli/stop.go
++++ b/internal/orchcli/stop.go
+@@ -138,7 +138,7 @@ func (c *orchCLI) stopOrch() (removed bool, strand string, err error) {
+ 		return false, "", err
+ 	}
+ 	if !acquired {
+-		return false, "", fmt.Errorf("orch: start.lock (%s) is still held by a running `lym beam start` or orch relaunch; way forward: rerun `lym orch stop` once it ends", c.paths.StartLockPath)
++		return false, "", fmt.Errorf("orch: start.lock (%s) is still held by a running `lym beam start` or orch relaunch (%s); way forward: rerun `lym orch stop` once it ends", c.paths.StartLockPath, lock.HolderNote(c.paths.StartLockPath))
+ 	}
+ 	defer func() { _ = startLock.Release() }()
+ 
+diff --git a/internal/pairteardown/cancel.go b/internal/pairteardown/cancel.go
+index c2d138c36..1c4f0afc1 100644
+--- a/internal/pairteardown/cancel.go
++++ b/internal/pairteardown/cancel.go
+@@ -11,6 +11,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+@@ -108,8 +109,8 @@ func (t *Teardown) EndForCancel(ctx context.Context, req CancelRequest) (CancelR
+ 				return res, err
+ 			}
+ 			if busy != "" {
+-				return res, fmt.Errorf("%w: %s is still held after the run's processes were ended: a batten of %s or \"lym batten cleanup\" may hold it; see the holder with \"lym tender status\" or \"ps\", or in Task Manager on Windows, and run \"lym batten cancel %s\" again once it is free",
+-					ErrDriverBusy, busy, req.Slug, req.Slug)
++				return res, fmt.Errorf("%w: %s is still held after the run's processes were ended (%s): a batten of %s or \"lym batten cleanup\" may hold it; see the holder with \"lym tender status\" or \"ps\", or in Task Manager on Windows, and run \"lym batten cancel %s\" again once it is free",
++					ErrDriverBusy, busy, lock.HolderNote(busy), req.Slug, req.Slug)
+ 			}
+ 		}
+ 	}
+diff --git a/internal/pairteardown/loop.go b/internal/pairteardown/loop.go
+index a6c573fa9..aec1ec5b1 100644
+--- a/internal/pairteardown/loop.go
++++ b/internal/pairteardown/loop.go
+@@ -59,7 +59,7 @@ func seizeLoopLock(ctx context.Context, kill func() (bool, error), lockPath stri
+ 			return held.Release, nil
+ 		}
+ 		if i >= attempts {
+-			return nil, fmt.Errorf("the loop lock %s is still held after the loop was killed; retry the removal once its holder ends", lockPath)
++			return nil, fmt.Errorf("the loop lock %s is still held after the loop was killed (%s); retry the removal once its holder ends", lockPath, lock.HolderNote(lockPath))
+ 		}
+ 		if err := sleep(ctx, quietPollInterval); err != nil {
+ 			return nil, err
+@@ -134,7 +134,7 @@ func awaitRunLockNamingHolder(ctx context.Context, lockPath, stepsDir, slug stri
+ 	if pid, ok := shedverbs.RunningStepPID(stepsDir); ok {
+ 		holder = fmt.Sprintf("pid %d", pid)
+ 	}
+-	return fmt.Errorf("%w by %s in pair %q; retry the removal once the holder ends", err, holder, slug)
++	return fmt.Errorf("%w by %s in pair %q (%s); retry the removal once the holder ends", err, holder, slug, lock.HolderNote(lockPath))
+ }
+ 
+ // errorText returns err's text, or the empty string for nil.
+diff --git a/internal/testkit/enforcement_test.go b/internal/testkit/enforcement_test.go
+index 429b15a31..991681d98 100644
+--- a/internal/testkit/enforcement_test.go
++++ b/internal/testkit/enforcement_test.go
+@@ -73,7 +73,7 @@ var testmainClosure = map[string][]string{
+ 		testkitImport + "/costkit",
+ 		testkitImport + "/tiergate",
+ 	},
+-	"internal/lock/oslock": {"github.com/gofrs/flock"},
++	"internal/lock/oslock": {"github.com/gofrs/flock", modulePath + "internal/proc"},
+ 	"internal/proc":        {"golang.org/x/sys/unix", "golang.org/x/sys/windows"},
+ 	"internal/testkit/costkit": {
+ 		"golang.org/x/sys/unix",
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index 08984212e..d04cb55b8 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -37,6 +37,8 @@ Each on-disk format has one parser; consumers read only its model.
+   `internal/testkit/costkit`'s `Report` writes it.
+ - The hub's cost baseline record: `internal/gateslot`, through `ReadBaselines`,
+   with `KeepMeasurement`, `SettleMeasurement` and `RaiseBaselines` its writers.
++- The holder record an exclusive lock writes into its lock file: `internal/lock/oslock`, through `ReadHolder`,
++  with its exclusive acquires the one writer; `internal/lock`'s `HolderNote` words it for a refusal.
+ 
+ A format another task adds joins this list with its sole parser.
+ 
