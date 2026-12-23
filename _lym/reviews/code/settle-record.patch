@@ -1,0 +1,1360 @@
+diff --git a/cmd/lym/farm.go b/cmd/lym/farm.go
+index 74262a86a..3c8e69cde 100644
+--- a/cmd/lym/farm.go
++++ b/cmd/lym/farm.go
+@@ -18,12 +18,14 @@ import (
+ 	"github.com/Knatte18/lymnet/peerengine"
+ )
+ 
+-// runFarm runs the farm mode that args names, whose first element is the mode word, and ends the process.
++// runFarm runs the farm mode that args names and ends the process.
++// The first element of args is the mode word, and empty args get the refusal of an unknown mode.
+ // None of the cobra root's wiring runs for the modes.
+ func runFarm(args []string) {
+ 	// The watch view is drawn by lym's status pane, which the farm server does not know.
+-	if len(args) == 1 && args[0] == peerengine.FarmWatchMode {
+-		os.Exit(farmWatchCommand())
++	window := len(args) == 2 && args[1] == peerengine.FarmWindowFlag
++	if (len(args) == 1 || window) && args[0] == peerengine.FarmWatchMode {
++		os.Exit(farmWatchCommand(window))
+ 	}
+ 	os.Exit(farmserve.RunMode(farmHost(), args))
+ }
+diff --git a/cmd/lym/farmwatch.go b/cmd/lym/farmwatch.go
+index 465ce34a6..45e90e8c3 100644
+--- a/cmd/lym/farmwatch.go
++++ b/cmd/lym/farmwatch.go
+@@ -1,4 +1,5 @@
+-// farmwatch.go runs `lym farm watch`, the terminal view of what this machine's farm server runs for its peers.
++// farmwatch.go runs `lym farm watch`, the terminal view of this machine's farm:
++// whether it runs, which peers are connected and what it runs for them.
+ 
+ package main
+ 
+@@ -7,7 +8,6 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"os/signal"
+-	"strings"
+ 	"syscall"
+ 	"time"
+ 
+@@ -20,7 +20,8 @@ import (
+ const showCursor = "\x1b[?25h"
+ 
+ // farmWatchCommand draws the farm server's status record until a signal ends it, and returns the exit code.
+-func farmWatchCommand() int {
++// window says the view stands in the farm window, whose first line also says what closing it does.
++func farmWatchCommand(window bool) int {
+ 	dirs, err := netstate.PeerDirs()
+ 	if err != nil {
+ 		fmt.Fprintln(os.Stderr, "lym farm:", err)
+@@ -31,16 +32,8 @@ func farmWatchCommand() int {
+ 	defer stop()
+ 	pane := statuspane.Pane{Out: os.Stdout, Size: statuspane.TerminalSize(os.Stdout), Resized: statuspane.NotifyResize(ctx)}
+ 	pane.Run(ctx, func() statuspane.Frame {
+-		runs, serving, err := farmserve.ReadPeerRuns(statusDirs...)
+-		var lines []string
+-		if err != nil {
+-			lines = strings.Split(err.Error(), "\n")
+-		}
+-		// A record that does not read says nothing of whether a server runs.
+-		if serving || err == nil {
+-			lines = append(lines, farmserve.PeerRunLines(runs, serving, time.Now())...)
+-		}
+-		return statuspane.Frame{Lines: lines}
++		status, err := farmserve.ReadPeerStatus(statusDirs...)
++		return statuspane.Frame{Lines: farmserve.WatchLines(status, err, window, time.Now())}
+ 	})
+ 	fmt.Println(showCursor)
+ 	return 0
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 3eeda5909..aa11aa99e 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -76,16 +76,16 @@ It asks for administrator rights, and then:
+ - removes what earlier setups left: every scheduled task whose action runs a `lymfarm-setup.cmd`, the boot task `lymfarm SSH`
+   with the keeper it ran, and the proxy and firewall rule of its ports, and names each task it removed;
+ - registers the scheduled task `lym farm logon`, which runs at the operator's logon with the highest privileges.
+-  The task opens the minimized `lymfarm SSH` window that keeps the distribution running,
+-  points the SSH port, on every Windows address, at WSL's current NAT address and allows it inbound in the Windows firewall,
++  The task opens the window `lym farm - keep open`, which keeps the distribution running and shows the farm's state,
++  see Watching what a machine runs for its peers below.
++  It points the SSH port, on every Windows address, at WSL's current NAT address and allows it inbound in the Windows firewall,
+   and points the discovery port, 42099, at that address too.
+   The discovery port listens on the host's tailnet address alone, read from the host's `tailscale`, with its firewall rule scoped to that address.
+   After the SSH port is up the task retries that read for up to ten minutes, and skips it on a host with no `tailscale`.
+   The task runs nothing inside the distribution as root;
+ - runs the task's steps once itself;
+ - turns hibernation off, which also turns fast startup off;
+-- on a machine that only serves, one whose distribution holds no hub, keeps a window titled `lymfarm watch` open,
+-  see Watching what a machine runs for its peers below;
++- closes the windows `lymfarm SSH` and `lymfarm watch` of an earlier setup, once the window that replaces both is open;
+ - records its revision and port in a root-owned file under `/var/lib/lymfarm-setup`, only when every step succeeded;
+ - runs `lym peer start` as the operator's user, as its last step, which takes up the farm user the script made and prints the peer setup script to run.
+ 
+@@ -285,22 +285,26 @@ Once a peer is revoked, the server's next start removes its directories.
+ 
+ ## Watching what a machine runs for its peers
+ 
+-`lym farm watch`, run on the serving machine, shows what its farm server runs for peers, one row per run:
++`lym farm watch`, run on the serving machine, says in its first line whether the farm runs.
++Below that it names the connected machines and shows what the farm server runs for them, one row per run:
+ the sending machine, its hub, the tier, the run slot, the start, and the time run against the time the sender expects.
+ It redraws at most once a second and ends with Ctrl-C.
+ 
+ The hub view shows the same runs on every hub's page, as one group of its `gate-runs` panel,
+ and its `farm` panel lists this machine's peers, see [hub-view.md](hub-view.md).
+ 
+-On a machine that only serves, the Windows script keeps a window titled `lymfarm watch` open.
+-The script takes a machine for such a one when no user of its distribution has a hub
+-in the default lym state directory, `~/.local/state/lym`.
+-The window waits until the peer setup script has installed `lym`.
+-Closing it stops nothing, and the next run of the Windows script opens it again.
++On a WSL farm machine the `lym farm logon` task opens one window at every logon, titled `lym farm - keep open`.
++It holds WSL up and shows the same view, and its first line also says that closing the window stops the farm.
++When the view fails, the window shows the cause and tries again, and it holds WSL up all the while.
++Ctrl-C in it only draws the view anew.
++After the window was closed, `schtasks /run /tn "lym farm logon"` on the Windows host opens it again.
++The window runs `peers/farm-window.sh` under the per-user lym state directory, which `lym peer start` writes, with the operator's `lym`.
++On a machine set up by an earlier `lym`, `lym peer start` names the Windows script as lacking, and running it brings the window.
+ 
+-The server keeps these runs in a status record, `peer-runs.json`, which it rewrites at every change.
++The server keeps its connected machines and these runs in a status record, `peer-runs.json`, which it rewrites at every change.
+ On a farm-user machine the record lies in `/var/lib/lymfarm-status`, which the peer setup script makes.
+-A farm whose peer setup script ran before that directory was one of its steps shows nothing until the script runs again.
++On a farm whose peer setup script ran before that directory was one of its steps, the server writes no record,
++so the view says that the farm is not running, also while it runs, until the script runs again.
+ On a machine that serves as its own user it lies in `farm-own-user-status` under the per-user lym state directory.
+ No peer's run sees the record.
+ A server that was killed leaves its record behind, and every view drops the runs of a server that no longer lives.
+diff --git a/docs/overview.md b/docs/overview.md
+index 8bdbc0791..db5faff55 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -305,7 +305,7 @@ Records paths are computed on demand from geometry and do not require a registry
+ github.com/Knatte18/loomyard/
+ ├── cmd/lym/
+ │   ├── main.go                   entrypoint: routes the <module> argument to a module
+-│   └── farm.go                   hands lym's facts to the farm server's modes, which run ahead of the root, and serves `lym farm watch`, the terminal view of what that machine runs for its peers
++│   └── farm.go                   hands lym's facts to the farm server's modes, which run ahead of the root, and serves `lym farm watch`, the terminal view of whether that machine's farm runs, which peers are connected and what it runs for them
+ ├── lymnet/                       the network module, `lymnet`, a Go module of its own that the root module requires: what machines that work together need, with the farm as its first consumer, standing apart from the CLI's own packages
+ │   ├── farmcaller/               the calling machine's half of provisioning a gate farm: its toolchains, the dependencies and lock files of a worktree, and the channel that sends a farm what a hub's runs need
+ │   ├── farmlisten/               the caller's farm listener: the farm it holds for each peer, an own-user runner's relayed session included, the bootstrap request it answers, the unix socket it relays gate calls' runs over with that socket's lease client, its state record and its lock
+diff --git a/internal/hubregistry/hubregistry.go b/internal/hubregistry/hubregistry.go
+index c2c038b18..583b8ad09 100644
+--- a/internal/hubregistry/hubregistry.go
++++ b/internal/hubregistry/hubregistry.go
+@@ -24,10 +24,6 @@ import (
+ // An older binary keeps it directly in the per-user state directory under the same name.
+ const RecordFileName = "hubs.json"
+ 
+-// HubPathKey is the JSON key of an entry's hub path in the machine record.
+-// A reader that scans the record's text for a hub names this key.
+-const HubPathKey = "hub_path"
+-
+ // lockFileName is the name of the machine record's lock file, beside the record, since the record belongs to no hub.
+ const lockFileName = "hubs.lock"
+ 
+diff --git a/internal/hubregistry/hubregistry_test.go b/internal/hubregistry/hubregistry_test.go
+index 8e6652757..97e1d37b2 100644
+--- a/internal/hubregistry/hubregistry_test.go
++++ b/internal/hubregistry/hubregistry_test.go
+@@ -11,7 +11,6 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+-	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"sync"
+@@ -24,20 +23,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestHubPathKey_MatchesTheEntrysJSONTag(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	field, found := reflect.TypeOf(hubregistry.Entry{}).FieldByName("HubPath")
+-	if !found {
+-		t.Fatal("Entry has no HubPath field")
+-	}
+-	tag, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+-	if tag != hubregistry.HubPathKey {
+-		t.Errorf("Entry.HubPath's JSON key = %q; want HubPathKey %q", tag, hubregistry.HubPathKey)
+-	}
+-}
+-
+ // newHub creates a hub directory under root holding a Bolt shortname record of shortname, and returns its path.
+ func newHub(t *testing.T, root, name, shortname string) string {
+ 	t.Helper()
+diff --git a/internal/hubview/gateruns_test.go b/internal/hubview/gateruns_test.go
+index 44f8d8456..69e2dccac 100644
+--- a/internal/hubview/gateruns_test.go
++++ b/internal/hubview/gateruns_test.go
+@@ -54,14 +54,14 @@ func TestGateRunsPanel_GroupsTheRunsForPeersByMachineAndHub(t *testing.T) {
+ 	run := func(peer, hub, tier string, ago time.Duration) farmserve.PeerRun {
+ 		return farmserve.PeerRun{Peer: peer, Hub: hub, Tier: tier, Slots: []int{1}, Started: now.Add(-ago), ExpectedSeconds: 240}
+ 	}
+-	if err := farmserve.WritePeerRuns(statusDir, []farmserve.PeerRun{
++	if err := farmserve.WritePeerRuns(statusDir, []string{"neve", "osl46"}, []farmserve.PeerRun{
+ 		run("osl46", "AB", "tier1", 5*time.Minute), run("neve", "LYM", "tier2", time.Minute), run("osl46", "AB", "tier0", 2*time.Minute),
+ 	}); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	hub := Hub{Shortname: "aa", Path: t.TempDir(), ReadPeerRuns: func() ([]farmserve.PeerRun, error) {
+-		runs, _, err := farmserve.ReadPeerRuns(statusDir)
+-		return runs, err
++		status, err := farmserve.ReadPeerStatus(statusDir)
++		return status.Runs, err
+ 	}}
+ 	render := func(height int, query url.Values) string {
+ 		t.Helper()
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 2416f05c4..7cbdadd4f 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -486,7 +486,7 @@ const FarmStatusDir = netdirs.FarmStatusDir
+ const OwnFarmStatusDirName = netdirs.OwnFarmStatusDirName
+ 
+ // FarmStatusRecordName is the status record in either directory.
+-// It names each run the farm server runs for a peer, and the server rewrites it at every change.
++// It names each connected peer and each run the farm server runs for a peer, and the server rewrites it at every change.
+ const FarmStatusRecordName = netdirs.FarmStatusRecordName
+ 
+ // OwnFarmInstallDirName is the directory under the per-user lym state directory of a farm server in own-user mode.
+diff --git a/internal/peercli/start.go b/internal/peercli/start.go
+index aa9b51d84..69911c1a4 100644
+--- a/internal/peercli/start.go
++++ b/internal/peercli/start.go
+@@ -12,10 +12,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+-	"github.com/Knatte18/loomyard/internal/hubregistry"
+-	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/output"
+-	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/lymnet/farmserve"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ )
+@@ -31,10 +28,6 @@ const (
+ 	startWayForward = "way forward: run `lym peer start` on this machine, which writes each script anew and prints the command to run"
+ 	// startAgainWayForward follows a start step that could not reach the user's systemd bus.
+ 	startAgainWayForward = "way forward: run `lym peer start` again from a login shell of the operator's user"
+-	// hubRecordsPattern is the shell pattern of the machine records of hubs in the farm machine's distribution.
+-	// They lie under each user's default state directory, so a user who moved that directory goes unseen.
+-	hubRecordsPattern = "/home/*/" + standalonestate.HomeStateSubdir + "/" + standalonestate.LymDirName + "/" +
+-		lymdirs.HubsDirName + "/" + hubregistry.RecordFileName
+ )
+ 
+ // wslDistro reports whether this process runs in a WSL distribution, with the distribution's name.
+@@ -118,7 +111,6 @@ func runStart(ctx context.Context, out io.Writer, d deps, sshPort string) int {
+ 
+ 	result, err := peerengine.Start(dirs, peerengine.StartRequest{
+ 		FarmUser: d.farmUser(), WSL: inWSL, Distro: distro, User: operator, SSHPort: sshPort,
+-		HubRecords: hubRecordsPattern, HubPathKey: hubregistry.HubPathKey,
+ 	})
+ 	if err != nil {
+ 		return outputErr(out, "start", err.Error())
+diff --git a/internal/viewcli/farm.go b/internal/viewcli/farm.go
+index 83235afc1..1502b2503 100644
+--- a/internal/viewcli/farm.go
++++ b/internal/viewcli/farm.go
+@@ -34,8 +34,8 @@ func farmOf(prime *lymcwd.Location, stateDir string) func() (hubview.FarmFacts,
+ // peerRunsOf returns the reader of what this machine's farm server runs for its peers, in either serving mode.
+ func peerRunsOf(stateDir string) func() ([]farmserve.PeerRun, error) {
+ 	return func() ([]farmserve.PeerRun, error) {
+-		runs, _, err := farmserve.ReadPeerRuns(farmserve.StatusDirs(stateDir)...)
+-		return runs, err
++		status, err := farmserve.ReadPeerStatus(farmserve.StatusDirs(stateDir)...)
++		return status.Runs, err
+ 	}
+ }
+ 
+diff --git a/lymnet/farmserve/dial.go b/lymnet/farmserve/dial.go
+index 32f8739aa..da82894d4 100644
+--- a/lymnet/farmserve/dial.go
++++ b/lymnet/farmserve/dial.go
+@@ -50,6 +50,8 @@ type dialer struct {
+ 	machine *machine
+ 	// updates takes the updates of every pairing's caller.
+ 	updates *updater
++	// links is told of each connection served, which every pairing shares.
++	links *peerLinks
+ 	// root holds the run directories; nil when the server has none, and then sched grants nothing.
+ 	root *ramRoot
+ 	// trees is the hub's store of tree objects in root; nil when root is.
+@@ -76,15 +78,15 @@ type dialer struct {
+ 	linkWarned bool
+ }
+ 
+-// newDialer returns the dial loop state of pairing, whose runs take sched's slots and root's directories.
+-// Its caller's Provisions are met on machine, and its updates taken by updates.
+-func newDialer(opts Options, sched *scheduler, root *ramRoot, machine *machine, updates *updater, pairing farmwire.Pairing) *dialer {
++// newDialer returns the dial loop state of pairing.
++// It shares the server's slots, RAM root, provisioning, updates and record of connected peers with every other pairing.
++func (s *server) newDialer(pairing farmwire.Pairing) *dialer {
+ 	d := &dialer{
+-		opts: opts, hub: pairing.Hub, key: pairingKey(pairing), pairing: pairing, token: pairingToken(pairing),
+-		sched: sched, root: root, machine: machine, updates: updates,
++		opts: s.opts, hub: pairing.Hub, key: pairingKey(pairing), pairing: pairing, token: pairingToken(pairing),
++		sched: s.sched, root: s.root, machine: s.machine, updates: s.updates, links: s.links,
+ 	}
+-	if root != nil {
+-		peer := root.peerAt(pairing.Peer)
++	if s.root != nil {
++		peer := s.root.peerAt(pairing.Peer)
+ 		d.trees = newTreeStore(peer.dir, pairing.Hub)
+ 		d.builds = newBuildStore(peer.dir, pairing.Hub)
+ 	}
+@@ -356,6 +358,7 @@ func (d *dialer) serve(ctx context.Context, conn *farmwire.Conn) {
+ 	state.PeerName = pairing.Farm
+ 	d.hold(conn, pairing.Farm)
+ 	defer d.hold(nil, "")
++	defer d.links.begin(pairing.Peer)()
+ 	state.Releases = true
+ 	d.updates.releases.hello(&state, d.updates.pendingSerial())
+ 	hello, err := json.Marshal(state)
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index e7bed94ae..fde57b67f 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -372,7 +372,7 @@
+ //
+ // # Status record
+ //
+-// The server writes a record of the runs that hold its slots at every change of them.
++// The server writes a record of its connected peers and the runs that hold its slots at every change of either.
+ // Each run carries the sending machine, its hub, the tier and the slot numbers.
+ // It also carries the start and the sender's expected duration.
+ // The record lies in a directory of its own, outside the install directory and the RAM root, and every runner masks it.
+diff --git a/lymnet/farmserve/link.go b/lymnet/farmserve/link.go
+index dc6d4a0b8..b02776a59 100644
+--- a/lymnet/farmserve/link.go
++++ b/lymnet/farmserve/link.go
+@@ -211,7 +211,7 @@ func (s *server) startHubLoops(sender Sender, hubs []string) {
+ 			continue
+ 		}
+ 		s.linked[key] = struct{}{}
+-		d := newDialer(s.opts, s.sched, s.root, s.machine, s.updates, farmwire.Pairing{Hub: hub, Peer: sender.Name})
++		d := s.newDialer(farmwire.Pairing{Hub: hub, Peer: sender.Name})
+ 		d.open = func(ctx context.Context) (net.Conn, farmwire.Pairing, error) { return s.openHub(ctx, sender.Name, hub) }
+ 		s.loops.Go(func() {
+ 			d.loop(s.ctx)
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index 4a9664e79..f51065ff8 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -188,9 +188,11 @@ func ModeArgs(args []string) ([]string, bool) {
+ // `-test-recheck <duration>`, at least a second, caps each wait of discovery.
+ // A test address that is not loopback exits 2.
+ //
+-// `lym farm watch` shows in a terminal what this machine's farm server runs for its peers, one row per run.
++// `lym farm watch` shows in a terminal whether this machine's farm server runs and which peers are connected to it.
++// It also shows what that server runs for them, one row per run.
+ // It reads the server's status record, in either serving mode, and runs until SIGINT or SIGTERM, when it exits 0.
+ // It redraws at most once a second, and less often while nothing runs.
++// Its `-window` flag is for the window that holds WSL up: the first line then also says that closing it stops the farm.
+ // The program draws that view itself, so RunMode does not serve it.
+ //
+ // Every mode exits 2 on a command line it does not know.
+@@ -259,11 +261,11 @@ func fail(code int, err ...any) int {
+ func refuseUnknownMode(args []string) int {
+ 	fmt.Fprintf(os.Stderr, "lym farm: unknown mode %q; way forward: run `lym farm %s`, `lym farm %s`, "+
+ 		"`lym farm %s <run directory>`, `lym farm %s <run directory> <toolchain parent>`, `lym farm %s [%s] <cause>`, "+
+-		"`lym farm %s <peer>`, `lym farm %s <user>`, `lym farm %s` or `lym farm %s`; "+
++		"`lym farm %s <peer>`, `lym farm %s <user>`, `lym farm %s` or `lym farm %s [%s]`; "+
+ 		"the -test-listen, -test-peer and -test-recheck flags of `lym farm peer-service` exist for tests alone, "+
+ 		"as the serve mode's -test- flags do\n",
+ 		args, serveMode, probeMode, RunnerMode, CommandsMode, farmwire.RefuseReleaseMode, farmwire.RefusePreviousFlag,
+-		entryMode, keysMode, peerServiceMode, peerengine.FarmWatchMode)
++		entryMode, keysMode, peerServiceMode, peerengine.FarmWatchMode, peerengine.FarmWindowFlag)
+ 	return exitUsage
+ }
+ 
+diff --git a/lymnet/farmserve/ownuser_integration_linux_test.go b/lymnet/farmserve/ownuser_integration_linux_test.go
+index 6a356d2b7..981b06332 100644
+--- a/lymnet/farmserve/ownuser_integration_linux_test.go
++++ b/lymnet/farmserve/ownuser_integration_linux_test.go
+@@ -116,8 +116,8 @@ func TestOwnUserServerConfinesAPeersRun(t *testing.T) {
+ 
+ 	// A record that is not there would read as refused, mask or no mask.
+ 	statusDir := filepath.Join(m.stateDir(), netdirs.OwnFarmStatusDirName)
+-	if _, serving, err := ReadPeerRuns(statusDir); err != nil || !serving {
+-		t.Fatalf("ReadPeerRuns() = serving %v, %v; want the record of the live server", serving, err)
++	if status, err := ReadPeerStatus(statusDir); err != nil || !status.Serving {
++		t.Fatalf("ReadPeerStatus() = %+v, %v; want the record of the live server", status, err)
+ 	}
+ 
+ 	lease := leaseThrough(t, listener.Paths)
+diff --git a/lymnet/farmserve/peerruns.go b/lymnet/farmserve/peerruns.go
+index 5befefbb1..bec7dadc0 100644
+--- a/lymnet/farmserve/peerruns.go
++++ b/lymnet/farmserve/peerruns.go
+@@ -1,4 +1,4 @@
+-// peerruns.go holds the status record of the runs a server runs for its peers.
++// peerruns.go holds the status record of a server: its connected peers and the runs it runs for them.
+ // The server writes the record at every change, and a reader on the same machine renders it as text lines.
+ 
+ package farmserve
+@@ -9,18 +9,21 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"sync"
+ 	"text/tabwriter"
+ 	"time"
+ 	"unicode"
+ 
+ 	"github.com/Knatte18/lymnet/netdirs"
+ 	"github.com/Knatte18/lymnet/netlog"
++	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/spawn"
+ )
+ 
+@@ -30,11 +33,13 @@ const peerRunsMode = 0o644
+ // ownStatusDirMode closes the status directory a server makes itself to every other user.
+ const ownStatusDirMode = 0o700
+ 
+-// PeerRuns is the status record: what one server runs for its peers now.
++// PeerRuns is the status record: which peers are connected to one server and what it runs for them now.
+ type PeerRuns struct {
+ 	// PID and ProcessStart name the server's process, by which a reader tells a live server's record from a dead one's.
+ 	PID          int    `json:"pid"`
+ 	ProcessStart string `json:"process_start"`
++	// Connected are the names of the connected peers, sorted; nil in the record of an earlier build, which names none.
++	Connected []string `json:"connected"`
+ 	// Runs are the runs that hold slots, in the order they were granted.
+ 	Runs []PeerRun `json:"runs"`
+ }
+@@ -61,12 +66,22 @@ func StatusDirs(stateDir string) []string {
+ 	return []string{netdirs.FarmStatusDir, filepath.Join(stateDir, netdirs.OwnFarmStatusDirName)}
+ }
+ 
+-// WritePeerRuns writes runs as the status record of this process in dir, which must exist.
++// PeerStatus is what the live farm servers of this machine do for its peers now.
++type PeerStatus struct {
++	// Serving says whether a farm server lives.
++	Serving bool
++	// Connected are the names of the connected peers, sorted; nil when no live server's record tells.
++	Connected []string
++	// Runs are the runs that hold slots.
++	Runs []PeerRun
++}
++
++// WritePeerRuns writes the connected peers and runs as the status record of this process in dir, which must exist.
+ // It replaces the record through a rename, so a reader never sees a part of one.
+-func WritePeerRuns(dir string, runs []PeerRun) error {
++func WritePeerRuns(dir string, connected []string, runs []PeerRun) error {
+ 	pid := os.Getpid()
+ 	start, _ := spawn.StartTime(pid)
+-	data, err := json.MarshalIndent(PeerRuns{PID: pid, ProcessStart: start, Runs: runs}, "", "  ")
++	data, err := json.MarshalIndent(PeerRuns{PID: pid, ProcessStart: start, Connected: connected, Runs: runs}, "", "  ")
+ 	if err != nil {
+ 		return fmt.Errorf("farmserve: encode the status record: %w", err)
+ 	}
+@@ -86,10 +101,12 @@ func WritePeerRuns(dir string, runs []PeerRun) error {
+ 	return nil
+ }
+ 
+-// ReadPeerRuns returns the runs the status records in dirs hold, and whether a live server wrote one of them.
++// ReadPeerStatus returns what the status records in dirs say of the servers that live.
+ // A directory with no record, and a record whose server is gone, add nothing.
+-// A record that cannot be read is an error, beside the runs of the others.
+-func ReadPeerRuns(dirs ...string) (runs []PeerRun, serving bool, err error) {
++// A record that cannot be read is an error, beside the status the others give.
++func ReadPeerStatus(dirs ...string) (PeerStatus, error) {
++	var status PeerStatus
++	var err error
+ 	for _, dir := range dirs {
+ 		path := filepath.Join(dir, netdirs.FarmStatusRecordName)
+ 		data, readErr := os.ReadFile(path)
+@@ -108,21 +125,60 @@ func ReadPeerRuns(dirs ...string) (runs []PeerRun, serving bool, err error) {
+ 		if start, alive := spawn.StartTime(record.PID); !alive || start != record.ProcessStart {
+ 			continue
+ 		}
+-		serving = true
+-		runs = append(runs, record.Runs...)
++		status.Serving = true
++		if record.Connected != nil {
++			connected := append([]string{}, status.Connected...)
++			connected = append(connected, record.Connected...)
++			slices.Sort(connected)
++			status.Connected = slices.Compact(connected)
++		}
++		status.Runs = append(status.Runs, record.Runs...)
+ 	}
+-	return runs, serving, err
++	return status, err
+ }
+ 
+-// PeerRunLines renders runs at now as the lines of a terminal view, one line per run under a head line.
+-// serving says whether a farm server is up, which a view with no run names.
+-func PeerRunLines(runs []PeerRun, serving bool, now time.Time) []string {
++// WatchLines renders status at now as the lines of a terminal view.
++// The first line says whether the farm runs.
++// Under it stand the connected peers, unless status does not tell, and one line per run under a head line.
++// readErr is why a status record was not read, nil when each was; its text follows the first line.
++// window says the view stands in the farm window, whose first line also says what closing it does.
++func WatchLines(status PeerStatus, readErr error, window bool, now time.Time) []string {
++	var state string
++	switch {
++	case status.Serving:
++		state = "The farm is running."
++	case readErr != nil:
++		state = "The farm's state cannot be read."
++	default:
++		state = "The farm is not running: no farm server runs on this machine."
++	}
++	if window {
++		state += " " + peerengine.FarmWindowWarning
++	}
++	lines := []string{state}
++	if readErr != nil {
++		lines = append(lines, strings.Split(readErr.Error(), "\n")...)
++	}
++	if !status.Serving {
++		if window && readErr == nil {
++			lines = append(lines, "Once this machine's setup steps have run, it starts when a linked machine next sends it a run.")
++		}
++		return lines
++	}
+ 	switch {
+-	case !serving:
+-		return []string{"No farm server runs on this machine."}
+-	case len(runs) == 0:
+-		return []string{"The farm server runs nothing for a peer now."}
++	case len(status.Connected) > 0:
++		lines = append(lines, "Connected machines: "+printable(strings.Join(status.Connected, ", ")))
++	case status.Connected != nil:
++		lines = append(lines, "No machine is connected.")
++	}
++	if len(status.Runs) == 0 {
++		return append(lines, "Nothing runs for another machine now.")
+ 	}
++	return append(lines, runRows(status.Runs, now)...)
++}
++
++// runRows renders runs at now as the rows of a table under a head line.
++func runRows(runs []PeerRun, now time.Time) []string {
+ 	var text bytes.Buffer
+ 	table := tabwriter.NewWriter(&text, 0, 0, 2, ' ', 0)
+ 	fmt.Fprintln(table, "FROM\tHUB\tTIER\tSLOT\tSTARTED\tPROGRESS")
+@@ -191,20 +247,67 @@ func readyStatusDir(opts Options) {
+ 	}
+ }
+ 
+-// keepPeerRuns writes the status record at once and at each signal of changed that changed the runs.
+-// Once the server ends it writes a record with no run.
++// peerLinks holds which peers have a connection to the server now.
++// It is safe for concurrent use.
++type peerLinks struct {
++	// changed holds a signal once a connection began or ended since it was last received.
++	changed chan struct{}
++
++	mu sync.Mutex
++	// counts holds each connected peer's number of connections, one per hub.
++	counts map[string]int
++}
++
++// newPeerLinks returns a peerLinks with no peer connected.
++func newPeerLinks() *peerLinks {
++	return &peerLinks{changed: make(chan struct{}, 1), counts: map[string]int{}}
++}
++
++// begin counts one more connection of peer, and returns the function that takes it off again.
++func (l *peerLinks) begin(peer string) (end func()) {
++	l.add(peer, 1)
++	return func() { l.add(peer, -1) }
++}
++
++// add changes peer's number of connections by count and signals the change.
++func (l *peerLinks) add(peer string, count int) {
++	l.mu.Lock()
++	defer l.mu.Unlock()
++	l.counts[peer] += count
++	if l.counts[peer] == 0 {
++		delete(l.counts, peer)
++	}
++	select {
++	case l.changed <- struct{}{}:
++	default:
++	}
++}
++
++// peers returns the names of the connected peers, sorted, and an empty list for none.
++func (l *peerLinks) peers() []string {
++	l.mu.Lock()
++	defer l.mu.Unlock()
++	names := slices.AppendSeq([]string{}, maps.Keys(l.counts))
++	slices.Sort(names)
++	return names
++}
++
++// keepPeerRuns writes the status record at once and whenever the connected peers or the runs changed.
++// changed signals a possible change of the runs.
++// Once the server ends it writes a record with no peer and no run.
+ // A failed write is warned about once per episode and tried again at the next change.
+ func (s *server) keepPeerRuns(changed <-chan struct{}) {
++	var writtenPeers []string
+ 	var written []PeerRun
+ 	current, warned := false, false
+-	write := func(runs []PeerRun) {
+-		if current && reflect.DeepEqual(runs, written) {
++	write := func(connected []string, runs []PeerRun) {
++		if current && slices.Equal(connected, writtenPeers) && reflect.DeepEqual(runs, written) {
+ 			return
+ 		}
+-		err := WritePeerRuns(s.opts.StatusDir, runs)
++		err := WritePeerRuns(s.opts.StatusDir, connected, runs)
+ 		current = err == nil
+ 		if err == nil {
+-			written, warned = runs, false
++			writtenPeers, written, warned = connected, runs, false
+ 			return
+ 		}
+ 		if !warned {
+@@ -218,11 +321,12 @@ func (s *server) keepPeerRuns(changed <-chan struct{}) {
+ 		}
+ 	}
+ 	for {
+-		write(s.sched.peerRuns())
++		write(s.links.peers(), s.sched.peerRuns())
+ 		select {
+ 		case <-changed:
++		case <-s.links.changed:
+ 		case <-s.ctx.Done():
+-			write([]PeerRun{})
++			write([]string{}, []PeerRun{})
+ 			return
+ 		}
+ 	}
+diff --git a/lymnet/farmserve/peerruns_test.go b/lymnet/farmserve/peerruns_test.go
+index ab09f9add..ca2ba1cd3 100644
+--- a/lymnet/farmserve/peerruns_test.go
++++ b/lymnet/farmserve/peerruns_test.go
+@@ -1,4 +1,4 @@
+-// peerruns_test.go covers the status record of the runs for peers, from the scheduler's grants to the terminal's lines.
++// peerruns_test.go covers the status record of the connected peers and their runs, up to the terminal's lines.
+ 
+ package farmserve
+ 
+@@ -18,14 +18,14 @@ import (
+ 	"github.com/Knatte18/lymnet/testkit/tiercheck"
+ )
+ 
+-func TestTheStatusRecordFollowsTheRunsAndRendersAsWatchRows(t *testing.T) {
++func TestTheStatusRecordFollowsThePeersAndRunsAndRendersAsWatchLines(t *testing.T) {
+ 	tiercheck.Require(t, 0)
+ 	t.Parallel()
+ 	started := time.Date(2026, 12, 16, 10, 0, 0, 0, time.Local)
+ 	sched := newScheduler(3, &fakeRoot{free: 8000}, func() time.Time { return started })
+ 	ctx, end := context.WithCancel(context.Background())
+ 	dir := t.TempDir()
+-	s := &server{opts: Options{StatusDir: dir}, sched: sched, ctx: ctx}
++	s := &server{opts: Options{StatusDir: dir}, sched: sched, links: newPeerLinks(), ctx: ctx}
+ 	changed, unwatch := sched.watch()
+ 	defer unwatch()
+ 	kept := make(chan struct{})
+@@ -37,28 +37,33 @@ func TestTheStatusRecordFollowsTheRunsAndRendersAsWatchRows(t *testing.T) {
+ 		end()
+ 		<-kept
+ 	})
+-	// recorded waits until the record holds want runs, and returns them.
+-	recorded := func(want int) []PeerRun {
++	// recorded waits until the record holds want runs and the connected peers, and returns its status.
++	recorded := func(want int, connected ...string) PeerStatus {
+ 		t.Helper()
+ 		for deadline := time.Now().Add(time.Minute); ; time.Sleep(time.Millisecond) {
+-			runs, serving, err := ReadPeerRuns(filepath.Join(dir, "no record"), dir)
++			status, err := ReadPeerStatus(filepath.Join(dir, "no record"), dir)
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+-			if serving && len(runs) == want {
+-				return runs
++			if status.Serving && len(status.Runs) == want && slices.Equal(status.Connected, connected) {
++				return status
+ 			}
+ 			if time.Now().After(deadline) {
+-				t.Fatalf("ReadPeerRuns() = %+v, serving %v; want %d runs of a live server", runs, serving, want)
++				t.Fatalf("ReadPeerStatus() = %+v; want %d runs and the connected peers %q of a live server", status, want, connected)
+ 			}
+ 		}
+ 	}
+-	lines := func(runs []PeerRun) []string { return PeerRunLines(runs, true, started.Add(time.Minute)) }
++	lines := func(status PeerStatus) []string { return WatchLines(status, nil, false, started.Add(time.Minute)) }
+ 
+-	if got := lines(recorded(0)); !slices.Equal(got, []string{"The farm server runs nothing for a peer now."}) {
+-		t.Errorf("PeerRunLines() of no run = %q; want the idle line", got)
++	idle := []string{"The farm is running.", "No machine is connected.", "Nothing runs for another machine now."}
++	if got := lines(recorded(0)); !slices.Equal(got, idle) {
++		t.Errorf("WatchLines() with no peer and no run = %q; want %q", got, idle)
+ 	}
+ 
++	// Neve has a connection for each of two hubs, and stays connected until both ended.
++	endOsl, endNeve, endNeveToo := s.links.begin("osl46"), s.links.begin("neve"), s.links.begin("neve")
++	recorded(0, "neve", "osl46")
++
+ 	neve, osl := connectionCaller("neve/LYM", 1), connectionCaller("osl46/AB", 2)
+ 	ignore := func(farmwire.LeaseAnswer) {}
+ 	sched.request(neve, peerShare{}, farmwire.LeaseRequest{RunID: 1, Slots: 1, Tier: "tier1", ExpectedSeconds: 240}, ignore)
+@@ -66,32 +71,38 @@ func TestTheStatusRecordFollowsTheRunsAndRendersAsWatchRows(t *testing.T) {
+ 	sched.request(osl, peerShare{}, farmwire.LeaseRequest{RunID: 2, Slots: 2, Tier: "tier2\x07", ExpectedSeconds: 30}, ignore)
+ 
+ 	want := []string{
++		"The farm is running.",
++		"Connected machines: neve, osl46",
+ 		"FROM   HUB  TIER   SLOT  STARTED   PROGRESS",
+ 		"neve   LYM  tier1  1     10:00:00  1m00s of 4m00s, 25%",
+ 		"osl46  AB   tier2  2,3   10:00:00  1m00s of 30s, 30s over",
+ 	}
+-	if got := lines(recorded(2)); !slices.Equal(got, want) {
+-		t.Errorf("PeerRunLines() =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
++	if got := lines(recorded(2, "neve", "osl46")); !slices.Equal(got, want) {
++		t.Errorf("WatchLines() =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+ 	}
+ 
+ 	sched.release(neve, 1)
+-	recorded(1)
++	endNeve()
++	endOsl()
++	recorded(1, "neve")
+ 	sched.request(neve, peerShare{}, farmwire.LeaseRequest{RunID: 3, Slots: 1, Tier: "tier0"}, ignore)
+ 	again := PeerRun{Peer: "neve", Hub: "LYM", Tier: "tier0", Slots: []int{1}, Started: started.UTC()}
+-	if got := recorded(2)[1]; !reflect.DeepEqual(got, again) {
++	if got := recorded(2, "neve").Runs[1]; !reflect.DeepEqual(got, again) {
+ 		t.Errorf("the run granted the freed slot = %+v; want %+v", got, again)
+ 	}
++	endNeveToo()
++	recorded(2)
+ 
+ 	end()
+ 	<-kept
+ 	recorded(0)
+ }
+ 
+-func TestReadPeerRunsDropsARecordWhoseServerIsGone(t *testing.T) {
++func TestTheFarmWindowSaysWhetherTheFarmRunsWhenItsServerIsGoneOrItsRecordIsBroken(t *testing.T) {
+ 	tiercheck.Require(t, 0)
+ 	t.Parallel()
+ 	dir, broken := t.TempDir(), t.TempDir()
+-	mustDo(t, WritePeerRuns(dir, []PeerRun{{Peer: "neve", Hub: "LYM", Tier: "tier1", Slots: []int{1}}}))
++	mustDo(t, WritePeerRuns(dir, []string{"neve"}, []PeerRun{{Peer: "neve", Hub: "LYM", Tier: "tier1", Slots: []int{1}}}))
+ 	path := filepath.Join(dir, netdirs.FarmStatusRecordName)
+ 	data, err := os.ReadFile(path)
+ 	mustDo(t, err)
+@@ -104,12 +115,24 @@ func TestReadPeerRunsDropsARecordWhoseServerIsGone(t *testing.T) {
+ 	mustDo(t, os.WriteFile(path, data, 0o644))
+ 	mustDo(t, os.WriteFile(filepath.Join(broken, netdirs.FarmStatusRecordName), []byte("{"), 0o644))
+ 
+-	runs, serving, err := ReadPeerRuns(dir, broken)
++	gone, goneErr := ReadPeerStatus(dir)
++	unread, err := ReadPeerStatus(dir, broken)
+ 
+-	if len(runs) != 0 || serving || err == nil || !strings.Contains(err.Error(), broken) {
+-		t.Errorf("ReadPeerRuns() = %+v, %v, %v; want no run, no server and the cause of the broken record", runs, serving, err)
++	if !reflect.DeepEqual(gone, PeerStatus{}) || goneErr != nil {
++		t.Errorf("ReadPeerStatus() of a dead server = %+v, %v; want the zero status", gone, goneErr)
++	}
++	want := []string{
++		"The farm is not running: no farm server runs on this machine. Keep this window open: closing it stops the farm.",
++		"Once this machine's setup steps have run, it starts when a linked machine next sends it a run.",
++	}
++	if got := WatchLines(gone, goneErr, true, time.Now()); !slices.Equal(got, want) {
++		t.Errorf("WatchLines() with no server = %q; want %q", got, want)
++	}
++	if !reflect.DeepEqual(unread, PeerStatus{}) || err == nil || !strings.Contains(err.Error(), broken) {
++		t.Fatalf("ReadPeerStatus() = %+v, %v; want the zero status and the cause of the broken record", unread, err)
+ 	}
+-	if got := PeerRunLines(runs, serving, time.Now()); !slices.Equal(got, []string{"No farm server runs on this machine."}) {
+-		t.Errorf("PeerRunLines() with no server = %q; want the line that says so", got)
++	want = []string{"The farm's state cannot be read. Keep this window open: closing it stops the farm.", err.Error()}
++	if got := WatchLines(unread, err, true, time.Now()); !slices.Equal(got, want) {
++		t.Errorf("WatchLines() of a broken record = %q; want %q", got, want)
+ 	}
+ }
+diff --git a/lymnet/farmserve/ramroot_integration_linux_test.go b/lymnet/farmserve/ramroot_integration_linux_test.go
+index 8e97b6f13..48a69e0de 100644
+--- a/lymnet/farmserve/ramroot_integration_linux_test.go
++++ b/lymnet/farmserve/ramroot_integration_linux_test.go
+@@ -156,12 +156,13 @@ func TestServerLogsToItsRAMRoot(t *testing.T) {
+ 	statusDir := filepath.Join(farm.TestRoot, "status")
+ 	t.Run("TheStatusRecordShowsTheRunHereAndIsMaskedFromIt", func(t *testing.T) {
+ 		for deadline := time.Now().Add(time.Minute); ; time.Sleep(10 * time.Millisecond) {
+-			runs, serving, err := ReadPeerRuns(statusDir)
+-			if err == nil && serving && len(runs) == 1 && runs[0].Peer == farmkit.Peer && runs[0].Tier == "tier1" {
++			status, err := ReadPeerStatus(statusDir)
++			if err == nil && status.Serving && slices.Equal(status.Connected, []string{farmkit.Peer}) &&
++				len(status.Runs) == 1 && status.Runs[0].Peer == farmkit.Peer && status.Runs[0].Tier == "tier1" {
+ 				break
+ 			}
+ 			if time.Now().After(deadline) {
+-				t.Fatalf("ReadPeerRuns() = %+v, %v, %v; want the tier1 run of %s", runs, serving, err, farmkit.Peer)
++				t.Fatalf("ReadPeerStatus() = %+v, %v; want the connected peer %s and its tier1 run", status, err, farmkit.Peer)
+ 			}
+ 		}
+ 		request.Commands = []farmwire.TierCommand{{Line: `echo "status=[$(ls -A '` + statusDir + `')]"`, Dir: lease.Answer().Tree}}
+@@ -183,8 +184,8 @@ func TestServerLogsToItsRAMRoot(t *testing.T) {
+ 	// The server leads its session, so its group takes the runner and every other process it started.
+ 	_ = syscall.Kill(-farm.Server.Process.Pid, syscall.SIGKILL)
+ 	_ = farm.Server.Wait()
+-	if runs, serving, err := ReadPeerRuns(statusDir); len(runs) != 0 || serving || err != nil {
+-		t.Errorf("ReadPeerRuns() after a kill = %+v, %v, %v; want no run of the killed server", runs, serving, err)
++	if status, err := ReadPeerStatus(statusDir); len(status.Runs) != 0 || len(status.Connected) != 0 || status.Serving || err != nil {
++		t.Errorf("ReadPeerStatus() after a kill = %+v, %v; want nothing of the killed server", status, err)
+ 	}
+ 	// The first line is the server's own, the second the runner's, which the server gave the log as its standard error.
+ 	for _, line := range []string{"farmserve: connected", "spawning tier command"} {
+diff --git a/lymnet/farmserve/serve.go b/lymnet/farmserve/serve.go
+index 3964fe54d..5b41cdd55 100644
+--- a/lymnet/farmserve/serve.go
++++ b/lymnet/farmserve/serve.go
+@@ -340,6 +340,8 @@ type server struct {
+ 	root    *ramRoot
+ 	machine *machine
+ 	updates *updater
++	// links holds the peers the dial loops have a connection to.
++	links *peerLinks
+ 	// ctx ends the server, and stop ends ctx.
+ 	ctx  context.Context
+ 	stop context.CancelFunc
+@@ -377,7 +379,7 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 			toolchains: opts.ToolchainParent, dpkgStatus: opts.DpkgStatus, readTools: opts.ToolLines, ownUser: opts.OwnUser != nil,
+ 			floors: opts.Floors,
+ 		},
+-		ctx: serving, stop: stop, dialers: map[string]*dialer{}, followed: map[string]struct{}{}, linked: map[string]struct{}{},
++		links: newPeerLinks(), ctx: serving, stop: stop, dialers: map[string]*dialer{}, followed: map[string]struct{}{}, linked: map[string]struct{}{},
+ 	}
+ 	s.updates = &updater{
+ 		opts: opts, sched: s.sched, machine: s.machine, ctx: serving, restart: s.restartInto, goroutines: &s.loops,
+@@ -429,7 +431,7 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 
+ // startLocked starts the dial loop of pairing, which is stored already; the caller holds mu.
+ func (s *server) startLocked(pairing farmwire.Pairing) {
+-	d := newDialer(s.opts, s.sched, s.root, s.machine, s.updates, pairing)
++	d := s.newDialer(pairing)
+ 	s.dialers[d.key] = d
+ 	s.loops.Go(func() { d.loop(s.ctx) })
+ }
+diff --git a/lymnet/netdirs/farmnames.go b/lymnet/netdirs/farmnames.go
+index e92449edc..9c08ac502 100644
+--- a/lymnet/netdirs/farmnames.go
++++ b/lymnet/netdirs/farmnames.go
+@@ -41,7 +41,7 @@ const FarmDpkgStatusFile = "/var/lib/dpkg/status"
+ const FarmRAMRootDir = "/srv/lf"
+ 
+ // FarmStatusRecordName is the status record in the farm status directory of either mode.
+-// It names each run the farm server runs for a peer, and the server rewrites it at every change.
++// It names each connected peer and each run the farm server runs for a peer, and the server rewrites it at every change.
+ const FarmStatusRecordName = "peer-runs.json"
+ 
+ // FarmHandoffSocketName is the unix socket under the farm's install directory.
+diff --git a/lymnet/netdirs/netdirs.go b/lymnet/netdirs/netdirs.go
+index 719cfe888..7d2f67104 100644
+--- a/lymnet/netdirs/netdirs.go
++++ b/lymnet/netdirs/netdirs.go
+@@ -84,6 +84,10 @@ const PeerSetupScriptName = "peer-setup.sh"
+ // An earlier build's script had another name, so the task cleanup of that script never matches this one.
+ const WindowsSetupScriptName = "lym-farm-setup.cmd"
+ 
++// FarmWindowScriptName is the shell script the farm window of a WSL farm machine runs, in the peers directory.
++// The logon task opens that window, and `lym peer start` alone writes the script.
++const FarmWindowScriptName = "farm-window.sh"
++
+ // FarmSetupRecordDir is the absolute directory on a farm machine that holds what each root step recorded of its last run.
+ // The root steps make it, owned by root, so no other user changes a record.
+ const FarmSetupRecordDir = "/var/lib/lymfarm-setup"
+diff --git a/lymnet/peerengine/dirs.go b/lymnet/peerengine/dirs.go
+index ffd21df07..8d18b0d12 100644
+--- a/lymnet/peerengine/dirs.go
++++ b/lymnet/peerengine/dirs.go
+@@ -80,6 +80,11 @@ func (d Dirs) WindowsSetupScriptPath() string {
+ 	return filepath.Join(d.State, netdirs.PeersDirName, netdirs.WindowsSetupScriptName)
+ }
+ 
++// FarmWindowScriptPath returns the path of the farm window's script, which lies beside the record.
++func (d Dirs) FarmWindowScriptPath() string {
++	return filepath.Join(d.State, netdirs.PeersDirName, netdirs.FarmWindowScriptName)
++}
++
+ // KeyPath returns the path of this machine's private key file for peer in the credential directory.
+ func (d Dirs) KeyPath(peer string) string {
+ 	return filepath.Join(d.Release.Credential, peerKeyFileName(peer))
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index 7692594e6..21d8c06d2 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -74,8 +74,11 @@
+ // It raises WSL's memory to the Windows host's memory less a reserve for Windows.
+ // That target is never under what the least RAM root, or the one the operator set, needs beside the slots.
+ // It sizes the RAM root from WSL's memory as it runs, writes its line in /etc/fstab and mounts it again at that size.
+-// It registers the one logon task that holds WSL up and points the SSH and discovery ports at it.
++// It registers the one logon task that opens the farm window and points the SSH and discovery ports at WSL.
+ // It ends by taking up the farm user.
++// The farm window runs a script of its own, which WriteRootSteps writes beside the Windows script.
++// That script holds WSL up for as long as the window is open, and draws the farm's state in it with the operator's lym.
++// A failure to draw the state is tried again and never ends the hold.
+ // A script's last step writes its setup record under netdirs.FarmSetupRecordDir.
+ // The peer setup record holds the script's revision, the boot it ran in and the SSH port it set.
+ // The Windows script's record holds its revision, the SSH port it set and the size of the RAM root it mounted.
+diff --git a/lymnet/peerengine/farmwindow.go b/lymnet/peerengine/farmwindow.go
+new file mode 100644
+index 000000000..429de0725
+--- /dev/null
++++ b/lymnet/peerengine/farmwindow.go
+@@ -0,0 +1,35 @@
++// farmwindow.go renders the shell script the farm window of a WSL farm machine runs.
++// The script holds WSL up for as long as the window is open, and shows the farm's state in it.
++
++package peerengine
++
++import "strings"
++
++// farmWindowScript is the shell script of the farm window.
++// It shows the farm's state and never ends by itself, whatever becomes of the program that draws the state.
++// Ctrl-C draws the window anew.
++// {opening} and {lym} stand for shell words the renderer fills in.
++const farmWindowScript = `# Farm window script written by ` + "`lym peer start`" + `; the logon task opens the window that runs it.
++# This shell is what holds WSL up, so it never ends by itself.
++trap : INT QUIT
++delay=5
++while :; do
++  printf '\033[H\033[2J%s\n' {opening}
++  if {lym} ` + farmVerb + " " + FarmWatchMode + " " + FarmWindowFlag + `; then
++    delay=5
++    sleep 1
++  else
++    printf 'Trying again in %s seconds.\n' "$delay"
++    sleep "$delay"
++    delay=$((delay * 2))
++    [ "$delay" -le 60 ] || delay=60
++  fi
++done
++`
++
++// renderFarmWindowScript returns the farm window's script, which draws the farm's state with the lym at the path lym.
++func renderFarmWindowScript(lym string) string {
++	return strings.NewReplacer(
++		"{opening}", shellQuote("The farm's state is not shown yet. "+FarmWindowWarning), "{lym}", shellQuote(lym),
++	).Replace(farmWindowScript)
++}
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index 5dbf3db8d..e23d12656 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -661,8 +661,7 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 	alphaKey, betaKey := offeredKey(t, alphaToken), offeredKey(t, betaToken)
+ 	const distro, operator = "Ubuntu-24.04", "operator"
+ 	scripts, err := peerengine.WriteRootSteps(dirs, peerengine.RootSteps{
+-		Port: "2222", FarmUser: true, WSL: true, Distro: distro, User: operator,
+-		HubRecords: "/home/*/.lym/hubs/*.json", HubPathKey: "hub_path", Slots: 4,
++		Port: "2222", FarmUser: true, WSL: true, Distro: distro, User: operator, Slots: 4,
+ 	})
+ 	if err != nil {
+ 		t.Fatalf("WriteRootSteps() failed: %v", err)
+@@ -748,9 +747,6 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 				t.Errorf("the Windows script holds %q; want no hub origin, package, SSH key or sshd setting", unwanted)
+ 			}
+ 		}
+-		if strings.Contains(windows, "CommandLine -match 'lymfarm SSH'") {
+-			t.Error("the Windows script stops processes by the hold window's title; want a rerun to keep that window")
+-		}
+ 		if regexp.MustCompile(`\bgit\b`).MatchString(windows) {
+ 			t.Error("the Windows script names the package git; want no package")
+ 		}
+@@ -787,14 +783,22 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 		logon := decodeLogonCommand(t, windows)
+ 		for _, want := range []string{
+ 			"tailscale ip -4", "listenport=42099 listenaddress=$tail", "listenport=2222 listenaddress=0.0.0.0",
+-			"title lymfarm SSH &",
++			"'/c title lym farm - keep open & wsl.exe -d " + distro + " -u " + operator + ` -e sh "` + dirs.FarmWindowScriptPath() + `"'`,
+ 		} {
+ 			if !strings.Contains(logon, want) {
+ 				t.Errorf("the logon command lacks %q", want)
+ 			}
+ 		}
+-		for _, name := range []string{"hubcheck", "distro", "user", "farmuser", "port", "disc", "task", "log", "hold",
+-			"minutes", "earlier", "keeper", "keeperhold", "logon", "watchtitle", "watch", "install", "toolchains",
++		// The windows an earlier script opened are closed, and the one window that replaces them is not.
++		earlier := "-d " + distro + " -u " + operator + " -e sleep infinity|-d " + distro + " -u lymfarm -e /var/lib/lymfarm/lym farm watch"
++		if !strings.Contains(windows, "$_.CommandLine -match '"+earlier+"'") {
++			t.Errorf("the Windows script closes no window by %q", earlier)
++		}
++		if match := regexp.MustCompile(earlier).FindString(logon); match != "" {
++			t.Errorf("the logon command holds %q, by which the Windows script closes earlier windows; want its own window kept", match)
++		}
++		for _, name := range []string{"distro", "user", "farmuser", "port", "disc", "task", "log", "window", "windowscript",
++			"minutes", "earlier", "keeper", "keeperhold", "logon", "earlierwindows", "install", "toolchains",
+ 			"ramroot", "ramsize", "override", "least", "runsmb", "rootmb", "slots", "wslgb", "windowsreservemb", "meminfo",
+ 			"recorddir", "recordfile", "revision", "lym"} {
+ 			if placeholder := "{" + name + "}"; strings.Contains(windows, placeholder) || strings.Contains(logon, placeholder) {
+diff --git a/lymnet/peerengine/setup.go b/lymnet/peerengine/setup.go
+index 71d8e18d6..222d84851 100644
+--- a/lymnet/peerengine/setup.go
++++ b/lymnet/peerengine/setup.go
+@@ -27,8 +27,8 @@ const (
+ 	// SSHAliveCount is the sshd ClientAliveCountMax the farm machine sets.
+ 	SSHAliveCount = 3
+ 
+-	// setupScriptMode keeps the peer setup script to its owner.
+-	// Root runs the script, so it must stay the operator's own: a script another user could write would run as root.
++	// setupScriptMode keeps the peer setup script and the farm window's script to their owner.
++	// Root runs the first, so it must stay the operator's own: a script another user could write would run as root.
+ 	setupScriptMode = 0o600
+ 	// sshdDropInDir is the directory of the sshd drop-in files.
+ 	sshdDropInDir = "/etc/ssh/sshd_config.d"
+@@ -61,13 +61,6 @@ type RootSteps struct {
+ 	User string
+ 	// Packages are the OS packages beyond farmBasePackages that the peer setup script installs.
+ 	Packages []string
+-	// HubRecords is the shell pattern of the hub machine records in the distribution.
+-	// The Windows script's window of the farm's runs opens only on a machine whose records name no hub.
+-	// Empty skips that check and keeps the window open.
+-	HubRecords string
+-	// HubPathKey is the key a hub's path has in those records, which the Windows script looks for there.
+-	// Empty skips the hub check like an empty HubRecords.
+-	HubPathKey string
+ 	// Slots are the run slots the Windows script leaves WSL's memory for beside the RAM root.
+ 	Slots int
+ 	// RAMRootMB is the RAM root size in MB the operator set, 0 to have the Windows script size it from WSL's memory.
+@@ -85,6 +78,7 @@ type RootStepScripts struct {
+ }
+ 
+ // WriteRootSteps writes the root-step scripts that steps names, into the peers directory beside the record.
++// With the Windows script it writes the script of the farm window, which the Windows script has the logon task open.
+ // Each script carries no peer and no hub: the policy and the peers' keys reach sshd through the policy file alone.
+ // It refuses a call without Dirs.Lym or with a port outside 1 to 65535, as a wiring fault of its caller.
+ // It writes each script through a temporary file and a rename, and returns the paths of those it wrote.
+@@ -110,6 +104,9 @@ func WriteRootSteps(dirs Dirs, steps RootSteps) (RootStepScripts, error) {
+ 		if err := checkWindowsSteps(dirs, steps); err != nil {
+ 			return RootStepScripts{}, err
+ 		}
++		if err := writeRootScript(dirs.FarmWindowScriptPath(), renderFarmWindowScript(dirs.Lym), setupScriptMode); err != nil {
++			return RootStepScripts{}, fmt.Errorf("write the farm window's script: %w", err)
++		}
+ 		scripts.Windows = dirs.WindowsSetupScriptPath()
+ 		if err := writeRootScript(scripts.Windows, renderWindowsSetupScript(dirs, steps), windowsScriptMode); err != nil {
+ 			return RootStepScripts{}, fmt.Errorf("write the Windows script: %w", err)
+diff --git a/lymnet/peerengine/setup_integration_test.go b/lymnet/peerengine/setup_integration_test.go
+index debb5c2b5..4505c3c8f 100644
+--- a/lymnet/peerengine/setup_integration_test.go
++++ b/lymnet/peerengine/setup_integration_test.go
+@@ -1,23 +1,41 @@
+-// setup_integration_test.go has the shell check the syntax of the peer setup script that WriteRootSteps writes.
++// setup_integration_test.go has the shell check the peer setup script's syntax and run the farm window's script.
++// WriteRootSteps writes both.
+ 
+ package peerengine_test
+ 
+ import (
++	"context"
++	"os"
+ 	"os/exec"
++	"path/filepath"
++	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/testkit/tiercheck"
+ )
+ 
+-func TestThePeerSetupScriptPassesTheShellSyntaxCheck(t *testing.T) {
++// countingSleep is a `sleep` that returns at once, so the farm window's script runs without its waits.
++// It appends the wait asked for to the file $WAITS names and interrupts the script as Ctrl-C does.
++// At the sixth wait it kills the script, which never ends by itself.
++const countingSleep = `#!/bin/sh
++echo "$1" >>"$WAITS"
++kill -INT "$PPID"
++[ "$(wc -l <"$WAITS")" -lt 6 ] || kill -KILL "$PPID"
++`
++
++func TestTheRootStepsShellScriptsParseAndTheFarmWindowOutlivesAFailingWatch(t *testing.T) {
+ 	tiercheck.Require(t, 1)
+ 	t.Parallel()
+ 
+ 	dirs := machineDirs(t, trustedSeed, true)
+ 	// The quote in the path pins the quoting of a word the script runs as root.
++	// No lym lies there, so every watch the farm window starts fails.
+ 	dirs.Lym = "/opt/operator's/lym"
+-	scripts, err := peerengine.WriteRootSteps(dirs, peerengine.RootSteps{Port: "2222", FarmUser: true, Packages: []string{"libicu-dev"}})
++	scripts, err := peerengine.WriteRootSteps(dirs, peerengine.RootSteps{
++		Port: "2222", FarmUser: true, WSL: true, Distro: "Ubuntu", User: "operator", Packages: []string{"libicu-dev"}, Slots: 1,
++	})
+ 	if err != nil {
+ 		t.Fatalf("WriteRootSteps() failed: %v", err)
+ 	}
+@@ -25,4 +43,26 @@ func TestThePeerSetupScriptPassesTheShellSyntaxCheck(t *testing.T) {
+ 	if out, err := exec.Command("sh", "-n", scripts.Peer).CombinedOutput(); err != nil {
+ 		t.Errorf("sh -n rejects the script: %v\n%s", err, out)
+ 	}
++
++	bin, waits := t.TempDir(), filepath.Join(t.TempDir(), "waits")
++	if err := os.WriteFile(filepath.Join(bin, "sleep"), []byte(countingSleep), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++	defer cancel()
++	window := exec.CommandContext(ctx, "sh", dirs.FarmWindowScriptPath())
++	window.Env = append(os.Environ(), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"), "WAITS="+waits)
++	// The script ends only by the kill, so its error says nothing.
++	shown, _ := window.CombinedOutput()
++	waited, err := os.ReadFile(waits)
++	if err != nil {
++		t.Fatalf("the farm window's script waited for no new try: %v\n%s", err, shown)
++	}
++	if got := strings.Fields(string(waited)); strings.Join(got, " ") != "5 10 20 40 60 60" {
++		t.Errorf("the farm window's waits after failed watches = %q; want 5 10 20 40 60 60\n%s", got, shown)
++	}
++	const opening = "\x1b[H\x1b[2JThe farm's state is not shown yet. Keep this window open: closing it stops the farm.\n"
++	if got := strings.Count(string(shown), opening); got != 6 {
++		t.Errorf("the farm window opened %d tries with %q; want all 6\n%s", got, opening, shown)
++	}
+ }
+diff --git a/lymnet/peerengine/setuprecord.go b/lymnet/peerengine/setuprecord.go
+index 1ca1818fc..7a3f85077 100644
+--- a/lymnet/peerengine/setuprecord.go
++++ b/lymnet/peerengine/setuprecord.go
+@@ -20,7 +20,7 @@ const (
+ 	PeerSetupRevision = 2
+ 	// WindowsSetupRevision is the revision the Windows script carries.
+ 	// It rises only when the script itself changes, never for an approval, a revoke, a keep-off or a serve.
+-	WindowsSetupRevision = 2
++	WindowsSetupRevision = 3
+ 	// KeysDropInRevision is the peer setup script revision at which the script first writes the keys-command drop-in.
+ 	// From it on, sshd no longer reads the key lines an earlier script wrote.
+ 	// A boot after that ends every connection of a revoked key.
+diff --git a/lymnet/peerengine/sshwords.go b/lymnet/peerengine/sshwords.go
+index bf99688e8..af02e86ed 100644
+--- a/lymnet/peerengine/sshwords.go
++++ b/lymnet/peerengine/sshwords.go
+@@ -1,12 +1,20 @@
+ // sshwords.go declares the words a peer's SSH login speaks: the farm modes its login runs and the commands served.
+-// It also declares the farm mode word the Windows script runs on the farm machine.
++// It also declares the words the farm window's script runs on the farm machine.
+ 
+ package peerengine
+ 
+-// FarmWatchMode is the farm mode word that shows what the machine's server runs for its peers, as in `lym farm watch`.
+-// The Windows script spells it and stays on the farm machine across builds, so it never changes.
++// FarmWatchMode is the farm mode word of `lym farm watch`.
++// Its view shows whether the machine's farm runs, which peers are connected and what it runs for them.
++// The farm window's script spells it and stays on the farm machine across builds, so it never changes.
+ const FarmWatchMode = "watch"
+ 
++// FarmWindowFlag follows FarmWatchMode in the farm window, whose first line then also says what closing it does.
++// The farm window's script spells it and stays on the farm machine across builds, so it never changes.
++const FarmWindowFlag = "-window"
++
++// FarmWindowWarning is the sentence by which the farm window tells the operator what closing it does.
++const FarmWindowWarning = "Keep this window open: closing it stops the farm."
++
+ // FarmEntryMode is the farm mode word the farm user's login runs for a peer's session, as in `lym farm entry <peer>`.
+ const FarmEntryMode = "entry"
+ 
+diff --git a/lymnet/peerengine/start.go b/lymnet/peerengine/start.go
+index f733da3f2..efea94c8a 100644
+--- a/lymnet/peerengine/start.go
++++ b/lymnet/peerengine/start.go
+@@ -38,10 +38,6 @@ type StartRequest struct {
+ 	User string
+ 	// SSHPort is the port the operator passed, empty when none.
+ 	SSHPort string
+-	// HubRecords is handed to RootSteps unchanged.
+-	HubRecords string
+-	// HubPathKey is handed to RootSteps unchanged.
+-	HubPathKey string
+ }
+ 
+ // StartResult reports what Start recorded and wrote.
+@@ -134,8 +130,7 @@ func Start(dirs Dirs, request StartRequest) (StartResult, error) {
+ 		}
+ 		result.Scripts, err = WriteRootSteps(dirs, RootSteps{
+ 			Port: record.SSHPort, FarmUser: request.FarmUser, WSL: windows, Distro: request.Distro, User: request.User,
+-			Packages: packages, HubRecords: request.HubRecords, HubPathKey: request.HubPathKey,
+-			Slots: RAMRootSlots(record, runtime.NumCPU()), RAMRootMB: record.RAMRootMB,
++			Packages: packages, Slots: RAMRootSlots(record, runtime.NumCPU()), RAMRootMB: record.RAMRootMB,
+ 		})
+ 		if err != nil {
+ 			return StartResult{}, err
+diff --git a/lymnet/peerengine/windowssetup.go b/lymnet/peerengine/windowssetup.go
+index 2892aa55d..9173e7ed1 100644
+--- a/lymnet/peerengine/windowssetup.go
++++ b/lymnet/peerengine/windowssetup.go
+@@ -25,15 +25,15 @@ const (
+ 	// earlierSetupScriptName is the file name of the setup script an earlier build wrote.
+ 	// The Windows script removes the scheduled tasks that run it.
+ 	earlierSetupScriptName = "lymfarm-setup.cmd"
+-	// earlierKeeperTask is the boot task, and the title of the window, an earlier build's script kept WSL up with.
++	// earlierKeeperTask is the boot task an earlier build's script kept WSL up with.
+ 	earlierKeeperTask = "lymfarm SSH"
++	// earlierHoldCommand is the command by which an earlier build's keeper or window held WSL up.
++	earlierHoldCommand = "sleep infinity"
+ 	// earlierKeeperHoldArgs are the wsl.exe arguments by which an earlier keeper held WSL up as root.
+-	earlierKeeperHoldArgs = "-u root -e sleep infinity"
+-	// farmHoldTitle is the title of the minimized window that holds WSL up.
+-	// It is the earlier keeper's title, so a machine's window that keeps WSL up has one name across builds.
+-	farmHoldTitle = earlierKeeperTask
+-	// farmWatchTitle is the title of the window that shows what the farm machine runs for its peers.
+-	farmWatchTitle = "lymfarm watch"
++	earlierKeeperHoldArgs = "-u root -e " + earlierHoldCommand
++	// farmWindowTitle is the title of the window that holds WSL up and shows the farm's state.
++	// It differs from the title of every window an earlier build opened, so none of those passes for it.
++	farmWindowTitle = "lym farm - keep open"
+ 	// tailnetWaitMinutes bounds how long the logon steps wait for the host's tailnet address.
+ 	tailnetWaitMinutes = 10
+ )
+@@ -41,13 +41,13 @@ const (
+ // farmLogonCommand is the PowerShell command the logon task runs, and the Windows script runs once itself.
+ // Each step records its error in the log and leaves the later steps running, and the command exits 1 when a step failed.
+ // Every wsl.exe call names the operator's user, since a call without one runs as the distribution's default user.
+-// {distro}, {user}, {port}, {disc}, {task}, {log}, {hold} and {minutes} stand for the values the script fills in.
++// {distro}, {user}, {port}, {disc}, {task}, {log}, {window}, {windowscript} and {minutes} stand for the script's values.
+ const farmLogonCommand = `$ErrorActionPreference='Stop'
+ $global:failed=$false
+ function Invoke-Step($name,$body){try{& $body}catch{$global:failed=$true;$log=Join-Path $env:ProgramData '{log}';New-Item -ItemType Directory -Force -Path (Split-Path $log) -ea 0|Out-Null;Add-Content -Path $log -Value ((Get-Date -Format o)+' '+$name+': '+$_) -ea 0}}
+-Invoke-Step 'open the hold window' {
+-$open=Get-CimInstance Win32_Process -Filter "Name='cmd.exe'"|?{$_.CommandLine -match '{hold}'}
+-if(-not $open){Start-Process cmd.exe -WindowStyle Minimized -ArgumentList '/c title {hold} & wsl.exe -d {distro} -u {user} -e sleep infinity'}}
++Invoke-Step 'open the farm window' {
++$open=Get-CimInstance Win32_Process -Filter "Name='cmd.exe'"|?{$_.CommandLine -match '{window}'}
++if(-not $open){Start-Process cmd.exe -ArgumentList '/c title {window} & wsl.exe -d {distro} -u {user} -e sh "{windowscript}"'}}
+ Invoke-Step 'read the WSL address' {
+ $global:ip=([string](wsl.exe -d {distro} -u {user} -e hostname -I)).Trim().Split(' ')[0]
+ if(-not $global:ip){throw 'WSL has no address'}}
+@@ -84,7 +84,8 @@ if($global:failed){exit 1}`
+ const windowsSetupScript = `@echo off
+ rem Readies this Windows machine as a gate farm in its WSL distribution {distro}: SSH on port {port}, the farm user {farmuser}.
+ rem lym peer start writes this script. It holds no hub or peer and installs no package: the peer setup script, run inside the distribution, does both.
+-rem Its scheduled task "{task}" runs at the operator's logon: it holds WSL up and points the ports at WSL's address.
++rem Its scheduled task "{task}" runs at the operator's logon: it opens the window "{window}", which holds WSL up and shows
++rem the farm's state, and it points the ports at WSL's address.
+ set "self=%~f0"
+ if "%self:~0,2%" neq "\\" goto run
+ copy /y "%~f0" "%TEMP%\%~nx0" >nul && "%TEMP%\%~nx0"
+@@ -135,10 +136,9 @@ rem 7. Keep Windows from writing the VM's memory to disk; turning hibernation of
+ powercfg /hibernate off
+ if %errorlevel% neq 0 set failed=1
+ 
+-rem 8. On a machine that only serves, one whose distribution holds no hub, keep the window "{watchtitle}" open.
+-rem    It shows which machine and hub runs which tests here, once the peer setup script has installed lym.
+-{hubcheck}
+-if not defined hubs powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $visible=Get-CimInstance Win32_Process -Filter 'Name=''cmd.exe''' | Where-Object { $_.CommandLine -match '{watchtitle}' }; if (-not $visible) { Start-Process cmd.exe -ArgumentList '/c title {watchtitle} & echo Waits for the peer setup script to install lym. & powershell -NoProfile -Command $wait=5; do { wsl.exe -d {distro} -u {farmuser} -e {watch}; $code=$LASTEXITCODE; if ($code -ne 0) { Start-Sleep $wait; $wait=$wait*2; if ($wait -gt 60) { $wait=60 } } } while ($code -ne 0)'; Write-Host 'Started the window {watchtitle}' } else { Write-Host 'The window {watchtitle} is already open' }"
++rem 8. Close the windows an earlier setup opened, one that held WSL up and one that showed the farm's runs.
++rem    The window "{window}" that step 6 opened does both, and while it is not open the earlier ones stay.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $all=@(Get-CimInstance Win32_Process); if (-not ($all | Where-Object { $_.Name -eq 'cmd.exe' -and $_.CommandLine -match '{window}' })) { throw 'The window {window} is not open, so the windows of an earlier setup stay open' }; $all | Where-Object { $_.ProcessId -ne $PID -and @('cmd.exe','powershell.exe','wsl.exe') -contains $_.Name -and $_.CommandLine -match '{earlierwindows}' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Write-Host ('Closed the earlier window process ' + $_.ProcessId) }"
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem 9. Record this run, only when no step failed, so a failed run leaves this script named as lacking.
+@@ -147,7 +147,7 @@ rem    It holds the size in MB of the RAM root as mounted.
+ if not defined failed wsl -d {distro} -u root -e sh -c "set -e; install -d -o root -g root -m 0755 {recorddir}; r=$(df -m --output=size {ramroot} | tail -n 1 | tr -d ' '); case $r in ''|*[!0-9]*) echo cannot read the size of {ramroot} >&2; exit 1;; esac; f=$(mktemp {recorddir}/.tmp-XXXXXX); printf '\173\042revision\042:{revision},\042port\042:\042{port}\042,\042ram_root_mb\042:%%s\175\n' $r >$f; chown root:root $f; chmod 0644 $f; mv -f $f {recorddir}/{recordfile}"
+ if %errorlevel% neq 0 set failed=1
+ 
+-if defined failed (echo Setup failed; see the messages above.) else (echo Ready: the task {task} holds WSL up and points port {port} at it at every logon.)
++if defined failed (echo Setup failed; see the messages above.) else (echo Ready: at every logon the task {task} points port {port} at WSL and opens the window {window}, which must stay open.)
+ 
+ rem 10. Take up the farm user this script made, as the operator's user, and print the peer setup script to run.
+ wsl.exe -d {distro} -u {user} -e "{lym}" peer start & pause
+@@ -162,8 +162,10 @@ func checkWindowsSteps(dirs Dirs, steps RootSteps) error {
+ 			return fmt.Errorf("write the root steps: RootSteps.%s %q is no distribution or user name the Windows script can carry, a wiring fault", field.name, field.value)
+ 		}
+ 	}
+-	if strings.ContainsAny(dirs.Lym, "\"\r\n") {
+-		return fmt.Errorf("write the root steps: Dirs.Lym %q holds a quote or a line break the Windows script cannot carry, a wiring fault", dirs.Lym)
++	for _, path := range []struct{ name, value string }{{"Lym", dirs.Lym}, {"State", dirs.State}} {
++		if strings.ContainsAny(path.value, "\"\r\n") {
++			return fmt.Errorf("write the root steps: Dirs.%s %q holds a quote or a line break the Windows script cannot carry, a wiring fault", path.name, path.value)
++		}
+ 	}
+ 	return nil
+ }
+@@ -178,15 +180,14 @@ func windowsHostPath(distro, linuxPath string) string {
+ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 	logon := strings.NewReplacer(
+ 		"{distro}", steps.Distro, "{user}", steps.User, "{port}", steps.Port, "{disc}", strconv.Itoa(netdirs.PeerDiscoveryPort),
+-		"{task}", FarmLogonTask, "{log}", farmLogonLog, "{hold}", farmHoldTitle, "{minutes}", strconv.Itoa(tailnetWaitMinutes),
++		"{task}", FarmLogonTask, "{log}", farmLogonLog, "{minutes}", strconv.Itoa(tailnetWaitMinutes),
++		// The path stands in a single-quoted PowerShell string, where a quote is written twice.
++		"{window}", farmWindowTitle, "{windowscript}", strings.ReplaceAll(dirs.FarmWindowScriptPath(), "'", "''"),
+ 	).Replace(farmLogonCommand)
+ 
+-	hubCheck := "set hubs="
+-	if steps.HubRecords != "" && steps.HubPathKey != "" {
+-		hubCheck += "\nwsl -d " + steps.Distro + " -u root -e sh -c \"grep -qs " + steps.HubPathKey + " " + steps.HubRecords + "\"\n" +
+-			"if %errorlevel% equ 0 set hubs=1"
+-	}
+-	watch := strings.Join([]string{path.Join(netdirs.FarmInstallDir, netdirs.FarmServerName), farmVerb, FarmWatchMode}, " ")
++	earlierWatch := strings.Join([]string{path.Join(netdirs.FarmInstallDir, netdirs.FarmServerName), farmVerb, FarmWatchMode}, " ")
++	earlierWindows := "-d " + steps.Distro + " -u " + steps.User + " -e " + earlierHoldCommand +
++		"|-d " + steps.Distro + " -u " + netdirs.FarmUserName + " -e " + earlierWatch
+ 	// The script sizes a RAM root that follows WSL's memory itself, after step 1 may have changed that memory.
+ 	// Step 1 gives WSL the host's memory less Windows' reserve, and never under what the least such root needs.
+ 	override := "the memory WSL has, less what the test processes and the distribution's own processes take"
+@@ -196,11 +197,10 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 	rootMB := RAMRootMB(0, steps.Slots, steps.RAMRootMB)
+ 	needMB := MemoryNeedMB(rootMB, steps.Slots)
+ 	script := strings.NewReplacer(
+-		"{hubcheck}", hubCheck,
+ 		"{distro}", steps.Distro, "{user}", steps.User, "{farmuser}", netdirs.FarmUserName, "{port}", steps.Port,
+ 		"{task}", FarmLogonTask, "{earlier}", earlierSetupScriptName, "{keeper}", earlierKeeperTask,
+ 		"{keeperhold}", earlierKeeperHoldArgs, "{logon}", encodePowerShellCommand(logon),
+-		"{watchtitle}", farmWatchTitle, "{watch}", watch,
++		"{window}", farmWindowTitle, "{earlierwindows}", earlierWindows,
+ 		"{install}", netdirs.FarmInstallDir, "{toolchains}", netdirs.FarmToolchainParent,
+ 		"{ramroot}", netdirs.FarmRAMRootDir, "{ramsize}", strconv.FormatInt(steps.RAMRootMB, 10),
+ 		"{override}", override, "{least}", strconv.Itoa(FarmRAMRootLeastMB), "{runsmb}", strconv.FormatInt(runsMemoryMB(steps.Slots), 10),
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 4466b0805..07329a9dc 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -204,10 +204,11 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   it waits from five seconds, doubling to a minute, for as long as the server serves;
+   a `lymnet/internal/watch` event on the share also wakes it, never within a second of that event;
+   and it spawns one probe only for a shared release it takes as an update,
+-- the `lymfarm watch` window's retry in the Windows script that `lymnet/peerengine/windowssetup.go` renders:
++- the farm window's retry in the shell script that `lymnet/peerengine/farmwindow.go` renders:
+   it runs `lym farm watch` again after each failure, from 5 seconds doubling to 60 seconds,
+-  and spawns one `wsl.exe` per try,
+-- the logon task's read of the host's tailnet address in the same script:
++  and a second after a watch that Ctrl-C ended;
++  it spawns one `lym` and one `sleep` per try,
++- the logon task's read of the host's tailnet address in the Windows script that `lymnet/peerengine/windowssetup.go` renders:
+   it tries again after each failure for up to ten minutes, from 5 seconds doubling to 60 seconds,
+   and spawns one `tailscale` per try,
+ - the wait for a replaced farm listener's drain in `internal/gatecli/pair.go`:
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index e3728b6a0..1662f3374 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -136,6 +136,8 @@ since a confined session is granted its worktree's `.lym`.
+   which the operator runs as root.
+   On a farm machine in WSL it also holds the Windows script `netdirs.WindowsSetupScriptName`,
+   which the operator runs from Windows.
++  It holds there the farm window's script `netdirs.FarmWindowScriptName` too,
++  which the window the logon task opens runs as the operator's user.
+   The peer setup script's last step writes `netdirs.PeerSetupRecordName` into the root-owned `netdirs.FarmSetupRecordDir`,
+   with the script's revision, the boot it ran in and its SSH port.
+   The Windows host script records itself there as `netdirs.WindowsSetupRecordName`.
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index 08984212e..f01bbd3dd 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -24,7 +24,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The farm listener's state record: `lymnet/farmlisten`, through `ReadState`.
+ - A farm wheel root's held marker: `lymnet/farmserve`, through `heldWheelsItem`, with `lymnet/farmcaller`'s `holdWheels` its one writer.
+ - A worktree's `package-lock.json`, read for a farm run: `lymnet/farmcaller`, through `readLockedTarballs`.
+-- The farm server's status record, `peer-runs.json` (`netdirs.FarmStatusRecordName`): `lymnet/farmserve`, through `ReadPeerRuns`.
++- The farm server's status record, `peer-runs.json` (`netdirs.FarmStatusRecordName`): `lymnet/farmserve`, through `ReadPeerStatus`.
+ - A hub's farm lacking-package notice: `internal/gatecli`, through `farmLackingWarning`, with `recordFarmLacking` its one writer.
+ - A run's landing wait record: `internal/landingwait`, through `Parse`, with `Append` its one writer.
+ - A run's index row: `internal/shedrun`, through `ParseIndexRow`, with `WriteIndexRow` its one writer; the landing record through `ReadLandingRecord` and `WriteLandingRecord`.
