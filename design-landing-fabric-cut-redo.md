@@ -58,3 +58,14 @@ Say what those did that the first try here did not.
 
 Use it as a reference for which rules exist and which narrow tests hold them: `docs/benchmarks/test-cut-landing-fabric.md` at that commit lists each kept test with its reason.
 Take no code from it as given.
+
+## Approved, with one more wait
+
+Operator decision (2026-12-23): the Sketch is approved and may be split now.
+This replaces the statements above and in the record that it waits for the operator's approval.
+
+Every first part of a package also waits for `test-cut-fault-study`, beside the waits D11 gives.
+That study puts small faults into the packages cut earlier and judges whether the standard in D2 is safe.
+If its verdict asks for a change to D2, the parts are changed before they are released.
+
+The operator approves the split itself before it is filed.
