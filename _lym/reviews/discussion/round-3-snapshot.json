@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "36ebcb9a6ffa0372ed3e80695f99551f5f6a6899fc4d89c1be250f04031d0736",
+  "added_decisions": [
+    {
+      "title": "The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built",
+      "digest": "849efb79f675e229e1e8baf75a345f3e3df1e4b1f47f37d0443cd3001b10341e"
+    }
+  ]
+}
