@@ -2,6 +2,8 @@
 
 `cut-landing-pr-c-followup-fb9ab2` · Task · enhancement, testkit · draft
 
+Depends on: [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md)
+
 Land after `cut-landing-pr-config`: until that run lands, `internal/landingshed/prreview_session_test.go` on the main branch still plays the `session-ends` recording.
 
 The cut of the pull-request tests in `internal/landingshed` removed the last test outside `internal/testkit/tmuxrec` that plays the `session-ends` recording.
