@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:18:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:19:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-one-opt-in
 
+- 12-23 14:19 settle by ly:RELAY: relayed ly:orch's answer to question #11063 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
 - 12-23 14:18 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:17 settle by ly:RELAY: relayed ly:orch's answer to question #10987 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
 - 12-23 14:10 knock-off by ly:DOBBY: knock-off peer-one-opt-in question-10987: the question #10987 from ly:peer-one-opt-in:raddle is unanswered for 316 minutes; nothing settled it since its chase fell due at 2026-12-23T13:50:03Z; way forward: reply here with how to settle it
