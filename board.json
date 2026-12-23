@@ -1040,35 +1040,6 @@
       "profile": "solid"
     },
     {
-      "id": 3274,
-      "handle": "T12",
-      "slug": "rewrite-divide",
-      "title": "lym rewrite: settings, dividing a repository into areas and blocks, the pilot approval, next and lead",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "config",
-        "stencil",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [
-        "scribe-skill-switch"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: Nothing from another part. The scope is the decision record's D1, D4, D5, D6, D7, D9 and D12, less the clauses the delivers text leaves to later parts.\nTwo interfaces are fixed here for the parts after it. A rewrite task's worktree is known by one fixed mark line in the run's decision record, a constant of `internal/rewritecore` that this part reads and that the body stencil of rewrite-file-finish writes; the tests of this part write the line themselves. Settings, areas, blocks, claims, measurements and the approval are typed state files under `_lym/rewrite/`, written through `internal/state` under one lock, with the directory's name in `internal/lymdirs`.\nNo command files a rewrite task before rewrite-file-finish lands, so no session can start a half-built rewrite.\nDelivers: D1: the module `rewrite` with its three packages, the refusal outside a rewrite worktree, and the verbs `start`, `set`, `divide`, `approve`, `next` and `lead`; every other verb comes with the part that builds its decision.\nD4: the lead as a session started by `lym rewrite lead \u003carea\u003e` in process through the shuttle runner, with its role name, output file, closing report, deadline and strand on the area, and an entry in the parity table; the lead limit and the worker limit, counted under the lock; the worker and lead stencils. The verb refuses an area whose lead is live; stopping and resuming that lead comes in rewrite-file-finish. The checker comes in rewrite-spot-checks.\nD5: whole, with the config module and its Guard keys. The refusals of `start` and `set` that rest on the coordinator's transcript and plugins, and the refusal of another engine, are D8's and come in rewrite-worker-checks.\nD6: whole.\nD7: areas, blocks, anchors, the split of large files and the rule that one file has one claim. `settle`'s recomputation of anchors comes in rewrite-settle.\nD9: the sizing rule, with the starting values and with measurements as its input. Reading them from transcripts comes in rewrite-settle, so until then every size rests on the starting values.\nD12: `divide --pilot`, `approve` with the commit of the state to the records branch, the lapse of an approval, and the refusals of `lead` and a non-pilot `next`. `checklist`, `redo --pilot`, the projection in `status` and the refusals of `sample` and `verdict` come in rewrite-spot-checks, and the refusal of `finish` in rewrite-file-finish.\n`next` prints one Agent call per block with the model and effort the block's settings name, a description and a prompt that carries the claim's token; the Skill calls in that prompt come in rewrite-worker-checks.\n`internal/commentproof` splits a source file into code tokens and comments with their anchors for each comment kind of the language table, with one registry entry per kind and a test that fails on a missing one. Its grammars are imported in this repository, since quarry keeps its own parser internal, and each package that comes to link them gets its row in the link guard's list in `cmd/lym`. The comparison of two versions comes in rewrite-worker-checks.\nExports: The comment kind of a language row, read by `internal/commentproof` here.\nThe splitter and anchors of `internal/commentproof`, called by `divide` in `internal/rewriteengine` here.\nThe dividing, sizing, claiming and approval rules of `internal/rewritecore`, called by `internal/rewriteengine` here.\nThe state files under `_lym/rewrite/`, written and read by the verbs here.\nThe verbs `start`, `set`, `divide`, `approve`, `next` and `lead`, called by the coordinator's session and its leads.\n\nThe part changes these packages:\n\n- internal/langtable (about 90 changed lines)\n- internal/commentproof (about 680 changed lines)\n- internal/rewritecore (about 1400 changed lines)\n- internal/rewriteengine (about 1140 changed lines)\n- internal/rewritecli (about 520 changed lines)\n- contracts/stencils (about 170 changed lines)\n- internal/configreg (about 30 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- cmd/lym (about 40 changed lines)\n- internal/shuttleparity (about 40 changed lines)\n",
-      "created": "2026-12-23T14:43:29Z",
-      "revised": "2026-12-23T14:49:57Z",
-      "released": "2026-12-23T14:43:29Z",
-      "profile": "light",
-      "project": "rewrite-tool",
-      "discussed": true,
-      "record_body_sha256": "36d0da27cf53b38aea7ebc287838ee55617dbddd49a36ac3a7f44f4f5fa34eae",
-      "parked": "operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built"
-    },
-    {
       "id": 3279,
       "handle": "P2",
       "slug": "rewrite-tool",
