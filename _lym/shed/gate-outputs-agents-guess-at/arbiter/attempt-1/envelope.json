@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "The cause is budget, every input reads and the live gate is green.\nThe one open BLOCKING ledger entry, join-parts-slot-wait-per-part, tracks review finding F8.\nThe fixer report does not defer it, so the accept is closed, and the segment's one continue was open and not spent.\nThe code already holds a fix: a83d40682 gives join-parts an index whose type loads share one slot wait through sharedPlanSlotWait (internal/loomcli/joinparts.go:123, internal/loomcli/parkwait.go:79).\nThe entry is still open because the round's verification did not cover it: F8 was rated LOW in the review and was raised to BLOCKING only by the judge.\nOne more review round can check that fix, and the round's other fixes, and close them.\nNo finding needed a ruling or a decision, and I changed no file of the repository.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue gate-outputs-agents-guess-at --why \"Budget escalation: the one open BLOCKING entry, join-parts-slot-wait-per-part (F8), is not deferred by the fixer report, the accept is closed and the segment's continue is open, so one more round checks the fix.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/gate-outputs-agents-guess-at/_lym/shed/gate-outputs-agents-guess-at/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/gate-outputs-agents-guess-at/_lym/shed/gate-outputs-agents-guess-at/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step gate-outputs-agents-guess-at --until-stop --arbiter-attempt 1"
+}
