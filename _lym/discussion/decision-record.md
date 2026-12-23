@@ -468,6 +468,12 @@ Decision: This answers the second question of finding F18 in round 1. Each task 
 
 Rationale: The Scope leaves build skew handling to farm-faults-are-infra-faults, D15 rests on its skew rule while builds differ, and the Notes for the plan writer say that it lands first and that D13 can land first on its own. The board holds that order only through depends_on.
 
+### Added after Discussion (parent, 2026-12-23): The queued peer fixes keep their place until this design is approved
+
+Decision: The task machine-start-fa-followup-a9db22 stays queued and runs if its turn comes before this design's tasks are filed. If it has not started when they are filed, the hub's orch proposes to the operator that it be dropped, since D2, D7 and D14 replace what it asks for. Each task split from this design that changes the paths farm-faults-are-infra-faults changes depends on that task, as D15 and the Notes assume, for as long as it has not landed; the other parts do not wait on it. Remove the second Open risks bullet, on machine-start-fa-followup-a9db22, since this answers it.
+
+Rationale: The operator has not read this design yet, so dropping a fix of today's code now would rest on an unapproved design. The cost of keeping it is one small change replaced later. Tasks wait on each other here only over shared paths.
+
 ## Constraints
 
 - `farmwire` has a keyed MAC and no encryption, so no connection of it may cross a network outside Tailscale or SSH.
