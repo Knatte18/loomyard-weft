@@ -1,6 +1,6 @@
 # Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN
 
-`peer-one-opt-in` · Task · feature, farm, gate · running · Discussion-Bouncer
+`peer-one-opt-in` · Note · sketch, farm, gate
 
 Decision record: [Sketch](decision-peer-one-opt-in.md)
 
