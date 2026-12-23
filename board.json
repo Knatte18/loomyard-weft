@@ -528,7 +528,8 @@
         "sampler": {
           "code_review": false
         }
-      }
+      },
+      "parked": "Waits for the deploy that installs 4c5459cd0; lift the park and release it right after that deploy (operator, 2026-12-23)"
     },
     {
       "id": 3301,
