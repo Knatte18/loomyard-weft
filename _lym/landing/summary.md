@@ -1,32 +1,43 @@
-# Let Weaver's re-entry build cards added to the plan after a stop
+# Let a stopped Weaver run build cards added to the plan
 
-A Weaver run that had stopped refused any plan holding a card outside its recorded batches.
-The only ways on were to take the added cards out again or `lym weaver reset`, which discards every finished batch.
+A plan amended after a Weaver run had stopped could gain cards that the run then refused,
+because they were in no recorded batch.
+The only ways forward were to take the cards out again or to reset Weaver, which discards the finished commits.
 
-Re-entering a stopped run now keeps every batch up to the last begun one as recorded, and batches the plan's other cards after them.
-A run resumed with an attempt still in flight does the same.
-A stop at the plan-level verify goes back to batching when the plan holds a card not yet built, and the verify runs after those cards.
+Re-entering a stop now keeps every batch up to the last begun one as recorded,
+and batches the plan's other cards, added ones included, after them.
 
-These plans are still refused, and the refusal names restoring the plan or `lym weaver reset`:
+## Behaviour of a re-entry
 
-- one that removes, renames or renumbers a card of a begun batch;
-- one that makes a card of a begun batch depend on a card that runs after it;
-- one that edits the text of a card whose batch is done.
+- Cards that are not in a begun batch are batched again, so they may also be removed or moved.
+- The re-entry refuses a plan that changes the card set of a begun batch or the text of a done batch's card.
+  It also refuses one in which a card of a kept batch now depends on a card outside the kept batches.
+- Resuming an attempt that was in flight at a crash makes the same refusals.
+  An edit to a done card's text was previously adopted there without notice.
+- A verify stop whose plan has cards still to build is cleared, and those cards are built before the verify runs again.
+  Verify fixers that already ran still count toward the ladder,
+  so a verify that fails after the new cards stops the run at once when every rung is spent.
 
-## Design decisions
+## Design
 
-- The rule that keeps the begun batches moves out of Webster's rebaseline into `runplan.KeepBegunBatches`, and both implementers use it.
-  Webster's behaviour and refusal texts are unchanged.
-- With that rule, a card no batch has begun may also be removed or reordered before a re-entry, which Weaver refused before.
-- The check for edited done cards now runs at every re-entry.
-  Before, a re-entry recorded the edited plan as its new baseline without it, so the edit went unseen.
-- A re-entry after a needs-parent stop now refreshes the recorded card hashes of the asking batch.
-  Otherwise an accepted edit to its card would read as an edit to built work once the batch is done.
-- Verify fixers that ran before the cards were added still count toward the ladder.
-  When all were spent, a verify that fails after the new cards stops the row, and the next re-entry gets one fixer on the last rung.
-- Plan amendments are not refused ahead of a plan review, since the run now takes the cards such a review adds.
+The rule for keeping begun batches moves out of Webster's rebaseline into `runplan.KeepBegunBatches`,
+which Webster and Weaver both call.
+Each caller keeps its own error and way forward.
+
+The run state gains a `fixCommits` field.
+It keeps the summary lines of verify fixers' commits that are followed by a later batch,
+which the run summary would otherwise drop.
+
+## To check by hand
+
+- In `internal/weaverengine/resume.go`, `resumeAttempts`:
+  check that an edit to a done batch's card cannot be accepted unseen when an in-flight attempt is resumed,
+  including that the refusal comes before any attempt is resumed, since a passing attempt restamps the card hashes.
+- In `internal/weaverengine/run.go`, `beginBatch`, with `writeSummary` in `verify.go`:
+  check that the run summary keeps the `Pattern-Departure:` trailers of verify fixers that ran before added cards.
+  A test covers their `fix:` commits, and none asserts the trailers.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** weaver
+**Blast radius:** implementers
