@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:33:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:33:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 lint-comment-length-and-names
+
+- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
 
 ## S1 repo-rewrite
 
