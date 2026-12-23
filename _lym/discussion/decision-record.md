@@ -227,6 +227,14 @@ Rationale: D12 asks each part for tier1 git calls before and after, names this c
   D2's keep clause is what catches a wrong one.
 - The test-line estimates may be off by a quarter.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - anchor-move-failure-stops-untested (class design, severity MEDIUM, open in rounds 1)
+  - anchor-wait-test-misses-pass-check (class design, severity MEDIUM, open in rounds 1)
+  - ended-removal-verdict-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: the part adds no facts struct, step enum or read-naming loop,
