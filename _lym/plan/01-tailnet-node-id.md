@@ -9,7 +9,7 @@
 - `lymnet/tailnet_test#TestTailnetStatusHoldsDiscoveryToItsOwnUsersUntaggedPeers`
 
 **Create:**
-- `plan:lymnet/tailnet#Status.NodeAt` -> `func (s Status) NodeAt(address netip.Addr) (Node, bool)`
+- `lymnet/tailnet#Status.NodeAt`
 
 **Extends:**
 - `lymnet/tailnet/doc.go`

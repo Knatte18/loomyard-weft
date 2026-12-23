@@ -1,0 +1,870 @@
+{
+  "runGuid": "b2e7722097d70b9ebf6267135786c502",
+  "planRecordsCommit": "faee0ee919b9b5a0ec8da1f1983553361f45b122",
+  "planFingerprint": "7c8eef6407751d6ad5efbb733be6bf4487da9a3b4a8727156e1f534dc48cac7a",
+  "planFileHashes": {
+    "00-overview.md": "4b4b1ff00e09251bda72b8b00988d917f69652756a67bd45f04e7259b584f155",
+    "01-tailnet-node-id.md": "4f690234f079b4ce91142a13964c698075cf0ede72633baf46701f6daaa15a07",
+    "02-encrypted-peer-link.md": "a60a2b1bc7ef28f35534aa856077225eae2fd450c9b29414a740191b7b59fc19",
+    "03-one-slot-pool.md": "7985dc231fd214f84e805e684fdfb5bf2756dcdbb6fd5ba19b82471ee88d244a",
+    "04-join-with-a-role.md": "49ad33402acefca346949711d20e5c5d5e8e3aecef8eadc85019328f049709a0",
+    "05-role-decides-runs.md": "7103f547bd1bbb20ae19c002eb2e1110b48634d05dfe58a9f3ae1f4cb79a64ef",
+    "06-leave-block-and-forget.md": "940318c26544ccba4a60f8443232491f14eee993d975847ddf5de47c6b119f09",
+    "07-peers-learned.md": "2a5d52abf53a36058319201b3d71872a2b76d42bd822487563efead364661faf",
+    "08-peers-placement.md": "9fa97ef46dcb37c85eb1cfa22b301c84994ffb791de18c6e80abd32317ddd8c0",
+    "09-join-round-and-release-key.md": "e6db9f95c3f0eb0810ab6ecc7d634cca11ecb913546d46a497e3cd0ffc38534b",
+    "10-join-over-ssh.md": "983102188ef8c497f0c2b35cd4d61c4efcd94f8a8903c38273217af22efda38a",
+    "11-wsl-status-feed.md": "71b6ec4e73d68ef0b953ce2f5d01bec4d485e0eee53d867f110e3d9050e02140",
+    "12-orch-trust-per-machine.md": "ff8f7735cfc7db18099cddcc3a803bc5e32d261e31ad86267dd706553540ff86",
+    "13-peer-list-both-ways.md": "dd75fd10e15fc7690065b0eb98bff2fb395edc7400ebfb5a58d8fb00b8e84dd7"
+  },
+  "planOverviewFrameHash": "ec8ae7397e833177b0c2f2823103ceea928acf98e26e5eee943a22f2a975fcaa",
+  "partition": [
+    {
+      "cards": [
+        "01-tailnet-node-id"
+      ],
+      "profile": "dag",
+      "estimate": 117692,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 8900,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 384,
+            "reads": {
+              "file:lymnet/tailnet/doc.go": 240,
+              "file:lymnet/tailnet/testdata/status.json": 276,
+              "package:lymnet/tailnet": 2000,
+              "package:lymnet/tailnet/testdata": 2000,
+              "tests:lymnet/tailnet": 2000,
+              "tests:lymnet/tailnet/testdata": 2000
+            },
+            "messages": 4.32,
+            "written": 30192.000000000004
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-encrypted-peer-link"
+      ],
+      "profile": "dag",
+      "estimate": 217396,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 33448,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 1020,
+            "reads": {
+              "file:docs/gate-farm.md": 11544,
+              "file:lymnet/farmwire/doc.go": 2448,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "file:lymnet/peerservice/doc.go": 888,
+              "package:docs": 2000,
+              "package:lymnet/farmwire": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/peerservice": 2000,
+              "tests:docs": 2000,
+              "tests:lymnet/farmwire": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/peerservice": 2000
+            },
+            "messages": 15.120000000000001,
+            "written": 105348
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-one-slot-pool"
+      ],
+      "profile": "dag",
+      "estimate": 602788,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 142312,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 1824,
+            "reads": {
+              "file:docs/gate-farm.md": 11544,
+              "file:docs/hub-view.md": 5424,
+              "file:docs/overview.md": 35688,
+              "file:internal/gatecli/doc.go": 11376,
+              "file:internal/gatecli/farmdoc.go": 5016,
+              "file:internal/gateslot/doc.go": 3852,
+              "file:internal/hubview/doc.go": 1188,
+              "file:internal/hubview/templates/farm.html": 984,
+              "file:internal/peercli/doc.go": 1764,
+              "file:internal/viewcli/doc.go": 228,
+              "file:lymnet/farmserve/doc.go": 7428,
+              "file:lymnet/farmwire/doc.go": 2448,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "package:docs": 2000,
+              "package:internal/farmlive": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/gateslot": 2000,
+              "package:internal/hubview": 2000,
+              "package:internal/hubview/templates": 2000,
+              "package:internal/machinecli": 2000,
+              "package:internal/peercli": 2000,
+              "package:internal/viewcli": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/farmwire": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/testkit/farmkit": 2000,
+              "tests:docs": 2000,
+              "tests:internal/farmlive": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gateslot": 2000,
+              "tests:internal/hubview": 2000,
+              "tests:internal/hubview/templates": 2000,
+              "tests:internal/machinecli": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:internal/viewcli": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/farmwire": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/testkit/farmkit": 2000
+            },
+            "messages": 55.080000000000005,
+            "written": 381876.00000000006
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-join-with-a-role"
+      ],
+      "profile": "dag",
+      "estimate": 359910,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 104796,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 1392,
+            "reads": {
+              "file:docs/gate-farm.md": 11544,
+              "file:docs/overview.md": 35688,
+              "file:internal/creelcli/doc.go": 1080,
+              "file:internal/creelengine/doc.go": 5820,
+              "file:internal/peercli/doc.go": 1764,
+              "file:internal/shellguard/doc.go": 1740,
+              "file:internal/shuttleengine/claudeengine/testdata/settings-golden.json": 792,
+              "file:lymnet/farmserve/doc.go": 7428,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "package:docs": 2000,
+              "package:internal/creelcli": 2000,
+              "package:internal/creelengine": 2000,
+              "package:internal/peercli": 2000,
+              "package:internal/shellguard": 2000,
+              "package:internal/shuttleengine/claudeengine/testdata": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/testkit/farmkit": 2000,
+              "tests:docs": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/creelengine": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:internal/shellguard": 2000,
+              "tests:internal/shuttleengine/claudeengine/testdata": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/testkit/farmkit": 2000
+            },
+            "messages": 25.380000000000003,
+            "written": 176514.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-role-decides-runs"
+      ],
+      "profile": "dag",
+      "estimate": 616090,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 129160,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 2196,
+            "reads": {
+              "file:docs/gate-farm.md": 11544,
+              "file:docs/overview.md": 35688,
+              "file:internal/gatecli/doc.go": 11376,
+              "file:internal/machinecli/doc.go": 1956,
+              "file:internal/peercli/doc.go": 1764,
+              "file:internal/shellguard/doc.go": 1740,
+              "file:internal/shuttleengine/claudeengine/testdata/settings-golden.json": 792,
+              "file:lymnet/farmcore/doc.go": 240,
+              "file:lymnet/farmserve/doc.go": 7428,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "file:lymnet/peerservice/doc.go": 888,
+              "package:docs": 2000,
+              "package:internal/farmlive": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/machinecli": 2000,
+              "package:internal/peercli": 2000,
+              "package:internal/shellguard": 2000,
+              "package:internal/shuttleengine/claudeengine/testdata": 2000,
+              "package:lymnet/farmcore": 2000,
+              "package:lymnet/farmlisten": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:lymnet/testkit/farmkit": 2000,
+              "tests:docs": 2000,
+              "tests:internal/farmlive": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/machinecli": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:internal/shellguard": 2000,
+              "tests:internal/shuttleengine/claudeengine/testdata": 2000,
+              "tests:lymnet/farmcore": 2000,
+              "tests:lymnet/farmlisten": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:lymnet/testkit/farmkit": 2000
+            },
+            "messages": 58.86000000000001,
+            "written": 408330.00000000006
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-leave-block-and-forget"
+      ],
+      "profile": "dag",
+      "estimate": 349846,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 102160,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 1416,
+            "reads": {
+              "file:docs/gate-farm.md": 11544,
+              "file:docs/overview.md": 35688,
+              "file:internal/peercli/doc.go": 1764,
+              "file:internal/shellguard/doc.go": 1740,
+              "file:internal/shuttleengine/claudeengine/testdata/settings-golden.json": 792,
+              "file:lymnet/farmcore/doc.go": 240,
+              "file:lymnet/farmserve/doc.go": 7428,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "package:docs": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/peercli": 2000,
+              "package:internal/shellguard": 2000,
+              "package:internal/shuttleengine/claudeengine/testdata": 2000,
+              "package:lymnet/farmcore": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:lymnet/testkit/farmkit": 2000,
+              "tests:docs": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:internal/shellguard": 2000,
+              "tests:internal/shuttleengine/claudeengine/testdata": 2000,
+              "tests:lymnet/farmcore": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:lymnet/testkit/farmkit": 2000
+            },
+            "messages": 24.3,
+            "written": 169086
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-peers-learned"
+      ],
+      "profile": "dag",
+      "estimate": 1265966,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 225224,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 4560,
+            "reads": {
+              "file:contracts/specs/board-policy-notes-spec.md": 396,
+              "file:contracts/stencils/autonomy/autonomy-answerer.md": 1056,
+              "file:docs/gate-farm.md": 11544,
+              "file:docs/languages.md": 3060,
+              "file:docs/overview.md": 35688,
+              "file:docs/rust-hub.md": 2544,
+              "file:internal/boardengine/doc.go": 8832,
+              "file:internal/creelcli/doc.go": 1080,
+              "file:internal/creelengine/doc.go": 5820,
+              "file:internal/gatecli/doc.go": 11376,
+              "file:internal/gatecli/farmdoc.go": 5016,
+              "file:internal/gateslot/doc.go": 3852,
+              "file:internal/heddleengine/glossary-core.md": 360,
+              "file:internal/heddleengine/glossary.md": 792,
+              "file:internal/lymdirs/doc.go": 540,
+              "file:internal/peercli/doc.go": 1764,
+              "file:internal/shellguard/doc.go": 1740,
+              "file:internal/shuttleengine/claudeengine/testdata/settings-golden.json": 792,
+              "file:internal/stopclass/doc.go": 612,
+              "file:lymnet/farmcore/doc.go": 240,
+              "file:lymnet/farmserve/doc.go": 7428,
+              "file:lymnet/farmwire/doc.go": 2448,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "file:lymnet/peerengine/pairing.go": 612,
+              "file:lymnet/peerengine/pairing_test.go": 744,
+              "file:lymnet/peerservice/doc.go": 888,
+              "file:pattern/PATTERN-agent-addressing.md": 504,
+              "file:pattern/PATTERN-gate-farm.md": 972,
+              "file:pattern/PATTERN-lym-files.md": 2988,
+              "file:pattern/PATTERN-network-module.md": 744,
+              "file:pattern/PATTERN-peer-join.md": 684,
+              "package:cmd/lym": 2000,
+              "package:contracts/specs": 2000,
+              "package:contracts/stencils/autonomy": 2000,
+              "package:docs": 2000,
+              "package:internal/boardengine": 2000,
+              "package:internal/creelcli": 2000,
+              "package:internal/creelengine": 2000,
+              "package:internal/farmlive": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/gateslot": 2000,
+              "package:internal/heddleengine": 2000,
+              "package:internal/lymdirs": 2000,
+              "package:internal/peercli": 2000,
+              "package:internal/relayengine": 2000,
+              "package:internal/shellguard": 2000,
+              "package:internal/shuttleengine/claudeengine/testdata": 2000,
+              "package:internal/slackengine": 2000,
+              "package:internal/stopclass": 2000,
+              "package:lymnet/farmcore": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/farmwire": 2000,
+              "package:lymnet/netdirs": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:lymnet/testkit/farmkit": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:contracts/specs": 2000,
+              "tests:contracts/stencils/autonomy": 2000,
+              "tests:docs": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/creelengine": 2000,
+              "tests:internal/farmlive": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gateslot": 2000,
+              "tests:internal/heddleengine": 2000,
+              "tests:internal/lymdirs": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:internal/relayengine": 2000,
+              "tests:internal/shellguard": 2000,
+              "tests:internal/shuttleengine/claudeengine/testdata": 2000,
+              "tests:internal/slackengine": 2000,
+              "tests:internal/stopclass": 2000,
+              "tests:lymnet/farmcore": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/farmwire": 2000,
+              "tests:lymnet/netdirs": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:lymnet/testkit/farmkit": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 138.78,
+            "written": 962142
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-peers-placement"
+      ],
+      "profile": "dag",
+      "estimate": 170532,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 24240,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 624,
+            "reads": {
+              "file:internal/gatecli/doc.go": 11376,
+              "file:lymnet/farmcore/doc.go": 240,
+              "package:internal/gatecli": 2000,
+              "package:internal/peercli": 2000,
+              "package:lymnet/farmcore": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:lymnet/farmcore": 2000
+            },
+            "messages": 9.72,
+            "written": 67692
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-join-round-and-release-key"
+      ],
+      "profile": "dag",
+      "estimate": 226526,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 38720,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 1152,
+            "reads": {
+              "file:docs/gate-farm.md": 11544,
+              "file:internal/peercli/doc.go": 1764,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "file:lymnet/peerservice/doc.go": 888,
+              "file:pattern/PATTERN-cli-cobra.md": 1140,
+              "file:pattern/PATTERN-peer-join.md": 684,
+              "package:docs": 2000,
+              "package:internal/peercli": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:pattern": 2000,
+              "tests:docs": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 15.66,
+            "written": 109206
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-join-over-ssh"
+      ],
+      "profile": "dag",
+      "estimate": 469510,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 131728,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 2088,
+            "reads": {
+              "file:PATTERN.md": 960,
+              "file:docs/gate-farm.md": 11544,
+              "file:docs/overview.md": 35688,
+              "file:internal/gatecli/doc.go": 11376,
+              "file:internal/peercli/doc.go": 1764,
+              "file:internal/shellguard/doc.go": 1740,
+              "file:internal/shuttleengine/claudeengine/testdata/settings-golden.json": 792,
+              "file:lymnet/farmcore/doc.go": 240,
+              "file:lymnet/farmserve/doc.go": 7428,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "file:lymnet/peerservice/doc.go": 888,
+              "file:pattern/PATTERN-lym-files.md": 2988,
+              "file:pattern/PATTERN-peer-join.md": 684,
+              "package:.": 2000,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/peercli": 2000,
+              "package:internal/shellguard": 2000,
+              "package:internal/shuttleengine/claudeengine/testdata": 2000,
+              "package:lymnet/farmcore": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/netdirs": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:internal/shellguard": 2000,
+              "tests:internal/shuttleengine/claudeengine/testdata": 2000,
+              "tests:lymnet/farmcore": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/netdirs": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 37.260000000000005,
+            "written": 259182.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-wsl-status-feed"
+      ],
+      "profile": "dag",
+      "estimate": 334426,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 56716,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 1632,
+            "reads": {
+              "file:docs/gate-farm.md": 11544,
+              "file:internal/peercli/doc.go": 1764,
+              "file:lymnet/farmserve/doc.go": 7428,
+              "file:lymnet/peerengine/doc.go": 1548,
+              "file:lymnet/peerservice/doc.go": 888,
+              "file:lymnet/tailnet/doc.go": 240,
+              "file:pattern/PATTERN-lym-files.md": 2988,
+              "file:pattern/PATTERN-peer-join.md": 684,
+              "package:docs": 2000,
+              "package:internal/peercli": 2000,
+              "package:lymnet/farmserve": 2000,
+              "package:lymnet/peerengine": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:lymnet/tailnet": 2000,
+              "package:pattern": 2000,
+              "tests:docs": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:lymnet/farmserve": 2000,
+              "tests:lymnet/peerengine": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:lymnet/tailnet": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 28.62,
+            "written": 199110
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "12-orch-trust-per-machine"
+      ],
+      "profile": "dag",
+      "estimate": 243140,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 12,
+        "startup": 78600,
+        "read_union": 89336,
+        "cards": [
+          {
+            "card": 12,
+            "card_text": 684,
+            "reads": {
+              "file:PATTERN.md": 960,
+              "file:docs/gate-farm.md": 11544,
+              "file:docs/overview.md": 35688,
+              "file:internal/creelcli/doc.go": 1080,
+              "file:internal/creelengine/doc.go": 5820,
+              "file:lymnet/peerservice/doc.go": 888,
+              "file:lymnet/testkit/netkit/doc.go": 168,
+              "file:pattern/PATTERN-agent-addressing.md": 504,
+              "package:.": 2000,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/creelcli": 2000,
+              "package:internal/creelengine": 2000,
+              "package:lymnet/peerservice": 2000,
+              "package:lymnet/testkit/netkit": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/creelengine": 2000,
+              "tests:lymnet/peerservice": 2000,
+              "tests:lymnet/testkit/netkit": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 10.8,
+            "written": 75204
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-peer-list-both-ways"
+      ],
+      "profile": "dag",
+      "estimate": 184490,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 13,
+        "startup": 78600,
+        "read_union": 41840,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 708,
+            "reads": {
+              "file:docs/gate-farm.md": 11544,
+              "file:docs/hub-view.md": 5424,
+              "file:internal/hubview/doc.go": 1188,
+              "file:internal/hubview/templates/farm.html": 984,
+              "file:internal/peercli/doc.go": 1764,
+              "file:internal/viewcli/doc.go": 228,
+              "package:docs": 2000,
+              "package:internal/hubview": 2000,
+              "package:internal/hubview/templates": 2000,
+              "package:internal/peercli": 2000,
+              "package:internal/viewcli": 2000,
+              "tests:docs": 2000,
+              "tests:internal/hubview": 2000,
+              "tests:internal/hubview/templates": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:internal/viewcli": 2000
+            },
+            "messages": 9.18,
+            "written": 64050
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "tailnet-node-id",
+      "cards": [
+        "01-tailnet-node-id"
+      ],
+      "cardHashes": {
+        "01-tailnet-node-id": "4f690234f079b4ce91142a13964c698075cf0ede72633baf46701f6daaa15a07"
+      },
+      "startSha": "2952f3fa8723617ddd8551b8f10e0beb715edc10",
+      "kind": "strand",
+      "spawnedAt": "2026-12-23T17:39:17Z",
+      "begunAt": "2026-12-23T17:39:17Z",
+      "endedAt": "2026-12-23T17:44:36Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-tailnet-node-id",
+        "status": "done",
+        "head_sha": "e536817129717efaeadd18ce9d7e2693b6fd3c5d",
+        "deviations": [
+          "cmd/lym/clitree_test.go",
+          "internal/pattern/overview_test.go",
+          "lymnet/tailnet/status.go"
+        ]
+      },
+      "cardShas": [
+        "e536817129717efaeadd18ce9d7e2693b6fd3c5d"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/01-tailnet-node-id-a1.yaml",
+      "strandGuid": "2ac96b56b664c391ed2e9154b8fe1a3f",
+      "strandName": "ly:peer-join-and-roles:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-23T17:39:17Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "e536817129717efaeadd18ce9d7e2693b6fd3c5d"
+  },
+  "lastEnd": "e536817129717efaeadd18ce9d7e2693b6fd3c5d"
+}
