@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:52:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:52:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 launcher-full-names
+
+- 12-23 13:52 board-write by ly:orch: changed T11 launcher-full-names: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
+- 12-23 13:52 board-write by ly:orch: created T11 launcher-full-names (task), because operator 2026-12-23 asked for it as an enhancement to fix at once
 
 ## T8 card-gate-stale-fixer-reply
 
@@ -22,10 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: profile none → solid, touches, because finished commits are at risk, so solid; paths read from the body
 - 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: handle B1 → T21, kind note → task, recipe none → darn, status none → draft, because operator 2026-12-22: becomes a task once the farm is back
 - 12-22 15:39 board-write by ly:orch: created B1 weaver-takes-added-cards (note), because Found on test-cut-landing-fabric 2026-12-22; worked around by hand
-
-## T11 launcher-full-names
-
-- 12-23 13:52 board-write by ly:orch: created T11 launcher-full-names (task), because operator 2026-12-23 asked for it as an enhancement to fix at once
 
 ## peer-one-opt-in
 
