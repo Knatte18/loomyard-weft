@@ -1,6 +1,6 @@
 # Driver liveness record kept fresh during a long tool call
 
-`dobby-pass-wave-followup-b9e723` · Task · enhancement, dobby, batten · running · Drift-Baseline
+`dobby-pass-wave-followup-b9e723` · Task · enhancement, dobby, batten · running · Drift-Await
 
 Depends on: [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md)
 
