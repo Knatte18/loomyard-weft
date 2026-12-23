@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:48:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:49:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-one-opt-in
 
+- 12-23 07:49 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-23 07:48 settle by arbiter: decision add: The tasks split from this design wait on farm-faults-are-infra-faults, because The Scope leaves build skew handling to farm-faults-are-infra-faults, D15 rests on its skew rule while builds differ, and the Notes for the plan writer say that it lands first and that D13 can land first on its own. The board holds that order only through depends_on.
 - 12-23 07:18 run-start by ly:DOBBY: started the run's first pass
 - 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released
