@@ -1,6 +1,6 @@
 # Finish the comment rewrite pilot: short again with the new points, then long
 
-`rewrite-trial-rest` · Task · enhancement · running · Record-Write
+`rewrite-trial-rest` · Task · enhancement · running · Drift-Baseline
 
 Depends on: [`deploy-for-rewrite-pilot`](design-deploy-for-rewrite-pilot.md)
 
