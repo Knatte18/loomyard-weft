@@ -45,3 +45,15 @@
 
 On real machines, a third machine joins over Tailscale and one joins over SSH on the LAN, each with its one opt-in,
 and gate runs go in every direction the roles allow.
+
+## For the design run (2026-12-23)
+
+The operator released this design to run while the farm is away.
+The run designs only: it starts no gate on another machine and changes no peer, serve or farm setting on any machine.
+What must be proved on real machines goes into the record as a live trial for later.
+
+The open question above stays the operator's.
+Design for the opt-in on the new machine being enough, as the hub orch recommends,
+and state in the record what a single yes from a machine already in the group would add, so the operator can choose.
+
+The operator reads the Sketch before it is split; it is not promoted before that.
