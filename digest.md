@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:51:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:51:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-fabriccli-tier0
+
+- 12-23 15:51 settle by ly:RELAY: batched the held-turn notice #11115 of ly:cut-fabriccli-tier0:darn, because an answerer works on its question #11111
+- 12-23 15:51 settle by ly:RELAY: started an answerer for question #11111 from ly:cut-fabriccli-tier0:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 15:47 board-write by ly:orch: changed T22 cut-fabriccli-tier0: body, because fault study verdict: keep D2 with two additions
+- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-23 14:01 board-write by ly:orch: changed T22 cut-fabriccli-tier0: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T22 cut-fabriccli-tier0: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## remove-webster
 
@@ -20,14 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T24 cut-teardown-tests: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 - 12-23 07:38 board-write by ly:orch: changed T24 cut-teardown-tests: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
-
-## cut-fabriccli-tier0
-
-- 12-23 15:51 settle by ly:RELAY: started an answerer for question #11111 from ly:cut-fabriccli-tier0:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 15:47 board-write by ly:orch: changed T22 cut-fabriccli-tier0: body, because fault study verdict: keep D2 with two additions
-- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T22 cut-fabriccli-tier0: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T22 cut-fabriccli-tier0: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## cut-fabriccore-small-tables
 
