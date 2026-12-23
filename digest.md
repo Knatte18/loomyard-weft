@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:37:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:40:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 compact-keeps-nothing-twice
+
+- 12-23 15:40 board-write by operator: removed T3 compact-keeps-nothing-twice
+- 12-23 15:10 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:10 board-write by ly:orch: changed T3 compact-keeps-nothing-twice: released, status draft → none, because operator ordered the change, 2026-12-23
+- 12-23 15:10 board-write by ly:orch: created T3 compact-keeps-nothing-twice (task), because operator asked to clean up what a compact keeps twice, and to call the file the handoff
 
 ## retro-20261223-153109
 
@@ -36,12 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:53 run-start by ly:DOBBY: started the run's first pass
 - 12-23 13:53 board-write by ly:orch: changed T13 session-windows-and-env: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: changed T13 session-windows-and-env: profile none → light, because three small changes
-
-## compact-keeps-nothing-twice
-
-- 12-23 15:10 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:10 board-write by ly:orch: changed T3 compact-keeps-nothing-twice: released, status draft → none, because operator ordered the change, 2026-12-23
-- 12-23 15:10 board-write by ly:orch: created T3 compact-keeps-nothing-twice (task), because operator asked to clean up what a compact keeps twice, and to call the file the handoff
 
 ## heddle-launch-la-followup-a3d1c9
 
@@ -304,7 +305,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:53 board-write by ly:orch: changed T21 weaver-takes-added-cards: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: profile none → solid, touches, because finished commits are at risk, so solid; paths read from the body
 - 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: handle B1 → T21, kind note → task, recipe none → darn, status none → draft, because operator 2026-12-22: becomes a task once the farm is back
-- 12-22 15:39 board-write by ly:orch: created B1 weaver-takes-added-cards (note), because Found on test-cut-landing-fabric 2026-12-22; worked around by hand
 
 ## P2 tenter-out-of-loomyard
 
@@ -373,7 +373,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 06:28 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because operator, 2026-12-23: start one more task now; local gate since the farm is away
 - 12-22 19:15 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because Operator 2026-12-22: only tent-out-4-sessions finishes, nothing else starts
 - 12-22 17:11 board-write by ly:orch: changed T21 tent-out-5-rest: depends_on, because The revert of T16 changes the same packages and lands first
-- 12-22 15:38 board-write by ly:orch: changed T21 tent-out-5-rest: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## tent-out-4-sessions
 
@@ -382,7 +381,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-22 18:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap, build no repair. With shuttle.tenting false the base replays the same unwrapped line on the same claude-tent directory, and the entry says a session resumes as it does with the switch false and that nothing is built in the tent's place. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
 - 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## E4 lymtemp-writeowner-unused
 
@@ -435,16 +433,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 16:02 settle by ly:orch: resume, because Operator 2026-12-22: let the run go on with its own plan; the withdrawal of cards 25 to 29 is recorded
 - 12-22 16:02 settle by ly:orch: hold lift, because Operator 2026-12-22: let the run go on with its own plan, cards 1 to 24; the orch's added cards 25 to 29 are withdrawn
-- 12-22 15:39 settle by ly:orch: goto Plan-Burler-Review, because Weaver takes no added cards: the plan goes back to its 24 cards, the second cut is its own task
-- 12-22 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:39 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
-- 12-22 15:39 settle by ly:orch: decision add: Cards 25 to 29 leave this plan: the second cut is a task of its own, because The finished cards are kept, and the second cut follows at once as a task with the withdrawn cards' text as its body.
-- 12-22 15:37 knock-off by ly:DOBBY: knock-off test-cut-landing-fabric Weave/20261222T153722.127029541Z-7: blocked at Weave, class unnamed, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: the re-entry stopped: runplan: recorded partition does not match the plan: plan cards 25-landingshed-second-cut, 26-pairteardown-second-cut, 27-fabriccli-second-cut, 28-gitrepo-second-cut, 29-measure-; way forward: reply here with how to settle it
-- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:37 settle by ly:RELAY: held test-cut-landing-fabric: the halt Weave/20261222T153722.127029541Z-7 waits for the operator (settle: operator); way forward: the operator settles the halt, then lifts the hold with `lym tender resume test-cut-landing-fabric`, because the halt is stamped settle: operator, so the run waits for the operator
-- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## tent-out-3-code-runs
 
@@ -456,13 +444,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-22 16:31 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 15:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## T23 test-cut-landing-second-round
 
 - 12-22 16:05 board-write by ly:orch: removed T23 test-cut-landing-second-round, because The orch made this draft unasked; operator 2026-12-22: the planned run test-cut-landing-fabric does its own cutting
-- 12-22 15:39 board-write by ly:orch: created T23 test-cut-landing-second-round (task), because Operator 2026-12-22: the test cut shall cut; Weaver takes no added cards, so the second cut is its own task
 
 ## F1 gitshim-commit-speed
 
@@ -476,20 +461,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:41 settle by ly:RELAY: handed question #10853 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, needs a view across runs and is a design choice the record leaves open. The entry's Remove list, which the decision record repeats as its Goal, names neither internal/fabricengine, internal/fabriccore nor internal/gitrepo, and it limits the other removals to what internal/tenting, internal/shuttleengine, internal/lymcwd, internal/lymdirs and cmd/lym hold only for the shim or the broker. The decision record's Scope and Decisions sections are empty, so nothing chooses between deleting the host git (A) and allowlisting it (B). Per the asker, tent-out-5-rest lists hostgit.go and hostgitrequest.go as its own and waits for test-cut-landing-fabric, whose halted branch changes files that A would delete. I did not verify that state. The asker recommends A, and also asks for the outcome to be recorded as a decision, since both options go past the entry's text.
 - 12-22 15:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 15:41 settle by ly:RELAY: started an answerer for question #10853 from ly:tent-out-1-exits:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T11 tent-out-1-exits: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## T18 tent-out-2-machine
-
-- 12-22 15:38 board-write by ly:orch: changed T18 tent-out-2-machine: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## E2 tenting-removal
-
-- 12-22 15:37 board-write by ly:orch: removed E2 tenting-removal, because Operator 2026-12-22: started, as the five tent-out tasks
-
-## E3 comment-cleanup
-
-- 12-22 15:37 board-write by ly:orch: changed E3 comment-cleanup: depends_on, because tenting-removal became five tasks; the last one ends it
 
 ## Events with no entry
 
@@ -535,5 +506,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 16:39 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 15:48 board-write by operator: removed T10 session-prices-and-spans; removed T7 board-skill-without-policy
 - 12-22 15:43 settle by ly:RELAY: dropped ly:tent-out-1-exits:darn's reply #10862, because its forward has no entry in the relay record
-- 12-22 15:37 board-write by ly:orch: created T11 tent-out-1-exits (task); created T18 tent-out-2-machine (task); created T19 tent-out-3-code-runs (task); created T20 tent-out-4-sessions (task); created T21 tent-out-5-rest (task), because Operator 2026-12-22: start E2, the removal of tenting from Loomyard, as five tasks run on Neve
 
