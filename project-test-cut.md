@@ -1,6 +1,6 @@
 # P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine
 
-Rendered 2026-12-23 18:32 UTC; every age below is as of then.
+Rendered 2026-12-23 18:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`test-cut`](design-test-cut.md) · Age 4d · Owner `neve`
@@ -21,5 +21,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | T2<br>T8 |  |  | 29m<br>29m | gate, testkit |
+| T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | T2<br>T8 |  |  | 33m<br>33m | gate, testkit |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26 |  |  | 10h<br>1h | landing |

@@ -118,7 +118,7 @@
       "isolated": false,
       "brief": "",
       "body": "Three card gate defects from the test-cut-cli-misc run.\n\n## Stale fixer reply (issue #535)\n\nA later card gate call printed a fixer reply saying the card gate \"did not run\" (farm build mismatch),\nalthough the same output listed passing tier runs, so the reply described an earlier state.\nAttach a fixer reply only to the call and tree it was produced for, or mark it as coming from an earlier call.\n\n## Unformatted file left by the cold fixer (issue #534)\n\nA card gate's cold fixer edited a test file and left a short variable declaration with no space after `:=`,\nwhich `gofmt` rejects, and the gate still passed.\nRun `gofmt` over the files a cold fixer edits, or make the card gate check formatting.\n\n## Test-count budget judged before the batch's deletions (issue #533)\n\nA card gate failed on the test-count budget (\"269 declared against 266 at the merge base\") for a card that adds a test,\nwhile the cards that delete tests come after it in the same batch.\nNothing inside the card could clear the finding short of raising the baseline;\nthe next card's gate and the batch gate passed with no budget finding.\nJudge the test-count budget at the batch gate, or let a card gate count the deletions that later cards of the batch declare.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md, test-cut-cli-misc/weaver-03-drift-step-rules-a1.md\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-20T10:03:11Z",
       "revised": "2026-12-23T17:38:16Z",
       "released": "2026-12-20T10:05:32Z",
