@@ -268,6 +268,21 @@ Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must
 - `beam-ready-own-squash-merge` or `landing-solo-paths-and-outage` may add tests that these lists do not name.
   D2 decides those.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F9 (class decision, severity MEDIUM, open in rounds 1)
+  - errored-landing-lock-test-never-takes-lock (class design, severity MEDIUM, open in rounds 1)
+  - escalate-stop-prefix-untested-through-finalize (class scope, severity MEDIUM, open in rounds 1)
+  - fixer-attempt-record-writes-untested (class scope, severity MEDIUM, open in rounds 1)
+  - kept-landing-report-copies-untested (class scope, severity MEDIUM, open in rounds 1)
+  - loosened-check-trailers-and-description-omit-removals (class consistency, severity MEDIUM, open in rounds 1)
+  - loosened-check-trailers-give-no-measured-cause (class decision, severity MEDIUM, open in rounds 1)
+  - paused-lock-wait-halt-untested-through-finalize (class scope, severity MEDIUM, open in rounds 1)
+  - run-landed-during-preverify-untested (class scope, severity MEDIUM, open in rounds 1)
+  - stale-landing-failure-record-untested (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: the part adds no facts struct, step enum or read-naming loop,
