@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:51:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:52:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 fork-git-audit-by-result
+
+- 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note fork-git-audit-by-result: a bug becomes a darn task; solid because it changes what a safety audit of review forks lets through
+- 12-23 17:51 board-write by ly:orch: created B1 fork-git-audit-by-result (note), because two false halts within 15 minutes, in retro-reads-every-account and secret-files-in-code-commits
 
 ## secret-files-in-code-commits
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
 - 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
-
-## B1 fork-git-audit-by-result
-
-- 12-23 17:51 board-write by ly:orch: created B1 fork-git-audit-by-result (note), because two false halts within 15 minutes, in retro-reads-every-account and secret-files-in-code-commits
 
 ## gate-outputs-agents-guess-at
 
