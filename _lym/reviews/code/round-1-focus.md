@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "Deleted tests and steps against D2: for each removed scenario, step and row (cleanhub, mergescenario, adoptremote, addreconcile, halfmadepair, pushsyncstatus, requiredseams_integration, and the trimmed anchor, cleanupremove, removelanding, reconcile_missingbolt, hubpull and clone flows), did it alone guard W, G, P or U, under D2 plus the two additions of docs/research/test-cut-fault-study.md? Where the commit message or a Loosened-Check line says another test holds it, open that test, check that D3 to D8 keep it, and check that it asserts that outcome."
+  - "Kept list against D5: is each narrow test and row left in the files this part owns on D5's list, or named in the change description with its risk or D2 bullet? Is each test, row and flow step D5 names as kept still present with its assertions, including the unreachable-GitHub, open-pull-request and origin-only steps, the owed and dropped landing, and the wait for the landing's lock?"
+  - "Steps of TestCommand_PushAndSyncFlow beyond those D5 names (bypass push, prime push, held teardown lock, add refusing a branch that holds other work, shortname, merge-stage, the pushes-skipped group): what keeps each under D2 and D5, and does it agree with D5's Goes list, including its sentence on the merge-stage refusal? Does the change description say why each stays?"
+  - "addpushsync_integration_test.go as a shared-hub flow: do later steps inherit state from earlier ones (unpushed commits, the unreachable origin restore, the added rc-unreachable worktree, the seeded fabric config) in a way that lets a step pass without exercising its claim? Do the two unreachable-origin steps each fail if their own guard is removed?"
+  - "requiredseams_test.go at tier0 and the removed RunRecordPathsForTest, RunLocksForTest and RunHubPullForTest seams: is the unfinished-run seam assertion still a real guard, and is any installed seam or production function now held by no test or left with only a deleted test as its caller (PATTERN-test-only-code)?"
+  - "Change description and records: D12 asks for production lines, test lines, top-level tests and tier1 git calls before and after. Where are they stated, and do they show a fall? Do the Loosened-Check reasons and the docs/research outcome edits match what the diff removed, including fakes and hand-written seeds?"
+  - "Stale mentions: does any doc, pattern background, guard list, testtiming comment or file header still name a deleted test, file, step or helper, or describe a step that a kept test no longer has?"
+---
+
+Seed pass: no round has been reviewed. The entries follow the record's acceptance criteria and the shape of the single commit, which is mostly deletions plus one new flow file.
