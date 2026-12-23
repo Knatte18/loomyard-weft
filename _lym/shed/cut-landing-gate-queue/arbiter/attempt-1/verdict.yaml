@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  The round escalated on one decision finding, F9: the Loosened-Check trailers give reasons in words and no measured cause.
+  The board entry and decision D2 ask for these removals by a rule about risks, and D3 lists most of them as going with nothing in their place.
+  No figure reachable on the branch names a cause, so the worded reasons stand and the removals stay.
+  The fixer reports F1 to F8 and F10 to F13 fixed, with a red check for each restored test of F1 to F7 and F10.
+  I read the restored lock, fixer run and align tests and the change description, and compared the removed fixer run rows with the review base; I ran no test.
+  The kept-report check that F4 restored also covers that no copy replaces another, since the writer takes the next free number.
+  No BLOCKING finding is open, the brief names no refusal and no red live gate, and the gate run after the last fix commit passed 997 tests.
+  The ruling leaves no fixer work, so the round is accepted.
+  The accept means that no review round reads the fix commits of round 1.
+verbs:
+  - |-
+    lym loom circling accept cut-landing-gate-queue --why "Arbiter ruling on F9: the worded reasons of the Loosened-Check trailers stand and the removals stay, since the board entry and D2 ask for this cut by a rule about risks and no figure reachable on the branch names a cause. F1 to F8 and F10 to F13 are fixed on the branch, no BLOCKING finding is open and the round's gate is green, so no fixer work is left."
+rulings:
+  - finding: F9
+    call: |-
+      Accept the gap: the worded reasons of the Loosened-Check trailers stand in place of a measured cause and the removals stay, since the board entry and D2 ask for them by a rule about risks.
