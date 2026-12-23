@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:43:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:43:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 compact-keeps-nothing-twice
@@ -455,6 +455,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 15:43 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 15:43 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 15:37 board-write by operator: changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T5 peer-join-and-roles: depends_on; removed T14 heddle-launch-la-followup-a3d1c9
 - 12-23 15:28 board-write by operator: changed T6 beam-ready-own-squash-merge: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T24 cut-teardown-tests: depends_on; removed T39 merge-in-landing-old-commit
