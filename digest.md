@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:41:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:42:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## repo-rewrite
 
+- 12-23 14:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:33 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:33 board-write by ly:orch: changed T7 repo-rewrite: handle S1 → T7, kind note → task, recipe none → raddle, released, because the operator approved the release and answered that the tool is for text only (2026-12-23); the record is cut to that
@@ -440,16 +441,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 14:45 settle by ly:RELAY: closed the user note step-session-prices-and-dcfed26c, because the run moved on from where its agent asked for the operator's step
-- 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
 
 ## decision-rule-at-describe
 
 - 12-22 15:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
-
-## F2 tent-commit-mailbox
-
-- 12-22 14:41 board-write by ly:orch: removed F2 tent-commit-mailbox, because The operator withdrew the design in chat on 2026-12-22: lym is no part of tenter and cannot commit for it
 
 ## Events with no entry
 
