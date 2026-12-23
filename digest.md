@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:35:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:39:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T33 lint-comment-length-and-names
@@ -441,13 +441,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 14:45 settle by ly:RELAY: closed the user note step-session-prices-and-dcfed26c, because the run moved on from where its agent asked for the operator's step
 - 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
-- 12-22 14:38 settle by ly:RELAY: relayed ly:orch's answer to question #10801 to ly:session-prices-and-spans:darn, because the orch answered the forward of the question
-- 12-22 14:37 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
-- 12-22 14:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 14:37 settle by ly:RELAY: handed question #10801 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: connect a farm to the farm listener of peer septim, from the farm machine or a shell there, so that the darn verify gate of session-prices-and-spans can run again. The run reports that go vet passed, no tier1 test ran and there is no code finding to fix. Neither the board entry nor the decision record says anything about farms, so the records give nothing to answer with.
-- 12-22 14:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 14:37 settle by ly:RELAY: filed the user note step-session-prices-and-dcfed26c for session-prices-and-spans, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-22 14:36 settle by ly:RELAY: started an answerer for question #10801 from ly:session-prices-and-spans:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## decision-rule-at-describe
 
@@ -461,6 +454,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 14:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 14:35 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; removed T21 weaver-takes-added-cards
 - 12-23 14:34 settle by ly:triage: the triage agent settled its line: tasks made: `rust-preset-skills` (`rust-preset-skills`), `lint-comment-length-and-names` (`lint-comment-length-and-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `rust-preset-skills`, `lint-comment-length-and-names`, because Made each note its own darn task, since they touch different packages (rust-preset-skills light, lint-comment-length-and-names solid), and released both. rust-preset-skills waits on scribe-skill-switch and the five peer-machines tasks its line item named; peer-join-and-roles, peer-carried-farm-runs, farm-starts-own-server, peer-lan-and-relay and farm-hub-one-switch record no touches, so the orch should fill them. lint-comment-length-and-names has no wait, but its docs/code-comment-conventions.md is also in the touches of scribe-skill-switch, which was still landing.
 - 12-23 14:33 settle by ly:AUTONOMY: started the triage agent ly:triage over rust-preset-skills, lint-comment-length-and-names, because the note-to-task row gives the module the line's notes
