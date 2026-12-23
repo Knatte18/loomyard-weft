@@ -1,0 +1,16 @@
+{
+  "slug": "farm-skips-run-b-followup-0332a0",
+  "handle": "T6",
+  "title": "Measure the local run of the tests a farm skips on two landing gates after installing the change",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d7b9a9ab9fe943915df2acafbefb24229403ac9c",
+  "landing_time": "2026-12-23T20:28:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
