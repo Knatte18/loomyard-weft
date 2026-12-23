@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:52:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:52:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 secret-files-in-code-commits
 
+- 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: released, status draft → none, because triage: darn task made by the triage agent, no feature label, no operator hold
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
 - 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
