@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:48:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:48:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 rewrite-trial-rest
+
+- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: body, depends_on, parked, because the operator: T2 waits on the deploy user note, which replaces the park, 2026-12-23
+- 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
+- 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
 
 ## U2 deploy-for-rewrite-pilot
 
@@ -50,12 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:02 board-write by ly:orch: changed T7 lint-static-limits-before-commit: depends_on, because Both change the tests of internal/gatecli/testcounts.go, and the gate gets faster first
 - 12-23 16:49 board-write by ly:orch: changed T7 lint-static-limits-before-commit: released, status draft → none, because operator approved the retro proposal
 - 12-23 16:49 board-write by ly:orch: created T7 lint-static-limits-before-commit (task), because operator said yes to retro proposal 3; card-gate-stale-fixer-reply changes testcounts.go and itself waits on the other two overlapping tasks
-
-## T2 rewrite-trial-rest
-
-- 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
-- 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
 
 ## cut-gatecli-tests
 
