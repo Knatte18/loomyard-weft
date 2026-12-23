@@ -35,4 +35,12 @@ so it is gone after a restart of the machine.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - farm-bare-mode-word-panics (class design, severity MEDIUM, open in rounds 1)
+  - lym-files-doc-lacks-farm-window-script (class consistency, severity MEDIUM, open in rounds 1)
+  - merge-danger-door-two-way (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
