@@ -1,6 +1,6 @@
 # Build the lym command that files a ready sampler task for a repo rewrite
 
-`repo-rewrite` · Note · sketch, loom, shuttle, docs
+`repo-rewrite` · Task · sketch, loom, shuttle, docs
 
 Decision record: [Sketch](decision-repo-rewrite.md)
 
