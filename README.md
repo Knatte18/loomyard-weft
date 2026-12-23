@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 14:48 UTC; every age below is as of then.
+Rendered 2026-12-23 14:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -151,7 +151,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T2<br>T4 |  |  | 3d<br>56m | gate, webster |
-| T34 | **Check each rewrite worker's model, effort and skills, and prove that only comments changed** | [`rewrite-worker-checks`](design-rewrite-worker-checks.md)<br>[Sketch](decision-rewrite-worker-checks.md) | darn · light | T21 |  |  | 5m<br>5m | shuttle, claude, codex, process, stencil |
+| T34 | `parked` **Check each rewrite worker's model, effort and skills, and prove that only comments changed**<br>• **Parked**: parked by the operator, 2026-12-23: not to start until the operator lifts it | [`rewrite-worker-checks`](design-rewrite-worker-checks.md)<br>[Sketch](decision-rewrite-worker-checks.md) | darn · light | T21 |  |  | 5m<br>5m | shuttle, claude, codex, process, stencil |
 
 ### Layer D (1)
 
