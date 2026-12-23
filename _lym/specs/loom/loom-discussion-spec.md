@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=ab7dd5d0d9f64f06c66bea8f8dfa85217204552284078093ae45fa5079b04f3e build=ede59689a073d017f9dc023787b1a945a3a904ae time=2026-12-19T09:49:03Z -->
+<!-- lym-stencil: sha256=31beab49b20498d855c39b5bc078e589252f6cac478e6788010fea4ae795c872 build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
 
 # Discussion spec — the decision record, the support log and the relevant list
 
@@ -30,7 +30,7 @@ No frontmatter: no `format:` field, no `approved:` field.
 ### The PATTERN changes section
 
 The designer lists here every PATTERN entry its design adds, changes or removes.
-The PATTERN edit itself lands in a Webster card, never in the discussion.
+The PATTERN edit itself lands in a plan card, never in the discussion.
 A local entry has no card: one `PATTERN.local.md` holds and `PATTERN.md` lacks, or any entry where only `PATTERN.local.md` exists.
 Finalize writes its declared change into the hub's heddle store once the task's code has landed on its parent branch.
 A changed entry keeps its topic and background there, and an added one starts with neither.
@@ -64,7 +64,7 @@ Each decision under `## Decisions` is one H3 headed `### D<n> — <title>`.
 An `### Added after Discussion` entry carries no id.
 An entry that drops a plan card's Create target carries one line `` Drops Create: `<target>` `` per target, after its Rationale paragraph.
 `<target>` is spelled as the card spells it, and `lym loom decision add --drops-create` writes the line;
-Webster's done-check skips a target some entry drops.
+Weaver's done-check skips a target some entry drops.
 Any other H3 there is refused as a `decision-heading-malformed` finding.
 A repeated id is a `decision-id-duplicate` finding.
 Each id appears as a whole word in a bullet of `## Acceptance criteria`.

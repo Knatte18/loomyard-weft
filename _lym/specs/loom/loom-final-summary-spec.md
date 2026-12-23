@@ -1,9 +1,9 @@
-<!-- lym-stencil: sha256=42a32334e6618b51f2423d64c577de4d7d36a3292ab04374dba58c671f597096 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
+<!-- lym-stencil: sha256=4827724eda2c3a6c0ae3c4cfd81ae2d12d6e1a0005d86b806df0380922033917 build=4d360175e9ad3973e6063786b6b869e8bbd053b6 time=2026-12-23T17:29:28Z -->
 
 # Final-summary spec — the producer-agnostic final-summary artifact
 
 > **Status: Contract — pinned.** This doc pins the final-summary artifact's read contract: what any last-content-producing step writes, and what any consumer may rely on.
-> Durable reference doc — kept, not deleted on landing — the read-side counterpart to [webster-spec.md](webster-spec.md), whose own writer-side additions for its own producer stay there rather than here.
+> Durable reference doc — kept, not deleted on landing.
 
 ## What it is
 
@@ -42,7 +42,7 @@ Every writer of a change description follows these rules, and its reviewers chec
   the design decisions a reviewer needs to know;
   anything to check or run by hand that was not run;
   and last, the `## Merge danger` section below, its door and blast radius called from the diff as it stands now.
-- **The way there** is never described: no batches, cards, forks, the Master, verify gates, glyph deviations or review rounds.
+- **The way there** is never described: no batches, cards, forks, verify gates, glyph deviations or review rounds.
   Naming a module the change touches is fine.
 - **The tooling's names.**
   The reader knows nothing of the tooling that wrote the change.
@@ -143,7 +143,3 @@ A read that fails there is logged and retried at the next poll, never an error.
 
 A producer may append its own sections to the body after writing it, and any such section rides into both consumers unchanged.
 The contract makes no distinction between the heading-adjacent prose and anything appended after it.
-
-## See also
-
-- [webster-spec.md](webster-spec.md) — webster's own writer-side additions: when the artifact is required, its archive-never-refuse discipline, the flaky-failure section the verify gate appends for identities, and verify command failures, that passed on rerun, and the "Verify gate fixes" section Merriam writes after a verify-gate fixer.
