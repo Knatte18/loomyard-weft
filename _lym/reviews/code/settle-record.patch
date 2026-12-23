@@ -1,0 +1,1159 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 6ad03e226..99baa24ee 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -40,7 +40,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            1914,
+ 	"internal/loomcli/landingdeps.go":         1055,
+-	"internal/loomcli/wiring.go":              1510,
++	"internal/loomcli/wiring.go":              1468,
+ 	"internal/orchcli/start.go":               1016,
+ 	"internal/orchengine/watcher.go":          1145,
+ 	"internal/planparser/validate.go":         1425,
+diff --git a/contracts/stencils/landing/landing-template-describe-review.md b/contracts/stencils/landing/landing-template-describe-review.md
+index 164d0b710..1c7b7e401 100644
+--- a/contracts/stencils/landing/landing-template-describe-review.md
++++ b/contracts/stencils/landing/landing-template-describe-review.md
+@@ -35,6 +35,8 @@ Read these first, and the description last, so you review the text as the writer
+ - The run records, as the source of measured figures and of items to check by hand; `(none)` means the run has none:
+ {{.run_record_paths}}
+ - The rules the description follows: run `lym loom description-rules`, which prints the final-summary spec.
++- The changed tests a passing verify call left unrun and no later one ran, listed below; `none` proves nothing.
++{{.unrun_tests}}
+ - The description, `{{.description_path}}`.
+ 
+ ## What to check
+@@ -43,8 +45,12 @@ Report a finding for each of these you find:
+ 
+ 1. A line that breaks a content rule of the final-summary spec, such as a term of the tooling that wrote the change or a title past its cap.
+ 2. A claim the diff, the run records or the measured figures do not bear out, or one that says more than they show: a behaviour the code does not have, a test that is not in the diff, a figure with no source.
++   The list of tests not run is a source for a line saying a test was not run.
++   A figure offered as evidence about changed code also counts when nothing shows that its command reached that code,
++   or when it was read from a cached or saved record in place of the work it times.
+ 3. A deliverable the scope says the description states, and the description leaves out: a figure, a decision, an item to check by hand, a `Closes #N` line for an issue the scope resolves.
+ 4. A `## Merge danger` door or blast radius the diff does not bear out.
++5. A test on the list of tests not run that the diff still adds or edits, and that the description does not name as not run.
+ 
+ Judge only the text: a defect in the code is no finding of yours.
+ 
+diff --git a/contracts/stencils/landing/landing-template-describe.md b/contracts/stencils/landing/landing-template-describe.md
+index e54da9423..54f7f107a 100644
+--- a/contracts/stencils/landing/landing-template-describe.md
++++ b/contracts/stencils/landing/landing-template-describe.md
+@@ -44,6 +44,16 @@ Never list as an item to check or run by hand a regression compare this check se
+ 
+ {{.drift_verdict}}
+ 
++## Changed tests left unrun
++
++{{.unrun_tests}}
++
++Each line above names tests of one tier and package that the change adds or edits, that a passing verify call left unrun and no later one ran, with the call that runs them.
++`none` means no such test is recorded, or that no verify call has passed on this branch, so never write from it that every changed test ran.
++Name each listed test and its package in your description as not run, and say how to run it.
++Leave out a test the diff no longer adds or edits.
++Word it by the content rules of the final-summary spec, and never copy a line above that holds a term those rules forbid.
++
+ ## What to write
+ 
+ Write exactly one file, `{{.description_path}}`.
+diff --git a/contracts/stencils/loom/loom-rubric-code-review-brief.md b/contracts/stencils/loom/loom-rubric-code-review-brief.md
+index 020bfcb4e..a2506143c 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review-brief.md
++++ b/contracts/stencils/loom/loom-rubric-code-review-brief.md
+@@ -32,15 +32,12 @@ A finding a ruling in the record's `## Rulings` section settles is not raised ag
+ - A quoted figure whose measured case changed
+ - A measurement that skips the changed path
+ - Declared PATTERN changes landed
+-- The change description
+ - Names of the tooling
+-- Merge danger
+ - An unrecorded parent correction, with a decision record alone
+ - A step that edits the task's own board entry, with a decision record alone
+ - Stencil wording
+ - Wording criteria
+ - Test economy
+-- Changed tests left unrun
+ 
+ ## Do not flag
+ 
+@@ -48,6 +45,7 @@ A finding a ruling in the record's `## Rulings` section settles is not raised ag
+ - Findings raised against the answer key itself.
+ - A missing `ImpactSummary` on any card, or an incomplete `After` list.
+ - A fix that needs a whole run of the tmux tier.
++- The text of the change description.
+ - Anything that is not the diff.
+ 
+ ## Amendment
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index f241cf3bb..309c8bc08 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -3,6 +3,8 @@
+      The Code-Burler-Review row interpolates it as the rubric marker value of internal/burlerengine's review prompt.
+      The Code-Bouncer row's seed and judge read loom-rubric-code-review-brief instead, which keeps this rubric's dimension names,
+      the heads of its Do not flag list and its finding classes: a change to any of those changes the brief form with it.
++     It leaves the change description's text alone, since a Describe row follows the perch in every recipe that names this rubric;
++     a recipe with no such row needs a rubric that reviews the description.
+      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
+      It is a marker VALUE, never a template: it carries no top-level stencil markers,
+      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it. -->
+@@ -27,7 +29,7 @@ In either form the record's `## Rulings` section holds the calls the parent, the
+ A finding a ruling settles, such as a change it keeps or a gap it accepts, is not raised again unless the diff changed the code the ruling names.
+ A ruling never widens the scope.
+ 
+-The change description at `_lym/landing/summary.md`, when present, is the writer's own account of the diff: read it as a claim to check against the diff, never as the measuring stick.
++The change description at `_lym/landing/summary.md`, when present, is the writer's own account of the diff: read it as evidence about the code, a claim to check against the diff, never as the measuring stick.
+ 
+ `Code-Review` is the LLM producer, not the mechanical one — over-flagging is a judgment failure mode a mechanical producer, which has only checks and never judgment, cannot exhibit.
+ This perch sits downstream of mechanical gates, among them the verify gate that ran on this tree, so a finding re-derived from one of their subjects is duplicated work rather than coverage.
+@@ -65,6 +67,9 @@ Do not flag any of the following as a finding:
+   When the answer key itself asks for that run, raise one finding of class `decision` at severity MEDIUM naming the run.
+   Its fix text tells the fixer to defer the finding to the run's parent,
+   who asks the operator for that run, or files it as a board note and accepts the work as it stands.
++- **The text of the change description.**
++  A later session writes the description anew from the final diff, with its own reviewer, so a fix to its text here is lost.
++  A claim in it that shows a defect in the code is a finding about the code.
+ - **Anything that is not the diff.**
+   The discussion files and the plan directory under `_lym`, and this segment's own round artifacts under `_lym/reviews/code/`, are never the subject of a finding.
+ 
+@@ -114,13 +119,13 @@ Do not flag any of the following as a finding:
+   A test whose limits changed still checks the behaviour its name and doc comment state.
+   A test whose new limits admit the failure its name rules out is a finding.
+ - **Claims of agreement or improvement.**
+-  A claim in the change description or in a commit message of the range that a result agrees with a reference, or improves, carries before and after figures from the current code.
++  A claim in a commit message of the range that a result agrees with a reference, or improves, carries before and after figures from the current code.
+   A claim without them is a finding, as is a figure the change itself made obsolete and an agreement claim across a set-up difference it does not name.
+ - **A quoted figure whose measured case changed.**
+   A constant or figure that a doc, comment, spec or stencil quotes as measured, where the diff changes the case it was measured on, is a finding unless the diff re-measures it from the current code or drops it.
+   The case is the code, input or setting the figure was taken from; a figure whose case the diff leaves alone is no finding.
+ - **A measurement that skips the changed path.**
+-  A figure the change description or a commit message of the range offers as evidence about changed code
++  A figure a commit message of the range offers as evidence about changed code
+   carries a sign that its command reached that code:
+   a count of the processes the command started, a log line naming the path it took, or a test that pins the path.
+   A figure without one is a finding,
+@@ -130,22 +135,10 @@ Do not flag any of the following as a finding:
+   A local entry, as the declared changes section defines it, is never in the diff: check instead that the code fits its declared text, and raise a BLOCKING finding when the diff edits `PATTERN.md` for it.
+   Read the declarations rendered into your directive, never the plan's or the record's section, so a bullet appended after the gate is checked too.
+   Raise nothing when every declared entry lands, or when your directive declares none.
+-- **The change description.**
+-  A claim in `_lym/landing/summary.md` that the diff does not bear out is a finding,
+-  and so is a line that breaks a content rule of `{{.specs_dir}}/loom/loom-final-summary-spec.md`.
+-  A `fix` key that edits the change description proposes text in the format that spec defines, which `lym loom validate-description` checks:
+-  in its `## Merge danger` section, the `**Door:**` line holds `one-way` or `two-way` alone and the `**Blast radius:**` line one word alone, never prose or a list.
+ - **Names of the tooling.**
+   A repository document the diff adds or changes that names the tooling which wrote the change is a finding,
+   by the rule `{{.stencils_dir}}/loom/loom-fragment-tooling-names.md` states.
+   A name the repository itself holds, as its own subject, is not flagged.
+-- **Merge danger.**
+-  Check the door the change description's `## Merge danger` section calls against the diff;
+-  a `two-way` call earns the most suspicion.
+-  A `two-way` call is a finding when the diff changes a record or board format another binary reads,
+-  changes what a config setting means, deletes data, or pushes anything outward; the finding names that change.
+-  A blast radius that names less than the diff can break is a finding too;
+-  its `fix` key proposes the one word that covers what the diff can break, since the line holds one word only.
+ - **An unrecorded parent correction, with a decision record alone.**
+   A deviation from the amended board entry that the change description names as an unrecorded parent correction is never fixed by revert.
+   File it as class `decision` at severity MEDIUM.
+@@ -174,20 +167,9 @@ Do not flag any of the following as a finding:
+   - a tautological test names the independent value it should assert;
+   - a behavior the diff adds or fixes that broke before or guards something critical, with no test that would catch its break,
+     names the uncovered behavior and is MEDIUM at most.
+-- **Changed tests left unrun.**
+-  Read `## Changed tests left unrun` below.
+-  A test it names that the change description does not name among what was not run is a finding, MEDIUM at most.
+-  The finding names the test and the call that runs it, and its fix text adds both to the change description's account of what was not run.
+ 
+ {{template "loom-fragment-run-limits"}}
+ 
+-## Changed tests left unrun
+-
+-{{.unrun_tests}}
+-
+-Each line above names tests of one tier and package that the diff adds or changes and that the latest passing verify call of the writer or of a fix round did not run, with the call that runs them.
+-`none` means that call named none, or no such call has passed on this branch.
+-
+ ## Amendment
+ 
+ {{.amendment}}
+diff --git a/contracts/stencils/rubric_test.go b/contracts/stencils/rubric_test.go
+index 543ebe0c4..830cff814 100644
+--- a/contracts/stencils/rubric_test.go
++++ b/contracts/stencils/rubric_test.go
+@@ -17,11 +17,11 @@ import (
+ )
+ 
+ // rubricMarkerAllowlist is the complete set of top-level stencil markers a rubric may carry.
+-// They are specs_dir, stencils_dir, run_record, gate_tiers, amendment, review_base and unrun_tests.
++// They are specs_dir, stencils_dir, run_record, gate_tiers, amendment and review_base.
+ // internal/shedadapters.ReadRubric fills these markers as the rubric's own template at read time.
+ // A marker outside this set would sit inside the value the Bouncer and Burler prompts interpolate the rubric as.
+ // The fill's required-marker check cannot see such a marker, so this test must fail on it.
+-var rubricMarkerAllowlist = map[string]bool{"specs_dir": true, "stencils_dir": true, "run_record": true, "gate_tiers": true, "amendment": true, "review_base": true, "unrun_tests": true}
++var rubricMarkerAllowlist = map[string]bool{"specs_dir": true, "stencils_dir": true, "run_record": true, "gate_tiers": true, "amendment": true, "review_base": true}
+ 
+ // TestLoomRubrics asserts, for each stencil-sourced rubric:
+ //   - its top-level marker set is a subset of rubricMarkerAllowlist, the same allowed set for every rubric:
+diff --git a/docs/overview.md b/docs/overview.md
+index 104ef3d7c..32c993328 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1854,6 +1854,9 @@ User-facing modules each get one `lym <module>` namespace:
+   It is not marked `hand_back`, and it goes to the arbiter first, reaching the orch only as the arbiter's hand-on.
+   `Weave` reroutes to `Plan-Burler-Review` after a stuck run leaves a new plan conflict.
+   `Describe` writes the change description at `_lym/landing/summary.md`, the single source for the landing commit.
++  Code-Review raises no finding about that text, since `Describe` writes it anew after the review.
++  `Describe` is told the changed tests a passing verify call left unrun and no later one ran,
++  and the description names them.
+   Its `description` gate, `validate-description` and `lym beam describe` refuse each line that matches a `landing.describe_forbidden_terms` pattern.
+   The template's patterns name LoomYard's own vocabulary, which a repository's reader never sees;
+   a hub whose repository owns those names, as LoomYard's own hub does, sets the key to `[]`.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 206a9f0a2..3532c6e63 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -486,7 +486,7 @@ and leaves the rest of the report as it was.
+ - [retro-20261116-115411](retro/retro-20261116-115411/report.md) — ten runs landed up to 2026-11-16T11:54:11Z, audited from their transcripts, with four proposals to the agent environment, most severe first.
+   Outcome: all four proposals were acted on: the reviewer's diff is staged in pieces (`0acf880f6`), refusals say nothing ran (`a3b16a709`), and a rubric line was added and the clause deleted (`7ecfcaeb3`).
+ - [retro-20261223-153109](retro/retro-20261223-153109/report.md) — 17 runs landed up to 2026-12-23T15:31:09Z, audited from their records and transcripts, with six proposals to the agent environment, most severe first.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; proposal 2 is done: Code-Review no longer reviews the change description's text, and Describe is told the changed tests left unrun (`code-review-skips-description`).
+ - [bug-hunt-runs](bug-hunt-runs.md) — a read-only hunt for faults that break a run or lose data in the run engine's packages, the most harmful filed as bug notes and the rest listed with why they were left.
+   Outcome: open; arbiter-attempt-torn-record and decision-record-inplace-write are fixed, the arbiter records and the decision record now written through an atomic replace.
+ 
+diff --git a/docs/research/retro/retro-20261223-153109/report.md b/docs/research/retro/retro-20261223-153109/report.md
+index 1f949147c..def7ac980 100644
+--- a/docs/research/retro/retro-20261223-153109/report.md
++++ b/docs/research/retro/retro-20261223-153109/report.md
+@@ -6,7 +6,8 @@ commit: a1be032b1
+ by: retro-20261223-153109, darn writer on claude-opus-5-6
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; proposal 2 is done: Code-Review no longer reviews the change description's text,
++  and Describe is told the changed tests left unrun (`code-review-skips-description`).
+ ```
+ 
+ ## The runs and the window
+diff --git a/internal/gatecli/cardtiers.go b/internal/gatecli/cardtiers.go
+index db32118f8..48c474ac5 100644
+--- a/internal/gatecli/cardtiers.go
++++ b/internal/gatecli/cardtiers.go
+@@ -199,8 +199,9 @@ func unrunEditedTestLines(cfg gateslot.Config, root string, sc scope, plan []tie
+ 		for _, dir := range slices.Sorted(maps.Keys(unrun[number])) {
+ 			names := slices.Compact(slices.Sorted(slices.Values(unrun[number][dir])))
+ 			pkg := packages[dir]
+-			lines = append(lines, fmt.Sprintf("%s%s tests in %s that this call does not run: %s; way forward: %s", gateslot.UnrunTestsPrefix,
+-				tierName(number), dir, strings.Join(names, ", "), tierTestsCall(cfg, number, sc.modules[pkg.module].dir, pkg.target, names)))
++			lines = append(lines, gateslot.UnrunTestsPrefix+tierName(number)+gateslot.UnrunTestsIn+dir+
++				gateslot.UnrunTestsNotRun+strings.Join(names, ", ")+
++				gateslot.UnrunTestsWayForward+tierTestsCall(cfg, number, sc.modules[pkg.module].dir, pkg.target, names))
+ 		}
+ 	}
+ 	return lines
+@@ -265,7 +266,7 @@ func tierTestsCall(cfg gateslot.Config, number int, moduleDir, target string, na
+ 	if !strings.Contains(tier.Command, "{args}") {
+ 		return call
+ 	}
+-	return fmt.Sprintf("%s -- -run '^(%s)$'", call, strings.Join(names, "|"))
++	return call + " -- " + gateslot.UnrunTestsFilterOpen + strings.Join(names, "|") + gateslot.UnrunTestsFilterClose
+ }
+ 
+ // testFunctionTiers maps each tier to the names of the top-level tests in the test file at file that run in it.
+diff --git a/internal/gateslot/unruntests.go b/internal/gateslot/unruntests.go
+index 4ef5ad35a..9f88717fc 100644
+--- a/internal/gateslot/unruntests.go
++++ b/internal/gateslot/unruntests.go
+@@ -1,4 +1,4 @@
+-// unruntests.go holds the stderr line on which a gate call names the changed tests it leaves unrun, and its reader.
++// unruntests.go holds the stderr line on which a gate call names the changed tests it leaves unrun, and its readers.
+ 
+ package gateslot
+ 
+@@ -12,6 +12,69 @@ import (
+ // A reader of the call's output finds those lines by it.
+ const UnrunTestsPrefix = "gate test: the change adds or edits "
+ 
++// The fixed words of such a line, in the order they follow UnrunTestsPrefix and the tier:
++// the package's directory, the test names joined by ", " and the call that runs them.
++// That call may end in a filter that joins the names with "|".
++const (
++	UnrunTestsIn          = " tests in "
++	UnrunTestsNotRun      = " that this call does not run: "
++	UnrunTestsWayForward  = "; way forward: "
++	UnrunTestsFilterOpen  = "-run '^("
++	UnrunTestsFilterClose = ")$'"
++)
++
++// WithoutPassedTests returns lines, each an unrun-tests line, without the tests log shows as passed in their package.
++// A test passed when its `--- PASS` line opens a line of log in the block that the `ok` line of its package closes.
++// A line with no test name left is left out.
++// importPathOf returns the import path of the package in a directory an unrun-tests line names, or "" when it has none.
++func WithoutPassedTests(lines []string, log string, importPathOf func(dir string) string) []string {
++	passed := passedTestsByPackage(log)
++	var kept []string
++	for _, line := range lines {
++		head, rest, _ := strings.Cut(line, UnrunTestsNotRun)
++		_, dir, _ := strings.Cut(head, UnrunTestsIn)
++		joined, call, hasCall := strings.Cut(rest, UnrunTestsWayForward)
++		names := strings.Split(joined, ", ")
++		var left []string
++		for _, name := range names {
++			if !slices.Contains(passed[importPathOf(dir)], name) {
++				left = append(left, name)
++			}
++		}
++		if len(left) == 0 {
++			continue
++		}
++		line = head + UnrunTestsNotRun + strings.Join(left, ", ")
++		if hasCall {
++			filter := func(tests []string) string {
++				return UnrunTestsFilterOpen + strings.Join(tests, "|") + UnrunTestsFilterClose
++			}
++			line += UnrunTestsWayForward + strings.Replace(call, filter(names), filter(left), 1)
++		}
++		kept = append(kept, line)
++	}
++	return kept
++}
++
++// passedTestsByPackage maps the import path of each package log closes with `ok` to the top-level tests it passed.
++func passedTestsByPackage(log string) map[string][]string {
++	passed := map[string][]string{}
++	var block []string
++	for _, line := range strings.Split(strings.ReplaceAll(log, "\r\n", "\n"), "\n") {
++		if rest, ok := strings.CutPrefix(line, "--- PASS: "); ok {
++			name, _, _ := strings.Cut(rest, " ")
++			block = append(block, name)
++		} else if rest, ok := strings.CutPrefix(line, "ok  \t"); ok {
++			importPath, _, _ := strings.Cut(rest, "\t")
++			passed[importPath] = append(passed[importPath], block...)
++			block = nil
++		} else if strings.HasPrefix(line, "FAIL\t") {
++			block = nil
++		}
++	}
++	return passed
++}
++
+ // UnrunTestLines returns the lines of log that UnrunTestsPrefix opens, trimmed, each once, in log order.
+ func UnrunTestLines(log string) []string {
+ 	var lines []string
+diff --git a/internal/landingshed/describe.go b/internal/landingshed/describe.go
+index 3d342adf6..3a8818af8 100644
+--- a/internal/landingshed/describe.go
++++ b/internal/landingshed/describe.go
+@@ -55,8 +55,11 @@ const describeStencilName = "landing-template-describe"
+ // describeRole is the agent-name role this module's Describe spawn carries.
+ const describeRole = "describe"
+ 
++// noUnrunTests stands in the prompt for the changed tests left unrun when none is told.
++const noUnrunTests = "none"
++
+ // DescribeInputs carries the told values one Describe session needs.
+-// Every field but RunRecordPath, PriorRunRecordPaths and DriftVerdict is required.
++// Every field but RunRecordPath, PriorRunRecordPaths, DriftVerdict and UnrunTests is required.
+ type DescribeInputs struct {
+ 	// StencilsDir is the absolute directory the landing stencils are read from.
+ 	StencilsDir string
+@@ -85,6 +88,9 @@ type DescribeInputs struct {
+ 	// DriftVerdict is the task's regression check as a markdown section, which the landing appends to the description.
+ 	// Optional: empty when no regression check ran.
+ 	DriftVerdict string
++	// UnrunTests are lines, joined by newlines, naming changed tests a passing verify call left unrun and no later one ran.
++	// Optional: empty when none is recorded, or no verify call has passed.
++	UnrunTests string
+ }
+ 
+ // runRecordBullets renders one bullet per run record that exists on disk: every prior generation oldest first, then the live record.
+@@ -116,11 +122,11 @@ func runRecordBullets(in DescribeInputs) (string, error) {
+ // An empty landing.describe_review keeps the reviewer from starting.
+ // While a reviewer runs, the lead's budget is the reviewer's,
+ // so a lead that finishes within landing.describe_timeout_min leaves the review its time before the lead's deadline.
+-// An empty input field other than RunRecordPath, PriorRunRecordPaths and DriftVerdict is an error naming the field.
++// An empty input field other than RunRecordPath, PriorRunRecordPaths, DriftVerdict and UnrunTests is an error naming it.
+ // A stencil missing from in.StencilsDir is an error too.
+ // Both checks fail a mis-wired closure before the row runs, rather than rendering a blank path into the prompt.
+ // A run record that does not exist is left out of the prompt, and a stat error on one is returned.
+-// An empty DriftVerdict renders as a line saying no regression check ran.
++// An empty DriftVerdict renders as a line saying no regression check ran, and an empty UnrunTests as `none`.
+ // The table's values are the stencil's markers; `seatengine` renders the parent and edit directives from its geometry.
+ // The table's gate is one entry over the review.
+ // It releases the reviewer, holds the lead's turn end until the review has ended and hands the lead the findings.
+@@ -148,6 +154,10 @@ func DescribeTable(in DescribeInputs, cfg Config, reg modelspec.Registry) (seate
+ 	if verdict == "" {
+ 		verdict = noDriftVerdict
+ 	}
++	unrunTests := in.UnrunTests
++	if unrunTests == "" {
++		unrunTests = noUnrunTests
++	}
+ 	table, err := soloSession{
+ 		stencilsDir: in.StencilsDir,
+ 		stencil:     describeStencilName,
+@@ -161,6 +171,7 @@ func DescribeTable(in DescribeInputs, cfg Config, reg modelspec.Registry) (seate
+ 		parentForm:  seatengine.ParentAsk,
+ 		values: map[string]string{
+ 			"drift_verdict":        verdict,
++			"unrun_tests":          unrunTests,
+ 			"slug":                 in.Slug,
+ 			"decision_record_path": in.DecisionRecordPath,
+ 			"run_record_paths":     runRecords,
+diff --git a/internal/landingshed/describe_test.go b/internal/landingshed/describe_test.go
+index 7f6a987e1..95b102304 100644
+--- a/internal/landingshed/describe_test.go
++++ b/internal/landingshed/describe_test.go
+@@ -23,7 +23,7 @@ import (
+ )
+ 
+ const describeStencilFixture = "{{.parent_directive}}\n{{.edit_directive}}\nslug={{.slug}}\ndecision={{.decision_record_path}}\nrun={{.run_record_paths}}\n" +
+-	"out={{.description_path}}\ntask={{.task_branch}}\nparent={{.parent_branch}}\nbase={{.merge_base}}\ndrift={{.drift_verdict}}\n" +
++	"out={{.description_path}}\ntask={{.task_branch}}\nparent={{.parent_branch}}\nbase={{.merge_base}}\ndrift={{.drift_verdict}}\nunrun={{.unrun_tests}}\n" +
+ 	"{{template \"seat-directive-assistant-chair\"}}\n"
+ 
+ // writeRunRecord writes a run record file at <dir>/<name>/weaver/summary.md and returns its path.
+@@ -246,31 +246,36 @@ func TestDescribeSpec_RunRecordsOldestFirstLiveLast(t *testing.T) {
+ 	})
+ }
+ 
+-// TestDescribeSpec_DriftVerdict asserts that the prompt shows the told regression check.
+-// When no check is told, it shows a line saying none ran.
+-func TestDescribeSpec_DriftVerdict(t *testing.T) {
++func TestDescribeSpec_ShowsTheRegressionCheckAndTheUnrunTests(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	const unrunLines = "tier2 tests in lib: TestLate\ntier2 tests in cmd: TestLater"
+ 	tests := []struct {
+-		name    string
+-		verdict string
+-		want    string
++		name      string
++		verdict   string
++		unrun     string
++		want      string
++		wantUnrun string
+ 	}{
+-		{"TheToldCheck", testVerdict, testVerdict},
+-		{"NoneRan", "", noDriftVerdict},
++		{"Told", testVerdict, unrunLines, testVerdict, unrunLines},
++		{"NoneTold", "", "", "No regression check ran for this task.", "none"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			in := newDescribeInputs(t)
+-			in.DriftVerdict = tt.verdict
++			in.DriftVerdict, in.UnrunTests = tt.verdict, tt.unrun
+ 			table, err := DescribeTable(in, Config{Describe: "claude:sonnet"}, modelspec.Registry{})
+ 			if err != nil {
+ 				t.Fatalf("DescribeTable = _, %v; want nil error", err)
+ 			}
+-			if prompt := describeLeadPrompt(t, in.StencilsDir, "", table); !strings.Contains(prompt, "drift="+tt.want+"\n") {
++			prompt := describeLeadPrompt(t, in.StencilsDir, "", table)
++			if !strings.Contains(prompt, "drift="+tt.want+"\n") {
+ 				t.Errorf("prompt %q does not show %q as the regression check", prompt, tt.want)
+ 			}
++			if !strings.Contains(prompt, "unrun="+tt.wantUnrun+"\n") {
++				t.Errorf("prompt %q does not show %q as the changed tests left unrun", prompt, tt.wantUnrun)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index ee98816ed..cdc5c25c3 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -282,6 +282,8 @@
+ // Finalize does it before it merges a recorded pull request that is not a beam's.
+ //
+ // DescribeTable builds the Describe session: the lead writes the change description and an assistant reviews it.
++// Both sessions are told the changed tests a passing verify call left unrun and no later one ran.
++// The description names them.
+ // The reviewer checks the text for the tooling's terms and for missing deliverables.
+ // It also checks for claims the diff does not bear out.
+ // The table's gate runs behind the row's own gates: the clean gate, then the description gate.
+diff --git a/internal/loomcli/describewiring.go b/internal/loomcli/describewiring.go
+new file mode 100644
+index 000000000..ac67a0eb6
+--- /dev/null
++++ b/internal/loomcli/describewiring.go
+@@ -0,0 +1,68 @@
++// describewiring.go builds the Describe row's session table from the run's records and branches.
++
++package loomcli
++
++import (
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/modelspec"
++	"github.com/Knatte18/loomyard/internal/seatengine"
++	"github.com/Knatte18/loomyard/internal/summaryparser"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++)
++
++// describeTable returns the Describe session's table for the task at location, from the records as they stand now.
++// It opens the fabric, so it is for a row's call and never for a verb that only reads or pauses a run.
++func describeTable(location *lymcwd.Location, geom weaverengine.Geometry, runState weaverengine.StateDeps, cfg landingshed.Config, registry modelspec.Registry) (seatengine.Table, error) {
++	handle, err := fabricengine.Open(location)
++	if err != nil {
++		return seatengine.Table{}, err
++	}
++	taskBranch, parentBranch, err := landingBranches(handle, location)
++	if err != nil {
++		return seatengine.Table{}, err
++	}
++	mergeBase, err := taskMergeBase(location)()
++	if err != nil {
++		return seatengine.Table{}, err
++	}
++	priorDirs, err := loomshed.ArchivedRunRecordDirs(loomengine.LoomReworkDir(location))
++	if err != nil {
++		return seatengine.Table{}, err
++	}
++	priorRecords := make([]string, len(priorDirs))
++	for i, dir := range priorDirs {
++		priorRecords[i] = summaryparser.Path(dir)
++	}
++	verdict, err := driftengine.Verdict(driftRecordsDeps(location))
++	if err != nil {
++		return seatengine.Table{}, err
++	}
++	unrunTests, err := verifytree.ReadUnrunTests(verifytree.Dir(location.AnchorPath()))
++	if err != nil {
++		return seatengine.Table{}, err
++	}
++	// A state file that cannot be read refuses the row, so its description never reads a record of unknown standing.
++	if _, err := weaverengine.RunState(runState); err != nil {
++		return seatengine.Table{}, err
++	}
++	return landingshed.DescribeTable(landingshed.DescribeInputs{
++		DriftVerdict:        verdict,
++		UnrunTests:          unrunTests,
++		StencilsDir:         geom.StencilsDir,
++		DecisionRecordPath:  loomengine.DiscussionDecisionRecord(location),
++		RunRecordPath:       summaryparser.Path(geom.RunDir),
++		PriorRunRecordPaths: priorRecords,
++		DescriptionPath:     summaryparser.Path(loomengine.LandingDir(location)),
++		ReviewDir:           loomengine.DescribeReviewDir(location),
++		TaskBranch:          taskBranch,
++		ParentBranch:        parentBranch,
++		MergeBase:           mergeBase,
++		Slug:                seedSlug(location.WorktreeName),
++	}, cfg, registry)
++}
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 9134aa404..129af7743 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -938,52 +938,10 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		DescriptionPath:  summaryparser.Path(loomengine.LandingDir(location)),
+ 		DescriptionTerms: func() ([]*regexp.Regexp, error) { return landingCfg.ForbiddenTerms(), nil },
+ 		// DescribeTable is evaluated per Call, so the stencil is read at call time.
+-		// It opens the fabric lazily.
+-		// wire() also runs for status and pause, where opening the fabric must not happen.
+-		// Opening stat-checks the paired sibling.
+-		// An eager open would fail status and pause against a healthy but unwired location.
++		// wire() also runs for status and pause, where opening the fabric must not happen:
++		// it stat-checks the paired sibling, so it would fail them against a healthy but unwired location.
+ 		DescribeTable: func() (seatengine.Table, error) {
+-			handle, err := fabricengine.Open(location)
+-			if err != nil {
+-				return seatengine.Table{}, err
+-			}
+-			taskBranch, parentBranch, err := landingBranches(handle, location)
+-			if err != nil {
+-				return seatengine.Table{}, err
+-			}
+-			mergeBase, err := taskMergeBase(location)()
+-			if err != nil {
+-				return seatengine.Table{}, err
+-			}
+-			priorDirs, err := loomshed.ArchivedRunRecordDirs(loomengine.LoomReworkDir(location))
+-			if err != nil {
+-				return seatengine.Table{}, err
+-			}
+-			priorRecords := make([]string, len(priorDirs))
+-			for i, dir := range priorDirs {
+-				priorRecords[i] = summaryparser.Path(dir)
+-			}
+-			verdict, err := driftengine.Verdict(driftRecordsDeps(location))
+-			if err != nil {
+-				return seatengine.Table{}, err
+-			}
+-			// A state file that cannot be read refuses the row, so its description never reads a record of unknown standing.
+-			if _, err := weaverengine.RunState(runState); err != nil {
+-				return seatengine.Table{}, err
+-			}
+-			return landingshed.DescribeTable(landingshed.DescribeInputs{
+-				DriftVerdict:        verdict,
+-				StencilsDir:         weaverGeom.StencilsDir,
+-				DecisionRecordPath:  loomengine.DiscussionDecisionRecord(location),
+-				RunRecordPath:       summaryparser.Path(weaverGeom.RunDir),
+-				PriorRunRecordPaths: priorRecords,
+-				DescriptionPath:     summaryparser.Path(loomengine.LandingDir(location)),
+-				ReviewDir:           loomengine.DescribeReviewDir(location),
+-				TaskBranch:          taskBranch,
+-				ParentBranch:        parentBranch,
+-				MergeBase:           mergeBase,
+-				Slug:                seedSlug(location.WorktreeName),
+-			}, landingCfg, registry)
++			return describeTable(location, weaverGeom, runState, landingCfg, registry)
+ 		},
+ 		CommitDescription: func() error { return commitDescription(location) },
+ 		// PlanTable is evaluated per Call, so the stencil is read at call time, as the Stencil Ownership Invariant requires.
+diff --git a/internal/loomcli/wiringfamily_pairhub_test.go b/internal/loomcli/wiringfamily_pairhub_test.go
+index 55dc8e82b..f67897cc9 100644
+--- a/internal/loomcli/wiringfamily_pairhub_test.go
++++ b/internal/loomcli/wiringfamily_pairhub_test.go
+@@ -42,6 +42,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
+ )
+ 
+@@ -128,6 +129,24 @@ func TestWiring_SeamsReadConfigAndRecordsOverAPairHub(t *testing.T) {
+ 		if sampler.Sessions == nil || sampler.SessionLive == nil || sampler.RegisterSession == nil || sampler.Watch == nil {
+ 			t.Errorf("after wireLanding of a sampler seed: Sessions nil = %v, SessionLive nil = %v, RegisterSession nil = %v, Watch nil = %v; want them all set", sampler.Sessions == nil, sampler.SessionLive == nil, sampler.RegisterSession == nil, sampler.Watch == nil)
+ 		}
++
++		// The Describe table reads the unrun-tests record of the worktree's verify directory.
++		seedStencilCopies(t, fabriclayout.StencilsDir(location.HubPath))
++		const unrun = "gate test: the change adds or edits tier2 tests in lib that this call does not run: TestLate"
++		log := filepath.Join(t.TempDir(), "verify.log")
++		if err := os.WriteFile(log, []byte(unrun+"\n"), 0o644); err != nil {
++			t.Fatalf("WriteFile(verify.log) error = %v; want nil", err)
++		}
++		if err := verifytree.RecordUnrunTests(verifytree.Dir(location.AnchorPath()), log); err != nil {
++			t.Fatalf("RecordUnrunTests() error = %v; want nil", err)
++		}
++		table, err := c.env.DescribeTable()
++		if err != nil {
++			t.Fatalf("DescribeTable() error = %v; want nil", err)
++		}
++		if got := table.Values["unrun_tests"]; got != unrun {
++			t.Errorf("Values[unrun_tests] = %q; want %q", got, unrun)
++		}
+ 	})
+ 
+ 	t.Run("StartPusherAsksForThePairsPusher", func(t *testing.T) {
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index fcb50d12f..76d095fe6 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -60,8 +60,9 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // Once it is spent, Notify gets one line naming the attempt and the failed runs so far, and the attempts go on.
+ // The line goes out at an arrival or while a verify command runs, never after the gate stopped running.
+ // With recordsUnrun set, an arrival whose command passes records the changed tests the command left unrun.
+-// Those are the lines of its log that name them, kept through verifytree.WriteUnrunTests in verifyDir for the review.
++// Those are the lines of its log that name them, kept through verifytree.RecordUnrunTests in verifyDir.
+ // A pass that names none, and a darn-form pass that ran no command, clear the record.
++// Without recordsUnrun, a passing arrival only takes off the record the tests its log shows as passed.
+ // A skipped arrival leaves it as it is.
+ //
+ // With treeScope nil the gate takes the round form.
+@@ -215,8 +216,8 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 			case isScoped && scoped == "":
+ 				logger.Info("loomshed: verify gate ran nothing, the tree-scoped command is empty", "gate", siteLabel, "attempt", attempt)
+ 				if recordsUnrun {
+-					if err := recordUnrunTests(verifyDir, ""); err != nil {
+-						return shuttleengine.GateResult{}, err
++					if err := verifytree.RecordUnrunTests(verifyDir, ""); err != nil {
++						return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: %w", err)
+ 					}
+ 				}
+ 				return shuttleengine.GateResult{Passed: true}, nil
+@@ -246,9 +247,15 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 		}
+ 		switch res.Status {
+ 		case verifytree.StatusPassed, verifytree.StatusSkipped:
+-			if recordsUnrun && res.Status == verifytree.StatusPassed {
+-				if err := recordUnrunTests(verifyDir, res.Log); err != nil {
+-					return shuttleengine.GateResult{}, err
++			if res.Status == verifytree.StatusPassed {
++				var err error
++				if recordsUnrun {
++					err = verifytree.RecordUnrunTests(verifyDir, res.Log)
++				} else {
++					err = verifytree.DropRunTests(worktreeRoot, verifyDir, res.Log)
++				}
++				if err != nil {
++					return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: %w", err)
+ 				}
+ 			}
+ 			return shuttleengine.GateResult{Passed: true}, nil
+@@ -282,23 +289,6 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 	return func() (shuttleengine.GateResult, error) { return arrive(true) }
+ }
+ 
+-// recordUnrunTests records in verifyDir the changed tests that the passing run's log at logPath names as left unrun.
+-// An empty logPath records none.
+-func recordUnrunTests(verifyDir, logPath string) error {
+-	var lines []string
+-	if logPath != "" {
+-		log, err := os.ReadFile(logPath)
+-		if err != nil {
+-			return fmt.Errorf("loomshed: verify gate: read the verify log for its unrun tests: %w", err)
+-		}
+-		lines = gateslot.UnrunTestLines(string(log))
+-	}
+-	if err := verifytree.WriteUnrunTests(verifyDir, lines); err != nil {
+-		return fmt.Errorf("loomshed: verify gate: %w", err)
+-	}
+-	return nil
+-}
+-
+ // runFailedTestsAlone runs failed alone through verifytree.Verify before the full command.
+ // It reports whether that run settles the arrival.
+ // A dirty tree settles it with the dirty paths and keeps failed for the next arrival.
+diff --git a/internal/loomshed/verifygate_integration_test.go b/internal/loomshed/verifygate_integration_test.go
+index 14a3c02bb..e45dcb1e0 100644
+--- a/internal/loomshed/verifygate_integration_test.go
++++ b/internal/loomshed/verifygate_integration_test.go
+@@ -159,6 +159,23 @@ func TestVerifyGate_Flow(t *testing.T) {
+ 			t.Errorf("ReadUnrunTests() = %q, %v; want %q", got, err, line)
+ 		}
+ 
++		// A gate that records no unrun tests takes off the test its command passed in the line's package alone.
++		two := "gate test: the change adds or edits tier2 tests in a that this call does not run: TestLate, TestLater; way forward: lym gate test --tier 2 ./a -- -run '^(TestLate|TestLater)$'"
++		setVerifyCommand(t, `echo "`+strings.ReplaceAll(two, "$", `\$`)+`"`)
++		if passed, findings := runGate(t); !passed {
++			t.Fatalf("gate() findings = %q; want a pass", findings)
++		}
++		roundGateFixture{worktree: worktree}.commitFiles(t, map[string]string{"go.mod": "module example.com/m\n\ngo 1.21\n"})
++		ran := `printf -- '--- PASS: TestLate (0.00s)\nok  \texample.com/m/a\t0.01s\n--- PASS: TestLater (0.00s)\nok  \texample.com/m/other/a\t0.01s\n'`
++		guards := NewVerifyGate(worktree, worktree, verifyDir, "Code-Burler guards gate", func() (string, error) { return ran, nil }, nil, nil, nil, goComments, VerifyBudget{}, nil, false)
++		if got, err := guards(); err != nil || !got.Passed {
++			t.Fatalf("guards gate() = %+v, %v; want a pass", got, err)
++		}
++		left := "gate test: the change adds or edits tier2 tests in a that this call does not run: TestLater; way forward: lym gate test --tier 2 ./a -- -run '^(TestLater)$'"
++		if got, err := verifytree.ReadUnrunTests(verifyDir); err != nil || got != left {
++			t.Errorf("ReadUnrunTests() after the guards gate = %q, %v; want %q", got, err, left)
++		}
++
+ 		setVerifyCommand(t, "echo nothing left unrun")
+ 		if passed, findings := runGate(t); !passed {
+ 			t.Fatalf("gate() findings = %q; want a pass", findings)
+diff --git a/internal/shedadapters/rubric.go b/internal/shedadapters/rubric.go
+index df98ab9d7..94880777c 100644
+--- a/internal/shedadapters/rubric.go
++++ b/internal/shedadapters/rubric.go
+@@ -24,8 +24,6 @@ type RubricNotes struct {
+ 	Amendment string
+ 	// ReviewBase fills review_base with the commit the Code-Review rubric's review range starts from.
+ 	ReviewBase string
+-	// UnrunTests fills unrun_tests with the lines naming the changed tests the latest passing verify call left unrun.
+-	UnrunTests string
+ }
+ 
+ // ReadRubric reads the rubric stencil name from stencilsDir and strips its stamp banner.
+@@ -57,7 +55,6 @@ func ReadRubric(stencilsDir, engine, name, specsDir string, notes RubricNotes) (
+ 		"gate_tiers":   noteOrNone(notes.GateTiers),
+ 		"amendment":    noteOrNone(notes.Amendment),
+ 		"review_base":  noteOrNone(notes.ReviewBase),
+-		"unrun_tests":  noteOrNone(notes.UnrunTests),
+ 	})
+ 	if err != nil {
+ 		return "", fmt.Errorf("shedadapters: read rubric %q: %w", name, err)
+diff --git a/internal/shedadapters/rubric_test.go b/internal/shedadapters/rubric_test.go
+index 7154eec6c..26ad40206 100644
+--- a/internal/shedadapters/rubric_test.go
++++ b/internal/shedadapters/rubric_test.go
+@@ -37,7 +37,7 @@ const rubricTestEngine = "e"
+ func TestReadRubric(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	const markers = "specs={{.specs_dir}}\nstencils={{.stencils_dir}}\nunrun={{.unrun_tests}}\ntiers={{.gate_tiers}}\n" +
++	const markers = "specs={{.specs_dir}}\nstencils={{.stencils_dir}}\ntiers={{.gate_tiers}}\n" +
+ 		"amendment={{.amendment}}\nbase={{.review_base}}\nrecord={{.run_record}}\n"
+ 	tests := []struct {
+ 		name   string
+@@ -55,15 +55,15 @@ func TestReadRubric(t *testing.T) {
+ 			rubric:   "bouncer-rubric-test",
+ 			body:     markers,
+ 			specsDir: "/abs/specs",
+-			notes:    RubricNotes{UnrunTests: "TestLate", GateTiers: "- tier1: {{.x}}", Amendment: "Only the change.", ReviewBase: "0123abcd", RunRecord: "Begun."},
+-			want:     "specs=/abs/specs\nstencils={dir}\nunrun=TestLate\ntiers=- tier1: {{.x}}\namendment=Only the change.\nbase=0123abcd\nrecord=Begun.\n",
++			notes:    RubricNotes{GateTiers: "- tier1: {{.x}}", Amendment: "Only the change.", ReviewBase: "0123abcd", RunRecord: "Begun."},
++			want:     "specs=/abs/specs\nstencils={dir}\ntiers=- tier1: {{.x}}\namendment=Only the change.\nbase=0123abcd\nrecord=Begun.\n",
+ 		},
+ 		{
+ 			name:     "blank notes render none",
+ 			rubric:   "bouncer-rubric-test",
+ 			body:     markers,
+ 			specsDir: "/abs/specs",
+-			want:     "specs=/abs/specs\nstencils={dir}\nunrun=none\ntiers=none\namendment=none\nbase=none\nrecord=none\n",
++			want:     "specs=/abs/specs\nstencils={dir}\ntiers=none\namendment=none\nbase=none\nrecord=none\n",
+ 		},
+ 		{
+ 			name:   "writes its fragments and engine blocks in place for the engine",
+diff --git a/internal/shedrecipe/entries_burler.go b/internal/shedrecipe/entries_burler.go
+index 234af48f4..ec59efec4 100644
+--- a/internal/shedrecipe/entries_burler.go
++++ b/internal/shedrecipe/entries_burler.go
+@@ -16,7 +16,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // hasFanName reports whether any entry of the fan list names a fan; a nil list and a list of "" entries name none.
+@@ -222,8 +221,7 @@ func amendmentTitlesAt(path string) func() ([]string, error) {
+ // reviewRubricNotes gathers the notes that fill a review row's rubric stencil from env and the run directory's records.
+ // The row calls it at build and again at each round.
+ // The amendment note follows the generation record.
+-// The unrun-tests note is the record in env.VerifyDir of the changed tests the latest passing verify call left unrun.
+-// A failed review base or record read is an error naming row.
++// A failed review base read is an error naming row.
+ func reviewRubricNotes(row RowIdentity, env Env, runDir string) (shedadapters.RubricNotes, error) {
+ 	notes := shedadapters.RubricNotes{
+ 		GateTiers: env.GateTiers,
+@@ -239,13 +237,6 @@ func reviewRubricNotes(row RowIdentity, env Env, runDir string) (shedadapters.Ru
+ 		}
+ 		notes.ReviewBase = base
+ 	}
+-	if env.VerifyDir != "" {
+-		unrun, err := verifytree.ReadUnrunTests(env.VerifyDir)
+-		if err != nil {
+-			return shedadapters.RubricNotes{}, fmt.Errorf("shedrecipe: BurlerReview: row %q: read the unrun changed tests: %w", row.Name, err)
+-		}
+-		notes.UnrunTests = unrun
+-	}
+ 	return notes, nil
+ }
+ 
+diff --git a/internal/shedrecipe/entries_burlerhalves_test.go b/internal/shedrecipe/entries_burlerhalves_test.go
+index d651377c3..06830b8fa 100644
+--- a/internal/shedrecipe/entries_burlerhalves_test.go
++++ b/internal/shedrecipe/entries_burlerhalves_test.go
+@@ -21,7 +21,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-	"github.com/Knatte18/loomyard/internal/verifytree"
+ 
+ 	"gopkg.in/yaml.v3"
+ )
+@@ -366,20 +365,6 @@ func TestBurlerReviewEntry_RubricStencil(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("FillsTheUnrunTestsNote", func(t *testing.T) {
+-		env := newTestEnv(t)
+-		const line = "gate test: the change adds or edits tier2 tests in lib that this call does not run: TestLate"
+-		if err := verifytree.WriteUnrunTests(env.VerifyDir, []string{line}); err != nil {
+-			t.Fatalf("WriteUnrunTests() error = %v; want nil", err)
+-		}
+-		writeStencil(t, env.StencilsDir, "round-rubric", "Unrun:\n{{.unrun_tests}}\n")
+-
+-		profile, _ := captureReview(t, "review-row", stencilCfg, env)
+-		if profile.Rubric != "Unrun:\n"+line+"\n" {
+-			t.Errorf("profile.Rubric = %q; want the verify directory's unrun-tests record filled into the marker", profile.Rubric)
+-		}
+-	})
+-
+ 	t.Run("FillsTheAmendmentNote", func(t *testing.T) {
+ 		env := newTestEnv(t)
+ 		writeStencil(t, env.StencilsDir, "round-rubric", "Amendment: {{.amendment}}\n")
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index ffe022c6f..3db55d13f 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -313,7 +313,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 			treeScope = func() (string, bool, error) { return env.VerifyTreeScope(gateKey) }
+ 		}
+ 		mergeParent := parentMergeOf(env.Landing, row, landingshed.MergeParentIntoWork)
+-		// The writer's and the fix rounds' verify calls record the changed tests they leave unrun, which the review reads.
++		// The writer's and the fix rounds' verify calls record the changed tests they leave unrun, for the description.
+ 		return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget, mergeParent, true), nil
+ 	case gateDrift:
+ 		d := env.Drift
+diff --git a/internal/shedrecipe/entries_gatefixer.go b/internal/shedrecipe/entries_gatefixer.go
+index 34046cac6..4c030915d 100644
+--- a/internal/shedrecipe/entries_gatefixer.go
++++ b/internal/shedrecipe/entries_gatefixer.go
+@@ -187,6 +187,7 @@ func resolveGuardsGate(row, key string, env Env) (shuttleengine.Gate, error) {
+ 		return nil, nil
+ 	}
+ 	command := func() (string, error) { return env.GuardCommand(key) }
+-	// The guard pass runs marked tests alone, so it leaves the verify call's record of unrun changed tests as it is.
++	// The guard pass runs marked tests alone, so it names no unrun tests of its own.
++	// It only takes the ones it ran off the verify call's record.
+ 	return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, loomshed.VerifyBudget{}, nil, false), nil
+ }
+diff --git a/internal/shedrecipe/seam_enforcement_test.go b/internal/shedrecipe/seam_enforcement_test.go
+index 57f9c7a5c..5d6fdd9ac 100644
+--- a/internal/shedrecipe/seam_enforcement_test.go
++++ b/internal/shedrecipe/seam_enforcement_test.go
+@@ -50,7 +50,7 @@ var shedrecipeAllowedImports = []string{
+ 	// internal/agentname is imported to validate a row's role_prefix; it forms no name here.
+ 	"github.com/Knatte18/loomyard/internal/agentname",
+ 	// internal/verifytree is imported for the told PauseHold type of Env.VerifyHold and for the ParentMerge the entries bind.
+-	// It also reads the unrun-tests record in the told Env.VerifyDir, and it resolves no geometry.
++	// It resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/verifytree",
+ 	// internal/darnengine is imported for the setting naming the darn writer's model; it resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/darnengine",
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index fc7c169f8..779faf37f 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -51,8 +51,10 @@
+ // A later verify at that row that writes no record, a passing one included, removes it through RemoveLandingFailure.
+ //
+ // The unrun-tests record is the never-tracked file `unrun-tests.txt` in the verify directory.
+-// WriteUnrunTests keeps there the lines on which the latest passing verify call named the changed tests it left unrun.
+-// ReadUnrunTests reads them for the review.
++// It holds the lines on which a passing verify call named the changed tests it left unrun.
++// RecordUnrunTests replaces it with what a pass names.
++// DropRunTests takes off it the tests a later pass ran, for a pass whose call names no unrun test.
++// ReadUnrunTests reads it for the change description.
+ //
+ // The package imports no resolver: the worktree and the directory are told through Paths.
+ package verifytree
+diff --git a/internal/verifytree/unruntests.go b/internal/verifytree/unruntests.go
+index 615c0e8f4..a4d37701a 100644
+--- a/internal/verifytree/unruntests.go
++++ b/internal/verifytree/unruntests.go
+@@ -1,21 +1,73 @@
+-// unruntests.go keeps the record of the changed tests the latest passing verify call named as left unrun.
++// unruntests.go keeps the record of the changed tests that a passing verify call left unrun and no later one ran.
+ 
+ package verifytree
+ 
+ import (
+ 	"fmt"
+ 	"os"
++	"path"
+ 	"path/filepath"
+ 	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
+ )
+ 
+ // unrunTestsName is the record's file in the verify directory.
+ const unrunTestsName = "unrun-tests.txt"
+ 
+-// WriteUnrunTests records lines in the verify directory dir.
+-// The lines name the tests a passing verify call left unrun that the change adds or edits, one tier and package each.
+-// Each call replaces the record, and one with no lines removes it, so the record speaks for the latest pass alone.
+-func WriteUnrunTests(dir string, lines []string) error {
++// RecordUnrunTests records in the verify directory dir what the log at logPath of a passing verify call names as unrun.
++// Those are the lines naming the tests the change adds or edits that the call did not run, one tier and package each.
++// Each call replaces the record, so it speaks for this pass alone.
++// A log that names none removes it, and so does an empty logPath, a pass that ran no command.
++func RecordUnrunTests(dir, logPath string) error {
++	var lines []string
++	if logPath != "" {
++		log, err := os.ReadFile(logPath)
++		if err != nil {
++			return fmt.Errorf("verifytree: read the verify log for its unrun tests: %w", err)
++		}
++		lines = gateslot.UnrunTestLines(string(log))
++	}
++	return writeUnrunTests(dir, lines)
++}
++
++// DropRunTests takes the tests that the log at logPath of a passing verify call shows as passed off the record in dir.
++// It adds no test to the record, and an empty logPath or a missing record changes nothing.
++// worktreeRoot is the worktree the record's package directories are relative to.
++func DropRunTests(worktreeRoot, dir, logPath string) error {
++	record, err := ReadUnrunTests(dir)
++	if err != nil || record == "" || logPath == "" {
++		return err
++	}
++	log, err := os.ReadFile(logPath)
++	if err != nil {
++		return fmt.Errorf("verifytree: read the verify log for the tests it ran: %w", err)
++	}
++	return writeUnrunTests(dir, gateslot.WithoutPassedTests(strings.Split(record, "\n"), string(log), importPathIn(worktreeRoot)))
++}
++
++// importPathIn returns a reader of the Go import path of the package in a directory of the worktree at worktreeRoot.
++// The directory is slash-separated and relative to the worktree, and one in no module has the path "".
++func importPathIn(worktreeRoot string) func(dir string) string {
++	return func(dir string) string {
++		for module := dir; ; module = path.Dir(module) {
++			if name := impactset.ModulePath(filepath.Join(worktreeRoot, filepath.FromSlash(module))); name != "" {
++				within := dir
++				if module != "." {
++					within = strings.TrimPrefix(dir, module)
++				}
++				return path.Join(name, within)
++			}
++			if module == "." {
++				return ""
++			}
++		}
++	}
++}
++
++// writeUnrunTests makes lines the record in the verify directory dir, and removes the record when there are none.
++func writeUnrunTests(dir string, lines []string) error {
+ 	path := filepath.Join(dir, unrunTestsName)
+ 	if len(lines) == 0 {
+ 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+@@ -32,7 +84,7 @@ func WriteUnrunTests(dir string, lines []string) error {
+ 	return nil
+ }
+ 
+-// ReadUnrunTests returns the record WriteUnrunTests keeps in dir, its lines joined by newlines.
++// ReadUnrunTests returns the unrun-tests record in the verify directory dir, its lines joined by newlines.
+ // It returns "" when there is no record.
+ func ReadUnrunTests(dir string) (string, error) {
+ 	data, err := os.ReadFile(filepath.Join(dir, unrunTestsName))
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index 53039cb19..5654b99fe 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -61,6 +61,8 @@
+ //
+ // After the last batch, the plan-level verify runs the hub's verify gate call through `verifytree.Verify`.
+ // A failure is rerun once, and a pass on the rerun is flaky.
++// A pass that ran the call replaces the unrun-tests record when its log names unrun tests.
++// Otherwise it only takes the tests it ran off the record.
+ // A run is never rerun when it judged no code or its only failures are test packages over time, cost or test count:
+ // it stops the row with no fixer, and so does the batch gate.
+ // A rerun that passes a failure beside budget findings stops the row on those findings alone.
+diff --git a/internal/weaverengine/run_fixture_test.go b/internal/weaverengine/run_fixture_test.go
+index f920a8f8a..650619430 100644
+--- a/internal/weaverengine/run_fixture_test.go
++++ b/internal/weaverengine/run_fixture_test.go
+@@ -539,7 +539,7 @@ type verifyScript struct {
+ 	// budget names the packages the run finds over their time budget, and othersStand whether other failures stand beside.
+ 	budget      string
+ 	othersStand bool
+-	// rawLog, when set, is the failed run's whole log in place of the one built from failing.
++	// rawLog, when set, is the run's whole log, in place of the one built from failing for a failed run.
+ 	rawLog string
+ }
+ 
+@@ -577,7 +577,7 @@ func (v *scriptedVerify) run(_ verifytree.Site, command string) (verifytree.Resu
+ 		script.status = verifytree.StatusFailed
+ 	}
+ 	res := verifytree.Result{Status: script.status, ExitCode: 1, TimedOut: script.timedOut, RunnerCrash: script.crash, Dirty: script.dirty, Detail: "scripted", BudgetFindings: script.budget, OtherFailuresStand: script.othersStand}
+-	if script.status == verifytree.StatusFailed {
++	if script.status == verifytree.StatusFailed || script.rawLog != "" {
+ 		res.Log = filepath.Join(v.dir, fmt.Sprintf("verify-%d.log", index))
+ 		body := fmt.Sprintf("--- FAIL: %s (0.00s)\n    broken\nFAIL\nFAIL\texample.test/pkg\t0.01s\n", script.failing)
+ 		if script.rawLog != "" {
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index d9f743221..bd0f3946e 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -849,12 +849,27 @@ func TestRun(t *testing.T) {
+ 	t.Run("VerifyFailureSpawnsOneFixerAndRunsTheVerifyAgain", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one")
+-		fx.verify.scripts = []verifyScript{{failing: "TestBroken"}, {failing: "TestBroken"}}
++		ranOne := "--- PASS: TestLate (0.00s)\nok  \texample.test/lib\t0.01s\n"
++		fx.verify.scripts = []verifyScript{{failing: "TestBroken"}, {failing: "TestBroken"}, {status: verifytree.StatusPassed, rawLog: ranOne}}
+ 		fx.fixer.scripts = []fixerScript{{commit: "fix: repair the broken test"}}
++		if err := os.WriteFile(filepath.Join(fx.deps.Geom.WorktreeRoot, "go.mod"), []byte("module example.test\n"), 0o644); err != nil {
++			t.Fatalf("write go.mod: %v", err)
++		}
++		earlierLog := filepath.Join(t.TempDir(), "earlier.log")
++		if err := os.WriteFile(earlierLog, []byte("gate test: the change adds or edits tier2 tests in lib that this call does not run: TestLate, TestLater\n"), 0o644); err != nil {
++			t.Fatalf("write the earlier verify log: %v", err)
++		}
++		if err := verifytree.RecordUnrunTests(fx.deps.Geom.VerifyDir, earlierLog); err != nil {
++			t.Fatalf("RecordUnrunTests() error = %v; want nil", err)
++		}
+ 
+ 		result := mustRun(t, fx)
+ 
+ 		requireDone(t, result, 1)
++		wantUnrun := "gate test: the change adds or edits tier2 tests in lib that this call does not run: TestLater"
++		if unrun, err := verifytree.ReadUnrunTests(fx.deps.Geom.VerifyDir); err != nil || unrun != wantUnrun {
++			t.Errorf("ReadUnrunTests() after a pass naming none = %q, %v; want %q", unrun, err, wantUnrun)
++		}
+ 		if len(fx.fixer.specs) != 1 {
+ 			t.Fatalf("fixers spawned = %d; want 1", len(fx.fixer.specs))
+ 		}
+@@ -885,10 +900,21 @@ func TestRun(t *testing.T) {
+ 	t.Run("VerifyThatPassesOnRerunIsDoneWithFlakyIdentitiesAndNoFixer", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one")
+-		fx.verify.scripts = []verifyScript{{failing: "TestFlaky"}}
++		rerunLine := "gate test: the change adds or edits tier2 tests in lib that this call does not run: TestLater"
++		fx.verify.scripts = []verifyScript{{failing: "TestFlaky"}, {status: verifytree.StatusPassed, rawLog: rerunLine + "\n"}}
++		earlierLog := filepath.Join(t.TempDir(), "earlier.log")
++		if err := os.WriteFile(earlierLog, []byte("gate test: the change adds or edits tier2 tests in lib that this call does not run: TestLate\n"), 0o644); err != nil {
++			t.Fatalf("write the earlier verify log: %v", err)
++		}
++		if err := verifytree.RecordUnrunTests(fx.deps.Geom.VerifyDir, earlierLog); err != nil {
++			t.Fatalf("RecordUnrunTests() error = %v; want nil", err)
++		}
+ 
+ 		requireDone(t, mustRun(t, fx), 1)
+ 
++		if unrun, err := verifytree.ReadUnrunTests(fx.deps.Geom.VerifyDir); err != nil || unrun != rerunLine {
++			t.Errorf("ReadUnrunTests() after the pass = %q, %v; want the rerun's list %q", unrun, err, rerunLine)
++		}
+ 		if len(fx.fixer.specs) != 0 {
+ 			t.Errorf("fixers spawned = %d; want none for a flaky pass", len(fx.fixer.specs))
+ 		}
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index a428d63c9..1ae6ccd55 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -213,6 +213,30 @@ func haltOnBudget(deps RunDeps, st *State, evaluation int, spans *[]shuttleengin
+ 	return again, nil
+ }
+ 
++// passedVerify returns the outcome of a verify that passed as res says, with the identities in flaky.
++// A pass that ran the call replaces the record of changed tests left unrun when its log names some.
++// Otherwise it only takes the tests its log shows as passed off the record.
++// A call whose log names none may not have looked for any.
++// A test that ran only in a tier skipped as already green is not in the log, so it stays listed.
++// A skipped pass leaves the record as it is.
++func passedVerify(deps RunDeps, res verifytree.Result, flaky []string) (verifyOutcome, error) {
++	if res.Status == verifytree.StatusPassed && res.Log != "" {
++		output, err := readVerifyLog(res.Log)
++		if err != nil {
++			return verifyOutcome{}, err
++		}
++		if len(gateslot.UnrunTestLines(output)) > 0 {
++			err = verifytree.RecordUnrunTests(deps.Geom.VerifyDir, res.Log)
++		} else {
++			err = verifytree.DropRunTests(deps.Geom.WorktreeRoot, deps.Geom.VerifyDir, res.Log)
++		}
++		if err != nil {
++			return verifyOutcome{}, fmt.Errorf("weaver: plan-level verify: %w", err)
++		}
++	}
++	return verifyOutcome{Passed: true, Flaky: flaky}, nil
++}
++
+ // verifyOnce is one evaluation of the plan-level verify, which merges the parent only when mayMerge is set.
+ func verifyOnce(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.GateSpan, mayMerge bool) (verifyOutcome, error) {
+ 	if deps.Geom.GateConfig == nil {
+@@ -234,7 +258,7 @@ func verifyOnce(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.
+ 		return verifyOutcome{}, fmt.Errorf("weaver: plan-level verify: %w", err)
+ 	}
+ 	if res.Status == verifytree.StatusPassed || res.Status == verifytree.StatusSkipped {
+-		return verifyOutcome{Passed: true}, nil
++		return passedVerify(deps, res, nil)
+ 	}
+ 
+ 	var flaky []string
+@@ -253,7 +277,7 @@ func verifyOnce(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.
+ 		}
+ 		if res.Status == verifytree.StatusPassed || res.Status == verifytree.StatusSkipped {
+ 			if first.BudgetFindings == "" {
+-				return verifyOutcome{Passed: true, Flaky: flaky}, nil
++				return passedVerify(deps, res, flaky)
+ 			}
+ 			if err := deps.dropPass()(call); err != nil {
+ 				return verifyOutcome{}, fmt.Errorf("weaver: plan-level verify: drop the rerun's pass: %w", err)
