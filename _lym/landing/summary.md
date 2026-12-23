@@ -1,48 +1,48 @@
-# Add lym rewrite, the tools of a rewrite of comments and docs
+# Add `lym rewrite` to file, divide and check a comment and doc rewrite
 
-`lym rewrite` holds the tools for rewriting a whole repository's docstrings, comments and doc files by many agents.
-An agent coordinates the rewrite, and the code only divides the work and checks it.
-Nothing in this repository is rewritten here.
+A repository's docstrings, comments and doc files are rewritten as a whole when its writing rules change.
+This adds a small tool for that; agents do the rewriting by instruction, and nothing is rewritten here.
 
-- `lym rewrite new` files a draft sampler task whose body points at one shipped text, `rewrite-coordinator-spec`.
-  That text covers the agreement with the operator, a pilot per round, the leads, the sample check and the commits.
-  The orch role says when to run the verb, and that the release waits for the operator's word.
-- `lym rewrite divide short|long|doc` packs a round's files into blocks, one per worker, and neighbouring blocks into areas,
+## The commands
+
+- `lym rewrite new` files a draft `sampler` task with code review off, and never releases it.
+  The orch role now says to run it when the operator asks for a rewrite, and to release it only on the operator's word.
+- `lym rewrite divide short|long|doc` packs a round's files into blocks, one per worker, and the blocks into areas,
   one per lead.
-  It stores the plan as `.lym/rewrite/<round>.json` in the worktree and prints each block's prompt, model and effort.
-  `--include`, `--exclude`, `--model`, `--target` and `--rate` change the defaults, and generated files are left out.
-- `lym rewrite check <block>` passes a block or lists why it fails: a message on another model or effort,
-  a skill not loaded before the first edit, a file never read, or a source file changed in more than comments and docstrings.
-  It also prints the worker's peak context, and it changes nothing.
+  It stores the plan under `.lym/rewrite` and prints each block's prompt, model and effort.
+- `lym rewrite check <block>` passes a block or says why it fails:
+  wrong model or effort, a skill not loaded before the first edit, a file never read,
+  or a change beyond comments and docstrings since `HEAD`.
+  It also prints the worker's peak context, and changes nothing.
 
-## Design decisions
+The task body points to `contracts/specs/rewrite-coordinator-spec.md`, which tells the coordinator and its leads the rest.
+What to do with a failed or crashed block is left to their judgment.
 
-- What to do with a block that fails, or whose agent crashed, is left to the lead's and the coordinator's judgment.
-  Their text gives no procedure for it, and no code handles it.
-- A language row names a `comments` kind.
-  Go is read with the standard library, and C#, Python, TypeScript and Rust by one walk over their tree-sitter grammars,
-  so `go.mod` now lists those grammars as direct requirements, at the same versions.
-- A directive comment, such as `//go:build` or `# noqa`, counts as code.
-  Directives are matched by a pattern in `internal/rewriteengine/comments.go`, so one it lacks passes as a comment.
-- The check finds a worker by the first line of its prompt, among the fresh subagents of the worktree's sessions
-  that started after the plan was made.
-  `divide` therefore refuses a model whose engine has no readable transcripts, or a model spec without an effort.
-- Transcript entries now carry the effort, and file edits and skill loads are tool kinds of their own.
-- The worker's prompt asks for its skills itself, since a lead starts it as a subagent and no launch spec reaches it.
-- Test fixtures are not left out by the code; the coordinator's text has them excluded by path.
+## Design points
+
+- The language table gains a `comments` kind per language.
+  Go is read with the standard library, and C#, Python, TypeScript and Rust with one walk over their tree-sitter grammars.
+- Directive comments, such as `//go:build` and `# noqa`, and a Go example's expected output count as code.
+- A transcript entry now carries its effort, and a tool call can be a file edit or a skill load.
+- The role guard now lets every `sampler` session, not only a rewrite's, run `lym fabric merge-in`, `merge-stage`,
+  `merge --continue` and `merge --abort` in its own worktree.
+- `pattern/PATTERN-test-speed.md` now lets a package that reads source by its grammar link tree-sitter.
+- The test stand-ins in `internal/testcover/runner_test.go` now run with `GOGC=off`.
+  Under a memory cap the garbage collector could crash without the out-of-memory line, which failed `TestRunAlone/MemoryCapped`.
+  `RunAlone` itself can still report such a crash as a plain failure.
 
 ## Size
 
-1,499 changed lines: 1,192 in production code, docs and instruction texts, and 307 in test files.
+1,500 changed lines in all: 1,208 outside test files and 292 in test files.
 
-## Tests
+## To check by hand
 
-- `TestCommentsOnlyTellsCommentsFromCode` in `internal/rewriteengine` is a table over the five languages.
-- `TestRewriteFilesDividesAndChecks` in `internal/rewritecli` is the flow through all three verbs on a test hub.
-- `TestRun/DevServeKeepsItsOwnPortAndTheDevMarks` in `internal/hubview` failed when another process took the port
-  a dev server had freed.
-  It now starts up to three servers in a row, and fails only when none keeps its predecessor's port.
-- No rewrite was run with real agents, so the default `--rate` is unmeasured; the pilot sets it.
+- No rewrite has been run with these commands; the flow test writes the worker's transcript itself.
+  Pilot a few blocks to confirm that `check` reads a real worker's transcript.
+- The merge-in step in `contracts/specs/rewrite-coordinator-spec.md`: check that the branch it passes to
+  `lym fabric merge-in` and the precondition it states match what the command needs.
+- `TestTreeSitterLink_OnlyAllowedTestBinariesLinkIt` in `cmd/lym`, whose allowed list gains the two new packages:
+  confirm that it passes.
 
 ## Merge danger
 
