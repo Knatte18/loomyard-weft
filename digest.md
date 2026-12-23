@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:56:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:06:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T3 repo-rewrite
-
-- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
-- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
-- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## peer-one-opt-in
 
+- 12-23 08:06 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F3 (swap-back copy) was a true finding and D7 now answers it; findings fell from 26 to 3 and all three are fixed. No reviewer has read the round 2 fixes, the new key exchange in D3 among them, and the round is below the hard cap.
 - 12-23 07:55 settle by ly:orch: resume, because F18 is answered by a parent decision; another round checks the unreviewed fixes of the blocking findings F1, F2 and F3
 - 12-23 07:55 settle by ly:orch: circling continue: Discussion-Bouncer round 1
 - 12-23 07:55 settle by ly:orch: decision add: The queued peer fixes keep their place until this design is approved, because The operator has not read this design yet, so dropping a fix of today's code now would rest on an unapproved design. The cost of keeping it is one small change replaced later. Tasks wait on each other here only over shared paths.
@@ -26,6 +20,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
 - 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
 - 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
+
+## T3 repo-rewrite
+
+- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
+- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
+- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
+- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## P2 tenter-out-of-loomyard
 
