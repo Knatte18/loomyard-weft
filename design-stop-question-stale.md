@@ -1,6 +1,6 @@
 # A run's second stop posts the first stop's question
 
-`stop-question-stale` · Task · bug, shed, loom · starting · Open-IDE
+`stop-question-stale` · Task · bug, shed, loom · running · Preflight
 
 ## What was seen
 
