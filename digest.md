@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:45:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:46:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 rewrite-worker-points
+
+- 12-23 18:46 board-write by ly:orch: created T4 rewrite-worker-points (task), because The operator asked for it through the rewrite pilot, relay mail 11206
 
 ## rewrite-trial
 
