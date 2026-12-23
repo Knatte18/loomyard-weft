@@ -9639,3 +9639,4 @@
 {"time":"2026-12-23T15:18:14.990169045Z","id":"32c45c6e3d2311d7","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-23T15:24:19.567681758Z","id":"5d6062a8b3b42ff7","machine":"neve","actor":"operator","kind":"board-write","what":"changed T5 peer-join-and-roles: depends_on; removed T13 session-windows-and-env; removed T9 farm-window-says-nothing","why":""}
 {"time":"2026-12-23T15:27:53.203393081Z","id":"aa7d76517756b75f","machine":"neve","actor":"ly:DOBBY","slug":"beam-ready-own-squash-merge","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-23T15:27:53.485731446Z","id":"957e83610c023c30","machine":"neve","actor":"ly:DOBBY","slug":"farm-faults-are-infra-faults","kind":"run-start","what":"started the run's first pass","why":""}
