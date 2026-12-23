@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:50:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:50:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-gitrepo-dead-push-reads
+
+- 12-23 15:50 settle by ly:RELAY: relayed the answerer's answer to question #11105 to ly:cut-gitrepo-dead-push-reads:darn, because the answerer answered within the run's records
+- 12-23 15:50 settle by ly:RELAY: batched the held-turn notice #11107 of ly:cut-gitrepo-dead-push-reads:darn, because an answerer works on its question #11105
+- 12-23 15:49 settle by ly:RELAY: started an answerer for question #11105 from ly:cut-gitrepo-dead-push-reads:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 15:48 board-write by operator: replaced the decision record of T16 cut-gitrepo-dead-push-reads
+- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-23 14:01 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## cut-teardown-tests
 
@@ -10,15 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T24 cut-teardown-tests: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 - 12-23 07:38 board-write by ly:orch: changed T24 cut-teardown-tests: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
-
-## cut-gitrepo-dead-push-reads
-
-- 12-23 15:50 settle by ly:RELAY: batched the held-turn notice #11107 of ly:cut-gitrepo-dead-push-reads:darn, because an answerer works on its question #11105
-- 12-23 15:49 settle by ly:RELAY: started an answerer for question #11105 from ly:cut-gitrepo-dead-push-reads:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 15:48 board-write by operator: replaced the decision record of T16 cut-gitrepo-dead-push-reads
-- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## cut-fabriccore-small-tables
 
