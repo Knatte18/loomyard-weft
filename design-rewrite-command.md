@@ -1,6 +1,6 @@
 # Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text
 
-`rewrite-command` · Task · feature, loom, shuttle, docs · running · Drift-Await
+`rewrite-command` · Task · feature, loom, shuttle, docs · running · Drift-Expect
 
 ## Wanted (operator, 2026-12-23)
 
