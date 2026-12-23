@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:47:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:48:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 stop-question-stale
@@ -713,6 +713,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 19:48 settle by ly:triage: the triage agent settled its line: tasks made: `gate-no-go-package` (`gate-no-go-package`), `stop-question-stale` (`stop-question-stale`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `gate-no-go-package`, `stop-question-stale`, because The two bug notes touch different packages, so each became its own darn task and was released with the waits the line named: gate-no-go-package (T9, solid) and stop-question-stale (T11, light). peer-carried-farm-runs and farm-starts-own-server record no touches, so the orch may fill them; the board also warned that the body of gate-no-go-package names creating tasks on another hub, which reads as a false positive, since the body only reports what a run in the tenter hub did.
 - 12-23 19:46 settle by ly:AUTONOMY: started the triage agent ly:triage over gate-no-go-package, stop-question-stale, because the note-to-task row gives the module the line's notes
 - 12-23 19:42 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:41 board-write by operator: changed T28 peer-carried-farm-runs: depends_on; changed T7 lint-static-limits-before-commit: depends_on; removed T11 cut-gatecli-tests
