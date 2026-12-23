@@ -469,24 +469,6 @@
       "triage_skip": "triage agent 2026-12-23: a user note, never a task; the memory test is a manual step on Septim that restarts the machine and may need BIOS changes"
     },
     {
-      "id": 3284,
-      "handle": "F1",
-      "slug": "test-cut-fault-study-decisions",
-      "title": "Decide on the findings of the test cut fault study",
-      "kind": "note",
-      "labels": [
-        "feature"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Whether to close the critical test gaps the test cut fault study found older than the cuts",
-      "body": "The report is `docs/research/test-cut-fault-study.md`.\nThe tests caught 50 of 60 small faults before the shed, webster and loom cuts, and 48 after them.\nThat difference is too small to be a finding by itself.\n\nAlready done: the study's two additions to the keep rule of the landing, fabric and git cuts\n(a fifth risk, a record or a run state written wrong, and a refusal judged once per verb that must make it)\nstand in the bodies of the open `cut-landing-*` tasks, and the fabric and git cuts have landed.\n\nThe study's one gap left by a cut, and its `RestorePlan` gap, were in the Webster packages, which are since removed.\nThe study did not look at Weaver: `internal/weaverengine` asks for a merge in progress in `reset.go`,\nand no such check was found in `record.go` by reading.\n\nDecision still open: **whether to close critical gaps older than the cuts.**\n\n- The Finalize goto guard: no test has exactly one dirty path (`TestFinalizeDirtGuard`).\n  Finalize refuses the same dirt itself.\n- The delete-order check: no test has an unreadable answer (`TestLaterDeleteReferences`).\n- Parent locks of other processes: `Store.Release` compares the owner again, so this one can stay as it is.\n",
-      "created": "2026-12-23T15:45:36Z",
-      "revised": "2026-12-23T17:45:03Z",
-      "filed_by": "test-cut-fault-study"
-    },
-    {
       "id": 3285,
       "handle": "T3",
       "slug": "secret-files-in-code-commits",
