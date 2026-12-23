@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:43:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:43:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## repo-rewrite
@@ -450,6 +450,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 14:43 board-write by operator: created T12 rewrite-divide (task); created T21 rewrite-settle (task); created T34 rewrite-worker-checks (task); created T35 rewrite-spot-checks (task); created T36 rewrite-file-finish (task)
 - 12-23 14:42 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T5 peer-join-and-roles: depends_on; removed T12 dobby-pass-wave-c21aa2-decisions
 - 12-23 14:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 14:35 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; removed T21 weaver-takes-added-cards
