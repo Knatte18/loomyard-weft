@@ -1,0 +1,17 @@
+_lym/plan/00-overview.md
+_lym/plan/02-encrypted-peer-link.md
+_lym/plan/03-one-slot-pool.md
+_lym/plan/05-role-decides-runs.md
+_lym/plan/06-leave-block-and-forget.md
+_lym/plan/07-peers-learned.md
+_lym/plan/08-join-round-and-release-key.md
+_lym/plan/08-peers-placement.md
+_lym/plan/09-join-over-ssh.md
+_lym/plan/09-join-round-and-release-key.md
+_lym/plan/10-join-over-ssh.md
+_lym/plan/10-wsl-status-feed.md
+_lym/plan/11-orch-trust-per-machine.md
+_lym/plan/11-wsl-status-feed.md
+_lym/plan/12-orch-trust-per-machine.md
+_lym/plan/12-peer-list-both-ways.md
+_lym/plan/13-peer-list-both-ways.md

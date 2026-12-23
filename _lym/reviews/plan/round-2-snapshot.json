@@ -1,0 +1,17 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "189f76f9037ab73465ca353350b452e0c7bad6d63f3b8aa242bdd5bbfeb6b9ed",
+  "added_decisions": [
+    {
+      "title": "The farm keeps its check of the hub until D7 replaces it (plan review round 1, F2)",
+      "digest": "d30b3e313a52e95877f997c6b4ea743f085f78329079885ec566d53d4fbab14f"
+    },
+    {
+      "title": "Proved keys of unrecorded callers stay outside the cap, and the plan says so (plan review round 1, F8)",
+      "digest": "328ca1c2acfdfc1f3c210e4c2dc00bb5b3a2c51fd21d9d05f4922dbc1d8c8e7c"
+    }
+  ]
+}
