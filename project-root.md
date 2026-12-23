@@ -47,10 +47,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T5<br>T28<br>T29<br>T30<br>T31 |  |  | 1h<br>36m | profiles, docs |
 
-## Draft (1)
+## Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Keep nothing twice across a compact, and call the orch file the handoff**<br>• The text after /compact leaves out old messages and what the handoff, role file, heddle and board hold; every shipped text says handoff in place of orch note. | [`compact-keeps-nothing-twice`](design-compact-keeps-nothing-twice.md) | darn · light |  |  |  | 0m<br>0m | orch, stencil |
 | T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 37m<br>36m | lint |
 
 ## Operator steps (1)
