@@ -1,0 +1,16 @@
+{
+  "slug": "test-cut-fault-study",
+  "handle": "T10",
+  "title": "Measure what the cut test suites no longer catch, with small faults put in on purpose",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "50dcbeaf6dd6688899eef82b9e7abc1c11936fed",
+  "landing_time": "2026-12-23T15:47:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
