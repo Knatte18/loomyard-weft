@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  The one decision finding, F11, asks whether an agent's own plain `git push` may stay unchecked.
+  The board entry allows it: cover that way to origin too, or report to the parent that it stays open.
+  The change description reports it under "Left open", and PATTERN-fabric-boundary.md states it.
+  The released task run-agents-push-through-lym (T10), which depends on this one, closes the gap, so the gap is accepted here and no new note is needed.
+  Both BLOCKING findings are fixed: the round's verification closed F1 and F2, and the diff of each fix matches what the finding asked for.
+  The fixer reports F3 to F10 fixed too; no later review round has read those fixes.
+  The brief names no refusal and no red live gate, and the fix row's verify gate passed.
+  The ruling leaves no fixer work, so the round is accepted and not continued.
+verbs:
+  - |-
+    lym loom circling accept secret-files-in-code-commits --why "F11 ruled: the gap of an agent's own plain git push is accepted for this task; the board entry allows leaving it open when reported, the change description reports it, and task run-agents-push-through-lym closes it. F1 and F2 are verified closed, the gate is green, and no fixer work is left."
+rulings:
+  - finding: F11
+    call: |-
+      Accept the gap: an agent's own plain `git push` stays unchecked in this task, as the change description reports; the task run-agents-push-through-lym closes it, and nothing in the diff changes.
