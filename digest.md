@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:37:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:38:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-fabriccore-push-merge
+
+- 12-23 16:38 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:48 board-write by ly:orch: changed T20 cut-fabriccore-push-merge: body, because fault study verdict: keep D2 with two additions
 
 ## cut-gitrepo-writes-push
 
@@ -128,10 +133,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:48 board-write by ly:orch: changed T25 cut-landing-finalize-flow: body, because fault study verdict: keep D2 with two additions
 - 12-23 14:02 board-write by ly:orch: changed T25 cut-landing-finalize-flow: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 - 12-23 07:38 board-write by ly:orch: changed T25 cut-landing-finalize-flow: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
-
-## T20 cut-fabriccore-push-merge
-
-- 12-23 15:48 board-write by ly:orch: changed T20 cut-fabriccore-push-merge: body, because fault study verdict: keep D2 with two additions
 
 ## test-cut-fault-study
 
