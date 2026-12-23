@@ -1,4 +1,4 @@
-# Rewrite a whole repository to new writing and coding rules, from one lym command
+# Build the lym command that files a ready sampler task for a repo rewrite
 
 `repo-rewrite` · Note · sketch, loom, shuttle, lint, docs
 
