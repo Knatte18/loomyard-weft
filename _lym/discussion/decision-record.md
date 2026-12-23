@@ -69,3 +69,9 @@ Scribe changes its hook and README only after lym's part is deployed, or launche
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-c08fad -->
+- Ruled by arbiter on 2026-12-23, on finding F5, at round 1 at Code-Bouncer of run session-windows-and-env: Accept the exception and change no code: the operator's own session, started by \`lym claude run\` or \`lym claude login\`, gets no skill list from lym and keeps scribe's reminder; the fixer only corrects the scribe section of \`_lym/landing/summary.md\`, its heading sentence included, to name those two verbs as left out and why.
+<!-- /lym:ruling arbiter-r1-c08fad -->
