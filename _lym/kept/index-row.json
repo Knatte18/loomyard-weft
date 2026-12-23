@@ -1,0 +1,16 @@
+{
+  "slug": "card-gate-stale-fixer-reply",
+  "handle": "T8",
+  "title": "Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "99afb537b19b15089dac29dbb0584c41affab197",
+  "landing_time": "2026-12-23T18:40:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
