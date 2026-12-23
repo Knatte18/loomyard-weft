@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T13:52:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 launcher-full-names
+## launcher-full-names
 
+- 12-23 13:52 run-start by ly:DOBBY: started the run's first pass
 - 12-23 13:52 board-write by ly:orch: changed T11 launcher-full-names: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: created T11 launcher-full-names (task), because operator 2026-12-23 asked for it as an enhancement to fix at once
 
