@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:48:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:48:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 cut-fabriccli-flows
+
+- 12-23 15:48 board-write by ly:orch: changed T23 cut-fabriccli-flows: body, because fault study verdict: keep D2 with two additions
 
 ## T20 cut-fabriccore-push-merge
 
