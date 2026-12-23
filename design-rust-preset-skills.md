@@ -1,6 +1,6 @@
 # Name the scribe Rust skills in the Rust preset
 
-`rust-preset-skills` · Note · enhancement, profiles, docs
+`rust-preset-skills` · Task · enhancement, profiles, docs · draft
 
 Depends on: [`scribe-skill-switch`](design-scribe-skill-switch.md)
 
