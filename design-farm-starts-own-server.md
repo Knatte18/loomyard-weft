@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-farm-starts-own-server.md)
 
-Depends on: [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md), [`deploy-gate-before-install`](design-deploy-gate-before-install.md)
+Depends on: [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md)
 
 Filed from the Sketch `peer-one-opt-in`.
 
