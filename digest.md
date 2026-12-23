@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:29:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:30:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-landing-gate-queue
@@ -626,6 +626,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 18:30 board-write by operator: changed T26 cut-landing-gate-queue: depends_on; changed T10 run-agents-push-through-lym: depends_on; removed T25 cut-landing-finalize-flow; removed T3 secret-files-in-code-commits
 - 12-23 18:20 board-write by operator: changed T27 cut-landing-pr-config: depends_on; changed T10 run-agents-push-through-lym: depends_on; changed T1 fork-git-audit-by-result: depends_on; removed T6 code-review-skips-description
 - 12-23 18:10 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; changed T2 farm-skips-run-beside-farm: depends_on; removed T4 gate-outputs-agents-guess-at
 - 12-23 17:54 settle by ly:RELAY: dropped ly:gate-outputs-agents-guess-at:code-burler-fix's reply #11195, because its forward has no entry in the relay record
