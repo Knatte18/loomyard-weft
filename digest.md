@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:33:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:33:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T32 rust-preset-skills
+
+- 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
+- 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
 
 ## repo-rewrite
 
@@ -146,10 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 machine-start-fa-followup-a9db22
 
 - 12-23 14:01 board-write by ly:orch: removed T9 machine-start-fa-followup-a9db22, because The operator approved dropping it (2026-12-23): the first part of the peer-one-opt-in split replaces what it asks for, in the same files
-
-## E2 rust-preset-skills
-
-- 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
 
 ## heddle-launch-la-followup-a3d1c9
 
