@@ -630,6 +630,26 @@
       "revised": "2026-12-23T19:47:25Z",
       "released": "2026-12-23T19:47:32Z",
       "profile": "light"
+    },
+    {
+      "id": 3305,
+      "handle": "U2",
+      "slug": "deploy-for-rewrite-pilot",
+      "title": "Deploy lym so that the new rewrite pilot can start",
+      "kind": "note",
+      "labels": [
+        "user",
+        "deploy"
+      ],
+      "issues": [],
+      "depends_on": [
+        "away-for-auto-and-slack"
+      ],
+      "isolated": false,
+      "brief": "Run ./update-plugins.sh from the prime once T8 has landed, then close this note",
+      "body": "Deploy the lym on `main`, so that the new pilot of `lym rewrite` runs with the sharpened worker prompt of `rewrite-worker-points` (`4c5459cd0`).\nThe operator ordered this deploy on 2026-12-23, to run once `away-for-auto-and-slack` has landed.\n\n## Before\n\n- The prime is on a clean `main` equal to `origin/main`.\n- `peer-join-and-roles` is not in it: that task must not be deployed between peer part 1 and part 3.\n\n## The step\n\nRun `./update-plugins.sh` from the prime worktree.\nIt runs the release gate before it installs anything.\n\n## Done when\n\n`go version -m \"$(command -v lym)\"` names a commit that holds `4c5459cd0` and the landing of `away-for-auto-and-slack`.\nThen close this note as done, which lets `rewrite-trial-rest` start.\n",
+      "created": "2026-12-23T19:48:29Z",
+      "revised": "2026-12-23T19:48:29Z"
     }
   ],
   "prime_owner": "neve",
