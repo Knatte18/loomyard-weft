@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:06:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:07:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-gitrepo-writes-push
@@ -544,6 +544,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 17:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 17:06 board-write by operator: changed T29 farm-starts-own-server: depends_on; removed T10 deploy-gate-before-install
 - 12-23 16:58 board-write by operator: changed T3 secret-files-in-code-commits: depends_on; removed T23 cut-fabriccli-flows
 - 12-23 16:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
