@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:50:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:50:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-teardown-tests
+
+- 12-23 15:50 settle by ly:RELAY: started an answerer for question #11108 from ly:cut-teardown-tests:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 15:47 board-write by ly:orch: changed T24 cut-teardown-tests: body, because fault study verdict: keep D2 with two additions
+- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-23 14:01 board-write by ly:orch: changed T24 cut-teardown-tests: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T24 cut-teardown-tests: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## cut-gitrepo-dead-push-reads
 
@@ -45,13 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T18 cut-gitrepo-writes-push
 
 - 12-23 15:47 board-write by ly:orch: changed T18 cut-gitrepo-writes-push: body, because fault study verdict: keep D2 with two additions
-
-## T24 cut-teardown-tests
-
-- 12-23 15:47 board-write by ly:orch: changed T24 cut-teardown-tests: body, because fault study verdict: keep D2 with two additions
-- 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T24 cut-teardown-tests: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T24 cut-teardown-tests: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## T22 cut-fabriccli-tier0
 
