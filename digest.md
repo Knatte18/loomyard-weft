@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:34:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:34:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T33 lint-comment-length-and-names
@@ -461,6 +461,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 14:34 settle by ly:triage: the triage agent settled its line: tasks made: `rust-preset-skills` (`rust-preset-skills`), `lint-comment-length-and-names` (`lint-comment-length-and-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `rust-preset-skills`, `lint-comment-length-and-names`, because Made each note its own darn task, since they touch different packages (rust-preset-skills light, lint-comment-length-and-names solid), and released both. rust-preset-skills waits on scribe-skill-switch and the five peer-machines tasks its line item named; peer-join-and-roles, peer-carried-farm-runs, farm-starts-own-server, peer-lan-and-relay and farm-hub-one-switch record no touches, so the orch should fill them. lint-comment-length-and-names has no wait, but its docs/code-comment-conventions.md is also in the touches of scribe-skill-switch, which was still landing.
 - 12-23 14:33 settle by ly:AUTONOMY: started the triage agent ly:triage over rust-preset-skills, lint-comment-length-and-names, because the note-to-task row gives the module the line's notes
 - 12-23 14:29 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-memory-test`; notes waiting: none; notes gone: none; tasks released: none, because septim-memory-test is a `user` note, which `lym board entry-types` makes never a task, and its step is manual work on Septim, so I set a `triage_skip` reason on it and made no task; its `depends_on` was empty, so I set no wait.
 - 12-23 14:29 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-memory-test, because the note-to-task row gives the module the line's notes
