@@ -1,6 +1,6 @@
 # fabriccore: trim the push, pull, Bolt, merge, removal, teardown and takeover tables
 
-`cut-fabriccore-push-merge` · Task · enhancement, fabric · running · Drift-Baseline
+`cut-fabriccore-push-merge` · Task · enhancement, fabric · running · Drift-Await
 
 Decision record: [Sketch](decision-cut-fabriccore-push-merge.md)
 
