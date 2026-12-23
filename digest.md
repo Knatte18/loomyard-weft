@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:01:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:01:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 cut-gitrepo-dead-push-reads
+
+- 12-23 14:01 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## peer-one-opt-in
 
@@ -178,10 +183,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T19 cut-fabriccore-small-tables
 
 - 12-23 07:38 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
-
-## T16 cut-gitrepo-dead-push-reads
-
-- 12-23 07:38 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## landing-fabric-cut-redo
 
