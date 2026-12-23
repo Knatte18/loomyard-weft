@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:09:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:09:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## away-for-auto-and-slack
+
+- 12-23 19:09 settle by ly:orch: decision add: One auto button in place of halts and full, because The operator decided on 2026-12-23: auto has only two states now, so it can be one button as slack is, and the four toggles then work alike.
+- 12-23 19:01 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: released, status draft → none, because The operator said yes on 2026-12-23 to starting it
+- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: handle F1 → T8, kind note → task, recipe none → darn, status none → draft, because The operator approved the feature on 2026-12-23
+- 12-23 19:01 board-write by ly:orch: changed F1 away-for-auto-and-slack: body, brief, profile none → solid, title, touches, because The operator said yes on 2026-12-23 to writing in the agreed rules, away per orch, and starting the work
+- 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
 
 ## cut-landing-pr-config
 
@@ -30,14 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:31 settle by ly:RELAY: started an answerer for question #11202 from ly:cut-landing-gate-queue:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 18:29 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:48 board-write by ly:orch: changed T26 cut-landing-gate-queue: body, because fault study verdict: keep D2 with two additions
-
-## away-for-auto-and-slack
-
-- 12-23 19:01 run-start by ly:DOBBY: started the run's first pass
-- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: released, status draft → none, because The operator said yes on 2026-12-23 to starting it
-- 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: handle F1 → T8, kind note → task, recipe none → darn, status none → draft, because The operator approved the feature on 2026-12-23
-- 12-23 19:01 board-write by ly:orch: changed F1 away-for-auto-and-slack: body, brief, profile none → solid, title, touches, because The operator said yes on 2026-12-23 to writing in the agreed rules, away per orch, and starting the work
-- 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
 
 ## farm-skips-run-b-followup-0332a0
 
