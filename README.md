@@ -57,11 +57,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T31 | **One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide** | [`farm-hub-one-switch`](design-farm-hub-one-switch.md)<br>[Sketch](decision-farm-hub-one-switch.md) | darn · light | T30 |  |  | 3h<br>3h | gate, farm, config, cwd, docs |
 
-## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
+## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (1)
 
 `unattended-nights` · Age 6d · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour
+
+### Features (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **One away button that both the auto mode and Slack follow**<br>• While the operator is away the orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; the bar shows RC, slack, auto and away as separate controls | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) |  | 0m<br>0m | slack, orch, reed, dobby |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (4)
 
@@ -77,7 +83,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | T2<br>T8 |  |  | 16m<br>16m | gate, testkit |
+| T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | T2<br>T8 |  |  | 17m<br>17m | gate, testkit |
 | T26 | **landingshed: trim the gate, fixer, batch, queue and parent lock tests** | [`cut-landing-gate-queue`](design-cut-landing-gate-queue.md)<br>[Sketch](decision-cut-landing-gate-queue.md) | darn · light | T25 |  |  | 10h<br>2h | landing |
 
 ### Layer B (1)
@@ -95,7 +101,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate**<br>• A landing gate waits 40 to 56 seconds after the farm part, mostly for tests the farm cannot run | [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md) | darn · solid | Darn-Write | neve | `A [1]` | 17m<br>17m | gate, farm |
-| T3 | **Refuse the push of a task branch that adds a secret file**<br>• Only planned batches and lym own commits are checked for secret files; darn writers and fixers commit and push unchecked. | [`secret-files-in-code-commits`](design-secret-files-in-code-commits.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 2h<br>2h | fabric |
+| T3 | **Refuse the push of a task branch that adds a secret file**<br>• Only planned batches and lym own commits are checked for secret files; darn writers and fixers commit and push unchecked. | [`secret-files-in-code-commits`](design-secret-files-in-code-commits.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 2h<br>2h | fabric |
 | T6 | **Stop Code-Review from reviewing the change description that Describe writes anew**<br>• Drop the description bullets from the code review rubric, and give Describe the list of changed tests left unrun | [`code-review-skips-description`](design-code-review-skips-description.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | loom, landing, stencil |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | Darn-Write | neve | `A [1]` | 3d<br>41m | gate, weaver |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 40m<br>40m |  |

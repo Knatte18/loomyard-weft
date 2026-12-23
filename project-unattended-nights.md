@@ -9,3 +9,9 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
+
+## Features (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **One away button that both the auto mode and Slack follow**<br>• While the operator is away the orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; the bar shows RC, slack, auto and away as separate controls | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) |  | 0m<br>0m | slack, orch, reed, dobby |
