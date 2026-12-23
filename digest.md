@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:55:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:02:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-skips-run-beside-farm
+
+- 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
 
 ## T17 dobby-pass-wave-followup-b9e723
 
