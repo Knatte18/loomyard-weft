@@ -1,6 +1,6 @@
 # Actions: a board entry that runs a named script, such as a deploy, once the tasks it waits on have landed
 
-`script-entries` · Task · feature, landing, dobby, board, batten · running · Discussion-Write
+`script-entries` · Task · feature, landing, dobby, board, batten · running · Discussion-Bouncer
 
 ## What is missing
 
