@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:15:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:16:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 script-entries
+
+- 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
 
 ## F1 deploy-as-task
 
@@ -666,7 +670,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 06:28 run-start by ly:DOBBY: started the run's first pass
 - 12-23 06:28 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because operator, 2026-12-23: start one more task now; local gate since the farm is away
-- 12-22 19:15 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because Operator 2026-12-22: only tent-out-4-sessions finishes, nothing else starts
 
 ## Events with no entry
 
@@ -740,5 +743,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:16 board-write by operator: changed T39 merge-in-landing-old-commit: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; removed T3 lym-long-lived-heap-cut; removed T22 remove-card-ranged-references
 - 12-22 19:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 19:19 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T20 tent-out-4-sessions
-- 12-22 19:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
