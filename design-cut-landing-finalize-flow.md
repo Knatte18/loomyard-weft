@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-cut-landing-finalize-flow.md)
 
-Depends on: [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md), [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md)
+Depends on: [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md)
 
 Filed from the Sketch `landing-fabric-cut-redo`.
 
