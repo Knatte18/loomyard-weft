@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:46:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:46:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 gate-no-go-package
+
+- 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
 
 ## test-cut
 
