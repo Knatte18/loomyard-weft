@@ -1,0 +1,16 @@
+{
+  "slug": "cut-gitrepo-writes-push",
+  "handle": "T18",
+  "title": "gitrepo: fold the local write, push, fetch and lock tests into their flows",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9526eb8c88db4707aa04cd351016194814ed6757",
+  "landing_time": "2026-12-23T17:09:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
