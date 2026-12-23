@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:16:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:16:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-23 14:16 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:16 settle by ly:orch: resume, because The existing spawn test became a two-row table to cover the hosted pusher start; its one subtest call is the whole rise from 59 to 60, and no test failed
 - 12-23 14:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:16 settle by ly:orch: goto Finalize, because The existing spawn test became a two-row table to cover the hosted pusher start; its one subtest call is the whole rise from 59 to 60, and no test failed
