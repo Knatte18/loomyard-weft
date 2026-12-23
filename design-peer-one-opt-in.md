@@ -69,3 +69,5 @@ Operator decisions (2026-12-23), held by the record:
 - A machine linked with both ends may relay between them: OSL46 cannot reach Septim, but Neve on the same LAN as OSL46 can.
 
 - Paired machines move by one join each: no automatic move, and no swap back of a failed release.
+
+Operator decision (2026-12-23): the walk-through is done, and the operator released this Sketch to its raddle run.
