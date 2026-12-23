@@ -112,16 +112,15 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26 |  |  | 8h<br>46m | landing |
 
-## [P0 Root: entries under no project](project-root.md) (13)
+## [P0 Root: entries under no project](project-root.md) (12)
 
 Owner `neve`
 
-### Running (4)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate**<br>• Class farm-side faults as infrastructure faults, retried on the farm and never handed to a fixer | [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md) | darn | Code-Burler-Fix | neve | `A [1]` | 3d<br>3d | farm, gate, landing |
-| T7 | **Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text**<br>• Three commands, new, divide and check, at most 1,500 lines with tests; everything else is instructions to the coordinator | [`rewrite-command`](design-rewrite-command.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | loom, shuttle, docs |
 | T10 | **Run the release gate before a deploy installs anything**<br>• A deploy installs lym first and tests it after, so a red release gate leaves this machine on an unsigned lym that the farm refuses. Test first, then install and sign. | [`deploy-gate-before-install`](design-deploy-gate-before-install.md) | darn · light | Darn-Write | neve | `A [1]` | 6m<br>6m | deploy, gate, farm |
 | T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | Darn-Write | neve | `A [1]` | 3d<br>1d | dobby, fabric |
 
@@ -167,4 +166,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on the findings of the test cut fault study**<br>• Two additions to D2 before the next test cut, and test rows for gaps the study found. | [`test-cut-fault-study-decisions`](design-test-cut-fault-study-decisions.md) |  | 48m<br>48m |  |
+| F1 |  | **Decide on the findings of the test cut fault study**<br>• Two additions to D2 before the next test cut, and test rows for gaps the study found. | [`test-cut-fault-study-decisions`](design-test-cut-fault-study-decisions.md) |  | 49m<br>49m |  |
