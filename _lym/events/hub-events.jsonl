@@ -9986,3 +9986,4 @@
 {"time":"2026-12-23T19:49:56.692080031Z","id":"8bd4425c591e1896","machine":"neve","actor":"operator","handle":"T27","slug":"cut-landing-pr-config","kind":"board-write","what":"removed T27 cut-landing-pr-config","why":""}
 {"time":"2026-12-23T19:51:22.018753959Z","id":"a47eb536ce91d281","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-23T19:51:22.191825748Z","id":"110da1d7418bdd3a","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 09f2161cefa51988, fd6e4bf9ed557055, 14c2fb151e8b0a3b","why":""}
+{"time":"2026-12-23T19:54:19.962341052Z","id":"0f504ddea0d6b190","machine":"neve","actor":"ly:DOBBY","slug":"stop-question-stale","kind":"run-start","what":"started the run's first pass","why":""}

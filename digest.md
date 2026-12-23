@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:51:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:54:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stop-question-stale
+
+- 12-23 19:54 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: released, status draft → none, because Triage release of the darn task made from note stop-question-stale
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: depends_on, because Wait named by the triage listing for note stop-question-stale over shared paths
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note stop-question-stale: a bug note becomes a darn task of profile light; its packages are apart from the other listed note
+- 12-23 19:46 board-write by ly:orch: created B2 stop-question-stale (note), because second lym fault seen in the same tenter stop, reported by ten:orch and confirmed in the relay forwards
 
 ## T27 cut-landing-pr-config
 
@@ -39,13 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
 - 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
-
-## T11 stop-question-stale
-
-- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: released, status draft → none, because Triage release of the darn task made from note stop-question-stale
-- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: depends_on, because Wait named by the triage listing for note stop-question-stale over shared paths
-- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note stop-question-stale: a bug note becomes a darn task of profile light; its packages are apart from the other listed note
-- 12-23 19:46 board-write by ly:orch: created B2 stop-question-stale (note), because second lym fault seen in the same tenter stop, reported by ten:orch and confirmed in the relay forwards
 
 ## T9 gate-no-go-package
 
