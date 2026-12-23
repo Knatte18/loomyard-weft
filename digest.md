@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:31:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:32:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 codex-engine-parity
+
+- 12-23 18:32 board-write by ly:orch: changed E1 codex-engine-parity: body, because The board tidy of 2026-12-23 found a Codex gap the note lacked: no session beat, as commit 68c05bc41 records
 
 ## cut-landing-gate-queue
 
@@ -618,12 +622,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 06:28 run-start by ly:DOBBY: started the run's first pass
 - 12-23 06:28 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because operator, 2026-12-23: start one more task now; local gate since the farm is away
 - 12-22 19:15 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because Operator 2026-12-22: only tent-out-4-sessions finishes, nothing else starts
-
-## tent-out-4-sessions
-
-- 12-22 18:31 settle by ly:RELAY: dropped the run-watch item of tent-out-4-sessions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-22 18:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-22 18:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## Events with no entry
 
