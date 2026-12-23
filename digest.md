@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:53:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:53:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 test-cut-fault-study
+
+- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
+- 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
+- 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
 
 ## T21 weaver-takes-added-cards
 
@@ -19,11 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T8 card-gate-stale-fixer-reply
 
 - 12-23 13:52 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change internal/websterengine
-
-## T10 test-cut-fault-study
-
-- 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
-- 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
 
 ## T13 session-windows-and-env
 
