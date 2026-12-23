@@ -1,6 +1,6 @@
 # Close a beam whose pull request is merged without a merge-in, and finalize it on its own
 
-`beam-ready-own-squash-merge` · Task · bug, feature, landing, dobby
+`beam-ready-own-squash-merge` · Task · bug, feature, landing, dobby · starting · Worktree-Create
 
 Depends on: [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md)
 
