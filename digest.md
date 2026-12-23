@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:09:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:10:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 compact-keeps-nothing-twice
+
+- 12-23 15:10 board-write by ly:orch: created T3 compact-keeps-nothing-twice (task), because operator asked to clean up what a compact keeps twice, and to call the file the handoff
 
 ## heddle-launch-la-followup-a3d1c9
 
@@ -498,10 +502,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## session-prices-and-spans
 
 - 12-22 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## decision-rule-at-describe
-
-- 12-22 15:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
