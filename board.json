@@ -672,37 +672,6 @@
       "triage_skip": "triage agent 2026-12-23: a user note, never a task; the memory test is a manual step on Septim that restarts the machine and may need BIOS changes"
     },
     {
-      "id": 3273,
-      "handle": "T33",
-      "slug": "lint-comment-length-and-names",
-      "title": "Flag comment blocks that are too long or name another package",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "lint"
-      ],
-      "issues": [
-        536
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "scr:skill-text-fixes"
-      ],
-      "touches": [
-        "internal/commentlint",
-        "internal/loomcli/lintcomments.go",
-        "docs/code-comment-conventions.md"
-      ],
-      "isolated": false,
-      "brief": "Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land",
-      "body": "## What was seen\n\nFrom GitHub issue #536: agents write many comments that say how another package, tool or caller behaves.\nThey go stale when that part changes, and a later agent trusts them.\nScribe's `code-quality` skill forbids them, but `lym loom lint-comments` checks only wrapped breaks and line length.\n\nMeasured on `528af50ab`, Go files without tests: 559 comment blocks longer than 15 lines, 379 of them outside `doc.go`.\n\n## Wanted\n\nTwo new findings in `internal/commentlint`, for Go rows only, that block as the lint's other findings do.\nThey were designed as D18 and D19 of the Sketch `repo-rewrite` and taken out of it on 2026-12-23.\n\n### A comment block that is too long\n\n- A new or grown comment block is a finding above 15 lines, and above 40 in `doc.go`.\n  Grown means longer than the block at the same declaration in the base text.\n- A block that shrinks, or whose text stands unchanged in the base text of any file the diff changes or deletes, is never a finding.\n- Directives and generated files are exempt, and the limits are constants beside the line-length limit.\n- The finding names the way forward: cut the block, or move how the parts work into a design doc.\n\n### A comment that names another package or tool\n\nA new or changed comment line is a finding when it holds one of these, outside the file's own package:\n\n- an import path or directory path of a package of the repository;\n- `\u003cpackage\u003e.\u003cExported name\u003e` where the package is one of the repository's;\n- a program the repository builds, followed by one of its verbs, in backticks.\n\nThese are no findings:\n\n- a package name alone, since many are ordinary words such as `state` and `lock`;\n- a package's own name and paths;\n- a `\u003cpackage\u003e.\u003cExported name\u003e` that stands in the declaration the comment documents, such as a parameter's type;\n- a program's verb in the package that builds the program, or in one with a string literal that opens with one of the verb's words.\n\nThe way forward it names: say what the code itself does, or drop the name.\n\n## Held against scribe's rules\n\nThe operator said on 2026-12-23 that scribe's rewrite of its skills is not finished, and that they say when it is.\nThis task stays a draft until then: release it only on the operator's word that scribe is finished.\nHold both findings against the finished `code-quality` and `golang-code` skills before this is built:\nwhere a rule there allows a comment a finding would flag, the limit or the exemption follows scribe.\n\nAgainst the unfinished text on scribe main at `ba6236f`:\n\n- The skill asks for a second look at a docstring above 10 lines, so a stop at 15 agrees with it.\n- It allows a docstring to name only the symbol itself, its signature, a type's members and a standard-library or language contract,\n  and says never to write how a function can fail.\n  The Sketch's exemption for names that start with `Err` rested on an older rule and is dropped here.\n\n## Done when\n\n- Rows in the existing table tests of `internal/commentlint` cover a new, a grown, a shrunk, an unchanged and a moved long block, the `doc.go` limit, each named form and each exemption.\n- The change description states how many findings each rule gives over loomyard's tree when every line is taken as new,\n  from `lym loom lint-comments --base 4b825dc642cb6eb9a060e54bf8d69288fbee4904`, git's empty tree.\n- `docs/code-comment-conventions.md` names the two checks in its enforcement section and what they do not see.\n",
-      "status": "draft",
-      "created": "2026-12-23T14:33:13Z",
-      "revised": "2026-12-23T14:34:16Z",
-      "released": "2026-12-23T14:34:18Z",
-      "profile": "solid"
-    },
-    {
       "id": 3282,
       "handle": "T9",
       "slug": "remove-webster",
