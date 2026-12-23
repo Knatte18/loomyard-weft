@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:52:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:52:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 weaver-takes-added-cards
+
+- 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: handle B1 → T21, kind note → task, recipe none → darn, status none → draft, because operator 2026-12-22: becomes a task once the farm is back
+- 12-22 15:39 board-write by ly:orch: created B1 weaver-takes-added-cards (note), because Found on test-cut-landing-fabric 2026-12-22; worked around by hand
 
 ## T11 launcher-full-names
 
@@ -271,10 +276,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:41 settle by ly:RELAY: started an answerer for question #10853 from ly:tent-out-1-exits:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
 - 12-22 15:38 board-write by ly:orch: changed T11 tent-out-1-exits: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## B1 weaver-takes-added-cards
-
-- 12-22 15:39 board-write by ly:orch: created B1 weaver-takes-added-cards (note), because Found on test-cut-landing-fabric 2026-12-22; worked around by hand
 
 ## T18 tent-out-2-machine
 
