@@ -1,0 +1,15 @@
+{
+  "verdict": "resume",
+  "reason": "The one decision finding, F30, asks whether scribe 1.1.0 is the version the board entry waits for.\nThe records settle it: it is not.\nThe entry was written on 2026-12-23 at 08:55, after the scribe skills of 2026-12-22 were installed at 15:46 that day,\nand still says the new skills are not landed.\nThe scribe hub's note rust-skills, written on 2026-12-23 at 07:58, speaks of \"the ongoing rewrite of the skills\".\nThe installed scribe skills equal scribe main at commit 9b33f03; the finding's commit 88c0c9c2 is a stale install record.\n\nThe recorded decision keeps D18 and D19 as designed, and has them checked again against the landed scribe rewrite\nbefore the two lint findings are built, which is the order the entry asks for.\nIt names the replacement text for the open risk.\n\nI continued rather than accepted, since that text still has to be edited in,\nand no review has yet read the fixes for the BLOCKING findings F1 to F5.\nRound 1 is below the hard cap, and the verb took the continue.\nI made no edit or commit of my own.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add repo-rewrite --by arbiter --title 'The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built' --decision … --rationale …",
+    "lym loom circling continue repo-rewrite --why 'F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.'"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/shed/repo-rewrite/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/shed/repo-rewrite/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step repo-rewrite --until-stop --arbiter-attempt 1"
+}
