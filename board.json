@@ -798,11 +798,5 @@
       "name": "neve"
     }
   },
-  "foreign_waits": {
-    "scr:skill-text-fixes": {
-      "handle": "T1",
-      "state": "done"
-    }
-  },
   "draft_status": true
 }
