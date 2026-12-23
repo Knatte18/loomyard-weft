@@ -1,0 +1,39 @@
+verdict: resume
+reason: |-
+  Round 1 escalated on two decision findings. It has no BLOCKING finding, no refusal and no red live gate,
+  and the fixer closed the four consistency findings.
+  Both decision findings ask to leave the diff as it is, so the rulings leave the fixer no work and the round is accepted.
+
+  loosened-checks-name-no-measured-cause: the board entry and D2 and D3 of the decision record ask for the removals
+  by a rule about risks, not by a measurement, so no measured cause exists to name.
+  The change description already asks for a check by hand of the trailers and the list of removals against the deleted rows.
+
+  session-ends-recording-without-a-user: at the review base only internal/landingshed/prreview_session_test.go
+  played the recording from outside its own package, and no test does now.
+  D11 lets a part leave its package only for the one-line edits D9 names, stale mentions and the lowered file-length entry,
+  so the removal is not this run's work.
+  TestRecordings_Replay still replays the recording, so nothing breaks while it stays.
+  A search of the board for session-ends and for tmuxrec found no note on it, so the follow-up files one.
+verbs:
+  - |-
+    lym loom circling accept cut-landing-pr-config --why "Rulings: loosened-checks-name-no-measured-cause: accept the gap, D2 and D3 are the cause of the removals; session-ends-recording-without-a-user: the scenario and its recording stay in this run, their removal is a follow-up note. No fixer work is left, no BLOCKING finding is open and the live gate is not red."
+rulings:
+  - finding: loosened-checks-name-no-measured-cause
+    call: |-
+      Accept the gap: the worded reasons of the Loosened-Check trailers stand in place of a measured cause and the removals stay, since the board entry and D2 and D3 ask for them by a rule about risks.
+  - finding: session-ends-recording-without-a-user
+    call: |-
+      Accept the gap: the session-ends scenario and its recording stay in this run, since their removal lies outside the package the decision record gives this part.
+    follow_up:
+      title: |-
+        tmuxrec: remove the session-ends recording that no test outside the package plays
+      body: |-
+        The cut of the pull-request tests in `internal/landingshed` removed the last test outside `internal/testkit/tmuxrec` that plays the `session-ends` recording.
+        What is left is the `session-ends` scenario in `internal/testkit/tmuxrec/scenarios_test.go`, its recording `internal/testkit/tmuxrec/testdata/session-ends.json`, and the package's own tests that range over the scenarios.
+
+        The work: check that still no test outside the package plays the recording, then remove the scenario, the recording and any helper only that scenario uses, such as the `endProcess` and `wait` fields of `world` and `paneEndPolls`.
+        Keep them instead if a test is planned that needs a pane whose process ends by itself.
+
+        The run left it because its decision record limits the part to `internal/landingshed`.
+      labels:
+        - testkit
