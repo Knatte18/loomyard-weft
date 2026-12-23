@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 07:14 UTC; every age below is as of then.
+Rendered 2026-12-23 07:16 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 15h<br>14h | shuttle, git, cli, docs |
+| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 15h<br>14h | shuttle, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -71,7 +71,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | `draft` **Measure what the cut test suites no longer catch, with small faults put in on purpose**<br>• 60 small faults in the shed, webster and loom packages, run against the tests before and after each cut | [`test-cut-fault-study`](design-test-cut-fault-study.md) | darn · research |  |  |  | 0m<br>0m | testkit |
+| T10 | `draft` **Measure what the cut test suites no longer catch, with small faults put in on purpose**<br>• 60 small faults in the shed, webster and loom packages, run against the tests before and after each cut | [`test-cut-fault-study`](design-test-cut-fault-study.md) | darn · research |  |  |  | 1m<br>1m | testkit |
 
 ### Sketches (1)
 
@@ -123,7 +123,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Refuse a commit that carries the Co-Authored-By line Claude adds**<br>• One more shell guard row, like the one for git commit --amend: refuse Co-Authored-By for an LLM and Claude-Session lines | [`no-llm-line-in-commits`](design-no-llm-line-in-commits.md) | darn · light |  |  |  | 9h<br>47m | process, shuttle |
+| T7 | `draft` **Refuse a commit that carries the Co-Authored-By line Claude adds**<br>• One more shell guard row, like the one for git commit --amend: refuse Co-Authored-By for an LLM and Claude-Session lines | [`no-llm-line-in-commits`](design-no-llm-line-in-commits.md) | darn · light |  |  |  | 9h<br>48m | process, shuttle |
 | T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 17h<br>16h | reed, shuttle, tender, claude |
 
 ### Operator steps (1)
