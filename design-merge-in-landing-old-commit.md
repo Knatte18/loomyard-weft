@@ -2,8 +2,6 @@
 
 `merge-in-landing-old-commit` · Task · bug, landing, dobby
 
-Depends on: [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md)
-
 Imported from [issue #517](https://github.com/Knatte18/loomyard/issues/517).
 
 ## Seen

@@ -73,36 +73,6 @@
       "lane": "fast"
     },
     {
-      "id": 3123,
-      "handle": "T5",
-      "slug": "dobby-pass-wave-followup-a0c69b",
-      "title": "Driver liveness record for the whole life of an llm driver session",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/battenshed",
-        "internal/battencli",
-        "internal/shedverbs",
-        "internal/shuttleengine/claudeengine"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "The driver beat is written only by the --until-stop waiter (internal/shedverbs/loopwait.go writeBeat). Two cases are left out. First, while an llm driver handles a yielded step or a loop error stop, the child's shed state stays running and no waiter runs, so after DriverBeatStale childDriving reads the driver as not driving and the dobby gives a probe pass at every tick. Second, a driver strand that comes up in a halt and dies before it runs a waiter writes no beat, so HaltQuiet still reads the none revived marker as spent and never revives it. Closing both needs a record the driver session writes for its whole life, for example from a per-event hook of the driver session if one runs there, read by DriverBeatLive and strandSeenSinceNone in place of the waiter's beat. The arbiter of run dobby-pass-wave-followup-0ae4d0 accepted this gap when it ruled finding F1 of round 1 at Code-Bouncer.\n\nThe arbiter of run dobby-pass-wave-followup-0ae4d0 left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Option (a): the --until-stop waiter's beat stands as the board entry's record of a live llm driver. It skips passes for a running child while a waiter runs and for DriverBeatStale after it, and lets HaltQuiet revive a late strand once that strand has run a waiter. Two gaps are accepted: a driver handling a yield or error stop with state running, and a strand that dies before its first waiter.\n",
-      "status": "done",
-      "created": "2026-12-19T13:01:14Z",
-      "revised": "2026-12-19T14:46:21Z",
-      "released": "2026-12-19T13:13:45Z",
-      "profile": "solid",
-      "project": "unattended-nights"
-    },
-    {
       "id": 3130,
       "handle": "P4",
       "slug": "test-cut",
@@ -161,9 +131,7 @@
         517
       ],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-pass-wave-followup-a0c69b"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/landingshed",
         "internal/fabricengine/landing.go",
@@ -392,7 +360,6 @@
       "recipe": "darn",
       "depends_on": [
         "dobby-pass-wave-c21aa2-decisions",
-        "dobby-pass-wave-followup-a0c69b",
         "merge-in-landing-old-commit",
         "beam-ready-own-squash-merge"
       ],
@@ -423,7 +390,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-wave-followup-a0c69b",
         "heddle-launch-la-followup-a3d1c9",
         "merge-in-landing-old-commit",
         "beam-ready-own-squash-merge",
@@ -443,25 +409,6 @@
       "released": "2026-12-20T10:44:12Z",
       "profile": "solid",
       "project": "unattended-nights"
-    },
-    {
-      "id": 3221,
-      "handle": "U1",
-      "slug": "step-dobby-pass-wave-c2-73038ac1",
-      "title": "Operator step for dobby-pass-wave-c21aa2-decisions, asked in question #10610",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix` of run `dobby-pass-wave-c21aa2-decisions` asked, in its question #10610, for a step only the operator can take.\n\nThe step: `lym gate status`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-dobby-pass-wave-c2-73038ac1\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-20T10:54:06Z",
-      "revised": "2026-12-20T10:54:06Z",
-      "triage_skip": "triage agent 2026-12-20: a user note is never a task; it records an operator step that lym closes once the asking run has moved on"
     },
     {
       "id": 3231,
