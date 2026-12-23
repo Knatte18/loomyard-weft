@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-cut-landing-pr-config.md)
 
-Depends on: [`cut-landing-gate-queue`](design-cut-landing-gate-queue.md), [`code-review-skips-description`](design-code-review-skips-description.md)
+Depends on: [`cut-landing-gate-queue`](design-cut-landing-gate-queue.md)
 
 Filed from the Sketch `landing-fabric-cut-redo`.
 
