@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "dbfd11d70d1c14e6389d872e16d5d6ce",
+    "sessionId": "b5086df2-134e-417b-851e-a25d7f7b59f9",
+    "engine": "claude",
+    "spawnedAt": "2026-12-23T15:18:35Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/rewrite-command/.lym/shuttle/43d39545515c794fe70a4b734c15255d",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/rewrite-command/.lym/shuttle/43d39545515c794fe70a4b734c15255d/events.jsonl",
+    "eventsOffset": 2148,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/rewrite-command/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/rewrite-command/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-23T15:23:04Z",
+    "verdict": "handed-back"
+  }
+]
