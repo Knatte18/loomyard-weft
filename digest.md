@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T21:49:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T06:27:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 no-llm-line-in-commits
 
+- 12-23 06:27 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, brief, labels, profile solid → light, title, touches, because operator, 2026-12-22: no git commit hook; use the shell guard lym already has
 - 12-22 21:49 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, because restore a lost line break in the body
 - 12-22 21:48 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: the problem is the line Claude adds unasked; the Created using block of lym is only named so that it is left alone
 - 12-22 21:47 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: an LLM is a tool and never an author; the Created using credit is something else and stays
