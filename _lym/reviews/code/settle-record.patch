@@ -1,0 +1,423 @@
+diff --git a/internal/battencli/dobbyreadrules.go b/internal/battencli/dobbyreadrules.go
+index d9f9d1985..69a5ce9cc 100644
+--- a/internal/battencli/dobbyreadrules.go
++++ b/internal/battencli/dobbyreadrules.go
+@@ -12,7 +12,7 @@ type driveFacts struct {
+ 	running, childRunning bool
+ 	// lockHeld reports that the child's Go driver lock or its run lock, which an llm driver's step holds, is held.
+ 	lockHeld bool
+-	// driverLive reports that the child's driver records are live: its waiter's beat or its llm driver session's hook writes.
++	// driverLive reports that the child's driver records are live: its waiter's beat or its llm driver session's writes.
+ 	driverLive bool
+ 	// watchesNothing reports that no parent lock record names the run and its batten-watched marker is in step.
+ 	watchesNothing bool
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 5755d3c68..d59265e35 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -535,7 +535,7 @@ var unreadableChildHalt logger.EpisodeSet
+ // It does when the run is running, the child's status in records reads running,
+ // and the child's Go driver lock or its run lock is held, or its driver records are live.
+ // A step of an llm driver holds the run lock.
+-// The records are live while a loop waiter runs or the llm driver session's hooks write, and for the stale window after.
++// The records are live while a loop waiter runs or the llm driver session writes, and for the stale window after.
+ // No parent lock record in locks may name its run, and the run's batten-watched marker must be in step.
+ // A child that drives needs no batten pass until a status write, since a pass would only find it at work.
+ func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, locks *parentlock.Store, pair *lymcwd.Location, slug string, now time.Time) (bool, error) {
+@@ -585,7 +585,7 @@ func childHaltQuiet(prime *lymcwd.Location, run runfsm.State, records runfsm.Rec
+ }
+ 
+ // childDriverRecords returns the records the driver of the child in pair writes:
+-// its loop waiter's beat, and the hook-written run files of the pair's driver strand sessions.
++// its loop waiter's beat, and the run files the pair's driver strand sessions write.
+ func childDriverRecords(pair *lymcwd.Location) battenshed.DriverRecords {
+ 	return battenshed.DriverRecords{
+ 		Beat: shedrun.DriverBeat(pair, shedrun.SelfRunID),
+@@ -594,7 +594,7 @@ func childDriverRecords(pair *lymcwd.Location) battenshed.DriverRecords {
+ 			if err != nil {
+ 				return time.Time{}, false, err
+ 			}
+-			return shuttleengine.ReadStrandHookActivity(cfg, pair.AnchorPath(), loomengine.IsDriverStrand)
++			return shuttleengine.ReadStrandSessionWrites(cfg, pair.AnchorPath(), loomengine.IsDriverStrand)
+ 		},
+ 	}
+ }
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 2835df661..da8b3ecae 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -69,9 +69,9 @@
+ // It has work again once the halt's binary or resume re-step is due, or a failed resume stop is written again.
+ // A revive spent by finding no driver strand is unspent again by a driver record written after that finding.
+ // DriverRecords names those records: the beat the child's `--until-stop` waiter rewrites,
+-// and the run files the hooks of an llm driver session write as that session works.
++// and the run files an llm driver session writes while it is open.
+ // DriverLive reads them, spawning no process.
+-// A fresh one tells that the driver ran its waiter, or worked in its session, within shedverbs.DriverBeatStale.
++// A fresh one tells that the driver ran its waiter, or had its session open, within shedverbs.DriverBeatStale.
+ //
+ // The InnerRun row notifies through the injected Notify seam (notice.go).
+ // A notice is one line, sent once per episode and informational: a delivery failure is only warned about.
+diff --git a/internal/battenshed/innerrun_halted_test.go b/internal/battenshed/innerrun_halted_test.go
+index 51b43b1e6..db4a895ba 100644
+--- a/internal/battenshed/innerrun_halted_test.go
++++ b/internal/battenshed/innerrun_halted_test.go
+@@ -313,7 +313,7 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 		read func(status *shedengine.Status)
+ 		// beatAt, when non-zero, dates a driver beat this far from the wall clock at the read.
+ 		beatAt time.Duration
+-		// sessionAt, when non-zero, dates a hook write of a driver session this far from the wall clock at the read.
++		// sessionAt, when non-zero, dates a write of a driver session this far from the wall clock at the read.
+ 		sessionAt time.Duration
+ 		// sessionErr is what the reading of the driver session fails with.
+ 		sessionErr error
+diff --git a/internal/battenshed/innerrun_haltquiet.go b/internal/battenshed/innerrun_haltquiet.go
+index f63aca361..435a5a55f 100644
+--- a/internal/battenshed/innerrun_haltquiet.go
++++ b/internal/battenshed/innerrun_haltquiet.go
+@@ -24,13 +24,13 @@ type DriverRecords struct {
+ 	// A Go driver runs that waiter in its own process;
+ 	// an llm driver runs it from its session, or through the strand broker when the driver is tented.
+ 	Beat string
+-	// Session returns the newest time the hooks of the child's llm driver session wrote that session's run files.
++	// Session returns the newest time the child's llm driver session wrote that session's run files.
+ 	// Its found is false when no such session left them.
+-	// The hooks write them as the session works: at its start, at each prompt and turn end, and after each tool call.
+-	// So they show a session that handles a stop with no waiter running,
++	// The session's hooks write them as it works: at its start, at each prompt and turn end, and after each tool call.
++	// A session whose provider keeps a session beat also writes that on a timer while it is open.
++	// So they show a session that handles a stop with no waiter running, through a long tool call too,
+ 	// and a session that came up and died before its first waiter.
+-	// No hook writes while one tool call runs that makes no tool calls of its own.
+-	// Such a call longer than shedverbs.DriverBeatStale lets the session's run files go stale until it ends.
++	// Without a session beat, one tool call longer than shedverbs.DriverBeatStale lets them go stale until it ends.
+ 	Session func() (at time.Time, found bool, err error)
+ }
+ 
+@@ -53,7 +53,7 @@ func (d DriverRecords) writtenWhen(accepts func(at time.Time) bool) (bool, error
+ }
+ 
+ // DriverLive reports whether a record of driver was written within shedverbs.DriverBeatStale of now.
+-// Such a record shows that the child's driver ran its waiter, or worked in its session, in that window.
++// Such a record shows that the child's driver ran its waiter, or had its session open, in that window.
+ // Reading the records costs no process and no multiplexer round trip.
+ // No record, or only records as old as that window or as far ahead of now, reads as not live.
+ // That says only that the records cannot vouch for a driver.
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index c41d2b4b5..66a70348f 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -72,7 +72,7 @@ type RunView struct {
+ 	// its status reads running, and its Go driver lock or its run lock is held or its driver records are live.
+ 	// No parent lock record names its run, and the run's batten-watched marker is as a pass would leave it.
+ 	// A step of an llm driver holds the run lock.
+-	// The records are live while a loop waiter runs or the llm driver session's hooks write, and for the stale window after.
++	// The records are live while a loop waiter runs or the llm driver session writes, and for the stale window after.
+ 	ChildDriving bool
+ 	// ChildHaltQuiet reports whether the child of a halted run has nothing for a pass to do yet:
+ 	// it is blocked or failed, and a pass saw the halt, spent its revive and sent its notices.
+diff --git a/internal/shuttleengine/activity.go b/internal/shuttleengine/activity.go
+index 542bde318..81029a42c 100644
+--- a/internal/shuttleengine/activity.go
++++ b/internal/shuttleengine/activity.go
+@@ -14,6 +14,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
++// SessionBeatFileName is the file in a run directory whose modification time is the run's session beat.
++// The provider's session touches it on a timer for as long as it is open, also while one tool call runs.
++// It shows that the session is up and never that it works, so it is no part of a run's last activity.
++// An engine whose provider runs nothing on a timer leaves none.
++const SessionBeatFileName = "session-beat"
++
+ // ActivityReader is an optional capability beside Engine: the provider's reading of the session a turn end names, its last activity with its forks included.
+ // An Engine without it yields activity readings with no transcript part.
+ type ActivityReader interface {
+@@ -177,16 +183,18 @@ func ReadNewestRunEnd(cfg Config, anchorPath string) (time.Time, error) {
+ 	return newest, nil
+ }
+ 
+-// ReadStrandHookActivity returns the newest time an engine's hooks wrote a run of a strand whose name accepts takes.
++// ReadStrandSessionWrites returns the newest time the session of a strand whose name accepts takes wrote its run's files.
+ // It reads the runs under the run-directory root of anchorPath.
+-// It is the newest modification time over each such run's events file and activity stamp, whatever the run's outcome.
+-// The engines' hooks write those files as the session works:
+-// at its start, at each prompt and turn end, and after each tool call.
+-// So the reading shows a session that works, or that only came up, whether or not a process waits on it.
+-// found is false when no such run has either file, and a file that does not stat counts nothing.
++// It is the newest modification time over each such run's events file, activity stamp and session beat.
++// A run counts whatever its outcome.
++// The session writes the first two at its start, at each prompt and turn end, and after each tool call,
++// and the beat on a timer while it is open.
++// So the reading shows a session that is up, whether or not it works and whether or not a process waits on it.
++// A session that leaves no beat shows nothing while one tool call runs.
++// found is false when no such run has any of the files, and a file that does not stat counts nothing.
+ // A directory that is not a run directory and a run with no record are skipped.
+ // An undecodable record is skipped and logged once per episode, and an absent root reads found false with no error.
+-func ReadStrandHookActivity(cfg Config, anchorPath string, accepts func(strandName string) bool) (at time.Time, found bool, err error) {
++func ReadStrandSessionWrites(cfg Config, anchorPath string, accepts func(strandName string) bool) (at time.Time, found bool, err error) {
+ 	root := runDirRoot(cfg, anchorPath)
+ 	entries, err := os.ReadDir(root)
+ 	if os.IsNotExist(err) {
+@@ -209,7 +217,7 @@ func ReadStrandHookActivity(cfg Config, anchorPath string, accepts func(strandNa
+ 		if !recorded || !accepts(rs.StrandName) {
+ 			continue
+ 		}
+-		for _, path := range []string{rs.EventsPath, filepath.Join(runDir, ActivityStampFileName)} {
++		for _, path := range []string{rs.EventsPath, filepath.Join(runDir, ActivityStampFileName), filepath.Join(runDir, SessionBeatFileName)} {
+ 			info, err := os.Stat(path)
+ 			if err != nil {
+ 				continue
+diff --git a/internal/shuttleengine/activity_test.go b/internal/shuttleengine/activity_test.go
+index 26931210c..14e1e605b 100644
+--- a/internal/shuttleengine/activity_test.go
++++ b/internal/shuttleengine/activity_test.go
+@@ -31,6 +31,8 @@ type activityRun struct {
+ 	engine string
+ 	// stampWritten, when set, writes the run's activity stamp with that modification time.
+ 	stampWritten time.Time
++	// beatWritten, when set, writes the run's session beat with that modification time.
++	beatWritten time.Time
+ 	// relaunchingAt is the RFC 3339 relaunching mark the record carries; empty leaves none.
+ 	relaunchingAt string
+ }
+@@ -547,9 +549,9 @@ func TestReadNewestRunEnd(t *testing.T) {
+ 	})
+ }
+ 
+-// TestReadStrandHookActivity covers the hook-write reading of one strand's runs over run directories written by the test.
++// TestReadStrandSessionWrites covers the reading of one strand's session writes over run directories written by the test.
+ // It reads no liveness seam, so it runs in parallel.
+-func TestReadStrandHookActivity(t *testing.T) {
++func TestReadStrandSessionWrites(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	created := time.Date(2026, 12, 1, 8, 0, 0, 0, time.UTC)
+@@ -578,6 +580,14 @@ func TestReadStrandHookActivity(t *testing.T) {
+ 			wantAt:    eventsWritten,
+ 			wantFound: true,
+ 		},
++		{
++			name: "ASessionBeatDuringALongToolCallWins",
++			runs: map[string]activityRun{
++				"run-a": {outcome: runOutcomeRunning, strandName: "hub:task:driver", events: "STOP:turn\n", stampWritten: created.Add(15 * time.Minute), beatWritten: created.Add(40 * time.Minute)},
++			},
++			wantAt:    created.Add(40 * time.Minute),
++			wantFound: true,
++		},
+ 		{
+ 			name: "OnlyRunsOfAnotherStrandReadNone",
+ 			runs: map[string]activityRun{"run-c": other},
+@@ -591,25 +601,25 @@ func TestReadStrandHookActivity(t *testing.T) {
+ 				writeActivityRun(t, root, name, run, created, eventsWritten)
+ 			}
+ 
+-			at, found, err := ReadStrandHookActivity(Config{RunDir: root}, t.TempDir(), driver)
++			at, found, err := ReadStrandSessionWrites(Config{RunDir: root}, t.TempDir(), driver)
+ 
+ 			if err != nil || found != tt.wantFound || !at.Equal(tt.wantAt) {
+-				t.Errorf("ReadStrandHookActivity() = %v, %v, %v; want %v, %v, nil", at, found, err, tt.wantAt, tt.wantFound)
++				t.Errorf("ReadStrandSessionWrites() = %v, %v, %v; want %v, %v, nil", at, found, err, tt.wantAt, tt.wantFound)
+ 			}
+ 		})
+ 	}
+ 
+ 	t.Run("AnAbsentRootReadsNone", func(t *testing.T) {
+ 		t.Parallel()
+-		at, found, err := ReadStrandHookActivity(Config{RunDir: filepath.Join(t.TempDir(), "missing")}, t.TempDir(), driver)
++		at, found, err := ReadStrandSessionWrites(Config{RunDir: filepath.Join(t.TempDir(), "missing")}, t.TempDir(), driver)
+ 		if err != nil || found || !at.IsZero() {
+-			t.Errorf("ReadStrandHookActivity() = %v, %v, %v; want the zero time, false, nil", at, found, err)
++			t.Errorf("ReadStrandSessionWrites() = %v, %v, %v; want the zero time, false, nil", at, found, err)
+ 		}
+ 	})
+ }
+ 
+ // writeActivityRun writes a run directory named name under root.
+-// It writes run.json, the activity stamp when the run sets one, and the events file.
++// It writes run.json, the activity stamp and the session beat when the run sets them, and the events file.
+ // The events file is stamped with eventsWritten unless the run has none.
+ func writeActivityRun(t *testing.T, root, name string, run activityRun, created, eventsWritten time.Time) {
+ 	t.Helper()
+@@ -626,12 +636,15 @@ func writeActivityRun(t *testing.T, root, name string, run activityRun, created,
+ 	if err := saveRunState(runDir, state); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if !run.stampWritten.IsZero() {
+-		stampPath := filepath.Join(runDir, ActivityStampFileName)
+-		if err := os.WriteFile(stampPath, nil, 0o644); err != nil {
++	for fileName, written := range map[string]time.Time{ActivityStampFileName: run.stampWritten, SessionBeatFileName: run.beatWritten} {
++		if written.IsZero() {
++			continue
++		}
++		path := filepath.Join(runDir, fileName)
++		if err := os.WriteFile(path, nil, 0o644); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if err := os.Chtimes(stampPath, run.stampWritten, run.stampWritten); err != nil {
++		if err := os.Chtimes(path, written, written); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/accountenv_test.go b/internal/shuttleengine/claudeengine/accountenv_test.go
+index 0b890a1e8..e5e806472 100644
+--- a/internal/shuttleengine/claudeengine/accountenv_test.go
++++ b/internal/shuttleengine/claudeengine/accountenv_test.go
+@@ -256,9 +256,9 @@ func TestPrepare_ExportsTheResolvedAccount(t *testing.T) {
+ 			wantKind := cmp.Or(tt.wantKind, "session")
+ 			wantLym := fmt.Sprintf("'%s' claude statusline '%s' --kind '%s' --model 'default' --launch '%s' --activity '%s'",
+ 				testLymPath, tt.wantStatusLine, wantKind, launch.SessionID, filepath.Join(runDir, shuttleengine.ActivityStampFileName))
+-			wantCommand := fmt.Sprintf(`if { read -r due && read -r line; } 2>/dev/null <'%s' && [ "$(date +%%s)" -lt "$due" ] 2>/dev/null`+
++			wantCommand := fmt.Sprintf(`touch '%s' 2>/dev/null; if { read -r due && read -r line; } 2>/dev/null <'%s' && [ "$(date +%%s)" -lt "$due" ] 2>/dev/null`+
+ 				`; then while read -r payload; do :; done; printf '%%s\n' "$line"; else exec %s; fi`,
+-				filepath.Join(machineDirOf(t, engine), "statusline", launch.SessionID), wantLym)
++				filepath.Join(runDir, shuttleengine.SessionBeatFileName), filepath.Join(machineDirOf(t, engine), "statusline", launch.SessionID), wantLym)
+ 			if document.StatusLine == nil || document.StatusLine.Type != "command" || document.StatusLine.Command != wantCommand || document.StatusLine.RefreshInterval != 60 {
+ 				t.Errorf("settings.json statusLine = %+v; want a command entry running %q every 60 seconds", document.StatusLine, wantCommand)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index e5eb18d4e..01441747b 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -184,7 +184,8 @@ func validateSessionID(id string) error {
+ // The scope's installed plugins and the manifest's user setup are read from that directory.
+ // The settings run lym's account status line, whatever account the session runs under.
+ // It names the session's kind, from spec.Role else spec.ConfigRole.
+-// It also names the model key, the launch id, and the run's activity stamp, which its hooks touch.
++// It also names the model key, the launch id, and the run's activity stamp, which its hooks touch,
++// and it touches the run's session beat at every run.
+ // The launch id is the taken reservation's id, so the first activity stamp drops it, and otherwise the session id.
+ // Last it writes the launch manifest, read back from the artifacts above and the launch line.
+ // It refuses the launch when that write fails.
+@@ -330,6 +331,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 		model:    modelKey(spec.Model),
+ 		id:       cmp.Or(launchID, sessionID),
+ 		activity: filepath.Join(filepath.Dir(promptPath), shuttleengine.ActivityStampFileName),
++		beat:     filepath.Join(filepath.Dir(promptPath), shuttleengine.SessionBeatFileName),
+ 	})
+ 	settingsJSON, err = addStatusLine(settingsJSON, statusLine)
+ 	if err != nil {
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 4a7095da7..cea95e77d 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -276,8 +276,10 @@
+ // `--activity` is a run's activity stamp, which every tool call, a fork's included, and every compaction touch.
+ // The kind is a run's row name, `orch`, `operator` for the operator's own session, or the role name.
+ // Its refreshInterval is the sample spacing, a minute, since the event-driven runs can go quiet while forks work.
+-// The command first reads the launch's cached status line, `statusline/<launch>` in the machine-wide directory.
+-// While that line stands it prints it through shell builtins and starts no process but `date`;
++// A run's command first touches shuttleengine.SessionBeatFileName in the run directory.
++// The timed runs go on while one tool call runs, when no hook fires, so the beat shows the session up throughout.
++// The command then reads the launch's cached status line, `statusline/<launch>` in the machine-wide directory.
++// While that line stands it prints it through shell builtins and starts no further process but `date`;
+ // once the line falls due, or with no cache, it runs lym.
+ // The cache holds the Unix second the line falls due, then the line.
+ // A call naming its launch rewrites it to stand half the sample spacing,
+diff --git a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+index 1cc31ad20..24b04e741 100644
+--- a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
++++ b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+@@ -709,6 +709,7 @@ func cacheText(text string) func(t *testing.T, dir string) {
+ // statusLineRows covers the status line command.
+ // A standing cache prints without lym.
+ // A due, missing or unreadable cache runs lym with the payload instead.
++// Either way the session beat is touched.
+ // It writes the shared stub, so call it before the test goes parallel.
+ func statusLineRows(t *testing.T) []hookRow {
+ 	t.Helper()
+@@ -738,10 +739,14 @@ func statusLineRows(t *testing.T) []hookRow {
+ 			if tt.seed != nil {
+ 				tt.seed(t, dir)
+ 			}
+-			command := statusLineCommand(lym, "1", dir, statusLineLaunch{kind: "orch", model: "opus", id: "L1"})
++			beat := filepath.Join(t.TempDir(), shuttleengine.SessionBeatFileName)
++			command := statusLineCommand(lym, "1", dir, statusLineLaunch{kind: "orch", model: "opus", id: "L1", beat: beat})
+ 			if got, code := runHookCommand(t, command, payload, nil); code != 0 || got != tt.want {
+ 				t.Errorf("status line command = exit %d, %q; want exit 0, %q", code, got, tt.want)
+ 			}
++			if _, err := os.Stat(beat); err != nil {
++				t.Errorf("session beat: %v; want it touched", err)
++			}
+ 		}})
+ 	}
+ 	return rows
+diff --git a/internal/shuttleengine/claudeengine/sessionledger.go b/internal/shuttleengine/claudeengine/sessionledger.go
+index 67db2d35b..ac9e81f79 100644
+--- a/internal/shuttleengine/claudeengine/sessionledger.go
++++ b/internal/shuttleengine/claudeengine/sessionledger.go
+@@ -24,6 +24,8 @@ const (
+ 	activeSpan = 10 * time.Minute
+ 	// sampleSpacing is the longest a sample log goes without a sample while its account's reading holds still.
+ 	// A launch's status line also runs on a timer of this spacing.
++	// That timer paces the session beat too,
++	// so the spacing must stay shorter than the age at which a reader takes the beat as stale.
+ 	sampleSpacing = time.Minute
+ 	// ledgerPruneAge is the age past which a ledger entry's last activity and newest call are pruned on write.
+ 	// A sample's time, a reservation's and a pick record's are pruned past the same age.
+diff --git a/internal/shuttleengine/claudeengine/statusline.go b/internal/shuttleengine/claudeengine/statusline.go
+index ea05d5740..9902e5a9f 100644
+--- a/internal/shuttleengine/claudeengine/statusline.go
++++ b/internal/shuttleengine/claudeengine/statusline.go
+@@ -32,6 +32,8 @@ const unnamedModelKey = "default"
+ 
+ // statusLineRefreshSeconds is the status line's refreshInterval, in seconds: the sample spacing,
+ // so a session whose event-driven status line runs go quiet still samples its account.
++// It also paces the session beat,
++// so it must stay shorter than the age at which a reader takes the beat as stale.
+ const statusLineRefreshSeconds = int(sampleSpacing / time.Second)
+ 
+ // statusLineCacheSpan is how long a launch's cached status line stands before its status line runs lym again.
+@@ -49,12 +51,15 @@ type statusLineLaunch struct {
+ 	id string
+ 	// activity is the path of the activity stamp the launch's hooks touch; empty for a launch whose hooks touch none.
+ 	activity string
++	// beat is the path of the session beat every status line run touches; empty for a launch that keeps none.
++	beat string
+ }
+ 
+ // statusLineCommand returns the command Claude Code runs as a session's status line on account, a number or `default`.
+ // It runs the lym binary at lymPath as `claude statusline` for the account with the launch's kind, model and id,
+ // and its activity stamp when it has one, each value single-quoted.
+-// It first reads the launch's cached status line in the machine-wide Claude account directory machineDir.
++// It first touches the launch's session beat when it has one, and a failed touch changes nothing else.
++// It then reads the launch's cached status line in the machine-wide Claude account directory machineDir.
+ // While that line stands it prints the line instead of running lym.
+ func statusLineCommand(lymPath, account, machineDir string, launch statusLineLaunch) string {
+ 	command := shQuote(lymPath) + " claude statusline " + shQuote(account) +
+@@ -62,7 +67,11 @@ func statusLineCommand(lymPath, account, machineDir string, launch statusLineLau
+ 	if launch.activity != "" {
+ 		command += " --activity " + shQuote(launch.activity)
+ 	}
+-	return cachedStatusLineCommand(statusLineCachePath(machineDir, launch.id), command)
++	command = cachedStatusLineCommand(statusLineCachePath(machineDir, launch.id), command)
++	if launch.beat != "" {
++		command = "touch " + shQuote(launch.beat) + " 2>/dev/null; " + command
++	}
++	return command
+ }
+ 
+ // cachedStatusLineCommand returns a POSIX shell command that prints the cached status line at cachePath while it stands.
+diff --git a/internal/shuttleengine/codexengine/doc.go b/internal/shuttleengine/codexengine/doc.go
+index 7ab66b375..ba9f4f015 100644
+--- a/internal/shuttleengine/codexengine/doc.go
++++ b/internal/shuttleengine/codexengine/doc.go
+@@ -89,4 +89,5 @@
+ // It is a pane-mail strand, and its resume line is empty.
+ //
+ // The engine has no fork audit and no transcript reading.
++// It leaves no session beat, so a session's run files stay unwritten while one tool call runs.
+ package codexengine
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index b8c1bf253..e3edfc0de 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -287,7 +287,7 @@
+ // Output files are consulted first only among the output-derived states,
+ // so a finished run can read dead.
+ // The first consumer that acts on dead applies PATTERN-shuttle-provider-seam's output check.
+-// ReadAgentActivity, ReadStrandHookActivity, ReadSessionStates and ReadAgentWaits read files only,
++// ReadAgentActivity, ReadStrandSessionWrites, ReadSessionStates and ReadAgentWaits read files only,
+ // so a process that runs no shuttle may call them.
+ // ReadRunOutputs does too: it gives an agent the output paths its run's record holds.
+ //
