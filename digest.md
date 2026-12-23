@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:21:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:21:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## secret-files-in-code-commits
 
+- 12-23 18:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 18:21 settle by arbiter: circling accept: Code-Bouncer round 1, because F11 ruled: the gap of an agent's own plain git push is accepted for this task; the board entry allows leaving it open when reported, the change description reports it, and task run-agents-push-through-lym closes it. F1 and F2 are verified closed, the gate is green, and no fixer work is left.
 - 12-23 17:51 settle by tackler: driver restep at failed of Code-Burler-Review: tackler resume, to Code-Burler-Review
 - 12-23 17:51 settle by tackler: driver spawn at failed of Code-Burler-Review: tackler spawned, to attempt-1
