@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-23 18:56 UTC; every age below is as of then.
+Rendered 2026-12-23 18:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 17m<br>17m | workspaces, config |
+| T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | Code-Bouncer | neve | `A [1]` | 17m<br>17m | workspaces, config |
 | T4 | **Sharpen the rewrite worker prompt for the code rounds**<br>• lym rewrite gives its short and long workers six points the pilot found that Haiku needs, and each round its own default context rate | [`rewrite-worker-points`](design-rewrite-worker-points.md) | darn · light | landing · Finalize | neve | `A [1]` | 10m<br>10m | stencil |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 1h<br>1h |  |
 
