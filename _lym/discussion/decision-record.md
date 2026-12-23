@@ -76,6 +76,12 @@ The task body points to one shipped text for the coordinator, which says:
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-23): Agents sort out a crashed or failed block, without a procedure
+
+Decision: What to do with a block that fails the check, or whose agent crashed, is the judgment of the lead and the coordinator: they read what the agent got done and go on from there. The coordinator text gives no procedure for it, and lym holds no code for it. This replaces the line of the entry that has the files put back and the block run again.
+
+Rationale: The operator said on 2026-12-23 that this happened in the last rewrite and went fine: the agents find out quickly what a crashed agent did, and the whole rewrite is orchestrated by an agent, not by lym.
+
 ## Constraints
 
 ## Auto-mode assumptions
