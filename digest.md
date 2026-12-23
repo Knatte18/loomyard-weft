@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:46:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:46:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 stop-question-stale
+
+- 12-23 19:46 board-write by ly:orch: created B2 stop-question-stale (note), because second lym fault seen in the same tenter stop, reported by ten:orch and confirmed in the relay forwards
 
 ## B1 gate-no-go-package
 
