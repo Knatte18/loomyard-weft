@@ -273,3 +273,9 @@ Rationale: docs/research/test-cut-fault-study.md on main: the earlier cuts lost 
 - Review: the change description of each part states production lines, test lines, top-level tests and git calls
   before and after, measured as D12 says, with fewer test lines and no more git calls (D12).
 - Review: no doc, pattern background, guard list or comment names a test, test file or function the part deleted (D11).
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-b7afce -->
+- Ruled by arbiter on 2026-12-23, on finding F4, at round 1 at Code-Bouncer of run cut-fabriccore-small-tables: Accept the gap: the removals stay, since D1, D2 and D7 ask for them, and those decisions with the change description's lists stand in place of a measured cause; no Loosened-Check line is added.
+<!-- /lym:ruling arbiter-r1-b7afce -->
