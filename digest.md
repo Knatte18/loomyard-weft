@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:24:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:24:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 script-entries
+
+- 12-23 20:24 board-write by ly:orch: changed T3 script-entries: handle S1 → T3, kind note → task, recipe none → raddle, released, because its motif run ended and left the approved Sketch; the raddle run splits it into parts and waits on nothing
+- 12-23 19:49 board-write by operator: changed S1 script-entries: handle T3 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-23 19:49 board-write by operator: changed T3 script-entries: discussed, record_body_sha256
+- 12-23 19:17 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: released, status draft → none, because The operator said yes to starting it on 2026-12-23
+- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: handle F1 → T3, kind note → task, recipe none → motif, status none → draft, because The operator said yes to starting it on 2026-12-23
+- 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
+- 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
+- 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
 
 ## T11 stop-question-stale
 
@@ -77,17 +89,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:09 run-start by ly:DOBBY: started the run's first pass
 - 12-23 16:49 board-write by ly:orch: changed T27 cut-landing-pr-config: depends_on, because both change the Describe tests in internal/landingshed
 - 12-23 15:48 board-write by ly:orch: changed T27 cut-landing-pr-config: body, because fault study verdict: keep D2 with two additions
-
-## S1 script-entries
-
-- 12-23 19:49 board-write by operator: changed S1 script-entries: handle T3 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-23 19:49 board-write by operator: changed T3 script-entries: discussed, record_body_sha256
-- 12-23 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: released, status draft → none, because The operator said yes to starting it on 2026-12-23
-- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: handle F1 → T3, kind note → task, recipe none → motif, status none → draft, because The operator said yes to starting it on 2026-12-23
-- 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
-- 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
-- 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
 
 ## T9 gate-no-go-package
 
