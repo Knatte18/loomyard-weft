@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "79abea61a95b6812994e14143c75eec7",
+    "sessionId": "111184ba-0900-473d-8d7c-df9442cb2130",
+    "engine": "claude",
+    "spawnedAt": "2026-12-23T17:09:36Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/.lym/shuttle/0c31033edc1411ff0cb23329fa09b33c",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/.lym/shuttle/0c31033edc1411ff0cb23329fa09b33c/events.jsonl",
+    "eventsOffset": 2252,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-23T17:11:47Z",
+    "verdict": "passed"
+  }
+]

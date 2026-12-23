@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-23T16:45:54Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/_lym/landing/summary.md",
+      "at": "2026-12-23T17:12:16Z",
+      "started_at": "2026-12-23T16:45:55Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T17:06:54.206432876Z",
+          "end": "2026-12-23T17:06:54.222812458Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T17:06:54.282665988Z",
+          "end": "2026-12-23T17:12:11.264933128Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T17:12:11.334033577Z",
+          "end": "2026-12-23T17:12:15.001313689Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T17:12:15.040989512Z",
+          "end": "2026-12-23T17:12:15.172469487Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T17:12:15.213831855Z",
+          "end": "2026-12-23T17:12:15.213996563Z"
+        }
+      ]
     }
   ],
   "product": {
