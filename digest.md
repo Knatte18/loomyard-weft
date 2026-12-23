@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:48:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:48:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T25 cut-landing-finalize-flow
+
+- 12-23 15:48 board-write by ly:orch: changed T25 cut-landing-finalize-flow: body, because fault study verdict: keep D2 with two additions
+- 12-23 14:02 board-write by ly:orch: changed T25 cut-landing-finalize-flow: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T25 cut-landing-finalize-flow: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## T23 cut-fabriccli-flows
 
@@ -292,11 +298,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## merge-in-landing-old-commit
 
 - 12-23 14:11 run-start by ly:DOBBY: started the run's first pass
-
-## T25 cut-landing-finalize-flow
-
-- 12-23 14:02 board-write by ly:orch: changed T25 cut-landing-finalize-flow: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T25 cut-landing-finalize-flow: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## farm-window-says-nothing
 
