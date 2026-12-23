@@ -1,6 +1,6 @@
 # Design a proper test cut of the landing, fabric and git packages
 
-`landing-fabric-cut-redo` · Task · sketch, testkit, landing, fabric, git · starting · Open-IDE
+`landing-fabric-cut-redo` · Task · sketch, testkit, landing, fabric, git · running · Record-Write
 
 Decision record: [Sketch](decision-landing-fabric-cut-redo.md)
 
