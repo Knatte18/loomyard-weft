@@ -2,7 +2,7 @@
 
 **Create:**
 - `internal/peercli/runs.go`
-- `plan:internal/peercli#peerRuns` -> `func peerRuns(record peerengine.Record, peer peerengine.Peer, meeting peerservice.Meeting, machine string) (sendsThere, runsHere string)`
+- `internal/peercli#peerRuns`
 
 **Edit:**
 - `internal/peercli#runList`

@@ -1,7 +1,7 @@
 {
   "runGuid": "b2e7722097d70b9ebf6267135786c502",
   "planRecordsCommit": "faee0ee919b9b5a0ec8da1f1983553361f45b122",
-  "planFingerprint": "4303fc161637da0376221b139065e7dd57e14510f01896661dcc7790ea55f0a9",
+  "planFingerprint": "1944c2f5eb147704cb17a4ff07061c3812af53ba6e1f016a0298fede3c1fe759",
   "planFileHashes": {
     "00-overview.md": "4b4b1ff00e09251bda72b8b00988d917f69652756a67bd45f04e7259b584f155",
     "01-tailnet-node-id.md": "4f690234f079b4ce91142a13964c698075cf0ede72633baf46701f6daaa15a07",
@@ -16,7 +16,7 @@
     "10-join-over-ssh.md": "03a0bb908f2db42397f32c20d66cb9b027412e0397f4cd73fe42f1a3f5141a6e",
     "11-wsl-status-feed.md": "985b0f798f3dc15da1f347bd7c8f2f4cc095841c8146d7c4e37816b2824f2a41",
     "12-orch-trust-per-machine.md": "f1fcce9afc7092ae37fd5839df9ad9777707a033ff9e08655ec2bcf909a3fb6b",
-    "13-peer-list-both-ways.md": "dd75fd10e15fc7690065b0eb98bff2fb395edc7400ebfb5a58d8fb00b8e84dd7"
+    "13-peer-list-both-ways.md": "e2aa97fd31fdf08ebd2867c8cf8e3ab09ccf18c76b5b4306a3c14df37cc53b1f"
   },
   "planOverviewFrameHash": "ec8ae7397e833177b0c2f2823103ceea928acf98e26e5eee943a22f2a975fcaa",
   "partition": [
@@ -774,7 +774,7 @@
         "13-peer-list-both-ways"
       ],
       "profile": "dag",
-      "estimate": 185402,
+      "estimate": 185438,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -790,13 +790,13 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 42752,
+        "read_union": 42788,
         "cards": [
           {
             "card": 13,
             "card_text": 708,
             "reads": {
-              "file:docs/gate-farm.md": 12264,
+              "file:docs/gate-farm.md": 12300,
               "file:docs/hub-view.md": 5436,
               "file:internal/hubview/doc.go": 1200,
               "file:internal/hubview/templates/farm.html": 1020,
@@ -960,6 +960,33 @@
       },
       "cardShas": [
         "b33b833fcdd8427c473299d856b220e18efe6ec8"
+      ]
+    },
+    "13": {
+      "slug": "peer-list-both-ways",
+      "cards": [
+        "13-peer-list-both-ways"
+      ],
+      "cardHashes": {
+        "13-peer-list-both-ways": "e2aa97fd31fdf08ebd2867c8cf8e3ab09ccf18c76b5b4306a3c14df37cc53b1f"
+      },
+      "startSha": "b33b833fcdd8427c473299d856b220e18efe6ec8",
+      "kind": "strand",
+      "spawnedAt": "2026-12-23T20:35:25Z",
+      "begunAt": "2026-12-23T20:35:25Z",
+      "endedAt": "2026-12-23T20:39:51Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-peer-list-both-ways",
+        "status": "done",
+        "head_sha": "542b4ec3c04caa6a9d036104af270a6d406a9c0c",
+        "deviations": [
+          "internal/peercli/list.go"
+        ]
+      },
+      "cardShas": [
+        "542b4ec3c04caa6a9d036104af270a6d406a9c0c"
       ]
     },
     "2": {
@@ -1475,6 +1502,16 @@
       "strandName": "ly:peer-join-and-roles:weaver",
       "outcome": "done",
       "beganAt": "2026-12-23T20:30:50Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/13-peer-list-both-ways-a1.yaml",
+      "strandGuid": "71ae307abdc6dcf22237b23ddbd080a0",
+      "strandName": "ly:peer-join-and-roles:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-23T20:35:25Z"
     }
   ],
   "batchEnds": {
@@ -1482,6 +1519,7 @@
     "10": "dcca9435d2b279f7ffe04802662d436f88d7d0f8",
     "11": "c704e96843f3e8ec89acdc6b7a90a26495ad7e38",
     "12": "b33b833fcdd8427c473299d856b220e18efe6ec8",
+    "13": "542b4ec3c04caa6a9d036104af270a6d406a9c0c",
     "2": "0aede586e6df323bbcc483eb09941f4d76647a6c",
     "3": "696f4ba87e938e30751f1b01965c6bef4d565da3",
     "4": "87cbeba4009909e63bb521972eecb838edcd3795",
@@ -1491,5 +1529,5 @@
     "8": "9b4b9c1026e3bc1ca54c117a0207d853bd66c1ae",
     "9": "cabfd5d3434893fc61704c02002aa062cbe9264d"
   },
-  "lastEnd": "b33b833fcdd8427c473299d856b220e18efe6ec8"
+  "lastEnd": "542b4ec3c04caa6a9d036104af270a6d406a9c0c"
 }

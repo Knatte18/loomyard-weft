@@ -228,3 +228,18 @@ Reads:
 - `lymnet/peerservice/mail.go` lines 36-55: MachineMail, whose Deliver takes trustOrch
 - `lymnet/peerservice/mail.go` lines 174-217: takeLetter and trustsOrch, which reads the record per letter
 - `internal/creelengine/machineinbound.go`: MachineMail with TrustOrch, and DeliverMachine with the trust rule per carrier
+
+## Batch 13-peer-list-both-ways, attempt 1
+
+Card 13 is commit 542b4ec3c. The card gate passed before the commit and again on head_sha.
+The gate's cold fixer reworded comments in peercli and viewcli doc.go only.
+TestPeerLinkFlows, the other gatecli farm flows and the cmd/lym guards the gate names as not run were not run for this card.
+Departure from the card's list of causes: a peer linked over SSH alone also bars "runs taken here", not only "runs sent there",
+since D14 asks for the runs possible each way and no run passes over an SSH link.
+Blocked machines moved from the peers list of `lym peer list` to a top-level `blocked` list.
+The farm panel lists no peer of a record that has not joined.
+
+Reads:
+- `internal/peercli/runs.go`: peerRuns, linkBar, linkCause and the cause texts and commands shared with list.go
+- `internal/peercli/list.go` lines 35-180: runList and the fields of its output, causeText
+- `internal/viewcli/farm.go` lines 40-68: servesText and readPeers, the farm panel's peer rows
