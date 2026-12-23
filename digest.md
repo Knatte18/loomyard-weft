@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:18:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:18:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 no-llm-line-in-commits
 
+- 12-23 07:18 board-write by ly:orch: changed T7 no-llm-line-in-commits: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this one is small and gates locally
 - 12-23 07:18 board-write by ly:orch: changed T7 no-llm-line-in-commits: run_settings, because The farm is away, so this small run gates on Neve
 - 12-23 06:27 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, brief, labels, profile solid → light, title, touches, because operator, 2026-12-22: no git commit hook; use the shell guard lym already has
 - 12-22 21:49 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, because restore a lost line break in the body
