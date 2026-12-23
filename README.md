@@ -71,7 +71,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **tmuxrec: remove the session-ends recording that no test outside the package plays** | [`cut-landing-pr-c-followup-fb9ab2`](design-cut-landing-pr-c-followup-fb9ab2.md) | darn · light | starting · Worktree-Create | neve |  | 36m<br>24m | testkit |
+| T4 | **tmuxrec: remove the session-ends recording that no test outside the package plays** | [`cut-landing-pr-c-followup-fb9ab2`](design-cut-landing-pr-c-followup-fb9ab2.md) | darn · light | starting · Seed-Child | neve |  | 37m<br>24m | testkit |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 
@@ -81,7 +81,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **A run's second stop posts the first stop's question**<br>• After a resume, the post for a new halt at Finalize repeated the question and options of the settled one | [`stop-question-stale`](design-stop-question-stale.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 24m<br>24m | shed, loom |
+| T11 | **A run's second stop posts the first stop's question**<br>• After a resume, the post for a new halt at Finalize repeated the question and options of the settled one | [`stop-question-stale`](design-stop-question-stale.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 25m<br>24m | shed, loom |
 
 ### Layer A (2)
 
@@ -106,7 +106,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A repository with no Go package yet fails the finalize gate**<br>• go vet ./... exits 1 when no package exists, so a new Go repository cannot land its first docs task | [`gate-no-go-package`](design-gate-no-go-package.md) | darn · solid | T32<br>T5<br>T28<br>T29<br>T31<br>S1 |  |  | 24m<br>24m | gate, landing, profiles |
+| T9 | **A repository with no Go package yet fails the finalize gate**<br>• go vet ./... exits 1 when no package exists, so a new Go repository cannot land its first docs task | [`gate-no-go-package`](design-gate-no-go-package.md) | darn · solid | T32<br>T5<br>T28<br>T29<br>T31<br>S1 |  |  | 25m<br>24m | gate, landing, profiles |
 
 ### Draft (1)
 
