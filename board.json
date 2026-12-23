@@ -533,9 +533,7 @@
       "issues": [
         536
       ],
-      "depends_on": [
-        "tent-out-5-rest"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first",
       "body": "Agents write many comments that say how another package, tool or caller behaves.\nThey go stale when that other part changes, a later agent trusts them, and one change of behaviour forces comment edits across the repository.\nFrom GitHub issue #536, and step 4 of the plan in #537.\n\nMeasured on `528af50ab`, Go files without tests:\n\n- 149,628 comment lines against 464,093 code lines, about one to three.\n- 559 comment blocks longer than 15 lines, 379 of them outside `doc.go`.\n  The longest, `internal/dobbyengine/doc.go`, is 999 lines.\n\nScribe holds the rule: a docstring on every function, type and file says WHAT it does and never HOW,\nand names no other package, tool or caller.\nNothing in Loomyard enforces it: `lym loom lint-comments` checks wrapped breaks and line length only,\nand `docs/code-comment-conventions.md` says no mechanical check of the cross-reference rule exists.\n\n## What to do\n\n1. Add a length check to `lint-comments`: a finding for a new or grown comment block over a fixed number of lines,\n   `doc.go` included with a limit of its own.\n2. Add a check that does not wait for `quarry`: a finding for a new comment line that names another package or tool of the repository.\n3. Cut the existing comments to the rule, one package first.\n   Let a program pick the comments over the limit or naming another package, and leave the rest alone.\n   An earlier rewrite of every comment took thousands of agents; this must not become another.\n\nItems 1 and 2 are a task of their own, and item 3 follows it.\nItem 3 comes after the tenting code is gone, so nobody rewrites comments on code that is about to go.\n\n## The operator decides\n\nWhether item 3 covers every docstring in the repository or only the ones the checks pick.\nRecommended: only the picked ones, one package first, and a wider pass only if that package shows a need for it.\n",
@@ -563,56 +561,6 @@
       "body": "Removes every trace of tenter and tenting from Loomyard, in steps that can partly run in parallel, on Neve without the farm (operator, 2026-12-22).\nThe note tenting-removal holds the steps.",
       "created": "2026-12-22T15:24:02Z",
       "revised": "2026-12-22T15:24:02Z"
-    },
-    {
-      "id": 3240,
-      "handle": "T21",
-      "slug": "tent-out-5-rest",
-      "title": "Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "git",
-        "cli",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/tenting",
-        "internal/autorunfiles",
-        "internal/gitexec",
-        "internal/fabricengine",
-        "internal/githubclient",
-        "internal/creelengine",
-        "internal/creelcli",
-        "internal/loomcli",
-        "internal/hubgeom",
-        "internal/pairteardown",
-        "internal/gitrepo",
-        "cmd/lym",
-        "go.mod",
-        "go.sum",
-        "pattern",
-        "contracts",
-        "docs"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).\nThis task removes what is left of it.\n\n## Remove\n\n- `internal/tenting`, with its agent and host git policies, and `lym tenter`.\n- The host git policy and its requests in `internal/fabricengine`, `hostgit.go` and `hostgitrequest.go` included.\n- Every check of whether lym runs inside a tent, in `internal/gitexec`, `internal/githubclient`, `internal/creelengine`, `cmd/lym` and every other package that imports `internal/tenting`.\n- `internal/autorunfiles`, when nothing outside tenting uses it.\n- The tenter module's lines in `go.mod` and `go.sum`.\n- The passages on tents in docs, PATTERN entries, contracts, stencils and command help.\n\n## Rules\n\n- Delete; build nothing in its place. Each command keeps its behaviour outside a tent.\n- Keep what protects without a tent, as `docs/research/llm-code-run-unconfined.md` lists it:\n  `internal/gitexec`'s overrides of the hooks directory, `core.fsmonitor` and the programs a repository's config names;\n  the worktree config layer's refusal of executable and sourced-file keys;\n  `GOTOOLCHAIN=local` and `-mod=readonly`; and task worktrees opening in VS Code with no trust recorded.\n- A hub whose Bolt checkout still holds `_tenter/` works, and lym ignores the directory. The run leaves `_tenter/` itself alone.\n- Research records under `docs/research` and `docs/benchmarks`, and the design drawings, stay as they are.\n- Add no test that something is gone.\n- The removed code stays readable at the tag `before-tenting-removal`.\n\n## Steps outside the run\n\nAfter the landing the hub orch settles with the operator the removal of `_tenter/` from the Bolt checkout.\n\n## Done when\n\nThe tree builds, its gates pass, and a search for `tenter`, `tented` and `tenting` finds only history, research records and the retired config keys.",
-      "status": "done",
-      "created": "2026-12-22T15:37:44Z",
-      "revised": "2026-12-22T17:11:23Z",
-      "released": "2026-12-22T15:38:13Z",
-      "run_settings": {
-        "beam": {
-          "gate_host": "local"
-        }
-      },
-      "profile": "solid",
-      "project": "tenter-out-of-loomyard"
     },
     {
       "id": 3242,
@@ -655,34 +603,6 @@
       "revised": "2026-12-23T07:18:13Z",
       "released": "2026-12-23T07:18:21Z",
       "project": "peer-machines"
-    },
-    {
-      "id": 3249,
-      "handle": "T3",
-      "slug": "landing-fabric-cut-redo",
-      "title": "Design a proper test cut of the landing, fabric and git packages",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "testkit",
-        "landing",
-        "fabric",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built.",
-      "body": "## Goal\n\nDecide how the tests of the landing, fabric, teardown and git packages are cut properly, with production code that stays as simple as it is or gets simpler.\n\nOperator decision (2026-12-22): the first try, `test-cut-landing-fabric` (commit `77ef2fb2f`), was reverted, and this task designs its replacement.\nThe operator goes through the Sketch before anything is built from it.\nThe Sketch therefore waits for the operator's approval: it is not promoted before that, and its record says so.\n\n## Packages\n\n`internal/landingshed`, `internal/pairteardown`, `internal/fabriccli`, `internal/fabricengine`, `internal/fabriccore` and `internal/gitrepo`.\n\n`tent-out-1-exits`, `tent-out-4-sessions` and `tent-out-5-rest` remove the tenter code from these packages.\nTreat that code and its tests as gone, and let the building wait until those tasks have landed.\n\n## What went wrong the first time\n\n- It added about 6,100 net production lines and 3,600 net test lines.\n- It moved almost every small choice out, plain \"read, check, go on\" steps included, into about 100 new facts and answer types.\n- It turned straight code into loops: the core names the next read, the caller reads, fills a struct and asks again. `syncParent` in `internal/landingshed/finalize_dirtyparent.go` at that commit is the clearest case.\n- It deleted a narrow test only when a row or flow held everything the test asserted, call order and log lines included, so nearly all of them stayed beside the new ones.\n- Its own figures show tier1 git calls going up, not down.\n\n## What went well elsewhere\n\nCompare with the tasks of the same project that cut much and added little, and take their method where it fits:\n\n- `04c5428c0`, loom and plan: 9,809 net test lines fewer, 166 net production lines more.\n- `1c56e8f40`, the shed packages: 12,467 fewer, 1,336 more.\n- `302bda682`, webster: 9,098 fewer, 2,089 more.\n\nSay what those did that the first try here did not.\n\n## Constraints on the design\n\n- No loop where a pure function names the next read. Code that reads, checks and stops stays straight code.\n- A rule moves into a pure function only when it has several real outcomes that a table tests better than a flow.\n- A few broad tests over real git, not many narrow ones. No recorded or imitated behaviour in place of the real thing.\n- The narrow tests go in the same step that brings the broad test replacing them.\n- Name the narrow tests that must stay because they alone guard against lost work, a landing without its gate, a push to the wrong place or the removal of a pair in use. Every other narrow test may go, even when an assertion about call order, wording or a log line goes with it.\n- Each package ends with fewer test lines and no more git calls than before. A package where that cannot be reached is left untouched, with the reason. Set no percentage goal.\n- A net rise in a package's production lines needs its reason in the record.\n\n## What the record must hold\n\n- Per package: today's production lines, test lines and tier1 git calls; what is cut, what is kept and why; the broad tests that replace it; the rules that move, listed by name, with their outcomes; the expected direction of each figure.\n- The parts to build it in, each small enough for one `darn` task where that is possible. The operator prefers darn parts over arras parts. Name any part that needs a plan of its own, with the reason.\n- The order of the parts, and which can run at the same time.\n- One example, before and after, of a rule that moves and one of code that stays as it is, so the operator can judge the style.\n\n## Reading `77ef2fb2f`\n\nUse it as a reference for which rules exist and which narrow tests hold them: `docs/benchmarks/test-cut-landing-fabric.md` at that commit lists each kept test with its reason.\nTake no code from it as given.\n\n## Approved, with one more wait\n\nOperator decision (2026-12-23): the Sketch is approved and may be split now.\nThis replaces the statements above and in the record that it waits for the operator's approval.\n\nEvery first part of a package also waits for `test-cut-fault-study`, beside the waits D11 gives.\nThat study puts small faults into the packages cut earlier and judges whether the standard in D2 is safe.\nIf its verdict asks for a change to D2, the parts are changed before they are released.\n\nThe operator approves the split itself before it is filed.\n",
-      "status": "done",
-      "created": "2026-12-22T17:11:21Z",
-      "revised": "2026-12-23T07:17:37Z",
-      "released": "2026-12-23T07:17:37Z",
-      "project": "test-cut",
-      "discussed": true,
-      "record_body_sha256": "48e9a23594a61408e0ccd41f794185cdfe60a2b7fc302083d9b0f38d24e8fc69",
-      "motif_reason": "The operator ordered a motif on 2026-12-22: the first try added code where it should have cut, so the design is reviewed with the operator before anything is built."
     },
     {
       "id": 3250,

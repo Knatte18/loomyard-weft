@@ -2,8 +2,6 @@
 
 `comment-cleanup` · Note · enhancement, lint, docs
 
-Depends on: [`tent-out-5-rest`](design-tent-out-5-rest.md)
-
 Agents write many comments that say how another package, tool or caller behaves.
 They go stale when that other part changes, a later agent trusts them, and one change of behaviour forces comment edits across the repository.
 From GitHub issue #536, and step 4 of the plan in #537.
