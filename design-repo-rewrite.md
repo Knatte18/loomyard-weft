@@ -119,3 +119,16 @@ Check them against the new scribe skills first, which are not landed yet.
 - Rewriting any repository's code or docs.
   Loomyard's own rewrite waits for the new scribe skills, the farm and the test cuts of project `test-cut`.
 - Any change to scribe.
+
+## Operator decision (2026-12-23, after the walk-through)
+
+This Sketch is only the tool, and it is built at once. Running a rewrite with it is a separate `sampler` task, another time.
+
+The first version takes docstrings, comments and doc files only. Cut from the record before its raddle:
+
+- The rewrite of code and tests: the code campaign with its waves, the rename blocks and the repair blocks.
+- The comparison of models in the pilot. The operator chooses the model.
+- The finer ownership rules of `settle`.
+- D18 and D19, the two comment lint findings, which become an entry of their own.
+
+Everything else in the record stays.
