@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:41:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:41:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## cut-fabriccore-push-merge
+## T20 cut-fabriccore-push-merge
 
+- 12-23 16:41 board-write by operator: changed T20 cut-fabriccore-push-merge: record_body_sha256; replaced the decision record of T20 cut-fabriccore-push-merge
 - 12-23 16:41 settle by ly:RELAY: started an answerer for question #11141 from ly:cut-fabriccore-push-merge:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 16:38 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:48 board-write by ly:orch: changed T20 cut-fabriccore-push-merge: body, because fault study verdict: keep D2 with two additions
