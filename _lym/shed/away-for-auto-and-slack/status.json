@@ -1,12 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Darn-Write → stuck",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -68,6 +67,47 @@
       ],
       "budget_exempt": true,
       "stuck_cause": "gate-attempts"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/away-for-auto-and-slack/_lym/landing/summary.md",
+      "at": "2026-12-23T19:36:36Z",
+      "started_at": "2026-12-23T19:32:23Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T19:34:07.615702822Z",
+          "end": "2026-12-23T19:34:07.63284475Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T19:34:07.699258616Z",
+          "end": "2026-12-23T19:36:35.25828398Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T19:36:35.313271029Z",
+          "end": "2026-12-23T19:36:35.315611357Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T19:36:35.370785315Z",
+          "end": "2026-12-23T19:36:35.504862714Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T19:36:35.551266014Z",
+          "end": "2026-12-23T19:36:35.551389546Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {
