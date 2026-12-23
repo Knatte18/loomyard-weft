@@ -1,2 +1,0 @@
-# tapestry.yaml: the tapestry config module is now jacquard; its values live in jacquard.yaml.
-# The operator's "lym config reconcile --layer default --apply", run from the hub's prime worktree, removes this file.
