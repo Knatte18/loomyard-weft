@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "c4167163e0cf8c89758fdbdc3b160549c0e488ba",
+  "added_decisions": [
+    {
+      "title": "Approved; every part also waits for the fault study",
+      "digest": "33557830ca2f18ebaeecd25a01f327c8420570038dba066857391438be95a689"
+    },
+    {
+      "title": "Ten parts in place of fifteen",
+      "digest": "bd79c897293d287c24bc670bdcafef4d924aac1e4ce9c115b3c8e9dc26dedd31"
+    },
+    {
+      "title": "Measurement calls under D12, and D2 with the fault study's two additions",
+      "digest": "a41e576b5f008bea22ae7506145481d9e8ce93ec4fba6f35bedabf66b7403c85"
+    }
+  ]
+}
