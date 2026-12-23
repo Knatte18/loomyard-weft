@@ -1,40 +1,51 @@
-# Finalize a beam by itself once its pull request is merged
+# Land a beam on its own once its pull request is merged on GitHub
 
-After a beam's pull request was squash-merged on GitHub, `lym beam ready` refused the beam with "the parent branch holds commits the beam lacks".
-The only such commit was the beam's own squash commit, so the merge-in it asked for had an empty diff.
+Squash-merging a beam's pull request puts a commit on the parent branch that the beam does not have, although the trees can be equal.
+`lym beam ready` then refused and asked for a `lym beam merge-parent` with an empty diff.
+A beam merged on GitHub also waited for `lym beam ready`, and was merged with its parent and verified again before the landing was recorded.
 
 What changes:
 
-- `lym beam ready` asks for a merge-in only when merging the parent would change the beam.
-  It also passes a parent that has moved on, once the beam's recorded pull request is merged with every beam commit.
-- `Finalize` lands a beam whose work the parent's upstream already holds with no merge-in and no gate.
-  Under the parent lock it fast-forwards the local parent and records the landing.
-  This covers a merged recorded pull request that holds every beam commit,
-  and a beam with none recorded whose tree equals the upstream tip's.
-- The dobby that lands a beam now reads the recorded pull request.
-  Once GitHub merged it with every beam commit and nothing works under the beam, the dobby flags the beam ready and asks for its landing.
-  The ordinary landing then removes the pair and marks the project done.
+- `lym beam ready` refuses a parent only when merging it would change the beam.
+  It also passes any parent once the recorded pull request is merged into the parent branch with every beam commit.
+- The beam's dobby reads the recorded pull request about once a minute.
+  Once it is merged that way and nothing works under the beam, the dobby flags the beam ready and asks for its landing.
+  A refusal is posted as a landing notice.
+  A repeated landing request within a minute gets the same refusal from memory,
+  unless the ready flag changed or the beam stopped passing in between.
+- Finalize lands such a beam with no merge-in and no gate:
+  under the parent lock it fast-forwards the local parent to its upstream and records the landing.
+  A beam with no pull request recorded, whose tree equals the upstream tip's, lands the same way, also under `trail`.
+- A code branch that GitHub deleted after the merge does not stop that landing.
+- `pullrequest.Status` now carries the pull request's base branch and merge commit.
 
 Closes #528
 
 Design decisions:
 
-- The operator's merge on GitHub counts as their word for the whole landing, so no `lym beam ready` is needed after it.
-- A pull request merged without some beam commit is never finalized automatically; the beam stays with its orch.
-- The dobby runs the same checks as `lym beam ready`, a valid change description among them.
-  A refusal is posted once as a landing notice, and the landing is asked for again on later ticks.
-- The dobby keeps each reading of an unflagged beam's pull request for a minute, since its loop ticks more often than GitHub should be asked.
-- A landing through a beam's recorded pull request now makes one more status call to GitHub, before the parent lock is taken.
-- `beamLandReading` moved from `dobbydeps.go` to `dobbybeamland.go`, and the file-length ratchet entry is lowered to match.
+- A pull request merged into another branch, or without every beam commit, does not land the beam this way.
+- A merged pull request counts as landed only when the local parent, brought level with its upstream, holds the work.
+  It holds it by content or by having the merge commit as an ancestor.
+  Otherwise the ordinary landing merges it.
+- While the recorded pull request is still open, GitHub's state alone decides.
+  A parent whose tree already equals the beam's does not let the landing skip the merge then:
+  the beam lands by the merge of that pull request, after the usual merge-in and gate.
 
-Tests: `TestDobbyLandsABeamWhosePullRequestIsMerged` is new and covers the dobby's landing of an unflagged beam, which no test reached.
-The other cases are rows and assertions in existing tests.
-In `TestFinalize_PullRequest`, the rows that land with no merge assert the parent lock when the parent pair opens,
-since such a landing no longer reads the pull-request mode.
+To check by hand:
 
-To check by hand: squash-merge a real beam's pull request on GitHub and see the dobby land the beam. Only fakes stood in for GitHub here.
+- `landMergedBeam` in `internal/landingshed/finalize_mergedbeam.go`:
+  a merged recorded pull request must not be recorded as landed while the local parent lacks its work.
+  No test of its own covers a hub with pushes skipped, a parent with no upstream,
+  or a fetch that does not show the merge yet.
+- `syncForMergedBeam` in the same file and `originReconcile` in `internal/landingshed/finalize_owner.go`:
+  a head branch deleted by GitHub must not stop the automatic landing.
+  A later push of the beam's pair still targets the deleted branch; this is read from the code and has not been run.
+- No test covers the one-minute bound on repeated landing requests, or the dropping of a remembered refusal.
+- The doc comment of `judgeParentMerged` in `internal/beamcli/land.go` says a merged pull request passes
+  whichever branch took the merge.
+  That is wrong: `mergedWithEveryCommit` requires the beam's parent branch.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** beams
+**Blast radius:** landing
