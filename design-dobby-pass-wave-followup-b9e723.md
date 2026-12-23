@@ -1,6 +1,6 @@
 # Driver liveness record kept fresh during a long tool call
 
-`dobby-pass-wave-followup-b9e723` · Task · enhancement, dobby, batten · running · Code-Burler-Fix
+`dobby-pass-wave-followup-b9e723` · Task · enhancement, dobby, batten · running · Code-Bouncer
 
 The llm driver's liveness reading uses the --until-stop waiter's beat and the driver session's hook writes (events file and activity stamp). No hook on claude or codex fires while one tool call runs, so a driver handling a yield or loop error stop that runs a tool call longer than shedverbs.DriverBeatStale (for example a gate run) reads as not driving, and the dobby gives a probe pass at each probe tick until the call ends. Closing this needs a record that a running tool call keeps fresh, which is a design outside the engine hook files. The arbiter of run dobby-pass-wave-followup-a0c69b accepted this gap when it ruled finding F3 of round 1 at Code-Bouncer.
 
