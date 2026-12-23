@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:02:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:02:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-skips-run-beside-farm
+
+- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
+- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: touches, because Names the files the change needs, so it and card-gate-stale-fixer-reply, which changes other files of the package, can run at the same time
+- 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
 
 ## T28 peer-carried-farm-runs
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:02 board-write by ly:orch: changed T7 lint-static-limits-before-commit: depends_on, because Both change the tests of internal/gatecli/testcounts.go, and the gate gets faster first
 - 12-23 16:49 board-write by ly:orch: changed T7 lint-static-limits-before-commit: released, status draft → none, because operator approved the retro proposal
 - 12-23 16:49 board-write by ly:orch: created T7 lint-static-limits-before-commit (task), because operator said yes to retro proposal 3; card-gate-stale-fixer-reply changes testcounts.go and itself waits on the other two overlapping tasks
-
-## T2 farm-skips-run-beside-farm
-
-- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: touches, because Names the files the change needs, so it and card-gate-stale-fixer-reply, which changes other files of the package, can run at the same time
-- 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
 
 ## T11 cut-gatecli-tests
 
