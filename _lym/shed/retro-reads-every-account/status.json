@@ -1,12 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Darn-Write → stuck",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -68,6 +67,47 @@
       ],
       "budget_exempt": true,
       "stuck_cause": "gate-attempts"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/retro-reads-every-account/_lym/landing/summary.md",
+      "at": "2026-12-23T17:32:34Z",
+      "started_at": "2026-12-23T17:30:39Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T17:31:43.44515856Z",
+          "end": "2026-12-23T17:31:43.458789801Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T17:31:43.512693713Z",
+          "end": "2026-12-23T17:32:33.383896817Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T17:32:33.435832698Z",
+          "end": "2026-12-23T17:32:33.439218121Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T17:32:33.483390788Z",
+          "end": "2026-12-23T17:32:33.626915141Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T17:32:33.667114064Z",
+          "end": "2026-12-23T17:32:33.667286837Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {
