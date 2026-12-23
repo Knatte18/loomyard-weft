@@ -9911,3 +9911,4 @@
 {"time":"2026-12-23T18:51:20.445972217Z","id":"24c06f3d98f05a98","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-23T18:51:20.603788629Z","id":"056b97e9cfcc7ed7","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 1 batched events to the orch: 8f77ce69308d207b","why":""}
 {"time":"2026-12-23T18:52:28.313351137Z","id":"b83211956ac2013c","machine":"neve","actor":"ly:DOBBY","slug":"cut-gatecli-tests","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-23T18:54:44.694634112Z","id":"378ba3d8706ff985","machine":"neve","actor":"ly:RELAY","slug":"cut-gatecli-tests","kind":"settle","what":"started an answerer for question #11210 from ly:cut-gatecli-tests:darn","why":"an answerer reads the run's records before its question reaches the orch","class":"lym-settle"}

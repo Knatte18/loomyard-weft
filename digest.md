@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:52:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:54:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-gatecli-tests
 
+- 12-23 18:54 settle by ly:RELAY: started an answerer for question #11210 from ly:cut-gatecli-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 18:52 run-start by ly:DOBBY: started the run's first pass
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
