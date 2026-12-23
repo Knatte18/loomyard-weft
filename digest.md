@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## secret-files-in-code-commits
 
+- 12-23 18:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 18:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 18:21 settle by arbiter: circling accept: Code-Bouncer round 1, because F11 ruled: the gap of an agent's own plain git push is accepted for this task; the board entry allows leaving it open when reported, the change description reports it, and task run-agents-push-through-lym closes it. F1 and F2 are verified closed, the gate is green, and no fixer work is left.
 - 12-23 17:51 settle by tackler: driver restep at failed of Code-Burler-Review: tackler resume, to Code-Burler-Review
