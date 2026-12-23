@@ -1,6 +1,6 @@
 # lym rewrite: let the coordinator start its leads, ask how many, and check their skills
 
-`rewrite-leads-start-safely` · Task · enhancement, cli, stencil · draft
+`rewrite-leads-start-safely` · Task · enhancement, cli, stencil
 
 Depends on: [`rewrite-rate-from-pilot`](design-rewrite-rate-from-pilot.md)
 
