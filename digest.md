@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:27:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:31:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T6 farm-skips-run-b-followup-0332a0
-
-- 12-23 20:24 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: released, status draft → none, because its release condition holds: 03e5f4b2d is installed and the landing gates of cut-landing-pr-c-followup-fb9ab2 and stop-question-stale both passed on septim with it
-- 12-23 19:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-23 18:49 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: body, brief, depends_on, handle E2 → T6, kind note → task, labels, profile none → research, recipe none → darn, status none → draft, touches, because Triage mail 11208, option 1 of the triage agent: a measurement with no code to change, so darn with profile research; left a draft until the change is installed
-- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## script-entries
 
+- 12-23 20:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 20:24 run-start by ly:DOBBY: started the run's first pass
 - 12-23 20:24 board-write by ly:orch: changed T3 script-entries: handle S1 → T3, kind note → task, recipe none → raddle, released, because its motif run ended and left the approved Sketch; the raddle run splits it into parts and waits on nothing
 - 12-23 19:49 board-write by operator: changed S1 script-entries: handle T3 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
@@ -22,6 +16,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
+
+## T6 farm-skips-run-b-followup-0332a0
+
+- 12-23 20:24 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: released, status draft → none, because its release condition holds: 03e5f4b2d is installed and the landing gates of cut-landing-pr-c-followup-fb9ab2 and stop-question-stale both passed on septim with it
+- 12-23 19:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-23 18:49 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: body, brief, depends_on, handle E2 → T6, kind note → task, labels, profile none → research, recipe none → darn, status none → draft, touches, because Triage mail 11208, option 1 of the triage agent: a measurement with no code to change, so darn with profile research; left a draft until the change is installed
+- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## T11 stop-question-stale
 
