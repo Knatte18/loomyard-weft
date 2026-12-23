@@ -2,8 +2,6 @@
 
 `remove-webster` · Task · enhancement, webster, weaver, loom, shed · running · Darn-Write
 
-Depends on: [`test-cut-fault-study`](design-test-cut-fault-study.md)
-
 ## Wanted (operator, 2026-12-23)
 
 Remove Webster.

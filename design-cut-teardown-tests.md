@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-cut-teardown-tests.md)
 
-Depends on: [`test-cut-fault-study`](design-test-cut-fault-study.md)
-
 Filed from the Sketch `landing-fabric-cut-redo`.
 
 Takes: Parts T1 and T2 of D11, one part by the operator's decision of ten parts. Builds D4 whole. Of D9 it builds the pairRemover interface, whose one implementation is fabricengine.Topology. It states the tier1 and tier2 rows D12 asks of T1 and T2. The fake recordingRemover goes, so its row in docs/research/no-fake-other-modules/loom-landing.md, the outcome in no-fake-other-modules.md and its entry in docs/research/README.md are updated here. The wait D11 gives for tent-out-5-rest is met.

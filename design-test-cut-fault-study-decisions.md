@@ -2,8 +2,6 @@
 
 `test-cut-fault-study-decisions` · Note · feature
 
-Depends on: [`test-cut-fault-study`](design-test-cut-fault-study.md)
-
 The report is `docs/research/test-cut-fault-study.md`.
 The tests caught 50 of 60 small faults before the shed, webster and loom cuts, and 48 after them.
 That difference is too small to be a finding by itself, but one lost fault shows a real gap.

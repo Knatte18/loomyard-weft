@@ -321,37 +321,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 3251,
-      "handle": "T10",
-      "slug": "test-cut-fault-study",
-      "title": "Measure what the cut test suites no longer catch, with small faults put in on purpose",
-      "kind": "task",
-      "labels": [
-        "research",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "docs/research/test-cut-fault-study.md"
-      ],
-      "isolated": false,
-      "brief": "60 small faults in the shed, webster and loom packages, run against the tests before and after each cut",
-      "body": "## Question\n\nThe test cuts of project `test-cut` removed about 31,000 net test lines from the shed, webster and loom packages.\nThey were checked with lists of removed tests and by review; nobody has measured what the remaining tests no longer catch.\nPut small faults into the production code and count how many the tests catch before and after each cut.\n\nThe answer decides whether the standard in the Sketch `landing-fabric-cut-redo` (D2) is safe to use for the next cut,\nso this study lands before the parts of that Sketch start.\n\n## Setup\n\n| Group | Cut commit | Packages under `internal/` |\n|---|---|---|\n| shed | `1c56e8f40` | `shedadapters`, `loomshed`, `shedrecipe`, `shedengine`, `shedverbs`, `sheddriver` |\n| webster | `302bda682` | `websterengine`, `webstercli`, and `webstercore`, which exists only after the cut |\n| loom | `04c5428c0` | `loomcli`, `planparser`, `planglyph`, `loomrecipe`, `loomengine`, `burlerengine` |\n\n\"After\" is the cut commit, and \"before\" is its first parent.\nUse two bench pairs, one for each side, made as the bench rules say and moved from group to group.\nRemove both at the end. No fault is ever committed.\n\n## Faults\n\n- 20 faults per group, 60 in all.\n  In each group, 10 are critical: the break could lose work, land a change without its gate or review,\n  push to the wrong place, remove something in use, or corrupt a record or run state.\n  The other 10 are ordinary branches, refusals and values.\n- Choose and write down all 20 of a group from the production code alone, before opening any of its tests or the cut's list of removed tests.\n  Spread them over the group's packages by production size.\n- A fault is one small change a person could plausibly make: a turned condition, a skipped check, a wrong operand, a dropped error, a missed step.\n  It compiles and changes behaviour.\n- Each fault must fit both sides.\n  Where the cut moved a rule, put the same fault in the rule's place on each side.\n  Replace a fault that has no counterpart, and say so.\n\n## Runs\n\n- One `lym gate test` call per fault and side, over the packages of the group that can reach the faulty code, at tier0 and tier1.\n  Leave tier2 out and name the faults whose only guard could sit there.\n- One call per group and side without a fault, first, to know which tests already fail there.\n- A fault counts as caught only when a named test fails that passes without the fault.\n  The exit code alone proves nothing, since a budget or baseline can also fail the call.\n- For each critical fault caught before and missed after, one more call on the after side over the packages that import the faulty one,\n  since a broad flow elsewhere may catch it.\n\nCap: 60 faults, one repeat, and at most 150 gate calls in all, counting reruns after a crash.\nThe study starts no LLM session of its own beyond the writer's, and no trial program.\nThe writer makes and undoes each fault by hand with the edit tool, and writes no script for it.\nState the load during the calls; wait for no quiet machine.\nThe calls go to the farm, as the hub's gate setting says.\n\n## Report\n\n`docs/research/test-cut-fault-study.md`, with:\n\n- a table per group: caught before, caught after, split into critical and ordinary;\n- every fault caught before and missed after: the fault, the test that caught it, and whether that test was deleted, trimmed or rewritten;\n- every critical fault missed on both sides, which is a gap older than the cut;\n- for each lost critical fault, the row or assertion to add and the existing test it belongs in;\n- a verdict on D2 of the Sketch: keep it, or the change it needs.\n\nThe study fixes nothing itself.\nIt says plainly what 20 faults per group cannot show: a difference of one or two is no finding.\n",
-      "status": "done",
-      "created": "2026-12-23T07:14:52Z",
-      "revised": "2026-12-23T07:14:52Z",
-      "released": "2026-12-19T20:52:44Z",
-      "run_settings": {
-        "beam": {
-          "land_notice": "on"
-        }
-      },
-      "profile": "research",
-      "project": "test-cut"
-    },
-    {
       "id": 3252,
       "handle": "T16",
       "slug": "cut-gitrepo-dead-push-reads",
@@ -363,9 +332,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-cut-fault-study"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Parts G1 and G2 of D11, one part by the operator's decision of ten parts. Builds the gitrepo clauses of D9. Of D8 it builds the Reads, Parity and Tree stream flows with their rows that must survive, the removal of the tests of the dead push code, and the fate of TestCurrentSHA and the cache-count steps. The location test of PushLockPath drives PushCoalesced: rewrite it over PushRebaseFree or drop it under D2. childBodies in testmain_test.go loses its last user. TestGoGit_StandaloneRepo, TestMixedBackend_RepackBetweenCommitAndRead, TestUpstreamSHA and TestRemoteFetchRefspecs keep their names, or the part changes their mentions in PATTERN-gitrepo-client-boundary.md and PATTERN-single-repo-hub.md. TestObjectStore_ReleaseReturnsPackIndexMemory stays. The waits D11 gives for tent-out-5-rest and lym-long-lived-heap-cut are met; the latter landed as commit 7a855cdab. The hub orch holds the task as a draft until the verdict of test-cut-fault-study is read, and changes the part first if D2 changes.\nDelivers: Push, PushCoalesced, pushWithRebaseRetry, ErrPullRebaseFailed with its error type, and pushSleep are gone with their tests; fixtures publish through PushRebaseFree; shared fixtures stand in one helper file; the pinned entry and the comment on Push in cmd/lym/gitrepoboundary_test.go are gone; three broad flows hold the read side and the per-operation read tests are gone.\nExports: No production symbol is added. Test helpers only, used by the package's own tests.\n\nThe part changes these packages:\n\n- internal/gitrepo (about 480 changed lines)\n- cmd/lym (about 5 changed lines)\n",
@@ -416,9 +383,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-cut-fault-study"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part C1 of D11. Of D7 it builds the shared helpers with one walk driver, and the add, commit, checkout, clone, reconcile, records layout, warp binding, housekeeping, health and other small tables. Of D9 it builds the fields CodeHasOrigin and SeedDropped; internal/fabriccore/pairbranch_test.go sets CodeHasOrigin too, which D9 does not name. The helpers both parts use stand in takeover_test.go today and move to the helper file here. Of D6 it holds the one assignment removed in internal/fabricengine/pairbranch.go. The wait D11 gives for tent-out-5-rest is met. The hub orch holds the task as a draft until the verdict of test-cut-fault-study is read, and changes the part first if D2 changes.\nDelivers: One helper file with the walk driver the later part uses, the small tables at a row per outcome, and both fields gone.\nExports: No production symbol is added. The walk driver is a test helper of the package.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 400 changed lines)\n- internal/fabricengine (about 1 changed lines)\n",
@@ -458,33 +423,6 @@
       "record_body_sha256": "168018af58650c7d27ec2195c0a45a057b695eea4dccc833c1d56368f83d54ef"
     },
     {
-      "id": 3256,
-      "handle": "T22",
-      "slug": "cut-fabriccli-tier0",
-      "title": "fabriccli: trim the tier0 tests to the guards the package owns",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "test-cut-fault-study"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part F1 of D11. Of D5 it builds the tier0 rows of the kept table and the tier0 tests of the Goes list. The hub flows are left to cut-fabriccli-flows. The wait D11 gives for tent-out-5-rest is met.\nDelivers: The tier0 tests hold the anchor refusals, the role guard, the remover and the other guards D5 names, and nothing else.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/fabriccli (about 80 changed lines)\n\n\n## Changes to D2\n\n`docs/research/test-cut-fault-study.md` measured the earlier cuts and keeps the rule in D2 with these two additions.\nThey win over D2 and over any fate of a test that the record gives under it.\n\n1. D2 has a fifth risk: a record or a run state is written wrong.\n   A narrow test that alone guards against that stays, or its assertion moves into a kept flow.\n2. A refusal is judged once per verb that must make it, not once per rule:\n   a table over the pure rule does not show that a verb asks it.\n   Before you delete a test of a refusal, name the kept test that drives the same refusal through the same verb.\n   When a fake loses a field, do so for every test that set the field.\n\nWhere nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test.\n",
-      "status": "done",
-      "created": "2026-12-23T07:38:25Z",
-      "revised": "2026-12-23T15:47:52Z",
-      "released": "2026-12-23T14:01:55Z",
-      "profile": "light",
-      "project": "test-cut",
-      "discussed": true,
-      "record_body_sha256": "123c8a66bcf029422ce09c834ac4d5899b5d8cfa7ad55493403912a27fe862b3"
-    },
-    {
       "id": 3257,
       "handle": "T23",
       "slug": "cut-fabriccli-flows",
@@ -496,9 +434,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "cut-fabriccli-tier0"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part F2 of D11. Of D5 it builds the broad tests, the hub rows of the kept table and the hub tests of the Goes list, with the two unreachable-origin steps in TestCommand_PushAndSyncFlow.\nDelivers: The broad tests D5 names hold the package's wiring, and the other hub scenarios are gone.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/fabriccli (about 200 changed lines)\n\n\n## Changes to D2\n\n`docs/research/test-cut-fault-study.md` measured the earlier cuts and keeps the rule in D2 with these two additions.\nThey win over D2 and over any fate of a test that the record gives under it.\n\n1. D2 has a fifth risk: a record or a run state is written wrong.\n   A narrow test that alone guards against that stays, or its assertion moves into a kept flow.\n2. A refusal is judged once per verb that must make it, not once per rule:\n   a table over the pure rule does not show that a verb asks it.\n   Before you delete a test of a refusal, name the kept test that drives the same refusal through the same verb.\n   When a fake loses a field, do so for every test that set the field.\n\nWhere nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test.\n",
@@ -522,9 +458,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-cut-fault-study"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Parts T1 and T2 of D11, one part by the operator's decision of ten parts. Builds D4 whole. Of D9 it builds the pairRemover interface, whose one implementation is fabricengine.Topology. It states the tier1 and tier2 rows D12 asks of T1 and T2. The fake recordingRemover goes, so its row in docs/research/no-fake-other-modules/loom-landing.md, the outcome in no-fake-other-modules.md and its entry in docs/research/README.md are updated here. The wait D11 gives for tent-out-5-rest is met.\nDelivers: The three tier2 flows assert what D4 adds, the tables over fakes hold only rows that guard a risk, one tier0 table covers settleClaim, and removal calls the topology directly.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/pairteardown (about 235 changed lines)\n\n\n## Changes to D2\n\n`docs/research/test-cut-fault-study.md` measured the earlier cuts and keeps the rule in D2 with these two additions.\nThey win over D2 and over any fate of a test that the record gives under it.\n\n1. D2 has a fifth risk: a record or a run state is written wrong.\n   A narrow test that alone guards against that stays, or its assertion moves into a kept flow.\n2. A refusal is judged once per verb that must make it, not once per rule:\n   a table over the pure rule does not show that a verb asks it.\n   Before you delete a test of a refusal, name the kept test that drives the same refusal through the same verb.\n   When a fake loses a field, do so for every test that set the field.\n\nWhere nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test.\n",
@@ -550,7 +484,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "test-cut-fault-study",
         "landing-solo-paths-and-outage",
         "beam-ready-own-squash-merge"
       ],
@@ -895,9 +828,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-cut-fault-study"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/websterengine",
         "internal/webstercli",
@@ -931,9 +862,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "test-cut-fault-study"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Two additions to D2 before the next test cut, and test rows for gaps the study found.",
       "body": "The report is `docs/research/test-cut-fault-study.md`.\nThe tests caught 50 of 60 small faults before the shed, webster and loom cuts, and 48 after them.\nThat difference is too small to be a finding by itself, but one lost fault shows a real gap.\n\nDecisions it asks for:\n\n1. **D2 of `landing-fabric-cut-redo`: keep it, with two additions, before the `cut-*` drafts are released.**\n   - Add a fifth risk beside W, G, P and U: a record or a run state is written wrong.\n     The one critical fault that was lost is such a break, and none of the four letters names it.\n   - Judge a refusal once per verb that must make it, not once per rule.\n     Before a test is deleted, name the kept test that drives the same refusal through the same verb.\n     When a fake loses a field, do so for every test that set the field.\n2. **Close the gap webster's cut left: no test holds that `RecordBatch` refuses during a merge.**\n   Give the fake git in `internal/websterengine/gitfake_test.go` its merge-in-progress answer back.\n   Add a row to `TestRecordBatch_ParentMovedHead` and one to `TestRecoverBatch_SecondCall`.\n   The `recover-batch` half comes from reading, not from a run.\n3. **Decide whether to close critical gaps older than the cuts.**\n   - `RestorePlan`: no test has a corrupt kept copy (`TestRestorePlan`).\n   - The Finalize goto guard: no test has exactly one dirty path (`TestFinalizeDirtGuard`).\n     Finalize refuses the same dirt itself.\n   - The delete-order check: no test has an unreadable answer (`TestLaterDeleteReferences`).\n   - Parent locks of other processes: `Store.Release` compares the owner again, so this one can stay as it is.\n\n`accept-audit`'s `next` field also lost its tests, but webster's cut names that loss itself, so it asks for no decision.\n",
@@ -958,7 +887,6 @@
         "dobby-pass-wave-followup-ac39a7",
         "cut-fabriccore-small-tables",
         "cut-fabriccore-push-merge",
-        "cut-fabriccli-tier0",
         "cut-fabriccli-flows"
       ],
       "touches": [
