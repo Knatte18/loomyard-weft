@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T13:57:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:58:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-a0c69b
+
+- 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
+- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -30,14 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 farm-window-says-nothing
 
 - 12-23 13:55 board-write by ly:orch: created B1 farm-window-says-nothing (note), because the operator could not tell whether the farm ran (2026-12-23)
-
-## dobby-pass-wave-followup-a0c69b
-
-- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
 
 ## session-windows-and-env
 
@@ -398,7 +399,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 14:23 board-write by ly:orch: changed T7 decision-rule-at-describe: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
 - 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: recipe none → darn, touches, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 - 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: handle B1 → T7, kind note → task, status none → draft, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
-- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
 
 ## F2 tent-commit-mailbox
 
@@ -416,22 +416,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## model-bench-5-6
 
 - 12-22 14:11 landing by ly:DOBBY: model-bench-5-6: landed as 4ee68c510d97
-
-## B4 session-span-gaps
-
-- 12-22 13:58 board-write by ly:orch: created B4 session-span-gaps (note), because Found by the Opus 5.6 review in the bench and confirmed by its judge, still on main
-
-## E2 paused-run-window-after-restart
-
-- 12-22 13:58 board-write by ly:orch: created E2 paused-run-window-after-restart (note), because The operator could not see the held runs after the restart and was promised a fix
-
-## B3 viewer-left-on-empty-shell
-
-- 12-22 13:58 board-write by ly:orch: created B3 viewer-left-on-empty-shell (note), because The operator saw empty windows for working bench agents and was promised a fix
-
-## B2 price-table-lacks-5-6
-
-- 12-22 13:58 board-write by ly:orch: created B2 price-table-lacks-5-6 (note), because Found while benching the 5.6 models, which are now the standard
 
 ## Events with no entry
 
@@ -467,8 +451,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 14:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 14:11 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; removed T7 prime-of-hub-picks-foreign-clone; removed T10 model-bench-5-6
 - 12-22 14:10 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:58 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
-- 12-22 13:58 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
-- 12-22 13:58 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
-- 12-22 13:58 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 
