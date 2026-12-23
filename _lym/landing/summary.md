@@ -1,48 +1,52 @@
-# Say what a cost finding, tier refusal and plan check rest on
+# Say in gate output what agents had to rerun to learn
 
-Three gate outputs left an agent to work out, with an extra run, what the output could have said.
+Three outputs left an agent guessing, and each cost an extra run to work out.
 
 Closes #519
 Closes #516
 Closes #532
 
-## Cost findings
+## Cost findings name their baseline
 
-- A cost finding now names, for each rise, the tier, machine, landing commit and day its baseline was measured at,
-  and what the newest landing measured of the same figure.
-  A CPU time is compared only with a landing measured on the same machine.
-- When no such figure is recorded, the finding says how the parent branch's session measures one.
-- The baseline record gains `counts_source`, `cpu_source` and `landed`.
-  `lym gate report` shows them inside each baseline.
+A cost finding from `lym gate test` now says, for each rise, on which machine, at which landing commit and on which day
+the baseline was measured, and what the newest landing measured of the same figure.
+That lets a reader tell the change's own share of a rise from what the parent branch already carries.
+A CPU time is compared only with a landing measured on the run's own machine.
+When no landing figure is recorded, the finding says how the parent branch's session measures one.
 
-## Tiers that take no targets
+To support this, each package baseline records three new keys:
+`counts_source` (per judged count), `cpu_source` (per machine) and `landed` (the newest landing's measurement per machine).
+A baseline recorded before this change names no source for its counts until a landing lowers them,
+and a CPU time from before it names no day until a landing lowers it.
+Where a cost finding and the budget line say the branch lacks a landing,
+they now say that it lowered a cost baseline of the package, not necessarily the one that rose.
 
-- The refusal of explicit targets already offered a filter after `--`.
-  For a `vstest` tier it now also gives `--logger "console;verbosity=detailed"`,
-  which prints a passing test's own output.
-- `lym gate test --help` states both rules.
-  To stay within the help text's size cap, it loses one example, the line on `--wait`, which the flag's own help covers,
-  and the reason for re-running a call in a turn of its own.
+## Passing test output and tiers without targets
 
-## Plan check
+The `lym gate test` help now says that a tier taking no targets selects tests by a filter after `--`,
+and that vstest shows a passing test's output only with `--logger "console;verbosity=detailed"` there.
+The refusal of targets that no tier takes names the same logger words for a vstest tier.
+No separate flag for showing that output was added.
 
-- `lym loom validate-plan` waits for a gate slot up to the keep-warm cap of the calling role, 250 seconds by default,
-  instead of one minute.
-- When the type load fails, for want of a slot or for any other cause,
-  the result holds an informational `reference-scan-only` finding.
-  It names the cause and says that the weaker import-path scan judged
-  `caller-uncovered` and `delete-before-reference`.
-  It never blocks a plan, and it appears also when the scan found nothing.
+## The plan check waits longer and says when it is weaker
 
-## Design decisions
+The type load behind `caller-uncovered` and `delete-before-reference` waited one minute for a gate slot.
+In `lym loom` it now waits up to the calling role's keep-warm cap, or the default await cap for a role that has none.
+The loads of one `validate-plan` or `join-parts` call share that wait.
+A run's own plan checks get the same bound for each load.
 
-- The type load still takes a slot, since every gate build or test must hold one.
-- The longer wait applies to the index `lym loom` builds for its own plan checks.
-  The Webster and Weaver indexes keep the one-minute wait, and they report the new finding too.
-- There is no new flag for passing tests' output: the words go to the test runner, and the refusal and help now give them.
-- Baselines recorded before this change name no source.
-  Until a landing measures the package again, a finding names the landing that last lowered the figure, if any,
-  or says that the record names none.
+When the load fails, gets no slot or returns no type information,
+the plan now carries an informational `reference-scan-only` finding, so a pass by the import-path scan alone is visible.
+A load that returns no type information was not treated as a failure before.
+
+The plan stencils now give these calls a 10-minute or engine foreground timeout, to cover the longer wait,
+and the plan format block says to rerun once on `reference-scan-only` and then go on.
+
+## Check by hand
+
+- One source recorded for all four judged counts would name the wrong measurement for a count that was set earlier.
+  Check that `CountsSource` in `internal/gateslot/baseline.go` and `riseOrigins` in `internal/gatecli/ratchet.go`
+  name each count's own measurement.
 
 ## Merge danger
 
