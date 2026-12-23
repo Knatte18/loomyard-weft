@@ -2,6 +2,8 @@
 
 `rewrite-trial-rest` · Task · enhancement · draft
 
+Depends on: [`deploy-for-rewrite-pilot`](design-deploy-for-rewrite-pilot.md)
+
 ## Goal
 
 Finish the pilot of `lym rewrite` with the operator, and end with the settings they approve for the rewrite of the whole repository.
@@ -10,12 +12,6 @@ You are the coordinator: the operator works with you in this pane.
 Read `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else;
 the path starts at the hub, the directory this worktree lies in.
 It is your whole instruction for the rewrite, but for the scope and the settled points below.
-
-## When to release
-
-Release this task once the installed lym holds `4c5459cd0`, the landing of `rewrite-worker-points`:
-the new points and each round's own default rate come from the installed binary.
-A wait on the board cannot express that, since the landing comes before the install.
 
 ## Settled with the operator in the first pilot, `rewrite-trial`
 
