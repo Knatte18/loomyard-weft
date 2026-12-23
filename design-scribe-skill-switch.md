@@ -1,6 +1,6 @@
 # Switch the language presets and hub configs to the new scribe skill names
 
-`scribe-skill-switch` · Task · enhancement, profiles, reconcile, stencil, docs · running · Preflight
+`scribe-skill-switch` · Task · enhancement, profiles, reconcile, stencil, docs · running · Record-Write
 
 Depends on: `scr:skills-new-texts`
 
