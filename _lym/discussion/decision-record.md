@@ -36,4 +36,11 @@ Provenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md, test-cut-cli-misc/
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - failed-format-commit-leaves-files-dirty (class design, severity MEDIUM, open in rounds 1)
+  - unasked-formatter-change-not-put-back (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
