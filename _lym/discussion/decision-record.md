@@ -44,3 +44,9 @@ There is no target in seconds and none in deleted lines.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-5e703f -->
+- Ruled by arbiter on 2026-12-23, on finding F2, at round 1 at Code-Bouncer of run cut-gatecli-tests: Accept the gap and keep the code: the live farm flows already share one farm per group, and commit 34b2b4896 split them over two farms on purpose because one farm made one long serial flow; the change description gives this as the reason the live farm tests are left alone, in place of other work changing the same files.
+<!-- /lym:ruling arbiter-r1-5e703f -->
