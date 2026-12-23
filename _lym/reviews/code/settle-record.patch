@@ -1,0 +1,2466 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 3cdad3f17..23c66f37c 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -35,12 +35,12 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/creelengine/verbs.go":           1324,
+ 	"internal/driftengine/verify.go":          1314,
+ 	"internal/fabricengine/destroy.go":        2624,
+-	"internal/fabricengine/pushclassified.go": 1036,
++	"internal/fabricengine/pushclassified.go": 1035,
+ 	"internal/landingshed/finalize.go":        1542,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            1914,
+ 	"internal/loomcli/landingdeps.go":         1055,
+-	"internal/loomcli/wiring.go":              1510,
++	"internal/loomcli/wiring.go":              1505,
+ 	"internal/orchcli/start.go":               1016,
+ 	"internal/orchengine/watcher.go":          1145,
+ 	"internal/planparser/validate.go":         1425,
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index ee98fd9b9..4fe4b76d7 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -58,7 +58,7 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"StageTrackedChanges",
+ 	"NewPathsIn",
+ 	"HeadBranchThroughGit",
+-	"AddedFilesInCommits",
++	"AddedPaths",
+ 	"FirstParentSHAs",
+ 	"FirstParentPathCommits",
+ 	"FirstParentMessagesContaining",
+diff --git a/contracts/specs/implementer-spec.md b/contracts/specs/implementer-spec.md
+index f9b12a052..d152f9a38 100644
+--- a/contracts/specs/implementer-spec.md
++++ b/contracts/specs/implementer-spec.md
+@@ -48,7 +48,6 @@ The plan writer writes a flat plan and never groups its cards.
+ A Stuck reason follows [refusal-spec.md](refusal-spec.md).
+ A fault in Weaver's own config is a Stuck the operator fixes before re-stepping the row.
+ A `batcher.yaml` that does not resolve, or a `weaver.batch_profile` naming no profile in it, is such a fault.
+-A batch whose commits add a secret file is a Stuck for the run's parent, also when a later commit deletes the file.
+ 
+ ## See also
+ 
+diff --git a/internal/battencli/rig_test.go b/internal/battencli/rig_test.go
+index 0cae27e9c..068fe2f4b 100644
+--- a/internal/battencli/rig_test.go
++++ b/internal/battencli/rig_test.go
+@@ -256,7 +256,6 @@ var intentionallyNil = map[string]string{
+ 	"WeaverDeps.Reed":                     "loom-only seam, batten runs no weaver",
+ 	"WeaverDeps.CommitRecords":            "loom-only seam, batten runs no weaver",
+ 	"WeaverDeps.RecordsHead":              "loom-only seam, batten runs no weaver",
+-	"WeaverDeps.SecretPaths":              "loom-only seam, batten runs no weaver",
+ 	"WeaverDeps.Geom.Index":               "loom-only seam, batten runs no weaver",
+ 	"WeaverDeps.Geom.VerifyHold":          "loom-only seam, batten runs no weaver",
+ 	"RunState.StateHistory":               "loom-only seam, batten runs no weaver",
+diff --git a/internal/fabriccli/weft_verbs.go b/internal/fabriccli/weft_verbs.go
+index 22b55e446..8a510b5ff 100644
+--- a/internal/fabriccli/weft_verbs.go
++++ b/internal/fabriccli/weft_verbs.go
+@@ -234,6 +234,9 @@ The push is plain and rebase-free, never a force, and waits for a push already
+ running under fabric's push lock.
+ A side the remote rejects is reported as an error naming that side, after the
+ other side has been pushed.
++A push of the warp branch is refused when a commit origin lacks adds a secret
++file, also when a later commit deletes it: a file matching a pattern lym ships or
++one fabric.secret_paths adds. The error names each commit, file and pattern.
+ In the hub's prime only the records side is pushed, because the prime's code
+ branch is the operator's parent branch: when it has unpushed commits the
+ envelope carries code_push_skipped, naming the branch, and the operator pushes it.
+diff --git a/internal/fabriccore/action.go b/internal/fabriccore/action.go
+index 4b414b60b..7d7f1d6be 100644
+--- a/internal/fabriccore/action.go
++++ b/internal/fabriccore/action.go
+@@ -376,6 +376,8 @@ type Produced struct {
+ 	Committed bool
+ 	// Tag is the set-aside tag a Local ActionTag made, or the owner archive tag an ActionOwnerArchive pushed.
+ 	Tag string
++	// WithheldTag is the owner archive tag an ActionOwnerArchive kept on this machine over a secret file.
++	WithheldTag string
+ 	// Landing is the snapshot the landing flow of an ActionTakeoverLand ended on.
+ 	Landing *Snapshot
+ 	// LinksRemoved counts the links an ActionWorktreeRemove of a pair's code worktree swept.
+diff --git a/internal/fabriccore/commit.go b/internal/fabriccore/commit.go
+index f73a98953..62049b6db 100644
+--- a/internal/fabriccore/commit.go
++++ b/internal/fabriccore/commit.go
+@@ -7,7 +7,6 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"slices"
+-	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ )
+@@ -132,13 +131,9 @@ func CommitRule(snapshot Snapshot) Answer {
+ 
+ // secretRefusal refuses a commit that would add the secret files of facts, naming each with its pattern.
+ func secretRefusal(facts CommitFacts) *Refusal {
+-	items := make([]string, len(facts.SecretHits))
+-	for i, hit := range facts.SecretHits {
+-		items[i] = fmt.Sprintf("%s (pattern %s)", hit.Path, hit.Pattern)
+-	}
+ 	return &Refusal{
+ 		Reason: fmt.Sprintf("fabricengine: refusing to commit %s: each matches a secret-file pattern lym ships or fabric.yaml's %s adds",
+-			strings.Join(items, ", "), facts.SecretKey),
++			describeSecretHits(facts.SecretHits), facts.SecretKey),
+ 		WayForward: "way forward: delete each named file or move it out of the repository, then commit again",
+ 	}
+ }
+diff --git a/internal/fabriccore/doc.go b/internal/fabriccore/doc.go
+index b501e926f..599fe2171 100644
+--- a/internal/fabriccore/doc.go
++++ b/internal/fabriccore/doc.go
+@@ -23,6 +23,7 @@
+ // So are the rules of a side's push.
+ // They decide the transport retry, the lookup of the branch on origin and the retry of a rejection.
+ // They also class a failure and word the refusal of a board that was never seeded onto origin.
++// They refuse a code push whose commits add a secret file, also when a later commit deletes it.
+ //
+ // So are the rules of a pair's origin record and of its beam mark.
+ // They decide whether the record is marked as a beam's and whether another pair's record is read.
+diff --git a/internal/fabriccore/failedpush.go b/internal/fabriccore/failedpush.go
+index 0afc33968..1996cc853 100644
+--- a/internal/fabriccore/failedpush.go
++++ b/internal/fabriccore/failedpush.go
+@@ -101,6 +101,8 @@ func FailedPushWayForward(f fabriclayout.FailedPush, dirs VerbDirs) string {
+ 		return RewoundWayForward(f.RepoPath, f.Branch, f.OriginHead, f.Commits, dirs)
+ 	case fabriclayout.PushFailureAnchorChange, fabriclayout.PushFailureHeldBack:
+ 		return f.WayForward
++	case fabriclayout.PushFailureSecretFile:
++		return fmt.Sprintf("%s; then run %s", SecretFileWayForward(f.RepoPath), PushStep(f, dirs))
+ 	case fabriclayout.PushFailureTeardownLock:
+ 		return fmt.Sprintf("the push retries once the removal or push holding the pair's teardown lock lets go, so run %s again then, "+
+ 			"or end the stuck child whose pid `lym tender status` lists", PushStep(f, dirs))
+diff --git a/internal/fabriccore/handover.go b/internal/fabriccore/handover.go
+index 86a791d01..26dc12312 100644
+--- a/internal/fabriccore/handover.go
++++ b/internal/fabriccore/handover.go
+@@ -34,7 +34,7 @@ type OwedTipFacts struct {
+ 	CodeBranch string
+ 	// OriginTip is origin's tip of the code branch, empty when origin lacks the branch.
+ 	OriginTip string
+-	// Held reports that this repository holds Tip.
++	// Held reports that this repository holds Tip and that pushing it publishes no secret file.
+ 	Held bool
+ 	// HoldsRead reports that OriginHolds, whether origin's tip contains Tip, was read.
+ 	HoldsRead   bool
+@@ -65,6 +65,8 @@ type ParentAheadFacts struct {
+ 	// ParentsRead reports that Parents, the parent count of the one foreign commit, was read.
+ 	ParentsRead bool
+ 	Parents     int
++	// Withheld reports that a push of Tip would publish a secret file.
++	Withheld bool
+ }
+ 
+ // Foreign returns the commits beyond the upstream that the pair's tip does not hold.
+@@ -137,7 +139,7 @@ func HandOverRule(snapshot Snapshot) Answer {
+ 	}
+ 	if !ran(ActionNoticePost, "") {
+ 		return Answer{Actions: []Action{
+-			{Kind: ActionNoticePost, Message: handOverNoticeLine(facts, handOverTags(snapshot)), Ref: "hand-over/" + facts.Slug, Slug: facts.Slug},
++			{Kind: ActionNoticePost, Message: handOverNoticeLine(facts, handOverTags(snapshot), withheldTags(snapshot)), Ref: "hand-over/" + facts.Slug, Slug: facts.Slug},
+ 			{Kind: ActionHandOverMarkWrite, Slug: facts.Slug, Ref: facts.Machine, Message: facts.At},
+ 		}}
+ 	}
+@@ -210,13 +212,14 @@ func handOverOwedTip(snapshot Snapshot) Answer {
+ // Either no commit beyond the upstream is foreign to the pair, or the one foreign commit is the branch's tip and a merge.
+ // A branch holding another run's landing beyond the upstream is left alone.
+ // That holds even when the pair's tip contains the landing, as it does after the pair merged its parent in.
++// A branch whose tip would publish a secret file is left alone too, since its reset needs the tag on origin.
+ func handOverParent(facts HandOverFacts) Answer {
+ 	parent := facts.Parent
+ 	read := Answer{Phase: PhaseUnderLock, Read: []Field{FieldParentAhead}}
+ 	if !parent.Read {
+ 		return read
+ 	}
+-	if parent.Tip == "" || !parent.HasUpstream || parent.Upstream == parent.Tip || len(parent.Ahead) == 0 || len(parent.OtherLandings) > 0 {
++	if parent.Tip == "" || !parent.HasUpstream || parent.Upstream == parent.Tip || len(parent.Ahead) == 0 || len(parent.OtherLandings) > 0 || parent.Withheld {
+ 		return Answer{}
+ 	}
+ 	switch foreign := parent.Foreign(); len(foreign) {
+@@ -258,8 +261,19 @@ func handOverTags(snapshot Snapshot) []string {
+ 	return tags
+ }
+ 
+-// handOverNoticeLine words the one notice a hand-over posts, naming the tags it pushed.
+-func handOverNoticeLine(facts HandOverFacts, tags []string) string {
++// withheldTags returns the owner archive tags the hand-over kept on this machine over a secret file.
++func withheldTags(snapshot Snapshot) []string {
++	var tags []string
++	for _, outcome := range snapshot.Outcomes {
++		if outcome.Class == OutcomeDone && outcome.Produced.WithheldTag != "" {
++			tags = append(tags, outcome.Produced.WithheldTag)
++		}
++	}
++	return tags
++}
++
++// handOverNoticeLine words the one notice a hand-over posts, naming the tags it pushed and the ones it withheld.
++func handOverNoticeLine(facts HandOverFacts, tags, withheld []string) string {
+ 	tips := "are archived"
+ 	if facts.Review {
+ 		tips = "stay on this machine"
+@@ -268,6 +282,9 @@ func handOverNoticeLine(facts HandOverFacts, tags []string) string {
+ 	if len(tags) > 0 {
+ 		line += " under " + strings.Join(tags, ", ")
+ 	}
++	if len(withheld) > 0 {
++		line += "; " + strings.Join(withheld, ", ") + " stays on this machine alone, since pushing it would publish a secret file"
++	}
+ 	if len(facts.DroppedIntents) > 0 {
+ 		line += fmt.Sprintf("; its %s never reached origin, so repeat each on machine %s", strings.Join(facts.DroppedIntents, " and "), facts.Machine)
+ 	}
+diff --git a/internal/fabriccore/handover_test.go b/internal/fabriccore/handover_test.go
+index 87cdfc76b..df98076a9 100644
+--- a/internal/fabriccore/handover_test.go
++++ b/internal/fabriccore/handover_test.go
+@@ -123,6 +123,7 @@ func TestHandOverFlows(t *testing.T) {
+ 		{"AnotherRunsLandingThePairMergedInIsLeftAlone", at(parent(func(p *fabriccore.ParentAheadFacts) {
+ 			p.Own, p.OtherLandings = []string{mergeSHA, "own"}, []string{mergeSHA}
+ 		}), archived), notice(handedOver)},
++		{"AParentTipHoldingASecretFileIsLeftAlone", at(parent(func(p *fabriccore.ParentAheadFacts) { p.Withheld = true }), archived), notice(handedOver)},
+ 		{"ThePrimesRecordsAreArchivedWithNoPair", at(primeOnly, nil), list(primeArchive)},
+ 		{"TheNoticeIsPostedBeforeTheMark", at(pairOnly, archived), notice(handedOver)},
+ 		{"AfterTheMarkTheFlowIsDone", at(pairOnly, append(slices.Clone(archived), ranActions(false, noticePosted, mark)...)), fabriccore.Answer{}},
+diff --git a/internal/fabriccore/pushside.go b/internal/fabriccore/pushside.go
+index b0ba5d068..0fbc59df9 100644
+--- a/internal/fabriccore/pushside.go
++++ b/internal/fabriccore/pushside.go
+@@ -31,6 +31,8 @@ const (
+ 	OutcomeDeferred OutcomeClass = "deferred"
+ 	// OutcomeRetriesExhausted is a push the remote refused retryably until its attempts ran out.
+ 	OutcomeRetriesExhausted OutcomeClass = "retries_exhausted"
++	// OutcomeSecretFile is a retry that found a secret file in the commits it would have sent.
++	OutcomeSecretFile OutcomeClass = "secret_file"
+ )
+ 
+ const (
+@@ -81,9 +83,16 @@ type PushSideFacts struct {
+ 	UnpushedRead bool
+ 	Unpushed     bool
+ 	UnpushedErr  error
+-	Origin       PushOriginView
+-	Board        PushBoardFacts
+-	Judgment     PushJudgmentFacts
++	// CheckedTip is the newest commit of a code side checked for secret files, empty for any other side.
++	CheckedTip string
++	// SecretCommits are the commits up to CheckedTip that origin lacks and that add a secret file.
++	// SecretKey names the config key a hub adds secret-file patterns under, and SecretsErr is the failed check.
++	SecretCommits []SecretCommit
++	SecretKey     string
++	SecretsErr    error
++	Origin        PushOriginView
++	Board         PushBoardFacts
++	Judgment      PushJudgmentFacts
+ }
+ 
+ // PushOriginView is what the lookup of a branch on origin found.
+@@ -328,7 +337,7 @@ func stepPush(snapshot Snapshot) (Answer, PushVerdict) {
+ 		return readPhase(PhaseUnderLock, FieldPushSide)
+ 	}
+ 	progress := readPushProgress(snapshot.Outcomes)
+-	push := Action{Kind: ActionPush, Store: Store(facts.Side), Path: facts.Path, Ref: facts.Branch, SHA: facts.Ceiling}
++	push := Action{Kind: ActionPush, Store: Store(facts.Side), Path: facts.Path, Ref: facts.Branch, SHA: facts.SendLimit()}
+ 	if facts.Branch == "" {
+ 		if len(progress.pushes) == 0 {
+ 			return run(push)
+@@ -366,6 +375,9 @@ func stepPush(snapshot Snapshot) (Answer, PushVerdict) {
+ 		return finish(ending(PushVerdictCleared))
+ 	}
+ 	if len(progress.pushes) == 0 {
++		if verdict, refused := judgeSecrets(facts); refused {
++			return finish(verdict)
++		}
+ 		return run(push)
+ 	}
+ 	if len(progress.retries) > 0 {
+@@ -456,6 +468,10 @@ func judgeRetry(snapshot Snapshot, progress pushProgress) (Answer, PushVerdict)
+ 		return finish(ending(PushVerdictDeferred))
+ 	case OutcomeTakeover, OutcomeRefused:
+ 		return returnOutcome(snapshot.Outcomes, last)
++	case OutcomeSecretFile:
++		verdict := failedAs(fabriclayout.PushFailureSecretFile)
++		verdict.Outcome = last
++		return finish(verdict)
+ 	case OutcomeOriginAhead:
+ 		return judgeRejection(snapshot, rejection, -1)
+ 	case OutcomeRejected, OutcomeFailed:
+diff --git a/internal/fabriccore/pushside_test.go b/internal/fabriccore/pushside_test.go
+index fbcfcf2d9..71fba56a5 100644
+--- a/internal/fabriccore/pushside_test.go
++++ b/internal/fabriccore/pushside_test.go
+@@ -70,6 +70,10 @@ func TestPushSide(t *testing.T) {
+ 			}
+ 		}
+ 	}
++	secrets := []fabriccore.SecretCommit{
++		{Commit: "c2", Files: []fabriccore.SecretHit{{Path: "tls/a.pem", Pattern: "*.pem"}}},
++		{Commit: "c1", Files: []fabriccore.SecretHit{{Path: ".env", Pattern: ".env"}}},
++	}
+ 	boltPath := "/hub/" + fabriclayout.BoltDirName
+ 	board := func(change func(*fabriccore.PushBoardFacts)) func(*fabriccore.PushSideFacts) {
+ 		return func(f *fabriccore.PushSideFacts) {
+@@ -182,6 +186,14 @@ func TestPushSide(t *testing.T) {
+ 		{name: "FailedNamespaceReadIsOtherBeforeOriginIsRead",
+ 			facts: func(f *fabriccore.PushSideFacts) { f.NamespaceErr, f.Origin = boom, fabriccore.PushOriginView{} },
+ 			want:  with(record(fabriclayout.PushFailureOther, -1), func(v *fabriccore.PushVerdict) { v.Err = boom })},
++		{name: "SecretFileIsRefusedBeforeThePush", facts: func(f *fabriccore.PushSideFacts) { f.SecretCommits, f.SecretKey = secrets, "fabric.secret_paths" },
++			want: with(record(fabriclayout.PushFailureSecretFile, -1), func(v *fabriccore.PushVerdict) {
++				v.Commits, v.Err = []string{"c2", "c1"}, fabriccore.SecretFileError(secrets, "fabric.secret_paths")
++			})},
++		{name: "SecretFileRetryStopsAtOnce", classes: classes{rejected, fabriccore.OutcomeSecretFile},
++			wantTrace: []string{"push", "seam_call"}, want: record(fabriclayout.PushFailureSecretFile, 1)},
++		{name: "FailedSecretCheckPushesNothing", facts: func(f *fabriccore.PushSideFacts) { f.SecretsErr = boom },
++			want: with(record(fabriclayout.PushFailureOther, -1), func(v *fabriccore.PushVerdict) { v.Err = boom })},
+ 		{name: "BoltSideWithNothingUnpushedIsCleared",
+ 			facts: func(f *fabriccore.PushSideFacts) { f.Side, f.Unpushed = fabriclayout.RepoBolt, false },
+ 			want:  verdict(fabriccore.PushVerdictCleared)},
+diff --git a/internal/fabriccore/secretpush.go b/internal/fabriccore/secretpush.go
+new file mode 100644
+index 000000000..b0da997a8
+--- /dev/null
++++ b/internal/fabriccore/secretpush.go
+@@ -0,0 +1,76 @@
++// secretpush.go holds the refusal of a code push whose commits would publish a secret file.
++// It covers the error, its way forward and where the refusal stands in a side's push.
++
++package fabriccore
++
++import (
++	"errors"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++)
++
++// ErrSecretFile is wrapped by the error of a push refused because a commit it would publish adds a secret file.
++var ErrSecretFile = errors.New("fabricengine: refusing to push a secret file")
++
++// SecretCommit is a commit origin lacks, by its full hex name, with the secret files it adds.
++type SecretCommit struct {
++	Commit string
++	Files  []SecretHit
++}
++
++// SecretFileError returns the error of a push refused over commits, wrapping ErrSecretFile.
++// It names each commit with its files and their patterns.
++// key is the full name of the config key a hub adds patterns under.
++func SecretFileError(commits []SecretCommit, key string) error {
++	items := make([]string, len(commits))
++	for i, commit := range commits {
++		items[i] = fmt.Sprintf("commit %s adds %s", commit.Commit, describeSecretHits(commit.Files))
++	}
++	return fmt.Errorf("%w: %s; each file matches a secret-file pattern lym ships or %s adds",
++		ErrSecretFile, strings.Join(items, "; "), key)
++}
++
++// SecretFileWayForward returns the step that takes the named secret files out of the unpushed commits of worktree.
++func SecretFileWayForward(worktree string) string {
++	return fmt.Sprintf("in %s, rewrite the commits origin lacks so that none of them adds a named file, "+
++		"since a later commit that deletes it leaves it in the history; rename a file that holds no secret so that it matches no pattern", worktree)
++}
++
++// describeSecretHits renders hits as `<path> (pattern <pattern>)` items joined by ", ".
++func describeSecretHits(hits []SecretHit) string {
++	items := make([]string, len(hits))
++	for i, hit := range hits {
++		items[i] = fmt.Sprintf("%s (pattern %s)", hit.Path, hit.Pattern)
++	}
++	return strings.Join(items, ", ")
++}
++
++// SendLimit returns the newest commit the push may send, empty when it may send the whole branch.
++// The value is the one read, so a push sent again from the same facts sends the tip first checked.
++func (f PushSideFacts) SendLimit() string {
++	if f.Ceiling != "" {
++		return f.Ceiling
++	}
++	return f.CheckedTip
++}
++
++// judgeSecrets returns the verdict that refuses the push over secret files, and whether it is refused.
++// A push whose commits could not be checked is refused too.
++func judgeSecrets(facts PushSideFacts) (verdict PushVerdict, refused bool) {
++	if facts.SecretsErr != nil {
++		verdict = failedAs(fabriclayout.PushFailureOther)
++		verdict.Err = facts.SecretsErr
++		return verdict, true
++	}
++	if len(facts.SecretCommits) == 0 {
++		return PushVerdict{}, false
++	}
++	verdict = failedAs(fabriclayout.PushFailureSecretFile)
++	verdict.Err = SecretFileError(facts.SecretCommits, facts.SecretKey)
++	for _, commit := range facts.SecretCommits {
++		verdict.Commits = append(verdict.Commits, commit.Commit)
++	}
++	return verdict, true
++}
+diff --git a/internal/fabriccore/taskbranchdiscard.go b/internal/fabriccore/taskbranchdiscard.go
+index ee8389d8f..e3522824d 100644
+--- a/internal/fabriccore/taskbranchdiscard.go
++++ b/internal/fabriccore/taskbranchdiscard.go
+@@ -43,6 +43,8 @@ type DiscardFacts struct {
+ 	LocalInOrigin     bool
+ 	OriginInLocalRead bool
+ 	OriginInLocal     bool
++	// LocalTipWithheld reports that a push of LocalTip would publish a secret file.
++	LocalTipWithheld bool
+ }
+ 
+ // DiscardRule is the flow of a discard's local half, under the slug's teardown lock.
+@@ -68,6 +70,7 @@ func DiscardRule(snapshot Snapshot) Answer {
+ 
+ // DiscardOriginRule is the flow of a discard's half on origin.
+ // It tags and pushes the tips the discard must keep: the containing tip alone when one holds the other.
++// A withheld local tip is left out, so origin gets no tag of it.
+ // It then deletes the branch on origin, leased on the tip read.
+ // Every tag push comes before that delete, and a failed one ends the list with no delete.
+ func DiscardOriginRule(snapshot Snapshot) Answer {
+@@ -75,7 +78,11 @@ func DiscardOriginRule(snapshot Snapshot) Answer {
+ 	if !slices.Contains(snapshot.Phases, PhaseOrigin) {
+ 		return Answer{Phase: PhaseOrigin, Read: []Field{FieldDiscardOrigin}}
+ 	}
+-	if len(snapshot.Outcomes) > 0 || (facts.LocalTip == "" && facts.OriginTip == "") {
++	localTip := facts.LocalTip
++	if facts.LocalTipWithheld {
++		localTip = ""
++	}
++	if len(snapshot.Outcomes) > 0 || (localTip == "" && facts.OriginTip == "") {
+ 		return Answer{}
+ 	}
+ 
+@@ -83,8 +90,8 @@ func DiscardOriginRule(snapshot Snapshot) Answer {
+ 	var tips []string
+ 	switch {
+ 	case facts.OriginTip == "":
+-		tips = []string{facts.LocalTip}
+-	case facts.LocalTip == "":
++		tips = []string{localTip}
++	case localTip == "":
+ 		tips = []string{facts.OriginTip}
+ 	case !facts.LocalInOriginRead:
+ 		return ancestry
+diff --git a/internal/fabriccore/taskbranchdiscard_test.go b/internal/fabriccore/taskbranchdiscard_test.go
+index 88f5ff0d2..29ca304de 100644
+--- a/internal/fabriccore/taskbranchdiscard_test.go
++++ b/internal/fabriccore/taskbranchdiscard_test.go
+@@ -85,6 +85,11 @@ func TestDiscardFlows(t *testing.T) {
+ 		})), list(tag(localTag, localSHA), push(localTag, localSHA), deleteOrigin(localTag))},
+ 		{"DivergedTipsAreBothTaggedBeforeTheDelete", atOrigin(diverged), list(divergedActions...)},
+ 		{"AFailedPushEndsTheFlowWithNoDelete", atOrigin(diverged, ranActions(true, divergedActions[:2]...)...), fabriccore.Answer{}},
++		{"AWithheldLocalTipLeavesOriginsTagAlone", atOrigin(facts(func(f *fabriccore.DiscardFacts) { f.LocalTipWithheld = true })),
++			list(tag(originTag, originSHA), push(originTag, originSHA), deleteOrigin(originTag))},
++		{"AWithheldLocalTipWithNoOriginTipDoesNothing", atOrigin(facts(func(f *fabriccore.DiscardFacts) {
++			f.LocalTipWithheld, f.OriginTip = true, ""
++		})), fabriccore.Answer{}},
+ 	})
+ 
+ 	t.Run("TheJobCarriesTheDiscardsFacts", func(t *testing.T) {
+diff --git a/internal/fabricengine/broadsync_test.go b/internal/fabricengine/broadsync_test.go
+index 768a4bb65..61d6f0121 100644
+--- a/internal/fabricengine/broadsync_test.go
++++ b/internal/fabricengine/broadsync_test.go
+@@ -6,8 +6,11 @@
+ package fabricengine_test
+ 
+ import (
++	"bytes"
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"io"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -15,6 +18,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -338,6 +342,7 @@ func (endedLedger) CommitRuns(before, after []byte, _ []string) ([]string, error
+ // The rows are a replay conflict, a code branch origin moved and an origin that declines the push.
+ // A further row is an origin that refuses the push for want of permission.
+ // Then come an unreachable origin and a code branch origin rewound.
++// Then comes a secret file in an unpushed code commit, which a rescue refuses too.
+ // Then come a records side deferred over an uncommitted change and a pair whose teardown lock is held.
+ // The last is a records branch origin gave another anchor.
+ func TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection(t *testing.T) {
+@@ -585,6 +590,86 @@ func TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection(t *testing.T)
+ 			requireSyncTip(t, p.hub.CodeBare, "refs/heads/"+p.codeBranch, originHead)
+ 			requireSyncTip(t, p.code, "HEAD", codeTip)
+ 		}},
++		{"UnpushedSecretFileALaterCommitDeletesIsRefused", func(t *testing.T, p syncPair) {
++			codeBefore := refAt(t, p.hub.CodeBare, "refs/heads/"+p.codeBranch)
++			secret := commitFile(t, p.code, "config/.env", "TOKEN=x\n")
++			syncGit(t, p.code, "rm", "--quiet", "config/.env")
++			syncGit(t, p.code, "commit", "--quiet", "-m", "delete the secret")
++			codeTip := refAt(t, p.code, "HEAD")
++
++			_, err := syncPush(t, p)
++
++			if fabricengine.IsPushOwed(err) || !errors.Is(err, fabricengine.ErrSecretFile) {
++				t.Errorf("PushPairAnchored() error = %v; want ErrSecretFile and no owed push", err)
++			}
++			failed := requireSyncPushFailure(t, p, err, fabriclayout.RepoCode, fabriclayout.PushFailureSecretFile)
++			if !slices.Equal(failed.Record.Commits, []string{secret}) || !strings.Contains(failed.Record.Error, "config/.env") {
++				t.Errorf("failure record = %+v; want the commit %s and the file config/.env", failed.Record, secret)
++			}
++			if rescue, err := fabricengine.PushRescue(t.Context(), p.location, p.slug, fabriclayout.RepoCode, "", time.Now()); !errors.Is(err, fabricengine.ErrSecretFile) {
++				t.Errorf("PushRescue() = %+v, %v; want ErrSecretFile", rescue, err)
++			}
++			requireSyncTip(t, p.hub.CodeBare, "refs/heads/"+p.codeBranch, codeBefore)
++			requireSyncTip(t, p.code, "HEAD", codeTip)
++
++			// A discard origin refuses must not tell the reader to push the withheld tag by hand.
++			hook := filepath.Join(p.hub.CodeBare, "hooks", "pre-receive")
++			syncWrite(t, hook, "#!/bin/sh\nexit 1\n")
++			if err := os.Chmod(hook, 0o755); err != nil {
++				t.Fatalf("make the pre-receive hook executable: %v", err)
++			}
++			job, err := json.Marshal(fabriccore.TeardownJob{
++				Kind: fabriccore.TeardownKindDiscard, Slug: p.slug, Worktree: p.code, WarpBranch: p.codeBranch, TaskTip: codeTip,
++			})
++			if err != nil {
++				t.Fatalf("marshal the job: %v", err)
++			}
++			if err := fabricengine.RunTeardownChild(p.hub.Location.HubPath, p.slug, true, 0, bytes.NewReader(job), io.Discard); err != nil {
++				t.Fatalf("RunTeardownChild() error = %v", err)
++			}
++			pending, err := fabricengine.PendingTeardowns(p.hub.Location.HubPath)
++			if err != nil || len(pending) != 1 || pending[0].WayForward == "" || strings.Contains(pending[0].WayForward, "push origin") {
++				t.Errorf("PendingTeardowns() = %+v, %v; want one whose way forward names no hand push", pending, err)
++			}
++			if err := os.Remove(hook); err != nil {
++				t.Fatalf("remove the pre-receive hook: %v", err)
++			}
++
++			// The first discard archives the branch's tip, and the second pushes the archive tags left on this machine.
++			syncGit(t, p.code, "checkout", "--quiet", "--detach")
++			cfg, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(p.location))
++			if err != nil {
++				t.Fatalf("LoadConfig() error = %v", err)
++			}
++			for _, step := range []string{"the discard", "the second discard"} {
++				if _, err := fabricengine.NewTopology(cfg).DiscardTaskBranch(p.location, p.slug, ""); err != nil {
++					t.Fatalf("DiscardTaskBranch() in %s error = %v", step, err)
++				}
++				if strings.Contains(syncGit(t, p.hub.CodeBare, "log", "--all", "--format=%H"), secret) {
++					t.Errorf("origin holds the commit %s with the secret file after %s", secret, step)
++				}
++			}
++		}},
++		{"ARetryChecksTheTipItSends", func(t *testing.T, p syncPair) {
++			codeBefore := refAt(t, p.hub.CodeBare, "refs/heads/"+p.codeBranch)
++			// The hook commits a secret file between the first push, which it declines, and the retry.
++			hook := filepath.Join(p.hub.CodeBare, "hooks", "pre-receive")
++			syncWrite(t, hook, "#!/bin/sh\nunset $(git rev-parse --local-env-vars) GIT_QUARANTINE_PATH\n"+
++				"cd '"+p.code+"'\ntest -f .env && exit 0\n"+
++				"echo TOKEN=x > .env\ngit add -f .env\ngit commit --quiet -m secret\nexit 1\n")
++			if err := os.Chmod(hook, 0o755); err != nil {
++				t.Fatalf("make the pre-receive hook executable: %v", err)
++			}
++			commitFile(t, p.code, "code.txt", "code\n")
++
++			_, err := syncPush(t, p)
++
++			if !errors.Is(err, fabricengine.ErrSecretFile) {
++				t.Errorf("PushPairAnchored() error = %v; want one wrapping ErrSecretFile", err)
++			}
++			requireSyncPushFailure(t, p, err, fabriclayout.RepoCode, fabriclayout.PushFailureSecretFile)
++			requireSyncTip(t, p.hub.CodeBare, "refs/heads/"+p.codeBranch, codeBefore)
++		}},
+ 		{"RecordsSideOverAnUncommittedChangeIsDeferredAndOwed", func(t *testing.T, p syncPair) {
+ 			codeBefore := refAt(t, p.hub.CodeBare, "refs/heads/"+p.codeBranch)
+ 			commitFile(t, p.code, "code.txt", "code\n")
+diff --git a/internal/fabricengine/config.go b/internal/fabricengine/config.go
+index 2fec2fe7c..1aacde1fd 100644
+--- a/internal/fabricengine/config.go
++++ b/internal/fabricengine/config.go
+@@ -122,16 +122,6 @@ func (c Config) SecretPathMatcher() (secretpath.Matcher, error) {
+ 	return m, nil
+ }
+ 
+-// LoadSecretPathMatcher loads fabric configuration under dirs and returns its SecretPathMatcher.
+-// It serves a module that refuses a secret file in commits fabric does not make.
+-func LoadSecretPathMatcher(dirs configengine.Dirs) (secretpath.Matcher, error) {
+-	cfg, err := LoadConfig(dirs)
+-	if err != nil {
+-		return secretpath.Matcher{}, err
+-	}
+-	return cfg.SecretPathMatcher()
+-}
+-
+ // Dirs returns the pathspec as a slice of directory names, split on whitespace.
+ func (c Config) Dirs() []string {
+ 	return strings.Fields(c.Pathspec)
+diff --git a/internal/fabricengine/executor.go b/internal/fabricengine/executor.go
+index d91aa3801..bc8458cfd 100644
+--- a/internal/fabricengine/executor.go
++++ b/internal/fabricengine/executor.go
+@@ -186,6 +186,8 @@ func outcomeClassOf(err error) fabriccore.OutcomeClass {
+ 		return fabriccore.OutcomeDone
+ 	case errors.As(err, &refusal):
+ 		return fabriccore.OutcomeRefused
++	case errors.Is(err, ErrSecretFile):
++		return fabriccore.OutcomeSecretFile
+ 	case errors.As(err, &anchorStop):
+ 		return fabriccore.OutcomeAnchorStop
+ 	case errors.Is(err, gitrepo.ErrPushAuthRefused):
+diff --git a/internal/fabricengine/handover.go b/internal/fabricengine/handover.go
+index b8135f16b..5f7069c59 100644
+--- a/internal/fabricengine/handover.go
++++ b/internal/fabricengine/handover.go
+@@ -58,8 +58,9 @@ type HandOverResult struct {
+ 
+ // HandOverTips hands the run req names over to the machine of req.Entry, under the slug's teardown lock.
+ // It pushes the owed code tip and archives the local tips origin lacks under owner archive tags.
++// The tag of a code tip that would publish a secret file stays on this machine, and the notice names it.
+ // It resets a parent branch only the run's own merge put ahead of its upstream, and it posts one notice.
+-// The hand-over mark is written last, after every tag landed.
++// The hand-over mark is written last, after every tag it pushes landed.
+ // A failure at any step is returned before the mark is written, so the next rejected push hands the run over again;
+ // a failed archive wraps ErrArchiveFailed.
+ // It pushes no branch but the owed code tip, and no tag but the owner archive tags.
+@@ -247,7 +248,7 @@ func (h *handOverRead) readOwedTip(reader *snapshotReader) error {
+ 	if err != nil || owed.OriginTip == owed.Tip {
+ 		return err
+ 	}
+-	owed.Held, err = reader.repo(codeDir).HasCommit(owed.Tip)
++	owed.Held, err = holdsPublishableCommit(reader.repo(codeDir), codeDir, owed.Tip)
+ 	return err
+ }
+ 
+@@ -320,6 +321,10 @@ func (h *handOverRead) readParentAhead(reader *snapshotReader) error {
+ 	if err != nil || len(facts.Ahead) == 0 {
+ 		return err
+ 	}
++	publishable, err := holdsPublishableCommit(parent, parentDir, facts.Tip)
++	if facts.Withheld = !publishable; err != nil || facts.Withheld {
++		return err
++	}
+ 	firstParent, err := firstParentLog(parent, facts.Upstream+".."+facts.Tip)
+ 	if err != nil {
+ 		return fmt.Errorf("read the landings on %s beyond its upstream: %w", branch, err)
+diff --git a/internal/fabricengine/ownerarchive.go b/internal/fabricengine/ownerarchive.go
+index ef1a9894f..ad3bc5b93 100644
+--- a/internal/fabricengine/ownerarchive.go
++++ b/internal/fabricengine/ownerarchive.go
+@@ -1,5 +1,6 @@
+ // ownerarchive.go archives the local tips a machine keeps of a subject another machine now owns.
+ // Each tip origin lacks is tagged and the tag pushed with no branch push.
++// The tag of a code tip that would publish a secret file is not pushed, and a notice names it.
+ // The new owner's read of those tags lives here too.
+ 
+ package fabricengine
+@@ -13,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
+@@ -33,6 +35,7 @@ type OwnerArchivePair struct {
+ // A re-run reuses the tags an earlier run made and pushes what is missing.
+ // A review pair is left out, since nothing of it goes to origin.
+ // It returns the tags it pushed.
++// A code tip that would publish a secret file gets its local tag alone, is not among them and is posted in a notice.
+ // Every pair is tried, and the error joins each pair's failure, each wrapping ErrArchiveFailed.
+ // Its calls to origin go through the network gate ctx carries, ahead of the process's installed gate.
+ // The end of ctx also ends a remote git call that runs under it.
+@@ -75,10 +78,13 @@ func archiveOwnerPair(rec *Mutations, reader *snapshotReader, hubPath string, pa
+ 		{"code", pair.Pair.WorktreePath()},
+ 		{"records", RecordsWorktree(pair.Pair)},
+ 	} {
+-		tag, err := archiveOwnerTip(rec, reader, side.dir, pair.Slug, side.name, pair.CommitUncommitted)
++		tag, withheld, err := archiveOwnerTip(rec, reader, side.dir, pair.Slug, side.name, pair.CommitUncommitted)
+ 		if err != nil {
+ 			return tags, fmt.Errorf("archive the %s tip: %w", side.name, err)
+ 		}
++		if withheld != "" {
++			postWithheldTag(hubPath, pair.Slug, side.dir, withheld)
++		}
+ 		if tag != "" {
+ 			tags = append(tags, tag)
+ 		}
+@@ -86,58 +92,82 @@ func archiveOwnerPair(rec *Mutations, reader *snapshotReader, hubPath string, pa
+ 	return tags, nil
+ }
+ 
++// postWithheldTag posts that tag, of the worktree at dir, stays on this machine over a secret file.
++// A failed post is logged and fails nothing.
++func postWithheldTag(hubPath, slug, dir, tag string) {
++	notify := installedNotifier()
++	if notify == nil {
++		return
++	}
++	line := fmt.Sprintf("the owner archive tag %s of %s stays on this machine alone, since pushing it would publish a secret file", tag, dir)
++	if _, err := notify(hubPath, fabriclayout.PushNotice{Line: line, Topic: "owner-archive/" + slug}); err != nil {
++		logger.Warn("fabricengine: the notice of a withheld owner archive tag was not posted", "slug", slug, "tag", tag, "error", err)
++	}
++}
++
+ // archiveOwnerTip tags and pushes the tip of the branch checked out at dir when origin lacks it, and returns the tag.
+ // It returns no tag for a missing directory, a repository with no origin remote or a tip origin holds.
+ // A detached checkout is an error.
++// A code tip that would publish a secret file is tagged and not pushed: its tag comes back as withheld, with no tag.
+ // With commitUncommitted set, uncommitted files are archived at a commit made off the tip; the branch and index stay put.
+-func archiveOwnerTip(rec *Mutations, reader *snapshotReader, dir, slug, side string, commitUncommitted bool) (string, error) {
++func archiveOwnerTip(rec *Mutations, reader *snapshotReader, dir, slug, side string, commitUncommitted bool) (tag, withheld string, err error) {
+ 	if !pathPresent(dir) {
+-		return "", nil
++		return "", "", nil
+ 	}
+ 	repo := reader.repo(dir)
+ 	if _, err := repo.RemoteURL(originRemoteName); err != nil {
+ 		if errors.Is(err, gitrepo.ErrRemoteNotConfigured) {
+-			return "", nil
++			return "", "", nil
+ 		}
+-		return "", fmt.Errorf("read the %q remote of %s: %w", originRemoteName, dir, err)
++		return "", "", fmt.Errorf("read the %q remote of %s: %w", originRemoteName, dir, err)
+ 	}
+ 	branch, err := repo.CurrentBranch()
+ 	if err != nil {
+-		return "", fmt.Errorf("read the branch checked out at %s: %w", dir, err)
++		return "", "", fmt.Errorf("read the branch checked out at %s: %w", dir, err)
+ 	}
+ 	tip, err := localBranchTip(repo, branch)
+ 	if err != nil || tip == "" {
+-		return "", err
++		return "", "", err
+ 	}
+ 	if commitUncommitted {
+ 		if tip, err = commitUncommittedOffTip(rec, repo, dir, tip); err != nil {
+-			return "", err
++			return "", "", err
+ 		}
+ 	}
+ 	originTip, err := remoteHeadTip(repo, dir, branch)
+ 	if err != nil {
+-		return "", err
++		return "", "", err
+ 	}
+ 	facts := fabriccore.OwnerTipFacts{Tip: tip, OriginTip: originTip}
+ 	if originTip != "" && originTip != tip {
+ 		if _, err := repo.FetchWithArgs(originRemoteName, originTip); err != nil {
+-			return "", fmt.Errorf("fetch the tip %s of branch %q from %q: %w", originTip, branch, originRemoteName, err)
++			return "", "", fmt.Errorf("fetch the tip %s of branch %q from %q: %w", originTip, branch, originRemoteName, err)
+ 		}
+ 		if facts.OriginContains, err = isAncestorOrEqual(repo, tip, originTip); err != nil {
+-			return "", fmt.Errorf("compare the local and origin tips of branch %q: %w", branch, err)
++			return "", "", fmt.Errorf("compare the local and origin tips of branch %q: %w", branch, err)
+ 		}
+ 	}
+ 	if !fabriccore.OwnerTipToArchive(facts) {
+-		return "", nil
++		return "", "", nil
++	}
++	var refused error
++	if side == fabriclayout.OwnerArchiveSideCode {
++		if refused = refuseSecretFiles(repo, dir, tip); refused != nil && !errors.Is(refused, ErrSecretFile) {
++			return "", "", refused
++		}
+ 	}
+-	tag := fabriclayout.OwnerArchiveTagName(slug, tip)
++	tag = fabriclayout.OwnerArchiveTagName(slug, tip)
+ 	if err := createTagAt(repo, tag, tip, side); err != nil {
+-		return "", err
++		return "", "", err
++	}
++	if refused != nil {
++		logger.Warn("fabricengine: owner archive tag kept on this machine over a secret file", "tag", tag, "worktree", dir, "error", refused)
++		return "", tag, nil
+ 	}
+ 	if err := pushArchiveTag(rec, reader, dir, tag, nil); err != nil {
+-		return "", err
++		return "", "", err
+ 	}
+-	return tag, nil
++	return tag, "", nil
+ }
+ 
+ // commitUncommittedOffTip commits the uncommitted files of the worktree at dir, untracked ones included, off tip.
+diff --git a/internal/fabricengine/pendingteardown.go b/internal/fabricengine/pendingteardown.go
+index 3cdbbdad4..6e56e943a 100644
+--- a/internal/fabricengine/pendingteardown.go
++++ b/internal/fabricengine/pendingteardown.go
+@@ -191,7 +191,7 @@ func pendingTeardownRecords(reader *snapshotReader, hubPath string) ([]fabriclay
+ 					}
+ 				}
+ 			case fabriccore.TeardownKindDiscard:
+-				pushes = append(pushes, archiveTagPushOf(reader, record.Worktree, record.Slug, record.TaskTip))
++				pushes = append(pushes, codeTagPushOf(reader, record.Worktree, record.Slug, record.TaskTip))
+ 			}
+ 			record.WayForward = fabriccore.PendingWayForward(record, pushes...)
+ 		}
+diff --git a/internal/fabricengine/pushclassified.go b/internal/fabricengine/pushclassified.go
+index 29181873b..9bdc0730a 100644
+--- a/internal/fabricengine/pushclassified.go
++++ b/internal/fabricengine/pushclassified.go
+@@ -107,7 +107,7 @@ type pushJob struct {
+ //
+ // A weft or task branch with an upstream is looked up on origin first:
+ // a branch gone from origin is not pushed, so a parked push never recreates a branch landed or deleted elsewhere,
+-// and a task branch origin rewound is not pushed either.
++// and neither is a task branch origin rewound, nor a code branch with an unpushed commit that adds a secret file.
+ // A transport failure and a rejection are retried over the push backoff before they are recorded;
+ // opts.SingleAttempt makes neither retry over a transport failure.
+ // retryRecords replaces the code side's retry of a rejection when it is not nil.
+@@ -224,8 +224,7 @@ func (j *pushJob) reader() *snapshotReader {
+ 		case reader.phase == fabriccore.PhaseOrigin:
+ 			return j.checkOrigin(reader)
+ 		default:
+-			j.facts.Unpushed, j.facts.UnpushedErr = j.repo.HasUnpushed()
+-			j.facts.UnpushedRead = true
++			j.readUnpushed()
+ 		}
+ 		return nil
+ 	})
+@@ -361,14 +360,14 @@ func (j *pushJob) repushOverOriginContained() (deferred bool, err error) {
+ 			return false, err
+ 		}
+ 	}
+-	return false, pushCheckout(j.repo, j.path, j.branch, j.opts.ceiling)
++	return false, j.pushRetriedTip()
+ }
+ 
+ // resetUnnamedTip resets origin's code branch to the code tip the run's last transition on origin names.
+ // The reset is leased at the origin tip read.
+ // It reports false and changes nothing in any of these cases:
+ // the run has no transition on origin;
+-// this repository lacks the named tip;
++// this repository lacks the named tip, or pushing it would publish a secret file;
+ // origin's tip is the named tip or behind it;
+ // the lease is lost.
+ // A commit past the named tip that this machine did not make also keeps the reset back, and the job records it.
+@@ -387,8 +386,8 @@ func (j *pushJob) resetUnnamedTip() (reset bool, err error) {
+ 	if err != nil || named == "" {
+ 		return false, err
+ 	}
+-	held, err := j.repo.HasCommit(named)
+-	if err != nil || !held {
++	publishable, err := holdsPublishableCommit(j.repo, j.path, named)
++	if err != nil || !publishable {
+ 		return false, err
+ 	}
+ 	originTip, err := j.repo.UpstreamSHA()
+diff --git a/internal/fabricengine/remoteteardown.go b/internal/fabricengine/remoteteardown.go
+index 373ed3ce2..ae56f60fa 100644
+--- a/internal/fabricengine/remoteteardown.go
++++ b/internal/fabricengine/remoteteardown.go
+@@ -240,11 +240,35 @@ func (r *teardownRun) readLocalSides(facts *fabriccore.TeardownFacts) (fabriccor
+ 		}
+ 	}
+ 	if r.job.Kind == fabriccore.TeardownKindDiscard || r.job.DeleteTaskOnOrigin {
+-		facts.Code, err = r.readLocalSide(r.location.WorktreePath())
++		if facts.Code, err = r.readLocalSide(r.location.WorktreePath()); err == nil {
++			facts.Code.LocalTags, err = r.publishableTags(r.location.WorktreePath(), facts.Code.LocalTags)
++		}
+ 	}
+ 	return fabriccore.StoreCode, err
+ }
+ 
++// publishableTags returns those of tags in the code store at dir whose push publishes no secret file.
++func (r *teardownRun) publishableTags(dir string, tags []string) ([]string, error) {
++	if len(tags) == 0 {
++		return nil, nil
++	}
++	refs, err := r.reads.localRefs(dir)
++	if err != nil {
++		return nil, fmt.Errorf("list the local archive tags of %q in %s: %w", r.job.Slug, dir, err)
++	}
++	var publishable []string
++	for _, tag := range tags {
++		ok, err := holdsPublishableCommit(r.reads.repo(dir), dir, refs["refs/tags/"+tag])
++		if err != nil {
++			return nil, err
++		}
++		if ok {
++			publishable = append(publishable, tag)
++		}
++	}
++	return publishable, nil
++}
++
+ func (r *teardownRun) readLocalSide(dir string) (fabriccore.TeardownSide, error) {
+ 	if _, urlErr := r.reads.repo(dir).RemoteURL(originRemoteName); urlErr != nil {
+ 		return fabriccore.TeardownSide{OriginError: urlErr.Error()}, nil
+@@ -379,6 +403,15 @@ func archiveTagPushOf(reader *snapshotReader, dir, slug, tip string) *fabriccore
+ 	return &fabriccore.ArchiveTagPush{Dir: dir, Tag: tag, Destination: ns.Tag(tag), Remote: originRemoteName}
+ }
+ 
++// codeTagPushOf is archiveTagPushOf for a tag of the code store.
++// It is nil too when the push would publish a secret file, or when that cannot be checked.
++func codeTagPushOf(reader *snapshotReader, dir, slug, tip string) *fabriccore.ArchiveTagPush {
++	if publishable, err := holdsPublishableCommit(reader.repo(dir), dir, tip); err != nil || !publishable {
++		return nil
++	}
++	return archiveTagPushOf(reader, dir, slug, tip)
++}
++
+ // noticeRemoteTeardown logs every failed remote step of job and of its follow-up and mails the hub's orch one line.
+ // A kept branch is no failure and mails nothing.
+ // weftRoot is the records repository's root, empty when it could not be found.
+@@ -399,7 +432,7 @@ func teardownFailures(reader *snapshotReader, job fabriccore.TeardownJob, out re
+ 	var push *fabriccore.ArchiveTagPush
+ 	if out.err != nil {
+ 		if job.Kind == fabriccore.TeardownKindDiscard {
+-			push = archiveTagPushOf(reader, job.Worktree, job.Slug, job.TaskTip)
++			push = codeTagPushOf(reader, job.Worktree, job.Slug, job.TaskTip)
+ 		} else {
+ 			push = archiveTagPushOf(reader, weftRoot, job.Slug, job.WeftTip)
+ 		}
+diff --git a/internal/fabricengine/rescue.go b/internal/fabricengine/rescue.go
+index 498d0bc1a..2b58c46de 100644
+--- a/internal/fabricengine/rescue.go
++++ b/internal/fabricengine/rescue.go
+@@ -29,6 +29,7 @@ var ErrRescueDeferred = errors.New("fabricengine: the rescue push is deferred")
+ // The push moves the rescue branch alone, fast-forward only: it never forces and never moves the pair's branch.
+ // A code worktree a detach marker holds rescues the marked branch's name with its HEAD.
+ // A rejected push returns an error wrapping ErrRescueMoved.
++// A code tip that would publish a secret file is not pushed, and returns an error wrapping ErrSecretFile.
+ // The push goes through the network gate ctx carries, ahead of the process's installed gate, and ends with ctx.
+ func PushRescue(ctx context.Context, l *lymcwd.Location, slug, repo, name string, now time.Time) (fabriclayout.Rescue, error) {
+ 	release, acquired, err := acquireTeardownShared(l.HubPath, slug, 0)
+@@ -54,6 +55,11 @@ func PushRescue(ctx context.Context, l *lymcwd.Location, slug, repo, name string
+ 	if err != nil {
+ 		return fabriclayout.Rescue{}, fmt.Errorf("fabricengine: read the tip of %s: %w", dir, err)
+ 	}
++	if repo == fabriclayout.RepoCode {
++		if err := refuseSecretFiles(store, dir, tip); err != nil {
++			return fabriclayout.Rescue{}, err
++		}
++	}
+ 	ns, err := originNamespaceAt(store, dir)
+ 	if err != nil {
+ 		return fabriclayout.Rescue{}, err
+diff --git a/internal/fabricengine/runners.go b/internal/fabricengine/runners.go
+index 14d8a0266..f1b06fb77 100644
+--- a/internal/fabricengine/runners.go
++++ b/internal/fabricengine/runners.go
+@@ -350,13 +350,13 @@ func runAnchorMarkerCommit(env *runEnv, action fabriccore.Action) (fabriccore.Pr
+ }
+ 
+ // runOwnerArchive archives the local tip of the checkout at the action's Path under an owner archive tag.
+-// It produces the tag, empty when there was nothing to archive.
++// It produces the tag it pushed, empty when there was nothing to archive, or the tag it kept on this machine.
+ func runOwnerArchive(env *runEnv, action fabriccore.Action) (fabriccore.Produced, error) {
+-	tag, err := archiveOwnerTip(env.rec, env.reader, action.Path, action.Ref, action.Message, action.CommitUncommitted)
++	tag, withheld, err := archiveOwnerTip(env.rec, env.reader, action.Path, action.Ref, action.Message, action.CommitUncommitted)
+ 	if err != nil {
+ 		return fabriccore.Produced{}, fmt.Errorf("archive the %s tip: %w", action.Message, err)
+ 	}
+-	return fabriccore.Produced{Tag: tag}, nil
++	return fabriccore.Produced{Tag: tag, WithheldTag: withheld}, nil
+ }
+ 
+ // runUpstreamFastForward fast-forwards the checkout at the action's Path to its SHA.
+diff --git a/internal/fabricengine/secretfiles.go b/internal/fabricengine/secretfiles.go
+new file mode 100644
+index 000000000..1570586e0
+--- /dev/null
++++ b/internal/fabricengine/secretfiles.go
+@@ -0,0 +1,119 @@
++// secretfiles.go checks the code commits a push would publish for secret files.
++
++package fabricengine
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// ErrSecretFile is wrapped by the error of a code push refused because a commit origin lacks adds a secret file.
++var ErrSecretFile = fabriccore.ErrSecretFile
++
++// unpublishedSecretCommits returns, newest first, the commits up to tip that origin lacks and that add a secret file.
++// Origin holds what its branches held when last fetched or pushed.
++// path is the checkout of repo whose hub names the secret-file patterns.
++func unpublishedSecretCommits(repo *gitrepo.Repo, path, tip string) ([]fabriccore.SecretCommit, error) {
++	added, err := repo.AddedPaths(gitrepo.CommitQuery{
++		Tips:     []string{tip},
++		HideRefs: []gitrepo.RefSet{{Glob: "refs/remotes/" + originRemoteName + "/*"}},
++	})
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: check the unpushed commits of %s for secret files: %w", path, err)
++	}
++	if len(added) == 0 {
++		return nil, nil
++	}
++	l, err := lymcwd.ResolveWorktree(path)
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: resolve %s to read its secret-file patterns: %w", path, err)
++	}
++	config, err := LoadConfig(ConfigDirs(l))
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: read the secret-file patterns of %s: %w", path, err)
++	}
++	matcher, err := config.SecretPathMatcher()
++	if err != nil {
++		return nil, err
++	}
++
++	var commits []fabriccore.SecretCommit
++	for _, commit := range added {
++		var files []fabriccore.SecretHit
++		for _, hit := range matcher.Hits(commit.Paths) {
++			files = append(files, fabriccore.SecretHit(hit))
++		}
++		if len(files) > 0 {
++			commits = append(commits, fabriccore.SecretCommit{Commit: commit.Commit, Files: files})
++		}
++	}
++	return commits, nil
++}
++
++// refuseSecretFiles returns an error wrapping ErrSecretFile when a push of tip would publish a secret file.
++// path is the code checkout of repo, and the error gives the way forward there.
++func refuseSecretFiles(repo *gitrepo.Repo, path, tip string) error {
++	commits, err := unpublishedSecretCommits(repo, path, tip)
++	if err != nil || len(commits) == 0 {
++		return err
++	}
++	return fmt.Errorf("%w; way forward: %s", fabriccore.SecretFileError(commits, configengine.KeyName("fabric", SecretPathsKey)), fabriccore.SecretFileWayForward(path))
++}
++
++// holdsPublishableCommit reports whether repo holds the commit sha and a push of it publishes no secret file.
++// path is the checkout of repo.
++func holdsPublishableCommit(repo *gitrepo.Repo, path, sha string) (bool, error) {
++	held, err := repo.HasCommit(sha)
++	if err != nil || !held {
++		return false, err
++	}
++	commits, err := unpublishedSecretCommits(repo, path, sha)
++	if err != nil {
++		return false, err
++	}
++	if len(commits) > 0 {
++		logger.Warn("fabricengine: commit not pushed over a secret file", "path", path, "commit", sha, "error", fabriccore.SecretFileError(commits, configengine.KeyName("fabric", SecretPathsKey)))
++	}
++	return len(commits) == 0, nil
++}
++
++// pushRetriedTip pushes the job's checkout again after a rejection.
++// A code side with no ceiling sends the branch's tip as it is now, once that tip is checked for secret files.
++func (j *pushJob) pushRetriedTip() error {
++	if j.side == fabriclayout.RepoCode && j.opts.ceiling == "" {
++		// The branch may have been amended since its first check, which would leave that commit abandoned.
++		tip, err := localBranchTip(j.repo, j.branch)
++		if err != nil {
++			return err
++		}
++		if err := refuseSecretFiles(j.repo, j.path, tip); err != nil {
++			return err
++		}
++		j.facts.CheckedTip = tip
++	}
++	return pushCheckout(j.repo, j.path, j.branch, j.facts.SendLimit())
++}
++
++// readUnpushed reads whether the branch has unpushed commits, and for a code side which of them add a secret file.
++func (j *pushJob) readUnpushed() {
++	j.facts.UnpushedRead = true
++	if j.side == fabriclayout.RepoCode {
++		// Read ahead of the unpushed commits, so a commit made meanwhile is left to the next push.
++		j.facts.CheckedTip = j.facts.Ceiling
++		if j.facts.CheckedTip == "" {
++			j.facts.CheckedTip, j.facts.SecretsErr = j.repo.CurrentSHA()
++		}
++	}
++	j.facts.Unpushed, j.facts.UnpushedErr = j.repo.HasUnpushed()
++	if j.facts.CheckedTip == "" || (!j.facts.Unpushed && j.facts.UnpushedErr == nil) {
++		return
++	}
++	j.facts.SecretKey = configengine.KeyName("fabric", SecretPathsKey)
++	j.facts.SecretCommits, j.facts.SecretsErr = unpublishedSecretCommits(j.repo, j.path, j.facts.CheckedTip)
++}
+diff --git a/internal/fabricengine/takeoverwrite.go b/internal/fabricengine/takeoverwrite.go
+index 8621df22b..5db1db893 100644
+--- a/internal/fabricengine/takeoverwrite.go
++++ b/internal/fabricengine/takeoverwrite.go
+@@ -100,6 +100,11 @@ func runTakeOver(prime *lymcwd.Location, req TakeOverRequest) (fabriccore.Snapsh
+ 			err = fmt.Errorf("%w: pair %s: %w", ErrArchiveFailed, failure.Action.Ref, err)
+ 		}
+ 	}
++	for _, outcome := range snapshot.Outcomes {
++		if tag := outcome.Produced.WithheldTag; tag != "" {
++			postWithheldTag(prime.HubPath, outcome.Action.Ref, outcome.Action.Path, tag)
++		}
++	}
+ 	return snapshot, takeOverResult(snapshot), err
+ }
+ 
+diff --git a/internal/fabricengine/taskbranchdiscard.go b/internal/fabricengine/taskbranchdiscard.go
+index b6f64b3bb..78248ed9e 100644
+--- a/internal/fabricengine/taskbranchdiscard.go
++++ b/internal/fabricengine/taskbranchdiscard.go
+@@ -143,14 +143,21 @@ func (s *discardRead) readOrigin(reader *snapshotReader) error {
+ 	}
+ 	s.facts.HasOrigin = true
+ 	tip, err := remoteHeadTip(repo, repoDir, branch)
+-	if err != nil || tip == "" {
++	if err != nil {
+ 		return err
+ 	}
+-	if _, err := repo.FetchWithArgs(originRemoteName, "refs/heads/"+branch); err != nil {
+-		return fmt.Errorf("fetch task branch %q from %q: %w", branch, originRemoteName, err)
++	if tip != "" {
++		if _, err := repo.FetchWithArgs(originRemoteName, "refs/heads/"+branch); err != nil {
++			return fmt.Errorf("fetch task branch %q from %q: %w", branch, originRemoteName, err)
++		}
++		s.facts.OriginTip = tip
+ 	}
+-	s.facts.OriginTip = tip
+-	return nil
++	if s.facts.LocalTip == "" {
++		return nil
++	}
++	publishable, err := holdsPublishableCommit(repo, repoDir, s.facts.LocalTip)
++	s.facts.LocalTipWithheld = !publishable
++	return err
+ }
+ 
+ // readAncestry reads first whether origin's tip holds the local one, and on the next call the reverse.
+diff --git a/internal/fabricengine/template.yaml b/internal/fabricengine/template.yaml
+index 3b7460b61..80fa67f1a 100644
+--- a/internal/fabricengine/template.yaml
++++ b/internal/fabricengine/template.yaml
+@@ -1,7 +1,7 @@
+ branch_prefix: ${env:LYM_BRANCH_PREFIX:-}  # prefix prepended to the slug of each new pair (e.g. "hanf/"); a pair keeps the branch name it was made with, so the value can change while pairs are live; a machine key, so each machine may set its own with "lym config fabric --layer machine"; empty = branch == slug
+ pathspec: ""  # OPTIONAL per-repo directory path(s) relative to worktree root, whitespace-separated; _lym and .lym are structural and injected in code by internal/fabricengine, never read from here
+ warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md PATTERN.local.md  # OPTIONAL paths relative to a warp worktree's anchor, whitespace-separated, excluded through the warp repository's info/exclude; separate from fabric.pathspec and never wired as a junction
+-secret_paths: ""  # OPTIONAL secret-file patterns, whitespace-separated, that fabric's commits and weaver's batch record refuse to add, on top of the patterns lym ships; a pattern holding a slash matches the whole repository-relative path, any other the file's base name
++secret_paths: ""  # OPTIONAL secret-file patterns, whitespace-separated, that fabric's commits refuse to add and its code pushes refuse to publish, on top of the patterns lym ships; a pattern holding a slash matches the whole repository-relative path, any other the file's base name
+ push_interval_s: 60  # the least seconds between two pushes of one branch lym owns; a value below 1 is floored to 1; a machine key
+ push_ceiling_s: 300  # the most seconds the interval of a refused or otherwise owed push grows to, and the longest a driven run waits before it re-steps a network failure; a value below fabric.push_interval_s is raised to it; a machine key
+ push_max_age_min: 10  # minutes a run's owed records and code wait for a milestone (a row's end, a landing, a stop, a takeover or a board change) before they are pushed anyway; a value below 1 is floored to one second; a machine key
+diff --git a/internal/fabriclayout/pushtypes.go b/internal/fabriclayout/pushtypes.go
+index b2f2717d1..70c208ac8 100644
+--- a/internal/fabriclayout/pushtypes.go
++++ b/internal/fabriclayout/pushtypes.go
+@@ -40,6 +40,9 @@ const (
+ 	// Such a stop is another machine's ownership or a landing commit nothing records.
+ 	// The record carries its own way forward.
+ 	PushFailureHeldBack PushFailureClass = "held_back"
++	// PushFailureSecretFile means the push was refused because a commit origin lacks adds a secret file.
++	// The record's commits are the ones that add one.
++	PushFailureSecretFile PushFailureClass = "secret_file"
+ )
+ 
+ // The repository sides a branch outcome or failed-push record names in its Repo field.
+diff --git a/internal/gitrepo/fixtures_test.go b/internal/gitrepo/fixtures_test.go
+index d9649b037..557fbd1b4 100644
+--- a/internal/gitrepo/fixtures_test.go
++++ b/internal/gitrepo/fixtures_test.go
+@@ -212,24 +212,6 @@ func requireCurrentSHA(t *testing.T, repo *gitrepo.Repo) string {
+ 	return sha
+ }
+ 
+-// requireSameFiles fails the test unless got lists exactly the files in want, in any order.
+-func requireSameFiles(t *testing.T, call string, got []string, want ...string) {
+-	t.Helper()
+-
+-	wantSet := map[string]bool{}
+-	for _, f := range want {
+-		wantSet[f] = true
+-	}
+-	if len(got) != len(wantSet) {
+-		t.Fatalf("%s = %v; want exactly %v", call, got, want)
+-	}
+-	for _, f := range got {
+-		if !wantSet[f] {
+-			t.Errorf("%s contains unexpected file %q", call, f)
+-		}
+-	}
+-}
+-
+ // branchSHA returns the full SHA that ref resolves to in the repository at dir, or "" when the ref does not exist.
+ func branchSHA(t *testing.T, dir, ref string) string {
+ 	t.Helper()
+diff --git a/internal/gitrepo/gitrepo.go b/internal/gitrepo/gitrepo.go
+index 5db29e230..b2052fa00 100644
+--- a/internal/gitrepo/gitrepo.go
++++ b/internal/gitrepo/gitrepo.go
+@@ -428,36 +428,6 @@ func (r *Repo) ChangedFilesSince(sha string) ([]string, error) {
+ 	})
+ }
+ 
+-// AddedFilesInCommits returns, sorted and without duplicates, every repo-relative path that a commit in base..head adds.
+-// The range is the commits reachable from head and not from base or any commit in exclude.
+-// A commit adds the paths its tree holds over its first parent's, and a root commit adds every path it holds.
+-// A path a later commit in the range deletes still counts, because the commit that added it keeps it in history.
+-// A path a commit renames counts as added under its new name, and a merge commit adds none.
+-// It returns ErrInvalidSHA if any SHA is invalid.
+-func (r *Repo) AddedFilesInCommits(base, head string, exclude ...string) ([]string, error) {
+-	invalid := func(sha string) bool { return !validSHA(sha) }
+-	if invalid(base) || invalid(head) || slices.ContainsFunc(exclude, invalid) {
+-		return nil, ErrInvalidSHA
+-	}
+-
+-	args := []string{"log", "--no-renames", "--diff-filter=A", "--name-only", "--format=", "-z", base + ".." + head}
+-	for _, sha := range exclude {
+-		args = append(args, "^"+sha)
+-	}
+-	out, err := r.runChecked(append(args, "--")...)
+-	if err != nil {
+-		return nil, fmt.Errorf("gitrepo: git log %s..%s: %w", base, head, err)
+-	}
+-	var paths []string
+-	for _, p := range strings.Split(out, "\x00") {
+-		if p != "" {
+-			paths = append(paths, p)
+-		}
+-	}
+-	slices.Sort(paths)
+-	return slices.Compact(paths), nil
+-}
+-
+ // treeForRev resolves rev to its commit's tree.
+ func treeForRev(repo *git.Repository, rev string) (*object.Tree, error) {
+ 	commit, err := commitByHash(repo, rev)
+diff --git a/internal/gitrepo/localwrites_integration_test.go b/internal/gitrepo/localwrites_integration_test.go
+index 2bda4a5be..c94831192 100644
+--- a/internal/gitrepo/localwrites_integration_test.go
++++ b/internal/gitrepo/localwrites_integration_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -183,12 +184,21 @@ func writeCommits(t *testing.T, dir string, repo *gitrepo.Repo) {
+ func stageChanges(t *testing.T, dir string, repo *gitrepo.Repo) {
+ 	base := requireCurrentSHA(t, repo)
+ 	commitFiles(t, dir, map[string]string{"a.txt": "modified\n", "notes/added.txt": "new\n", "notes-old.txt": "new\n", "transient.txt": "short-lived\n"})
++	adding := requireCurrentSHA(t, repo)
+ 	tip := commitFiles(t, dir, map[string]string{"transient.txt": ""})
+-	added, err := repo.AddedFilesInCommits(base, tip)
+-	if err != nil {
+-		t.Fatalf("AddedFilesInCommits() error = %v; want nil", err)
++	// The merge adds the same files over both its parents, and its other parent adds none.
++	other := strings.TrimSpace(gitkit.Git(t, dir, "commit-tree", base+"^{tree}", "-p", base, "-m", "other side"))
++	merge := strings.TrimSpace(gitkit.Git(t, dir, "commit-tree", adding+"^{tree}", "-p", base, "-p", other, "-m", "merge that adds files"))
++	for _, tt := range []struct {
++		tip  string
++		want string
++	}{{tip, adding}, {merge, merge}} {
++		added, err := repo.AddedPaths(gitrepo.CommitQuery{Tips: []string{tt.tip}, Hide: []string{base}})
++		want := []gitrepo.CommitAdditions{{Commit: tt.want, Paths: []string{"notes-old.txt", "notes/added.txt", "transient.txt"}}}
++		if err != nil || !reflect.DeepEqual(added, want) {
++			t.Errorf("AddedPaths(%s) = %+v, %v; want %+v", tt.tip, added, err, want)
++		}
+ 	}
+-	requireSameFiles(t, "AddedFilesInCommits()", added, "notes/added.txt", "notes-old.txt", "transient.txt")
+ 	tracked, err := repo.Files(gitrepo.FileQuery{Tracked: true, Pathspec: []string{"notes"}})
+ 	requireList(t, "Files() of a directory with a sibling of the same prefix", tracked, err, "notes/added.txt")
+ 	tracked, err = repo.Files(gitrepo.FileQuery{Tracked: true, Pathspec: []string{"notes*"}})
+diff --git a/internal/gitrepo/revwalk.go b/internal/gitrepo/revwalk.go
+index b37fe562a..6fe117aa5 100644
+--- a/internal/gitrepo/revwalk.go
++++ b/internal/gitrepo/revwalk.go
+@@ -1,6 +1,6 @@
+ // revwalk.go holds the commit walks that run git.
+ // They cover the commit list and count of a CommitQuery and the recent and first-parent messages.
+-// They also cover the trailer scan, the commit subjects and the author of a commit.
++// They also cover the paths commits add, the trailer scan, the commit subjects and the author of a commit.
+ 
+ package gitrepo
+ 
+@@ -121,6 +121,57 @@ func (r *Repo) CountCommits(q CommitQuery) (int, error) {
+ 	return count, nil
+ }
+ 
++// CommitAdditions is a commit, by its full hex name, with the repository-relative paths it adds.
++type CommitAdditions struct {
++	Commit string
++	Paths  []string
++}
++
++// AddedPaths returns each commit q selects that adds a path, newest first, with the paths it adds.
++// A commit adds the paths its tree holds and none of its parents' trees does, and a root commit every path it holds.
++// A path that another selected commit deletes still counts, and a renamed path counts as added under its new name.
++func (r *Repo) AddedPaths(q CommitQuery) ([]CommitAdditions, error) {
++	args, stdin, err := q.args(false)
++	if err != nil {
++		return nil, err
++	}
++	// Git shows no paths of a merge commit unless it is asked for a combined diff.
++	log := []string{"log", "--no-show-signature", "--root", "--no-renames", "--diff-merges=combined", "--diff-filter=A", "--name-only", "-z", "--format=/%H"}
++	stdout, err := r.runCheckedStdin(stdin, append(log, args[1:]...)...)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: list the paths commits add in %s: %w", r.path, err)
++	}
++	return parseAddedPaths(stdout), nil
++}
++
++// parseAddedPaths parses NUL-separated fields, each a commit name behind a slash or a path of the commit before it.
++// It leaves out a commit with no path.
++func parseAddedPaths(stdout string) []CommitAdditions {
++	var commits []CommitAdditions
++	var commit string
++	first := false
++	for _, field := range strings.Split(stdout, "\x00") {
++		if name, isCommit := strings.CutPrefix(field, "/"); isCommit {
++			commit, first = name, true
++			continue
++		}
++		if first {
++			// Git writes a newline between a commit's own line and its first path.
++			field = strings.TrimPrefix(field, "\n")
++		}
++		if field == "" {
++			continue
++		}
++		if first {
++			commits = append(commits, CommitAdditions{Commit: commit})
++			first = false
++		}
++		last := &commits[len(commits)-1]
++		last.Paths = append(last.Paths, field)
++	}
++	return commits
++}
++
+ // RecentMessages returns the full messages of the newest limit commits reachable from rev, newest first.
+ func (r *Repo) RecentMessages(rev string, limit int) ([]string, error) {
+ 	if strings.HasPrefix(rev, "-") {
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 1dceaf915..b18381ad3 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -378,6 +378,8 @@
+ // A rescue that fails alarms the orch once per divergence.
+ // One deferred by an unreachable origin or a held teardown lock alarms no one.
+ // Any other stop of the pusher's check pauses the run and lets its push go.
++// A push or a rescue refused over a secret file in an unpushed code commit pauses the run,
++// and its notice names the commit, the file, the way forward and `lym tender resume <slug>`.
+ // The check reads origin once per commit and push,
+ // so a move between the check and the push is caught only by the push's refusal.
+ //
+diff --git a/internal/loomcli/prepush.go b/internal/loomcli/prepush.go
+index 9d704f84b..dfdf2d61b 100644
+--- a/internal/loomcli/prepush.go
++++ b/internal/loomcli/prepush.go
+@@ -3,6 +3,7 @@
+ // It stops a run whose owner or branches moved since the run last looked.
+ // The pusher's check stops no push but for another machine's ownership.
+ // It sends the run's tips to rescue branches when origin cannot take one of them.
++// A push refused over a secret file pauses the run.
+ 
+ package loomcli
+ 
+@@ -20,11 +21,13 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomcore"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -64,6 +67,9 @@ type prePushCheck struct {
+ 	// pause pauses the run with a plain pair entry carrying reason as lym's own.
+ 	// It reports false when a pause already covers the run.
+ 	pause func(reason string) (paused bool, err error)
++	// pauseRun is pause for a stop that must outlast a pause of the hub:
++	// it reports false only when the run has a pause of its own.
++	pauseRun func(reason string) (paused bool, err error)
+ 	// notify posts one line to the nearest live orch.
+ 	notify func(line string) error
+ 	// rescue pushes the tips of the pair's branches on the named repository sides to rescue branches on origin.
+@@ -170,6 +176,7 @@ func withRescue(rescues []fabriclayout.Rescue, rescue fabriclayout.Rescue) []fab
+ // prePushCheckOf builds the pre-push check of the run runID in the pair at location.
+ // The check is skipped when skipOnPause reports a pause it yields to.
+ // A stop that would pause a run a pause already covers leaves the run as it is.
++// A push refused over a secret file is the exception: it pauses a run that has no pause of its own.
+ // Its reconcile goes out under network, and ends with it.
+ func prePushCheckOf(network context.Context, location *lymcwd.Location, runID string, skipOnPause func() bool) prePushCheck {
+ 	slug := seedSlug(location.WorktreeName)
+@@ -207,6 +214,21 @@ func prePushCheckOf(network context.Context, location *lymcwd.Location, runID st
+ 			err := tendercli.PausePair(location, slug, reason)
+ 			return err == nil, err
+ 		},
++		pauseRun: func(reason string) (bool, error) {
++			geometry, err := hubgeom.PauseGeometry(location)
++			if err != nil {
++				return false, err
++			}
++			record, err := pauserecord.Read(geometry.RecordPath)
++			if err != nil {
++				return false, err
++			}
++			if slices.ContainsFunc(record.Live, func(entry pauserecord.Entry) bool { return entry.Scope == slug }) {
++				return false, nil
++			}
++			err = tendercli.PausePair(location, slug, reason)
++			return err == nil, err
++		},
+ 		notify: func(line string) error {
+ 			_, err := orchcli.NotifyParentHalt(location, loomProgram, line)
+ 			return err
+@@ -306,8 +328,23 @@ func (c prePushCheck) guardedPush(push func() error) func() error {
+ 	}
+ }
+ 
++// pauseOnSecretFile pauses the run when err refuses a push over a secret file.
++// It posts the refusal with its way forward, unless the run already has a pause of its own.
++// The pusher's check posts the notice of a failed pause once per refusal.
++func (c prePushCheck) pauseOnSecretFile(err error) {
++	if !errors.Is(err, fabricengine.ErrSecretFile) {
++		return
++	}
++	stop := loomcore.PushStop{Reason: err.Error(), Resumes: true}
++	paused, pauseErr := c.pauseRun(stop.PauseReason())
++	if paused || (pauseErr != nil && (c.rescueFailureNoticed == nil || !c.rescueFailureNoticed(err.Error()))) {
++		c.post(loomcore.PrePushPauseNotice(c.slug, stop.WithResume(c.slug), paused, pauseErr))
++	}
++}
++
+ // pushPastStop settles a stop of the pusher's check, never stopping the push.
+-// A stop naming sides to rescue pushes their tips to rescue branches and pauses nothing.
++// A stop naming sides to rescue pushes their tips to rescue branches.
++// It pauses nothing, unless a rescue is refused over a secret file.
+ // It posts one alarm per rescue branch it opens, naming it and the way forward.
+ // It returns an error wrapping runpusher.ErrRescueOwed, so the pusher's next attempt pushes them again;
+ // a failed rescue is logged and returned the same way.
+@@ -336,7 +373,9 @@ func (c prePushCheck) pushPastStop(verdict loomcore.PushStop) error {
+ 	}
+ 	if err != nil {
+ 		logger.Warn("loomcli: a rescue failed, so the pusher's next attempt tries it again", "slug", c.slug, "error", err)
+-		if !opened && !errors.Is(err, fabricengine.ErrRescueDeferred) && !c.rescueFailureNoticed(verdict.Reason+verdict.OriginHeads) {
++		c.pauseOnSecretFile(err)
++		quiet := errors.Is(err, fabricengine.ErrRescueDeferred) || errors.Is(err, fabricengine.ErrSecretFile)
++		if !opened && !quiet && !c.rescueFailureNoticed(verdict.Reason+verdict.OriginHeads) {
+ 			c.post(fmt.Sprintf("%s: %s; the rescue failed (%v), and the pusher tries it again on each attempt; the run is not paused",
+ 				c.slug, verdict.Reason, err))
+ 		}
+diff --git a/internal/loomcli/prepush_test.go b/internal/loomcli/prepush_test.go
+index 33ac6d8b6..1529cee78 100644
+--- a/internal/loomcli/prepush_test.go
++++ b/internal/loomcli/prepush_test.go
+@@ -274,6 +274,17 @@ func TestPrePushCheckGuard(t *testing.T) {
+ 			wantOwed:  true,
+ 			wantCalls: []string{"reconcile", "rescue code records"},
+ 		},
++		{
++			name:      "PusherRescueRefusedOverASecretFilePausesTheRun",
++			report:    diverged,
++			pusher:    true,
++			rescueErr: fmt.Errorf("%w: commit c1 adds .env", fabricengine.ErrSecretFile),
++			wantOwed:  true,
++			wantCalls: []string{"reconcile", "rescue code records", "pauseRun"},
++			wantNotices: []string{
++				"task: paused before its push: " + fabricengine.ErrSecretFile.Error() + ": commit c1 adds .env; then `lym tender resume task`",
++			},
++		},
+ 		{
+ 			name:      "PusherRescuesBothSidesOfARunOriginEnded",
+ 			report:    fabriclayout.OriginReport{Entries: []fabriclayout.EntryOutcome{{Slug: slug, State: fabriclayout.EntryEnded, How: "removed"}}},
+@@ -330,6 +341,10 @@ func TestPrePushCheckGuard(t *testing.T) {
+ 					calls = append(calls, "pause")
+ 					return !tt.alreadyPaused && tt.pauseErr == nil, tt.pauseErr
+ 				},
++				pauseRun: func(string) (bool, error) {
++					calls = append(calls, "pauseRun")
++					return !tt.alreadyPaused && tt.pauseErr == nil, tt.pauseErr
++				},
+ 				notify: func(line string) error {
+ 					notices = append(notices, line)
+ 					return tt.notifyErr
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index 7cbb05837..c22e83fb9 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -305,6 +305,7 @@ func pusherVerbDeps(prime *lymcwd.Location, t runpusher.Target, pushRun func(pri
+ // A records target pushes through pushRun, with the owed push's failure left unrecorded since the pusher retries it.
+ // A pair pushes its pair for its slug inside the pair, so a takeover leaves the pair for the parent's dobby.
+ // The prime pushes its own records and names no run, so a takeover of any batten run is handed over.
++// A pair's push refused over a secret file pauses its run.
+ // Guard, for a pair only, is the pre-push check: the run-scope origin reconcile, with its stops and its rescues.
+ // The board target commits and pushes the hub's board.
+ // The landing target pushes nothing but the landing tips of its parent step, and a beam pair runs both.
+@@ -336,12 +337,19 @@ func pusherDeps(prime *lymcwd.Location, t runpusher.Target, check prePushCheck,
+ 		push.InsidePair = true
+ 		deps.Guard = check.guard
+ 	}
+-	deps.Push = func() error { return pushRun(prime, t.Location, t.Slug, push) }
++	pushTarget := func(push pairteardown.RunPush) error {
++		err := pushRun(prime, t.Location, t.Slug, push)
++		if t.Pair {
++			check.pauseOnSecretFile(err)
++		}
++		return err
++	}
++	deps.Push = func() error { return pushTarget(push) }
+ 	if deps.Parent.Fetch != nil {
+ 		deps.Parent.PushTip = func(tip string) error {
+ 			capped := push
+ 			capped.CodeCeiling = tip
+-			return pushRun(prime, t.Location, t.Slug, capped)
++			return pushTarget(capped)
+ 		}
+ 		deps.Parent.Refresh = func() error { return pairteardown.RefreshOwners(network, prime, t.Slug) }
+ 		deps.Parent.HandOver = func(run, owner string) error {
+diff --git a/internal/loomcli/pusher_test.go b/internal/loomcli/pusher_test.go
+index 66b067f92..7ebdb8381 100644
+--- a/internal/loomcli/pusher_test.go
++++ b/internal/loomcli/pusher_test.go
+@@ -137,28 +137,39 @@ func TestPusherDeps(t *testing.T) {
+ 		}
+ 	})
+ 
++	pairCall := pushCall{
++		prime: prime, l: pair, slug: "task",
++		push: pairteardown.RunPush{
++			LockWait:       fabriclayout.StatusPushLockWait,
++			TeardownWait:   fabriclayout.StatusPushLockWait,
++			OwedUnrecorded: true,
++			SingleAttempt:  true,
++			InsidePair:     true,
++			Context:        context.Background(),
++		},
++	}
+ 	tests := []struct {
+ 		name      string
+ 		target    runpusher.Target
++		pushErr   error
+ 		wantCall  pushCall
+ 		wantGuard bool
++		wantPause bool
+ 	}{
+ 		{
+-			name:   "APairPushesItsPairForItsSlugInsideThePair",
+-			target: runpusher.Target{Location: pair, Slug: "task", Pair: true},
+-			wantCall: pushCall{
+-				prime: prime, l: pair, slug: "task",
+-				push: pairteardown.RunPush{
+-					LockWait:       fabriclayout.StatusPushLockWait,
+-					TeardownWait:   fabriclayout.StatusPushLockWait,
+-					OwedUnrecorded: true,
+-					SingleAttempt:  true,
+-					InsidePair:     true,
+-					Context:        context.Background(),
+-				},
+-			},
++			name:      "APairPushesItsPairForItsSlugInsideThePair",
++			target:    runpusher.Target{Location: pair, Slug: "task", Pair: true},
++			wantCall:  pairCall,
+ 			wantGuard: true,
+ 		},
++		{
++			name:      "APairsPushRefusedOverASecretFilePausesItsRun",
++			target:    runpusher.Target{Location: pair, Slug: "task", Pair: true},
++			pushErr:   fabricengine.ErrSecretFile,
++			wantCall:  pairCall,
++			wantGuard: true,
++			wantPause: true,
++		},
+ 		{
+ 			name:   "ThePrimePushesItsOwnRecordsNamingNoRun",
+ 			target: runpusher.Target{Location: prime},
+@@ -180,13 +191,22 @@ func TestPusherDeps(t *testing.T) {
+ 			var calls []pushCall
+ 			pushRun := func(prime, l *lymcwd.Location, slug string, push pairteardown.RunPush) error {
+ 				calls = append(calls, pushCall{prime: prime, l: l, slug: slug, push: push})
+-				return nil
++				return tt.pushErr
++			}
++			paused := false
++			check := stoppingPrePushCheck()
++			check.pauseRun = func(string) (bool, error) {
++				paused = true
++				return true, nil
+ 			}
+ 
+-			deps := pusherDeps(prime, tt.target, stoppingPrePushCheck(), pushRun, context.Background())
++			deps := pusherDeps(prime, tt.target, check, pushRun, context.Background())
+ 
+-			if err := deps.Push(); err != nil {
+-				t.Fatalf("Push() error = %v; want nil", err)
++			if err := deps.Push(); !errors.Is(err, tt.pushErr) {
++				t.Fatalf("Push() error = %v; want %v", err, tt.pushErr)
++			}
++			if paused != tt.wantPause {
++				t.Errorf("run paused = %t; want %t", paused, tt.wantPause)
+ 			}
+ 			if !reflect.DeepEqual(calls, []pushCall{tt.wantCall}) {
+ 				t.Errorf("pushRun calls = %+v; want %+v", calls, []pushCall{tt.wantCall})
+diff --git a/internal/loomcli/pusherfamily_integration_test.go b/internal/loomcli/pusherfamily_integration_test.go
+index c38039bf1..ed47be88e 100644
+--- a/internal/loomcli/pusherfamily_integration_test.go
++++ b/internal/loomcli/pusherfamily_integration_test.go
+@@ -191,6 +191,14 @@ func TestPusher_SeamsOverAHubWithOnePair(t *testing.T) {
+ 			t.Errorf("covered under a hub pause: board %t, pair %t; want true, false", covered(board), covered(records))
+ 		}
+ 
++		// A refused secret file must still pause the run, or it would go on once the hub's pause lifts.
++		check := prePushCheckOf(context.Background(), pair, "run", func() bool { return false })
++		for _, want := range []bool{true, false} {
++			if paused, err := check.pauseRun("a secret file"); paused != want || err != nil {
++				t.Errorf("pauseRun() under a hub pause = %t, %v; want %t, nil", paused, err, want)
++			}
++		}
++
+ 		// The hosted board pusher leaves an owed write unpushed, though the process has no gate of its own installed.
+ 		boardDir := fabriclayout.BoardDir(h.Location.HubPath)
+ 		if err := os.WriteFile(filepath.Join(boardDir, "held.txt"), []byte("held\n"), 0o644); err != nil {
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 9134aa404..be9f9f0d9 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -47,7 +47,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/samplerengine"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+-	"github.com/Knatte18/loomyard/internal/secretpath"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedbuild"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -767,10 +766,6 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		LanguageSkills: languageSkills,
+ 		Rename:         weaverengine.RenameTooling{Tools: language.RenameTools, Checks: language.RenameChecks, Run: languageconfig.RenameCheckRunnerWithEnv(hubgeom.EnvEntries(location))},
+ 		FrictionDir:    frictionDir,
+-		// SecretPaths loads the patterns when a run starts, so a malformed one stops the row and not the verbs that only wire.
+-		SecretPaths: func() (secretpath.Matcher, error) {
+-			return fabricengine.LoadSecretPathMatcher(fabricengine.ConfigDirs(location))
+-		},
+ 	}
+ 	// runState reads the run's state file; every closure reads on demand.
+ 	runState := weaverengine.StateDeps{
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index a793754a4..b11a81713 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -6,7 +6,6 @@
+ package loomcli
+ 
+ import (
+-	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -534,43 +533,6 @@ func TestWire_DefaultConfig(t *testing.T) {
+ 			t.Errorf("c.env.PreflightGate() = %v; want an error containing %q", err, want)
+ 		}
+ 	})
+-
+-	// The loader reads fabric.yaml on each call, so rewriting it after wire reaches it.
+-	// Neither this step nor its rows are parallel: they rewrite one file.
+-	t.Run("the secret patterns of fabric.yaml reach the weaver deps", func(t *testing.T) {
+-		rows := []struct {
+-			name        string
+-			secretPaths string
+-			wantPattern string
+-			wantInvalid bool
+-		}{
+-			{"AddedPattern", "secret_paths: \"*.key\"\n", "*.key", false},
+-			{"MalformedPattern", "secret_paths: \"[unclosed\"\n", "", true},
+-		}
+-		for _, row := range rows {
+-			t.Run(row.name, func(t *testing.T) {
+-				writeConfigFile(t, boardConfigFile(loc.HubPath, "fabric"), "branch_prefix: \"\"\npathspec: _lym\n"+row.secretPaths)
+-				if c.env.WeaverDeps.SecretPaths == nil {
+-					t.Fatal("env.WeaverDeps.SecretPaths = nil; want the fabric.yaml loader")
+-				}
+-
+-				matcher, err := c.env.WeaverDeps.SecretPaths()
+-
+-				if row.wantInvalid {
+-					if !errors.Is(err, configengine.ErrInvalid) {
+-						t.Fatalf("SecretPaths() error = %v; want errors.Is(err, configengine.ErrInvalid)", err)
+-					}
+-					return
+-				}
+-				if err != nil {
+-					t.Fatalf("SecretPaths() error = %v; want nil", err)
+-				}
+-				if pattern, matched := matcher.Match("tls/server.key"); !matched || pattern != row.wantPattern {
+-					t.Errorf("Match(tls/server.key) = (%q, %v); want (%q, true)", pattern, matched, row.wantPattern)
+-				}
+-			})
+-		}
+-	})
+ }
+ 
+ // leadPromptGeometry returns the geometry the wired lead prompts render against.
+diff --git a/internal/pairteardown/handover.go b/internal/pairteardown/handover.go
+index f1a76ad84..8ad62cac8 100644
+--- a/internal/pairteardown/handover.go
++++ b/internal/pairteardown/handover.go
+@@ -308,6 +308,7 @@ func HandOver(prime *lymcwd.Location, slug string, entry fabriclayout.TakeoverEn
+ // It pushes only commits origin lacks, never force-pushes and writes no board.
+ // A failed push or hand-over step returns an error naming the run and the step.
+ // Nothing is archived before a failed push.
++// A push refused over a secret file is no such failure: the hand-over goes on and leaves that tip on this machine.
+ // Of push it reads only BackoffSleep, Notifier and Context.
+ // BackoffSleep serves the pushes of the owed commits.
+ // Context serves those pushes, the read of the record on origin and the hand-over's remote calls.
+@@ -323,7 +324,9 @@ func HandOverOwnedElsewhere(prime *lymcwd.Location, slug, owner string, push Run
+ 			if errors.Is(err, fabricengine.ErrHandedOver) {
+ 				return nil
+ 			}
+-			return fmt.Errorf("pairteardown: hand over the run %q to %q: push its owed commits: %w", slug, owner, err)
++			if !errors.Is(err, fabricengine.ErrSecretFile) {
++				return fmt.Errorf("pairteardown: hand over the run %q to %q: push its owed commits: %w", slug, owner, err)
++			}
+ 		}
+ 	}
+ 	if err := HandOver(prime, slug, fabriclayout.TakeoverEntry{Machine: owner}, seams); err != nil && !errors.Is(err, fabricengine.ErrHandedOver) {
+diff --git a/internal/pairteardown/handover_integration_test.go b/internal/pairteardown/handover_integration_test.go
+index 34e44b5d5..0e53e4a31 100644
+--- a/internal/pairteardown/handover_integration_test.go
++++ b/internal/pairteardown/handover_integration_test.go
+@@ -249,6 +249,28 @@ func TestHandOverOwnedElsewhere(t *testing.T) {
+ 		f.requireMark(t)
+ 	})
+ 
++	t.Run("ACodeTipWithASecretFileStaysOnThisMachineAndTheHandOverFinishes", func(t *testing.T) {
++		t.Parallel()
++		f := newHandOverFixture(t, false)
++		h := f.h
++		secret := gitkit.CommitFile(t, h.PairCodeWorktree(f.slug), ".env", "TOKEN=x\n", "a secret file")
++		notify, lines := recordNotices()
++
++		if err := handOver(f, pairteardown.RunPush{Notifier: notify}); err != nil {
++			t.Fatalf("HandOverOwnedElsewhere() error = %v; want nil", err)
++		}
++
++		if strings.Contains(gitkit.Git(t, h.CodeBare, "log", "--all", "--format=%H"), secret) {
++			t.Errorf("origin holds the commit %s with the secret file", secret)
++		}
++		requirePairGone(t, h, f.slug)
++		f.requireMark(t)
++		withheld := fabriclayout.OwnerArchiveTagName(f.slug, secret) + " stays on this machine alone"
++		if !slices.ContainsFunc(*lines, func(line string) bool { return strings.Contains(line, withheld) }) {
++			t.Errorf("notices = %q; want one holding %q", *lines, withheld)
++		}
++	})
++
+ 	t.Run("ATakeoverEntryOnOriginPushesNothingFirstAndAnswersNil", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newHandOverFixture(t, false)
+diff --git a/internal/secretpath/doc.go b/internal/secretpath/doc.go
+index 4af6fc22d..b7024559c 100644
+--- a/internal/secretpath/doc.go
++++ b/internal/secretpath/doc.go
+@@ -1,5 +1,5 @@
+ // Package secretpath decides whether a repository-relative path names a secret file.
+-// No lym commit path may add such a file, for example a `.env` file or a private key.
++// Such a file, for example a `.env` file or a private key, must never reach a commit or origin.
+ // lym ships a fixed pattern list; a hub adds its own patterns, which never lift a shipped one.
+ // It imports the standard library only.
+ package secretpath
+diff --git a/internal/secretpath/secretpath.go b/internal/secretpath/secretpath.go
+index d79a710d4..e508751ce 100644
+--- a/internal/secretpath/secretpath.go
++++ b/internal/secretpath/secretpath.go
+@@ -1,4 +1,4 @@
+-// secretpath.go holds the shipped secret-file patterns, the Matcher over them and a hub's, and the hit rendering.
++// secretpath.go holds the shipped secret-file patterns and the Matcher over them and a hub's.
+ 
+ package secretpath
+ 
+@@ -64,12 +64,3 @@ func (m Matcher) Hits(relPaths []string) []Hit {
+ 	}
+ 	return hits
+ }
+-
+-// Describe renders hits for a refusal as `<path> (pattern <pattern>)` items joined by ", ".
+-func Describe(hits []Hit) string {
+-	items := make([]string, len(hits))
+-	for i, h := range hits {
+-		items[i] = fmt.Sprintf("%s (pattern %s)", h.Path, h.Pattern)
+-	}
+-	return strings.Join(items, ", ")
+-}
+diff --git a/internal/secretpath/secretpath_test.go b/internal/secretpath/secretpath_test.go
+index 6733c37d7..32c3e23e1 100644
+--- a/internal/secretpath/secretpath_test.go
++++ b/internal/secretpath/secretpath_test.go
+@@ -1,4 +1,4 @@
+-// secretpath_test.go covers which paths a Matcher refuses, the malformed-pattern refusal and the hit rendering.
++// secretpath_test.go covers which paths a Matcher refuses and the malformed-pattern refusal.
+ 
+ package secretpath_test
+ 
+@@ -62,16 +62,13 @@ func TestNew_RefusesMalformedPattern(t *testing.T) {
+ 	}
+ }
+ 
+-func TestHits_DescribeNamesEachPathAndPattern(t *testing.T) {
++func TestHits_NamesEachPathAndPattern(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	var m secretpath.Matcher
+ 	hits := m.Hits([]string{"README.md", "keys/id_rsa", ".env"})
+ 	want := []secretpath.Hit{{Path: "keys/id_rsa", Pattern: "id_rsa"}, {Path: ".env", Pattern: ".env"}}
+ 	if !reflect.DeepEqual(hits, want) {
+-		t.Fatalf("Hits() = %v; want %v", hits, want)
+-	}
+-	if got, want := secretpath.Describe(hits), "keys/id_rsa (pattern id_rsa), .env (pattern .env)"; got != want {
+-		t.Errorf("Describe() = %q; want %q", got, want)
++		t.Errorf("Hits() = %v; want %v", hits, want)
+ 	}
+ }
+diff --git a/internal/shedrecipe/conformance_test.go b/internal/shedrecipe/conformance_test.go
+index f5ad2759e..b348adbf1 100644
+--- a/internal/shedrecipe/conformance_test.go
++++ b/internal/shedrecipe/conformance_test.go
+@@ -190,7 +190,7 @@ func minimalEntries() map[string]minimalEntry {
+ 		"Finalize": {env: withLanding, cfg: emptyConfig},
+ 		"Implementer": {env: newTestEnv, cfg: emptyConfig, failures: zeroFailures(
+ 			"ConfigDirs.Anchor", "WeaverRun", "WeaverDeps.Runner", "WeaverDeps.Fixer",
+-			"WeaverDeps.Reed", "WeaverDeps.CommitRecords", "WeaverDeps.RecordsHead", "WeaverDeps.SecretPaths",
++			"WeaverDeps.Reed", "WeaverDeps.CommitRecords", "WeaverDeps.RecordsHead",
+ 		)},
+ 		"DiscussionWrite": {env: newTestEnv, cfg: emptyConfig, failures: []constructionFailure{
+ 			envFailure("DiscussionTable", func(e *Env) { e.DiscussionTable = nil }),
+diff --git a/internal/shedrecipe/entries_simple_test.go b/internal/shedrecipe/entries_simple_test.go
+index 47d5ca4b1..03af464e4 100644
+--- a/internal/shedrecipe/entries_simple_test.go
++++ b/internal/shedrecipe/entries_simple_test.go
+@@ -45,8 +45,6 @@ func zeroEnvField(env Env, field string) Env {
+ 		env.WeaverDeps.CommitRecords = nil
+ 	case "WeaverDeps.RecordsHead":
+ 		env.WeaverDeps.RecordsHead = nil
+-	case "WeaverDeps.SecretPaths":
+-		env.WeaverDeps.SecretPaths = nil
+ 	case "Pawl.Slug":
+ 		env.Pawl.Slug = ""
+ 	case "Pawl.RunID":
+diff --git a/internal/shedrecipe/entries_weaver.go b/internal/shedrecipe/entries_weaver.go
+index d9da5aef1..e1368234e 100644
+--- a/internal/shedrecipe/entries_weaver.go
++++ b/internal/shedrecipe/entries_weaver.go
+@@ -18,7 +18,7 @@ const weaverConfigWayForward = "way forward: fix weaver.yaml with `lym config we
+ // It resolves the row's "gates" Config key through resolveGateSpec onto the gate field of Env.WeaverDeps.
+ // It names the drift entry, whose failure goes to the run's parent under a report asking for a drift amendment.
+ // It validates Env.ConfigDirs.Anchor and Env.WeaverRun.
+-// It also validates the Runner, Fixer, Reed, CommitRecords, RecordsHead and SecretPaths seams of Env.WeaverDeps.
++// It also validates the Runner, Fixer, Reed, CommitRecords and RecordsHead seams of Env.WeaverDeps.
+ // It loads weaver.yaml under Env.ConfigDirs and resolves its ladder against Env.Models.
+ // An empty ladder, a spec that does not resolve and a config that does not load each refuse when the row builds.
+ // Each refusal names `lym config weaver`.
+@@ -50,7 +50,6 @@ func weaverEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer,
+ 		{"WeaverDeps.Reed", env.WeaverDeps.Reed},
+ 		{"WeaverDeps.CommitRecords", env.WeaverDeps.CommitRecords},
+ 		{"WeaverDeps.RecordsHead", env.WeaverDeps.RecordsHead},
+-		{"WeaverDeps.SecretPaths", env.WeaverDeps.SecretPaths},
+ 	}
+ 	for _, r := range required {
+ 		if err := requireSeam("Weaver", r.field, r.seam); err != nil {
+diff --git a/internal/testkit/shedfake/shedfake.go b/internal/testkit/shedfake/shedfake.go
+index 3cb1f9505..26c9ee2e3 100644
+--- a/internal/testkit/shedfake/shedfake.go
++++ b/internal/testkit/shedfake/shedfake.go
+@@ -23,7 +23,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+-	"github.com/Knatte18/loomyard/internal/secretpath"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+@@ -479,7 +478,7 @@ type (
+ // WeaverSeams returns a weaverengine.RunDeps of placeholder seams for constructor checks.
+ // Runner, Fixer, Reed and Geom.Index are placeholders that embed their interface,
+ // so each is non-nil for a constructor check and panics if called.
+-// CommitRecords and RecordsHead are no-op closures, and SecretPaths answers an empty matcher.
++// CommitRecords and RecordsHead are no-op closures.
+ // Geom.VerifyHold is a verify pause hold over an empty pause record.
+ func WeaverSeams() weaverengine.RunDeps {
+ 	return weaverengine.RunDeps{
+@@ -489,7 +488,6 @@ func WeaverSeams() weaverengine.RunDeps {
+ 		CommitRecords: func(string) error { return nil },
+ 		RecordsHead:   func() (string, error) { return "records-head", nil },
+ 		Deliver:       func(string, []string) ([]string, error) { return nil, nil },
+-		SecretPaths:   func() (secretpath.Matcher, error) { return secretpath.Matcher{}, nil },
+ 		Geom: weaverengine.Geometry{
+ 			Index:      indexSeam{},
+ 			VerifyHold: verifytree.NewPauseHold(pauserecord.Geometry{}, nil),
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index 53039cb19..ea21e0a1e 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -49,15 +49,10 @@
+ //
+ // Every attempt that ends, whatever its verdict, is recorded the same way:
+ // its outcome and cause, the batch's end commit and the report's journal entry are saved and committed.
+-// A recordable attempt first passes the secret file check, the clean-tree check and the head check.
++// A recordable attempt first passes the clean-tree check and the head check.
+ // It then passes the shared post-batch checks of `runplan`.
+ // A pass takes the batch's record terminal done.
+-// A batch whose commits add a secret file is never recorded, also when a later commit deletes the file.
+-// The parent branch's commits that a merge brought in are not the batch's own.
+-// The shipped patterns and the hub's `fabric.secret_paths` name such a file.
+-// It stops the row for the run's parent, since a further attempt cannot take the file out of the history.
+-// A re-entry over a stopped batch makes the same check and starts nothing on a hit.
+-// Any other finding fails the attempt, and the next attempt is told it.
++// A finding fails the attempt, and the next attempt is told it.
+ //
+ // After the last batch, the plan-level verify runs the hub's verify gate call through `verifytree.Verify`.
+ // A failure is rerun once, and a pass on the rerun is flaky.
+diff --git a/internal/weaverengine/git.go b/internal/weaverengine/git.go
+index cbf71c23b..950849e7a 100644
+--- a/internal/weaverengine/git.go
++++ b/internal/weaverengine/git.go
+@@ -27,10 +27,6 @@ type Git interface {
+ 	// CommitsNamedBy returns, sorted, the full SHA of every commit whose object name starts with prefix.
+ 	// It returns none when no commit does.
+ 	CommitsNamedBy(worktree, prefix string) ([]string, error)
+-	// AddedPaths returns, sorted, the repository-relative paths that a commit in base..head adds over its first parent.
+-	// A path a later commit in the range deletes still counts.
+-	// A commit reachable from the run's parent branch is left out, unless that branch cannot be resolved.
+-	AddedPaths(worktree, base, head string, parentBranch ParentBranchFunc) ([]string, error)
+ }
+ 
+ // realGit is Git over the repository on disk.
+@@ -59,10 +55,6 @@ func (realGit) CommitsNamedBy(worktree, prefix string) ([]string, error) {
+ 	return commitsNamedBy(worktree, prefix)
+ }
+ 
+-func (realGit) AddedPaths(worktree, base, head string, parentBranch ParentBranchFunc) ([]string, error) {
+-	return addedPaths(worktree, base, head, parentBranch)
+-}
+-
+ func (realGit) CommitLog(worktree, base, head string) ([]runplan.CommitLogEntry, error) {
+ 	return commitLog(worktree, base, head)
+ }
+diff --git a/internal/weaverengine/git_test.go b/internal/weaverengine/git_test.go
+index cad6235b2..cb4114406 100644
+--- a/internal/weaverengine/git_test.go
++++ b/internal/weaverengine/git_test.go
+@@ -75,34 +75,6 @@ func TestNewGit_ReadsARepository(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AddedPaths lists a file a later commit deletes and none the parent branch brought in", func(t *testing.T) {
+-		t.Parallel()
+-		dir := newScratchRepo(t)
+-		base := gitkit.CommitFile(t, dir, "a.txt", "one", "base")
+-		branch := strings.TrimSpace(gitkit.Git(t, dir, "branch", "--show-current"))
+-		gitkit.CommitFile(t, dir, ".env", "TOKEN=x", "add a secret")
+-		gitkit.Git(t, dir, "rm", ".env")
+-		gitkit.Git(t, dir, "commit", "-m", "delete it again")
+-		gitkit.CommitFile(t, dir, "b.txt", "two", "other work")
+-		gitkit.Git(t, dir, "switch", "-c", parentBranchName, base)
+-		gitkit.CommitFile(t, dir, "p.env", "TOKEN=y", "parent work")
+-		gitkit.Git(t, dir, "switch", branch)
+-		gitkit.Git(t, dir, "merge", "--no-ff", "-m", "merge parent", parentBranchName)
+-		head := strings.TrimSpace(gitkit.Git(t, dir, "rev-parse", "HEAD"))
+-		for _, tt := range []struct {
+-			name   string
+-			parent weaverengine.ParentBranchFunc
+-			want   []string
+-		}{
+-			{"a known parent branch", func() (string, error) { return parentBranchName, nil }, []string{".env", "b.txt"}},
+-			{"no known parent branch", nil, []string{".env", "b.txt", "p.env"}},
+-		} {
+-			if got, err := git.AddedPaths(dir, base, head, tt.parent); err != nil || !slices.Equal(got, tt.want) {
+-				t.Errorf("%s: AddedPaths() = %v, %v; want %v", tt.name, got, err, tt.want)
+-			}
+-		}
+-	})
+-
+ 	t.Run("CommitLog returns the first-parent non-merge commits with their trailer values", func(t *testing.T) {
+ 		t.Parallel()
+ 		dir := newScratchRepo(t)
+diff --git a/internal/weaverengine/gitreads.go b/internal/weaverengine/gitreads.go
+index 114317d7b..38669faa8 100644
+--- a/internal/weaverengine/gitreads.go
++++ b/internal/weaverengine/gitreads.go
+@@ -170,19 +170,6 @@ func commitsFromBatchCheck(output string) ([]string, error) {
+ 	return commits, nil
+ }
+ 
+-// addedPaths returns, sorted, the repository-relative paths that a commit in base..head adds over its first parent.
+-// A commit reachable from the run's parent branch is left out, unless that branch cannot be resolved.
+-func addedPaths(worktree, base, head string, parentBranch ParentBranchFunc) ([]string, error) {
+-	repo := gitrepo.New(worktree)
+-	// An unresolved parent branch gives no tips, which leaves the wider range: it still holds every commit of the batch.
+-	tips, _ := resolveParentTips(repo, parentBranch)
+-	paths, err := repo.AddedFilesInCommits(base, head, tips...)
+-	if err != nil {
+-		return nil, fmt.Errorf("weaver: paths added between %s and %s in %s: %w", base, head, worktree, err)
+-	}
+-	return paths, nil
+-}
+-
+ // departureTrailerKey is the trailer key a commit message declares a PATTERN departure under.
+ const departureTrailerKey = "Pattern-Departure:"
+ 
+diff --git a/internal/weaverengine/record.go b/internal/weaverengine/record.go
+index dae7bf58a..4a1f32daa 100644
+--- a/internal/weaverengine/record.go
++++ b/internal/weaverengine/record.go
+@@ -14,7 +14,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+-	"github.com/Knatte18/loomyard/internal/secretpath"
+ )
+ 
+ // The outcomes an attempt record takes once it ends.
+@@ -25,8 +24,6 @@ const (
+ 	outcomeNeedsParent = "needs_parent"
+ 	// outcomeFault marks an attempt whose end Weaver could not judge, since a check or a write of its own failed.
+ 	outcomeFault = "fault"
+-	// outcomeSecretFile marks an attempt that left a batch whose commits add a secret file, which only the parent can mend.
+-	outcomeSecretFile = "secret_file"
+ )
+ 
+ // defaultReentryStep is the step that re-enters the run when the told one is empty.
+@@ -57,8 +54,6 @@ type recordInputs struct {
+ 	Verdict attemptVerdict
+ 	// ParentBranch names the branch a clean parent merge-in comes from; nil accepts no merge.
+ 	ParentBranch ParentBranchFunc
+-	// Secrets matches the secret files the batch's commits must not add.
+-	Secrets secretpath.Matcher
+ 	// CommitRecords commits Weaver's run directory and the plan directory.
+ 	CommitRecords func(msg string) error
+ 	// ReentryStep is the step that re-enters the run, and an empty one means defaultReentryStep.
+@@ -79,10 +74,9 @@ type recordOutcome struct {
+ 
+ // endAttempt ends one attempt, whatever its verdict.
+ // A failed, lost or needs-parent attempt keeps its journal entry and its commit, as a done one does.
+-// A recordable verdict first passes the secret file check, the clean-tree check and the head check.
++// A recordable verdict first passes the clean-tree check and the head check.
+ // It then passes the shared post-batch checks.
+-// A pass takes the batch's record terminal done and clears the run's stop record.
+-// A secret file ends the attempt with an outcome of its own, and any other finding fails it.
++// A pass takes the batch's record terminal done and clears the run's stop record, and a finding fails the attempt.
+ // Every verdict then records the attempt's outcome and cause and the batch's end commit.
+ // It appends the report's journal when a report parsed, saves the state and commits.
+ // The journal append precedes the state save, so a crash between them re-appends nothing.
+@@ -145,26 +139,11 @@ func endAttempt(in recordInputs) (recordOutcome, error) {
+ }
+ 
+ // checkRecordable runs the checks a recordable attempt owes before its batch is recorded done.
+-// A finding about the attempt's work is returned as a failed outcome, a secret file as a secret file outcome,
+-// and a check that cannot run as an error.
++// A finding about the attempt's work is returned as a failed outcome, and a check that cannot run as an error.
+ func checkRecordable(in recordInputs) (recordOutcome, error) {
+ 	git := in.Geom.git()
+ 	report := in.Verdict.Report
+ 
+-	// The secret file check runs before every other check.
+-	// Their findings would start another attempt over a secret no attempt can take back.
+-	current, err := git.HeadSHA(in.Geom.WorktreeRoot)
+-	if err != nil {
+-		return recordOutcome{}, err
+-	}
+-	secret, err := secretFileCause(git, in.Geom.WorktreeRoot, in.Record.StartSHA, current, in.ParentBranch, in.Secrets)
+-	if err != nil {
+-		return recordOutcome{}, err
+-	}
+-	if secret != "" {
+-		return recordOutcome{Outcome: outcomeSecretFile, Cause: secret}, nil
+-	}
+-
+ 	dirty, err := checkCleanTree(git, in.Geom.WorktreeRoot)
+ 	if err != nil {
+ 		return recordOutcome{}, err
+@@ -232,24 +211,6 @@ func checkRecordable(in recordInputs) (recordOutcome, error) {
+ 	return recordOutcome{Outcome: outcomeDone}, nil
+ }
+ 
+-// secretFileCause returns why a batch built by the commits after start up to head must not be recorded.
+-// It returns "" when none of them adds a path secrets matches.
+-// A file a later commit deletes still counts, since the branch's history keeps it.
+-// The commits of the parent branch that a merge brought in do not count.
+-func secretFileCause(git Git, worktree, start, head string, parentBranch ParentBranchFunc, secrets secretpath.Matcher) (string, error) {
+-	added, err := git.AddedPaths(worktree, start, head, parentBranch)
+-	if err != nil {
+-		return "", err
+-	}
+-	hits := secrets.Hits(added)
+-	if len(hits) == 0 {
+-		return "", nil
+-	}
+-	return "the batch's commits add a secret file: " + secretpath.Describe(hits) +
+-		"; way forward: the run's parent takes every commit that holds it out of the task branch's history," +
+-		" or starts the run over with `lym weaver reset`, and replaces a secret that was already pushed", nil
+-}
+-
+ // reconcileReportHead resolves a report's head_sha and cross-checks it against the worktree's HEAD.
+ // It returns the full SHA the batch is recorded at, or a problem naming why the head cannot be accepted.
+ // HEAD equal to the head is accepted.
+diff --git a/internal/weaverengine/resume.go b/internal/weaverengine/resume.go
+index 5296820bc..6157c3e97 100644
+--- a/internal/weaverengine/resume.go
++++ b/internal/weaverengine/resume.go
+@@ -317,7 +317,7 @@ func probeUnrecordedFixer(deps RunDeps, fixer *FixerState) (stopCause string, er
+ // A failed attempt starts the next one on the next rung.
+ // A lost one retries on its own rung until the rung's lost allowance is spent.
+ // A fault one retries on its own rung, since the fault says nothing of the model.
+-// A failure on the last rung, a needs-parent attempt and one that left a secret file stop the row and record the stop.
++// A failure on the last rung and a needs-parent attempt stop the row and record the stop.
+ func judgeOpenBatch(deps RunDeps, st *State) (resumeResult, error) {
+ 	if st.Stop != nil && !st.Stop.Reentered {
+ 		return resumeResult{}, nil
+@@ -400,7 +400,6 @@ func checkDriftAmended(deps RunDeps, st *State) error {
+ // the stop is then cleared, and the run goes on from its next begin.
+ // A needs-parent stop returns the asking batch and rung.
+ // A batch stop is checked at HEAD.
+-// A stopped batch whose commits add a secret file is refused.
+ // One whose post-batch checks and gates pass is recorded done with no spawn.
+ // A row with gate entries of its own never takes that path.
+ // Any other stopped batch gets one attempt on the last rung.
+@@ -485,8 +484,7 @@ func keepBegunBatches(deps RunDeps, st *State, plan *planparser.Plan) ([]batcher
+ }
+ 
+ // checkStoppedBatch checks a stopped batch's work at HEAD.
+-// It runs the secret file check, the clean-tree check and the shared post-batch checks.
+-// A secret file in the batch's commits is returned as an error, since no further attempt can mend it.
++// It runs the clean-tree check and the shared post-batch checks.
+ // The checks read from the batch's recorded start commit, with no renames.
+ // It checks no report's head_sha, since a repair committed after the stop moves HEAD past the last report.
+ // It returns the scope guard's deviations and the reasons the batch does not pass, none when it does.
+@@ -508,13 +506,6 @@ func checkStoppedBatch(deps RunDeps, st *State, plan *planparser.Plan, batch *ru
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+-	secret, err := secretFileCause(geom.git(), geom.WorktreeRoot, batch.StartSHA, head, deps.ParentBranch, deps.secrets)
+-	if err != nil {
+-		return nil, nil, err
+-	}
+-	if secret != "" {
+-		return nil, nil, fmt.Errorf("weaver: batch %s is not recorded: %s", label, secret)
+-	}
+ 	dirty, err := checkCleanTree(geom.git(), geom.WorktreeRoot)
+ 	if err != nil {
+ 		return nil, nil, err
+diff --git a/internal/weaverengine/resume_test.go b/internal/weaverengine/resume_test.go
+index d258053c5..e67f75547 100644
+--- a/internal/weaverengine/resume_test.go
++++ b/internal/weaverengine/resume_test.go
+@@ -15,7 +15,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/gatefixer"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+-	"github.com/Knatte18/loomyard/internal/secretpath"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -105,18 +104,6 @@ func TestRun_Resume(t *testing.T) {
+ 		if len(fx.runner.specs) != 0 {
+ 			t.Errorf("strands started = %d; want none after a failed stop", len(fx.runner.specs))
+ 		}
+-
+-		// An attempt the resume ends on a secret file names it beside the failed stop.
+-		resumed := newRunFixture(t, 1, "one")
+-		inFlight := resumed.seededAttempt(1, "one", 1, 0, "", true)
+-		resumed.seedBegun(1, "one", inFlight)
+-		resumed.runner.scripts = []attemptScript{{commit: true}}
+-		resumed.foundRun(resumed.startStrand(inFlight.ReportPath))
+-		resumed.deps.SecretPaths = func() (secretpath.Matcher, error) { return secretpath.New(nil) }
+-		resumed.git.added = []string{".env"}
+-		resumed.runner.stopErr = errors.New("reed is gone")
+-
+-		requireStuck(t, mustRun(t, resumed), ".env (pattern .env)", "lym reed remove")
+ 	})
+ 
+ 	t.Run("InFlightAttemptIsFoundByItsReportPathAndItsResultRecorded", func(t *testing.T) {
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index 07380d56b..9a7881b67 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -181,11 +181,6 @@ func Run(deps RunDeps) (RunResult, error) {
+ 	if st.Batches == nil {
+ 		st.Batches = map[int]*runplan.BatchState{}
+ 	}
+-	if deps.SecretPaths != nil {
+-		if deps.secrets, err = deps.SecretPaths(); err != nil {
+-			return stopOn(deps, st, "the read of the secret file patterns", err)
+-		}
+-	}
+ 
+ 	resumed, err := resumeStrands(deps, st)
+ 	if err != nil {
+@@ -419,7 +414,7 @@ func checkDoneCardsUnedited(deps RunDeps, plan *planparser.Plan, st *State) erro
+ // Each attempt renders its prompt, starts a gated strand, waits on it, is judged and is ended through endAttempt.
+ // A failed attempt climbs to the next rung, and a failure on the last rung stops the row.
+ // A lost attempt is retried once on its rung, counted from the batch's latest re-entry attempt, and the next loss climbs.
+-// A NEEDS_PARENT report stops the row at once, and so does a batch whose commits add a secret file.
++// A NEEDS_PARENT report stops the row at once.
+ // An attempt that does not record done has its strand stopped after its outcome is recorded.
+ // A failed stop of that strand stops the row with the kind the attempt's outcome names.
+ // reentry marks the call's first attempt as a re-entry's.
+@@ -467,7 +462,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 		if prior != nil {
+ 			attemptNumber = prior.Number + 1
+ 			switch prior.Outcome {
+-			case outcomeFailed, outcomeLost, outcomeFault, outcomeSecretFile:
++			case outcomeFailed, outcomeLost, outcomeFault:
+ 				failureDigest = fmt.Sprintf("Attempt %d, on rung %d, ended %s: %s", prior.Number, prior.Rung+1, prior.Outcome, prior.Cause)
+ 				uncommitted = strings.Join(prior.Uncommitted, "\n")
+ 			case outcomeNeedsParent:
+@@ -573,9 +568,9 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ }
+ 
+ // failedStopCause returns the stop cause of an attempt that ended as out and whose strand then failed to stop.
+-// An outcome only the parent can act on keeps its own cause ahead of the failed stop's.
++// A needs-parent outcome, which only the parent can act on, keeps its own cause ahead of the failed stop's.
+ func failedStopCause(out recordOutcome, stopErr error) string {
+-	if out.Outcome == outcomeNeedsParent || out.Outcome == outcomeSecretFile {
++	if out.Outcome == outcomeNeedsParent {
+ 		return out.Cause + "; " + stopErr.Error()
+ 	}
+ 	return stopErr.Error()
+@@ -610,7 +605,6 @@ func settleAttempt(in settleInputs) (out recordOutcome, stopErr, err error) {
+ 		Attempt:       in.Attempt,
+ 		Verdict:       in.Verdict,
+ 		ParentBranch:  deps.ParentBranch,
+-		Secrets:       deps.secrets,
+ 		CommitRecords: deps.CommitRecords,
+ 		ReentryStep:   deps.ReentryStep,
+ 		Clock:         deps.clock(),
+@@ -630,7 +624,7 @@ func settleAttempt(in settleInputs) (out recordOutcome, stopErr, err error) {
+ }
+ 
+ // nextAttemptRung judges what follows an attempt that ended with outcome without recording its batch done.
+-// A needs-parent attempt stops the row, and so does one that left a secret file in the batch's commits.
++// A needs-parent attempt stops the row.
+ // A lost attempt retries on its own rung until the rung's lost allowance is spent, and any other ending climbs.
+ // A fault attempt retries on its own rung with no allowance, since the fault says nothing of the model.
+ // A climb past the last rung stops the row.
+@@ -639,8 +633,6 @@ func nextAttemptRung(deps RunDeps, st *State, number int, attempt *AttemptState,
+ 	switch outcome {
+ 	case outcomeNeedsParent:
+ 		return attempt.Rung, stopKindNeedsParent
+-	case outcomeSecretFile:
+-		return attempt.Rung, stopKindBatch
+ 	case outcomeFault:
+ 		return attempt.Rung, ""
+ 	case outcomeLost:
+diff --git a/internal/weaverengine/run_fixture_test.go b/internal/weaverengine/run_fixture_test.go
+index f920a8f8a..0f475f769 100644
+--- a/internal/weaverengine/run_fixture_test.go
++++ b/internal/weaverengine/run_fixture_test.go
+@@ -73,9 +73,7 @@ type fakeGit struct {
+ 	merging bool
+ 	// rejection is what MergeRejection answers for every merge.
+ 	rejection string
+-	// added is what AddedPaths answers for every range.
+-	added []string
+-	log   []runplan.CommitLogEntry
++	log       []runplan.CommitLogEntry
+ }
+ 
+ func newFakeGit() *fakeGit {
+@@ -139,10 +137,6 @@ func (g *fakeGit) MergeRejection(string, string, []string, weaverengine.ParentBr
+ 	return g.rejection
+ }
+ 
+-func (g *fakeGit) AddedPaths(_, _, _ string, _ weaverengine.ParentBranchFunc) ([]string, error) {
+-	return g.added, nil
+-}
+-
+ func (g *fakeGit) CommitsNamedBy(_, prefix string) ([]string, error) {
+ 	g.mu.Lock()
+ 	defer g.mu.Unlock()
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index d9f743221..42a0caa5a 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -20,7 +20,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+-	"github.com/Knatte18/loomyard/internal/secretpath"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+@@ -479,67 +478,6 @@ func TestRun(t *testing.T) {
+ 		})
+ 	}
+ 
+-	secrets := []struct {
+-		name string
+-		// patterns are the hub's own patterns.
+-		patterns []string
+-		// added are the paths the batch's commits add.
+-		added []string
+-		// dirty are the uncommitted paths the attempt leaves beside its commits.
+-		dirty []string
+-		// stopErr fails the stop of the attempt's strand.
+-		stopErr error
+-		// wantHit is the refused path with its pattern, empty when the batch is recorded.
+-		wantHit string
+-	}{
+-		{name: "ShippedPattern", added: []string{"config/.env", "internal/x/one.go"}, wantHit: "config/.env (pattern .env)"},
+-		{name: "HubPattern", patterns: []string{"*.key"}, added: []string{"tls/server.key"}, wantHit: "tls/server.key (pattern *.key)"},
+-		{name: "NoSecretFile", patterns: []string{"*.key"}, added: []string{".env.example"}},
+-		{name: "UncommittedLeftover", added: []string{".env"}, dirty: []string{"notes.txt"}, wantHit: ".env (pattern .env)"},
+-		{name: "FailedStop", added: []string{".env"}, stopErr: errors.New("reed is gone"), wantHit: ".env (pattern .env)"},
+-	}
+-	for _, tt := range secrets {
+-		t.Run("SecretFileInTheBatchsCommitsStopsTheRowUntilItIsGone_"+tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			fx := newRunFixture(t, 1, "one")
+-			fx.deps.SecretPaths = func() (secretpath.Matcher, error) { return secretpath.New(tt.patterns) }
+-			fx.git.added = tt.added
+-			fx.runner.stopErr = tt.stopErr
+-			fx.runner.scripts = []attemptScript{{commit: true, dirty: tt.dirty}}
+-
+-			result := mustRun(t, fx)
+-
+-			if tt.wantHit == "" {
+-				requireDone(t, result, 1)
+-				return
+-			}
+-			requireStuck(t, result, "batch 01-one", tt.wantHit, "the run's parent takes every commit that holds it out", "re-step the row")
+-			fx.runner.stopErr = nil
+-			requireStuck(t, mustRun(t, fx), tt.wantHit)
+-			if got := len(fx.runner.specs); got != 1 {
+-				t.Errorf("strands started = %d; want the first attempt alone, the re-step included", got)
+-			}
+-			if st := fx.loadState(); st.Batches[1].Terminal || st.Attempts[0].Outcome != "secret_file" {
+-				t.Errorf("batch 1 terminal = %v, attempt 1 = %q; want the batch unrecorded and the attempt ended secret_file", st.Batches[1].Terminal, st.Attempts[0].Outcome)
+-			}
+-
+-			fx.git.added, fx.git.dirty = nil, nil
+-			requireDone(t, mustRun(t, fx), 1)
+-		})
+-	}
+-
+-	t.Run("UnreadableSecretPatternsStopTheRowBeforeAnyStrand", func(t *testing.T) {
+-		t.Parallel()
+-		fx := newRunFixture(t, 1, "one")
+-		fx.deps.SecretPaths = func() (secretpath.Matcher, error) { return secretpath.New([]string{"[unclosed"}) }
+-
+-		requireStuck(t, mustRun(t, fx), "[unclosed", "re-step the row")
+-
+-		if got := len(fx.runner.specs); got != 0 {
+-			t.Errorf("strands started = %d; want none", got)
+-		}
+-	})
+-
+ 	t.Run("AbbreviatedHeadAndCleanParentMergeAreRecordedDone", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one", "two")
+diff --git a/internal/weaverengine/state.go b/internal/weaverengine/state.go
+index d9d31d358..f5dd5d041 100644
+--- a/internal/weaverengine/state.go
++++ b/internal/weaverengine/state.go
+@@ -64,7 +64,7 @@ type AttemptState struct {
+ 	StrandName string `json:"strandName,omitempty"`
+ 	// InFlight reports whether the attempt's strand may still be running.
+ 	InFlight bool `json:"inFlight,omitempty"`
+-	// Outcome is empty while the attempt is in flight, then done, failed, lost, needs_parent, fault or secret_file.
++	// Outcome is empty while the attempt is in flight, then done, failed, lost, needs_parent or fault.
+ 	Outcome string `json:"outcome,omitempty"`
+ 	// Cause says why an attempt that did not record done ended so.
+ 	Cause string `json:"cause,omitempty"`
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index a428d63c9..5f471d21b 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -22,7 +22,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+-	"github.com/Knatte18/loomyard/internal/secretpath"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+@@ -45,7 +44,7 @@ const fixCommitPrefix = "fix:"
+ type VerifyFunc func(site verifytree.Site, command string) (verifytree.Result, error)
+ 
+ // RunDeps is everything the row's producer is told.
+-// A nil Verify or Clock takes the production value, and a nil Deliver, ParentBranch or SecretPaths is legal.
++// A nil Verify or Clock takes the production value, and a nil Deliver or ParentBranch is legal.
+ // Run refuses any other nil seam as a wiring error naming the field.
+ type RunDeps struct {
+ 	// Geom is the told geometry.
+@@ -83,11 +82,6 @@ type RunDeps struct {
+ 	RecordsHead func() (string, error)
+ 	// ParentBranch names the parent branch a clean merge-in comes from.
+ 	ParentBranch ParentBranchFunc
+-	// SecretPaths loads the matcher of the secret files a batch's commits must not add.
+-	// Run loads it once per call; nil matches the shipped patterns alone.
+-	SecretPaths func() (secretpath.Matcher, error)
+-	// secrets is what SecretPaths loaded.
+-	secrets secretpath.Matcher
+ 	// MergeParent merges the parent branch for the plan-level verify.
+ 	// The verify calls it when its only failures are cost findings judged against baselines the branch lacks.
+ 	// It takes a conflict-free merge alone, since the head checks accept no other; nil merges nothing.
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index 3a32946dc..6fa28213f 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -60,6 +60,12 @@ The entry binds lym's own code only.
+   and `Commit` hard-errors on a non-empty third bucket.
+ - `Commit` refuses, before any lock, a commit that would add a new path `internal/secretpath` matches,
+   over lym's shipped patterns and the ones `fabric.secret_paths` adds.
++- A push of a code branch refuses the same paths in every commit origin lacks, whoever made the commit,
++  also when a later commit deletes the file.
++  A rescue branch, an owner archive tag and a hand-over's owed tip are checked too.
++  So are the archive tags that a discard of a task branch pushes, and the ones an earlier teardown left unpushed:
++  a tip that would publish such a file stays under its local tag.
++  An agent's own `git push` is not.
+ 
+ ### Excludes
+ 
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index 81538b7b0..a99670cfc 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -185,8 +185,8 @@ Imports only the standard library and `github.com/fsnotify/fsnotify`.
+ ## `internal/secretpath`
+ 
+ Imports only the standard library.
+-It holds the secret-file patterns lym ships and the matcher fabric and weaver share, and reads no config:
+-each caller hands it the patterns a hub adds.
++It holds the secret-file patterns lym ships and the matcher over them, and reads no config:
++its caller hands it the patterns a hub adds.
+ 
+ ## `internal/stopclass`
+ 
+diff --git a/pattern/PATTERN-owner-machine.md b/pattern/PATTERN-owner-machine.md
+index f0a296db0..7574c081a 100644
+--- a/pattern/PATTERN-owner-machine.md
++++ b/pattern/PATTERN-owner-machine.md
+@@ -26,6 +26,7 @@ The rest of a Finalize already past its parent-side merge finishes on the run's
+   An entry owned elsewhere is handed over by the catch-up, naming `lym adopt`.
+   In the pusher's check, a run origin ended while the parent lacks its work sends its tips to rescue branches.
+   So does a run with a branch of its own that origin moved past, rewound, rewrote or no longer has; neither is paused.
++  A rescue of the code branch refused over a secret file is the exception, and pauses the run.
+   Any other stop of that check pauses the run and lets the push go.
+   The other checks stop their push on an ended run or such an own branch without pausing the run, naming what moved.
+   On any other branch stop they pause the run.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index b08678d93..55ff50939 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -61,7 +61,8 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+ - An owed push is retried in the pusher with no record and no notice:
+   one on an unreachable origin, a held teardown lock or a push lock still held after its bounded wait.
+   A refused push leaves its record and notice and stops the pusher until the record's way forward clears it.
+-- Nothing stops a run's commits from reaching origin.
++- Nothing but a secret file in an unpushed code commit stops a run's commits from reaching origin.
++  The refusal of that push, or of a rescue of the code branch, pauses the run and names the commit and the file.
+   A pair's pusher never forces the run's branch and never pauses the run for what origin did to it.
+   Where origin moved a branch of the pair past this machine's tip, rewound it or no longer has it, or ended the run,
+   the pre-push check of the pusher pushes the tips of both the pair's branches to rescue branches on origin instead,
