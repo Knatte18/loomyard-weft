@@ -1,6 +1,6 @@
 # P1 Approved lym machines run each other's gate tier runs
 
-Rendered 2026-12-23 14:16 UTC; every age below is as of then.
+Rendered 2026-12-23 14:19 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`peer-machines`](design-peer-machines.md) · Age 7d · Owner `neve`
@@ -14,4 +14,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN**<br>• Opted-in machines find each other and exchange gate runs by role, with no approval per pair | [`peer-one-opt-in`](design-peer-one-opt-in.md)<br>[Sketch](decision-peer-one-opt-in.md) | raddle | Raddle-Write | neve | `B [2]` | 21h<br>5h | farm, gate |
+| T7 | **Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN**<br>• Opted-in machines find each other and exchange gate runs by role, with no approval per pair | [`peer-one-opt-in`](design-peer-one-opt-in.md)<br>[Sketch](decision-peer-one-opt-in.md) | raddle | Raddle-File | neve | `B [2]` | 21h<br>5h | farm, gate |
