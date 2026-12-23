@@ -1,0 +1,16 @@
+{
+  "slug": "compact-keeps-nothing-twice",
+  "handle": "T3",
+  "title": "Keep nothing twice across a compact, and call the orch file the handoff",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2382ee5a641d31c8e020e0817fcb1bc2e72a3b41",
+  "landing_time": "2026-12-23T15:39:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
