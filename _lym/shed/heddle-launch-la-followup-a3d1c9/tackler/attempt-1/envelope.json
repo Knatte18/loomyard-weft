@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The round-1 Code-Burler-Fix gate failed twice (verify-15.log, verify-16.log). The first failure was a tenting cost-baseline finding that the parent merge cleared; the merge of d5b66a9d1b44071740e2f7deb83e73a9fc180621 was done before attempt 2 (verifytree, 16:01:16). Attempt 2 (verify-16.log, tier1 line 20750 and the failure report near the end of the log) fails on one budget finding: internal/lock declares 21 tests, past the 20 it declared at the merge base, and the change touched internal/lock tests. The parent merge is already in, so that way forward does not apply. The named fix is to fold the new lock tests into existing table-driven tests, which the fixer can make over the same accepted review. Gate-test log cites the baseline-raise verb as an alternative; it needs a stated reason and a choice by the run's parent, so it is not taken here.",
+  "question": "",
+  "goto": "Code-Burler-Fix",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/shed/heddle-launch-la-followup-a3d1c9/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/shed/heddle-launch-la-followup-a3d1c9/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

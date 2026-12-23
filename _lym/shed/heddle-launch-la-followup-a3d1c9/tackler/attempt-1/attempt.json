@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Burler-Fix",
+    "history_length": 11,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "ff90ced228c5534f2200dfd4e92e2aaa99c8e16e",
+    "branch": "heddle-launch-la-followup-a3d1c9",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-23T16:05:17.289021773+01:00",
+  "deadline": "2026-12-23T16:15:17.289021773+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/shed/heddle-launch-la-followup-a3d1c9/drive-reports/drive-envelope-20261223-160517-8a32.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/shed/heddle-launch-la-followup-a3d1c9/drive-reports/drive-report-20261223-160517-a0b9.md",
+  "strand_guid": "efc379109c7fefea5c015df1144f86c2"
+}
