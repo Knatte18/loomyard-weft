@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T08:16:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 peer-one-opt-in
+## peer-one-opt-in
 
+- 12-23 08:16 landing by ly:DOBBY: peer-one-opt-in: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get peer-one-opt-in shows it
 - 12-23 08:16 board-write by operator: changed S1 peer-one-opt-in: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-23 08:16 board-write by operator: changed T11 peer-one-opt-in: discussed, record_body_sha256
 - 12-23 08:07 settle by ly:RELAY: dropped the run-watch item of peer-one-opt-in, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
