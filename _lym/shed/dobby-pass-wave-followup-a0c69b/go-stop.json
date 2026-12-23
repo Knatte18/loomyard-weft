@@ -1,15 +1,19 @@
 {
   "stop": {
-    "id": "20261220T103039.213797091Z-1",
+    "id": "20261223T135337.348724962Z-2",
     "stop_key": {
-      "current_producer": "Code-Bouncer",
-      "history_length": 11,
-      "state": "awaiting"
+      "current_producer": "Code-Burler-Fix",
+      "history_length": 16,
+      "state": "failed"
     },
-    "history_index": 10,
-    "class": "review-escalation",
-    "facts": {}
+    "class": "unnamed",
+    "facts": {
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Burler-Fix/20261223T135337.348724962Z-2"
+    }
   },
   "open": true,
-  "opened": 1
+  "opened": 2
 }
