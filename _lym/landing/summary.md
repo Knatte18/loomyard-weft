@@ -1,38 +1,44 @@
 # Drop idle pack indexes and release memory before long waits
 
-Long-lived lym processes held 100–330 MiB of anonymous memory while they waited.
-Most of what a waiting `loom step`, the dobby and the board worktree pusher keep live is the decoded go-git pack index of each repository they read.
+Long-lived lym processes held 61–329 MiB of anonymous memory in the readings below.
+Reading the code finds one large holder in a waiting `loom step`, the dobby and the board worktree pusher:
+the decoded go-git pack index of each repository they read.
 `internal/gitrepo` kept that index for the life of the process and dropped only the object cache when idle.
-The index holds about 30 bytes per packed object, measured below.
-The records repository the dobby, the pushers and the steps read has 1.34M packed objects, so its index alone keeps about 40 MiB live.
-go-git's offset-to-name map, built on the first read through a delta, comes on top of that,
-and the collector's growth target of 50% adds headroom over the whole.
+The records repository that these processes read has 1.34M packed objects.
+Its index alone is estimated at about 40 MiB, and no live profile has confirmed its share of any process's memory.
 
 ## What changes
 
 - **An idle object store drops its pack index too.**
-  When no read has looked up an object for 30 s, a store now drops its pack index along with its cached objects,
+  When no read has looked up an object for 30 s, a store drops its pack index along with its cached objects,
   then returns the freed memory to the operating system.
-  The next read decodes the index again.
-  The new heap test decoded the index of 100,000 objects in 7.5 ms,
-  so a read after an idle spell pays about a tenth of a second on the records repository.
+  The next read that looks up an object decodes the index again.
+- **A read of a ref or of the config decodes no pack index.**
+  `readGoGit` now levels the index with the packs on disk at a read's first object lookup, not before every read,
+  so a waiting process that polls a ref does not bring a dropped index back.
 - **`gitrepo.ReleaseObjectMemory`** drops the cache and pack index of every store the process keeps, then frees the memory.
   A process calls it before a long wait.
 - **A capped `gate test` call releases before it waits on its detached runner.**
-  The front held 166–170 MiB through its whole wait.
-  That memory was what its tree-identity and cap reads loaded, plus garbage that a process allocating nothing more does not collect within its wait.
-  It now calls `ReleaseObjectMemory` right before the wait, which also forces a collection.
+  On the earlier build `2cf93d863`, the front of a `--gate card` call held 166–170 MiB while it waited,
+  at every age seen from 12 to 119 s.
+  Read from the code, not from a profile, that memory is what the call's git reads loaded before the wait,
+  plus garbage that a process allocating nothing more does not collect within its wait.
+- **The pusher and the dobby release in their waits.**
+  The pusher releases before each wait, on the push-now mark or until a push falls due.
+  The dobby releases once a sleep between ticks has lasted 5 s.
+  A sleep an event ends sooner keeps the indexes, so events close together cost no extra decode.
 - **A waiting process writes its heap report on SIGUSR1.**
-  Every command marked as a waiting process now handles SIGUSR1.
-  It writes the start heap report's figures and in-use heap profile to its trace file's path with `.heap.json` appended.
-  So the memory a live long-lived process keeps can be profiled without restarting it.
+  Every command marked as a waiting process handles the signal.
+  It writes the start heap report's figures and in-use heap profile to its trace file's path with `.heap.json` appended,
+  so a live process can be profiled without restarting it.
   Off Unix the hook does nothing.
-  `startHeapReport` is renamed `heapReport` and `measureStartHeap` is renamed `measureHeap`, since both reports use them.
-- `PATTERN-gitrepo-client-boundary`'s go-git read helper section, the `gitrepo` package doc and the `wait-process-live-after-figures` study's preamble and index entry say the same.
+  The trace retention sweep deletes a heap report with its trace.
+- `PATTERN-gitrepo-client-boundary`, the `gitrepo` package doc and the `wait-process-live-after-figures` study
+  with its index entry are updated to match.
 
 ## Figures
 
-The live figures before the change were read from `/proc/<pid>/smaps_rollup` on the installed build on 2026-12-20:
+The figures before the change were read from `/proc/<pid>/smaps_rollup` on the installed build on 2026-12-20:
 
 | Process | Anonymous |
 |---|---|
@@ -42,32 +48,41 @@ The live figures before the change were read from `/proc/<pid>/smaps_rollup` on 
 | `loom pusher`, a run's worktree | 61–93 MiB |
 | `gate test --gate <key>` waiting on its detached run | 188 MiB |
 
-After figures for live processes need this change installed, so none were taken.
-`TestObjectStore_ReleaseReturnsPackIndexMemory` gives the before and after for the holder the change cuts.
-After a read of a repository whose pack holds 100,000 blobs, the index held 3,023–3,027 KiB live.
-After the idle release, the live heap went from 1,605 KiB before the read to 1,612 KiB.
-After `ReleaseObjectMemory`, the live heap was 1,623 KiB, within the test's 1 MiB of its own figure before the read.
+No figures after the change were taken, since live processes need it installed.
 
 ## Design decisions
 
-- Dropping the index on idle trades a short decode on the next read for tens of megabytes held through every wait.
-  The decode time measured above makes the trade cheap.
-  The 30 s idle period stays the one the object cache already used.
-- A process busy reading objects keeps its index until it goes idle.
-  So the dobby and the board pusher still hold their working peak while they work, and drop it once a wait lasts past 30 s.
-  Their working peak itself is not cut here.
-- The pusher's work is cut where it reads, in `internal/gitrepo`, so the cut holds wherever the pusher runs.
-  The pusher's process layout is left as it is.
-- The heap bound for every kind is the one shared holder's test in `internal/gitrepo`.
-  The new top-level test `TestObjectStore_ReleaseReturnsPackIndexMemory` covers an area no test of the package covered: how much heap a store holds.
-  It measures the process heap, so it runs without `t.Parallel`.
+- Dropping the index on idle trades CPU on the next object read for memory held through every wait.
+  The decode was not timed on the records repository.
+  The idle period stays the 30 s the object cache already used.
+- A process busy reading objects keeps its index, so the working peak of a pass is not cut.
+  What is cut is what stays through the wait after it.
+- The pusher's memory is cut where it reads, so the cut holds wherever the pusher runs.
+  Its process layout is unchanged.
+- The heap bound for the step, the dobby and the pusher is one test of the shared holder,
+  `TestObjectStore_ReleaseReturnsPackIndexMemory` in `internal/gitrepo`.
+  Over a pack of 100,000 blobs, it requires a read to keep at least 64 bytes per object live,
+  and each release to bring the live heap back within 1 MiB of where it started.
+- The capped `gate test` call has its own bound, `TestFrontRun_HoldsNoPackIndexWhileItWaits` in `internal/gatecli`.
+- Both tests measure the process heap, so they run without `t.Parallel`.
 
 ## To check by hand
 
-- Once the change is installed, read the `Anonymous:` line of `/proc/<pid>/smaps_rollup` for each kind in the table above, at the same point of its work.
-- Send SIGUSR1 to a waiting `loom step`, the dobby and a board pusher.
-  Read the in-use profile in each `<trace file>.heap.json` to name what each still keeps live.
-  The SIGUSR1 hook has no automated test.
+- Causes and costs that rest on no live measurement: the pack index's share of each process (`internal/gitrepo`),
+  the source of the waiting `gate test` memory (`internal/gatecli/detachfront.go`),
+  and the time to decode the records repository's index again.
+  Once installed, read the `Anonymous:` line of `/proc/<pid>/smaps_rollup` for each process in the table,
+  at the same point of its work.
+  Send SIGUSR1 to a waiting `loom step`, the dobby and a board pusher,
+  and read each `.heap.json` to see what it still keeps live.
+- The working memory of the dobby and the pusher is not cut (`internal/runpusher/run.go`,
+  `internal/beamcli/dobbysleep.go`): on the earlier build `2cf93d863`,
+  both grew back to about 210–220 MiB within two minutes of work.
+  No test covers where either calls the release, and how often the dobby sleeps 5 s on a busy hub was not measured.
+- The release in the waiting `gate test` front (`internal/gatecli/detachfront.go`):
+  its test stands in for the detached runner, so check the release once against a real `--gate card` wait.
+- Retention of heap reports (`internal/logger/retention.go`): the test covers the count bound, not the age bound.
+  The SIGUSR1 hook that writes a report (`cmd/lym/heapsignal_unix.go`) has no automated test.
 
 ## Merge danger
 
