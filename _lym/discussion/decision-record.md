@@ -313,6 +313,14 @@ Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must
 - `beam-ready-own-squash-merge` or `landing-solo-paths-and-outage` may add tests that these lists do not name.
   D2 decides those.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - loosened-checks-name-no-measured-cause (class decision, severity MEDIUM, open in rounds 1)
+  - session-ends-recording-without-a-user (class decision, severity LOW, open in rounds 1)
+  - unrun-file-length-test-not-named (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: the part adds no facts struct, step enum or read-naming loop,
