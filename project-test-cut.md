@@ -11,8 +11,8 @@ Each member task cuts one area the way the fabric engine was cut: rules moved in
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **tmuxrec: remove the session-ends recording that no test outside the package plays** | [`cut-landing-pr-c-followup-fb9ab2`](design-cut-landing-pr-c-followup-fb9ab2.md) | darn · light |  | 1 |  | 36m<br>24m | testkit |
+| T4 | **tmuxrec: remove the session-ends recording that no test outside the package plays** | [`cut-landing-pr-c-followup-fb9ab2`](design-cut-landing-pr-c-followup-fb9ab2.md) | darn · light | starting · Worktree-Create | neve |  | 36m<br>24m | testkit |

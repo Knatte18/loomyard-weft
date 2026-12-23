@@ -1,6 +1,6 @@
 # tmuxrec: remove the session-ends recording that no test outside the package plays
 
-`cut-landing-pr-c-followup-fb9ab2` · Task · enhancement, testkit
+`cut-landing-pr-c-followup-fb9ab2` · Task · enhancement, testkit · starting · Worktree-Create
 
 Depends on: [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md)
 

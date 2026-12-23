@@ -504,6 +504,7 @@
       "isolated": false,
       "brief": "",
       "body": "Land after `cut-landing-pr-config`: until that run lands, `internal/landingshed/prreview_session_test.go` on the main branch still plays the `session-ends` recording.\n\nThe cut of the pull-request tests in `internal/landingshed` removed the last test outside `internal/testkit/tmuxrec` that plays the `session-ends` recording.\nWhat is left is the `session-ends` scenario in `internal/testkit/tmuxrec/scenarios_test.go`, its recording `internal/testkit/tmuxrec/testdata/session-ends.json`, and the package's own tests that range over the scenarios.\n\nThe work: check that still no test outside the package plays the recording, then remove the scenario, the recording and any helper only that scenario uses, such as the `endProcess` and `wait` fields of `world` and `paneEndPolls`.\nKeep them instead if a test is planned that needs a pane whose process ends by itself.\n\nThe run left it because its decision record limits the part to `internal/landingshed`.\n\nThe arbiter of run cut-landing-pr-config left this work outside the run when it ruled finding session-ends-recording-without-a-user of round 1 at Code-Bouncer: Accept the gap: the session-ends scenario and its recording stay in this run, since their removal lies outside the package the decision record gives this part.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-23T19:34:51Z",
       "revised": "2026-12-23T19:46:57Z",
       "released": "2026-12-23T19:46:59Z",
