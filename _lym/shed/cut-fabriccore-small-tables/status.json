@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-23T15:48:50Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cut-fabriccore-small-tables/_lym/landing/summary.md",
+      "at": "2026-12-23T16:09:41Z",
+      "started_at": "2026-12-23T15:48:52Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T16:08:12.235638787Z",
+          "end": "2026-12-23T16:08:12.249622505Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T16:08:12.299755898Z",
+          "end": "2026-12-23T16:09:39.802729975Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T16:09:39.865421209Z",
+          "end": "2026-12-23T16:09:39.870150095Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T16:09:39.92897705Z",
+          "end": "2026-12-23T16:09:40.148575004Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T16:09:40.208310128Z",
+          "end": "2026-12-23T16:09:40.208486288Z"
+        }
+      ]
     }
   ],
   "product": {
