@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-23 08:51 UTC; every age below is as of then.
+Rendered 2026-12-23 08:55 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -45,10 +45,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T2<br>T4 |  |  | 2d<br>2d | gate, webster |
 
-## Draft (1)
+## Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Switch the language presets and hub configs to the new scribe skill names**<br>• Name <language>-code in place of <language>-comments, drop the -build skills, and cut the test-economy text to what only lym has | [`scribe-skill-switch`](design-scribe-skill-switch.md) | darn · light | `scr:T1` |  |  | 0m<br>0m | profiles, reconcile, stencil, docs |
 | T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 18h<br>18h | reed, shuttle, tender, claude |
 
 ## Operator steps (1)
@@ -61,7 +62,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Rewrite a whole repository to new writing and coding rules, from one lym command**<br>• A command files an interactive sampler task that agrees scope and models with the operator, pilots, then runs many workers | [`repo-rewrite`](design-repo-rewrite.md)<br>[Sketch](decision-repo-rewrite.md) |  | 18h<br>0m | loom, shuttle, lint, docs |
+| S1 |  | **Rewrite a whole repository to new writing and coding rules, from one lym command**<br>• A command files an interactive sampler task that agrees scope and models with the operator, pilots, then runs many workers | [`repo-rewrite`](design-repo-rewrite.md)<br>[Sketch](decision-repo-rewrite.md) |  | 18h<br>4m | loom, shuttle, lint, docs |
 
 ## Bugs (1)
 
