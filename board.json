@@ -595,6 +595,11 @@
       "status": "draft",
       "created": "2026-12-23T07:14:52Z",
       "revised": "2026-12-23T07:14:52Z",
+      "run_settings": {
+        "beam": {
+          "land_notice": "on"
+        }
+      },
       "profile": "research",
       "project": "test-cut"
     },
