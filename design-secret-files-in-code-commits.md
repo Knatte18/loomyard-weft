@@ -2,7 +2,7 @@
 
 `secret-files-in-code-commits` · Task · enhancement, fabric · draft
 
-Depends on: [`remove-webster`](design-remove-webster.md)
+Depends on: [`remove-webster`](design-remove-webster.md), [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md), [`cut-fabriccore-small-tables`](design-cut-fabriccore-small-tables.md), [`cut-fabriccore-push-merge`](design-cut-fabriccore-push-merge.md), [`cut-fabriccli-tier0`](design-cut-fabriccli-tier0.md), [`cut-fabriccli-flows`](design-cut-fabriccli-flows.md)
 
 ## Seen
 
