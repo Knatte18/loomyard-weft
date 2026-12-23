@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:51:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:51:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## remove-webster
 
+- 12-23 15:51 settle by ly:orch: decision add: Weaver takes over the secret file check; the two other rules go, because A secret in a pushed branch cannot be taken back, and the check is small and already written. Rules 2 and 3 have not applied to any Weaver run, the verify and landing gates still judge the code, and code for rare cases is what the operator wants less of.
 - 12-23 15:51 settle by ly:RELAY: handed question #11114 on to ly:orch, because the answerer escalated: The records do not answer it. The entry's Limits say to stop and ask the parent "when a rule that guards a run's work exists only in Webster and Weaver has nothing in its place", which is the case the asker reports, and no record entry rules on it. Three of the hand-on cases hold: it is a design choice the record leaves open (drop, port or defer each of the three rules); option 1(a), adding the secret-path check to Weaver's checkRecordable, would widen scope against the entry's Limits ("it adds none beyond what the moves and the retired keys need" and "Change no behaviour of Weaver, the gates or landing"); and filing board notes or a task for the gaps changes the board and needs a view across runs. Checked for claim 1 only: in the non-test Go code of the run's worktree, the secret check on a batch's commits is failOnSecretPaths in internal/websterengine/recordbatch.go, and weaverengine uses neither secretpath nor AddedPaths. Claims 2 and 3 were not verified. The asker recommends removing Webster now, taking 1(a), and filing 2 and 3 as board notes; it has made no commit and waits.
 - 12-23 15:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 15:51 settle by ly:RELAY: started an answerer for question #11114 from ly:remove-webster:darn, because an answerer reads the run's records before its question reaches the orch
