@@ -1,6 +1,6 @@
 # Run the release gate before a deploy installs anything
 
-`deploy-gate-before-install` · Task · enhancement, deploy, gate, farm · halted · Darn-Write
+`deploy-gate-before-install` · Task · enhancement, deploy, gate, farm · running · Darn-Write
 
 # Run the release gate before a deploy installs anything
 
