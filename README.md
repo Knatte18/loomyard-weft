@@ -59,7 +59,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Measure what the cut test suites no longer catch, with small faults put in on purpose**<br>• 60 small faults in the shed, webster and loom packages, run against the tests before and after each cut<br>• `beam: land_notice on` | [`test-cut-fault-study`](design-test-cut-fault-study.md) | darn · research |  | 3 |  | 6h<br>6h | testkit |
+| T10 | **Measure what the cut test suites no longer catch, with small faults put in on purpose**<br>• 60 small faults in the shed, webster and loom packages, run against the tests before and after each cut<br>• `beam: land_notice on` | [`test-cut-fault-study`](design-test-cut-fault-study.md) | darn · research |  | 1 |  | 6h<br>6h | testkit |
 
 ### Layer A (4)
 
@@ -101,9 +101,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Show the full hub name on the desktop shortcuts**<br>• A hub shortcut reads lym: loomyard in place of lym: ly | [`launcher-full-names`](design-launcher-full-names.md) | darn · light |  | 1 |  | 0m<br>0m | desktop, dobby |
+| T11 | **Show the full hub name on the desktop shortcuts**<br>• A hub shortcut reads lym: loomyard in place of lym: ly | [`launcher-full-names`](design-launcher-full-names.md) | darn · light |  | 2 |  | 0m<br>0m | desktop, dobby |
 | T13 | **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn · light |  | 4 |  | 23h<br>23h | reed, shuttle, tender, claude |
-| T21 | **Weaver refuses cards a plan amendment adds after its run began** | [`weaver-takes-added-cards`](design-weaver-takes-added-cards.md) | darn · solid |  | 2 |  | 22h<br>0m | loom, webster |
+| T21 | **Weaver refuses cards a plan amendment adds after its run began** | [`weaver-takes-added-cards`](design-weaver-takes-added-cards.md) | darn · solid |  | 3 |  | 22h<br>0m | loom, webster |
 
 ### Layer A (2)
 
