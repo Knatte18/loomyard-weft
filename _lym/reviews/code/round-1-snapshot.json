@@ -1,5 +1,11 @@
 {
   "fix_scope": "source",
   "target_paths": null,
-  "target_id": "7df0299799cadba1f7ec3d7b0e11973674f12f6a"
+  "target_id": "7df0299799cadba1f7ec3d7b0e11973674f12f6a",
+  "decisions_routed": true,
+  "fixer_rerun": {
+    "review_digest": "9696c2d52ba04afe560d4e4e56af4ea5ac7c85ba4fac59da290cab42d45121cb",
+    "reason": "the round halted: its gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip d5b66a9d1b44071740e2f7deb83e73a9fc180621 and ran again on the merged tree; full log: /home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/.lym/verify/verify-16.log",
+    "report": "/home/knatte/Code/loomyard-LYMHUB/heddle-launch-la-followup-a3d1c9/_lym/reviews/code/round-1-fixer-report-20261223T150515Z.md"
+  }
 }
