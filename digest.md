@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:53:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:53:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 rewrite-settle
+
+- 12-23 14:53 board-write by ly:orch: changed T21 rewrite-settle: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
+- 12-23 14:50 board-write by ly:orch: changed T21 rewrite-settle: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
+- 12-23 14:49 board-write by ly:orch: changed T21 rewrite-settle: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
 
 ## T12 rewrite-divide
 
@@ -23,11 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 14:50 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
 - 12-23 14:49 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
-
-## T21 rewrite-settle
-
-- 12-23 14:50 board-write by ly:orch: changed T21 rewrite-settle: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
-- 12-23 14:49 board-write by ly:orch: changed T21 rewrite-settle: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
 
 ## P2 rewrite-tool
 
