@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:07:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:10:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-skips-run-beside-farm
+
+- 12-23 18:10 run-start by ly:DOBBY: started the run's first pass
+- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, because Gate speed comes first, and the operator was told this one goes first
+- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
+- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: touches, because Names the files the change needs, so it and card-gate-stale-fixer-reply, which changes other files of the package, can run at the same time
+- 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
 
 ## T13 rewrite-leads-start-safely
 
@@ -21,13 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
 - 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
-
-## T2 farm-skips-run-beside-farm
-
-- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, because Gate speed comes first, and the operator was told this one goes first
-- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
-- 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: touches, because Names the files the change needs, so it and card-gate-stale-fixer-reply, which changes other files of the package, can run at the same time
-- 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
 
 ## T28 peer-carried-farm-runs
 
@@ -585,7 +586,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## remove-card-ranged-references
 
 - 12-23 06:44 run-start by ly:DOBBY: started the run's first pass
-- 12-22 18:09 board-write by ly:orch: changed T22 remove-card-ranged-references: run_settings, because Operator 2026-12-22: runs on Neve after lym-long-lived-heap-cut while the farm is away
 
 ## lym-long-lived-heap-cut
 
@@ -593,10 +593,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 06:28 settle by ly:orch: hold lift, because operator, 2026-12-23: lift the pause on T3
 - 12-22 19:15 settle by ly:orch: hold: Operator 2026-12-22: only tent-out-4-sessions finishes; nothing else runs until the operator says so, because Operator 2026-12-22: only tent-out-4-sessions finishes; nothing else runs until the operator says so
 - 12-22 19:15 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 18:09 settle by ly:orch: resume, because The halt is the step lym itself ended when the machine stopped on 2026-12-20; the operator lifted the hold on 2026-12-22 and the run is meant to go on, with a local gate
-- 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 18:09 settle by ly:orch: hold lift, because Operator 2026-12-22: finish this run on Neve while the farm is away
 
 ## tent-out-5-rest
 
