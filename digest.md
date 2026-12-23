@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:17:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:17:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-gatecli-tests
+
+- 12-23 19:17 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: the live farm flows already share one farm per group, and 34b2b4896 split them over two farms on purpose, since one farm made one long serial flow. F1 and F3 are fixed, no BLOCKING finding is open and the gate is green, so no fixer work is left.
+- 12-23 18:55 settle by ly:RELAY: relayed the answerer's answer to question #11210 to ly:cut-gatecli-tests:darn, because the answerer answered within the run's records
+- 12-23 18:55 settle by ly:RELAY: batched the held-turn notice #11211 of ly:cut-gatecli-tests:darn, because an answerer works on its question #11210
+- 12-23 18:54 settle by ly:RELAY: started an answerer for question #11210 from ly:cut-gatecli-tests:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 18:52 run-start by ly:DOBBY: started the run's first pass
+- 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
+- 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
+- 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
 
 ## rewrite-trial-rest
 
@@ -68,16 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-23 18:49 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: body, brief, depends_on, handle E2 → T6, kind note → task, labels, profile none → research, recipe none → darn, status none → draft, touches, because Triage mail 11208, option 1 of the triage agent: a measurement with no code to change, so darn with profile research; left a draft until the change is installed
 - 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
-
-## cut-gatecli-tests
-
-- 12-23 18:55 settle by ly:RELAY: relayed the answerer's answer to question #11210 to ly:cut-gatecli-tests:darn, because the answerer answered within the run's records
-- 12-23 18:55 settle by ly:RELAY: batched the held-turn notice #11211 of ly:cut-gatecli-tests:darn, because an answerer works on its question #11210
-- 12-23 18:54 settle by ly:RELAY: started an answerer for question #11210 from ly:cut-gatecli-tests:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 18:52 run-start by ly:DOBBY: started the run's first pass
-- 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
-- 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
-- 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
 
 ## farm-skips-run-beside-farm
 
