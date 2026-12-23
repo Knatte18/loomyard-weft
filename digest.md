@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:31:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:31:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 retro-20261223-153109
+
+- 12-23 15:31 board-write by ly:orch: created T11 retro-20261223-153109 (task)
 
 ## T9 remove-webster
 
