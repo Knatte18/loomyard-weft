@@ -2,8 +2,6 @@
 
 `stop-question-stale` · Task · bug, shed, loom
 
-Depends on: [`lint-static-limits-before-commit`](design-lint-static-limits-before-commit.md)
-
 ## What was seen
 
 On 2026-12-23 the run `study-sandlock` in the tenter hub stopped twice at Finalize, for two different causes:

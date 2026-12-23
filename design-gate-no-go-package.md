@@ -2,7 +2,7 @@
 
 `gate-no-go-package` · Task · bug, gate, landing, profiles
 
-Depends on: [`rust-preset-skills`](design-rust-preset-skills.md), [`peer-join-and-roles`](design-peer-join-and-roles.md), [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md), [`farm-starts-own-server`](design-farm-starts-own-server.md), [`farm-hub-one-switch`](design-farm-hub-one-switch.md), [`lint-static-limits-before-commit`](design-lint-static-limits-before-commit.md), [`script-entries`](design-script-entries.md)
+Depends on: [`rust-preset-skills`](design-rust-preset-skills.md), [`peer-join-and-roles`](design-peer-join-and-roles.md), [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md), [`farm-starts-own-server`](design-farm-starts-own-server.md), [`farm-hub-one-switch`](design-farm-hub-one-switch.md), [`script-entries`](design-script-entries.md)
 
 ## What was seen
 
