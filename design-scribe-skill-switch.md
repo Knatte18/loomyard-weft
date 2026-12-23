@@ -1,6 +1,6 @@
 # Switch the language presets and hub configs to the new scribe skill names
 
-`scribe-skill-switch` · Task · enhancement, profiles, reconcile, stencil, docs · running · Code-Burler-Review
+`scribe-skill-switch` · Task · enhancement, profiles, reconcile, stencil, docs · running · Code-Burler-Fix
 
 Depends on: `scr:skills-new-texts`
 
