@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:17:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:18:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 no-llm-line-in-commits
+
+- 12-23 07:18 board-write by ly:orch: changed T7 no-llm-line-in-commits: run_settings, because The farm is away, so this small run gates on Neve
+- 12-23 06:27 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, brief, labels, profile solid → light, title, touches, because operator, 2026-12-22: no git commit hook; use the shell guard lym already has
+- 12-22 21:49 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, because restore a lost line break in the body
+- 12-22 21:48 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: the problem is the line Claude adds unasked; the Created using block of lym is only named so that it is left alone
+- 12-22 21:47 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: an LLM is a tool and never an author; the Created using credit is something else and stays
+- 12-22 21:43 board-write by ly:orch: created T7 no-llm-line-in-commits (task), because operator, 2026-12-22: the guard against LLM signatures in commits belongs in lym, not in the tenter repository
 
 ## landing-fabric-cut-redo
 
@@ -44,14 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 19:15 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because Operator 2026-12-22: only tent-out-4-sessions finishes, nothing else starts
 - 12-22 17:11 board-write by ly:orch: changed T21 tent-out-5-rest: depends_on, because The revert of T16 changes the same packages and lands first
 - 12-22 15:38 board-write by ly:orch: changed T21 tent-out-5-rest: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## T7 no-llm-line-in-commits
-
-- 12-23 06:27 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, brief, labels, profile solid → light, title, touches, because operator, 2026-12-22: no git commit hook; use the shell guard lym already has
-- 12-22 21:49 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, because restore a lost line break in the body
-- 12-22 21:48 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: the problem is the line Claude adds unasked; the Created using block of lym is only named so that it is left alone
-- 12-22 21:47 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: an LLM is a tool and never an author; the Created using credit is something else and stays
-- 12-22 21:43 board-write by ly:orch: created T7 no-llm-line-in-commits (task), because operator, 2026-12-22: the guard against LLM signatures in commits belongs in lym, not in the tenter repository
 
 ## tent-out-4-sessions
 
