@@ -293,6 +293,13 @@ docs/research/test-cut-fault-study.md, "Verdict on the standard for the next cut
   D2's keep clause is what catches a wrong one.
 - The test-line estimates may be off by a quarter.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - driver-lock-step-does-not-guard-probequiet-read (class design, severity MEDIUM, open in rounds 1)
+  - readrun-worktree-teardown-landing-row-dropped (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: the part adds no facts struct, step enum or read-naming loop,
