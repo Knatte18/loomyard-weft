@@ -1,0 +1,16 @@
+{
+  "slug": "cut-fabriccli-tier0",
+  "handle": "T22",
+  "title": "fabriccli: trim the tier0 tests to the guards the package owns",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "100faaaa02b66e9a42b4fb84839456a9a1f2e8dc",
+  "landing_time": "2026-12-23T16:15:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
