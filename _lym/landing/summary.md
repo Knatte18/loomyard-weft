@@ -1,43 +1,54 @@
-# Renumber ranged, listed and table-cell card references in plans
+# Renumber word ranges, mixed lists and card columns in plan text
 
-`lym loom remove-card` and `insert-card` rewrote only part of some card references and reported nothing.
-Removing card 3 turned `cards 4 to 8` into `cards 3 to 8`,
-and left the tail of `cards 1, 4 to 9, 12, 13` as it was.
-Card numbers in table cells were never read.
-`validate-plan` passed with the wrong numbers.
-
-The cause is the pattern that finds a card reference.
-It knew commas, `and` and dashes, so a reference ended at the word `to`.
+`lym loom insert-card` and `lym loom remove-card` moved only part of the card numbers in plan text.
+A range written `cards 4 to 8` had its first number rewritten and its second left stale,
+a long list mixed with ranges lost its tail, and table cell numbers with no `card` word before them were not read.
+None of this was reported, and `validate-plan` passed on the wrong numbers.
 
 Closes #518
 Closes #531
 
 ## What changes
 
-- **Word ranges and mixed lists are rewritten whole.**
-  A reference now also runs on over `to`, `through`, `or` and `&`.
-  A range the inserted or removed card falls inside is still kept and reported, in words as with a dash.
-- **Card columns of a table are rewritten.**
-  Under a header `Card` or `Cards`, a cell that holds only numbers is a reference.
-- **What cannot be rewritten safely is reported under `prose_mentions`.**
-  New there are a reference that wraps across a line break and a table cell whose changed number may or may not name a card.
-  Such a cell holds a number beside other text in a card column, a number under another header that says card,
-  or a list of numbers under any other header.
-
-The verbs' help, the plan spec, the plan checks spec and the `loomcli` package doc say the same.
+- Ranges written with `to`, `through` or `thru`, and lists joined by commas, `and`, `or`, `and/or`, `&` or `/`,
+  are read whole, and their moved numbers are rewritten unless one of the cases below applies.
+- In a table column headed `Card` or `Cards`, a cell that holds only numbers is rewritten.
+  Quoted tables and tables inside a list item are read too.
+- The following references and cells are left as they are, and their lines are listed under `prose_mentions`.
+  The rest of such a line is still rewritten, so only the part left alone holds old numbers.
+  - a reference that names the removed card;
+  - a range the inserted or removed card falls inside;
+  - a reference that wraps across a line break;
+  - a reference in a Card Index line's intent, except on the line `insert-card` adds;
+  - a reference with a range word after the singular `card`;
+  - a reference carried on by a joiner that is not read: `..`, `…`, `+`, `until`, `till`, `up to`, `then` or `plus`;
+  - a table cell whose changed number may or may not name a card.
+- `dependency-undeclared` reads the same wider forms, so `cards 2 to 4` names cards 2, 3 and 4,
+  and `through`, `thru`, `/`, `&` and `and/or` join numbers too.
+  A plan that passed this check before can now be refused.
 
 ## Design decisions
 
-- `dependency-undeclared` finds references with the same pattern, so it now reads `cards 1 to 3` as naming card 2 and card 3 too.
-  A pending card whose Intent names earlier cards that way must list each of them under `After:`.
-- A wrapped reference is reported, not rewritten,
-  since a number opening the next line can be the marker of an ordered list.
-- A lone number under a header that does not say card is neither rewritten nor reported:
-  it is most often a count, and nothing in the table tells the two apart.
-- A `Cards` column that holds counts is rewritten as if it named cards.
-  Each such change is listed under `rewritten_refs`.
-- The table reading is a new file, `internal/planparser/tablecells.go`.
-- The tests are one new row in `TestPlanRewrites` and one in `TestUndeclaredDependencies`.
+- A range word after the singular `card` opens no range, because a count may follow it, as in `card 5 to 3 files`.
+- The renumber reports instead of rewriting where a number may not name a card.
+  This covers numbers alone under any header other than `Card` or `Cards`, so counts in such columns add lines to check.
+- Everything in a `Card` or `Cards` column that is only numbers is taken as card numbers, even if the author meant counts.
+  Each such rewrite is listed under `rewritten_refs`.
+- `then`, `plus` and `until` also occur in ordinary prose.
+  The cost is an extra reported line, never a changed number.
+
+## To check by hand
+
+- A lone card number in a column not headed as a card column (`cellReferences`, `internal/planparser/tablecells.go`):
+  a cell of numbers alone is now reported,
+  but a number beside other text under a header without the word "card", such as `after 5` under `Depends on`,
+  is neither rewritten nor reported.
+- A count after a singular `card N to` read as a range
+  (`singularWordRangeRe`, `internal/planparser/renumber.go`, and `mentionedCardSpans`, `cardorder.go`):
+  tests cover both the renumber and `dependency-undeclared`.
+  What is left to judge is that a real range written `card 2 to 4` now names card 2 alone to that check.
+- A half rewrite through an unlisted joiner (`numberListPattern` and `unjoinedTailRe`, `internal/planparser/renumber.go`):
+  a joiner in neither pattern, such as `->`, still leaves the second number stale with no report.
 
 ## Merge danger
 
