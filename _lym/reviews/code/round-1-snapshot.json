@@ -7,5 +7,6 @@
       "title": "Weaver takes over the secret file check; the two other rules go",
       "digest": "586341b32f8c277d6a69948bcc1b1d91ac2f8cb3823a04546e2d5ccae98773d2"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
