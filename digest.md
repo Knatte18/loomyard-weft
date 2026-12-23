@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:24:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:25:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-rate-from-pilot
 
+- 12-23 18:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 18:24 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: only a block that passes its check is measured. A worker that crashed, skipped files or ran on another model has a peak that misstates the block's cost, and a repaired block is measured when it is checked again. No fixer work, no open BLOCKING finding, gate not red.
 - 12-23 18:07 settle by ly:orch: decision add: The leads of a rewrite are part of this task, because The operator wants it in this task and not in one of its own. Both parts change the same spec, the shell rule can stop the coordinator, and lym shuttle run skips a skill that fails to load with a logged warning alone.
 - 12-23 18:04 run-start by ly:DOBBY: started the run's first pass
