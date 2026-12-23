@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:55:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:55:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-one-opt-in
 
+- 12-23 07:55 settle by ly:orch: resume, because F18 is answered by a parent decision; another round checks the unreviewed fixes of the blocking findings F1, F2 and F3
 - 12-23 07:55 settle by ly:orch: circling continue: Discussion-Bouncer round 1
 - 12-23 07:55 settle by ly:orch: decision add: The queued peer fixes keep their place until this design is approved, because The operator has not read this design yet, so dropping a fix of today's code now would rest on an unapproved design. The cost of keeping it is one small change replaced later. Tasks wait on each other here only over shared paths.
 - 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
