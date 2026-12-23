@@ -1,0 +1,14 @@
+{
+  "session_id": "25b53bf6-6ce9-4cf6-9dc1-ca0df3e03406",
+  "row": "Code-Burler-Review",
+  "role": "tackler",
+  "model": "claude-haiku-5-5",
+  "engine": "claude",
+  "input_tokens": 14,
+  "cache_write_tokens": 42204,
+  "cache_read_tokens": 189210,
+  "output_tokens": 6423,
+  "cost_usd": 0.010380499999999999,
+  "started": "2026-12-23T17:36:26Z",
+  "ended": "2026-12-23T17:37:02Z"
+}

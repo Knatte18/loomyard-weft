@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Burler-Review",
+    "history_length": 9,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "5edcdbc6b433c5b58fe4321188ce9cf240facc8b",
+    "branch": "retro-reads-every-account",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-23T18:36:25.915530602+01:00",
+  "deadline": "2026-12-23T18:46:25.915530602+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/retro-reads-every-account/_lym/shed/retro-reads-every-account/drive-reports/drive-envelope-20261223-183625-75f6.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/retro-reads-every-account/_lym/shed/retro-reads-every-account/drive-reports/drive-report-20261223-183625-ad68.md",
+  "strand_guid": "00c6fa31483cbde2f256c5bfaae91df5"
+}

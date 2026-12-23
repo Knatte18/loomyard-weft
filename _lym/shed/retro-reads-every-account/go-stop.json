@@ -1,15 +1,14 @@
 {
   "stop": {
-    "id": "20261223T173031.374199799Z-1",
+    "id": "20261223T173625.898215429Z-2",
     "stop_key": {
-      "current_producer": "Darn-Write",
-      "history_length": 6,
-      "state": "blocked"
+      "current_producer": "Code-Burler-Review",
+      "history_length": 9,
+      "state": "failed"
     },
-    "history_index": 5,
-    "class": "gate-attempts",
+    "class": "unnamed",
     "facts": {}
   },
   "open": false,
-  "opened": 1
+  "opened": 2
 }
