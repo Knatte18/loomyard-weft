@@ -1,0 +1,16 @@
+{
+  "slug": "deploy-gate-before-install",
+  "handle": "T10",
+  "title": "Run the release gate before a deploy installs anything",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7311ff926f710f7e7bc8fa2db0486c58ae50552c",
+  "landing_time": "2026-12-23T17:05:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
