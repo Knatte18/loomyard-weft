@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "60368adc550f6def8e3b0b1d592722895c7a580e",
+  "added_decisions": [
+    {
+      "title": "Approved; every part also waits for the fault study",
+      "digest": "33557830ca2f18ebaeecd25a01f327c8420570038dba066857391438be95a689"
+    },
+    {
+      "title": "Ten parts in place of fifteen",
+      "digest": "bd79c897293d287c24bc670bdcafef4d924aac1e4ce9c115b3c8e9dc26dedd31"
+    },
+    {
+      "title": "Two additions to the keep rule D2",
+      "digest": "b5e6575127869a14bc41bf5f25045c9cf7bace69f2b24468e4576db9d73278b9"
+    }
+  ]
+}
