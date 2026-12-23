@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:36:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:36:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## landing-solo-paths-and-outage
+
+- 12-23 17:36 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruled F5: keep the error on a failed landing-queue read. runQueueUpkeep's Prune already reads the same entries under the same lock and ends the call on an error, and neither a batch nor a wait can be formed from an unreadable queue. No fixer work is left, no BLOCKING finding is open, and tier 0 of the touched packages passes on the fixed tree.
+- 12-23 16:49 settle by ly:orch: decision add: Merge a moved parent and gate again before a landing fixer starts, because Operator decision (2026-12-23), a yes to proposal 4 of docs/research/retro/retro-20261223-153109/report.md as part of this task, since it changes the same landing code. In scribe-skill-switch a landing fixer spent about 12 minutes on a fault that the parent branch had already fixed.
+- 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:44 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: body, because carried review finding of merge-in-landing-old-commit, same file as this task
 
 ## retro-reads-every-account
 
@@ -51,12 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 17:16 settle by tackler: driver restep at blocked of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
 - 12-23 17:16 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-
-## landing-solo-paths-and-outage
-
-- 12-23 16:49 settle by ly:orch: decision add: Merge a moved parent and gate again before a landing fixer starts, because Operator decision (2026-12-23), a yes to proposal 4 of docs/research/retro/retro-20261223-153109/report.md as part of this task, since it changes the same landing code. In scribe-skill-switch a landing fixer spent about 12 minutes on a fault that the parent branch had already fixed.
-- 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:44 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: body, because carried review finding of merge-in-landing-old-commit, same file as this task
 
 ## T7 lint-static-limits-before-commit
 
