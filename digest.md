@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:11:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:11:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-landing-pr-c-followup-fb9ab2
@@ -732,6 +732,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 20:11 board-write by operator: changed T4 cut-landing-pr-c-followup-fb9ab2: depends_on; changed U2 deploy-for-rewrite-pilot: depends_on; removed T8 away-for-auto-and-slack
 - 12-23 19:54 board-write by operator: changed T9 gate-no-go-package: depends_on; changed T11 stop-question-stale: depends_on; removed T7 lint-static-limits-before-commit
 - 12-23 19:51 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 19:49 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `deploy-for-rewrite-pilot`; notes waiting: none; notes gone: none; tasks released: none, because deploy-for-rewrite-pilot (U2) is a user note, which is never a task, so I set a triage_skip on it and made no task. The note waits on away-for-auto-and-slack, not on farm-starts-own-server as the line says, and I changed no depends_on.
