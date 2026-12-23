@@ -37,7 +37,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Peer services carry every gate run over one proven connection, and a farm serves with swap on** | [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md)<br>[Sketch](decision-peer-carried-farm-runs.md) | darn · light | T5<br>T11 |  |  | 4h<br>58m | farm, gate, docs, pattern |
+| T28 | **Peer services carry every gate run over one proven connection, and a farm serves with swap on** | [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md)<br>[Sketch](decision-peer-carried-farm-runs.md) | darn · light | T5<br>T11 |  |  | 4h<br>59m | farm, gate, docs, pattern |
 
 ### Layer B (1)
 
@@ -86,16 +86,15 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26 |  |  | 11h<br>2h | landing |
 
-## [P0 Root: entries under no project](project-root.md) (10)
+## [P0 Root: entries under no project](project-root.md) (9)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | landing · Finalize | neve | `A [1]` | 21m<br>21m | workspaces, config |
-| T4 | **Sharpen the rewrite worker prompt for the code rounds**<br>• lym rewrite gives its short and long workers six points the pilot found that Haiku needs, and each round its own default context rate | [`rewrite-worker-points`](design-rewrite-worker-points.md) | darn · light | landing · Finalize | neve | `A [1]` | 15m<br>15m | stencil |
+| T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | landing · Finalize | neve | `A [1]` | 22m<br>22m | workspaces, config |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 1h<br>1h |  |
 
 ### Layer A (2)
