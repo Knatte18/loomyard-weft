@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-peer-join-and-roles.md)
 
-Depends on: [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md), [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md)
+Depends on: [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
 
 Filed from the Sketch `peer-one-opt-in`.
 
