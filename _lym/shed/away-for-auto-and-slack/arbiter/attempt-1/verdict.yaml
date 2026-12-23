@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Round 1 stopped on two LOW decision findings, F7 and F8. Its only BLOCKING finding, F1, is verified closed, and the brief names no refusal.
+  The board entry and the decision record settle neither finding outright, so both are ruled, each with the narrower reading.
+  F7: the hook cannot tell the operator's slash command from another sender's. `lym creel inject` types a bare slash command into the pane with no sender, and lym types /clear, /compact, /reload-plugins and /remote-control itself. Counting one as the operator's return would end an away while the operator is still gone. The hook treated slash commands the same way before this task. The gap is accepted, and the fixer documents it.
+  F8: a stale away state needs a removed beam's name to be used again. `lym beam create` refuses a done project's entry, and a new beam runs no orch until it is adopted and started. The state then shows on the bar and in the orch's start pointer, and one typed line ends it. The change description already lists the gap.
+  F7 leaves the fixer work, so the segment continues below the hard cap. The next round also reviews round 1's fixes of F2, F3 and F4, which no review has read yet.
+verbs:
+  - |-
+    lym loom circling continue away-for-auto-and-slack --in-scope F7 --why "F7: accept the gap and document it: a slash command does not end the away, since lym and creel inject type bare slash commands into the pane unmarked; the fixer only states this in the help of lym slack and lym slack back, docs/overview.md and Known limits, and changes no behaviour. F8: accept the gap as Known limits already lists it; no fixer work."
+rulings:
+  - finding: F7
+    call: |-
+      Accept the gap and document it, changing no behaviour: a slash command typed in an orch's pane does not end the away, because the prompt hook cannot tell the operator's from one typed by lym or by `lym creel inject`. State this in the help of `lym slack` and `lym slack back`, in the slack entry of docs/overview.md and under Known limits of the change description; the help of `lym slack hook` already lists a slash command among the prompts that do not end it, so only add the reason there if it reads better.
+  - finding: F8
+    call: |-
+      Accept the gap as Known limits of the change description already states it: a beam removed without the relay retiring its orch leaves its away state behind. Build no removal at the beam's teardown; this leaves the fixer no work.
