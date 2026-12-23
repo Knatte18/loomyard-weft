@@ -105,3 +105,7 @@ Rationale: The operator decided on 2026-12-23: auto has only two states now, so 
 <!-- lym:ruling arbiter-r1-cdb244 -->
 - Ruled by arbiter on 2026-12-23, on finding F8, at round 1 at Code-Bouncer of run away-for-auto-and-slack: Accept the gap as Known limits of the change description already states it: a beam removed without the relay retiring its orch leaves its away state behind. Build no removal at the beam's teardown; this leaves the fixer no work.
 <!-- /lym:ruling arbiter-r1-cdb244 -->
+
+<!-- lym:ruling arbiter-r2-882983 -->
+- Ruled by arbiter on 2026-12-23, on finding F3, at round 2 at Code-Bouncer of run away-for-auto-and-slack: Accept the gap, as the round 1 ruling on the same finding (then F8) does and Known limits of the change description states: a beam removed without the relay retiring its orch leaves its away state behind. Build no removal at the beam's teardown; this leaves no fixer work.
+<!-- /lym:ruling arbiter-r2-882983 -->
