@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Drift-Recheck",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
+    "now": "Drift-Recheck",
+    "last": "Code-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -222,6 +222,13 @@
       "routed_to": "Code-Bouncer",
       "by": "shed",
       "reason": "round 2 is complete but unjudged; handing on for judgment"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-c21aa2-decisions/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-23T14:00:14Z",
+      "started_at": "2026-12-23T13:58:42Z"
     }
   ],
   "product": {

@@ -16,4 +16,23 @@ review:
     fork_fresh_tokens: 0
     fork_cache_read_tokens: 0
     fork_fresh_share: 0
+judge:
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-12-23T13:58:43Z
+      end: 2026-12-23T14:59:09.719070246+01:00
+      wall_seconds: 26.719070246
+      tokens_known: true
+      fresh_tokens: 28127
+      cache_read_tokens: 70641
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-12-23T13:59:11Z
+      end: 2026-12-23T15:00:13.819146412+01:00
+      wall_seconds: 62.819146412
+      tokens_known: true
+      fresh_tokens: 34161
+      cache_read_tokens: 172932
 attempt: "2"
