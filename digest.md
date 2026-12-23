@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:42:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:42:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## repo-rewrite
@@ -448,6 +448,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 14:42 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T5 peer-join-and-roles: depends_on; removed T12 dobby-pass-wave-c21aa2-decisions
 - 12-23 14:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 14:35 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; removed T21 weaver-takes-added-cards
 - 12-23 14:34 settle by ly:triage: the triage agent settled its line: tasks made: `rust-preset-skills` (`rust-preset-skills`), `lint-comment-length-and-names` (`lint-comment-length-and-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `rust-preset-skills`, `lint-comment-length-and-names`, because Made each note its own darn task, since they touch different packages (rust-preset-skills light, lint-comment-length-and-names solid), and released both. rust-preset-skills waits on scribe-skill-switch and the five peer-machines tasks its line item named; peer-join-and-roles, peer-carried-farm-runs, farm-starts-own-server, peer-lan-and-relay and farm-hub-one-switch record no touches, so the orch should fill them. lint-comment-length-and-names has no wait, but its docs/code-comment-conventions.md is also in the touches of scribe-skill-switch, which was still landing.
