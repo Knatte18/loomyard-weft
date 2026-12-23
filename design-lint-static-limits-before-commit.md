@@ -1,6 +1,6 @@
 # Check help text length and test counts before a writer commits
 
-`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · running · Code-Bouncer
+`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · running · Drift-Recheck
 
 A darn writer runs no gate, so it learns that it broke a static limit only from a fixer or a halt.
 
