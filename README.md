@@ -95,19 +95,14 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 Owner `neve`
 
-### Running (3)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Batch the landings that still land alone, and hold the landing lock through a farm outage**<br>• Close the two gaps landing-batch-keeps-place left that make waiting runs gate again | [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md) | darn | Code-Burler-Fix | neve | `A [1]` | 3d<br>1h | landing, gate, loom |
+| T2 | **Retro script: read the transcripts of every account, and fail when it finds none**<br>• The retro script misses sessions under numbered accounts and still exits 0 | [`retro-reads-every-account`](design-retro-reads-every-account.md) | darn · light | starting · Worktree-Create | neve |  | 37m<br>37m | tools |
 | T4 | **Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback**<br>• Make three gate outputs state what an agent now learns by an extra run | [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md) | darn | Code-Burler-Fix | neve | `A [1]` | 3d<br>3d | gate, loom, dotnet |
 | T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | Describe | neve | `A [1]` | 3d<br>1d | dobby, fabric |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Retro script: read the transcripts of every account, and fail when it finds none**<br>• The retro script misses sessions under numbered accounts and still exits 0 | [`retro-reads-every-account`](design-retro-reads-every-account.md) | darn · light |  | 1 |  | 37m<br>37m | tools |
 
 ### Layer A (3)
 

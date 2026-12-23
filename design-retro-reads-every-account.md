@@ -1,6 +1,6 @@
 # Retro script: read the transcripts of every account, and fail when it finds none
 
-`retro-reads-every-account` · Task · enhancement, tools
+`retro-reads-every-account` · Task · enhancement, tools · starting · Worktree-Create
 
 Depends on: [`remove-webster`](design-remove-webster.md)
 
