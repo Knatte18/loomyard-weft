@@ -5,7 +5,7 @@
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
-    "last": "Open-IDE → skipped",
+    "last": "Run-Shed → bounced to Run-Shed",
     "wait": ""
   },
   "history": [
@@ -47,6 +47,50 @@
       "output": "",
       "at": "2026-12-23T17:26:56Z",
       "reason": "batten.open_ide = false",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Darn-Write",
+      "at": "2026-12-23T17:30:30Z",
+      "started_at": "2026-12-23T17:30:30Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Darn-Write",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Darn-Write",
+      "at": "2026-12-23T17:30:41Z",
+      "started_at": "2026-12-23T17:30:41Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Darn-Write",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → failed at Code-Burler-Review",
+      "at": "2026-12-23T17:36:24Z",
+      "started_at": "2026-12-23T17:36:24Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → failed at Code-Burler-Review",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child failed → running at Code-Burler-Review",
+      "at": "2026-12-23T17:37:05Z",
+      "started_at": "2026-12-23T17:37:05Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child failed → running at Code-Burler-Review",
       "machine": "neve"
     }
   ]
