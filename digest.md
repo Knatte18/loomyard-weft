@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:48:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:49:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 code-review-skips-description
+
+- 12-23 16:49 board-write by ly:orch: created T6 code-review-skips-description (task), because operator said yes to retro proposal 2; both waits change internal/landingshed
 
 ## T2 retro-reads-every-account
 
