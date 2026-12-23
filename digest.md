@@ -3,17 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T14:43:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T33 lint-comment-length-and-names
-
-- 12-23 14:43 board-write by ly:orch: changed T33 lint-comment-length-and-names: status none → draft, because Released at 14:34:18 UTC against its own body: the operator said on 2026-12-23 that scribe is not finished and that they say when it is, so this stays a draft until that word.
-- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: released, status draft → none, because triage release of lint-comment-length-and-names: no waits, no feature label and no operator hold
-- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, because operator decision 2026-12-23: the operator says when scribe is finished, and this stays a draft until then
-- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
-- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
-- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
-
 ## repo-rewrite
 
+- 12-23 14:43 settle by ly:RELAY: relayed ly:orch's answer to question #11080 to ly:repo-rewrite:raddle, because the orch answered the forward of the question
 - 12-23 14:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:33 run-start by ly:DOBBY: started the run's first pass
@@ -39,6 +31,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
 - 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
 - 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
+
+## T33 lint-comment-length-and-names
+
+- 12-23 14:43 board-write by ly:orch: changed T33 lint-comment-length-and-names: status none → draft, because Released at 14:34:18 UTC against its own body: the operator said on 2026-12-23 that scribe is not finished and that they say when it is, so this stays a draft until that word.
+- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: released, status draft → none, because triage release of lint-comment-length-and-names: no waits, no feature label and no operator hold
+- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, because operator decision 2026-12-23: the operator says when scribe is finished, and this stays a draft until then
+- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
+- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
+- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
 
 ## T32 rust-preset-skills
 
