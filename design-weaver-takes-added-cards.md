@@ -1,6 +1,6 @@
 # Weaver refuses cards a plan amendment adds after its run began
 
-`weaver-takes-added-cards` · Task · bug, loom, webster · running · Drift-Await
+`weaver-takes-added-cards` · Task · bug, loom, webster · running · Drift-Expect
 
 ## Seen
 
