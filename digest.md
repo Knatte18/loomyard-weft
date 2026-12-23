@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## heddle-launch-la-followup-a3d1c9
 
+- 12-23 15:05 settle by tackler: driver restep at blocked of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
 - 12-23 15:05 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
