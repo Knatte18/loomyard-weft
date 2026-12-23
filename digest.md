@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## cut-gitrepo-writes-push
 
+- 12-23 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled: the removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted as they are; D2 drops a check that alone guards none of its risks, and each reason was checked against the code and the kept tests. No fixer work is left, no BLOCKING finding is open and the round's gate is green.
 - 12-23 16:37 settle by ly:RELAY: relayed the answerer's answer to question #11136 to ly:cut-gitrepo-writes-push:darn, because the answerer answered within the run's records
