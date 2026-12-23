@@ -1,0 +1,572 @@
+diff --git a/contracts/stencils/loom/loom-fragment-test-economy.md b/contracts/stencils/loom/loom-fragment-test-economy.md
+index 2e9708f4c..3dfa19d5d 100644
+--- a/contracts/stencils/loom/loom-fragment-test-economy.md
++++ b/contracts/stencils/loom/loom-fragment-test-economy.md
+@@ -1,4 +1,6 @@
+-<!-- This is the test-economy rule: which tests a change adds, keeps or merges, and what a review raises about them.
++<!-- This is the test-economy rule: what lym adds to scribe's `testing` skill on the tests a change adds, keeps or merges,
++     and what a review raises about them.
++     A rule the skill states is not repeated here.
+      It is the rule's one statement in the shipped stencils, and it holds for every repository.
+      It ships for a brief to include by name, with no pipeline,
+      and for a review rubric to point at; neither restates it.
+@@ -6,31 +8,21 @@
+ 
+ ## Test economy
+ 
+-The repository keeps few broad tests that catch most breaks, never a test for every corner.
+-A test exists for a behaviour, not for a symbol, and no two tests cover the same behaviour.
++The `scribe:testing` skill says what to test, how much, and when a case gets a row or a test of its own.
++These rules add to it:
+ 
+-- A broad test drives a module's public surface, its exported API, a CLI verb or a file contract,
+-  through many behaviours, branches and refusals, and asserts what each one produces.
+-  An unexported helper is tested through the surface that uses it.
+-- A fix or a new case becomes a row in an existing table-driven test or flow,
+-  or an assertion in an existing test of that behaviour.
+-  A new top-level test function or test file comes only when no test of its package covers the area,
+-  and the change description names it and that area.
++- A case is critical when a break in it lands wrong code, loses data, or corrupts a record or run state.
++  Only such a break is a costly mistake in the skill's sense.
++- The change description names each new top-level test function or test file, and the area no test of its package covered.
+ - Where the gate counts tests, a package whose top-level test functions and subtests outnumber the merge base's fails it.
+   A row added to a table counts nothing.
+-  A new test the rule above admits passes once `lym gate baseline raise <package> --reason <why>` states why.
+-- Many items of one kind, such as refusals, rows, verbs or keys, share one table-driven or contract-level test, never one test each,
+-  and that test need not hold a row for every item.
+-- A case gets a test or a row of its own only when it broke before or guards something critical.
+-  Critical means a break that lands wrong code, loses data, or corrupts a record or run state.
+-  Any other case, branch, refusal or key is caught by a broad test or goes untested.
++  A new test the skill admits passes once `lym gate baseline raise <package> --reason <why>` states why.
+ - One broad test may reach many refusals.
+   A test that calls only a refusal's error constructor does not reach the refusal.
+ - No test asserts the static prose of a stencil, spec, doc or other text: reading the text judges its wording.
+-- A test takes its expected value from a literal, a worked example or the spec,
+-  never from the code under test, a helper it shares or the same formula.
++- A test never takes its expected value from a helper it shares with the code under test.
+ - A review fix adds a test only when the finding is a coverage gap:
+-  a case that broke before or guards something critical, with no test that catches its break.
++  a case that broke before or is critical, with no test that catches its break.
+   For any other finding it corrects the existing test that asserted the wrong thing.
+ 
+ A review raises these, each naming what grounds it:
+@@ -39,8 +31,7 @@ A review raises these, each naming what grounds it:
+   a vague "seems redundant" is no finding.
+ - Narrow tests one broad test could hold are a finding that names the broad test to merge them into,
+   or the test that already catches what one to drop pins.
+-- A test the rule above does not admit is a finding that names the rule it breaks.
++- A test that the skill or the rules above do not admit is a finding that names the rule it breaks.
+ - A finding that asks for a test names the table-driven test or flow it extends;
+   one that asks for a new top-level test function names why no test of its package covers the area.
+-- A missing test for a single case, branch, refusal or key is no finding, unless that case broke before or guards something critical;
+-  the finding it then raises is never BLOCKING.
++- A finding of a missing test names the case that broke before or is critical, and is never BLOCKING.
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index 49c469554..f241cf3bb 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -78,7 +78,7 @@ Do not flag any of the following as a finding:
+   The diff follows the target repository's constraints document if it has one, and the docs it names for the kind of change the diff makes land in the same diff.
+   A rule written in that document outranks a convention inferred from the surrounding code.
+ - **Comment-convention compliance.**
+-  Any new or changed comment follows scribe, which `scribe:code-quality` and the comment skill of the diff's language define;
++  Any new or changed comment follows scribe, which `scribe:code-quality` and the code skill of the diff's language define;
+   the style of the surrounding code is never a reason to depart from it.
+   A line width is never inferred from the surrounding code.
+   A comment's line breaks and wrapping are never a finding; the gate's comment lint alone checks them.
+diff --git a/docs/code-comment-conventions.md b/docs/code-comment-conventions.md
+index 3f1da0d65..a30a847bc 100644
+--- a/docs/code-comment-conventions.md
++++ b/docs/code-comment-conventions.md
+@@ -3,15 +3,15 @@
+ > **Status: implemented; a durable convention doc, not a module-design draft.**
+ > It is the standing rationale for a cross-cutting rule this repository's own code follows,
+ > so the [documentation lifecycle](overview.md#documentation-lifecycle) does not treat it as a deletion candidate.
+-> The operative rule lives in the shared `scribe` plugin's `code-quality` and `golang-comments` skills, which an agent loads and follows.
++> The operative rule lives in the shared `scribe` plugin's `code-quality` and `golang-code` skills, which an agent loads and follows.
+ > The plugin is [`Knatte18/scribe`](https://github.com/Knatte18/scribe), under `plugins/scribe/skills/`.
+ > This document is the "why" behind the rule, not the rule text.
+ > C#/Python versions are deferred until Go is proven.
+ 
+ ## The rule
+ 
+-The canonical text is the Comments section of the `scribe:code-quality` skill in `Knatte18/scribe`.
+-It holds the two exceptions and the information-triage list.
++The canonical text is the Docstrings section of the `scribe:code-quality` skill in `Knatte18/scribe`.
++It holds the exceptions.
+ In short: a doc comment states only what its symbol does and why it exists, as a standalone contract;
+ it never refers to, compares itself with, or depends on any other named symbol.
+ 
+@@ -40,12 +40,13 @@ The `impact` and `refs` verbs are not implemented; this section documents the in
+ 
+ Enforcement has two tiers:
+ 
+-1. **Review discipline**, carried by the `code-quality`/`golang-comments` skills above.
++1. **Review discipline**, carried by the `code-quality`/`golang-code` skills above.
+    No mechanical check of the cross-reference rule exists.
+ 2. **Once `quarry impact` and `refs` exist — a lint pass, advisory not a hard gate.**
+    Because the rule has no "except when load-bearing" carve-out, the check is a clean mechanical target:
+    flag any identifier-shaped token in a doc comment that resolves to a symbol outside the current type or package.
+-   The check excludes the two exceptions in `code-quality`'s Comments section: self-reference and stdlib/language contracts.
++   The check excludes the exceptions in `code-quality`'s Docstrings section:
++   the symbol itself, its signature, a type's members, and stdlib/language contracts.
+    No judgment about necessity is required; the rule is absolute, so a hit is always a violation.
+ 
+ Loading the skills does not depend on model discretion, and no stencil asks an agent to load a skill.
+diff --git a/docs/python-hub.md b/docs/python-hub.md
+index a78187080..73f3b534d 100644
+--- a/docs/python-hub.md
++++ b/docs/python-hub.md
+@@ -175,7 +175,7 @@ A Python hub's code-writing and reviewing roles load the Python skills through `
+ `language.rename_checks` holds a command that proves the invocation runs on this machine:
+ 
+ ```yaml
+-skills: [scribe:python-comments, scribe:python-testing, scribe:python-build]
++skills: [scribe:python-code, scribe:python-testing]
+ rename_tools:
+   - For a Python symbol, rename it with rope through `uv run --no-project --with rope python <script>` from the worktree root, one rope rename per symbol pair.
+ rename_checks:
+diff --git a/docs/skills.md b/docs/skills.md
+index 9a713b730..7e3d09c76 100644
+--- a/docs/skills.md
++++ b/docs/skills.md
+@@ -109,9 +109,8 @@ The asymmetry mirrors burler: rich read-input, narrow validatable write.
+ 
+ | Skill | Purpose |
+ |---|---|
+-| `golang-build` | Go build / test commands |
++| `golang-code` | Go code and godoc rules |
+ | `golang-testing` | Go testing conventions |
+-| `golang-comments` | godoc / comment rules |
+ 
+ ### `raddle` — standalone nav-doc plugin (`loom` drives it diff-scoped)
+ 
+diff --git a/docs/typescript-hub.md b/docs/typescript-hub.md
+index ff82b63bf..7c0a3c0d2 100644
+--- a/docs/typescript-hub.md
++++ b/docs/typescript-hub.md
+@@ -236,11 +236,11 @@ A TypeScript hub's code-writing and reviewing roles load the TypeScript skills t
+ after the skills their own roles name:
+ 
+ ```yaml
+-skills: [scribe:typescript-comments, scribe:typescript-testing, scribe:typescript-build]
++skills: [scribe:typescript-code, scribe:typescript-testing]
+ ```
+ 
+ The scribe plugin ships them, beside its Go, Python and C# sets:
+-TSDoc and inline comments, vitest tests, and the type check, lint, build and test commands.
++one for TypeScript code and its TSDoc comments, and one for vitest tests.
+ 
+ ## Lenses and rename tools
+ 
+diff --git a/internal/agentconfig/config_test.go b/internal/agentconfig/config_test.go
+index 0ee35d841..efcd41052 100644
+--- a/internal/agentconfig/config_test.go
++++ b/internal/agentconfig/config_test.go
+@@ -128,11 +128,11 @@ func TestConfig_SkillsAppendsExtraWithoutRepeats(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("Load() error = %v", err)
+ 	}
+-	got, err := cfg.Skills(agentconfig.RoleDarn, []string{"scribe:testing", "scribe:golang-comments"})
++	got, err := cfg.Skills(agentconfig.RoleDarn, []string{"scribe:testing", "scribe:golang-code"})
+ 	if err != nil {
+ 		t.Fatalf("Skills() error = %v", err)
+ 	}
+-	want := []string{"scribe:prose", "scribe:code-quality", "scribe:testing", "scribe:golang-comments"}
++	want := []string{"scribe:prose", "scribe:code-quality", "scribe:testing", "scribe:golang-code"}
+ 	if !slices.Equal(got, want) {
+ 		t.Errorf("Skills(darn, extra) = %v; want %v", got, want)
+ 	}
+diff --git a/internal/agentconfig/template.yaml b/internal/agentconfig/template.yaml
+index bb307ad83..7022b94a6 100644
+--- a/internal/agentconfig/template.yaml
++++ b/internal/agentconfig/template.yaml
+@@ -13,7 +13,7 @@ skills:  # the skills each role lym starts loads in its first turn, in order, ke
+   conflict-resolver: [scribe:prose, scribe:code-quality, scribe:testing]
+   darn: [scribe:prose, scribe:code-quality, scribe:testing]
+   describer: [scribe:prose]
+-  discussion: [scribe:prose, scribe:conversation]
++  discussion: [scribe:prose, scribe:conversation, scribe:testing]
+   discussion-advisor: [scribe:prose]
+   drift-expect: [scribe:prose]
+   drift-judge: [scribe:prose]
+diff --git a/internal/configcli/preset_test.go b/internal/configcli/preset_test.go
+index 6fb47cd73..c2053249d 100644
+--- a/internal/configcli/preset_test.go
++++ b/internal/configcli/preset_test.go
+@@ -52,7 +52,7 @@ func TestApplyPreset(t *testing.T) {
+ 			wantWritten: []string{"gate", "lenses", "language"},
+ 			wantBuild:   "{ [ -f node_modules/.package-lock.json ] && [ ! package-lock.json -nt node_modules/.package-lock.json ] && [ ! package.json -nt node_modules/.package-lock.json ]; } || npm ci --ignore-scripts && npx tsc --noEmit",
+ 			wantTier0:   "npx vitest run {targets} {args}",
+-			wantSkills:  []string{"scribe:typescript-comments", "scribe:typescript-testing", "scribe:typescript-build"},
++			wantSkills:  []string{"scribe:typescript-code", "scribe:typescript-testing"},
+ 		},
+ 		{
+ 			name:        "the python preset sets the pytest gate, the python lenses, the python skills, rope and the python guard",
+@@ -61,7 +61,7 @@ func TestApplyPreset(t *testing.T) {
+ 			wantWritten: []string{"gate", "lenses", "language", "shuttle"},
+ 			wantBuild:   "uv venv --relocatable --allow-existing .venv && uv export --frozen --no-emit-project --format requirements-txt --output-file .venv/requirements.txt && uv pip install --python .venv/bin/python -r .venv/requirements.txt",
+ 			wantTier0:   `.venv/bin/python -m pytest {targets} -m "not slow" {args}`,
+-			wantSkills:  []string{"scribe:python-comments", "scribe:python-testing", "scribe:python-build"},
++			wantSkills:  []string{"scribe:python-code", "scribe:python-testing"},
+ 		},
+ 		{
+ 			name:        "the rust preset sets the nextest gate and the rust lenses",
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 7fb41cd8b..20545ab1e 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -185,7 +185,7 @@ func Modules() []Module {
+ 		{Name: "hibernate", Template: hibernateconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(hibernateconfig.LoadConfig), Spec: hibernateconfig.ConfigSpec},
+ 		{Name: "ide", Template: ideconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(ideconfig.LoadConfig), Spec: ideconfig.ConfigSpec},
+ 		{Name: "landing", Template: landingshed.ConfigTemplate, OpenMaps: landingshed.ConfigOpenMaps(), HubWide: true, SeedsFromPrime: true, CheckLoad: checkLoadNamed(landingshed.LoadConfig, "landing"), Spec: landingshed.ConfigSpec},
+-		{Name: "language", Template: languageconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(languageconfig.Load), Spec: languageconfig.ConfigSpec},
++		{Name: "language", Template: languageconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(languageconfig.Load), Reinterpretations: []Reinterpretation{{ID: languageconfig.ScribeCodeSkillsReinterpretationID, Rewrite: languageconfig.RenameScribeSkills}}, Spec: languageconfig.ConfigSpec},
+ 		{Name: "lenses", Template: lenses.ConfigTemplate, PerNameMaps: lenses.ConfigPerNameMaps(), CheckLoad: lenses.CheckLoad, Spec: lenses.ConfigSpec},
+ 		{Name: "logger", Template: loggerconfig.ConfigTemplate, CheckLoad: checkLoad(loggerconfig.Load), Spec: loggerconfig.ConfigSpec},
+ 		{Name: "loom", Template: loomengine.ConfigTemplate, OpenMaps: loomengine.ConfigOpenMaps(), CheckValues: loomengine.ValidateLocalValues, CheckLoad: checkLoadNamed(loomengine.LoadConfig, "loom"), Reinterpretations: []Reinterpretation{{ID: loomengine.CodeAutoAcceptBlockingReinterpretationID, Rewrite: loomengine.FlagCodeAutoAccept, RunsWithoutFile: true}, {ID: loomengine.RaddleAutoApproveEveryLevelReinterpretationID, Rewrite: loomengine.FlagRaddleAutoApprove, RunsWithoutFile: true}}, Spec: loomengine.ConfigSpec},
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index 906a52664..c1bcae34f 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -36,6 +36,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/heddleengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubreconcile"
++	"github.com/Knatte18/loomyard/internal/languageconfig"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+@@ -441,6 +442,7 @@ func assertRendered(t *testing.T, anchor string, want bool) {
+ // It applies a reinterpretation, carries a template change into a seed-only file and reseeds the deleted default.
+ // It moves the hub to two autonomy levels and carries drift.judge_ask_parent's new default through every file kind,
+ // and a false set again after the carries is kept by the second walk.
++// It writes scribe's new skill names into a language.yaml that holds the old ones.
+ // A second walk commits and mails nothing, yet asks for the board's sync again, so a commit left unpushed is pushed too.
+ // A pair call reconciles its pair alone.
+ // A walk that fails in the pair names the file, leaves its tree as it was and still mails what it moved.
+@@ -475,7 +477,7 @@ func TestEnsure_StaleWalk(t *testing.T) {
+ 		"fixture: the pair's beam.yaml sets a renamed value and a cell of a folded row")
+ 	// The copied hub's board tracks the markers of the reinterpretations under test.
+ 	// They move the hub to two autonomy levels and carry drift.judge_ask_parent's new default.
+-	// They also flag the settings that now apply at every level.
++	// They also flag the settings that now apply at every level, and rename scribe's skills.
+ 	// This machine has carried the default change into its local drift files.
+ 	// Every one of those steps is made pending again, so the walk carries each file kind.
+ 	var pendingMarkers []string
+@@ -484,11 +486,12 @@ func TestEnsure_StaleWalk(t *testing.T) {
+ 		dobbyengine.AutonomyTwoLevelsReinterpretationID, dobbyengine.ProfileAutonomyTwoLevelsReinterpretationID,
+ 		driftengine.JudgeAskParentDefaultReinterpretationID, driftengine.ProfileJudgeAskParentDefaultReinterpretationID,
+ 		loomengine.RaddleAutoApproveEveryLevelReinterpretationID, loomengine.DiscussionInteractiveEveryLevelReinterpretationID,
++		languageconfig.ScribeCodeSkillsReinterpretationID,
+ 	} {
+ 		pendingMarkers = append(pendingMarkers, filepath.ToSlash(configengine.ReinterpretedMarkerRel(id)))
+ 	}
+ 	gitkit.Git(t, board, append([]string{"rm", "-q", "--"}, pendingMarkers...)...)
+-	gitkit.Git(t, board, "commit", "-q", "-m", "fixture: the autonomy and judge_ask_parent reinterpretations not yet applied")
++	gitkit.Git(t, board, "commit", "-q", "-m", "fixture: the reinterpretations under test not yet applied")
+ 	if err := os.Remove(filepath.Join(configengine.ScratchDir(board), "carried-"+driftengine.JudgeAskParentDefaultReinterpretationID)); err != nil && !errors.Is(err, os.ErrNotExist) {
+ 		t.Fatalf("remove the machine's carried marker: %v", err)
+ 	}
+@@ -500,6 +503,9 @@ func TestEnsure_StaleWalk(t *testing.T) {
+ 	pairDriftLocal := configengine.LocalFile(pair, "drift")
+ 	gitkit.CommitFile(t, board, driftRel, "judge_ask_parent: false\njudge_interactive: true\n", "fixture: the hub's drift.yaml holds an explicit judge_ask_parent false")
+ 	gitkit.CommitFile(t, board, motifRel, "discussion:\n  interactive: true\n", "fixture: the hub's motif.yaml sets discussion.interactive")
++	gitkit.CommitFile(t, board, configengine.ConfigFileRel("language"),
++		"skills: ['scribe:golang-comments', 'scribe:golang-testing', 'scribe:golang-code', 'scribe:golang-build', 'scribe:python-comments'] # such as scribe:golang-comments\n",
++		"fixture: the hub's language.yaml names scribe's old skills beside a new one")
+ 	writeFile(t, pairDriftLocal, "judge_ask_parent: false\n")
+ 	gitkit.CommitFile(t, board, "board.json", `{"version":1,"entries":[{"id":0,"slug":"rs","title":"RS","kind":"task","labels":["bug"],`+
+ 		`"run_settings":{"beam":{"autonomy":"off"},"drift":{"judge_ask_parent":false}}}]}`, "fixture: an entry whose run_settings hold the level off and a judge_ask_parent false")
+@@ -595,6 +601,8 @@ func TestEnsure_StaleWalk(t *testing.T) {
+ 		{configengine.ConfigFile(board, "drift"), map[string]any{"judge_interactive": true}},
+ 		// The hub's motif.yaml is only flagged.
+ 		{configengine.ConfigFile(board, "motif"), map[string]any{"discussion": map[string]any{"interactive": true}}},
++		// The hub's language.yaml names each code skill once and no build skill.
++		{configengine.ConfigFile(board, "language"), map[string]any{"skills": []any{"scribe:golang-code", "scribe:golang-testing", "scribe:python-code"}}},
+ 	} {
+ 		var got map[string]any
+ 		data := readOrEmpty(t, tt.file)
+@@ -676,6 +684,7 @@ func TestEnsure_StaleWalk(t *testing.T) {
+ 			"profiles.yaml mine.darn beam.autonomy: off is retired; it now reads halts",
+ 			"note-to-task@full", "release-draft@halts", "resume@halts: operator",
+ 			"judge_ask_parent", "judge_interactive", "discussion.interactive",
++			"language.yaml renamed scribe:<language>-comments", "language.yaml dropped scribe:<language>-build",
+ 		} {
+ 			if !strings.Contains(rewrites[0], want) {
+ 				t.Errorf("reinterpretation notice = %q; want it to name %q", rewrites[0], want)
+diff --git a/internal/landingshed/fixer_test.go b/internal/landingshed/fixer_test.go
+index 8b6fb6042..06ba1f7ed 100644
+--- a/internal/landingshed/fixer_test.go
++++ b/internal/landingshed/fixer_test.go
+@@ -35,7 +35,7 @@ func newFixerInputs(t *testing.T, mode FixerMode) FixerInputs {
+ 		TaskBranch:         "task-branch",
+ 		ParentBranch:       "parent-branch",
+ 		Slug:               "my-slug",
+-		LanguageSkills:     []string{"scribe:golang-build"},
++		LanguageSkills:     []string{"scribe:golang-code"},
+ 	}
+ }
+ 
+@@ -73,7 +73,7 @@ func TestFixerTable(t *testing.T) {
+ 		if lead.ConfigRole != agentconfig.RoleMergeFixer {
+ 			t.Errorf("lead ConfigRole = %q; want %q", lead.ConfigRole, agentconfig.RoleMergeFixer)
+ 		}
+-		if want := []string{"scribe:golang-build"}; !slices.Equal(lead.Skills, want) {
++		if want := []string{"scribe:golang-code"}; !slices.Equal(lead.Skills, want) {
+ 			t.Errorf("lead skills = %v; want %v", lead.Skills, want)
+ 		}
+ 		if table.Values["mode"] != string(FixerModeFinalize) || table.Values["merged_tip"] != "merged456" {
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index dd01f5c72..c4f0b43ae 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -224,7 +224,7 @@ languages:
+       lenses:
+         lens_set: python
+       language:
+-        skills: [scribe:python-comments, scribe:python-testing, scribe:python-build]
++        skills: [scribe:python-code, scribe:python-testing]
+         rename_tools:
+           - For a Python symbol, rename it with rope through `uv run --no-project --with rope python <script>` from the worktree root, one rope rename per symbol pair.
+         rename_checks:
+@@ -322,7 +322,7 @@ languages:
+       lenses:
+         lens_set: typescript
+       language:
+-        skills: [scribe:typescript-comments, scribe:typescript-testing, scribe:typescript-build]
++        skills: [scribe:typescript-code, scribe:typescript-testing]
+ 
+   - name: rust
+     files:
+diff --git a/internal/languageconfig/doc.go b/internal/languageconfig/doc.go
+index 458d0a06c..f2dfb3d8f 100644
+--- a/internal/languageconfig/doc.go
++++ b/internal/languageconfig/doc.go
+@@ -16,6 +16,8 @@
+ // An empty skills list leaves every role's skills as without the module.
+ // It never checks that a named skill exists.
+ //
++// RenameScribeSkills rewrites a hub's file that still names scribe's former per-language comments and build skills.
++//
+ // A content failure is an unparseable file, a local override holding any key, or a value that is not a list of strings.
+ // An entry that is empty, has leading or trailing whitespace, or in language.rename_tools holds a line break is one too.
+ // A content failure returns an error marked configengine.ErrInvalid that wraps ErrUnusable.
+diff --git a/internal/languageconfig/reinterpret.go b/internal/languageconfig/reinterpret.go
+new file mode 100644
+index 000000000..42010a945
+--- /dev/null
++++ b/internal/languageconfig/reinterpret.go
+@@ -0,0 +1,105 @@
++// reinterpret.go carries a hub's language.yaml across the renaming of the scribe plugin's per-language skills.
++
++package languageconfig
++
++import (
++	"bytes"
++	"fmt"
++	"regexp"
++	"slices"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// ScribeCodeSkillsReinterpretationID names the change that replaced scribe's comments and build skills in language.yaml.
++const ScribeCodeSkillsReinterpretationID = "language-scribe-code-skills"
++
++// commentsSkillPattern matches a `scribe:<language>-comments` skill as a whole name, anywhere in a text.
++// Its first group is the name without its ending, and its second the character after the name, if any.
++var commentsSkillPattern = regexp.MustCompile(`\b(scribe:[a-z]+)-comments([^A-Za-z0-9-]|$)`)
++
++// codeSkillPattern matches a list entry that is a `scribe:<language>-code` skill.
++var codeSkillPattern = regexp.MustCompile(`^scribe:[a-z]+-code$`)
++
++// buildSkillPattern matches a list entry that is a `scribe:<language>-build` skill.
++var buildSkillPattern = regexp.MustCompile(`^scribe:[a-z]+-build$`)
++
++// RenameScribeSkills carries a hub's language.yaml across scribe's change of its per-language skills.
++// Every `scribe:<language>-comments` in the file, its comments included, becomes `scribe:<language>-code`.
++// The skills list then names each such code skill once, and loses each `scribe:<language>-build`.
++// It returns one line for the renames and one for the dropped build skills.
++// A file that names none of the old skills is returned unchanged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func RenameScribeSkills(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	renames := len(commentsSkillPattern.FindAllIndex(existing, -1))
++	renamed := commentsSkillPattern.ReplaceAll(existing, []byte("${1}-code${2}"))
++	if renames > 0 {
++		rewrote = append(rewrote, fmt.Sprintf(
++			"renamed scribe:<language>-comments to scribe:<language>-code, which replaces it; occurrences: %d", renames))
++	}
++
++	var document yaml.Node
++	if err := yaml.Unmarshal(renamed, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the language config: %w", err)
++	}
++	key, skills := skillsNode(&document)
++	if skills == nil {
++		return renamed, rewrote, nil, nil
++	}
++	var kept []*yaml.Node
++	builds := 0
++	for _, skill := range skills.Content {
++		sameSkill := func(other *yaml.Node) bool { return other.Value == skill.Value }
++		switch {
++		case buildSkillPattern.MatchString(skill.Value):
++			builds++
++		case renames > 0 && codeSkillPattern.MatchString(skill.Value) && slices.ContainsFunc(kept, sameSkill):
++		default:
++			kept = append(kept, skill)
++		}
++	}
++	if len(kept) == len(skills.Content) {
++		return renamed, rewrote, nil, nil
++	}
++	if builds > 0 {
++		rewrote = append(rewrote, fmt.Sprintf(
++			"dropped scribe:<language>-build from %s, as scribe is retiring its build skills; occurrences: %d",
++			configengine.KeyName(moduleName, skillsKey), builds))
++	}
++	skills.Content = kept
++	if len(kept) == 0 {
++		// An empty block list is encoded on the line below its key, and a comment on the key line then breaks the file.
++		skills.Style = yaml.FlowStyle
++		if key.LineComment != "" && skills.LineComment == "" {
++			skills.LineComment, key.LineComment = key.LineComment, ""
++		}
++	}
++
++	var out bytes.Buffer
++	encoder := yaml.NewEncoder(&out)
++	encoder.SetIndent(2)
++	if err := encoder.Encode(&document); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the language config: %w", err)
++	}
++	if err := encoder.Close(); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the language config: %w", err)
++	}
++	return out.Bytes(), rewrote, nil, nil
++}
++
++// skillsNode returns the skills key of a parsed language.yaml and the list it holds.
++// Both are nil when the document holds no skills list.
++func skillsNode(document *yaml.Node) (key, list *yaml.Node) {
++	if document.Kind != yaml.DocumentNode || document.Content[0].Kind != yaml.MappingNode {
++		return nil, nil
++	}
++	entries := document.Content[0].Content
++	for i := 0; i+1 < len(entries); i += 2 {
++		if entries[i].Value == skillsKey && entries[i+1].Kind == yaml.SequenceNode {
++			return entries[i], entries[i+1]
++		}
++	}
++	return nil, nil
++}
+diff --git a/internal/languageconfig/template.yaml b/internal/languageconfig/template.yaml
+index 2d8e5a5ab..d0005dda2 100644
+--- a/internal/languageconfig/template.yaml
++++ b/internal/languageconfig/template.yaml
+@@ -1,3 +1,3 @@
+-skills: [] # skills every code-writing or code-reviewing role (the darn writer, the Webster master, recovery strand and fixers, the merge conflict and merge fixer sessions, the PR reviewer, the Burler seats of a code round) loads after its agents.skills list, in load order; comment and testing skills such as scribe:golang-comments and scribe:golang-testing are the expected content; a build skill such as scribe:golang-build or scribe:csharp-build, whose raw commands bypass the hub's own build and test route, belongs only in a hub that has no such route
++skills: [] # skills every code-writing or code-reviewing role (the darn writer, the Webster master, recovery strand and fixers, the merge conflict and merge fixer sessions, the PR reviewer, the Burler seats of a code round) loads after its agents.skills list, in load order; code and testing skills such as scribe:golang-code and scribe:golang-testing are the expected content
+ rename_tools: [] # each entry names the hub's structure-aware rename tool for one language and how to run it, rendered verbatim into the Webster implementer prompt; the empty list means no tool, so a plan with a symbol Rename pair is refused
+ rename_checks: [] # shell commands that prove a rename tool the language.rename_tools entries name runs on this machine, such as one importing the tool; before a Webster or Weaver batch holding a symbol Rename pair begins, each runs in order from the worktree root and must exit 0, or the batch is refused naming the command and its output; the empty list runs no check, and when language.rename_tools lists a rule such a batch goes ahead with a warning that the tool was not checked
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index 695c607f5..697dcc73b 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -1126,9 +1126,9 @@ func TestWire_LanguageSkills(t *testing.T) {
+ 	}{
+ 		{
+ 			name:          "a listed language reaches the Webster deps and the darn writer after its own, and a retired verify_tiers still loads",
+-			content:       "skills:\n  - scribe:golang-comments\n  - scribe:golang-testing\nverify_tiers:\n  - build first\n  - vet second\nrename_tools:\n  - gopls rename\n",
++			content:       "skills:\n  - scribe:golang-code\n  - scribe:golang-testing\nverify_tiers:\n  - build first\n  - vet second\nrename_tools:\n  - gopls rename\n",
+ 			gate:          "two",
+-			wantSkills:    []string{"scribe:golang-comments", "scribe:golang-testing"},
++			wantSkills:    []string{"scribe:golang-code", "scribe:golang-testing"},
+ 			wantGateTiers: "- language: none, which a plan of the hub's none row writes in its overview\n- tier0:",
+ 			wantTools:     []string{"gopls rename"},
+ 		},
+@@ -1152,7 +1152,7 @@ func TestWire_LanguageSkills(t *testing.T) {
+ 		},
+ 		{
+ 			name:    "an empty rename_tools entry halts wire naming rename_tools and the way forward",
+-			content: "skills:\n  - scribe:golang-comments\nrename_tools: [\"\"]\n",
++			content: "skills:\n  - scribe:golang-code\nrename_tools: [\"\"]\n",
+ 			wantErr: "lym config language",
+ 			wantKey: "rename_tools",
+ 		},
+diff --git a/internal/samplerengine/spec_test.go b/internal/samplerengine/spec_test.go
+index 20f027396..81ea8992f 100644
+--- a/internal/samplerengine/spec_test.go
++++ b/internal/samplerengine/spec_test.go
+@@ -38,7 +38,7 @@ func TestSessionSpec(t *testing.T) {
+ 		Slug:               "try-the-thing",
+ 		WorktreeRoot:       "/work/try-the-thing",
+ 		DecisionRecordPath: "/work/try-the-thing/decision.md",
+-		LanguageSkills:     []string{"scribe:golang-comments", "scribe:golang-testing"},
++		LanguageSkills:     []string{"scribe:golang-code", "scribe:golang-testing"},
+ 		Engines:            fixedEngineNamer{},
+ 	}
+ 	cfg := Config{Agent: "opus[high]"}
+diff --git a/internal/shuttleengine/claudeengine/subagents_test.go b/internal/shuttleengine/claudeengine/subagents_test.go
+index e8256f4aa..a969931fb 100644
+--- a/internal/shuttleengine/claudeengine/subagents_test.go
++++ b/internal/shuttleengine/claudeengine/subagents_test.go
+@@ -79,8 +79,8 @@ func TestPrepare_TellsTheSessionWhatItsSubagentsGet(t *testing.T) {
+ 	}{
+ 		{
+ 			name:        "WithSkills",
+-			skills:      []string{"scribe:prose", "scribe:golang-comments"},
+-			wantPassage: []string{"`high` on fable, `medium` on any other model", noCDBrief, "Your skills are scribe:prose, scribe:golang-comments.", gateRule},
++			skills:      []string{"scribe:prose", "scribe:golang-code"},
++			wantPassage: []string{"`high` on fable, `medium` on any other model", noCDBrief, "Your skills are scribe:prose, scribe:golang-code.", gateRule},
+ 			wantTTL:     "5m",
+ 		},
+ 		{
+diff --git a/internal/webstercli/wiring_test.go b/internal/webstercli/wiring_test.go
+index 9aba1123e..0eb9160e0 100644
+--- a/internal/webstercli/wiring_test.go
++++ b/internal/webstercli/wiring_test.go
+@@ -681,14 +681,14 @@ func TestWireHub_LanguageSkills(t *testing.T) {
+ 	}{
+ 		{
+ 			name:         "ListedSkillsAndRenameToolsReachRunBeginAndRecoverDepsAndGateTiersRenderFromGateYaml",
+-			fileContents: "skills:\n  - scribe:golang-comments\n  - scribe:golang-testing\nverify_tiers:\n  - a retired key still set\nrename_tools:\n  - rename Go symbols with gopls rename\nrename_checks:\n  - gopls version\n",
+-			wantSkills:   []string{"scribe:golang-comments", "scribe:golang-testing"},
++			fileContents: "skills:\n  - scribe:golang-code\n  - scribe:golang-testing\nverify_tiers:\n  - a retired key still set\nrename_tools:\n  - rename Go symbols with gopls rename\nrename_checks:\n  - gopls version\n",
++			wantSkills:   []string{"scribe:golang-code", "scribe:golang-testing"},
+ 			wantRename:   []string{"rename Go symbols with gopls rename"},
+ 			wantChecks:   []string{"gopls version"},
+ 		},
+ 		{
+ 			name:         "EntryWithLeadingSpaceIsRefused",
+-			fileContents: "skills:\n  - \" scribe:golang-comments\"\n",
++			fileContents: "skills:\n  - \" scribe:golang-code\"\n",
+ 			wantRefusal:  true,
+ 		},
+ 		{
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 3db5baa38..05d017695 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -430,13 +430,13 @@ The gate holds each Go test package to that by its count of tests.
+ 
+ ## Test economy
+ 
+-The rule on which tests a change adds, keeps or merges, and what a review raises about them,
+-holds for every repository and stands once, in the shipped stencil `contracts/stencils/loom/loom-fragment-test-economy.md`.
+-A brief includes it by name, and a review rubric points at it, so neither restates it.
++The general rule on which tests a change adds, keeps or merges stands in the `scribe:testing` skill.
++What lym adds to it, and what a review raises about tests, holds for every repository
++and stands once, in the shipped stencil `contracts/stencils/loom/loom-fragment-test-economy.md`.
++A brief includes the stencil by name, and a review rubric points at it, so neither restates it.
+ Review enforces it, and the gate holds its rows-over-new-tests part,
+ as [A package holds to its test count](#a-package-holds-to-its-test-count) says.
+-That rule wins where `scribe:testing` and `scribe:golang-testing` differ from it:
+-no rule asks to cover every path, case or edge.
++The stencil wins where `scribe:testing` or `scribe:golang-testing` differs from it.
+ This section keeps only this repository's own parts.
+ 
+ - A behavior is tested at the lowest tier its real modules run in.
