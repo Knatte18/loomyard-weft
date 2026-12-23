@@ -3,7 +3,7 @@
 Rendered 2026-12-23 14:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-`rewrite-tool` · Age 9m · Owner `neve`
+`rewrite-tool` · Age 10m · Owner `neve`
 
 Five tasks that build one tool; the rewrite of a repository is a single sampler task of its own, filed later with the tool
 
@@ -27,9 +27,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T34 | `parked` **Check each rewrite worker's model, effort and skills, and prove that only comments changed**<br>• **Parked**: operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built | [`rewrite-worker-checks`](design-rewrite-worker-checks.md)<br>[Sketch](decision-rewrite-worker-checks.md) | darn · light | T21 |  |  | 16m<br>9m | shuttle, claude, codex, process, stencil |
-
-## Layer D (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T35 | `parked` **lym rewrite: spot checks of an area, redo, and taking in the parent's changes**<br>• **Parked**: operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built | [`rewrite-spot-checks`](design-rewrite-spot-checks.md)<br>[Sketch](decision-rewrite-spot-checks.md) | darn · light | T34 |  |  | 16m<br>9m | fabric, stencil |

@@ -1133,34 +1133,6 @@
       "parked": "operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built"
     },
     {
-      "id": 3277,
-      "handle": "T35",
-      "slug": "rewrite-spot-checks",
-      "title": "lym rewrite: spot checks of an area, redo, and taking in the parent's changes",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "fabric",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "rewrite-worker-checks"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: Settled blocks and their commits, the restore of paths and the trailer read from rewrite-settle, and the transcript checks of rewrite-worker-checks.\nD4's checker is a fresh subagent of the coordinator that reads a sample and edits nothing; its default model is `opus[medium]`.\nDelivers: D12: `checklist --add` with the checklist in every later worker and checker prompt, `redo --pilot`, the pilot's figures and the projection in `status`, and the refusals of `sample` and `verdict` without a valid approval. The rest stands since rewrite-divide, and the carried D1, D5, D12 flow holds as it does there.\nD13: whole, with the checker stencil and the printed Agent call per checker. `verdict` applies D8's checks to the checkers' transcripts. An area with a dirty file that no worker explains cannot close, as D10 says, and an area that closes has its state committed to the records branch, as D15 says.\nD16: `refresh`, with the fabric merge that stops before its commit. The spec's order of steps and the text in `docs/overview.md` come in rewrite-file-finish.\nThe read that decides whether a block is settled counts the reopening commits of `redo`, `verdict`, `reopen` and `refresh`.\nThe new merge is a function of its own, so `lym fabric merge-in` and its callers stay as they are.\nExports: The merge that stops before its commit in `internal/fabricengine`, called by `refresh` in `internal/rewriteengine` here.\nThe verbs `checklist`, `sample`, `verdict`, `redo` and `refresh`, called by the coordinator.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 90 changed lines)\n- internal/fabricengine (about 260 changed lines)\n- internal/rewritecore (about 380 changed lines)\n- internal/rewriteengine (about 800 changed lines)\n- internal/rewritecli (about 190 changed lines)\n- contracts/stencils (about 90 changed lines)\n",
-      "created": "2026-12-23T14:43:29Z",
-      "revised": "2026-12-23T14:50:06Z",
-      "released": "2026-12-23T14:43:29Z",
-      "profile": "light",
-      "project": "rewrite-tool",
-      "discussed": true,
-      "record_body_sha256": "8f14d094f5a9c5e098a736a436a3da592ad61e0277f10bfa58ffa9fcfb279569",
-      "parked": "operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built"
-    },
-    {
       "id": 3279,
       "handle": "P2",
       "slug": "rewrite-tool",
