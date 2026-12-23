@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:03:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:06:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-trial
+
+- 12-23 19:06 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 18:45 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 17:40 run-start by ly:DOBBY: started the run's first pass
+- 12-23 17:40 board-write by ly:orch: changed T9 rewrite-trial: released, status draft → none, because operator said start T9
+- 12-23 17:38 board-write by ly:orch: changed T9 rewrite-trial: body, brief, title, touches, because operator asked to try the rewrite on one package first
+- 12-23 17:38 board-write by ly:orch: created T9 rewrite-trial (task)
 
 ## cut-landing-gate-queue
 
@@ -52,14 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:46 run-start by ly:DOBBY: started the run's first pass
 - 12-23 18:46 board-write by ly:orch: changed T4 rewrite-worker-points: released, status draft → none, because The operator wants the prompt in before the whole repository is rewritten
 - 12-23 18:46 board-write by ly:orch: created T4 rewrite-worker-points (task), because The operator asked for it through the rewrite pilot, relay mail 11206
-
-## rewrite-trial
-
-- 12-23 18:45 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 17:40 run-start by ly:DOBBY: started the run's first pass
-- 12-23 17:40 board-write by ly:orch: changed T9 rewrite-trial: released, status draft → none, because operator said start T9
-- 12-23 17:38 board-write by ly:orch: changed T9 rewrite-trial: body, brief, title, touches, because operator asked to try the rewrite on one package first
-- 12-23 17:38 board-write by ly:orch: created T9 rewrite-trial (task)
 
 ## T3 beam-starts-pr-off
 
