@@ -1,6 +1,6 @@
 # landingshed: real-gate steps in TestFinalize_OverRealHub, and the Finalize tests they replace
 
-`cut-landing-finalize-flow` · Task · enhancement, landing · running · Describe
+`cut-landing-finalize-flow` · Task · enhancement, landing · running · PR-Review
 
 Decision record: [Sketch](decision-cut-landing-finalize-flow.md)
 
