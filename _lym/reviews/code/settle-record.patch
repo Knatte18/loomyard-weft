@@ -1,0 +1,992 @@
+diff --git a/internal/beamcli/mergeparent.go b/internal/beamcli/mergeparent.go
+index 734b6ed6b..7c48a3a3d 100644
+--- a/internal/beamcli/mergeparent.go
++++ b/internal/beamcli/mergeparent.go
+@@ -8,7 +8,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+-	"github.com/Knatte18/loomyard/internal/darnengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/reviewbudget"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -108,7 +108,7 @@ func mergeParent(deps landDeps, slug string) (map[string]any, error) {
+ // openMergeTask returns the slug of a merge task of beam that is not done, found by its project and its slug's suffix.
+ func openMergeTask(tasks []boardengine.Task, beam string) (string, bool) {
+ 	for _, task := range tasks {
+-		if task.Kind == boardengine.KindTask && task.Project == beam && !boardengine.IsDoneStatus(task.Status) && darnengine.IsMergeTaskSlug(task.Slug) {
++		if task.Kind == boardengine.KindTask && task.Project == beam && !boardengine.IsDoneStatus(task.Status) && fabriclayout.IsMergeTaskSlug(task.Slug) {
+ 			return task.Slug, true
+ 		}
+ 	}
+@@ -129,7 +129,7 @@ func freeMergeTaskSlug(tasks []boardengine.Task, held []string, beam string) str
+ 		taken[slug] = true
+ 	}
+ 	for number := 1; ; number++ {
+-		tail := darnengine.MergeTaskSuffix
++		tail := fabriclayout.MergeTaskSuffix
+ 		if number > 1 {
+ 			tail += "-" + strconv.Itoa(number)
+ 		}
+diff --git a/internal/beamcli/mergeparent_test.go b/internal/beamcli/mergeparent_test.go
+index 8f559783e..555d33302 100644
+--- a/internal/beamcli/mergeparent_test.go
++++ b/internal/beamcli/mergeparent_test.go
+@@ -14,7 +14,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+-	"github.com/Knatte18/loomyard/internal/darnengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/reviewbudget"
+@@ -122,7 +121,7 @@ func TestMergeParent(t *testing.T) {
+ 				w.origins[longBeam] = fabriclayout.Origin{Beam: true, ParentBranch: "main"}
+ 				w.children[longBeam] = shedengine.Status{State: shedengine.StateRunning, CurrentProducer: pawlengine.NameBeamAwait}
+ 			},
+-			wantTask: longBeam[:boardengine.MaxSlugLength-len(darnengine.MergeTaskSuffix)] + darnengine.MergeTaskSuffix, wantCode: perchOff,
++			wantTask: longBeam[:boardengine.MaxSlugLength-len(fabriclayout.MergeTaskSuffix)] + fabriclayout.MergeTaskSuffix, wantCode: perchOff,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/darnengine/mergetask.go b/internal/darnengine/mergetask.go
+index 3c0b86845..d473152fd 100644
+--- a/internal/darnengine/mergetask.go
++++ b/internal/darnengine/mergetask.go
+@@ -1,27 +1,15 @@
+-// mergetask.go recognizes a merge task by its slug and its writer by strand name.
++// mergetask.go recognizes the writer of a merge task by its strand name.
+ // A merge task is the darn task that brings a beam's parent branch into the beam.
+ 
+ package darnengine
+ 
+ import (
+-	"regexp"
+-
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ )
+ 
+-// MergeTaskSuffix ends the slug of every merge task, before the optional number a later one takes.
+-const MergeTaskSuffix = "-merge-in"
+-
+-// mergeTaskSlugPattern matches the slug of a merge task: the suffix, then an optional number.
+-var mergeTaskSlugPattern = regexp.MustCompile(regexp.QuoteMeta(MergeTaskSuffix) + `(-[0-9]+)?$`)
+-
+-// IsMergeTaskSlug reports whether slug ends in MergeTaskSuffix, optionally followed by a number.
+-func IsMergeTaskSlug(slug string) bool {
+-	return mergeTaskSlugPattern.MatchString(slug)
+-}
+-
+ // IsMergeTaskWriter reports whether strand names the darn writer of a merge task.
+ // Such a session's work is a merge of the parent branch.
+ func IsMergeTaskWriter(strand agentname.Name) bool {
+-	return IsWriter(strand) && IsMergeTaskSlug(strand.Slug)
++	return IsWriter(strand) && fabriclayout.IsMergeTaskSlug(strand.Slug)
+ }
+diff --git a/internal/fabriccore/action.go b/internal/fabriccore/action.go
+index 985a222e5..4b414b60b 100644
+--- a/internal/fabriccore/action.go
++++ b/internal/fabriccore/action.go
+@@ -187,6 +187,7 @@ type Action struct {
+ 	// Parent is the branch a pair lands on, which a branch delete owned as the pair's code branch never takes.
+ 	Parent string
+ 	// LandedOn is the ref a branch delete's check of unlanded work compares the branch against.
++	// When it is empty, the check compares against no ref and passes no branch as landed.
+ 	LandedOn string
+ 	// MergedHead is the head commit of a merged pull request from the branch, empty for none.
+ 	// The check of unlanded work on origin passes a tip equal to it.
+@@ -275,10 +276,11 @@ const (
+ 	// DirtyCheckedOut refuses a branch that a worktree has checked out.
+ 	DirtyCheckedOut Dirtiness = "checked_out"
+ 	// DirtyUnlandedRemoteTip refuses origin's tip, leased by Expect, when three things are true of it:
+-	// it holds work no other ref holds, it is not MergedHead, and merging it into LandedOn would change something.
++	// it holds work no other ref holds, it is not MergedHead, and it has not landed on LandedOn.
++	// It has landed when LandedOn is not empty and merging the tip into it would change nothing.
+ 	DirtyUnlandedRemoteTip Dirtiness = "unlanded_remote_tip"
+ 	// DirtyUnlandedWork refuses a local branch that a worktree has checked out,
+-	// or that holds commits no other ref holds unless merging it into LandedOn changes nothing.
++	// or that holds commits no other ref holds unless merging it into a non-empty LandedOn changes nothing.
+ 	DirtyUnlandedWork Dirtiness = "unlanded_work"
+ 	// DirtyArchived refuses a branch whose tip the archive tag Tag does not cover:
+ 	// locally the tip must be the tag's commit or an ancestor of it, and on origin the delete is leased by Expect.
+diff --git a/internal/fabriccore/removal.go b/internal/fabriccore/removal.go
+index 52e859530..e85825021 100644
+--- a/internal/fabriccore/removal.go
++++ b/internal/fabriccore/removal.go
+@@ -77,6 +77,9 @@ type RemoveFacts struct {
+ 
+ 	// ParentBranch is the pair's recorded parent, empty when no record could be read.
+ 	ParentBranch string
++	// LandsByAncestry marks a pair whose work is its history, such as a merge,
++	// so a parent holding an equal tree does not count as holding the work.
++	LandsByAncestry bool
+ 	// RecordsHold is the records commit no push may carry, empty when none is held.
+ 	RecordsHold string
+ 	// RecordPaths are the record pathspec entries present in the sibling worktree.
+@@ -337,8 +340,17 @@ func removalAfterWorktrees(snapshot Snapshot) Answer {
+ 	return removalTaskBranch(snapshot)
+ }
+ 
++// landedOn returns the ref the delete of a local branch compares its work against, empty when none may pass it.
++func (f RemoveFacts) landedOn() string {
++	if f.LandsByAncestry {
++		return ""
++	}
++	return f.ParentBranch
++}
++
+ // removalTaskBranch answers the delete of the local task branch, when there is one.
+ // The gate keeps the branch unless its work is on another ref or landed on the recorded parent.
++// A pair that lands by ancestry has its branch kept unless its commits are on another ref.
+ func removalTaskBranch(snapshot Snapshot) Answer {
+ 	facts := snapshot.Remove
+ 	if !facts.Pair.TaskBranch {
+@@ -346,7 +358,7 @@ func removalTaskBranch(snapshot Snapshot) Answer {
+ 	}
+ 	return Answer{Actions: []Action{{
+ 		Kind: ActionRefDelete, Store: StoreCode, Ref: facts.warpBranch(),
+-		Owner: OwnedPairCode, Parent: facts.ParentBranch, Dirt: DirtyUnlandedWork, LandedOn: facts.ParentBranch,
++		Owner: OwnedPairCode, Parent: facts.ParentBranch, Dirt: DirtyUnlandedWork, LandedOn: facts.landedOn(),
+ 	}}}
+ }
+ 
+@@ -381,7 +393,7 @@ func removalOwnBranchActions(facts RemoveFacts) []Action {
+ 	if facts.Pair.OwnTaskBranch {
+ 		actions = append(actions, Action{
+ 			Kind: ActionRefDelete, Store: StoreCode, Ref: facts.ownBranch(),
+-			Owner: OwnedPairCode, Parent: facts.ParentBranch, Dirt: DirtyUnlandedWork, LandedOn: facts.ParentBranch,
++			Owner: OwnedPairCode, Parent: facts.ParentBranch, Dirt: DirtyUnlandedWork, LandedOn: facts.landedOn(),
+ 		})
+ 	}
+ 	return actions
+@@ -468,6 +480,7 @@ func RemovalJob(snapshot Snapshot) TeardownJob {
+ 		DeleteWeftOnOrigin: facts.Remote && !facts.SiblingBranchLeft,
+ 		WarpBranch:         facts.warpBranch(),
+ 		ParentBranch:       facts.ParentBranch,
++		LandsByAncestry:    facts.LandsByAncestry,
+ 		DeleteTaskOnOrigin: facts.Remote && ownBranch == "",
+ 		Rerun:              facts.Rerun,
+ 		DiscardTask:        facts.Remote && facts.DiscardTask,
+@@ -482,6 +495,7 @@ func RemovalJob(snapshot Snapshot) TeardownJob {
+ 			DeleteWeftOnOrigin: facts.Remote && !ownSiblingBranchLeft(snapshot),
+ 			WarpBranch:         ownBranch,
+ 			ParentBranch:       facts.ParentBranch,
++			LandsByAncestry:    facts.LandsByAncestry,
+ 			DeleteTaskOnOrigin: facts.Remote,
+ 			Rerun:              facts.Rerun,
+ 		}
+diff --git a/internal/fabriccore/removal_test.go b/internal/fabriccore/removal_test.go
+index 8693d1ecd..3b5bd5f7d 100644
+--- a/internal/fabriccore/removal_test.go
++++ b/internal/fabriccore/removal_test.go
+@@ -327,6 +327,10 @@ func TestRemoval(t *testing.T) {
+ 	discarding.DiscardTask = true
+ 	discardingJob := checkedOutJob(ownTip)
+ 	discardingJob.DiscardTask = true
++	byAncestry := checkedOut(ownTip)
++	byAncestry.LandsByAncestry = true
++	byAncestryJob := checkedOutJob(ownTip)
++	byAncestryJob.LandsByAncestry, byAncestryJob.Then.LandsByAncestry = true, true
+ 
+ 	tests := []struct {
+ 		name     string
+@@ -369,6 +373,14 @@ func TestRemoval(t *testing.T) {
+ 			want:     checkedOutTrace(tagOwn), wantJob: checkedOutJob(ownTip), wantResult: ownCodeKept,
+ 			wantAction: &fabriccore.Action{Kind: fabriccore.ActionRefDelete, Store: fabriccore.StoreCode, Ref: "pair",
+ 				Owner: fabriccore.OwnedPairCode, Parent: "base", Dirt: fabriccore.DirtyUnlandedWork, LandedOn: "base"}},
++		{name: "ATaskBranchThatLandsByAncestryIsComparedWithNoParent", hub: hub(func(f *fabriccore.RemoveFacts) { f.LandsByAncestry = true }),
++			want: trace(tagArchive), wantJob: job(func(j *fabriccore.TeardownJob) { j.LandsByAncestry = true }), wantResult: result(nil),
++			wantAction: &fabriccore.Action{Kind: fabriccore.ActionRefDelete, Store: fabriccore.StoreCode, Ref: "pair",
++				Owner: fabriccore.OwnedPairCode, Parent: "base", Dirt: fabriccore.DirtyUnlandedWork}},
++		{name: "AnOwnCodeBranchThatLandsByAncestryIsComparedWithNoParent", hub: byAncestry, produced: colleagueProduced,
++			want: checkedOutTrace(tagOwn), wantJob: byAncestryJob, wantResult: bothOwnDeleted,
++			wantAction: &fabriccore.Action{Kind: fabriccore.ActionRefDelete, Store: fabriccore.StoreCode, Ref: "pair",
++				Owner: fabriccore.OwnedPairCode, Parent: "base", Dirt: fabriccore.DirtyUnlandedWork}},
+ 		{name: "AHeldRecordsCommitIsTaggedAtItsCeiling", hub: hub(func(f *fabriccore.RemoveFacts) { f.RecordsHold, f.HeldTip = "hold", held }),
+ 			want:       trace("tag records archive/pair/" + held + " " + held),
+ 			wantJob:    job(func(j *fabriccore.TeardownJob) { j.WeftTip, j.RecordsHold = held, "hold" }),
+diff --git a/internal/fabriccore/teardownchild.go b/internal/fabriccore/teardownchild.go
+index e8bcfcef1..59e1a0543 100644
+--- a/internal/fabriccore/teardownchild.go
++++ b/internal/fabriccore/teardownchild.go
+@@ -230,6 +230,7 @@ func (f TeardownFacts) originOnlyMoved() bool {
+ }
+ 
+ // teardownTaskDelete answers the delete of the task branch on origin, and nothing once none is left.
++// The branch of a pair that lands by ancestry is deleted only when its commits are on another ref.
+ func teardownTaskDelete(snapshot Snapshot) Answer {
+ 	job, side := snapshot.Teardown.Job, snapshot.Teardown.Code
+ 	if !job.DeleteTaskOnOrigin || !side.HasOrigin {
+@@ -241,9 +242,13 @@ func teardownTaskDelete(snapshot Snapshot) Answer {
+ 	if side.TipError != "" || side.OriginTip == "" {
+ 		return Answer{}
+ 	}
++	landedOn := job.ParentBranch
++	if job.LandsByAncestry {
++		landedOn = ""
++	}
+ 	return teardownDelete(snapshot, Action{
+ 		Kind: ActionRefDelete, Store: StoreCode, Origin: true, Ref: job.WarpBranch, Expect: side.OriginTip,
+-		Owner: OwnedPairCode, Parent: job.ParentBranch, Dirt: DirtyUnlandedRemoteTip, LandedOn: job.ParentBranch,
++		Owner: OwnedPairCode, Parent: job.ParentBranch, Dirt: DirtyUnlandedRemoteTip, LandedOn: landedOn,
+ 	})
+ }
+ 
+diff --git a/internal/fabriccore/teardownchild_test.go b/internal/fabriccore/teardownchild_test.go
+index 9502afb07..717d936e3 100644
+--- a/internal/fabriccore/teardownchild_test.go
++++ b/internal/fabriccore/teardownchild_test.go
+@@ -4,6 +4,7 @@ package fabriccore_test
+ 
+ import (
+ 	"fmt"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -23,10 +24,11 @@ const (
+ 	earlierTag = "archive/pair/" + earlierTip
+ )
+ 
+-// walkTeardown drives rule over the facts of hub and returns one line per read and per action.
++// walkTeardown drives rule over the facts of hub and returns one line per read and per action,
++// and the outcomes of the actions.
+ // Each field the rule asks for is read from those facts.
+ // An action named in fails ends its list failed, and a read of readFails is a transport failure.
+-func walkTeardown(t *testing.T, rule fabriccore.Rule, hub fabriccore.TeardownFacts, fails []string, readFails fabriccore.Field) []string {
++func walkTeardown(t *testing.T, rule fabriccore.Rule, hub fabriccore.TeardownFacts, fails []string, readFails fabriccore.Field) ([]string, []fabriccore.Outcome) {
+ 	t.Helper()
+ 
+ 	var snapshot fabriccore.Snapshot
+@@ -60,11 +62,11 @@ func walkTeardown(t *testing.T, rule fabriccore.Rule, hub fabriccore.TeardownFac
+ 				}
+ 			}
+ 		default:
+-			return trace
++			return trace, snapshot.Outcomes
+ 		}
+ 	}
+ 	t.Fatalf("the rule did not end; trace %q", trace)
+-	return nil
++	return nil, nil
+ }
+ 
+ // readTeardownField copies what the field names from hub into facts, as fabric's reader fills it.
+@@ -157,6 +159,7 @@ func TestTeardownChild(t *testing.T) {
+ 	// A discard's code store also holds the tag of the task tip the discard itself archives.
+ 	discardLeftover := code
+ 	discardLeftover.LocalTags = []string{"archive/pair/" + taskTip, earlierTag}
++	byAncestry := with(bothDeletes, func(j *fabriccore.TeardownJob) { j.ParentBranch, j.LandsByAncestry = "base", true })
+ 
+ 	tests := []struct {
+ 		name      string
+@@ -165,6 +168,8 @@ func TestTeardownChild(t *testing.T) {
+ 		fails     []string
+ 		readFails fabriccore.Field
+ 		want      []string
++		// wantAction, when set, is an action the walk answers, whole with the gate fields its line leaves out.
++		wantAction *fabriccore.Action
+ 	}{
+ 		{name: "ALeftoverTagAnEarlierTeardownLeftIsPushedBeforeAnyDeleteOnOrigin", hub: hub(weftDelete, leftover, code),
+ 			want: trace(readLocal, readTags, pushEarlier, readOrigin, tagged(localTag, localTip), deleteRecords(localTip))},
+@@ -210,6 +215,10 @@ func TestTeardownChild(t *testing.T) {
+ 			want: trace(readLocal, readOrigin, tagged(localTag, localTip))},
+ 		{name: "ARecordsStoreWithNoOriginStillDeletesTheTaskBranch", hub: hub(bothDeletes, fabriccore.TeardownSide{}, code),
+ 			want: trace(readLocal, readOrigin, deleteTask)},
++		{name: "ATaskBranchThatLandsByAncestryIsDeletedOnOriginComparedWithNoParent", hub: hub(byAncestry, fabriccore.TeardownSide{}, code),
++			want: trace(readLocal, readOrigin, deleteTask),
++			wantAction: &fabriccore.Action{Kind: fabriccore.ActionRefDelete, Store: fabriccore.StoreCode, Origin: true, Ref: "pair",
++				Expect: taskTip, Owner: fabriccore.OwnedPairCode, Parent: "base", Dirt: fabriccore.DirtyUnlandedRemoteTip}},
+ 		{name: "ARecordsBranchThatIsNowhereStillDeletesTheTaskBranch", hub: hub(bothDeletes, fabriccore.TeardownSide{HasOrigin: true}, code),
+ 			want: trace(readLocal, readOrigin, readOrigin, deleteTask)},
+ 		{name: "ACodeStoreWithNoOriginDeletesNoTaskBranch", hub: hub(bothDeletes, records(localTip), fabriccore.TeardownSide{}),
+@@ -229,9 +238,15 @@ func TestTeardownChild(t *testing.T) {
+ 			if rule == nil {
+ 				rule = fabriccore.TeardownChild
+ 			}
+-			if got := walkTeardown(t, rule, tt.hub, tt.fails, tt.readFails); !slices.Equal(got, tt.want) {
++			got, outcomes := walkTeardown(t, rule, tt.hub, tt.fails, tt.readFails)
++			if !slices.Equal(got, tt.want) {
+ 				t.Errorf("TeardownChild() walk = %q; want %q", got, tt.want)
+ 			}
++			if tt.wantAction != nil && !slices.ContainsFunc(outcomes, func(outcome fabriccore.Outcome) bool {
++				return reflect.DeepEqual(outcome.Action, *tt.wantAction)
++			}) {
++				t.Errorf("TeardownChild() answered no action %+v; outcomes %+v", *tt.wantAction, outcomes)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/fabriccore/teardownjob.go b/internal/fabriccore/teardownjob.go
+index d54375982..dfb68caa8 100644
+--- a/internal/fabriccore/teardownjob.go
++++ b/internal/fabriccore/teardownjob.go
+@@ -48,8 +48,11 @@ type TeardownJob struct {
+ 	// since the pair's worktrees are gone when the job runs.
+ 	WarpBranch string `json:"warp_branch,omitempty"`
+ 	// ParentBranch is the pair's recorded parent, which gates the task branch's delete on origin.
+-	ParentBranch       string `json:"parent_branch,omitempty"`
+-	DeleteTaskOnOrigin bool   `json:"delete_task_on_origin,omitempty"`
++	ParentBranch string `json:"parent_branch,omitempty"`
++	// LandsByAncestry marks a pair whose work is its history,
++	// so a parent holding an equal tree does not count as holding the work.
++	LandsByAncestry    bool `json:"lands_by_ancestry,omitempty"`
++	DeleteTaskOnOrigin bool `json:"delete_task_on_origin,omitempty"`
+ 	// TaskTip is the local task tip a discard tagged and deleted, empty when no local task branch existed.
+ 	TaskTip string `json:"task_tip,omitempty"`
+ 	// Rerun is the command whose re-run retries a discard or a removal, empty when its caller named none.
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index adfc5f8a5..e463784aa 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -232,10 +232,38 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ // That holds too for a colleague's branch ending in "/" and the slug, with the slug's own branches only on origin.
+ // A records worktree holding a directory without owner write is removed whole.
+ // So is a records directory that git deregistered and failed to delete, with no git run inside it.
++// A merge task whose unlanded merge changes no file keeps its branch on origin, also once the beam's pair is gone.
+ func TestRemove_ArchivesTheRecordsTipAndTearsThePairDown(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
++	for _, beamGone := range []bool{false, true} {
++		h := newBroadHub(t)
++		l := h.Location
++		const beam = "beam"
++		task := addBroadMergeTask(t, h, beam)
++		_, branch := pairLocationAndBranch(t, h, task)
++		// An empty commit is history the beam lacks and no file change.
++		gitkit.Git(t, h.PairCodeWorktree(task), "commit", "--quiet", "--allow-empty", "-m", "history alone")
++		gitkit.Git(t, h.PairCodeWorktree(task), "push", "--quiet", "origin", branch)
++		taskHead := refAt(t, h.PairCodeWorktree(task), "HEAD")
++		if beamGone {
++			// The unlanded commit keeps the beam's local branch, which the task's delete is compared with.
++			commitFile(t, h.PairCodeWorktree(beam), "beam.txt", "beam\n")
++			if _, err := h.Topology.Remove(l, beam, false, false, ""); err != nil {
++				t.Fatalf("Remove(%s) error = %v", beam, err)
++			}
++		}
++
++		if _, err := h.Topology.Remove(l, task, false, true, ""); err != nil {
++			t.Fatalf("Remove(%s) error = %v", task, err)
++		}
++
++		if got := refAt(t, h.CodeBare, "refs/heads/"+branch); got != taskHead {
++			t.Errorf("origin's %s = %q after Remove with the beam gone %v; want the merge task's head %s kept", branch, got, beamGone, taskHead)
++		}
++	}
++
+ 	t.Run("WithRemote", func(t *testing.T) {
+ 		t.Parallel()
+ 		const slug = hubforge.TemplatePairSlug
+diff --git a/internal/fabricengine/broadrig_test.go b/internal/fabricengine/broadrig_test.go
+index 6a001f579..c1986edd3 100644
+--- a/internal/fabricengine/broadrig_test.go
++++ b/internal/fabricengine/broadrig_test.go
+@@ -231,7 +231,7 @@ func addBroadPairWith(t testing.TB, h *hubforge.Hub, slug string, opts fabriceng
+ // It returns the task's slug.
+ func addBroadMergeTask(t *testing.T, h *hubforge.Hub, beam string) string {
+ 	t.Helper()
+-	addBroadPair(t, h, beam)
++	addBroadPairWith(t, h, beam, fabricengine.AddOptions{Beam: true})
+ 	task := beam + "-merge-in"
+ 	addBroadPairWith(t, h, task, fabricengine.AddOptions{Parent: beam})
+ 	return task
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index b3294144d..6030c8f53 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -430,7 +430,7 @@ const (
+ // The zero value is refused before any check runs.
+ type branchDirtiness struct {
+ 	kind branchDirtinessKind
+-	// parentBranch is the branch unlanded work must have landed on; empty when the pair has no origin record.
++	// parentBranch is the branch unlanded work must have landed on, empty when no branch counts as landing it.
+ 	parentBranch string
+ 	// mergedHead is the head commit of a merged pull request from the remote branch, empty for none.
+ 	mergedHead string
+@@ -455,14 +455,14 @@ func dirtyArchivedOnRemote(archiveTag string) branchDirtiness {
+ }
+ 
+ // dirtyUnlandedWork declares a probe that refuses a branch whose work would be lost.
+-// parentBranch is empty when the pair has no origin record.
++// parentBranch is empty when no branch counts as landing the work.
+ // repo is the handle on the repository holding the branch.
+ func dirtyUnlandedWork(repo *gitrepo.Repo, parentBranch string) branchDirtiness {
+ 	return branchDirtiness{kind: branchDirtinessUnlandedWork, parentBranch: parentBranch, repo: repo}
+ }
+ 
+ // dirtyUnlandedRemoteTip declares a probe that refuses a remote branch's leased tip whose work would be lost.
+-// parentBranch is empty when the pair has no origin record.
++// parentBranch is empty when no branch counts as landing the work.
+ // mergedHead is the head commit of a merged pull request from the branch, empty for none.
+ // It applies to remote branches only, and requires a non-empty leaseSHA, the tip under test.
+ // repo is the handle on the repository the tip was fetched into.
+diff --git a/internal/fabricengine/landingchain.go b/internal/fabricengine/landingchain.go
+index b35d7a004..96f02addb 100644
+--- a/internal/fabricengine/landingchain.go
++++ b/internal/fabricengine/landingchain.go
+@@ -20,6 +20,8 @@ type ChainLink struct {
+ 	Message string
+ 	// TrueMerge keeps TaskHead as a second parent of the landing commit; otherwise the landing squashes.
+ 	TrueMerge bool
++	// MergeTask marks a link whose work is the merge itself, so only the history holds it.
++	MergeTask bool
+ }
+ 
+ // ChainCommit is the landing commit of one run on a chain.
+@@ -39,6 +41,7 @@ type ChainResult struct {
+ 
+ // BuildLandingChain writes one landing commit per link, each on the one before it and the first on base.
+ // A link whose work the chain already holds, or which does not merge cleanly, adds no commit.
++// The chain holds a MergeTask link once its task head is an ancestor, and any other once merging it changes no file.
+ // It writes commit objects alone, moving no ref and touching neither worktree nor index.
+ // base and every task head are resolved before the first commit is written.
+ func (f *Fabric) BuildLandingChain(base string, links []ChainLink) (ChainResult, error) {
+@@ -58,7 +61,12 @@ func (f *Fabric) BuildLandingChain(base string, links []ChainLink) (ChainResult,
+ 		fail := func(err error) (ChainResult, error) {
+ 			return ChainResult{}, fmt.Errorf("fabricengine: landing chain: land %s: %w", link.Slug, err)
+ 		}
+-		held, err := f.HoldsWork(previous, heads[i])
++		var held bool
++		if link.MergeTask {
++			held, err = f.IsAncestor(heads[i], previous)
++		} else {
++			held, err = f.HoldsWork(previous, heads[i])
++		}
+ 		if err != nil {
+ 			return fail(err)
+ 		}
+diff --git a/internal/fabricengine/remove.go b/internal/fabricengine/remove.go
+index 3a8c2193d..e71312e59 100644
+--- a/internal/fabricengine/remove.go
++++ b/internal/fabricengine/remove.go
+@@ -369,6 +369,17 @@ func (r *removeRun) readDirtiness(reader *snapshotReader) error {
+ 	return err
+ }
+ 
++// mayBeBeamMergeTask reports whether slug, whose origin record is origin, may name a merge task forked from a beam.
++// A slug of a merge task may, unless its parent's record is read and marks no beam.
++// A missing or unreadable record of the parent therefore leaves the answer true.
++func mayBeBeamMergeTask(l *lymcwd.Location, slug string, origin fabriclayout.Origin) bool {
++	if !fabriclayout.IsMergeTaskSlug(slug) || origin.ParentWorktree == "" {
++		return false
++	}
++	parent, found, err := ReadOriginFor(l, origin.ParentWorktree)
++	return err != nil || !found || parent.Beam
++}
++
+ // readUnderLock reads what the removal acts on while it holds the teardown lock.
+ func (r *removeRun) readUnderLock(reader *snapshotReader, facts *fabriccore.RemoveFacts) error {
+ 	l, slug := r.location, facts.Slug
+@@ -376,6 +387,7 @@ func (r *removeRun) readUnderLock(reader *snapshotReader, facts *fabriccore.Remo
+ 	// A missing or unreadable one leaves the parent empty, which asks the gate for the stricter reachability check alone.
+ 	if origin, found, err := ReadOriginFor(l, slug); err == nil && found {
+ 		facts.ParentBranch = origin.ParentBranch
++		facts.LandsByAncestry = mayBeBeamMergeTask(l, slug, origin)
+ 	}
+ 	// Carried on the teardown job, since the child runs after the hub dropped what it records of the pair.
+ 	hold, _, err := recordsPushCeiling(reader, l.HubPath, slug)
+diff --git a/internal/fabricengine/replay.go b/internal/fabricengine/replay.go
+index 556be37fc..bf845af0e 100644
+--- a/internal/fabricengine/replay.go
++++ b/internal/fabricengine/replay.go
+@@ -239,6 +239,8 @@ const (
+ // parentHoldsTaskWorkAt reports whether the pair's parent branch holds the work of the pair's task branch.
+ // A pair with a detach marker is judged at the marker's branch, never at its HEAD.
+ // The parent branch is read under refPrefix, and a parent with no ref under originRefPrefix reads false.
++// The work of a beam's merge task is the merge itself, so its parent holds it only with the task's head as an ancestor.
++// Any other task's work is held once merging it would change no file.
+ func parentHoldsTaskWorkAt(reader *snapshotReader, l, pairLocation *lymcwd.Location, slug, refPrefix string) (bool, error) {
+ 	origin, found, err := ReadOriginFor(l, slug)
+ 	if err != nil {
+@@ -274,9 +276,28 @@ func parentHoldsTaskWorkAt(reader *snapshotReader, l, pairLocation *lymcwd.Locat
+ 			return false, nil
+ 		}
+ 	}
++	mergeTask, err := isBeamMergeTask(l, slug, origin)
++	if err != nil {
++		return false, err
++	}
++	if mergeTask {
++		return pair.IsAncestor(taskHead, parentRef)
++	}
+ 	return pair.HoldsWork(parentRef, taskHead)
+ }
+ 
++// isBeamMergeTask reports whether slug, whose origin record is origin, names a merge task forked from a beam.
++func isBeamMergeTask(l *lymcwd.Location, slug string, origin fabriclayout.Origin) (bool, error) {
++	if !fabriclayout.IsMergeTaskSlug(slug) || origin.ParentWorktree == "" {
++		return false, nil
++	}
++	parent, found, err := ReadOriginFor(l, origin.ParentWorktree)
++	if err != nil {
++		return false, fmt.Errorf("read whether the parent of %s is a beam: %w", slug, err)
++	}
++	return found && parent.Beam, nil
++}
++
+ // ParentHoldsTaskWork reports whether the pair's local parent branch already holds the work of the pair's task branch.
+ // It returns an error when the pair has no origin record naming its parent branch or a branch cannot be read.
+ // It opens its repositories through handles.
+diff --git a/internal/fabriclayout/mergetask.go b/internal/fabriclayout/mergetask.go
+new file mode 100644
+index 000000000..2d0a7706d
+--- /dev/null
++++ b/internal/fabriclayout/mergetask.go
+@@ -0,0 +1,16 @@
++// mergetask.go holds the slug form of a merge task, the task that brings a beam's parent branch into the beam.
++
++package fabriclayout
++
++import "regexp"
++
++// MergeTaskSuffix ends the slug of every merge task, before the optional number a later one takes.
++const MergeTaskSuffix = "-merge-in"
++
++// mergeTaskSlugPattern matches the slug of a merge task: the suffix, then an optional number.
++var mergeTaskSlugPattern = regexp.MustCompile(regexp.QuoteMeta(MergeTaskSuffix) + `(-[0-9]+)?$`)
++
++// IsMergeTaskSlug reports whether slug ends in MergeTaskSuffix, optionally followed by a number.
++func IsMergeTaskSlug(slug string) bool {
++	return mergeTaskSlugPattern.MatchString(slug)
++}
+diff --git a/internal/hubgeom/tasksetting.go b/internal/hubgeom/tasksetting.go
+index 976b6e60c..3bc25b0d7 100644
+--- a/internal/hubgeom/tasksetting.go
++++ b/internal/hubgeom/tasksetting.go
+@@ -11,7 +11,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+-	"github.com/Knatte18/loomyard/internal/darnengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -72,7 +71,7 @@ func TaskSettingChainFromBoard(prime *lymcwd.Location, tasks []boardengine.Task,
+ 			place.Absent = !present
+ 		} else {
+ 			place.Entry = true
+-			place.MergeTask = darnengine.IsMergeTaskSlug(slug)
++			place.MergeTask = fabriclayout.IsMergeTaskSlug(slug)
+ 			place.RunSettings = entry.RunSettings
+ 			place.Account = entry.Account
+ 		}
+diff --git a/internal/landingqueue/queue.go b/internal/landingqueue/queue.go
+index ae9f53b9f..9cb4c24e2 100644
+--- a/internal/landingqueue/queue.go
++++ b/internal/landingqueue/queue.go
+@@ -58,6 +58,8 @@ type Entry struct {
+ 	Message string `json:"message"`
+ 	// TrueMerge keeps the task head as a second parent of the landing commit; otherwise the landing squashes.
+ 	TrueMerge bool `json:"true_merge"`
++	// MergeTask marks a run whose work is the merge itself, so only the history holds it.
++	MergeTask bool `json:"merge_task,omitempty"`
+ 	// JoinedAt is the UTC time the run first joined, which orders the queue.
+ 	JoinedAt time.Time `json:"joined_at"`
+ 	Outcome  Outcome   `json:"outcome,omitempty"`
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index ab058f440..6b27915c8 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -159,6 +159,7 @@ type Deps struct {
+ 	AdoptSubject func() (string, error)
+ 	// ParentHoldsTaskWork reports whether the parent branch already holds the task's work.
+ 	// A true answer marks the run as past its parent-side merge.
++	// For a beam's merge task it is true only once the parent has the task's head as an ancestor.
+ 	// It is read before the owner checks.
+ 	// A parent holding the work skips both owner checks and the unreachable halt.
+ 	// A returned error halts the run.
+@@ -315,8 +316,9 @@ type Deps struct {
+ 
+ 	// RecordLanding records commit as the run's landing commit, so the dobby driving the run can name it.
+ 	// The commit is the parent pair's head right after a parent-side merge that landed.
+-	// emptyDiff reports that the landing changed no code path against the parent head merged into the task worktree.
+-	// None of the run's work then reached the parent branch.
++	// emptyDiff reports that the landing changed no code path against the parent head merged into the task worktree,
++	// and that none of the run's work then reached the parent branch.
++	// A landing whose work is the history it merges is not empty.
+ 	// The finalize step calls it after the parent-side merge and before it hands the push on.
+ 	// It only logs a failure, of the head read or of the record; nil records nothing.
+ 	RecordLanding func(commit string, emptyDiff bool) error
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index a62295814..f51cb73fe 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -164,6 +164,10 @@
+ // A failure there is a notice to the orchestrator and never holds the landing.
+ // A parent that already holds the task's work makes Finalize idempotent:
+ // it takes the already-landed path rather than merging again.
++// A beam's merge task is held only once the parent has the task's head as an ancestor, never by an equal tree,
++// so a merge that changes no file still lands its commit.
++// A landing commit that the task's tip from before its merge-ins already holds is an earlier run's of the same slug,
++// and it is never taken as the run's own.
+ // The parent-side merge squashes by default, except a landing the resolver marks TrueMerge.
+ // Finalize.Call documents which of its steps is the merge critical section.
+ // When a pull request is wanted, Finalize merges it on GitHub under the lock instead of landing by a local push.
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index b6c144e22..110633b25 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -422,7 +422,7 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ 		}
+ 		links := make([]fabricengine.ChainLink, len(members))
+ 		for i, m := range members {
+-			links[i] = fabricengine.ChainLink{Slug: m.entry.Slug, TaskHead: m.entry.TaskHead, Message: m.entry.Message, TrueMerge: m.entry.TrueMerge}
++			links[i] = fabricengine.ChainLink{Slug: m.entry.Slug, TaskHead: m.entry.TaskHead, Message: m.entry.Message, TrueMerge: m.entry.TrueMerge, MergeTask: m.entry.MergeTask}
+ 		}
+ 		chain, err := fz.deps.BuildChain(base, links)
+ 		if err != nil {
+diff --git a/internal/landingshed/finalize_landingrecord_test.go b/internal/landingshed/finalize_landingrecord_test.go
+index af19e04be..f9d3dbf7a 100644
+--- a/internal/landingshed/finalize_landingrecord_test.go
++++ b/internal/landingshed/finalize_landingrecord_test.go
+@@ -270,6 +270,28 @@ func TestFinalize_LandingRecordAndIndexRow(t *testing.T) {
+ 			t.Fatalf("landHeld() = %+v; want Done", end)
+ 		}
+ 		requireRow(t, run, wantRow(func(r *shedrun.IndexRow) { r.LandingCommit, r.LandingTime = "own444", "2026-03-04T05:06:07Z" }))
++
++		// The kept tip holds an earlier run's landing of the same slug since the fork.
++		// The task branch alone holds the run's own landing once a resumed run has merged the parent back in.
++		if err := shedrun.WriteLandingRecord(run.deps.KeptDir, shedrun.LandingRecord{KeptTip: "kept1"}); err != nil {
++			t.Fatalf("WriteLandingRecord() error = %v", err)
++		}
++		branch := "refs/heads/" + run.deps.TaskBranch
++		run.deps.IsAncestor = func(sha, ref string) (bool, error) {
++			return sha == "earlier555" && ref == "kept1" || sha == "own666" && ref == branch, nil
++		}
++		for _, tt := range []struct {
++			newest, want string
++			wantOwn      bool
++		}{
++			{"earlier555", "land111", false},
++			{"own666", "own666", true},
++		} {
++			run.deps.NewestLanding = func() (string, bool, error) { return tt.newest, true, nil }
++			if commit, own, err := run.finalize().ownLandingCommit(); commit != tt.want || own != tt.wantOwn || err != nil {
++				t.Errorf("ownLandingCommit() with newest landing %s = %q, %v, %v; want %q and %v", tt.newest, commit, own, err, tt.want, tt.wantOwn)
++			}
++		}
+ 	})
+ 
+ 	t.Run("AnEndBeforeTheHandOffWritesNoRow", func(t *testing.T) {
+diff --git a/internal/landingshed/finalize_queue.go b/internal/landingshed/finalize_queue.go
+index e40abb06a..8d0829b28 100644
+--- a/internal/landingshed/finalize_queue.go
++++ b/internal/landingshed/finalize_queue.go
+@@ -87,13 +87,11 @@ func (fz *Finalize) joinQueue(ctx context.Context, summary summaryparser.Summary
+ 		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: %s: %w", finalizeName, what, err))
+ 	}
+ 	trueMerge := !fz.deps.Config.Squash
+-	if readMode := fz.deps.PullRequest.Mode; readMode != nil {
+-		mode, err := readMode()
+-		if err != nil {
+-			return failed("read the pull request mode", err)
+-		}
+-		trueMerge = trueMerge || mode == beamsetting.PullRequestMergeIn
++	mergeIn, err := fz.landsMergeIn()
++	if err != nil {
++		return failed("read the pull request mode", err)
+ 	}
++	trueMerge = trueMerge || mergeIn
+ 	owner, err := fz.deps.Lock.Owner()
+ 	if err != nil {
+ 		return failed("resolve the parent lock owner", err)
+@@ -117,6 +115,7 @@ func (fz *Finalize) joinQueue(ctx context.Context, summary summaryparser.Summary
+ 		RecordsHead: recordsHead,
+ 		Message:     message,
+ 		TrueMerge:   trueMerge,
++		MergeTask:   mergeIn,
+ 		JoinedAt:    time.Now().UTC(),
+ 	})
+ 	if err != nil {
+@@ -125,6 +124,16 @@ func (fz *Finalize) joinQueue(ctx context.Context, summary summaryparser.Summary
+ 	return nil
+ }
+ 
++// landsMergeIn reports whether the run's pull request mode is the one of a beam's merge task.
++// With no mode seam wired it is not.
++func (fz *Finalize) landsMergeIn() (bool, error) {
++	if fz.deps.PullRequest.Mode == nil {
++		return false, nil
++	}
++	mode, err := fz.deps.PullRequest.Mode()
++	return mode == beamsetting.PullRequestMergeIn, err
++}
++
+ // outcomeFacts is what has been read about a run's queue entry and the parent branch to pick what the run does.
+ // A field not yet read holds its zero value.
+ type outcomeFacts struct {
+@@ -239,8 +248,12 @@ func (fz *Finalize) landHeld(ctx context.Context, notice string) *ending {
+ 
+ // ownLandingCommit returns the commit that landed the run on the parent branch, and true.
+ // It is the queue entry's landed commit while the parent holds it.
+-// Otherwise it is the newest parent commit naming the run.
+-// With neither it returns the parent's head and false.
++// Otherwise it is the newest parent commit naming the run, unless the task's kept tip holds that commit:
++// an earlier run of the same slug then made it, before this task forked.
++// The kept tip is the task's tip from before its merge-ins, and the task branch's tip when none is kept.
++// Once the task has committed after a merge-in, the next merge-in keeps a tip that holds what that one brought,
++// and a landing among it reads as an earlier run's.
++// With neither commit it returns the parent's head and false.
+ func (fz *Finalize) ownLandingCommit() (string, bool, error) {
+ 	if fz.deps.Queue != nil {
+ 		entry, found, err := fz.deps.Queue.Read(fz.deps.Slug)
+@@ -263,7 +276,17 @@ func (fz *Finalize) ownLandingCommit() (string, bool, error) {
+ 			return "", false, fmt.Errorf("landingshed: %s: find the run's landing on the parent branch: %w", finalizeName, err)
+ 		}
+ 		if found {
+-			return commit, true, nil
++			taskTip, err := fz.taskTipBeforeMergeIns()
++			if err != nil {
++				return "", false, err
++			}
++			earlier, err := fz.deps.IsAncestor(commit, taskTip)
++			if err != nil {
++				return "", false, fmt.Errorf("landingshed: %s: test whether the task's tip holds the landing commit: %w", finalizeName, err)
++			}
++			if !earlier {
++				return commit, true, nil
++			}
+ 		}
+ 	}
+ 	parent, err := fz.parentOpener()
+diff --git a/internal/landingshed/finalize_queue_rules_test.go b/internal/landingshed/finalize_queue_rules_test.go
+index 71d716144..77b621533 100644
+--- a/internal/landingshed/finalize_queue_rules_test.go
++++ b/internal/landingshed/finalize_queue_rules_test.go
+@@ -74,6 +74,9 @@ func TestJoinQueue_WritesTheEntryALandingTakes(t *testing.T) {
+ 			if entry.TrueMerge != tt.wantTrueMerge {
+ 				t.Errorf("entry TrueMerge = %v; want %v", entry.TrueMerge, tt.wantTrueMerge)
+ 			}
++			if wantMergeTask := tt.mode == beamsetting.PullRequestMergeIn; entry.MergeTask != wantMergeTask {
++				t.Errorf("entry MergeTask = %v; want %v", entry.MergeTask, wantMergeTask)
++			}
+ 			if entry.JoinedAt.Before(start) || entry.JoinedAt.After(time.Now().UTC()) {
+ 				t.Errorf("entry joined at %v; want a time during the call", entry.JoinedAt)
+ 			}
+diff --git a/internal/landingshed/finalize_record.go b/internal/landingshed/finalize_record.go
+index 4a35170ef..c5b317ea2 100644
+--- a/internal/landingshed/finalize_record.go
++++ b/internal/landingshed/finalize_record.go
+@@ -39,7 +39,8 @@ func (fz *Finalize) recordLanding(commit, base string, headErr error, members ..
+ 
+ // landedDiffEmpty reports whether the landing changed no code path against base.
+ // Such a landing put none of the run's work on the parent branch, which is logged at Warn.
+-// It reports false when base is empty or the path read fails, which is logged too.
++// It reports false when base is empty or a read fails, which is logged too.
++// The landing of a beam's merge task is not empty once it made a commit: its work is the history that commit brings.
+ func (fz *Finalize) landedDiffEmpty(base, landing string) bool {
+ 	if base == "" || fz.deps.ChangedPaths == nil {
+ 		return false
+@@ -52,6 +53,14 @@ func (fz *Finalize) landedDiffEmpty(base, landing string) bool {
+ 	if len(paths) > 0 {
+ 		return false
+ 	}
++	mergeIn, err := fz.landsMergeIn()
++	if err != nil {
++		logger.Warn("landingshed: read the pull request mode failed, so the landing is recorded as not empty", "producer", finalizeName, "cause", err)
++		return false
++	}
++	if mergeIn && landing != base {
++		return false
++	}
+ 	logger.Warn("landingshed: the landing changed no code path on the parent branch", "producer", finalizeName, "landing", landing)
+ 	return true
+ }
+diff --git a/internal/landingshed/landingrecord.go b/internal/landingshed/landingrecord.go
+index 22764ffec..a9e35d26b 100644
+--- a/internal/landingshed/landingrecord.go
++++ b/internal/landingshed/landingrecord.go
+@@ -5,6 +5,7 @@
+ package landingshed
+ 
+ import (
++	"cmp"
+ 	"context"
+ 	"fmt"
+ 	"time"
+@@ -66,6 +67,20 @@ func (fz *Finalize) keepTaskTip(earlier MergeRecord) error {
+ 	return nil
+ }
+ 
++// taskTipBeforeMergeIns returns the landing record's kept tip,
++// or the task branch's ref when no kept directory is told or the record holds no kept tip.
++func (fz *Finalize) taskTipBeforeMergeIns() (string, error) {
++	branch := "refs/heads/" + fz.deps.TaskBranch
++	if fz.deps.KeptDir == "" {
++		return branch, nil
++	}
++	rec, _, err := shedrun.ReadLandingRecord(fz.deps.KeptDir)
++	if err != nil {
++		return "", fmt.Errorf("landingshed: %s: %w", finalizeName, err)
++	}
++	return cmp.Or(rec.KeptTip, branch), nil
++}
++
+ // settleLanding settles the landing record's landing commit.
+ // made is a commit Finalize knows landed the run, empty when it knows none.
+ // A non-empty made becomes the landing commit.
+diff --git a/internal/loomcli/landlocally_integration_test.go b/internal/loomcli/landlocally_integration_test.go
+index bd38efc91..a2893d40e 100644
+--- a/internal/loomcli/landlocally_integration_test.go
++++ b/internal/loomcli/landlocally_integration_test.go
+@@ -86,13 +86,19 @@ func (f *parentFixture) requireLands(slug string, squash bool) landingshed.Deps
+ 
+ func (f *parentFixture) primeHead() string {
+ 	f.t.Helper()
+-	return gitkit.RevParse(f.t, f.h.PrimeWorktree(), "HEAD")
++	return f.headOf(f.h.PrimeWorktree())
+ }
+ 
+ // recordsHead returns the head of the records worktree of the run slug.
+ func (f *parentFixture) recordsHead(slug string) string {
+ 	f.t.Helper()
+-	return gitkit.RevParse(f.t, f.h.PairRecordsSibling(slug), "HEAD")
++	return f.headOf(f.h.PairRecordsSibling(slug))
++}
++
++// headOf returns the commit HEAD names in the worktree at dir.
++func (f *parentFixture) headOf(dir string) string {
++	f.t.Helper()
++	return gitkit.RevParse(f.t, dir, "HEAD")
+ }
+ 
+ // requireTrailerMerge fails unless the prime's head is a merge commit carrying the landing trailer of slug.
+@@ -140,7 +146,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 	step("TheTaskHeadReadsTheBranchWhileDetached", func(t *testing.T) {
+ 		_, deps := f.finalize("fourth", true)
+ 		worktree := f.h.PairCodeWorktree("fourth")
+-		tip := gitkit.RevParse(t, worktree, "HEAD")
++		tip := f.headOf(worktree)
+ 		gitkit.Git(t, worktree, "checkout", "-q", "--detach", tip+"^1")
+ 
+ 		if got, err := deps.TaskHead(); err != nil || got != tip {
+@@ -151,7 +157,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 
+ 	step("ADetachedTaskWorktreeIsRestoredOrNamedInItsRefusal", func(t *testing.T) {
+ 		pair := f.atFinalize("fourth")
+-		head := gitkit.RevParse(t, pair.WorktreePath(), "HEAD")
++		head := f.headOf(pair.WorktreePath())
+ 		gitkit.Git(t, pair.WorktreePath(), "checkout", "-q", "--detach")
+ 		seedStencilCopies(t, fabriclayout.StencilsDir(pair.HubPath))
+ 		stray := filepath.Join(pair.WorktreePath(), "stray.txt")
+@@ -210,7 +216,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 		if got := gitkit.CurrentBranch(t, pair.WorktreePath()); got != f.branches["fourth"] {
+ 			t.Errorf("branch = %q; want %q", got, f.branches["fourth"])
+ 		}
+-		if got := gitkit.RevParse(t, pair.WorktreePath(), "HEAD"); got != head {
++		if got := f.headOf(pair.WorktreePath()); got != head {
+ 			t.Errorf("task branch = %s; want it unchanged at %s", got, head)
+ 		}
+ 		if _, stands, err := fabricengine.ReadDetachMarker(pair); err != nil || stands {
+@@ -306,7 +312,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 		if err := state.WriteJSON(shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID), status); err != nil {
+ 			t.Fatalf("write the run status: %v", err)
+ 		}
+-		before := gitkit.RevParse(t, recordsDir, "HEAD")
++		before := f.headOf(recordsDir)
+ 
+ 		release, err := fabricengine.HoldPairPushLock(pair)
+ 		if err != nil {
+@@ -321,7 +327,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 			t.Fatalf("landLocally() returned %v with the push lock held; want it to wait", err)
+ 		case <-time.After(300 * time.Millisecond):
+ 		}
+-		if got := gitkit.RevParse(t, recordsDir, "HEAD"); got != before {
++		if got := f.headOf(recordsDir); got != before {
+ 			t.Errorf("records head = %s with the push lock held; want no commit past %s", got, before)
+ 		}
+ 		release()
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index 0e0b50d4c..2ff488dd6 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -130,7 +131,7 @@ func (f *parentFixture) merge(slug, parentDir string) string {
+ 		gitkit.CommitFile(f.t, pairDir, slug+".txt", slug+"\n", "the work of "+slug)
+ 	}
+ 	gitkit.Git(f.t, parentDir, "merge", "--no-ff", "-q", "-m", "land "+slug+"\n\n"+fabriclayout.LandingTrailerKey+": "+slug, f.branches[slug])
+-	return gitkit.RevParse(f.t, parentDir, "HEAD")
++	return f.headOf(parentDir)
+ }
+ 
+ // land merges slug onto the parent at target and records the landing with its records commit, which it returns.
+@@ -257,6 +258,7 @@ func newParentPushFlow(t *testing.T) (*parentFixture, runpusher.Target) {
+ // Landings are held while origin is unreachable, and they are pushed with their done writes once it answers.
+ // A member of a beam lands on the beam pair's branch and is recorded on the beam's own ledger key alone.
+ // It is pushed with the member's done write.
++// So is the landing of the beam's merge task, whose merge changes no file and still advances the beam.
+ // Once the board's origin refuses pushes, a landing whose done write fails is not pushed behind origin.
+ // Each scenario before the board's origin refuses pushes leaves the branch level with origin and no refusal standing.
+ func TestParentPush_HeldLandingsSettleWithTheirDoneWrites(t *testing.T) {
+@@ -316,6 +318,35 @@ func TestParentPush_HeldLandingsSettleWithTheirDoneWrites(t *testing.T) {
+ 		if got := f.originTip(beamBranch); got != tip || !f.done("member") {
+ 			t.Errorf("origin beam tip = %s, member done = %v; want %s and the done write", got, f.done("member"), tip)
+ 		}
++
++		// The beam already holds the parent's new change, so merging the parent into it changes no file.
++		// The beam also holds the landing of an earlier merge task of the same slug.
++		const mergeTask = "beam-merge-in"
++		gitkit.CommitFile(t, beam.WorktreePath(), "shared.txt", "shared\n", "the shared change on the beam")
++		earlier := gitkit.CommitFile(t, beam.WorktreePath(), "earlier.txt", "earlier\n", "an earlier merge\n\n"+fabriclayout.LandingTrailerKey+": "+mergeTask)
++		gitkit.Git(t, beam.WorktreePath(), "push", "-q")
++		parentTip := gitkit.CommitFile(t, prime, "shared.txt", "shared\n", "the shared change on the parent")
++		gitkit.Git(t, prime, "push", "-q")
++		f.addRun(mergeTask, "beam", false)
++		gitkit.Git(t, f.h.PairCodeWorktree(mergeTask), "merge", "-q", "--no-ff", "-m", "merge the parent", parentTip)
++		taskHead := f.headOf(f.h.PairCodeWorktree(mergeTask))
++		onBeam := *f
++		onBeam.branch = beamBranch
++
++		onBeam.requireLands(mergeTask, true)
++
++		landed := f.headOf(beam.WorktreePath())
++		if parents := strings.Fields(gitkit.Git(t, beam.WorktreePath(), "log", "-1", "--format=%P")); !slices.Equal(parents, []string{earlier, taskHead}) {
++			t.Errorf("parents of the beam's head = %v; want the earlier head %s and the task's merge commit %s", parents, earlier, taskHead)
++		}
++		recorded, err := shedrun.ReadLandedCommit(f.h.Location, mergeTask)
++		if want := (shedrun.LandedCommit{Commit: landed}); err != nil || recorded != want {
++			t.Errorf("recorded landing = %+v, %v; want %+v", recorded, err, want)
++		}
++		f.pass(beamTarget)
++		if got := f.originTip(beamBranch); got != landed || !f.done(mergeTask) {
++			t.Errorf("origin beam tip = %s, merge task done = %v; want %s and the done write", got, f.done(mergeTask), landed)
++		}
+ 		f.requireRefusal()
+ 	})
+ 
+diff --git a/internal/shedrun/landed.go b/internal/shedrun/landed.go
+index cb00c6e53..fb753f18d 100644
+--- a/internal/shedrun/landed.go
++++ b/internal/shedrun/landed.go
+@@ -21,7 +21,8 @@ const emptyDiffMark = "empty-diff"
+ type LandedCommit struct {
+ 	// Commit is the commit the landing put on the parent branch, empty when none is recorded.
+ 	Commit string
+-	// EmptyDiff reports that the landing changed no code path on the parent branch, so none of the run's work reached it.
++	// EmptyDiff reports that the landing changed no code path on the parent branch and brought none of the run's work there.
++	// A landing whose work is the history it merges is not empty.
+ 	EmptyDiff bool
+ }
+ 
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index 71134f042..a3d3f63ae 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -69,6 +69,7 @@ A run at Finalize writes an entry in its parent branch's landing queue and waits
+ Rule: Deciding if a landing uses a pull request: only landingshed's one resolver, from the landing's `beam.pull_request` as the per-task lookup reads it from the landing run's worktree up, a beam's pull-request record, the parent's GitHub rules, origin and task commits; a yes merges on GitHub.
+ A task whose `beam.pull_request` is `merge-in` is a no under every rule.
+ Its parent-side merge never squashes.
++The parent holds its work only once it has the task's head as an ancestor, never by an equal tree.
+ 
+ Rule: Ending a pull request's review: only on the operator's word, whatever the run's autonomy: an approval or a merge on GitHub, `lym loom pr-continue`, or a beam's `lym beam land`, which the operator runs or an orch runs when the operator says so, and the run's PR-Review session may run `lym loom pr-continue`; each verb refuses every other lym agent session.
+ Under `beam.pull_request: review` PR-Review waits for that ending with one interactive PR-Review session in the task's window, which never approves, merges or pushes; `trail` merges the pull request at once with no review.

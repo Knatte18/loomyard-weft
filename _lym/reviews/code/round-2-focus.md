@@ -1,0 +1,10 @@
+---
+round: 2
+focus:
+  - "Task-branch deletion for a beam's merge task whose merge changes no file: trace every path that can delete the branch locally or on origin (removalTaskBranch and removalOwnBranchActions in internal/fabriccore/removal.go, teardownTaskDelete in internal/fabriccore/teardownchild.go, checkUnlandedWork, checkUnlandedRemoteTip and mergeChangesNothing in internal/fabricengine/destroy.go, readUnderLock in internal/fabricengine/remove.go). Does each keep the branch until another ref holds its commits, including when the pair's origin record is gone or cannot be read, and do tests check the local and the origin delete?"
+  - "ownLandingCommit in internal/landingshed/finalize_queue.go: for a run that lands by squash, dies before the hand-off and resumes after merging the parent back into its branch, which commit is reported as its landing? Check the ref the earlier-run test reads, against the kept tip written by keepTaskTip and read as ownCommitToSettle in internal/landingshed/landingrecord.go does, check that the docstring and internal/landingshed/doc.go match it, and check that the case in internal/landingshed/finalize_landingrecord_test.go can tell the refs apart."
+  - "BuildLandingChain in internal/fabricengine/landingchain.go: which tasks does the ancestry test reach, given that joinQueue sets TrueMerge for every run when landing.squash is off? Does that match what the change is asked to do and how parentHoldsTaskWorkAt judges the same task, and do the doc comment and _lym/landing/summary.md agree with the code?"
+  - "Do the statements about the change match the code: the bullets under What changes and Tests in _lym/landing/summary.md, about what teardown reads before it deletes a branch, and the comment on the EmptyDiff field of LandedCommit in internal/shedrun/landed.go against what landedDiffEmpty records for a merge task?"
+---
+
+Round 1 is not converged: it carried a gating finding on the branch-delete guards and one on the earlier-run landing test.
