@@ -10024,3 +10024,4 @@
 {"time":"2026-12-23T20:32:57.953251361Z","id":"1cc850f8686d9490","machine":"neve","actor":"ly:RELAY","slug":"script-entries","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-23T20:33:39.517079709Z","id":"47318032492459c4","machine":"neve","actor":"operator","kind":"board-write","what":"changed F1 farm-skips-run-a62884-decisions: depends_on; removed T6 farm-skips-run-b-followup-0332a0; removed T3 script-entries","why":""}
 {"time":"2026-12-23T21:18:26.467185819Z","id":"c26a31debf651988","machine":"neve","actor":"ly:DOBBY","slug":"peer-carried-farm-runs","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-23T21:18:26.821796231Z","id":"90d8135e6889aca8","machine":"neve","actor":"ly:DOBBY","slug":"run-agents-push-through-lym","kind":"run-start","what":"started the run's first pass","why":""}

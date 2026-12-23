@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-23T21:18:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## run-agents-push-through-lym
+
+- 12-23 21:18 run-start by ly:DOBBY: started the run's first pass
+- 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: released, status draft → none, because release of the darn task from note E2: no feature label and no operator hold
+- 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: depends_on, because release of the task from note E2: its depends_on entry and the waits the triage listing names
+- 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: handle E2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note E2 alone: an enhancement becomes a darn task; solid for data risk and a wide change to every run session
+- 12-23 17:42 board-write by ly:orch: created E2 run-agents-push-through-lym (note), because reported by secret-files-in-code-commits as the way it leaves open
+
 ## peer-carried-farm-runs
 
 - 12-23 21:18 run-start by ly:DOBBY: started the run's first pass
@@ -307,13 +315,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:43 run-start by ly:DOBBY: started the run's first pass
 - 12-23 16:49 board-write by ly:orch: changed T6 code-review-skips-description: released, status draft → none, because operator approved the retro proposal
 - 12-23 16:49 board-write by ly:orch: created T6 code-review-skips-description (task), because operator said yes to retro proposal 2; both waits change internal/landingshed
-
-## T10 run-agents-push-through-lym
-
-- 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: released, status draft → none, because release of the darn task from note E2: no feature label and no operator hold
-- 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: depends_on, because release of the task from note E2: its depends_on entry and the waits the triage listing names
-- 12-23 17:42 board-write by ly:triage: changed T10 run-agents-push-through-lym: handle E2 → T10, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note E2 alone: an enhancement becomes a darn task; solid for data risk and a wide change to every run session
-- 12-23 17:42 board-write by ly:orch: created E2 run-agents-push-through-lym (note), because reported by secret-files-in-code-commits as the way it leaves open
 
 ## landing-solo-paths-and-outage
 
