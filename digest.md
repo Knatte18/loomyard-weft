@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:16:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:16:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-ac39a7
 
+- 12-23 17:16 settle by tackler: driver restep at blocked of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
 - 12-23 17:16 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 
 ## cut-gitrepo-writes-push
