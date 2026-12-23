@@ -63,9 +63,8 @@ The other cases extend existing tests.
 
 ## To check by hand
 
-- The tests were compiled but not run while writing this change.
 - The four recordings in `internal/testkit/tmuxrec/testdata` were edited by hand to hold the new bar format.
-  `TestRecordings_RealTmux` compares their readings with a real tmux.
+  `TestRecordings_RealTmux` compares their readings with a real tmux, and it was not run.
 - In a live session: click `auto` and `away`, then send mail to an idle orch while away and look for the added line.
 
 ## Merge danger
