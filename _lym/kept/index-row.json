@@ -1,0 +1,17 @@
+{
+  "slug": "farm-faults-are-infra-faults",
+  "handle": "T2",
+  "title": "Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2952f3fa8723617ddd8551b8f10e0beb715edc10",
+  "landing_time": "2026-12-23T16:43:33Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
