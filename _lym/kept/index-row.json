@@ -1,0 +1,16 @@
+{
+  "slug": "cut-landing-gate-queue",
+  "handle": "T26",
+  "title": "landingshed: trim the gate, fixer, batch, queue and parent lock tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a5a5546b400e1c09c567c62a1c53816932f5ef61",
+  "landing_time": "2026-12-23T19:09:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
