@@ -1,13 +1,13 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "running",
-  "error": "",
-  "pending_by": "shed",
+  "state": "awaiting",
+  "error": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: circling); brief at /home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/reviews/discussion/round-2-escalation.md; decide with `lym loom circling accept repo-rewrite` or `lym loom circling continue repo-rewrite`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `repo-rewrite` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept repo-rewrite\" or \"lym loom circling continue repo-rewrite\".",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
     "last": "Discussion-Bouncer → awaiting",
-    "wait": ""
+    "wait": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: circling); brief at /home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/reviews/discussion/round-2-escalation.md; decide with `lym loom circling accept repo-rewrite` or `lym loom circling continue repo-rewrite`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -155,6 +155,14 @@
       "class": "stale-build",
       "settle": "orch",
       "halt": "Discussion-Bouncer/20261223T084746.339112686Z-2"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/reviews/discussion/round-2-bouncer-ledger.md",
+      "at": "2026-12-23T08:47:49Z",
+      "started_at": "2026-12-23T08:47:49Z",
+      "by": "shed"
     }
   ],
   "product": {
