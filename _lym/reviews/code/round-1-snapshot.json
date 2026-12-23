@@ -7,5 +7,6 @@
       "title": "The leads of a rewrite are part of this task",
       "digest": "c944a44bbd39e6e663ac244dc0a44d975db6d69cd3bf950cfdffa10690a5f854"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
