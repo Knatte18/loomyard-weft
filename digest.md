@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## cut-gatecli-tests
 
+- 12-23 19:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 19:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 19:17 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: the live farm flows already share one farm per group, and 34b2b4896 split them over two farms on purpose, since one farm made one long serial flow. F1 and F3 are fixed, no BLOCKING finding is open and the gate is green, so no fixer work is left.
 - 12-23 18:55 settle by ly:RELAY: relayed the answerer's answer to question #11210 to ly:cut-gatecli-tests:darn, because the answerer answered within the run's records
