@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## repo-rewrite
 
+- 12-23 08:48 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 08:48 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-23 08:48 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-23 08:48 settle by arbiter: circling continue: Discussion-Bouncer round 2, because The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it.
