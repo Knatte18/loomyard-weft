@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## landing-solo-paths-and-outage
 
+- 12-23 17:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 17:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 17:36 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruled F5: keep the error on a failed landing-queue read. runQueueUpkeep's Prune already reads the same entries under the same lock and ends the call on an error, and neither a batch nor a wait can be formed from an unreadable queue. No fixer work is left, no BLOCKING finding is open, and tier 0 of the touched packages passes on the fixed tree.
 - 12-23 16:49 settle by ly:orch: decision add: Merge a moved parent and gate again before a landing fixer starts, because Operator decision (2026-12-23), a yes to proposal 4 of docs/research/retro/retro-20261223-153109/report.md as part of this task, since it changes the same landing code. In scribe-skill-switch a landing fixer spent about 12 minutes on a fault that the parent branch had already fixed.
