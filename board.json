@@ -739,6 +739,269 @@
       "revised": "2026-12-23T07:14:52Z",
       "profile": "research",
       "project": "test-cut"
+    },
+    {
+      "id": 3252,
+      "handle": "T16",
+      "slug": "cut-gitrepo-dead-push-reads",
+      "title": "gitrepo: remove the dead push code and fold the read, parity and tree stream tests",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "git"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "test-cut-fault-study"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Parts G1 and G2 of D11, one part by the operator's decision of ten parts. Builds the gitrepo clauses of D9. Of D8 it builds the Reads, Parity and Tree stream flows with their rows that must survive, the removal of the tests of the dead push code, and the fate of TestCurrentSHA and the cache-count steps. The location test of PushLockPath drives PushCoalesced: rewrite it over PushRebaseFree or drop it under D2. childBodies in testmain_test.go loses its last user. TestGoGit_StandaloneRepo, TestMixedBackend_RepackBetweenCommitAndRead, TestUpstreamSHA and TestRemoteFetchRefspecs keep their names, or the part changes their mentions in PATTERN-gitrepo-client-boundary.md and PATTERN-single-repo-hub.md. TestObjectStore_ReleaseReturnsPackIndexMemory stays. The waits D11 gives for tent-out-5-rest and lym-long-lived-heap-cut are met; the latter landed as commit 7a855cdab. The hub orch holds the task as a draft until the verdict of test-cut-fault-study is read, and changes the part first if D2 changes.\nDelivers: Push, PushCoalesced, pushWithRebaseRetry, ErrPullRebaseFailed with its error type, and pushSleep are gone with their tests; fixtures publish through PushRebaseFree; shared fixtures stand in one helper file; the pinned entry and the comment on Push in cmd/lym/gitrepoboundary_test.go are gone; three broad flows hold the read side and the per-operation read tests are gone.\nExports: No production symbol is added. Test helpers only, used by the package's own tests.\n\nThe part changes these packages:\n\n- internal/gitrepo (about 480 changed lines)\n- cmd/lym (about 5 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "9bf1f466b9a6f6d1440b3add00b5dc30ae568d3ef8522e636934c74090bb2020"
+    },
+    {
+      "id": 3253,
+      "handle": "T18",
+      "slug": "cut-gitrepo-writes-push",
+      "title": "gitrepo: fold the local write, push, fetch and lock tests into their flows",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "git"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "cut-gitrepo-dead-push-reads"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part G3 of D11, over the helper file of cut-gitrepo-dead-push-reads. Of D8 it builds the Local writes, Push and fetch, and Remote-refs lock flows with their rows that must survive, the tier0 table of invalid arguments, and the rest of the Goes list. TestHoldRemoteRefs_PassesTheHostWaitAndPauseGateBeforeTheLockAndSleepsNeitherUnderIt keeps its name, since cmd/lym/testonlycode_linux_test.go rests on it.\nDelivers: The six flows of the package stand, and every per-operation file D8 does not keep is gone.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/gitrepo (about 500 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "61754ec0794679174d93a47b509fd68db7ef222af93dd60ad5b38e96a9f0980f"
+    },
+    {
+      "id": 3254,
+      "handle": "T19",
+      "slug": "cut-fabriccore-small-tables",
+      "title": "fabriccore: one walk driver, the small tables trimmed and two unused fields gone",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "fabric"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "test-cut-fault-study"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part C1 of D11. Of D7 it builds the shared helpers with one walk driver, and the add, commit, checkout, clone, reconcile, records layout, warp binding, housekeeping, health and other small tables. Of D9 it builds the fields CodeHasOrigin and SeedDropped; internal/fabriccore/pairbranch_test.go sets CodeHasOrigin too, which D9 does not name. The helpers both parts use stand in takeover_test.go today and move to the helper file here. Of D6 it holds the one assignment removed in internal/fabricengine/pairbranch.go. The wait D11 gives for tent-out-5-rest is met. The hub orch holds the task as a draft until the verdict of test-cut-fault-study is read, and changes the part first if D2 changes.\nDelivers: One helper file with the walk driver the later part uses, the small tables at a row per outcome, and both fields gone.\nExports: No production symbol is added. The walk driver is a test helper of the package.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 400 changed lines)\n- internal/fabricengine (about 1 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "9b548f5f6e0b2097292b61a2ffed160dd680a16d846e0f937f131b00e2f390a4"
+    },
+    {
+      "id": 3255,
+      "handle": "T20",
+      "slug": "cut-fabriccore-push-merge",
+      "title": "fabriccore: trim the push, pull, Bolt, merge, removal, teardown and takeover tables",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "fabric"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "cut-fabriccore-small-tables"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Parts C2 and C3 of D11, one part by the operator's decision of ten parts, over the helper file of cut-fabriccore-small-tables. Of D7 it builds the push, pull, replay, Bolt, failed-push record, origin judge and targets, ended runs and records reads, and the merge, landing, removal, teardown, takeover and anchor tables. TestPlanBoltSquash, TestCheckSquashedChain, TestBoltSquashRule and TestRealignVerdict keep their names.\nDelivers: These tables hold a row per outcome that guards a risk, and the package's cut is whole.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 650 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "168018af58650c7d27ec2195c0a45a057b695eea4dccc833c1d56368f83d54ef"
+    },
+    {
+      "id": 3256,
+      "handle": "T22",
+      "slug": "cut-fabriccli-tier0",
+      "title": "fabriccli: trim the tier0 tests to the guards the package owns",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "fabric"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "test-cut-fault-study"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part F1 of D11. Of D5 it builds the tier0 rows of the kept table and the tier0 tests of the Goes list. The hub flows are left to cut-fabriccli-flows. The wait D11 gives for tent-out-5-rest is met. The hub orch holds the task as a draft until the verdict of test-cut-fault-study is read, and changes the part first if D2 changes.\nDelivers: The tier0 tests hold the anchor refusals, the role guard, the remover and the other guards D5 names, and nothing else.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/fabriccli (about 80 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "65a88929247432b9f34c8f89ee17637429b7002b88407d26bdf789d583a9989f"
+    },
+    {
+      "id": 3257,
+      "handle": "T23",
+      "slug": "cut-fabriccli-flows",
+      "title": "fabriccli: gather the hub tests in the add, push and sync flow and delete the rest",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "fabric"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "cut-fabriccli-tier0"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part F2 of D11. Of D5 it builds the broad tests, the hub rows of the kept table and the hub tests of the Goes list, with the two unreachable-origin steps in TestCommand_PushAndSyncFlow.\nDelivers: The broad tests D5 names hold the package's wiring, and the other hub scenarios are gone.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/fabriccli (about 200 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "8acf35568789688575f7493ce76691e7de1664f01f9b1fccbfd658061dc07f95"
+    },
+    {
+      "id": 3258,
+      "handle": "T24",
+      "slug": "cut-teardown-tests",
+      "title": "pairteardown: extend the three tier2 flows, trim the tables over fakes and drop pairRemover",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "landing"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "test-cut-fault-study",
+        "merge-in-landing-old-commit"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Parts T1 and T2 of D11, one part by the operator's decision of ten parts. Builds D4 whole. Of D9 it builds the pairRemover interface, whose one implementation is fabricengine.Topology. It states the tier1 and tier2 rows D12 asks of T1 and T2. The fake recordingRemover goes, so its row in docs/research/no-fake-other-modules/loom-landing.md, the outcome in no-fake-other-modules.md and its entry in docs/research/README.md are updated here. The wait D11 gives for tent-out-5-rest is met. The hub orch holds the task as a draft until the verdict of test-cut-fault-study is read, and changes the part first if D2 changes.\nDelivers: The three tier2 flows assert what D4 adds, the tables over fakes hold only rows that guard a risk, one tier0 table covers settleClaim, and removal calls the topology directly.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/pairteardown (about 235 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "3a97a58bbe56f445971fc894be0ec05c3905860ec4d6f49101b398b5b52aa3f3"
+    },
+    {
+      "id": 3259,
+      "handle": "T25",
+      "slug": "cut-landing-finalize-flow",
+      "title": "landingshed: real-gate steps in TestFinalize_OverRealHub, and the Finalize tests they replace",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "landing"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "test-cut-fault-study",
+        "landing-solo-paths-and-outage",
+        "beam-ready-own-squash-merge"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part L1 of D11. Of D3 it builds the five steps of the broad test, the rows steps 1 to 3 replace, and every Finalize, pre-merge and commit-status test no later part names. The shared fixtures move to a helper file. A stand-in row this part empties in docs/research/no-fake-other-modules/loom-landing.md is updated here. The wait D11 gives for tent-out-5-rest is met. The hub orch holds the task as a draft until the verdict of test-cut-fault-study is read, and changes the part first if D2 changes.\nDelivers: One flow that lands over a real hub with a real gate, and a helper file the later landingshed parts use.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/landingshed (about 300 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "72b74d0e20ce23f989081eb8f6ac68d6a2cba406b0c907be528d4e1a3fc81826"
+    },
+    {
+      "id": 3260,
+      "handle": "T26",
+      "slug": "cut-landing-gate-queue",
+      "title": "landingshed: trim the gate, fixer, batch, queue and parent lock tests",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "landing"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "cut-landing-finalize-flow"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Parts L2 and L3 of D11, one part by the operator's decision of ten parts. Of D3 it builds the gate, verify, fixer, fix review and realign rows and the batch, queue, gather, join, pre-verify and parent lock rows, with what cut-landing-finalize-flow leaves of the verify, unlocked and pre-verify tests. The realign tests of aheadalign_test.go are not on D3's lists, so D2 decides them. Of D9 it builds queueUpkeepOrder with its step type and order test; the comment in runQueueUpkeep keeps the reason for the order. A stand-in row this part empties in docs/research/no-fake-other-modules/loom-landing.md is updated here.\nDelivers: The gate, fixer, batch and lock tests hold only rows that guard a risk, and queue upkeep is two calls in a row.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/landingshed (about 200 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "000b8a838f46d82c37bbc45e54ec965fcd9813e43833aa7b6a7d02e37bea1f35"
+    },
+    {
+      "id": 3261,
+      "handle": "T27",
+      "slug": "cut-landing-pr-config",
+      "title": "landingshed: trim the pull-request, description and config tests and move the notice's key choice",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "landing"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "cut-landing-gate-queue"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Parts L4 and L5 of D11, one part by the operator's decision of ten parts. Of D3 it builds the pull-request landing and PR-Review rows and the description and config rows. TestFinalize_PullRequest keeps its name and what the pattern backgrounds say it holds. It builds D10 whole and lowers the entry of internal/landingshed/finalize.go in cmd/lym/filelength_test.go, one line that cut-gitrepo-dead-push-reads does not touch. A stand-in row this part empties in docs/research/no-fake-other-modules/loom-landing.md is updated here.\nDelivers: The pull-request, description and config tests hold only rows that guard a risk or stay under D2; namedConfigKeys stands in a file of its own with a tier0 table, and the faked landings of TestFinalize_ConfigChangeNotice are gone.\nExports: namedConfigKeys, unexported, called by configChangeNotice in internal/landingshed/finalize.go in this part.\n\nThe part changes these packages:\n\n- internal/landingshed (about 140 changed lines)\n",
+      "created": "2026-12-23T07:38:25Z",
+      "revised": "2026-12-23T07:38:25Z",
+      "released": "2026-12-23T07:38:25Z",
+      "profile": "light",
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "60b9475528811419ea9e27322401486c46512cde024c289a4b4c5a8890e3fa15"
     }
   ],
   "prime_owner": "neve",
