@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:26:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:29:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-b9e723
+
+- 12-23 17:29 run-start by ly:DOBBY: started the run's first pass
 
 ## retro-reads-every-account
 
@@ -510,7 +514,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-22 18:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-22 18:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap, build no repair. With shuttle.tenting false the base replays the same unwrapped line on the same claude-tent directory, and the entry says a session resumes as it does with the switch false and that nothing is built in the tent's place. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
-- 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
 
 ## E4 lymtemp-writeowner-unused
 
@@ -580,5 +583,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:36 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 18:36 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T7 revert-landing-fabric-cut
 - 12-22 18:11 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-22 17:29 board-write by operator: changed T20 tent-out-4-sessions: depends_on; changed T21 tent-out-5-rest: depends_on; removed T16 test-cut-landing-fabric; removed T11 tent-out-1-exits
 
