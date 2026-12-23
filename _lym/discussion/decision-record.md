@@ -386,6 +386,15 @@ None.
 
   It cannot have a release installed (D11), instruct an agent (D10) or log in anywhere.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - meeting-test-missing-blocked-node-new-name (class scope, severity MEDIUM, open in rounds 1)
+  - refused-login-names-nonexistent-farm-flag (class design, severity MEDIUM, open in rounds 1)
+  - ssh-close-kills-before-block-verdict-forwarded (class design, severity MEDIUM, open in rounds 1)
+  - ssh-link-records-invalid-ip-destination (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D2, D8, D14: the verb table test in `internal/peercli` covers a first join with no role, which links and allows no run,
