@@ -15,13 +15,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Switch the language presets and hub configs to the new scribe skill names**<br>• Name <language>-code in place of <language>-comments, drop the -build skills, and cut the test-economy text to what only lym has | [`scribe-skill-switch`](design-scribe-skill-switch.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 5h<br>5h | profiles, reconcile, stencil, docs |
-| T9 | **The farm window on Windows is blank, and closing it can stop the farm**<br>• Show the farm state in the one window that holds WSL up, and say that closing it stops the farm | [`farm-window-says-nothing`](design-farm-window-says-nothing.md) | darn · light | Darn-Write | neve | `A [1]` | 16m<br>9m | farm |
-| T11 | **Show the full hub name on the desktop shortcuts**<br>• A hub shortcut reads lym: loomyard in place of lym: ly | [`launcher-full-names`](design-launcher-full-names.md) | darn · light | Darn-Write | neve | `B [2]` | 18m<br>18m | desktop, dobby |
+| T9 | **The farm window on Windows is blank, and closing it can stop the farm**<br>• Show the farm state in the one window that holds WSL up, and say that closing it stops the farm | [`farm-window-says-nothing`](design-farm-window-says-nothing.md) | darn · light | Darn-Write | neve | `A [1]` | 16m<br>10m | farm |
+| T11 | **Show the full hub name on the desktop shortcuts**<br>• A hub shortcut reads lym: loomyard in place of lym: ly | [`launcher-full-names`](design-launcher-full-names.md) | darn · light | Darn-Write | neve | `B [2]` | 19m<br>19m | desktop, dobby |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | landing · Finalize | neve | `B [2]` | 3d<br>3d |  |
 | T13 | **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn · light | Darn-Write | neve | `B [2]` | 1d<br>23h | reed, shuttle, tender, claude |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 3d<br>3d | fsutil, heddle |
-| T21 | **Weaver refuses cards a plan amendment adds after its run began** | [`weaver-takes-added-cards`](design-weaver-takes-added-cards.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 22h<br>18m | loom, webster |
-| T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | starting · Worktree-Create | neve |  | 3d<br>3d | landing, dobby |
+| T21 | **Weaver refuses cards a plan amendment adds after its run began** | [`weaver-takes-added-cards`](design-weaver-takes-added-cards.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 22h<br>19m | loom, webster |
+| T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | starting · Seed-Child | neve |  | 3d<br>3d | landing, dobby |
 
 ## Layer A (2)
 
@@ -48,7 +48,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Rewrite a whole repository to new writing and coding rules, from one lym command**<br>• A command files an interactive sampler task that agrees scope and models with the operator, pilots, then runs many workers | [`repo-rewrite`](design-repo-rewrite.md)<br>[Sketch](decision-repo-rewrite.md) |  | 23h<br>3m | loom, shuttle, lint, docs |
+| S1 |  | **Rewrite a whole repository to new writing and coding rules, from one lym command**<br>• A command files an interactive sampler task that agrees scope and models with the operator, pilots, then runs many workers | [`repo-rewrite`](design-repo-rewrite.md)<br>[Sketch](decision-repo-rewrite.md) |  | 23h<br>4m | loom, shuttle, lint, docs |
 
 ## Enhancements (2)
 

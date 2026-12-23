@@ -1,6 +1,6 @@
 # A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent
 
-`merge-in-landing-old-commit` · Task · bug, landing, dobby · starting · Worktree-Create
+`merge-in-landing-old-commit` · Task · bug, landing, dobby · starting · Seed-Child
 
 Imported from [issue #517](https://github.com/Knatte18/loomyard/issues/517).
 
