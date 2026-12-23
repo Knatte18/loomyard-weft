@@ -1,6 +1,6 @@
 # gatecli: share live farm and hub fixtures and fold the tests that repeat a flow
 
-`cut-gatecli-tests` · Task · enhancement, gate, testkit · running · Drift-Await
+`cut-gatecli-tests` · Task · enhancement, gate, testkit · running · Drift-Expect
 
 Depends on: [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md)
 
