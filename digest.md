@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:17:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:20:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 rewrite-trial-rest
+
+- 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
+- 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
 
 ## cut-gatecli-tests
 
@@ -16,11 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
 - 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
 - 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
-
-## rewrite-trial-rest
-
-- 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
 
 ## script-entries
 
@@ -752,5 +753,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:38 board-write by operator: created T16 cut-gitrepo-dead-push-reads (task); created T18 cut-gitrepo-writes-push (task); created T19 cut-fabriccore-small-tables (task); created T20 cut-fabriccore-push-merge (task); created T22 cut-fabriccli-tier0 (task); created T23 cut-fabriccli-flows (task); created T24 cut-teardown-tests (task); created T25 cut-landing-finalize-flow (task); created T26 cut-landing-gate-queue (task); created T27 cut-landing-pr-config (task)
 - 12-23 07:16 board-write by operator: changed T39 merge-in-landing-old-commit: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; removed T3 lym-long-lived-heap-cut; removed T22 remove-card-ranged-references
 - 12-22 19:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 19:19 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T20 tent-out-4-sessions
 
