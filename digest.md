@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:29:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:29:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 septim-memory-test
@@ -455,6 +455,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 14:29 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-memory-test`; notes waiting: none; notes gone: none; tasks released: none, because septim-memory-test is a `user` note, which `lym board entry-types` makes never a task, and its step is manual work on Septim, so I set a `triage_skip` reason on it and made no task; its `depends_on` was empty, so I set no wait.
 - 12-23 14:29 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-memory-test, because the note-to-task row gives the module the line's notes
 - 12-23 14:19 board-write by operator: created T5 peer-join-and-roles (task); created T28 peer-carried-farm-runs (task); created T29 farm-starts-own-server (task); created T30 peer-lan-and-relay (task); created T31 farm-hub-one-switch (task)
 - 12-23 14:18 settle by ly:RELAY: dropped ly:peer-one-opt-in:raddle's reply #11062, because its forward has no entry in the relay record
