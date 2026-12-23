@@ -1,0 +1,1510 @@
+diff --git a/contracts/specs/loom-plan-checks-spec.md b/contracts/specs/loom-plan-checks-spec.md
+index a7a5dc75d..1ac51e856 100644
+--- a/contracts/specs/loom-plan-checks-spec.md
++++ b/contracts/specs/loom-plan-checks-spec.md
+@@ -181,6 +181,11 @@ Under `language: none` the glyph checks are skipped:
+   Not run at dispatch or under a part scope.
+   It does not see a caller in a file an earlier card creates.
+   It does not see an interface break at an assignment site when a re-signed method stops satisfying it.
++- `reference-scan-only` *(planglyph)* — informational:
++  the `go/packages` load failed or returned no type information, or no gate slot freed within its wait,
++  so the import-path scan alone judged `caller-uncovered` and `delete-before-reference`.
++  A plan that passes with it passed the weaker check.
++  Way forward: run `lym loom validate-plan` again; `lym gate status` shows whether a slot is free.
+ - `delete-before-reference` *(planglyph)* — a delete that comes too early:
+   a deleted member glyph or package self glyph that a later card's `Edit` or `Extends` code still references.
+   It blocks per line, and is informational for a method matched by name alone.
+diff --git a/contracts/stencils/gatefix/gatefix-body-plan.md b/contracts/stencils/gatefix/gatefix-body-plan.md
+index a8abb467c..64466e9b2 100644
+--- a/contracts/stencils/gatefix/gatefix-body-plan.md
++++ b/contracts/stencils/gatefix/gatefix-body-plan.md
+@@ -21,4 +21,4 @@ You never run a Bash call in the background.
+ - A test a card names keeps its intended assertion.
+ - Commit nothing: the row commits the plan once the gate passes.
+ {{template "gatefix-fragment-what-to-leave"}}
+-- Re-run the check that failed first, then run `{{.recheck_command}}` as a foreground Bash call, and fix what it still reports.
++- Re-run the check that failed first, then run `{{.recheck_command}}` as a foreground Bash call with its timeout at 10 minutes, and fix what it still reports.
+diff --git a/contracts/stencils/jobtexts_list_test.go b/contracts/stencils/jobtexts_list_test.go
+index da7588acb..3a9188adf 100644
+--- a/contracts/stencils/jobtexts_list_test.go
++++ b/contracts/stencils/jobtexts_list_test.go
+@@ -22,7 +22,7 @@ var repeatedLineList = map[string]int{
+ 	"darn-template-write + drift-template-expect + loom-template-ahead-check":                                                                 1,
+ 	"friction-directive-implementer + friction-directive-interview":                                                                           2,
+ 	"gatefix-body-darn + gatefix-body-guards":                                                                                                 1,
+-	"gatefix-body-discussion + gatefix-body-plan":                                                                                             2,
++	"gatefix-body-discussion + gatefix-body-plan":                                                                                             1,
+ 	"loom-block-plan-cards + loom-plan-spec":                                                                                                  2,
+ 	"loom-fragment-parts-light + loom-fragment-parts-medium":                                                                                  1,
+ 	"loom-fragment-self-check-discussion + loom-fragment-self-check-plan":                                                                     3,
+diff --git a/contracts/stencils/loom/loom-block-plan-format.md b/contracts/stencils/loom/loom-block-plan-format.md
+index 05e454acc..e58cf729e 100644
+--- a/contracts/stencils/loom/loom-block-plan-format.md
++++ b/contracts/stencils/loom/loom-block-plan-format.md
+@@ -35,6 +35,9 @@ The plan gate measures the overview those lines project against the headroom lin
+ It also measures each card's own step in plan order, `pattern-card-headroom` in the same spec, so a later card that shortens the overview never covers an earlier card's growth: the shortening goes on the growing card or before it.
+ A card that removes an entry names the entry's ID in backticks, so the gate credits the removal to that card.
+ 
++A passing `validate-plan` envelope can hold findings too:
++on a `reference-scan-only` finding, run the verb once more and then go on, since it never blocks.
++
+ ### On-disk layout
+ 
+ `00-overview.md` + one `NN-<card-slug>.md` per card. `NN` is zero-padded and equals the card's flat heading number `N`;
+diff --git a/contracts/stencils/loom/loom-fragment-self-check-plan.md b/contracts/stencils/loom/loom-fragment-self-check-plan.md
+index 354dca3af..b6f186202 100644
+--- a/contracts/stencils/loom/loom-fragment-self-check-plan.md
++++ b/contracts/stencils/loom/loom-fragment-self-check-plan.md
+@@ -8,6 +8,7 @@ Before ending your turn, run the mechanical gate standalone against what you jus
+ lym loom validate-plan
+ ```
+ 
++Run it in the foreground with your shell command's timeout at 10 minutes, since it may wait for a gate slot before it loads types.
+ The verb takes no arguments.
+ It exits 0 on a clean gate and 1 otherwise, and puts its findings under the failure envelope's `findings` key.
+ Fix whatever it reports, then re-run it until it exits 0 before ending your turn.
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 65b230e7a..aa876e703 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -166,7 +166,7 @@ The rule narrows only which fix shapes a reviewer proposes; no defect becomes un
+ Before writing a finding whose `fix` adds, drops, moves or pairs targets, or changes a verify command, the agent writing the review file checks the fixes against the plan gate with `lym loom validate-plan --overlay`, which checks proposed plan file contents in memory and writes no file.
+ `lym loom validate-plan --help` shows the stdin format; this rubric does not restate it.
+ It first runs `validate-plan --overlay` with `{}` as a baseline, never the flag-less run, so that no run writes a file.
+-It then runs it once with every such fix applied together, with its shell command's timeout raised to cover a type load, and proposes no fix whose run reports a blocking finding the baseline does not.
++It then runs it once with every such fix applied together, with its shell command's timeout at 10 minutes to cover a wait for a gate slot and a type load, and proposes no fix whose run reports a blocking finding the baseline does not.
+ When the combined run reports a new blocking finding, it re-runs with each fix overlaid alone.
+ A fix whose solo run reports a new blocking finding is withheld, and its defect is reported with the constraining check named, as above for a defect with no admissible fix.
+ A new blocking finding of the combined run that no solo run reproduces is a joint conflict: the fixes that finding names by card are withheld, and their defects are reported together the same way.
+diff --git a/contracts/stencils/loom/loom-template-part-writer.md b/contracts/stencils/loom/loom-template-part-writer.md
+index 19ec5b20f..d82dd8fc4 100644
+--- a/contracts/stencils/loom/loom-template-part-writer.md
++++ b/contracts/stencils/loom/loom-template-part-writer.md
+@@ -63,7 +63,7 @@ Create `{{.plan_dir}}` if it does not exist, and write your part there as a plan
+ ## Step 4 — Write `{{.overview_path}}` last, then check your part
+ 
+ Write `{{.overview_path}}` only after every card file of your part exists.
+-Then run `lym loom validate-plan --part {{.part_name}}` and fix every finding until it passes.
++Then run `lym loom validate-plan --part {{.part_name}}` in the foreground {{template "engine-foreground-timeout"}}, since it may wait for a gate slot, and fix every finding until it passes.
+ It checks your part as the plan gate checks a plan, counts the exports of the parts you depend on and of the shared spots that name your part as declared, refuses a card that targets a shared spot, and refuses an export of your contract that no card of yours creates.
+ Your output existing with that check passed is what tells the chair your part is ready.
+ 
+@@ -78,7 +78,7 @@ Never change a contract on your own: act on the chair's ruling, and on a ruling
+ ## Step 6 — After your part is ready
+ 
+ Keep answering the chair until the step ends.
+-When the chair asks you to fix your part, change only your own cards, run `lym loom validate-plan --part {{.part_name}}` again until it passes, and then reply to the chair that the fix is done.
++When the chair asks you to fix your part, change only your own cards, run `lym loom validate-plan --part {{.part_name}}` again, in the foreground {{template "engine-foreground-timeout"}}, until it passes, and then reply to the chair that the fix is done.
+ 
+ ## Never use {{template "engine-question-tool"}}
+ 
+diff --git a/contracts/stencils/loom/loom-template-parts-chair.md b/contracts/stencils/loom/loom-template-parts-chair.md
+index 6eee63984..aca7893f8 100644
+--- a/contracts/stencils/loom/loom-template-parts-chair.md
++++ b/contracts/stencils/loom/loom-template-parts-chair.md
+@@ -40,13 +40,13 @@ You write no part of your own.
+ For each part, check that its cards deliver the behaviour its contract states and create every export the parts file gives it, spelled as the parts file spells it.
+ 
+ - A part that falls short goes back to its writer: name what is missing or wrong, and wait for the writer's reply that its part check passes again.
+-- A writer lym told you was stopped no longer answers: fix its part yourself in `{{.parts_dir}}/<part>/`, then run `lym loom validate-plan --part <part>` until it passes.
++- A writer lym told you was stopped no longer answers: fix its part yourself in `{{.parts_dir}}/<part>/`, then run `lym loom validate-plan --part <part>` in the foreground {{template "engine-foreground-timeout"}} until it passes.
+   A part whose fix you had asked of that writer is still open: check it against its contract again and fix it yourself.
+ - Go on only once every part stands.
+ 
+ ## Step 3 — Join the parts
+ 
+-Run `lym loom join-parts` once every part stands.
++Run `lym loom join-parts` once every part stands, in the foreground {{template "engine-foreground-timeout"}}, since its checks may wait for a gate slot.
+ It checks each part again and refuses, naming the part to fix, when a part fails its check, leaves an export of its contract uncreated, creates a handle or a path another part also creates, or differs from another part in `language:` or `root:`.
+ Otherwise it writes every part's cards into `{{.plan_dir}}` as one plan numbered in parts-file order, replacing what was there.
+ On a refusal, have that part's writer fix it, or fix it yourself when the writer no longer answers, and run `lym loom join-parts` again.
+@@ -76,7 +76,7 @@ The verbs above are the whole of what `lym quarry` offers you — there is no fu
+ 
+ ## Step 5 — Check the plan, then write the join record last
+ 
+-Run `lym loom validate-plan`, which takes no arguments, and fix what it reports until it passes.
++Run `lym loom validate-plan`, which takes no arguments, in the foreground {{template "engine-foreground-timeout"}}, and fix what it reports until it passes.
+ Then write `{{.join_path}}` last, since its existence ends your step: for each part, whether its cards met its contract and what you sent back or fixed yourself; every ruling you made on a contract; and for each shared spot, the cards you wrote for it and where they went.
+ 
+ ## Never use {{template "engine-question-tool"}}
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index 09a2f1af8..3641aa9bc 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -109,10 +110,18 @@ func TestBudgetJudgment(t *testing.T) {
+ 		pkg      string
+ 		gitCalls int
+ 		cpu      float64
++		// commit is the landing the measurement settled at, empty for one that named none.
++		commit string
++		// later is how long after the other seeds the measurement landed; every seed is measured at the same time.
++		later time.Duration
+ 	}
+ 	// Package a's baseline is 30 git calls, 4 CPU seconds on neve and 6 on septim.
+ 	// Package b's is 30 git calls and 4 CPU seconds on neve.
+ 	seedsA := []costSeed{{host: "neve", pkg: pkgA, gitCalls: 30, cpu: 4}, {host: "septim", pkg: pkgA, gitCalls: 30, cpu: 6}}
++	// climbedA is package a's baseline set at one landing on neve.
++	// A later landing there cost more, and a still later one ran on septim.
++	climbedA := []costSeed{{host: "neve", pkg: pkgA, gitCalls: 30, cpu: 4, commit: "c1"}, {host: "neve", pkg: pkgA, gitCalls: 35, cpu: 6.5, commit: "c2"},
++		{host: "septim", pkg: pkgA, gitCalls: 37, cpu: 5, commit: "c3", later: time.Hour}}
+ 	seedB := []costSeed{{host: "neve", pkg: pkgB, gitCalls: 30, cpu: 4}}
+ 
+ 	tests := []struct {
+@@ -148,6 +157,8 @@ func TestBudgetJudgment(t *testing.T) {
+ 		wantPackageCosts []gateslot.PackageCost
+ 		wantCostFindings []gateslot.CostOverrun
+ 		wantCostNotices  []gateslot.CostOverrun
++		// wantCauses are texts the run's causes hold, each in some cause.
++		wantCauses []string
+ 		// wantCostUnconfirmed are the CPU rises the re-run repeated on a loaded host.
+ 		wantCostUnconfirmed []gateslot.CostOverrun
+ 		// testsTouched says the change touches a test file of package a; wantTestsChanged are the finding packages so named.
+@@ -327,6 +338,20 @@ func TestBudgetJudgment(t *testing.T) {
+ 			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 8, Allowed: 7}}, Repeated: true}},
+ 			wantExit:         1, wantBudgetOnly: true,
+ 		},
++		{
++			name:  "a cost finding names the landing and machine its baselines were measured at and what the newest landing measured",
++			first: costed(pkgA, 40, 8), seeds: climbedA, rerun: rerunCosted(costed(pkgA, 40, 8)), wantRerunTargets: []string{"./a"},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(40, 8)}},
++			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Repeated: true, Rises: []gateslot.CostRise{
++				{Measure: "git calls", Baseline: 30, Measured: 40, Allowed: 36}, {Measure: "CPU seconds", Baseline: 4, Measured: 8, Allowed: 7},
++			}}},
++			wantCauses: []string{
++				"the git calls baseline was measured in tier0 on neve at landing c1 on ", "the newest landing's run measured 37 on septim at landing c3 on ",
++				"the CPU seconds baseline was measured in tier0 on neve at landing c1 on ",
++				"the newest landing's run on that machine measured 6.5 on neve at landing c2 on ",
++			},
++			wantExit: 1, wantBudgetOnly: true,
++		},
+ 		{
+ 			name: "the same CPU time on a machine whose own baseline allows it passes", first: costed(pkgA, 30, 8), firstHost: "septim", seeds: seedsA,
+ 			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 8)}},
+@@ -413,7 +438,7 @@ func TestBudgetJudgment(t *testing.T) {
+ 				if err := gateslot.KeepMeasurement(path, "seed", []gateslot.Measurement{{Tier: seed.tier, Host: seed.host, Costs: costs}}, now); err != nil {
+ 					t.Fatal(err)
+ 				}
+-				if err := gateslot.SettleMeasurement(path, "seed", "", nil, now); err != nil {
++				if err := gateslot.SettleMeasurement(path, "seed", seed.commit, nil, now.Add(seed.later)); err != nil {
+ 					t.Fatal(err)
+ 				}
+ 			}
+@@ -455,9 +480,14 @@ func TestBudgetJudgment(t *testing.T) {
+ 			if diff := cmp.Diff(tt.wantPackageCosts, got.record.PackageCosts); diff != "" {
+ 				t.Errorf("PackageCosts mismatch (-want +got):\n%s", diff)
+ 			}
+-			if diff := cmp.Diff(tt.wantCostFindings, got.record.CostFindings); diff != "" {
++			if diff := cmp.Diff(tt.wantCostFindings, got.record.CostFindings, cmpopts.IgnoreFields(gateslot.CostOverrun{}, "Origins")); diff != "" {
+ 				t.Errorf("CostFindings mismatch (-want +got):\n%s", diff)
+ 			}
++			for _, want := range tt.wantCauses {
++				if !slices.ContainsFunc(got.causes, func(cause string) bool { return strings.Contains(cause, want) }) {
++					t.Errorf("causes = %q; want one holding %q", got.causes, want)
++				}
++			}
+ 			if diff := cmp.Diff(tt.wantCostNotices, got.record.CostNotices); diff != "" {
+ 				t.Errorf("CostNotices mismatch (-want +got):\n%s", diff)
+ 			}
+@@ -470,7 +500,7 @@ func TestBudgetJudgment(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 				baseline, _ := baselines.Of(pkgA, 0, now)
+-				if diff := cmp.Diff(*tt.wantBaselineA, baseline, cmpopts.IgnoreFields(gateslot.TierBaseline{}, "Updated")); diff != "" {
++				if diff := cmp.Diff(*tt.wantBaselineA, baseline, cmpopts.IgnoreFields(gateslot.TierBaseline{}, "Updated", "CountsSource", "CPUSource", "Landed")); diff != "" {
+ 					t.Errorf("package a's baseline after the run mismatch (-want +got):\n%s", diff)
+ 				}
+ 			}
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index afa78a3c6..d90e0ce44 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -98,6 +98,9 @@
+ // It passes with a notice line, the record keeps it apart, and the run's pass is not carried.
+ // Its line, `gateslot.CostFindingLine`, names each rise and joins the run's causes.
+ // It says whether the re-run measured each rise again, so a stopped run's note tells a repeated rise from one sample.
++// It names the machine, landing and day each baseline was measured, and what the newest landing measured of the figure.
++// A CPU time compares only with a landing measured on the run's own machine.
++// With no such figure recorded, the line says how the parent branch's session measures one.
+ // It fails the run as a budget finding does, and the closing budget line names its package too.
+ // A baseline names the landing commit that last lowered its counts, and each machine's CPU time.
+ // A branch whose HEAD lacks the commit of a figure it rose past may still run the costlier tests that landing replaced.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 78a48787a..a0a3f9eb4 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -99,25 +99,25 @@ Scope card needs --card <id> per card, all runs every tier whole bar --diff, --t
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+ <targets> beside --gate replace the scope, or narrow scope marked.
+---tier N, or --tier tierN, names a tier and may repeat; default tier0 without --upto or --gate.
++--tier N or tierN names a tier and may repeat; default tier0 without --upto or --gate.
+ --upto N adds every declared tier from 0 through N, bar a manual one, which --tier alone runs.
+ Each tier takes the gate slots it asks for, bounded by its ` + tierKeyName("<tier>", tierTimeoutMinLeaf) + `.
+ Without --wait, an agent strand's call runs in a detached runner it starts or joins and answers done false with exit 75 once its keep-warm cap passes:
+-run the same command again in a turn that does nothing else, so the prompt cache stays warm; it then prints the result.
++run the same command again in a turn that does nothing else; it then prints the result.
+ After an edit a running run is joined, its result for the earlier tree, unless --restart; an ended one starts over.
+-With --wait, and with no strand, tiers run in this process.
+ The exit code is the first failing run's own, or 0.
+ Without --gate the scope is the explicit <targets>, --all, --card <id>, --base <rev>, or the diff from the parent merge base.
+ Arguments after "--" fill each tier's {args}.
+ A --filter among them replaces the tier's filter where the command holds {filter}.
++A tier that takes no targets selects tests by a filter there.
++vstest shows a passing test's output only with --logger "console;verbosity=detailed" there.
+ --guards, and a narrower scope while ` + keyName(scoperKey) + ` is go, also run the //lym:guard tests outside the scope;
+ a --gate card call without --guards runs only those of the tiers it lists or they cover.
+ 
+ Examples:
+ 
+   lym gate test --wait ./internal/foo
+-  lym gate test --wait --gate card --card 3
+-  lym gate test ./... -- -run TestSomething -count=1`,
++  lym gate test ./... -- -run TestSomething`,
+ 		Args: cobra.ArbitraryArgs,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+diff --git a/internal/gatecli/counterkinds.go b/internal/gatecli/counterkinds.go
+index 02bea228c..5eaa0af72 100644
+--- a/internal/gatecli/counterkinds.go
++++ b/internal/gatecli/counterkinds.go
+@@ -47,6 +47,9 @@ type counterKind struct {
+ 	namesEmptyInvocation bool
+ 	// selectTests returns the words that, added to a run's own {args}, make the runner run only the top-level tests names.
+ 	selectTests func(names []string) []string
++	// passingOutputWords are the shell words that, among a call's words after `--`, print a passing test's own output.
++	// It is empty for a kind that needs none or for which the gate knows none.
++	passingOutputWords string
+ }
+ 
+ // counterKinds holds the gate's code for every counter kind.
+@@ -85,6 +88,7 @@ var counterKinds = map[langtable.CounterKind]counterKind{
+ 			return lines
+ 		},
+ 		namesEmptyInvocation: true,
++		passingOutputWords:   `--logger "console;verbosity=detailed"`,
+ 	},
+ 	langtable.CounterPytest:  junitCounterKind(pytestRunner, func(file string) []string { return []string{pytestJUnitArg + file} }, pytestOwnedResultsWord, nil),
+ 	langtable.CounterVitest:  junitCounterKind(vitestRunner, vitestResultsWords, vitestOwnedResultsWord, []string{vitestPassWithNoTests}),
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index a6f896bf6..e40dfa56b 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -173,6 +173,7 @@
+ // A command holding neither `{targets}` nor `{test_targets}` runs once, whole, under any scope, and says so on stderr.
+ // Explicit targets that no listed tier's command takes are refused before any slot.
+ // When every such command holds `{args}`, the refusal also names a filter after `--` as the way to select tests.
++// It names too the words after `--` that show a passing test's own output, for a runner that hides it.
+ // Beside a `--gate` key of scope `marked`, explicit targets instead narrow its guard step.
+ // The Held tests section says how.
+ // A stderr line or slot label that names a list of targets or packages names a short list whole.
+@@ -895,6 +896,9 @@
+ // A tier's baseline names in `counts_lowered_by` the landing commit that last lowered its counts.
+ // It names in `cpu_lowered_by`, per machine, the commit that last lowered that CPU time.
+ // Each key is absent when no commit is known.
++// Its `counts_source` names each judged count's last setting or lowering measurement by machine, commit and time.
++// `cpu_source` names the same of each machine's CPU time.
++// `landed` keeps per machine the newest landing's whole measurement of the package.
+ // Inside a hub, `fixers` tallies the gate fixers of each reported slug from the hub's records repository.
+ // It reads each archive tag and records branch of the slug, and counts a fixer kept at several of them once.
+ // A fixer row holds the episodes, the replies, the ends without a reply with their timeouts and interruptions,
+diff --git a/internal/gatecli/ratchet.go b/internal/gatecli/ratchet.go
+index d32f4d6d3..f2241666a 100644
+--- a/internal/gatecli/ratchet.go
++++ b/internal/gatecli/ratchet.go
+@@ -25,6 +25,8 @@ type costCount struct {
+ 	// so a count's noise never fails a call.
+ 	floor func(base float64) float64
+ 	of    func(testcost.Counts) float64
++	// source picks where a baseline's count was measured, nil when the baseline does not say.
++	source func(gateslot.CountsSource) *gateslot.FigureSource
+ }
+ 
+ // fixedFloor returns a floor of least at every baseline.
+@@ -35,10 +37,14 @@ func fixedFloor(least float64) func(float64) float64 {
+ // costCounts are the counts the ratchet judges, in the order a finding names them.
+ // The kernel counts are not among them: they are recorded and reported until their spread between runs is known.
+ var costCounts = []costCount{
+-	{name: "processes", floor: fixedFloor(2), of: func(c testcost.Counts) float64 { return float64(c.Processes) }},
+-	{name: "git calls", floor: fixedFloor(2), of: func(c testcost.Counts) float64 { return float64(c.GitCalls) }},
+-	{name: "tmux servers", floor: fixedFloor(1), of: func(c testcost.Counts) float64 { return float64(c.TmuxServers) }},
+-	{name: "sleep seconds", floor: gateslot.SleepSlack, of: func(c testcost.Counts) float64 { return c.SleepSeconds }},
++	{name: "processes", floor: fixedFloor(2), of: func(c testcost.Counts) float64 { return float64(c.Processes) },
++		source: func(s gateslot.CountsSource) *gateslot.FigureSource { return s.Processes }},
++	{name: "git calls", floor: fixedFloor(2), of: func(c testcost.Counts) float64 { return float64(c.GitCalls) },
++		source: func(s gateslot.CountsSource) *gateslot.FigureSource { return s.GitCalls }},
++	{name: "tmux servers", floor: fixedFloor(1), of: func(c testcost.Counts) float64 { return float64(c.TmuxServers) },
++		source: func(s gateslot.CountsSource) *gateslot.FigureSource { return s.TmuxServers }},
++	{name: "sleep seconds", floor: gateslot.SleepSlack, of: func(c testcost.Counts) float64 { return c.SleepSeconds },
++		source: func(s gateslot.CountsSource) *gateslot.FigureSource { return s.SleepSeconds }},
+ }
+ 
+ // ratchetPolicy is a call's cost ratchet.
+@@ -94,14 +100,15 @@ func newRatchetPolicy(cfg gateslot.Config, request testRequest, hubGateDir strin
+ }
+ 
+ // baselineOf returns pkg's baseline in tier, else its baseline in the lowest tier that covers tier.
++// The number it returns is the tier that holds the baseline.
+ // A covering tier runs at least the covered tier's tests, so its figures bound the covered tier's from above.
+-func (p ratchetPolicy) baselineOf(baselines gateslot.PackageBaselines, pkg string, tier int) (gateslot.TierBaseline, bool) {
++func (p ratchetPolicy) baselineOf(baselines gateslot.PackageBaselines, pkg string, tier int) (gateslot.TierBaseline, int, bool) {
+ 	for _, number := range append([]int{tier}, p.covering[tier]...) {
+ 		if baseline, found := baselines.Of(pkg, number, p.now); found {
+-			return baseline, true
++			return baseline, number, true
+ 		}
+ 	}
+-	return gateslot.TierBaseline{}, false
++	return gateslot.TierBaseline{}, 0, false
+ }
+ 
+ // overruns returns the packages of times past what their baseline in baselines allows.
+@@ -119,7 +126,7 @@ func (p ratchetPolicy) overruns(baselines gateslot.PackageBaselines, tier int, h
+ 		if !measured.measured || measured.failed || !measured.costed {
+ 			continue
+ 		}
+-		baseline, found := p.baselineOf(baselines, pkg, tier)
++		baseline, _, found := p.baselineOf(baselines, pkg, tier)
+ 		if !found {
+ 			continue
+ 		}
+@@ -186,7 +193,7 @@ func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *
+ 	if len(second) > 0 {
+ 		secondRises = second[0].Rises
+ 	}
+-	baseline, _ := e.ratchet.baselineOf(e.costBaselines(), overrun.Package, run.number)
++	baseline, _, _ := e.ratchet.baselineOf(e.costBaselines(), overrun.Package, run.number)
+ 	_, onRerunHost := baseline.CPUSeconds[rerun.host]
+ 	var rises, loaded []gateslot.CostRise
+ 	repeated := true
+@@ -265,6 +272,7 @@ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgme
+ 			continue
+ 		}
+ 		finding.LackedCommit = e.lackedBaselineCommit(finding, run.number)
++		finding.Origins = e.riseOrigins(finding, run.number)
+ 		result.record.CostFindings = append(result.record.CostFindings, finding)
+ 		line := gateslot.CostFindingLine(label, finding)
+ 		result.log = append(result.log, line+"\n"...)
+@@ -326,7 +334,7 @@ func (e *execution) costBaselines() gateslot.PackageBaselines {
+ // A branch that lacks that landing may still run the costlier tests it replaced,
+ // so its finding is judged against a baseline its own tests never ran under.
+ func (e *execution) lackedBaselineCommit(finding gateslot.CostOverrun, tier int) string {
+-	baseline, found := e.ratchet.baselineOf(e.costBaselines(), finding.Package, tier)
++	baseline, _, found := e.ratchet.baselineOf(e.costBaselines(), finding.Package, tier)
+ 	if !found {
+ 		return ""
+ 	}
+@@ -342,6 +350,51 @@ func (e *execution) lackedBaselineCommit(finding gateslot.CostOverrun, tier int)
+ 	return ""
+ }
+ 
++// riseOrigins returns where the baseline of each rise of finding, of a run of tier, was measured.
++// Each origin also holds the newest landing's figure of the same measure where the record keeps one:
++// a CPU time only from the finding's own machine, and a count from the newest landing of any machine.
++// For a measurement the baseline does not name, a CPU time gives the landing that last lowered it on that machine,
++// and a count gives an empty source.
++func (e *execution) riseOrigins(finding gateslot.CostOverrun, tier int) []gateslot.RiseOrigin {
++	baseline, number, found := e.ratchet.baselineOf(e.costBaselines(), finding.Package, tier)
++	if !found {
++		return nil
++	}
++	own, ownFound := baseline.Landed[finding.Host]
++	var newest gateslot.LandedCost
++	newestFound := false
++	for _, host := range slices.Sorted(maps.Keys(baseline.Landed)) {
++		if landed := baseline.Landed[host]; !newestFound || landed.LandedAt.After(newest.LandedAt) {
++			newest, newestFound = landed, true
++		}
++	}
++	origins := make([]gateslot.RiseOrigin, 0, len(finding.Rises))
++	for _, rise := range finding.Rises {
++		origin := gateslot.RiseOrigin{Measure: rise.Measure, Tier: number, RunTier: tier}
++		if rise.Measure == gateslot.CPUMeasure {
++			source, recorded := baseline.CPUSource[finding.Host]
++			if !recorded {
++				source = gateslot.FigureSource{Host: finding.Host, Commit: baseline.CPULoweredBy[finding.Host]}
++			}
++			origin.Source = source
++			if ownFound {
++				origin.Landed = &gateslot.LandedFigure{FigureSource: own.FigureSource, Value: own.CPUSeconds()}
++			}
++			origins = append(origins, origin)
++			continue
++		}
++		count := costCounts[slices.IndexFunc(costCounts, func(count costCount) bool { return count.name == rise.Measure })]
++		if source := count.source(baseline.CountsSource); source != nil {
++			origin.Source = *source
++		}
++		if newestFound {
++			origin.Landed = &gateslot.LandedFigure{FigureSource: newest.FigureSource, Value: count.of(newest.Counts)}
++		}
++		origins = append(origins, origin)
++	}
++	return origins
++}
++
+ // lacksCommit reports whether the parent branch holds commit and HEAD of the worktree under test lacks it.
+ // A merge that is not yet committed leaves HEAD lacking the commit.
+ // A worktree with no parent branch lacks nothing.
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index c40994d53..da2fca8b5 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -102,15 +102,24 @@ func tierName(number int) string {
+ // filterInPlaceOfTargets is the way-forward clause that selects tests by a filter after `--` instead of by targets.
+ // It names the call form over the tiers numbered numbers.
+ // It is empty when a command of theirs holds no {args}, since such a command takes no words after `--`.
++// It also names the words that print a passing test's output, where a tier's runner hides that output.
+ func filterInPlaceOfTargets(numbers []int, tiers map[int]gateslot.Tier) string {
+ 	flags := make([]string, len(numbers))
++	var outputWords []string
+ 	for i, number := range numbers {
+ 		if !strings.Contains(tiers[number].Command, "{args}") {
+ 			return ""
+ 		}
+ 		flags[i] = "--tier " + strconv.Itoa(number)
++		if words := counterKindOf(tiers[number]).passingOutputWords; words != "" && !slices.Contains(outputWords, words) {
++			outputWords = append(outputWords, words)
++		}
++	}
++	clause := fmt.Sprintf(", or select tests by a filter after \"--\" in their place, which fills each command's {args}, as in lym gate test %s -- <a filter selecting the tests>", strings.Join(flags, " "))
++	if len(outputWords) > 0 {
++		clause += fmt.Sprintf(" (add %s after the filter to see a passing test's own output, which the runner otherwise hides)", strings.Join(outputWords, " or "))
+ 	}
+-	return fmt.Sprintf(", or select tests by a filter after \"--\" in their place, which fills each command's {args}, as in lym gate test %s -- <a filter selecting the tests>", strings.Join(flags, " "))
++	return clause
+ }
+ 
+ // planTierRuns builds the run list of request over cfg and the scope sc without touching the disk.
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index d0f4bf12c..e10c18119 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -692,6 +692,16 @@ func TestPlanTierRuns(t *testing.T) {
+ 			request: testRequest{targets: []string{"./a", "./b"}},
+ 			exact:   `gate test: no command of tier0 holds {targets} or {test_targets}, so its targets, ./a ./b, reach no tier this call runs; way forward: drop the targets to run tier0 whole, or select tests by a filter after "--" in their place, which fills each command's {args}, as in lym gate test --tier 0 -- <a filter selecting the tests>, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run "lym config gate" from the prime` + roleClause,
+ 		},
++		{
++			name: "explicit targets that no listed tier's command takes, under a runner that hides a passing test's output",
++			mutate: func(cfg *gateslot.Config) {
++				t0 := cfg.Tiers["tier0"]
++				t0.Command, t0.Counter = "dotnet test Slow.csproj {args}", counterVSTest
++				cfg.Tiers["tier0"] = t0
++			},
++			request: testRequest{targets: []string{"Slow"}},
++			exact:   `gate test: no command of tier0 holds {targets} or {test_targets}, so its targets, Slow, reach no tier this call runs; way forward: drop the targets to run tier0 whole, or select tests by a filter after "--" in their place, which fills each command's {args}, as in lym gate test --tier 0 -- <a filter selecting the tests> (add --logger "console;verbosity=detailed" after the filter to see a passing test's own output, which the runner otherwise hides), or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run "lym config gate" from the prime` + roleClause,
++		},
+ 		{
+ 			name: "explicit targets that no listed tier's command takes, and no {args} to filter by",
+ 			mutate: func(cfg *gateslot.Config) {
+diff --git a/internal/gateslot/baseline.go b/internal/gateslot/baseline.go
+index 67b21d3fb..94258479e 100644
+--- a/internal/gateslot/baseline.go
++++ b/internal/gateslot/baseline.go
+@@ -61,6 +61,56 @@ type TierBaseline struct {
+ 	CountsLoweredBy string `json:"counts_lowered_by,omitempty"`
+ 	// CPULoweredBy maps a machine name to the landing commit that last lowered its CPU time, as CountsLoweredBy does.
+ 	CPULoweredBy map[string]string `json:"cpu_lowered_by,omitempty"`
++	// CountsSource holds, per judged count, the measurement that last set or lowered it.
++	CountsSource CountsSource `json:"counts_source,omitzero"`
++	// CPUSource maps a machine name to the measurement that last set or lowered its CPU time.
++	CPUSource map[string]FigureSource `json:"cpu_source,omitempty"`
++	// Landed maps a machine name to the newest landing's measurement of the package there.
++	// It holds one that lowered no figure too.
++	Landed map[string]LandedCost `json:"landed,omitempty"`
++}
++
++// FigureSource says where a figure was measured.
++type FigureSource struct {
++	// Host is the machine the measuring run ran on, and Commit the landing commit of the work it measured.
++	// Either is empty when it is unknown.
++	Host   string `json:"host,omitempty"`
++	Commit string `json:"commit,omitempty"`
++	// At is when the measuring call passed; it is zero when it is unknown.
++	At time.Time `json:"at,omitzero"`
++}
++
++// CountsSource says where each judged count of a baseline was measured.
++// A field is nil for a count no measurement has set or lowered since the record began to keep it.
++type CountsSource struct {
++	Processes    *FigureSource `json:"processes,omitempty"`
++	GitCalls     *FigureSource `json:"git_calls,omitempty"`
++	TmuxServers  *FigureSource `json:"tmux_servers,omitempty"`
++	SleepSeconds *FigureSource `json:"sleep_seconds,omitempty"`
++}
++
++// nameLowered names source for each judged count that after holds lower than before.
++func (s *CountsSource) nameLowered(before, after testcost.Counts, source *FigureSource) {
++	if after.Processes < before.Processes {
++		s.Processes = source
++	}
++	if after.GitCalls < before.GitCalls {
++		s.GitCalls = source
++	}
++	if after.TmuxServers < before.TmuxServers {
++		s.TmuxServers = source
++	}
++	if after.SleepSeconds < before.SleepSeconds {
++		s.SleepSeconds = source
++	}
++}
++
++// LandedCost is what one landing's measurement of a package cost, without its kernel counts.
++type LandedCost struct {
++	FigureSource
++	// LandedAt is when the measured work landed, never before At.
++	LandedAt time.Time `json:"landed_at,omitzero"`
++	testcost.Cost
+ }
+ 
+ // BaselineRaise is a stated rise of one package's cost.
+@@ -151,7 +201,9 @@ func KeepMeasurement(path, slug string, measured []Measurement, now time.Time) e
+ // One with a baseline keeps the lower of the two values of each count and the lower CPU time on the host,
+ // so a baseline follows its package down and never rises by itself.
+ // Judged counts the fold lowers name commit in CountsLoweredBy, and each CPU time it lowers in CPULoweredBy.
+-// A figure set where there was none names no commit, since it replaced no costlier one and may follow a rise.
++// A figure set where there was none names no commit there, since it replaced no costlier one and may follow a rise.
++// Every figure the fold sets or lowers names its measurement, each count in CountsSource and each CPU time in CPUSource.
++// Landed takes the whole measurement, a costlier one included.
+ // A rise of slug or of a task of landed ends, and the measured costs become the package's baselines afresh.
+ // A raised package the measurement lacks is left with no baseline, for a later landing to set.
+ // A package another task's rise still holds stays open, and is left as it is unless a settled task raised it too.
+@@ -176,14 +228,14 @@ func SettleMeasurement(path, slug, commit string, landed []string, now time.Time
+ 			}
+ 		}
+ 		for _, pkg := range slices.Sorted(maps.Keys(packages)) {
+-			foldPackage(&b, pkg, pending.Measurements, slug, commit, landed, now)
++			foldPackage(&b, pkg, pending, slug, commit, landed, now)
+ 		}
+ 		return b
+ 	})
+ }
+ 
+-// foldPackage folds what measurements hold of pkg into its baselines in b, as SettleMeasurement states.
+-func foldPackage(b *PackageBaselines, pkg string, measurements []Measurement, slug, commit string, landed []string, now time.Time) {
++// foldPackage folds what pending holds of pkg into its baselines in b, as SettleMeasurement states.
++func foldPackage(b *PackageBaselines, pkg string, pending PendingMeasurement, slug, commit string, landed []string, now time.Time) {
+ 	entry := b.Packages[pkg]
+ 	var ended *BaselineRaise
+ 	var live []BaselineRaise
+@@ -206,26 +258,39 @@ func foldPackage(b *PackageBaselines, pkg string, measurements []Measurement, sl
+ 	if ended != nil {
+ 		entry.Tiers = nil
+ 	}
+-	for _, measurement := range measurements {
++	for _, measurement := range pending.Measurements {
+ 		cost, measured := measurement.Costs[pkg]
+ 		if !measured {
+ 			continue
+ 		}
++		source := FigureSource{Host: measurement.Host, Commit: commit, At: pending.At}
+ 		current, found := entry.Tiers[measurement.Tier]
+ 		if found {
+ 			counts := lowerCounts(current.Counts, cost.Counts)
+ 			if judgedCounts(counts) != judgedCounts(current.Counts) {
+ 				current.CountsLoweredBy = commit
+ 			}
++			current.CountsSource.nameLowered(current.Counts, counts, &source)
+ 			current.Counts = counts
+ 		} else {
+-			current = TierBaseline{Counts: cost.Counts, RaisedBy: ended}
++			every := CountsSource{Processes: &source, GitCalls: &source, TmuxServers: &source, SleepSeconds: &source}
++			current = TierBaseline{Counts: cost.Counts, RaisedBy: ended, CountsSource: every}
++		}
++		if current.Landed == nil {
++			current.Landed = map[string]LandedCost{}
+ 		}
++		whole := cost
++		whole.Counts = judgedCounts(cost.Counts)
++		current.Landed[measurement.Host] = LandedCost{FigureSource: source, LandedAt: now, Cost: whole}
+ 		if held, ok := current.CPUSeconds[measurement.Host]; !ok || cost.CPUSeconds() < held {
+ 			if current.CPUSeconds == nil {
+ 				current.CPUSeconds = map[string]float64{}
+ 			}
+ 			current.CPUSeconds[measurement.Host] = cost.CPUSeconds()
++			if current.CPUSource == nil {
++				current.CPUSource = map[string]FigureSource{}
++			}
++			current.CPUSource[measurement.Host] = source
+ 			delete(current.CPULoweredBy, measurement.Host)
+ 			if ok && commit != "" {
+ 				if current.CPULoweredBy == nil {
+diff --git a/internal/gateslot/baseline_test.go b/internal/gateslot/baseline_test.go
+index 96ef4cf4e..e7a447952 100644
+--- a/internal/gateslot/baseline_test.go
++++ b/internal/gateslot/baseline_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/google/go-cmp/cmp"
++	"github.com/google/go-cmp/cmp/cmpopts"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
+@@ -120,7 +121,7 @@ func TestPackageBaselines(t *testing.T) {
+ 		if found != step.wantFound {
+ 			t.Fatalf("%s: Of() found = %v; want %v", step.name, found, step.wantFound)
+ 		}
+-		if diff := cmp.Diff(step.want, got); diff != "" {
++		if diff := cmp.Diff(step.want, got, cmpopts.IgnoreFields(gateslot.TierBaseline{}, "CountsSource", "CPUSource", "Landed")); diff != "" {
+ 			t.Errorf("%s: Of() mismatch (-want +got):\n%s", step.name, diff)
+ 		}
+ 	}
+@@ -192,9 +193,16 @@ func TestPackageBaselines(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("a landing names its commit on each figure it lowers, and none on a figure it sets first", func(t *testing.T) {
++	t.Run("a landing names its commit on each figure it sets or lowers, as lowered only on one it lowers", func(t *testing.T) {
+ 		t.Parallel()
+ 		landings := gateslot.BaselinesPath(t.TempDir())
++		from := func(host, commit string) gateslot.FigureSource {
++			return gateslot.FigureSource{Host: host, Commit: commit, At: at}
++		}
++		// counts names the measurement of the git calls and, beside it, the one of every other count.
++		counts := func(gitCalls, others gateslot.FigureSource) gateslot.CountsSource {
++			return gateslot.CountsSource{Processes: &others, GitCalls: &gitCalls, TmuxServers: &others, SleepSeconds: &others}
++		}
+ 		for _, tt := range []struct {
+ 			commit     string
+ 			host       string
+@@ -202,13 +210,25 @@ func TestPackageBaselines(t *testing.T) {
+ 			cost       testcost.Cost
+ 			wantCounts string
+ 			wantCPU    map[string]string
++			// wantCountsFrom and wantCPUFrom are the measurements that last set or lowered the counts and each CPU time.
++			wantCountsFrom gateslot.CountsSource
++			wantCPUFrom    map[string]gateslot.FigureSource
+ 		}{
+-			{commit: "c1", host: "neve", cost: cost(30, 40, 9)},
+-			{commit: "c2", host: "neve", cost: cost(50, 60, 12)},
+-			{commit: "c3", host: "septim", cost: cost(50, 60, 12)},
+-			{commit: "c4", host: "neve", cost: cost(20, 60, 12), wantCounts: "c4"},
+-			{commit: "c5", host: "neve", cost: cost(20, 60, 5), wantCounts: "c4", wantCPU: map[string]string{"neve": "c5"}},
+-			{commit: "c6", host: "neve", raise: true, cost: cost(90, 90, 20)},
++			{commit: "c1", host: "neve", cost: cost(30, 40, 9),
++				wantCountsFrom: counts(from("neve", "c1"), from("neve", "c1")), wantCPUFrom: map[string]gateslot.FigureSource{"neve": from("neve", "c1")}},
++			{commit: "c2", host: "neve", cost: cost(50, 60, 12),
++				wantCountsFrom: counts(from("neve", "c1"), from("neve", "c1")), wantCPUFrom: map[string]gateslot.FigureSource{"neve": from("neve", "c1")}},
++			{commit: "c3", host: "septim", cost: cost(50, 60, 12),
++				wantCountsFrom: counts(from("neve", "c1"), from("neve", "c1")),
++				wantCPUFrom:    map[string]gateslot.FigureSource{"neve": from("neve", "c1"), "septim": from("septim", "c3")}},
++			{commit: "c4", host: "neve", cost: cost(20, 60, 12), wantCounts: "c4",
++				wantCountsFrom: counts(from("neve", "c4"), from("neve", "c1")),
++				wantCPUFrom:    map[string]gateslot.FigureSource{"neve": from("neve", "c1"), "septim": from("septim", "c3")}},
++			{commit: "c5", host: "neve", cost: cost(20, 60, 5), wantCounts: "c4", wantCPU: map[string]string{"neve": "c5"},
++				wantCountsFrom: counts(from("neve", "c4"), from("neve", "c1")),
++				wantCPUFrom:    map[string]gateslot.FigureSource{"neve": from("neve", "c5"), "septim": from("septim", "c3")}},
++			{commit: "c6", host: "neve", raise: true, cost: cost(90, 90, 20),
++				wantCountsFrom: counts(from("neve", "c6"), from("neve", "c6")), wantCPUFrom: map[string]gateslot.FigureSource{"neve": from("neve", "c6")}},
+ 		} {
+ 			if tt.raise {
+ 				if err := gateslot.RaiseBaselines(landings, []string{pkg}, "s1", "a new broad test", at); err != nil {
+@@ -233,6 +253,15 @@ func TestPackageBaselines(t *testing.T) {
+ 			if diff := cmp.Diff(tt.wantCPU, got.CPULoweredBy); diff != "" {
+ 				t.Errorf("CPULoweredBy after landing %s mismatch (-want +got):\n%s", tt.commit, diff)
+ 			}
++			if diff := cmp.Diff(tt.wantCountsFrom, got.CountsSource); diff != "" {
++				t.Errorf("CountsSource after landing %s mismatch (-want +got):\n%s", tt.commit, diff)
++			}
++			if diff := cmp.Diff(tt.wantCPUFrom, got.CPUSource); diff != "" {
++				t.Errorf("CPUSource after landing %s mismatch (-want +got):\n%s", tt.commit, diff)
++			}
++			if diff := cmp.Diff(gateslot.LandedCost{FigureSource: from(tt.host, tt.commit), LandedAt: at, Cost: tt.cost}, got.Landed[tt.host]); diff != "" {
++				t.Errorf("Landed after landing %s mismatch (-want +got):\n%s", tt.commit, diff)
++			}
+ 		}
+ 	})
+ }
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index 5c00c5900..5cb740160 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -12,6 +12,7 @@ import (
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testcost"
+ )
+@@ -103,10 +104,34 @@ type CostOverrun struct {
+ 	// Repeated says the package's re-run measured each of Rises past its allowance again.
+ 	// It is unset when the run alone measured one of them, such as when the re-run judged no cost of the package.
+ 	Repeated bool `json:"repeated,omitempty"`
+-	// LackedCommit is a landing commit that lowered a baseline figure of Rises.
++	// LackedCommit is a landing commit that lowered a count or CPU time baseline of the package.
+ 	// It is set when the parent branch holds that commit and the tree under test lacks it.
+ 	// Such a rise may be only the costlier tests that landing replaced, so merging the parent branch comes first.
+ 	LackedCommit string `json:"lacked_commit,omitempty"`
++	// Origins says, per rise of a finding and in the order of Rises, where the baseline it rose past was measured.
++	// A notice holds none.
++	Origins []RiseOrigin `json:"origins,omitempty"`
++}
++
++// RiseOrigin is where the baseline of one CostRise was measured, and what the newest landing measured of the same figure.
++// The two together tell the change's share of a rise from one the parent branch already carries.
++type RiseOrigin struct {
++	// Measure is the rise's own Measure.
++	Measure string `json:"measure"`
++	// Tier is the tier whose runs the baseline holds: the run's own, or one that covers it.
++	Tier int `json:"tier"`
++	// RunTier is the tier of the run that rose past the baseline.
++	RunTier int `json:"run_tier"`
++	// Source is the measurement that set the baseline.
++	Source FigureSource `json:"source"`
++	// Landed is the newest landing's measurement, nil when the record keeps none that compares with the rise.
++	Landed *LandedFigure `json:"landed,omitempty"`
++}
++
++// LandedFigure is one measure of a package as a landing measured it.
++type LandedFigure struct {
++	FigureSource
++	Value float64 `json:"value"`
+ }
+ 
+ // TestCountRise is one Go test package whose test files declare more tests than they did at the merge base.
+@@ -172,7 +197,7 @@ const (
+ 		"then re-run the same command"
+ 	// budgetLineWayForward is the way forward of the budget line, which may name packages of every kind of finding.
+ 	budgetLineWayForward = "act on each named package's budget finding line: " +
+-		"merge the parent branch first where the line says this branch lacks the landing that set its baseline, " +
++		"merge the parent branch first where the line says this branch lacks a landing that lowered a cost baseline, " +
+ 		"else cut its tests to fewer, broader ones, as PATTERN-test-speed asks, " +
+ 		"or, for a cost or a test count the change must raise, state why with lym gate baseline raise <package> --reason <why>"
+ )
+@@ -252,6 +277,7 @@ func BudgetFindingLine(run string, finding BudgetFinding) string {
+ // It names the package, the machine and each rise with its baseline and allowance.
+ // It says whether the re-run measured each rise again, so a reader tells a repeated rise from a single sample.
+ // For a CPU rise it says that the allowance holds CPUSlackSeconds of slack, so a reader knows noise is allowed for.
++// It names where each baseline was measured and what the newest landing measured, or how to get the parent branch's cost.
+ func CostFindingLine(run string, overrun CostOverrun) string {
+ 	samples := "in its run, and its re-run could not measure every rise again"
+ 	if overrun.Repeated {
+@@ -263,11 +289,63 @@ func CostFindingLine(run string, overrun CostOverrun) string {
+ 	}
+ 	wayForward := costWayForward
+ 	if overrun.LackedCommit != "" {
+-		rises += fmt.Sprintf("; this branch lacks %s, the landing that set that baseline", overrun.LackedCommit)
++		rises += fmt.Sprintf("; this branch lacks %s, a landing that lowered a cost baseline of this package", overrun.LackedCommit)
+ 		wayForward = costMergeWayForward
+ 	}
+-	return fmt.Sprintf("%s%s %s rose past its cost baseline on %s %s: %s; way forward: %s",
+-		budgetFindingPrefix, run, overrun.Package, overrun.Host, samples, rises, wayForward)
++	return fmt.Sprintf("%s%s %s rose past its cost baseline on %s %s: %s%s; way forward: %s",
++		budgetFindingPrefix, run, overrun.Package, overrun.Host, samples, rises, originsText(overrun), wayForward)
++}
++
++// originsText renders overrun's origins as clauses that each open with "; ", empty when it has none.
++// It closes with how to measure the parent branch's cost when the record keeps no landing's figure of a rise.
++func originsText(overrun CostOverrun) string {
++	var text strings.Builder
++	var unmeasured []string
++	runTier := 0
++	for _, origin := range overrun.Origins {
++		fmt.Fprintf(&text, "; the %s baseline was measured in %s%s", origin.Measure, tierKey(origin.Tier), sourceText(origin.Source))
++		if origin.Landed == nil {
++			unmeasured = append(unmeasured, origin.Measure)
++			runTier = origin.RunTier
++			continue
++		}
++		newest := "the newest landing's run"
++		if origin.Measure == CPUMeasure {
++			newest += " on that machine"
++		}
++		fmt.Fprintf(&text, ", and %s measured %s%s", newest, measureText(origin.Landed.Value, 1), sourceText(origin.Landed.FigureSource))
++	}
++	if len(unmeasured) == 0 {
++		return text.String()
++	}
++	machine := ""
++	if slices.Contains(unmeasured, CPUMeasure) {
++		machine = fmt.Sprintf(" on %s, since a CPU time compares only on one machine, "+
++			"with --host local or --host farm as it takes to run there", overrun.Host)
++	}
++	fmt.Fprintf(&text, "; no landing's %s to compare with are recorded, so to tell this change's share from the parent branch's, "+
++		"ask the session of the parent branch to run lym gate test --no-carry --tier %d %s in its worktree%s, "+
++		"and right after that run to read the package's entry in lym gate report, "+
++		"adding --slug <the parent worktree's slug> when it has one, and to check that the entry's cost names that run's host and start",
++		strings.Join(unmeasured, " or "), runTier, overrun.Package, machine)
++	return text.String()
++}
++
++// sourceText renders where source was measured, such as ` on host-a at landing 1a2b3c on 2026-12-01`.
++func sourceText(source FigureSource) string {
++	text := ""
++	if source.Host != "" {
++		text = " on " + source.Host
++	}
++	if source.Commit == "" {
++		text += " at a landing the record does not name"
++	} else {
++		text += " at landing " + source.Commit
++	}
++	if !source.At.IsZero() {
++		text += " on " + source.At.Format(time.DateOnly)
++	}
++	return text
+ }
+ 
+ // RisesText renders rises as one clause per rise, joined by commas.
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 8174bae81..6ab9e1160 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -280,7 +280,10 @@
+ // Counts the fold lowers name the landing commit in `counts_lowered_by`,
+ // and each CPU time it lowers names it per machine in `cpu_lowered_by`,
+ // so a judge can tell a branch that lacks that landing, and may still run the tests it replaced.
+-// A figure set where there was none, such as after a rise, names no commit.
++// A figure set where there was none, such as after a rise, names no commit there.
++// `counts_source` and `cpu_source` name the machine, landing commit and time of every figure's measurement:
++// the first per judged count, and the second per machine,
++// and `landed` keeps per machine the newest landing's whole measurement, so a cost finding can name both.
+ // The sleep time is sampled, so it follows down only past SleepSlack.
+ // RaiseBaselines is the one way up: a stated rise drops a package's baselines and keeps them open for its task.
+ // Each task's rise of a package stands beside the others.
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 169612f98..0d803cd6a 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -213,6 +213,8 @@ type loomCLI struct {
+ 	// parkWait bounds how long start and resume wait for a driver over a halted run to park.
+ 	// Its zero value, which only a hand-populated receiver has, waits not at all.
+ 	parkWait parkWaitSeams
++	// planSlotDeadline is when the slot waits of one verb call's plan checks end, zero until the first one asks.
++	planSlotDeadline time.Time
+ }
+ 
+ // newLoomCLI is the only place production code may build a *loomCLI.
+@@ -236,7 +238,7 @@ func newLoomCLI() *loomCLI {
+ 		_, err := orchcli.NotifyParent(c.location, loomProgram, line)
+ 		return err
+ 	}
+-	c.parkWait = parkWaitSeams{cap: c.parkWaitCap, now: time.Now, sleep: sleepContext}
++	c.parkWait = parkWaitSeams{cap: c.callerWaitCap, now: time.Now, sleep: sleepContext}
+ 	c.spawnGoDriverFrom = func(executable string) (int, error) { return spawnDetachedDrive(c.location, executable) }
+ 	c.spawnGoDriver = func() (int, error) {
+ 		executable, err := selfexec.LymBinary()
+diff --git a/internal/loomcli/joinparts.go b/internal/loomcli/joinparts.go
+index 03c21f3e6..a5fb6510b 100644
+--- a/internal/loomcli/joinparts.go
++++ b/internal/loomcli/joinparts.go
+@@ -12,11 +12,14 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/planglyph"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -116,7 +119,9 @@ func (c *loomCLI) newJoinPartsDeps() (joinPartsDeps, error) {
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			return loomshed.JoinParts(c.env.AnchorPath, c.env.WorktreeRoot, c.env.PlanIndex, pc)
++			// The join loads types once per part, so this call's loads share one wait.
++			index := planglyph.NewQueuedIndex(fabricengine.NewReferenceRule(), hubgeom.GateSlots(c.location), gateslot.WaitDir(c.location.AnchorPath()), c.sharedPlanSlotWait, nil)
++			return loomshed.JoinParts(c.env.AnchorPath, c.env.WorktreeRoot, index, pc)
+ 		},
+ 	}, nil
+ }
+diff --git a/internal/loomcli/parkwait.go b/internal/loomcli/parkwait.go
+index 45196f0e1..58a3978b0 100644
+--- a/internal/loomcli/parkwait.go
++++ b/internal/loomcli/parkwait.go
+@@ -1,5 +1,6 @@
+ // parkwait.go holds the wait `lym loom start` and `lym loom resume` make for a run's driver to park,
+ // and the answer both give while a Go driver waits out a network failure.
++// It also holds how long the calling role's waits last, a plan check's wait for a gate slot included.
+ 
+ package loomcli
+ 
+@@ -15,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomcore"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+@@ -50,17 +52,37 @@ type parkWaiter struct {
+ 	pause time.Duration
+ }
+ 
+-// parkWaitCap is the keep-warm cap of the calling strand's role.
+-// It bounds the park wait because the calling agent blocks on the verb.
++// callerWaitCap is the keep-warm cap of the calling strand's role.
++// It bounds a wait the calling agent blocks on, such as the park wait.
++// It is zero for a role whose engine keeps nothing warm.
+ // A caller that is no strand, such as the operator's shell, gets the resolver's fallback cap, logged at Debug.
+-func (c *loomCLI) parkWaitCap() time.Duration {
++func (c *loomCLI) callerWaitCap() time.Duration {
+ 	answer := shuttleengines.KeepWarm(fabricengine.ConfigDirs(c.location), os.Getenv(agentname.StrandNameEnv))
+ 	if answer.Fallback != nil {
+-		logger.Debug("loom: the park wait takes the fallback keep-warm cap", "cap", answer.Cap, "cause", answer.Fallback)
++		logger.Debug("loom: the verb's wait takes the fallback keep-warm cap", "cap", answer.Cap, "cause", answer.Fallback)
+ 	}
+ 	return answer.Cap
+ }
+ 
++// planSlotWait returns how long one type load of a plan check waits for a gate slot, a duration above zero.
++// It is the keep-warm cap of the calling strand's role, or the default await cap where that role has none.
++func (c *loomCLI) planSlotWait() time.Duration {
++	if waitCap := c.callerWaitCap(); waitCap > 0 {
++		return waitCap
++	}
++	return shuttleengine.DefaultAwaitCap
++}
++
++// sharedPlanSlotWait returns how long the next type load of one verb call waits for a gate slot.
++// The first call starts a budget of one such wait.
++// Each later call returns what is left of that budget, never less than a second, so a free slot is still taken.
++func (c *loomCLI) sharedPlanSlotWait() time.Duration {
++	if c.planSlotDeadline.IsZero() {
++		c.planSlotDeadline = time.Now().Add(c.planSlotWait())
++	}
++	return max(time.Until(c.planSlotDeadline).Round(time.Second), time.Second)
++}
++
+ // newParkWaiter returns the wait of one verb call over seams; noWait makes every attempt refuse at once.
+ func newParkWaiter(seams parkWaitSeams, noWait bool) *parkWaiter {
+ 	return &parkWaiter{seams: seams, noWait: noWait || seams.cap == nil, pause: parkWaitBase}
+diff --git a/internal/loomcli/parkwait_test.go b/internal/loomcli/parkwait_test.go
+index 9f30bb1f1..d391dce5a 100644
+--- a/internal/loomcli/parkwait_test.go
++++ b/internal/loomcli/parkwait_test.go
+@@ -14,6 +14,10 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+@@ -21,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -288,6 +293,42 @@ func TestStartParkWaiter_FollowsTheNoWaitFlag(t *testing.T) {
+ 	}
+ }
+ 
++// TestPlanSlotWait_OnAnEngineKeepingNothingWarm asserts two things for a caller whose keep-warm cap is zero.
++// A plan check still waits for a gate slot, and the loads of one verb call share that wait.
++// It is not parallel, since it sets the strand name in the environment.
++func TestPlanSlotWait_OnAnEngineKeepingNothingWarm(t *testing.T) {
++	tiergate.Require(t, 0)
++	anchor := filepath.Join(t.TempDir(), "wt")
++	location := hubLocationAt(t, anchor, "")
++	hubConfig := configengine.ConfigFile(fabriclayout.BoltDir(location.HubPath), "shuttle")
++	for _, dir := range []string{anchor, filepath.Dir(hubConfig)} {
++		if err := os.MkdirAll(dir, 0o755); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := os.WriteFile(hubConfig, []byte("engine: codex\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	t.Setenv(agentname.StrandNameEnv, "sh:slug:implementer")
++	c := &loomCLI{location: location}
++	// The fallback cap would pass the assertions below without the engine's zero one ever being read.
++	answer := shuttleengines.KeepWarm(fabricengine.ConfigDirs(location), "sh:slug:implementer")
++	if answer.Cap != 0 || answer.Fallback != nil {
++		t.Fatalf("KeepWarm() = %+v; want the zero cap of the codex engine", answer)
++	}
++
++	if got := c.planSlotWait(); got != 250*time.Second {
++		t.Errorf("planSlotWait() = %s; want 4m10s", got)
++	}
++	if got := c.sharedPlanSlotWait(); got != 250*time.Second {
++		t.Errorf("first sharedPlanSlotWait() = %s; want 4m10s", got)
++	}
++	c.planSlotDeadline = time.Now().Add(-time.Minute)
++	if got := c.sharedPlanSlotWait(); got != time.Second {
++		t.Errorf("sharedPlanSlotWait() past its deadline = %s; want 1s", got)
++	}
++}
++
+ // TestSpawnOrAwaitPark asserts that start waits for a driver over a halted run to park and then acts.
+ // It waits for a live driver to write its park marker, then resumes it.
+ // It waits for a run lock or a Go driver's lock to be released, then spawns the run's driver.
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 9134aa404..bbc4e31c2 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -382,7 +382,7 @@ func (c *loomCLI) wireLightweight(location *lymcwd.Location, cwd string) error {
+ 	}
+ 	c.env.RecordEngine = recordEngine
+ 	c.progress = newStageReporter()
+-	c.env.PlanIndex = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), hubgeom.GateSlots(location), gateslot.WaitDir(location.AnchorPath()), c.progress.report)
++	c.env.PlanIndex = planglyph.NewQueuedIndex(fabricengine.NewReferenceRule(), hubgeom.GateSlots(location), gateslot.WaitDir(location.AnchorPath()), c.sharedPlanSlotWait, c.progress.report)
+ 	return nil
+ }
+ 
+@@ -870,7 +870,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 			_, err := orchcli.NotifyParent(location, loomProgram, loomcore.ParentNoticeLine(seedSlug(location.WorktreeName), line))
+ 			return err
+ 		},
+-		PlanIndex: weaverGeom.Index,
++		PlanIndex: planglyph.NewQueuedIndex(fabricengine.NewReferenceRule(), weaverGeom.GateSlots, weaverGeom.GateWaitDir, c.planSlotWait, nil),
+ 		// WeaverRun is filled explicitly, since weaverEntry fails on a nil WeaverRun rather than defaulting it.
+ 		WeaverRun:  weaverengine.Run,
+ 		WeaverDeps: weaverDeps,
+diff --git a/internal/planglyph/callercoverage.go b/internal/planglyph/callercoverage.go
+index db3d7b441..4f577e103 100644
+--- a/internal/planglyph/callercoverage.go
++++ b/internal/planglyph/callercoverage.go
+@@ -85,6 +85,7 @@ func importPathOf(worktreeRoot string, modules []string, dir string) (string, er
+ // A deleted member's reference inside a later card's Edit code is delete-before-reference's, so it is reported as that check's finding and never as caller-uncovered, whether or not an admissible target also covers it.
+ // The walk runs only when a subject exists.
+ // The references are memberReferences' over every Go file that names a subject, so one type load serves both checks.
++// A failed type load adds one informational reference-scan-only finding, whether or not the scan found a reference.
+ func callerCoverageFindings(plan *planparser.Plan, worktreeRoot string, answers map[string]quarry.ResolveResult, partitioned map[string]bool, loader typesLoader) ([]Finding, error) {
+ 	subjects, err := coverageSubjects(plan, worktreeRoot, answers, partitioned)
+ 	if err != nil || len(subjects) == 0 {
+@@ -95,7 +96,7 @@ func callerCoverageFindings(plan *planparser.Plan, worktreeRoot string, answers
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	resolved, nameOnly, err := memberReferences(plan, worktreeRoot, subjects, candidates, loader)
++	resolved, nameOnly, loadErr, err := memberReferences(plan, worktreeRoot, subjects, candidates, loader)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -116,6 +117,9 @@ func callerCoverageFindings(plan *planparser.Plan, worktreeRoot string, answers
+ 	}
+ 
+ 	var findings []Finding
++	if loadErr != nil {
++		findings = append(findings, scanOnlyFinding(loadErr))
++	}
+ 	for i, subject := range subjects {
+ 		for _, file := range sortedFiles(resolved[i]) {
+ 			if lines := uncovered(subject, file, resolved[i][file]); len(lines) > 0 {
+@@ -137,9 +141,10 @@ func callerCoverageFindings(plan *planparser.Plan, worktreeRoot string, answers
+ 
+ // memberReferences returns, per subject, the lines of each Go file in candidates that reference it: resolved, where the reference is typed or resolved by import path, and nameOnly, where a method is matched by its name alone.
+ // References come from a type-checked load through loader where it answers, and from the import-path scan elsewhere: in every file the load did not check, and on each line of a checked file that has an identifier without type information.
+-// A nil loader runs no load, leaving every file to the scan; a load that fails does the same and is never an error.
+-func memberReferences(plan *planparser.Plan, worktreeRoot string, subjects []coverageSubject, candidates []string, loader typesLoader) (resolved, nameOnly []map[string][]int, err error) {
+-	checked, typed, unresolved := loadTypedReferences(plan, worktreeRoot, subjects, candidates, loader)
++// A nil loader runs no load, leaving every file to the scan.
++// A load that fails does the same: loadErr holds its error beside the scan's full answer, and err stays nil.
++func memberReferences(plan *planparser.Plan, worktreeRoot string, subjects []coverageSubject, candidates []string, loader typesLoader) (resolved, nameOnly []map[string][]int, loadErr, err error) {
++	checked, typed, unresolved, loadErr := loadTypedReferences(plan, worktreeRoot, subjects, candidates, loader)
+ 	scanFiles := make([]string, 0, len(candidates))
+ 	for _, file := range candidates {
+ 		if !checked[file] || hasUnresolvedLine(unresolved, file) {
+@@ -148,7 +153,7 @@ func memberReferences(plan *planparser.Plan, worktreeRoot string, subjects []cov
+ 	}
+ 	scanned, err := scanReferences(worktreeRoot, scanFiles, subjects)
+ 	if err != nil {
+-		return nil, nil, err
++		return nil, nil, loadErr, err
+ 	}
+ 
+ 	resolved = make([]map[string][]int, len(subjects))
+@@ -156,7 +161,7 @@ func memberReferences(plan *planparser.Plan, worktreeRoot string, subjects []cov
+ 	for i, subject := range subjects {
+ 		resolved[i], nameOnly[i] = combineReferences(subject, checked, typed[i], unresolved[i], scanned[i])
+ 	}
+-	return resolved, nameOnly, nil
++	return resolved, nameOnly, loadErr, nil
+ }
+ 
+ // combineReferences merges one subject's typed and scanned references into the lines resolved to it and the lines matched by name alone, each by file.
+diff --git a/internal/planglyph/deleteorder.go b/internal/planglyph/deleteorder.go
+index 5147f9f68..8939dbdda 100644
+--- a/internal/planglyph/deleteorder.go
++++ b/internal/planglyph/deleteorder.go
+@@ -227,7 +227,7 @@ func LaterDeleteReferences(plan *planparser.Plan, deleting, later []planparser.C
+ 	}
+ 	subjects := slices.DeleteFunc(allSubjects, func(subject coverageSubject) bool { return !subject.deleted })
+ 	if len(subjects) > 0 {
+-		resolved, nameOnly, err := memberReferences(plan, worktreeRoot, subjects, regionFiles(worktreeRoot, regions), nil)
++		resolved, nameOnly, _, err := memberReferences(plan, worktreeRoot, subjects, regionFiles(worktreeRoot, regions), nil)
+ 		if err != nil {
+ 			return findings, err
+ 		}
+diff --git a/internal/planglyph/doc.go b/internal/planglyph/doc.go
+index 9fd6b1efe..06a0e9c22 100644
+--- a/internal/planglyph/doc.go
++++ b/internal/planglyph/doc.go
+@@ -61,7 +61,10 @@
+ //     a deleted or re-signed member that Go code still references with no admissible card's target covering that code.
+ //     It reports none when plan.Part is set, because the verdict rests on cards outside the part.
+ //     A failed or timed-out types load degrades the plan gate to the scan, never to an error.
+-//     So does a gate slot not held within its bound.
++//     So does a gate slot not held within its bound, and a load that returns no type information.
++//   - reference-scan-only (informational): the plan gate's types load failed,
++//     so the scan alone judged caller-uncovered and delete-before-reference.
++//     It is reported whether or not the scan found a reference, and under a part scope too.
+ //   - delete-target-gone (informational): a Delete target of a pending card that is already absent.
+ //   - handle-name-failed, handle-canonical-collision (both blocking): CanonicalizeHandles,
+ //     a declaration that fails to parse, or two draft handles that canonicalize to the same glyph.
+diff --git a/internal/planglyph/glyphchain_test.go b/internal/planglyph/glyphchain_test.go
+index 8d20fcce8..69f9b7801 100644
+--- a/internal/planglyph/glyphchain_test.go
++++ b/internal/planglyph/glyphchain_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"golang.org/x/tools/go/packages"
+ )
+ 
+ // TestGlyphChain_PlanGate runs each shape row through its legs against its own fixture copy and plan directory.
+@@ -820,6 +821,8 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 		unusableGate bool
+ 		// heldGate validates through a slotted index whose only slot another holder keeps past the index's slot-wait bound.
+ 		heldGate bool
++		// emptyLoad validates through a loader that returns no package and no error.
++		emptyLoad bool
+ 		// partScope validates the plan as one part of a split plan, which reports no caller-uncovered finding.
+ 		partScope bool
+ 		// want lists "<severity> <file>" for every caller-uncovered finding, sorted.
+@@ -845,6 +848,12 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 			heldGate: true,
+ 			want:     []string{"blocking callees/callees_external_test.go", "blocking callees/local.go", "blocking callers/callers.go"},
+ 		},
++		{
++			name:      "a type load that returns no type information leaves the plan to the scan and says so",
++			cards:     []string{deleteCard("callees#Target")},
++			emptyLoad: true,
++			want:      []string{"blocking callees/callees_external_test.go", "blocking callees/local.go", "blocking callers/callers.go"},
++		},
+ 		{
+ 			name:  "delete of a member listed twice",
+ 			cards: []string{deleteCard("callees#Target", "callees#Target")},
+@@ -1086,7 +1095,7 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 					timeout:  time.Minute,
+ 					slots:    heldGatePool(t, root),
+ 					waitDir:  waitDir,
+-					slotWait: 20 * time.Millisecond,
++					slotWait: func() time.Duration { return 20 * time.Millisecond },
+ 					progress: func(stage string) { stages = append(stages, stage) },
+ 				}
+ 				findings, err = index{matcher: fabricengine.NewReferenceRule(), loader: loader}.ValidateFormat(plan, root, nil)
+@@ -1101,12 +1110,20 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 					t.Errorf("ReadWaits after the bounded wait = (%+v, %v); want no records", waits, readErr)
+ 				}
+ 			}
++			if tc.emptyLoad {
++				findings, err = index{matcher: fabricengine.NewReferenceRule(), loader: noPackagesLoader{}}.ValidateFormat(plan, root, nil)
++			}
+ 			if err != nil {
+ 				t.Fatalf("ValidateFormat(...) returned error: %v", err)
+ 			}
+-			var got []string
++			var got, scanOnly []string
+ 			for _, f := range findings {
+ 				switch f.Check {
++				case "reference-scan-only":
++					scanOnly = append(scanOnly, string(f.Severity))
++					if tc.heldGate && !strings.Contains(f.Detail, "no gate slot held within 20ms") {
++						t.Errorf("reference-scan-only detail = %q; want it to name the slot wait that ran out", f.Detail)
++					}
+ 				case "caller-uncovered":
+ 					if want := cmp.Or(tc.subject, "1-card1"); f.Card != want {
+ 						t.Errorf("caller-uncovered attributed to %q; want the subject's card %s", f.Card, want)
+@@ -1119,6 +1136,13 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 					}
+ 				}
+ 			}
++			var wantScanOnly []string
++			if tc.unusableGate || tc.heldGate || tc.emptyLoad {
++				wantScanOnly = []string{"informational"}
++			}
++			if !slices.Equal(scanOnly, wantScanOnly) {
++				t.Errorf("reference-scan-only severities = %q; want %q", scanOnly, wantScanOnly)
++			}
+ 			slices.Sort(got)
+ 			if !slices.Equal(got, tc.want) {
+ 				t.Errorf("caller-uncovered findings = %q; want %q", got, tc.want)
+@@ -1140,6 +1164,13 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 	}
+ }
+ 
++// noPackagesLoader is a types loader whose load succeeds and returns no package.
++type noPackagesLoader struct{}
++
++func (noPackagesLoader) load(string, []string) ([]*packages.Package, error) {
++	return nil, nil
++}
++
+ // unusableGatePool returns a gate-slot pool whose limits come from a hub gate.yaml holding slots: 0,
+ // so every acquire fails without spawning.
+ func unusableGatePool(t *testing.T) *gateslot.Pool {
+diff --git a/internal/planglyph/index.go b/internal/planglyph/index.go
+index 6c7135605..4923f4e11 100644
+--- a/internal/planglyph/index.go
++++ b/internal/planglyph/index.go
+@@ -6,6 +6,7 @@ import (
+ 	"errors"
+ 	"path"
+ 	"slices"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+@@ -23,17 +24,21 @@ var (
+ // The index's format and rework validations run that check;
+ // dispatch validation does not run it.
+ // The index's caller-uncovered type load waits for a slot of slots first, noting the wait in waitDir.
+-// The wait is bounded.
+-// A slot not held within the bound leaves caller-uncovered to the import-path scan, as a failed load does.
++// The wait is bounded at a minute.
++// A slot not held within the bound leaves caller-uncovered to the import-path scan, as a failed load does,
++// and the validation then holds an informational reference-scan-only finding.
+ // A nil slots loads without a slot.
+ // progress receives the name of each stage of the plan gates as it starts; nil drops them.
+ func NewSlottedIndex(matcher planparser.FabricReferenceMatcher, slots *gateslot.Pool, waitDir string, progress planindex.Progress) planindex.Index {
+-	loader := goListLoader{timeout: typesLoadTimeout, progress: progress}
+-	if slots != nil {
+-		loader.slots = slots
+-		loader.waitDir = waitDir
+-		loader.slotWait = typesSlotWait
+-	}
++	return NewQueuedIndex(matcher, slots, waitDir, nil, progress)
++}
++
++// NewQueuedIndex returns the index NewSlottedIndex returns, with the slot wait bounded by what slotWait returns.
++// slotWait is called once per type load that waits for a slot, and never when slots is nil.
++// It returns a duration above zero.
++// A nil slotWait bounds the wait as NewSlottedIndex does.
++func NewQueuedIndex(matcher planparser.FabricReferenceMatcher, slots *gateslot.Pool, waitDir string, slotWait func() time.Duration, progress planindex.Progress) planindex.Index {
++	loader := goListLoader{timeout: typesLoadTimeout, slots: slots, waitDir: waitDir, slotWait: slotWait, progress: progress}
+ 	return index{matcher: matcher, loader: loader, progress: progress}
+ }
+ 
+diff --git a/internal/planglyph/testmain_test.go b/internal/planglyph/testmain_test.go
+index b034b4f97..be13af76e 100644
+--- a/internal/planglyph/testmain_test.go
++++ b/internal/planglyph/testmain_test.go
+@@ -3,26 +3,17 @@
+ package planglyph
+ 
+ import (
+-	"errors"
+ 	"os"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+-	"golang.org/x/tools/go/packages"
+ )
+ 
+-// failingTypesLoader is the types loader of the untagged tier:
+-// it fails without spawning, so every plan gate answers caller-uncovered from its scan.
+-type failingTypesLoader struct{}
+-
+-func (failingTypesLoader) load(string, []string) ([]*packages.Package, error) {
+-	return nil, errors.New("type load disabled in the untagged tier")
+-}
+-
+-// defaultTypesLoader is the types loader this package's tests run the plan gates with,
+-// so an untagged test never spawns go list.
+-var defaultTypesLoader typesLoader = failingTypesLoader{}
++// defaultTypesLoader is the types loader this package's tests run the plan gates with.
++// It is nil, so no type load runs, an untagged test never spawns go list,
++// and every plan gate answers caller-uncovered from its scan.
++var defaultTypesLoader typesLoader
+ 
+ // TestMain sets up the hermetic git environment, then runs the tests under testmain.Main.
+ func TestMain(m *testing.M) {
+diff --git a/internal/planglyph/typesload.go b/internal/planglyph/typesload.go
+index 587d2c1a3..5d1655656 100644
+--- a/internal/planglyph/typesload.go
++++ b/internal/planglyph/typesload.go
+@@ -1,6 +1,6 @@
+ // typesload.go gives the reference computation caller-uncovered and delete-before-reference share its type information: the loader seam, its real go list implementation, and the walk that turns loaded packages into resolved reference lines.
+ // A load that fails or times out is logged and answered by the import-path scan, never by an error.
+-// A load whose gate slot is not held within its bound is answered the same way.
++// A load whose gate slot is not held within its bound, or that returns no type information, is answered the same way.
+ 
+ package planglyph
+ 
+@@ -33,27 +33,51 @@ type typesLoader interface {
+ // typesLoadTimeout bounds one go list load, counted from the moment its slot is held.
+ const typesLoadTimeout = 3 * time.Minute
+ 
+-// typesSlotWait bounds the wait for a gate slot before a slotted load.
+-// Gate test runs can hold every slot for many minutes on a busy machine,
+-// and the import-path scan answers caller-uncovered in the meantime.
++// typesSlotWait bounds the wait for a gate slot of an index whose caller names no bound of its own.
+ const typesSlotWait = time.Minute
+ 
+ // typesLoadSite names the load in its slot holder record and its wait record.
+ const typesLoadSite = "plan gate caller-uncovered"
+ 
+ // goListLoader is the typesLoader that runs go list through go/packages, offline and bounded by timeout.
+-// With a slot pool it waits up to slotWait for a slot before the load and notes the wait in waitDir.
++// With a slot pool it waits up to what slotWait returns for a slot before the load and notes the wait in waitDir.
+ // It then runs the load under the flags of gateslot.HolderEnv.
+ // Without a pool it loads at once.
+ // It names each stage, the slot wait and the go list subprocess included, to progress.
+ type goListLoader struct {
+-	timeout  time.Duration
+-	slots    *gateslot.Pool
+-	waitDir  string
+-	slotWait time.Duration
++	timeout time.Duration
++	slots   *gateslot.Pool
++	waitDir string
++	// slotWait is read once per load, and only by a loader with a pool; nil means typesSlotWait.
++	// The default stays nil so that reflect.DeepEqual finds two equally built loaders equal, which no non-nil func is.
++	slotWait func() time.Duration
+ 	progress planindex.Progress
+ }
+ 
++// scanOnlyCheck is the check ID of the finding that says no type information backed the reference checks.
++const scanOnlyCheck = "reference-scan-only"
++
++// errNoTypeInformation is the error of a type load that succeeds and yields no file with type information.
++var errNoTypeInformation = errors.New("the type load returned no type information")
++
++// scanOnlyFinding returns the informational finding of a plan gate whose type load failed with err.
++// It keeps a plan judged by the weaker scan from reading like one judged by types.
++func scanOnlyFinding(err error) Finding {
++	wayForward := "run the same check again for the typed answer, and when no gate slot was free, " +
++		"wait until lym gate status shows one"
++	if errors.Is(err, errNoTypeInformation) {
++		wayForward = "check that the packages the plan touches build on this machine, " +
++			"since a rerun gives no typed answer while they do not"
++	}
++	return Finding{
++		Check: scanOnlyCheck,
++		Detail: fmt.Sprintf("caller-uncovered and delete-before-reference were judged by the weaker import-path scan, "+
++			"which resolves no types and matches a method by its name alone, because the type load failed: %v; "+
++			"way forward: %s", err, wayForward),
++		Severity: SeverityInformational,
++	}
++}
++
+ // referenceChecksStage names the reference walk over the packages a load returned.
+ const referenceChecksStage = "caller-uncovered and delete-before-reference checks over the loaded packages"
+ 
+@@ -73,9 +97,13 @@ func (l goListLoader) load(root string, dirs []string) ([]*packages.Package, err
+ 
+ 	var lease *gateslot.Lease
+ 	if l.slots != nil {
+-		l.progress.Report(fmt.Sprintf("caller-uncovered type load: waiting up to %s for a gate slot", l.slotWait))
++		wait := typesSlotWait
++		if l.slotWait != nil {
++			wait = l.slotWait()
++		}
++		l.progress.Report(fmt.Sprintf("caller-uncovered type load: waiting up to %s for a gate slot", wait))
+ 		var err error
+-		lease, err = l.acquireSlot(root)
++		lease, err = l.acquireSlot(root, wait)
+ 		if err != nil {
+ 			logger.Warn("planglyph: gate slot for caller-uncovered not acquired", "worktree_root", root, "error", err)
+ 			l.progress.Report(scanStage(err))
+@@ -139,11 +167,11 @@ func (l goListLoader) loadEnv(lease *gateslot.Lease) ([]string, error) {
+ 	return gateslot.HolderEnv(env, lease, limits.Tier0Parallel), nil
+ }
+ 
+-// acquireSlot waits up to the loader's slotWait for a slot for a load over root.
++// acquireSlot waits up to bound for a slot for a load over root.
+ // It keeps a wait record in the loader's waitDir until the acquire returns, held or failed.
+ // A wait past the bound is an error naming it.
+ // A wait record that cannot be written is logged and skipped, since it only feeds the status display.
+-func (l goListLoader) acquireSlot(root string) (*gateslot.Lease, error) {
++func (l goListLoader) acquireSlot(root string, bound time.Duration) (*gateslot.Lease, error) {
+ 	if l.waitDir != "" {
+ 		waitPath, err := gateslot.WriteWait(l.waitDir, gateslot.Wait{Site: typesLoadSite, PID: os.Getpid(), Started: time.Now()})
+ 		if err != nil {
+@@ -152,11 +180,11 @@ func (l goListLoader) acquireSlot(root string) (*gateslot.Lease, error) {
+ 			defer os.Remove(waitPath)
+ 		}
+ 	}
+-	ctx, cancel := context.WithTimeout(context.Background(), l.slotWait)
++	ctx, cancel := context.WithTimeout(context.Background(), bound)
+ 	defer cancel()
+ 	lease, err := l.slots.Acquire(ctx, gateslot.Holder{Worktree: root, Site: typesLoadSite})
+ 	if errors.Is(err, context.DeadlineExceeded) {
+-		return nil, fmt.Errorf("no gate slot held within %s: %w", l.slotWait, err)
++		return nil, fmt.Errorf("no gate slot held within %s: %w", bound, err)
+ 	}
+ 	if err != nil {
+ 		return nil, fmt.Errorf("acquire a gate slot: %w", err)
+@@ -167,13 +195,15 @@ func (l goListLoader) acquireSlot(root string) (*gateslot.Lease, error) {
+ // loadTypedReferences loads the packages that can hold a subject's references and returns, from them, the checked files and the typed and unresolved references per subject.
+ // The load covers the directories of candidates plus each subject's declaring directory, less every directory inside a nested module, since it runs from the root module.
+ // It is skipped, with no loader called, when loader is nil, root holds no go.mod or no directory is left.
+-// A failed load is logged by the loader and leaves everything empty.
+-func loadTypedReferences(plan *planparser.Plan, root string, subjects []coverageSubject, candidates []string, loader typesLoader) (checked map[string]bool, typed, unresolved []map[string][]int) {
++// A failed load is logged by the loader and leaves everything empty; loadErr is its error, nil for a skipped load.
++// A load that yields no file with type information has failed too.
++func loadTypedReferences(plan *planparser.Plan, root string, subjects []coverageSubject, candidates []string, loader typesLoader) (checked map[string]bool, typed, unresolved []map[string][]int, loadErr error) {
++	checked, typed, unresolved = typedReferences(nil, root, subjects)
+ 	if loader == nil {
+-		return typedReferences(nil, root, subjects)
++		return checked, typed, unresolved, nil
+ 	}
+ 	if _, err := os.Stat(filepath.Join(root, "go.mod")); err != nil {
+-		return typedReferences(nil, root, subjects)
++		return checked, typed, unresolved, nil
+ 	}
+ 
+ 	modules := planparser.NestedModules(plan, 0, root)
+@@ -191,15 +221,20 @@ func loadTypedReferences(plan *planparser.Plan, root string, subjects []coverage
+ 		}
+ 	}
+ 	if len(dirs) == 0 {
+-		return typedReferences(nil, root, subjects)
++		return checked, typed, unresolved, nil
+ 	}
+ 	sort.Strings(dirs)
+ 
+ 	loaded, err := loader.load(root, dirs)
+ 	if err != nil {
+-		return typedReferences(nil, root, subjects)
++		return checked, typed, unresolved, err
++	}
++	checked, typed, unresolved = typedReferences(loaded, root, subjects)
++	if len(checked) == 0 {
++		err = errNoTypeInformation
++		logger.Warn("planglyph: go list for caller-uncovered checked no file", "worktree_root", root, "packages", len(loaded), "error", err)
+ 	}
+-	return typedReferences(loaded, root, subjects)
++	return checked, typed, unresolved, err
+ }
+ 
+ // typedReferences walks the syntax of every loaded package that carries types info.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index a773ac6de..114e67fee 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -394,6 +394,9 @@ and the CPU time of the binary and the children it waited for, which depends on
+ - A baseline names the landing commit that last lowered its counts, and each machine's CPU time.
+   A touched package's cost finding on a branch that lacks such a landing, which its parent branch holds, names the commit.
+   Its way forward is to merge the parent branch, ahead of cutting tests or stating a rise.
++- A cost finding names the machine, landing and day each baseline was measured, and what the newest landing measured,
++  so an agent tells its change's share of a rise from what the parent branch already carries.
++  With no such figure recorded, it says how the parent branch's session measures one.
+ - A CPU time still past its allowance in a re-run on the gate's own machine confirms nothing
+   when other work kept half that machine's CPU time busy around the re-run.
+   It passes with a notice, the run record keeps it apart, and the run's pass is not carried.
