@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:48:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:48:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T27 cut-landing-pr-config
+
+- 12-23 15:48 board-write by ly:orch: changed T27 cut-landing-pr-config: body, because fault study verdict: keep D2 with two additions
 
 ## T26 cut-landing-gate-queue
 
