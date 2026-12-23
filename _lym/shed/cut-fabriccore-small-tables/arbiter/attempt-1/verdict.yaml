@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  F4 was the only finding left open, and it asks whether the decision record's D7, with the change description's list of removed tests, is enough without a measured cause on each Loosened-Check line.
+  It is. D7 lists what goes and what is cut to a row per outcome, D2 lets a narrow test go with its assertion unreplaced unless it alone guards a named risk, and D1 says the deletion is the design.
+  The review rubric itself says to leave such removals in place when the record asks for them and no reachable figure names a cause.
+  The driver checks that 9dd1a2bb8 dropped, the lock and field checks of the cleanup and remote-sweep walks, are back in 66f77bf2b, and 413e42866 makes the shared driver fail on a refusal.
+  The change description names each test removed whole, with what covers it now or what is left untested.
+  The ruling leaves no fixer work. The round has no BLOCKING finding, the fixer reports F1 to F3 and F5 to F8 fixed, and the last gate run, at 17:29:47 after the last commit, passed 2031 of 2031.
+  No second review round reads the fixes. The fixer reports a red check for each, except the part of F7 that drops the phase of a failed read.
+verbs:
+  - |-
+    lym loom circling accept cut-fabriccore-small-tables --why "F4 ruled: the decision record's D1, D2 and D7 ask for these removals and are their cause; with the change description's lists they stand in place of a measured cause, and no trailer is added. The ruling leaves no fixer work, round 1 has no BLOCKING finding, F1 to F3 and F5 to F8 are fixed, and the gate is green on the fixed tree."
+rulings:
+  - finding: F4
+    call: |-
+      Accept the gap: the removals stay, since D1, D2 and D7 ask for them, and those decisions with the change description's lists stand in place of a measured cause; no Loosened-Check line is added.
