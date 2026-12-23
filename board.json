@@ -634,9 +634,12 @@
         "gate-outputs-agents-guess-at"
       ],
       "touches": [
-        "internal/gatecli",
-        "docs/research/reed/typing-lag",
-        "docs/gate-farm.md"
+        "internal/gatecli/farmroute.go",
+        "internal/gatecli/counterkinds.go",
+        "internal/gatecli/counters.go",
+        "internal/gatecli/tierrun.go",
+        "internal/gatecli/farmdoc.go",
+        "docs/research/reed/typing-lag"
       ],
       "isolated": false,
       "brief": "A landing gate waits 40 to 56 seconds after the farm part, mostly for tests the farm cannot run",
