@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:10:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:12:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## session-windows-and-env
+
+- 12-23 15:12 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: keep OperatorLaunch as it is. The switch replaces scribe's LYM_STRAND_NAME check, which never silenced the operator's own session, and that session gets no skill list from lym. The fixer only names lym claude run and lym claude login as left out in the third section of _lym/landing/summary.md; no code change. The round also re-reviews the fix to F1.
+- 12-23 13:53 run-start by ly:DOBBY: started the run's first pass
+- 12-23 13:53 board-write by ly:orch: changed T13 session-windows-and-env: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
+- 12-23 13:52 board-write by ly:orch: changed T13 session-windows-and-env: profile none → light, because three small changes
 
 ## compact-keeps-nothing-twice
 
@@ -259,12 +266,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
 - 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
-
-## session-windows-and-env
-
-- 12-23 13:53 run-start by ly:DOBBY: started the run's first pass
-- 12-23 13:53 board-write by ly:orch: changed T13 session-windows-and-env: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 13:52 board-write by ly:orch: changed T13 session-windows-and-env: profile none → light, because three small changes
 
 ## T3 scribe-skill-switch
 
