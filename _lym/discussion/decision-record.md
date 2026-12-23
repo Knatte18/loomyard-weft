@@ -34,3 +34,9 @@ Cover that way to origin too, or report to the parent that it stays open.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-da4555 -->
+- Ruled by arbiter on 2026-12-23, on finding F11, at round 1 at Code-Bouncer of run secret-files-in-code-commits: Accept the gap: an agent's own plain \`git push\` stays unchecked in this task, as the change description reports; the task run-agents-push-through-lym closes it, and nothing in the diff changes.
+<!-- /lym:ruling arbiter-r1-da4555 -->
