@@ -1,0 +1,16 @@
+{
+  "slug": "cut-landing-pr-c-followup-fb9ab2",
+  "handle": "T4",
+  "title": "tmuxrec: remove the session-ends recording that no test outside the package plays",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0927a53238f69d6d9478e87b5dbc6ec01a560c9a",
+  "landing_time": "2026-12-23T20:20:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
