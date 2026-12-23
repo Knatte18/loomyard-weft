@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-23T18:10:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## card-gate-stale-fixer-reply
+
+- 12-23 18:10 run-start by ly:DOBBY: started the run's first pass
+- 12-23 17:38 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: labels, because Webster is removed; Weaver runs the card gate now
+- 12-23 15:31 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change the webster packages, which remove-webster deletes; repair nothing in code about to go
+- 12-23 13:52 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change internal/websterengine
+
 ## farm-skips-run-beside-farm
 
 - 12-23 18:10 run-start by ly:DOBBY: started the run's first pass
@@ -144,12 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:40 board-write by ly:orch: changed T9 rewrite-trial: released, status draft → none, because operator said start T9
 - 12-23 17:38 board-write by ly:orch: changed T9 rewrite-trial: body, brief, title, touches, because operator asked to try the rewrite on one package first
 - 12-23 17:38 board-write by ly:orch: created T9 rewrite-trial (task)
-
-## T8 card-gate-stale-fixer-reply
-
-- 12-23 17:38 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: labels, because Webster is removed; Weaver runs the card gate now
-- 12-23 15:31 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change the webster packages, which remove-webster deletes; repair nothing in code about to go
-- 12-23 13:52 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change internal/websterengine
 
 ## landing-solo-paths-and-outage
 
