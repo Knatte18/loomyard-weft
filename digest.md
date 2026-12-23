@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:39:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:39:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## beam-starts-pr-off
+## T3 beam-starts-pr-off
 
+- 12-23 18:39 board-write by ly:orch: changed T3 beam-starts-pr-off: released, because A small change that stops mail to colleagues, asked for by the operator
 - 12-23 18:39 run-start by ly:DOBBY: started the run's first pass
 - 12-23 18:39 board-write by ly:orch: changed T3 beam-starts-pr-off: released, status draft → none, because The operator asked for the change
 - 12-23 18:39 board-write by ly:orch: created T3 beam-starts-pr-off (task), because The operator asked for it 2026-12-23: a colleague got about 70 mails from task pull requests in a shared repository
