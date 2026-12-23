@@ -1,0 +1,16 @@
+{
+  "slug": "cut-landing-pr-config",
+  "handle": "T27",
+  "title": "landingshed: trim the pull-request, description and config tests and move the notice's key choice",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3633f5605cd17ac0a382c8bd31cd1f8a1d2accc6",
+  "landing_time": "2026-12-23T19:41:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
