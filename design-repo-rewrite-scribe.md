@@ -1,6 +1,6 @@
 # Rewrite the repository's comments and docs
 
-`repo-rewrite-scribe` · Task · enhancement, docs · draft
+`repo-rewrite-scribe` · Task · enhancement, docs
 
 Depends on: [`rewrite-pilot-2`](design-rewrite-pilot-2.md), [`peer-join-once`](design-peer-join-once.md), [`raw-push-way-forward`](design-raw-push-way-forward.md)
 
