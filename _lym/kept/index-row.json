@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-trial-rest",
+  "handle": "T2",
+  "title": "Finish the comment rewrite pilot: short again with the new points, then long",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "37802ef94488e8fb77234b9e33d0de7d3b6222db",
+  "landing_time": "2026-12-24T12:07:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
