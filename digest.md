@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:21:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:21:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-machines
+
+- 12-24 22:21 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-24 14:55 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-24 14:41 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-24 13:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## rewrite-part-5
 
@@ -265,12 +272,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 project-max-runs
 
 - 12-24 14:56 board-write by ly:orch: created F1 project-max-runs (note), because The operator wished for a project with at most two runs on 2026-12-24, and lym has no such limit
-
-## peer-machines
-
-- 12-24 14:55 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:41 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 13:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## peer-join-once
 
