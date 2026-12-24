@@ -1,0 +1,26 @@
+# A rewrite commits broken layout, and its leads copy every prompt out
+
+`rewrite-check-layout` · Task · bug, tools · draft
+
+## What was seen
+
+The second pilot of the comment rewrite, `rewrite-pilot-2`, ran on 2026-12-24 over four packages.
+
+- `lym rewrite check` passed 7 files that gofmt then had to repair, 6 from Haiku and 1 from Sonnet.
+  Two had an edited code line, such as `seed :=func(`, one had a comment that lost its indentation,
+  and four had struct fields out of line after a comment was removed.
+- `CommentsOnly` in `internal/rewriteengine/comments.go` compares the tokens of a Go file, so a change of layout alone passes.
+- The leads were 62 % of the pilot's cost, $6.93 of $11.18.
+  Each lead writes the whole prompt of every worker and reviewer out again, and reads it back at each later step.
+
+## Workaround used
+
+The pilot's coordinator ran gofmt on the changed files before the commit.
+
+## Expected
+
+- No file with broken layout is committed by a rewrite, and no lead or worker has to remember a step for it.
+  Removing a comment may change the alignment beside it, so a layout change that the language's formatter makes is right.
+- The same holds for the other languages `readerOf` reads, as far as the hub has a formatter for them.
+- A lead starts a worker or reviewer with a short prompt that names where the full one stands.
+  `check` still finds the agent by its opening line, and still fails a block whose agent did not read its full prompt.

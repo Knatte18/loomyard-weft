@@ -316,6 +316,33 @@
       "released": "2026-12-24T13:51:18Z",
       "profile": "solid",
       "project": "peer-machines"
+    },
+    {
+      "id": 3318,
+      "handle": "T5",
+      "slug": "rewrite-check-layout",
+      "title": "A rewrite commits broken layout, and its leads copy every prompt out",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "tools"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/rewriteengine",
+        "internal/rewritecli",
+        "contracts/specs/rewrite-coordinator-spec.md",
+        "contracts/stencils/rewrite"
+      ],
+      "isolated": false,
+      "brief": "lym rewrite check compares tokens only, so gofmt had to repair 7 files; shorter prompts would cut the leads cost",
+      "body": "## What was seen\n\nThe second pilot of the comment rewrite, `rewrite-pilot-2`, ran on 2026-12-24 over four packages.\n\n- `lym rewrite check` passed 7 files that gofmt then had to repair, 6 from Haiku and 1 from Sonnet.\n  Two had an edited code line, such as `seed :=func(`, one had a comment that lost its indentation,\n  and four had struct fields out of line after a comment was removed.\n- `CommentsOnly` in `internal/rewriteengine/comments.go` compares the tokens of a Go file, so a change of layout alone passes.\n- The leads were 62 % of the pilot's cost, $6.93 of $11.18.\n  Each lead writes the whole prompt of every worker and reviewer out again, and reads it back at each later step.\n\n## Workaround used\n\nThe pilot's coordinator ran gofmt on the changed files before the commit.\n\n## Expected\n\n- No file with broken layout is committed by a rewrite, and no lead or worker has to remember a step for it.\n  Removing a comment may change the alignment beside it, so a layout change that the language's formatter makes is right.\n- The same holds for the other languages `readerOf` reads, as far as the hub has a formatter for them.\n- A lead starts a worker or reviewer with a short prompt that names where the full one stands.\n  `check` still finds the agent by its opening line, and still fails a block whose agent did not read its full prompt.\n",
+      "status": "draft",
+      "created": "2026-12-24T13:58:56Z",
+      "revised": "2026-12-24T13:58:56Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
