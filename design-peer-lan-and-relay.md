@@ -1,6 +1,6 @@
 # Find opted-in machines on the local network, and relay between two peers of one machine
 
-`peer-lan-and-relay` · Task · feature, farm, heddle, docs · running · Code-Bouncer
+`peer-lan-and-relay` · Task · feature, farm, heddle, docs · running · Drift-Recheck
 
 Decision record: [Sketch](decision-peer-lan-and-relay.md)
 
