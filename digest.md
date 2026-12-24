@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:59:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:00:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raw-push-way-forward
+
+- 12-24 14:00 run-start by ly:DOBBY: started the run's first pass
+- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: released, status draft → none, because triage of note raw-push-way-forward: a triaged darn task with its waits set, no feature label and no operator hold
+- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: depends_on, because triage of note raw-push-way-forward: the waits its listing item names
+- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note raw-push-way-forward: a bug note becomes a darn task (entry-types), solid as a wide change over four packages
+- 12-24 08:59 board-write by ly:orch: created B1 raw-push-way-forward (note), because board tidy 20261224T085734Z found it in the landing message of cba53f339, and the search on main confirms the texts
 
 ## T6 pilot-comment-contradictions
 
@@ -61,7 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: released, status draft → none, because triage release: no feature label and no operator hold
 - 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
 - 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
-- 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
 
 ## farm-hub-one-switch
 
@@ -187,13 +194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: depends_on, because the waits the triage line names for note fork-git-audit-by-result
 - 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note fork-git-audit-by-result: a bug becomes a darn task; solid because it changes what a safety audit of review forks lets through
 - 12-23 17:51 board-write by ly:orch: created B1 fork-git-audit-by-result (note), because two false halts within 15 minutes, in retro-reads-every-account and secret-files-in-code-commits
-
-## T3 raw-push-way-forward
-
-- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: released, status draft → none, because triage of note raw-push-way-forward: a triaged darn task with its waits set, no feature label and no operator hold
-- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: depends_on, because triage of note raw-push-way-forward: the waits its listing item names
-- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note raw-push-way-forward: a bug note becomes a darn task (entry-types), solid as a wide change over four packages
-- 12-24 08:59 board-write by ly:orch: created B1 raw-push-way-forward (note), because board tidy 20261224T085734Z found it in the landing message of cba53f339, and the search on main confirms the texts
 
 ## F1 farm-skips-run-a62884-decisions
 
