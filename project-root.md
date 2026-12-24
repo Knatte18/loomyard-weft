@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-24 22:22 UTC; every age below is as of then.
+Rendered 2026-12-24 22:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -21,7 +21,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Call the autonomy modes auto off, auto on and full auto**<br>• Full auto means auto on while the operator is away; names in texts and messages only | [`auto-mode-names`](design-auto-mode-names.md) | darn · light | T7 |  |  | 0m<br>0m | heddle, orch |
+| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | T7 |  |  | 1m<br>0m | heddle, orch |
 
 ## Operator steps (1)
 

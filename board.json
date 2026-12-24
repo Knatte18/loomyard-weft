@@ -557,7 +557,7 @@
       "id": 3332,
       "handle": "T3",
       "slug": "auto-mode-names",
-      "title": "Call the autonomy modes auto off, auto on and full auto",
+      "title": "Rename the autonomy levels to off and on in code and config, with full auto for on while away",
       "kind": "task",
       "labels": [
         "enhancement",
@@ -570,18 +570,29 @@
         "repo-rewrite-scribe"
       ],
       "touches": [
+        "internal/dobbyengine",
+        "internal/stopclass",
+        "internal/beamcli",
+        "internal/relayengine",
+        "internal/autonomyengine",
+        "internal/hubgeom",
+        "internal/hubreconcile",
         "internal/heddleengine",
+        "internal/boardcli",
+        "internal/configreg",
+        "internal/configsync",
         "contracts/orchrole",
-        "docs/overview.md",
-        "internal/beamcli"
+        "contracts/stencils/autonomy",
+        "pattern",
+        "docs"
       ],
       "isolated": false,
-      "brief": "Full auto means auto on while the operator is away; names in texts and messages only",
-      "body": "## Aim\n\nThe names the operator reads for the autonomy modes say what each mode is.\n\n## Operator decision (2026-12-24)\n\n| Name | What it is |\n|---|---|\n| auto off | the auto button is off: `beam.autonomy` is `halts` |\n| auto on | the auto button is on: `beam.autonomy` is `full` |\n| full auto | auto on and the operator is away: the most automatic mode there is |\n\n\"Full auto\" for the `full` level alone is misleading, since the orch still asks the operator while they are present.\nThere is no third level any more; the old `off` is gone.\n\n## What to change\n\n- lym's glossary, both the full one and the core list: the entries `autonomy`, `halts` and `full autonomy` take these names,\n  and \"full auto\" and \"auto full\" are no longer given as names of the `full` level.\n  `halts` no longer refuses \"off\" as a word for it.\n- Every text that uses \"full auto\" or \"full autonomy\" for the `full` level: the orch role's files, `docs/overview.md`, help texts and messages.\n  Say \"auto on\" where the level is meant, and \"full auto\" only where the operator is also away.\n- Text the operator reads about the auto button says \"auto on\" and \"auto off\".\n\n## What stays\n\n- The config key `beam.autonomy`, its values `halts` and `full`, the `lym` verbs, the Go names and the PATTERN ids.\n- What each mode does.\n- The two buttons on the status bar, auto and away.\n",
+      "brief": "halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away",
+      "body": "## Aim\n\nThe autonomy modes have one set of names, the same in code, config, messages and docs.\nToday the button says auto, the config says `halts` and `full`, and people say \"full auto\".\n\n## Operator decision (2026-12-24)\n\n| Name | What it is | Today |\n|---|---|---|\n| auto off | the auto button is off: `beam.autonomy: off` | `halts` |\n| auto on | the auto button is on: `beam.autonomy: on` | `full` |\n| full auto | auto on and the operator is away: the most automatic mode there is | no name |\n\n\"Full auto\" for the `full` level alone is misleading, since the orch still asks the operator while they are present.\nThe names go into the code, not only into the texts.\n\n## What to change\n\n- The level values `halts` and `full` become `off` and `on`, in `internal/stopclass`, the config key `beam.autonomy`,\n  the cells of `beam.autonomy_cells` such as `cancel@full`, a task's `run_settings`, and every verb's input and output.\n- The Go names follow: `LevelHalts` and `AutonomyHalts` become `LevelOff` and `AutonomyOff`, `LevelFull` and `AutonomyFull` become `LevelOn` and `AutonomyOn`.\n- The autonomy table's two columns, the orch role's files, the stencils, the PATTERN entries, the docs, help texts and messages.\n- The glossary, full and core: `auto off`, `auto on` and `full auto` replace `halts` and `full autonomy`,\n  and `halts`, `full autonomy` and \"auto full\" stand there as words not to use.\n- \"Full auto\" is said only where the operator is also away. It is no stored value: it follows from the level and the away mark.\n\nDo the rename by script, and read each hit of the plain words `halts` and `full` by itself: most of them mean something else, such as a run that halts.\n\n## Config that is already stored\n\n- A hub's config, a beam's config and a board entry's `run_settings` may hold the old values, also in hubs on other machines and in hubs not reconciled for a while.\n  Reading an old value gives the same mode as today, and the config reconcile rewrites it.\n  A deploy never turns auto off or on in a hub.\n- `off` was once a level of its own, dropped since: `removedAutonomyLevels` in `internal/dobbyengine/autonomycells.go`\n  and the fold in `autonomyfold.go` drop a cell at it.\n  A stored `@off` cell from that time must not come to life as a cell of the new `off`.\n  Say in the change description how the two are told apart.\n- `on` and `off` are read as booleans by some YAML readers. Write them so that lym's own reader takes them as text, with a test.\n\n## What stays\n\n- What each mode does, and which steps each gives the orch.\n- The two buttons on the status bar, auto and away.\n- `docs/research` and `docs/benchmarks`, which are records.\n\n## Order\n\nThis is a rename, so nothing else runs while it does: it waits for every task released before it,\nand a task made before it lands waits for it.\n",
       "created": "2026-12-24T22:21:58Z",
-      "revised": "2026-12-24T22:21:58Z",
+      "revised": "2026-12-24T22:23:09Z",
       "released": "2026-12-24T22:22:00Z",
-      "profile": "light"
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
