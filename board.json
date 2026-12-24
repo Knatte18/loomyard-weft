@@ -754,7 +754,7 @@
       "isolated": false,
       "brief": "The dobby starts a run seconds before the board shows it, and a draft set in that gap is written over",
       "body": "## What was seen\n\nOn 2026-12-24 four released tasks, `rewrite-part-5` to `rewrite-part-8`, were set back to `draft` with `lym board set-status`.\nThe dobby had started each run's first pass 14 to 25 seconds earlier.\nThe board had no run status on them yet, so each call answered `{\"ok\":true}` and the entries showed `[draft]`.\nThe runs went on, wrote their own status over the draft, and three of them reached their first agent.\nThe orch had told the operator that the four were held back.\n\n## Workaround used\n\n`lym tender pause \u003cslug\u003e --hold` on each run, once the status showed that they were running.\n\n## Expected\n\n- `set-status` to `draft` on an entry whose run has started, or is being started, refuses and names the way forward, such as the pause.\n- A start that has not yet made its worktree may instead give way to the draft. In no case does the call answer ok while the run goes on.\n",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-24T14:49:11Z",
       "revised": "2026-12-24T14:50:39Z",
       "released": "2026-12-24T14:50:48Z",
