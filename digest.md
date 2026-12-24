@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:07:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:07:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 wsl-lan-announce
+
+- 12-24 14:07 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
+- 12-24 13:39 board-write by ly:triage: changed T4 wsl-lan-announce: handle E2 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Lone note wsl-lan-announce: an enhancement becomes a darn task (entry-types); solid, as it changes the Windows setup script and what a machine announces on the network
+- 12-24 13:39 board-write by ly:orch: created E2 wsl-lan-announce (note), because The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does
 
 ## T7 repo-rewrite-scribe
 
@@ -39,11 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-machines
 
 - 12-24 13:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T4 wsl-lan-announce
-
-- 12-24 13:39 board-write by ly:triage: changed T4 wsl-lan-announce: handle E2 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Lone note wsl-lan-announce: an enhancement becomes a darn task (entry-types); solid, as it changes the Windows setup script and what a machine announces on the network
-- 12-24 13:39 board-write by ly:orch: created E2 wsl-lan-announce (note), because The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does
 
 ## gate-no-go-package
 
