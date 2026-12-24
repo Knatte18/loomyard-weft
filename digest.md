@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:23:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:26:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 farm-peer-join
