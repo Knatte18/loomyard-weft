@@ -1,6 +1,6 @@
 # Name the scribe Rust skills in the Rust preset
 
-`rust-preset-skills` · Task · enhancement, profiles, docs · running · Code-Burler-Review
+`rust-preset-skills` · Task · enhancement, profiles, docs · running · Code-Burler-Fix
 
 ## What was seen
 
