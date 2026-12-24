@@ -173,4 +173,11 @@ Rationale: The board entry has the run correct false comments and change no code
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - kwinplace-doc-homes-paragraph-incomplete (class design, severity MEDIUM, open in rounds 1)
+  - setsparse-open-map-value-ignores-shapes (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
