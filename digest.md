@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:10:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:21:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 repo-rewrite-scribe
@@ -734,36 +734,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:33 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:33 board-write by ly:orch: changed T7 repo-rewrite: handle S1 → T7, kind note → task, recipe none → raddle, released, because the operator approved the release and answered that the tool is for text only (2026-12-23); the record is cut to that
 - 12-23 14:33 board-write by ly:orch: changed S1 repo-rewrite: body, brief, issues, labels, record_body_sha256; replaced the decision record of S1 repo-rewrite, because the operator said on 2026-12-23 that the tool is for text only and never for code; the lint findings and issue 536 move to their own entry
-- 12-23 14:13 board-write by ly:orch: changed S1 repo-rewrite: brief, title, because The operator said on 2026-12-23 that the title is wrong: the entry builds the tool and rewrites no repository
 
 ## dobby-pass-wave-c21aa2-decisions
 
 - 12-23 14:27 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:16 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:16 settle by ly:orch: resume, because The existing spawn test became a two-row table to cover the hosted pusher start; its one subtest call is the whole rise from 59 to 60, and no test failed
-- 12-23 14:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 14:16 settle by ly:orch: goto Finalize, because The existing spawn test became a two-row table to cover the hosted pusher start; its one subtest call is the whole rise from 59 to 60, and no test failed
-- 12-23 14:15 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:15 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 14:12 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-23 14:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## T7 peer-one-opt-in
-
-- 12-23 14:20 board-write by operator: removed T7 peer-one-opt-in
-- 12-23 14:19 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:19 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:19 board-write by operator: changed T7 peer-one-opt-in: status running · Raddle-File → done
-- 12-23 14:19 settle by ly:RELAY: relayed ly:orch's answer to question #11063 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
-- 12-23 14:18 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:17 settle by ly:RELAY: relayed ly:orch's answer to question #10987 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
-
-## merge-in-landing-old-commit
-
-- 12-23 14:11 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
+- 12-24 14:21 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-24 14:00 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T32 rust-preset-skills; removed T9 gate-no-go-package
 - 12-24 13:51 board-write by ly:orch: changed P1 peer-machines: status none → none; changed T4 wsl-lan-announce: released, status draft → none, because Draft offer 83c2ce3a6c1d (mail #11342): the one draft member wsl-lan-announce holds no operator hold, no wait on a machine and no feature label; it already waits on peer-join-once, the only task it overlaps
 - 12-24 13:40 settle by ly:triage: the triage agent settled its line: tasks made: `wsl-lan-announce` (`wsl-lan-announce`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made wsl-lan-announce a draft darn task with profile solid (now T4), keeping its wait on peer-join-once. Left it a draft because it stays in project peer-machines, which the release rules of `lym beam triage-rules` leave to the draft offer.
@@ -873,7 +851,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:33 settle by ly:AUTONOMY: started the triage agent ly:triage over rust-preset-skills, lint-comment-length-and-names, because the note-to-task row gives the module the line's notes
 - 12-23 14:29 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-memory-test`; notes waiting: none; notes gone: none; tasks released: none, because septim-memory-test is a `user` note, which `lym board entry-types` makes never a task, and its step is manual work on Septim, so I set a `triage_skip` reason on it and made no task; its `depends_on` was empty, so I set no wait.
 - 12-23 14:29 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-memory-test, because the note-to-task row gives the module the line's notes
-- 12-23 14:19 board-write by operator: created T5 peer-join-and-roles (task); created T28 peer-carried-farm-runs (task); created T29 farm-starts-own-server (task); created T30 peer-lan-and-relay (task); created T31 farm-hub-one-switch (task)
-- 12-23 14:18 settle by ly:RELAY: dropped ly:peer-one-opt-in:raddle's reply #11062, because its forward has no entry in the relay record
-- 12-23 14:11 board-write by operator: changed T39 merge-in-landing-old-commit: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; removed T5 dobby-pass-wave-followup-a0c69b; removed U1 step-dobby-pass-wave-c2-73038ac1
 
