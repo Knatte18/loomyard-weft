@@ -117,7 +117,7 @@
       "isolated": false,
       "brief": "Scribe now ships rust-code and rust-testing, and the Rust preset names no skills",
       "body": "## What was seen\n\nScribe now ships `rust-code` and `rust-testing`.\nThe `rust` row of `internal/langtable/languages.yaml` sets no `language.skills`,\nso the code roles of a Rust hub load no skill for their language.\nThe section \"Skills, lenses and rename tools\" of `docs/rust-hub.md` says that scribe ships no Rust skills, which no longer holds.\n\n## Idea\n\n- The `rust` preset sets `language.skills` to `scribe:rust-code` and `scribe:rust-testing`, as the Python and TypeScript presets do.\n- `docs/rust-hub.md` says which skills the preset sets.\n- Tests that pin the presets' skill lists cover the Rust row.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-23T13:59:54Z",
       "revised": "2026-12-23T14:34:08Z",
       "released": "2026-12-23T14:34:12Z",
