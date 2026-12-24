@@ -51,3 +51,9 @@ These are the values from before the cap. `speed` and `light` already hold them.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-4c43d0 -->
+- Ruled by arbiter on 2026-12-25, on finding F1, at round 1 at Code-Bouncer of run solid-review-rounds: Accept the gap: docs/research stays unchanged, as the board entry's operator decision of 2026-12-25 says, and the study's outcome stands as the record of what was decided on 2026-12-10.
+<!-- /lym:ruling arbiter-r1-4c43d0 -->
