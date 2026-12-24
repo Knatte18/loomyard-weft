@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | T8<br>T12 |  |  | 1h<br>1m | farm |
+| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | T8<br>T12 |  |  | 1h<br>2m | farm |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -51,7 +51,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Rewrite the comments of the repository, part 2: loom, dobby, batten and landing**<br>• Every comment on Sonnet, each changed one read against the code; part 2 of 8<br>• `sampler: code_review false` | [`rewrite-part-2`](design-rewrite-part-2.md) | sampler | starting · Open-IDE | neve |  | 3m<br>2m |  |
+| T1 | **Rewrite the comments of the repository, part 2: loom, dobby, batten and landing**<br>• Every comment on Sonnet, each changed one read against the code; part 2 of 8<br>• `sampler: code_review false` | [`rewrite-part-2`](design-rewrite-part-2.md) | sampler | Preflight | neve |  | 3m<br>2m |  |
 | T2 | **Rewrite the comments of the repository, part 3: shuttle and reed**<br>• Every comment on Sonnet, each changed one read against the code; part 3 of 8<br>• `sampler: code_review false` | [`rewrite-part-3`](design-rewrite-part-3.md) | sampler | starting · Seed-Child | neve |  | 3m<br>2m |  |
 | T3 | **Rewrite the comments of the repository, part 4: fabric and the sheds**<br>• Every comment on Sonnet, each changed one read against the code; part 4 of 8<br>• `sampler: code_review false` | [`rewrite-part-4`](design-rewrite-part-4.md) | sampler | Drift-Baseline | neve |  | 3m<br>2m |  |
 | T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `A [1]` | 36m<br>35m |  |
