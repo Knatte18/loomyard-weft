@@ -2,8 +2,6 @@
 
 `wsl-lan-announce` · Task · enhancement, farm · draft
 
-Depends on: [`rewrite-part-7`](design-rewrite-part-7.md)
-
 ## Operator decision (2026-12-24)
 
 This task stays a draft until the operator says when it starts.

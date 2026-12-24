@@ -2,7 +2,7 @@
 
 `repo-rewrite-scribe` · Task · enhancement, docs
 
-Depends on: [`rewrite-part-7`](design-rewrite-part-7.md), [`slack-only-answerable`](design-slack-only-answerable.md)
+Depends on: [`slack-only-answerable`](design-slack-only-answerable.md)
 
 ## Operator decision (2026-12-24)
 
