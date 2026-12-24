@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:27:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:29:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 rewrite-check-layout
+
+- 12-24 14:29 board-write by ly:orch: changed T5 rewrite-check-layout: body, brief, because The operator said on 2026-12-24 that the coordinator must delegate checking and corrections to subagents
+- 12-24 14:22 board-write by ly:orch: changed T5 rewrite-check-layout: released, status draft → none, because Draft offer of the autonomy module, mail 11359: the body holds no operator hold, and depends_on keeps it waiting on rewrite-part-1 as the operator asked
+- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of rewrite-check-layout in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-24 14:09 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:08 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
+- 12-24 14:07 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
+- 12-24 13:58 board-write by ly:orch: created T5 rewrite-check-layout (task), because Finding of rewrite-pilot-2 (mail #11345 and #11346): must be fixed before the whole rewrite
 
 ## peer-join-once
 
@@ -33,15 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:08 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
 - 12-24 14:07 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 13:59 board-write by ly:orch: created T6 pilot-comment-contradictions (task), because The list stands only in the scratch folder of rewrite-pilot-2 and is lost when its worktree goes (mail #11346)
-
-## T5 rewrite-check-layout
-
-- 12-24 14:22 board-write by ly:orch: changed T5 rewrite-check-layout: released, status draft → none, because Draft offer of the autonomy module, mail 11359: the body holds no operator hold, and depends_on keeps it waiting on rewrite-part-1 as the operator asked
-- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of rewrite-check-layout in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:09 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:08 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
-- 12-24 14:07 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
-- 12-24 13:58 board-write by ly:orch: created T5 rewrite-check-layout (task), because Finding of rewrite-pilot-2 (mail #11345 and #11346): must be fixed before the whole rewrite
 
 ## repo-rewrite-scribe
 
@@ -509,8 +510,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 septim-memory-test
 
 - 12-23 17:50 board-write by ly:orch: changed U1 septim-memory-test: body, title, because second toolchain crash on Septim the same day
-- 12-23 14:29 board-write by ly:triage: changed U1 septim-memory-test: triage_skip, because septim-memory-test is labelled user, which entry-types makes never a task, and its step needs the operator at the machine
-- 12-23 14:28 board-write by ly:orch: created U1 septim-memory-test (note), because a gate run on Septim crashed in the Go toolchain with a pointer one bit off, and only the operator can test the memory of that machine
 
 ## F1 test-cut-fault-study-decisions
 
@@ -859,6 +858,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:35 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; removed T21 weaver-takes-added-cards
 - 12-23 14:34 settle by ly:triage: the triage agent settled its line: tasks made: `rust-preset-skills` (`rust-preset-skills`), `lint-comment-length-and-names` (`lint-comment-length-and-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `rust-preset-skills`, `lint-comment-length-and-names`, because Made each note its own darn task, since they touch different packages (rust-preset-skills light, lint-comment-length-and-names solid), and released both. rust-preset-skills waits on scribe-skill-switch and the five peer-machines tasks its line item named; peer-join-and-roles, peer-carried-farm-runs, farm-starts-own-server, peer-lan-and-relay and farm-hub-one-switch record no touches, so the orch should fill them. lint-comment-length-and-names has no wait, but its docs/code-comment-conventions.md is also in the touches of scribe-skill-switch, which was still landing.
 - 12-23 14:33 settle by ly:AUTONOMY: started the triage agent ly:triage over rust-preset-skills, lint-comment-length-and-names, because the note-to-task row gives the module the line's notes
-- 12-23 14:29 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-memory-test`; notes waiting: none; notes gone: none; tasks released: none, because septim-memory-test is a `user` note, which `lym board entry-types` makes never a task, and its step is manual work on Septim, so I set a `triage_skip` reason on it and made no task; its `depends_on` was empty, so I set no wait.
-- 12-23 14:29 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-memory-test, because the note-to-task row gives the module the line's notes
 
