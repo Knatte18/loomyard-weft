@@ -205,3 +205,9 @@ Rationale: the two answer different needs, and `lym adopt root` also runs `landi
 ## PATTERN changes
 
 - `PATTERN-landing` — changes: Landing or deciding a pull request: only in Finalize under `internal/parentlock`'s lock, never a task an open action holds, decided by landingshed's one resolver; a PR review ends only on the operator's word.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6f2915 -->
+- Ruled by arbiter on 2026-12-24, on finding F4, at round 1 at Code-Bouncer of run action-landing-holds: Keep the code: a change of an action's script to one without holds_landings stays refused while the action lists any held task, since D2's key governs which script may hold a landing; D7's "Slugs already on the list are not checked again" covers the held slugs, not the new script.
+<!-- /lym:ruling arbiter-r1-6f2915 -->
