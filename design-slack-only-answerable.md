@@ -44,4 +44,22 @@ A line typed in the orch's pane ends the operator's away, and a message sent thr
 An operator who is away and writes through Remote Control is therefore marked as back with each message.
 It happened on 2026-12-24.
 
-Proposed: an away the operator set lasts until they end it, whatever is typed in the pane.
+A message sent through Remote Control must not end away (operator, 2026-12-24).
+A line typed at the machine still ends it.
+
+What a session of Claude Code 2.1.357 shows:
+
+- The `UserPromptSubmit` hook input names no source: a Remote Control message looks like a typed one there.
+- The transcript, whose path the hook input holds, marks each user message.
+  A line typed at the machine has `promptSource` `typed`, or `queued` with no `queueSkipSlashCommands` when typed during a turn.
+  The four messages known to come through Remote Control have `promptSource` `queued` and `queueSkipSlashCommands` true.
+- The hook input's `prompt_id` equals the transcript's `promptId`, so the hook can find its own message.
+
+Proposed: the orch's prompt hook looks its message up in the transcript and leaves away on when it carries the Remote Control mark.
+
+To settle in the work:
+
+- Whether the transcript holds the message when the hook runs; if not, decide at the turn's end instead.
+- Whether anything but Remote Control sets `queueSkipSlashCommands`.
+- The field is Claude Code's own and may change, so a contract test covers it.
+  When the mark cannot be read, the hook does as today.
