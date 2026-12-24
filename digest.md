@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:29:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:31:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 project-max-runs
+
+- 12-24 22:31 board-write by ly:orch: removed F1 project-max-runs, because The operator approved the removal on 2026-12-24: a project that needs its own limit gets a beam of its own, whose beam.max_runs is that limit.
+- 12-24 14:56 board-write by ly:orch: created F1 project-max-runs (note), because The operator wished for a project with at most two runs on 2026-12-24, and lym has no such limit
 
 ## rewrite-part-7
 
@@ -287,10 +292,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
 - 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
 - 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
-
-## F1 project-max-runs
-
-- 12-24 14:56 board-write by ly:orch: created F1 project-max-runs (note), because The operator wished for a project with at most two runs on 2026-12-24, and lym has no such limit
 
 ## peer-join-once
 
