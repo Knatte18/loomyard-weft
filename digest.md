@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:18:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:18:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 docs-claims-check
+
+- 12-24 23:18 board-write by ly:orch: changed T2 docs-claims-check: depends_on, because The operator said on 2026-12-25 that it goes before the rename; it waits for the overview rewrite, whose claims it also takes.
+- 12-24 23:12 board-write by ly:orch: changed T2 docs-claims-check: released, status draft → none, because The operator asked on 2026-12-25 for the claims to be checked; it starts by itself after the rename.
+- 12-24 23:12 board-write by ly:orch: created T2 docs-claims-check (task), because The operator said on 2026-12-25 that the claims are worth checking once the doc rewrite has landed; it waits for the rename, which changes the same docs.
 
 ## repo-rewrite-scribe
 
@@ -55,11 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:47 board-write by ly:orch: changed T5 rewrite-docs-2: body, brief, title, touches, because The operator approved on 2026-12-24 moving every doc file but docs/overview.md here, since this task starts before repo-rewrite-scribe.
 - 12-24 22:28 board-write by ly:orch: changed T5 rewrite-docs-2: released, status draft → none, because The operator, 2026-12-24: split the doc round in two, one part per account
 - 12-24 22:28 board-write by ly:orch: created T5 rewrite-docs-2 (task), because The operator, 2026-12-24: split the doc round in two, one part per account
-
-## T2 docs-claims-check
-
-- 12-24 23:12 board-write by ly:orch: changed T2 docs-claims-check: released, status draft → none, because The operator asked on 2026-12-25 for the claims to be checked; it starts by itself after the rename.
-- 12-24 23:12 board-write by ly:orch: created T2 docs-claims-check (task), because The operator said on 2026-12-25 that the claims are worth checking once the doc rewrite has landed; it waits for the rename, which changes the same docs.
 
 ## rewrite-part-7
 
