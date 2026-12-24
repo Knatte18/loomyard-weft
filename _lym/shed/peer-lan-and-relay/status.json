@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-24T11:27:35Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/peer-lan-and-relay/_lym/landing/summary.md",
+      "at": "2026-12-24T12:08:30Z",
+      "started_at": "2026-12-24T11:27:36Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-24T12:02:17.310315955Z",
+          "end": "2026-12-24T12:02:17.325556368Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-24T12:02:17.381399144Z",
+          "end": "2026-12-24T12:08:28.403041325Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-24T12:08:28.445906153Z",
+          "end": "2026-12-24T12:08:28.449669585Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-24T12:08:28.491462289Z",
+          "end": "2026-12-24T12:08:28.664970579Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-24T12:08:28.704623836Z",
+          "end": "2026-12-24T12:08:28.704814452Z"
+        }
+      ]
     }
   ],
   "product": {
