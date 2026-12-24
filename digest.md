@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:26:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:27:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## peer-lan-and-relay
-
-- 12-24 11:26 run-start by ly:DOBBY: started the run's first pass
 
 ## rewrite-trial-rest
 
+- 12-24 11:27 settle by ly:orch: decision add: Files known to pass 100k go to one Sonnet, without a reviewer, because The operator's decision in chat on 2026-12-24: when it is known that a file passes the 100k limit, use Sonnet alone, without a reviewer.
 - 12-24 11:23 settle by ly:RELAY: relayed ly:orch's answer to question #11294 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
 - 12-24 11:23 settle by ly:orch: decision add: The long pilot also takes a full block and a large file, because The long round has run on one small block only, and 389 files, 31 percent of the text, are too large for one writer. The settled limit of 100k tokens of context stands, a Haiku request above it costs five times as much, and a split by line range may keep the limit.
 - 12-24 11:23 settle by ly:RELAY: handed question #11294 on to ly:orch, because the answerer escalated: The question asks for the operator's approval, and the run's records do not give it. The only "Added after Discussion" entry (decision-record.md, 2026-12-24) approves the short round and says the long pilot uses the same haiku[medium] writer and reviewer; it approves neither the long round, the repository settings, nor --target 75000 and --rate 3.1. The board entry says "The operator has not approved the `short` round, and `long` has never been run" and has the settings given to the operator, with those they approve posted to the parent orch (Scope, point 3), so this is a choice the record leaves open. Question 2 asks to go past a settled limit: "The added cost of Haiku is fine as long as its peaks stay under 100k tokens of context." Running the large files on Haiku above 100k needs the operator's exception. For the orch to weigh: the entry settled sonnet[medium] for long, and the record's later entry moves only the long pilot to Haiku; the sampler says long is untried on a large block, while the coordinator spec asks for a pilot block near the round's full context target. The question also asks the parent to commit the two prompts in _lym/rewrite, since lym refuses the sampler `lym fabric commit`; the records say nothing on that, so it is the orch's to handle.
@@ -26,6 +23,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
 - 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
+
+## peer-lan-and-relay
+
+- 12-24 11:26 run-start by ly:DOBBY: started the run's first pass
 
 ## T1 rewrite-block-reviewer
 
