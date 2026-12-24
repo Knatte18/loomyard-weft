@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T08:59:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T08:59:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 farm-skips-run-a62884-decisions
+
+- 12-24 08:59 board-write by ly:orch: removed F1 farm-skips-run-a62884-decisions, because Decided to leave lym gate report as it is: the study found no fault, and the local run cost about 1 s after the farm part, so a recorded duration would change nothing
 
 ## B1 raw-push-way-forward
 
