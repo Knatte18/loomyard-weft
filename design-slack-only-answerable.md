@@ -28,7 +28,9 @@ Where they come from:
   for an action whose script has `operator_release`, a failure and a draft whose waits are all met go to the operator as a knock-off.
   The release itself is made in the hub view or a shell outside any lym session.
 
-## Proposed design
+## Design
+
+The operator had this built on 2026-12-24.
 
 Slack gets only what needs the operator's decision and can be answered in text.
 
@@ -62,7 +64,7 @@ Claude Code's documentation names no field for a prompt's source.
 It documents `CLAUDE_CODE_BRIDGE_SESSION_ID`, set in a hook's environment while Remote Control is connected.
 That tells of the connection and not of the message, so the hook can skip the lookup when it is unset.
 
-Proposed: the orch's prompt hook looks its message up in the transcript and leaves away on when it carries the Remote Control mark.
+The orch's prompt hook looks its message up in the transcript and leaves away on when it carries the Remote Control mark.
 
 To settle in the work:
 
