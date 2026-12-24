@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T08:36:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T08:57:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## action-runner
+
+- 12-24 08:57 run-start by ly:DOBBY: started the run's first pass
 
 ## fork-git-audit-by-result
 
@@ -568,18 +572,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: body, because The operator approved the cut and the build of the tool (2026-12-23)
 - 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): S1 is only the tool, which can be built at once; running a rewrite with it comes another time
 - 12-23 14:01 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): the rewrite waits until scribe is ready
-- 12-23 08:51 landing by ly:DOBBY: repo-rewrite: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get repo-rewrite shows it
-- 12-23 08:50 board-write by operator: changed S1 repo-rewrite: handle T3 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-23 08:50 board-write by operator: changed T3 repo-rewrite: discussed, record_body_sha256
-- 12-23 08:48 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:48 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:48 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-23 08:48 settle by arbiter: circling continue: Discussion-Bouncer round 2, because The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it.
-- 12-23 08:38 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:38 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
-- 12-23 08:38 settle by arbiter: decision add: The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built, because The entry was written on 2026-12-23 at 08:55, after the skills of 2026-12-22 were installed at 15:46 that day, and still says that the new skills are not landed and that the two checks are held against them first. The board of the scribe hub agrees: its note rust-skills, written on 2026-12-23 at 07:58, speaks of "the ongoing rewrite of the skills". The rules D18 and D19 rest on are on scribe main today, so the design can be finished now, and only the check before the build has to wait.
 
 ## T32 rust-preset-skills
 
@@ -624,14 +616,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 13:51 settle by piecer: the piecer settled the run-notice driver-dead|running|1798015544874847545 with respawn, because The dobby stop said the driver strand was dead while the run stood at Raddle-Write. I ran `lym loom start`, which returned ok and re-bound the driver; the run's last step trace id then changed (a5270127 to d622a8fc), so the driver is stepping again and the stop is settled.
 - 12-23 13:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 08:55 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 08:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: released, because Needs no farm and the operator just released it
-- 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: record_body_sha256, because The record covers the body; only the approval line was added after it
-- 12-23 08:44 run-start by ly:DOBBY: started the run's first pass
-- 12-23 08:44 board-write by ly:orch: changed T7 peer-one-opt-in: handle S1 → T7, kind note → task, recipe none → raddle, released, because Operator go-ahead 2026-12-23 after the walk-through
-- 12-23 08:44 board-write by ly:orch: changed S1 peer-one-opt-in: body, because The operator approved the revised Sketch for its raddle run
-- 12-23 08:38 board-write by ly:orch: changed S1 peer-one-opt-in: body, record_body_sha256; replaced the decision record of S1 peer-one-opt-in, because Operator decisions of 2026-12-23: LAN discovery, relay, role set after the join, no automatic move and no swap back
 
 ## merge-in-landing-old-commit
 
@@ -662,7 +646,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T3 scribe-skill-switch
 
 - 12-23 13:53 board-write by ly:orch: changed T3 scribe-skill-switch: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 08:55 board-write by ly:orch: created T3 scribe-skill-switch (task), because scr:orch named the final skills and its task (creel 10985); step 2 of the agreed rename order
 
 ## T21 weaver-takes-added-cards
 
@@ -752,5 +735,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 13:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 13:55 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
-- 12-23 08:51 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
