@@ -42,7 +42,7 @@ It is your instruction for the rewrite, with the settings and exceptions below.
 These settle the spec's section 1. Ask about none of them again.
 Send any other question to the orch by creel mail, and go on with the areas it does not hold.
 
-- **Rounds:** `short`, then `long`, for the four packages the table leaves out; then `doc` for `docs/overview.md`.
+- **Rounds:** `short`, then `long`, for the four packages the table leaves out; `doc` for `docs/overview.md` runs beside them from the start (operator, 2026-12-25).
 - **Model:** Sonnet for everything (2026-12-24). Give `divide` `--model 'sonnet[medium]' --target 120000 --rate 2.5` for `short` and `long`,
   and the defaults for `doc`.
 - **Focus:** none beyond the skills.
@@ -74,7 +74,9 @@ It is not piloted, and it runs without a stop (operator, 2026-12-24): ask for no
 Give `divide doc` an `--include` for `docs/overview.md`, and nothing else.
 It is too large for one worker: split it into spans of whole sections of about 60 KB, one worker per span, one after the other.
 The other doc files are `rewrite-docs-2`'s, or stay as they are.
-Once `long` is committed, rewrite the first span and commit it.
+Start it at once, beside `short` and `long`: they share no file. Commit each round's files apart.
+Leave the section `Sandbox Hub` and its two links in the list of other docs as they are: `rewrite-docs-2` removes them.
+Rewrite the first span and commit it.
 Check in their diff that every link, code block, table and command is whole and no section is lost.
 Put what went wrong right in the prompt for the rest, mail the orch the commit and your findings, and go on at once without an answer.
 Give each later span the same check of its diff, by one agent, before you commit it.
