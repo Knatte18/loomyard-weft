@@ -57,6 +57,12 @@ Decision: Before the operator is asked to approve the long round and the setting
 
 Rationale: The long round has run on one small block only, and 389 files, 31 percent of the text, are too large for one writer. The settled limit of 100k tokens of context stands, a Haiku request above it costs five times as much, and a split by line range may keep the limit.
 
+### Added after Discussion (parent, 2026-12-24): Files known to pass 100k go to one Sonnet, without a reviewer
+
+Decision: A file whose reckoned context passes 100k tokens for a haiku[medium] writer goes to one sonnet[medium] worker alone, with no reviewer, in short and in long. This replaces the split of a large file among several Haiku writers in the entry 'The long pilot also takes a full block and a large file'; the rest of that entry stands. The long pilot tries its large file this way.
+
+Rationale: The operator's decision in chat on 2026-12-24: when it is known that a file passes the 100k limit, use Sonnet alone, without a reviewer.
+
 ## Constraints
 
 ## Auto-mode assumptions
