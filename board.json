@@ -411,6 +411,24 @@
       "created": "2026-12-24T09:54:37Z",
       "revised": "2026-12-24T09:57:27Z",
       "parked": "the operator asked to park it (operator, 2026-12-24)"
+    },
+    {
+      "id": 3314,
+      "handle": "U2",
+      "slug": "approve-rewrite-short-round",
+      "title": "Approve the short round of the comment rewrite pilot",
+      "kind": "note",
+      "labels": [
+        "user",
+        "stencil"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes",
+      "body": "The `rewrite-trial-rest` pilot has run its three tries of the `short` round and starts `long` only once you approve `short`.\n\n## The step\n\nTell the orch, or the sampler in its pane, whether you approve `short` with try 3 and the two changed reviewer lines.\n\n- Try 3 is `haiku[medium]` as writer, then one fresh `haiku[medium]` reviewer per block that puts back lost facts.\n- The two changed reviewer lines are not tested:\n  a vague name counts only for outside programs, commands and the standard library,\n  and a fact is lost also when another function states it.\n\nThe orch recommends approving it.\n\n## What to look at\n\nThe diffs are `short-try0.diff` to `short-try3.diff` in `.scratch` of the `rewrite-trial-rest` worktree.\n\n## After the approval\n\nThe sampler sets right the losses left in the three packages, commits them and starts the `long` pilot.\nThe orch files a task for a reviewer step in `lym rewrite`, which the rewrite of the whole repository needs.\n",
+      "created": "2026-12-24T10:49:55Z",
+      "revised": "2026-12-24T10:49:55Z"
     }
   ],
   "prime_owner": "neve",
