@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-action-runner.md)
 
-Depends on: [`action-entry-kind`](design-action-entry-kind.md)
-
 Filed from the Sketch `script-entries`.
 
 Takes: The kind, the config module, the release stamp and the depends_on rules of action-entry-kind. The waits and effects of the Land row are unexported today, in internal/battenshed/land.go and internal/battencli/land.go: this part exports them over a small seam and leaves the Land row calling them. Today's Land pulls under the prime run lock, which D4 calls the prime lock; the runner takes it beside the parent lock. internal/beamcli/dobbydeps.go, internal/battencli/wire.go and internal/dobbyengine/loop.go are at or near their length limit, so the new step and its wiring go into files of their own. An end of every process of the hub's owner in internal/runproc must spare or knowingly end the runner. Where the script process starts, use verifyrun.RunTied.

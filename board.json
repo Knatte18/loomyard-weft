@@ -403,34 +403,6 @@
       "record_body_sha256": "8ef277045c05b82233362d94d8412a5e85e173b2bd06303acdf9a1d6c0c9c013"
     },
     {
-      "id": 3306,
-      "handle": "T4",
-      "slug": "action-entry-kind",
-      "title": "The board entry kind action, its operator-only script config and its release rules",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "board",
-        "config",
-        "heddle",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `script-entries`.\n\nTakes: Today's kinds task, note and project in internal/boardengine, and the hub-wide config modules of internal/configreg. The config module action lives in a leaf package of its own, internal/actionconfig (new), so that internal/boardengine can read the script names without importing the runner. internal/boardengine/store.go, internal/boardengine/render.go and internal/boardcli/cli.go may not grow, so new code goes into files of its own.\nDelivers: D1: whole, but for the field holds, which action-landing-holds adds together with everything that reads it. The guards on the status running are built here over the stored status, although action-runner is the first to write it. D2: the module, its guard on --set, --unset and the editor, and the row set-action-script, with the keys command, timeout_min and operator_release. The key replaces_lym comes with action-stop-and-report and the key holds_landings with action-landing-holds, each with the code that reads it. D6: the release guard, the operator's stamp with its script name, its renewal at every release, and the return to draft after another session's change of script or depends_on. The dobby's check of the stamp at a start comes with action-runner, and the same rule for a change of holds with action-landing-holds. D12: whole. Of D9, which action-landing-holds completes: the section Actions in the README, the hub view and the static board page, outside every project, with handle, title, script, what the action waits for, what waits for it and status; the layer Action in lym board list, weighed as a task in another entry's layer; release and removal in the hub view; the refusal of removal, of rename and of a change of script or depends_on while the action is running, and of a change of those two fields once it is done, with slugs the board strips or rewrites by itself let through. Of D3, the rules on a write of depends_on: a write that adds an entry under an open beam is refused with the outermost open beam named, the board's own rewrites excepted, and the cycle check counts every action that is not done as waiting for every front task of the prime that is not done or abandoned, for that check alone. Until action-runner lands, a released action waits and nothing starts it.\nExports: The config loader of internal/actionconfig, called by the script check and the release guard in internal/boardengine and registered in internal/configreg. The entry field script and the operator's stamp, read by the release guard, the listing and the hub view in this part. The board's reading of what waits on an action, called by the README, the hub view and the static page in this part.\n\nThe part changes these packages:\n\n- internal/boardengine (about 1130 changed lines)\n- internal/actionconfig (about 210 changed lines)\n- internal/configcli (about 130 changed lines)\n- internal/hubview (about 120 changed lines)\n- internal/boardcli (about 90 changed lines)\n- internal/stopclass (about 50 changed lines)\n- internal/configreg (about 10 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- contracts/specs (about 20 changed lines)\n- docs (about 60 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-23T20:32:54Z",
-      "revised": "2026-12-23T20:32:54Z",
-      "released": "2026-12-23T20:32:54Z",
-      "profile": "light",
-      "project": "board-actions",
-      "discussed": true,
-      "record_body_sha256": "43e982a699d85fac9a41d46f710983a2462cadf4a286cd82d6461bd76f0baeaf"
-    },
-    {
       "id": 3307,
       "handle": "T7",
       "slug": "action-runner",
@@ -447,9 +419,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "action-entry-kind"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `script-entries`.\n\nTakes: The kind, the config module, the release stamp and the depends_on rules of action-entry-kind. The waits and effects of the Land row are unexported today, in internal/battenshed/land.go and internal/battencli/land.go: this part exports them over a small seam and leaves the Land row calling them. Today's Land pulls under the prime run lock, which D4 calls the prime lock; the runner takes it beside the parent lock. internal/beamcli/dobbydeps.go, internal/battencli/wire.go and internal/dobbyengine/loop.go are at or near their length limit, so the new step and its wiring go into files of their own. An end of every process of the hub's owner in internal/runproc must spare or knowingly end the runner. Where the script process starts, use verifyrun.RunTied.\nDelivers: D3: the start by the prime's dobby with every condition, the order of release, the status running with run id and machine, and the failure of an action whose script left the config. Its rules on a write of depends_on are in action-entry-kind, and its edge from a held task in action-landing-holds. D4: every step, limit and failure but the reads of the stop mark, which come with action-stop-and-report. D5: the run record, its tolerant reading, the end of a dead runner's stray script, and the settling of success, failure, not started, a dead or unclaimed runner and a run of another machine. The rows on a stop mark and on replaces_lym come with action-stop-and-report. Of D6: the start of an operator_release script only on a stamp that names the entry's script, and the return to draft otherwise. Of D9, which action-landing-holds completes: the commit and the settled time on the row, and the prune that keeps a done action for 7 days after it settled.\nExports: The runner of internal/actionengine, called by the hidden verb of internal/actioncli. The start of a runner and the reading of a run record, called by the dobby's new step through internal/beamcli. The start write and the settling write of internal/boardengine, called by the same step. The shared clean wait, pull and push wait of internal/battenshed and internal/battencli, called by the Land row and the runner. The runner's role in internal/runproc, registered by the runner.\n\nThe part changes these packages:\n\n- internal/actionengine (about 880 changed lines)\n- internal/actioncli (about 220 changed lines)\n- internal/dobbyengine (about 300 changed lines)\n- internal/boardengine (about 190 changed lines)\n- internal/battenshed (about 100 changed lines)\n- internal/beamcli (about 90 changed lines)\n- internal/battencli (about 60 changed lines)\n- internal/hubview (about 10 changed lines)\n- internal/runproc (about 10 changed lines)\n- cmd/lym (about 20 changed lines)\n- docs (about 30 changed lines)\n- pattern (about 50 changed lines)\n",
