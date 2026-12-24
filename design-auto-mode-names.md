@@ -1,6 +1,6 @@
 # Call the autonomy modes auto off, auto on and full auto
 
-`auto-mode-names` · Task · enhancement, heddle, orch · draft
+`auto-mode-names` · Task · enhancement, heddle, orch
 
 Depends on: [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md)
 

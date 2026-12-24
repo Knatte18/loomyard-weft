@@ -577,9 +577,9 @@
       "isolated": false,
       "brief": "Full auto means auto on while the operator is away; names in texts and messages only",
       "body": "## Aim\n\nThe names the operator reads for the autonomy modes say what each mode is.\n\n## Operator decision (2026-12-24)\n\n| Name | What it is |\n|---|---|\n| auto off | the auto button is off: `beam.autonomy` is `halts` |\n| auto on | the auto button is on: `beam.autonomy` is `full` |\n| full auto | auto on and the operator is away: the most automatic mode there is |\n\n\"Full auto\" for the `full` level alone is misleading, since the orch still asks the operator while they are present.\nThere is no third level any more; the old `off` is gone.\n\n## What to change\n\n- lym's glossary, both the full one and the core list: the entries `autonomy`, `halts` and `full autonomy` take these names,\n  and \"full auto\" and \"auto full\" are no longer given as names of the `full` level.\n  `halts` no longer refuses \"off\" as a word for it.\n- Every text that uses \"full auto\" or \"full autonomy\" for the `full` level: the orch role's files, `docs/overview.md`, help texts and messages.\n  Say \"auto on\" where the level is meant, and \"full auto\" only where the operator is also away.\n- Text the operator reads about the auto button says \"auto on\" and \"auto off\".\n\n## What stays\n\n- The config key `beam.autonomy`, its values `halts` and `full`, the `lym` verbs, the Go names and the PATTERN ids.\n- What each mode does.\n- The two buttons on the status bar, auto and away.\n",
-      "status": "draft",
       "created": "2026-12-24T22:21:58Z",
       "revised": "2026-12-24T22:21:58Z",
+      "released": "2026-12-24T22:22:00Z",
       "profile": "light"
     }
   ],
