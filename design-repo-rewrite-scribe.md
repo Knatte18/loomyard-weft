@@ -68,11 +68,15 @@ Leave out of `short` and `long`:
 
 ## The doc round
 
-It is not piloted, so its section 2 holds.
+It is not piloted, and it runs without a stop (operator, 2026-12-24): ask for no approval, and these lines replace section 2 of the spec.
 Leave out `docs/research`, `docs/benchmarks` and `docs/quarry-holistic-fix-log.md`, which are records.
 Leave out `contracts/stencils`, `contracts/specs`, `contracts/orchrole` and `plugins` too: they instruct agents, so a change of wording can change behaviour.
-Run a pilot over a few files once `long` is committed, commit it, and mail the orch its commit and your findings.
-Start the rest of the round only when the orch passes on the operator's approval.
+Once `long` is committed, rewrite a few files first and commit them.
+Check in their diff that every link, code block, table and command is whole and no section is lost.
+Put what went wrong right in the prompt for the rest, mail the orch the commit and your findings, and go on at once without an answer.
+Give each later area the same check of its diff, by one agent, before you commit it.
+Restore a file that came out damaged from git and rewrite it once more; leave it as it was when that fails too.
+The orch settles any question that comes up, in the place of the operator, who is asleep.
 
 ## Usage limits
 
