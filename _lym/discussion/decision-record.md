@@ -124,3 +124,15 @@ None.
 ## PATTERN changes
 
 - `PATTERN-gate-farm` — changes: Peer tier runs: only `farmlisten` to `farmserve` over `farmwire`, carried by the two peer services inside Tailscale or SSH; each machine enforces its own role; only the run's inputs travel; RAM and loopback only, no `/run`, vsock or root. (test)
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6c2500 -->
+- Ruled by arbiter on 2026-12-24, on finding F5, at round 1 at Code-Bouncer of run peer-carried-farm-runs: Keep the code and accept the D13 laptop criterion as an unproven gap at landing; the operator measures it at the first laptop deploy.
+  Follow-up work outside the run, filed as the board note peer-carried-far-followup-6c2500 (Measure on a real laptop that a farm server under its unit uses no swap).
+<!-- /lym:ruling arbiter-r1-6c2500 -->
+
+<!-- lym:ruling arbiter-r1-cff50d -->
+- Ruled by arbiter on 2026-12-24, on finding F10, at round 1 at Code-Bouncer of run peer-carried-farm-runs: Keep \`AllowTcpForwarding remote\` and the recorded boot id in the root setup script; \`restrict\` on each peer's key line already refuses a forward.
+  Follow-up work outside the run, filed as the board note peer-carried-far-followup-cff50d (Drop the unused remote forwarding setting and boot id from the peer setup script).
+<!-- /lym:ruling arbiter-r1-cff50d -->
