@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:14:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:14:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## slack-only-answerable
 
+- 12-24 22:14 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 22:14 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 22:13 run-start by ly:DOBBY: started the run's first pass
 - 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: released, status draft → none, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
