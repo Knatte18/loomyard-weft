@@ -1,1 +1,7 @@
-# This file holds the hub's tuned values over lym's template.
+scripts:
+    deploy:
+        command: ./update-plugins.sh
+        timeout_min: 60
+        operator_release: true
+        replaces_lym: true
+        holds_landings: true
