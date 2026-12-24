@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools
 
-`rewrite-part-7` · Task · enhancement · starting · Open-IDE
+`rewrite-part-7` · Task · enhancement · running · Preflight
 
 Depends on: [`rewrite-part-3`](design-rewrite-part-3.md)
 
