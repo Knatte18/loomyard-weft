@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T09:44:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T09:44:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 peer-carried-far-followup-6c2500
+
+- 12-24 09:44 board-write by ly:triage: changed E2 peer-carried-far-followup-6c2500: triage_skip, because E2: needs the operator on a real machine, outside what agents on this machine can do (triage rules, triage_skip)
+- 12-24 09:44 board-write by operator: created E2 peer-carried-far-followup-6c2500 (note)
 
 ## peer-carried-farm-runs
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 peer-carried-far-followup-cff50d
 
 - 12-24 09:44 board-write by operator: created E3 peer-carried-far-followup-cff50d (note)
-
-## E2 peer-carried-far-followup-6c2500
-
-- 12-24 09:44 board-write by operator: created E2 peer-carried-far-followup-6c2500 (note)
 
 ## T1 fork-git-audit-by-result
 
