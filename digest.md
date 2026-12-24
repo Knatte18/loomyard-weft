@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:00:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:05:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## raw-push-way-forward
@@ -481,7 +481,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:45 settle by ly:RELAY: started an answerer for question #11170 from ly:cut-landing-finalize-flow:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 17:43 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:48 board-write by ly:orch: changed T25 cut-landing-finalize-flow: body, because fault study verdict: keep D2 with two additions
-- 12-23 14:02 board-write by ly:orch: changed T25 cut-landing-finalize-flow: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 
 ## code-review-skips-description
 
@@ -555,7 +554,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:49 settle by ly:RELAY: started an answerer for question #11106 from ly:cut-fabriccore-small-tables:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 15:48 board-write by operator: replaced the decision record of T19 cut-fabriccore-small-tables
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 
 ## deploy-gate-before-install
 
@@ -603,7 +601,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:51 settle by ly:RELAY: started an answerer for question #11111 from ly:cut-fabriccli-tier0:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 15:47 board-write by ly:orch: changed T22 cut-fabriccli-tier0: body, because fault study verdict: keep D2 with two additions
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T22 cut-fabriccli-tier0: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 
 ## cut-teardown-tests
 
@@ -613,7 +610,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:50 settle by ly:RELAY: started an answerer for question #11108 from ly:cut-teardown-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 15:47 board-write by ly:orch: changed T24 cut-teardown-tests: body, because fault study verdict: keep D2 with two additions
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T24 cut-teardown-tests: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 
 ## cut-gitrepo-dead-push-reads
 
@@ -622,7 +618,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:49 settle by ly:RELAY: started an answerer for question #11105 from ly:cut-gitrepo-dead-push-reads:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 15:48 board-write by operator: replaced the decision record of T16 cut-gitrepo-dead-push-reads
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 
 ## test-cut-fault-study
 
@@ -713,7 +708,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:13 board-write by ly:orch: changed S1 repo-rewrite: brief, title, because The operator said on 2026-12-23 that the title is wrong: the entry builds the tool and rewrites no repository
 - 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: body, because The operator approved the cut and the build of the tool (2026-12-23)
 - 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): S1 is only the tool, which can be built at once; running a rewrite with it comes another time
-- 12-23 14:01 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): the rewrite waits until scribe is ready
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -737,24 +731,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:18 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:17 settle by ly:RELAY: relayed ly:orch's answer to question #10987 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
 - 12-23 14:10 knock-off by ly:DOBBY: knock-off peer-one-opt-in question-10987: the question #10987 from ly:peer-one-opt-in:raddle is unanswered for 316 minutes; nothing settled it since its chase fell due at 2026-12-23T13:50:03Z; way forward: reply here with how to settle it
-- 12-23 14:02 settle by ly:RELAY: relayed ly:orch's answer to question #11041 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
-- 12-23 14:02 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:01 settle by ly:RELAY: relayed ly:orch's answer to question #10996 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
 
 ## merge-in-landing-old-commit
 
 - 12-23 14:11 run-start by ly:DOBBY: started the run's first pass
-
-## farm-window-says-nothing
-
-- 12-23 14:01 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: released, status draft → none, because The operator approved the release (2026-12-23)
-- 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: profile none → light, because Size and paths read from the body: the Windows setup and logon steps, the watch, and their docs
-- 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: handle B1 → T9, kind note → task, recipe none → darn, status none → draft, because The operator approved making it a task and releasing it now (2026-12-23)
-
-## T9 machine-start-fa-followup-a9db22
-
-- 12-23 14:01 board-write by ly:orch: removed T9 machine-start-fa-followup-a9db22, because The operator approved dropping it (2026-12-23): the first part of the peer-one-opt-in split replaces what it asks for, in the same files
 
 ## Events with no entry
 
