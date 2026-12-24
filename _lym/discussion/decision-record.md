@@ -108,6 +108,18 @@ None.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F10 (class decision, severity LOW, open in rounds 1)
+  - F5 (class decision, severity MEDIUM, open in rounds 1)
+  - d13-laptop-swap-criterion-not-run (class decision, severity MEDIUM, open in rounds 1)
+  - daemon-wakeups-pattern-lists-deleted-loops (class consistency, severity MEDIUM, open in rounds 1)
+  - deleted-tests-lack-loosened-check-trailers (class consistency, severity MEDIUM, open in rounds 1)
+  - lym-files-pattern-describes-removed-state (class consistency, severity MEDIUM, open in rounds 1)
+  - same-origin-hubs-share-farm-key (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D5, D6: one new flow test at `tier1` runs two peer services over a real local sshd.
