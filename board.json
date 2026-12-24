@@ -702,12 +702,13 @@
       "revised": "2026-12-24T14:56:49Z",
       "released": "2026-12-24T14:43:44Z",
       "run_settings": {
-        "sampler": {
-          "code_review": false
+        "beam": {
+          "land_notice": "on"
         }
       },
       "account": "A",
-      "project": "comment-rewrite"
+      "project": "comment-rewrite",
+      "parked": "the orch lifts it when the part before it has landed and its account is free (operator, 2026-12-24)"
     },
     {
       "id": 3328,
