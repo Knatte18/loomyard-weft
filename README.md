@@ -33,21 +33,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | T11 |  |  | 8h<br>0m | farm |
 
-## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (5)
+## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (4)
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 7h · Owner `neve`
 
 Eight parts for the source comments, then the doc files
 
-### Draft (5)
+### Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Rewrite the doc files, the last part of the repository rewrite**<br>• The doc round, and two small packages the parts leave out; its body holds the table of what is rewritten<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T2<br>T3<br>T9<br>T10<br>T11<br>T12<br>T5 |  |  | 8h<br>7h | docs |
+| T7 | `draft` **Rewrite the doc files, the last part of the repository rewrite**<br>• The doc round, and two small packages the parts leave out; its body holds the table of what is rewritten<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T2<br>T3<br>T9<br>T10<br>T11<br>T5 |  |  | 8h<br>0m | docs |
 | T9 | `draft` `parked` **Rewrite the comments of the repository, part 5: plans, gate slots, git and the orch**<br>• **Parked**: the orch lifts it when the part before it has landed and its account is free (operator, 2026-12-24)<br>• Every comment on Sonnet, each changed one read against the code; part 5 of 8<br>• `beam: land_notice on` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | T2 |  |  | 7h<br>26m |  |
 | T10 | `draft` `parked` **Rewrite the comments of the repository, part 6: the other internal packages, a to l**<br>• **Parked**: the orch lifts it when the part before it has landed and its account is free (operator, 2026-12-24)<br>• Every comment on Sonnet, each changed one read against the code; part 6 of 8<br>• `beam: land_notice on` | [`rewrite-part-6`](design-rewrite-part-6.md) | sampler | T3 |  |  | 7h<br>26m |  |
-| T11 | `draft` `parked` **Rewrite the comments of the repository, part 7: the other internal packages, l to z**<br>• **Parked**: the orch lifts it when the part before it has landed and its account is free (operator, 2026-12-24)<br>• Every comment on Sonnet, each changed one read against the code; part 7 of 8<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | T9 |  |  | 7h<br>26m |  |
-| T12 | `draft` `parked` **Rewrite the comments of the repository, part 8: lymnet, commands and tools**<br>• **Parked**: the orch lifts it when the part before it has landed and its account is free (operator, 2026-12-24)<br>• Every comment on Sonnet, each changed one read against the code; part 8 of 8<br>• `beam: land_notice on` | [`rewrite-part-8`](design-rewrite-part-8.md) | sampler | T10 |  |  | 7h<br>26m |  |
+| T11 | `draft` **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | T2 |  |  | 7h<br>0m |  |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
