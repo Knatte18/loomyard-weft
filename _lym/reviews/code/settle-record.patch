@@ -1,0 +1,2474 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index cd6114e37..9d0cdccbb 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -46,7 +46,7 @@
+ - `PATTERN-autonomy-table` — Who takes a step at an autonomy level: only `stopclass`'s settlement table and its allowed cell overrides; run machinery has no row. (test) — [background](pattern/PATTERN-autonomy-table.md)
+ - `PATTERN-autonomy-module` — Full autonomy's board work: only the autonomy module, run by the dobby at `full` via `lym` child verbs; run machinery and the run relay run at every level, outside it. — [background](pattern/PATTERN-autonomy-module.md)
+ - `PATTERN-run-relay` — A run's post or dobby line the autonomy module leaves: to the orch only via the run relay, signed `RELAY`, with one orch prompt, at every level; with its tick record stale, straight to the orch. — [background](pattern/PATTERN-run-relay.md)
+-- `PATTERN-action-scripts` — Running a script for a board action: only the detached runner of `internal/actionengine`, under the land lock, then the parent lock; it writes its own run record alone, and the prime's dobby settles the entry; only the operator writes the script config. — [background](pattern/PATTERN-action-scripts.md)
++- `PATTERN-action-scripts` — Running or stopping an action script: only `internal/actionengine`'s detached runner runs it, under land, then parent lock, writing only its run record; only `lym action stop` ends it; the prime's dobby settles it, reporting each state once; only the operator writes the config. — [background](pattern/PATTERN-action-scripts.md)
+ - `PATTERN-dobby-runs` — Starting or holding a board task's run or an action: only its parent's dobby, started with its orch bar `lym adopt --no-orch`; front tasks only via `fronttask`; an adopt holds the hub until its check is green. — [background](pattern/PATTERN-dobby-runs.md)
+ - `PATTERN-run-records` — A run's friction note, usage or project record: only its one writer; findings, ask answers, fixer records and reports, landing record and index row are tracked. (test) — [background](pattern/PATTERN-run-records.md)
+ - `PATTERN-tolerant-records` — Go-written JSON records: never refuse an unknown key; rewrite via `internal/state`. (test) — [background](pattern/PATTERN-tolerant-records.md)
+diff --git a/cmd/lym/sandbox_coverage_test.go b/cmd/lym/sandbox_coverage_test.go
+index ea3c1b6a6..a3ad40aee 100644
+--- a/cmd/lym/sandbox_coverage_test.go
++++ b/cmd/lym/sandbox_coverage_test.go
+@@ -25,7 +25,7 @@ var coversLinePattern = regexp.MustCompile(`^\*\*Covers:\*\*\s*(.+)$`)
+ var excludedModules = []scankit.Entry{
+ 	{
+ 		Key: "action",
+-		Why: "its one hidden verb is the process the prime's dobby starts for a script only the operator configures, which no sandbox scenario may do; exercised by internal/actioncli's own hubforge test instead",
++		Why: "run is the process the prime's dobby starts for a script only the operator configures and stop ends such a process, and no sandbox scenario may configure a script; exercised by internal/actioncli's own hubforge test instead",
+ 	},
+ 	{
+ 		Key: "ide",
+diff --git a/contracts/stencils/autonomy/autonomy-action-operator-release.md b/contracts/stencils/autonomy/autonomy-action-operator-release.md
+new file mode 100644
+index 000000000..7efb00a53
+--- /dev/null
++++ b/contracts/stencils/autonomy/autonomy-action-operator-release.md
+@@ -0,0 +1,3 @@
++Only the operator releases this action again, and lym has told them of the failure in a knock-off of its own.
++Take no release step.
++Name the cause you found in your report of this item, without any of the script's output, so that they can decide on the release.
+diff --git a/contracts/stencils/autonomy/autonomy-action-release.md b/contracts/stencils/autonomy/autonomy-action-release.md
+new file mode 100644
+index 000000000..c300e3879
+--- /dev/null
++++ b/contracts/stencils/autonomy/autonomy-action-release.md
+@@ -0,0 +1,3 @@
++Once the cause is gone, release the action again with `lym board set-status '{"slug":"<slug>","status":null}'`,
++which runs the whole script once more.
++Where the cause is not yours to mend, or a second run could do harm, put the action to the operator with the cause you found.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-action-failed.md b/contracts/stencils/autonomy/autonomy-kind-action-failed.md
+new file mode 100644
+index 000000000..f28f8dc85
+--- /dev/null
++++ b/contracts/stencils/autonomy/autonomy-kind-action-failed.md
+@@ -0,0 +1,5 @@
++A `[dobby action]` line about a failed action: its script failed, or a step before the script did.
++The line names the step, the commit, the end of the script's output, its log and the entries that still wait on the action.
++Those entries wait until the action is done, and nothing runs its script again by itself.
++Find the cause first, in the output and the log.
++The script may have done part of its work before it failed, so read what it changed as well.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-notice.md b/contracts/stencils/autonomy/autonomy-kind-notice.md
+index bf7f379c8..7c04a9130 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-notice.md
++++ b/contracts/stencils/autonomy/autonomy-kind-notice.md
+@@ -1,5 +1,5 @@
+ A status line the dobby posts, such as a landing line, an orphan-pair notice, a push summary or the Slack reach warning.
+-It reports what happened and asks for no step, bar the two cases below.
++It reports what happened and asks for no step, bar the cases below.
+ A `[dobby piecer]` or `[dobby triage-agent]` line names a call a cold agent settled:
+ read it, and settle the stop again yourself when you would have taken another call.
+ Where a `[dobby triage-agent]` line also asks you to release tasks, release them as the line says.
+@@ -7,3 +7,8 @@ A motif run's landing line says its entry is now a Sketch, which runs only once
+ Follow it up yourself: promote it with `lym board promote '{"slug":"<slug>"}'`, with no `depends_on`.
+ Its raddle run only splits the record into tasks and reads the board as it stands, so it waits on nothing;
+ the parts it files carry the waits.
++A `[dobby action]` line about a draft names an action that waits for nothing but its release.
++The `release-draft` row of the table `lym beam autonomy` prints says who releases it.
++Where that row gives you the release, release it with the line's command once nothing in its entry holds it back.
++Where the row or the line leaves the release to the operator, leave it to them.
++Unless the line says they have been told, name the waiting draft in your next report to them.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index a3fe7baee..d361edfe9 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -1197,6 +1197,21 @@ var AutonomyKindNotice []byte
+ //go:embed autonomy/autonomy-kind-draft-offer.md
+ var AutonomyKindDraftOffer []byte
+ 
++// AutonomyKindActionFailed is the rules fragment for the line about a board action that failed.
++//
++//go:embed autonomy/autonomy-kind-action-failed.md
++var AutonomyKindActionFailed []byte
++
++// AutonomyActionRelease is the closing rule of a failed action the orch may release again.
++//
++//go:embed autonomy/autonomy-action-release.md
++var AutonomyActionRelease []byte
++
++// AutonomyActionOperatorRelease is the closing rule of a failed action only the operator releases again.
++//
++//go:embed autonomy/autonomy-action-operator-release.md
++var AutonomyActionOperatorRelease []byte
++
+ // AutonomyKindTidy is the rules fragment for the module's line on a board-tidy report and its removals.
+ //
+ //go:embed autonomy/autonomy-kind-tidy.md
+@@ -1448,6 +1463,9 @@ var entries = []registryEntry{
+ 	{"autonomy-kind-notice", &AutonomyKindNotice},
+ 	{"autonomy-kind-draft-offer", &AutonomyKindDraftOffer},
+ 	{"autonomy-kind-tidy", &AutonomyKindTidy},
++	{"autonomy-kind-action-failed", &AutonomyKindActionFailed},
++	{"autonomy-action-release", &AutonomyActionRelease},
++	{"autonomy-action-operator-release", &AutonomyActionOperatorRelease},
+ 	{"autonomy-reach-board-and-slack", &AutonomyReachBoardAndSlack},
+ 	{"autonomy-reach-pane", &AutonomyReachPane},
+ 	{"autonomy-reply", &AutonomyReply},
+diff --git a/docs/overview.md b/docs/overview.md
+index 8af4ff46c..55a716dbc 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -322,9 +322,9 @@ github.com/Knatte18/loomyard/
+ │   ├── spawn/                    the module's process starts, logged through a function lym hands in
+ │   ├── sshdest/                  the parser of an SSH destination into its user, host and port
+ │   └── tailnet/                  the reader of `tailscale status --json` and the pure decisions over its status: which peers discovery dials and answers
+-├── internal/actionconfig/        the hub-wide `action.yaml` config: the scripts an action on the board may run, each with its command, its timeout and whether only the operator may release an action that names it, a leaf
+-├── internal/actionengine/        the run of a board action's script: the detached runner with its locks, level prime and run record, and the keeper that starts the next action and settles the running one from that record
+-├── internal/actioncli/           the `lym action` group with the hidden runner verb `run`, and the hub wiring of `internal/actionengine` that the prime's dobby and the runner share
++├── internal/actionconfig/        the hub-wide `action.yaml` config: the scripts an action on the board may run, each with its command, its timeout, whether only the operator may release an action that names it and whether it replaces lym, a leaf
++├── internal/actionengine/        the run of a board action's script: the detached runner with its locks, level prime and run record, the keeper that starts the next action, settles the running one from that record and gathers the reports, and the stop of a running one
++├── internal/actioncli/           the `lym action` group with the verb `stop` and the hidden runner verb `run`, and the hub wiring of `internal/actionengine` that the prime's dobby and the runner share
+ ├── internal/adoptcli/            the adopt CLI command (`lym adopt`, the takeover of beam projects or root, and the runs under them, from another machine)
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+@@ -601,6 +601,13 @@ User-facing modules each get one `lym <module>` namespace:
+   and otherwise `failed` with the step and the reason.
+   A pause, an adopt hold or a front task that comes before the script starts leaves the action released.
+   A failed action holds what depends on it until someone releases it again, since nothing runs a script twice by itself.
++  `lym action stop <slug>` ends a running action's script on the machine it runs on, and the action settles as `failed`, naming the caller;
++  only the operator and an orch may run it.
++  Set `replaces_lym: true` on a script that installs lym: its action is `done` only once the prime's dobby runs the installed binary,
++  or 30 minutes after the script succeeded, and at once where the dobby cannot re-exec; the report then asks for a restart.
++  The dobby tells the orch once of each action that is done or failed and of each draft whose waits are all met.
++  A failed action comes with the end of the script's output, its log and the entries still waiting.
++  For a script with `operator_release`, a failure and such a draft also go to the operator as a knock-off, without any output.
+   Set `operator_release: true` on every script whose tracked code agents change
+   and that is not trusted with the operator's rights, since the script runs with them.
+   Only the operator then releases an action that names it, in the hub view or in a shell outside any lym session,
+diff --git a/internal/actioncli/actionflow_integration_test.go b/internal/actioncli/actionflow_integration_test.go
+index 4c384edeb..59a05a9de 100644
+--- a/internal/actioncli/actionflow_integration_test.go
++++ b/internal/actioncli/actionflow_integration_test.go
+@@ -1,5 +1,5 @@
+ // actionflow_integration_test.go walks a hub's actions from their release to their settling over one real hub.
+-// The runner runs in the test's own process, where the dobby would start it detached.
++// The runner runs in the test's own process, where the dobby would start it detached, bar in the step that stops one.
+ 
+ package actioncli
+ 
+@@ -9,6 +9,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -26,6 +27,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/execkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -53,7 +56,8 @@ func newActionFlow(t *testing.T) *actionFlow {
+ 	wait := fmt.Sprintf(`git rev-parse HEAD > '%[1]s/commit' && while [ ! -e '%[1]s/go' ]; do sleep 0.05; done`, f.marks)
+ 	hubforge.SeedBoltConfig(t, f.hub, map[string]string{"action": "scripts:\n" +
+ 		"  deploy:\n    command: " + fmt.Sprintf("%q", wait) + "\n" +
+-		"  broken:\n    command: exit 3\n" +
++		"  broken:\n    command: echo boom; exit 3\n" +
++		"  install:\n    command: " + fmt.Sprintf("mv '%[1]s/built' '%[1]s/lym'", f.marks) + "\n    replaces_lym: true\n" +
+ 		"  slow:\n    command: sleep 600\n" +
+ 		"  commits:\n    command: git commit --quiet --allow-empty -m moved\n"})
+ 	f.keeper = hubKeeper(f.hub.Location, f.launch)
+@@ -95,11 +99,11 @@ func (f *actionFlow) release(script, depStatus string) {
+ // start starts the next action and reports whether one started.
+ func (f *actionFlow) start() bool {
+ 	f.t.Helper()
+-	line, err := f.keeper.StartNext(time.Now())
++	step, err := f.keeper.StartNext(time.Now())
+ 	if err != nil {
+ 		f.t.Fatalf("StartNext() error = %v; want nil", err)
+ 	}
+-	return line != ""
++	return step.Line != ""
+ }
+ 
+ // settle waits for the runner in flight, settles its action and returns the action and whether after may start.
+@@ -113,7 +117,13 @@ func (f *actionFlow) settle() (action boardengine.Task, afterReady bool) {
+ 	case <-time.After(flowWait):
+ 		f.t.Fatal("the runner did not end")
+ 	}
+-	if _, err := f.keeper.SettleRunning(time.Now()); err != nil {
++	return f.settleNow()
++}
++
++// settleNow takes one settling step and returns what entries returns after it.
++func (f *actionFlow) settleNow() (action boardengine.Task, afterReady bool) {
++	f.t.Helper()
++	if _, err := f.keeper.SettleRunning(time.Now(), false); err != nil {
+ 		f.t.Fatalf("SettleRunning() error = %v; want nil", err)
+ 	}
+ 	return f.entries()
+@@ -187,6 +197,8 @@ func TestActionFlow_OverOneHub(t *testing.T) {
+ 		{"AnActionRunsOnceItsWaitIsDoneAndHoldsLandingsMeanwhile", flowRunsToDone},
+ 		{"APauseOrAFrontTaskDuringTheLockWaitReleasesTheActionAgain", flowGivesWay},
+ 		{"AScriptLeftByADeadRunnerIsEnded", flowEndsAStrayScript},
++		{"AStopEndsTheScriptAndFreesTheLocks", flowStops},
++		{"AScriptThatReplacesLymIsDoneOnceTheDobbyRunsTheNewBinary", flowReplacesLym},
+ 		{"AFailedScriptNamesItsStepAndKeepsTheWait", flowFailures},
+ 	} {
+ 		if !t.Run(step.name, func(t *testing.T) {
+@@ -232,10 +244,7 @@ func flowRunsToDone(t *testing.T, f *actionFlow) {
+ 	if f.landLockFree() {
+ 		t.Error("the land lock is free while the script runs; want it held")
+ 	}
+-	if _, err := f.keeper.SettleRunning(time.Now()); err != nil {
+-		t.Fatalf("SettleRunning() error = %v; want nil", err)
+-	}
+-	if action, ready := f.entries(); statusOf(action) != boardengine.StatusRunning || ready {
++	if action, ready := f.settleNow(); statusOf(action) != boardengine.StatusRunning || ready {
+ 		t.Errorf("while the script runs the action is %q and the waiting task ready = %t; want running and false", statusOf(action), ready)
+ 	}
+ 	select {
+@@ -404,13 +413,129 @@ func flowEndsAStrayScript(t *testing.T, f *actionFlow) {
+ 	}
+ }
+ 
++// requireStopRefused fails the test unless strand's stop of the action is refused with an error that holds want.
++func (f *actionFlow) requireStopRefused(strand, want string) {
++	f.t.Helper()
++	if err := stopAction(f.hub.Location, "ship", strand); err == nil || !strings.Contains(err.Error(), want) {
++		f.t.Errorf("the stop by %q = %v; want a refusal that names %q", strand, err, want)
++	}
++}
++
++// flowStops stops an action whose runner is a process of its own, as the stop ends that process.
++func flowStops(t *testing.T, f *actionFlow) {
++	for _, mark := range []string{"commit", "go"} {
++		if err := os.Remove(filepath.Join(f.marks, mark)); err != nil && !os.IsNotExist(err) {
++			t.Fatal(err)
++		}
++	}
++	lym := lymbin.Build(t)
++	launch := f.keeper.Launch
++	defer func() { f.keeper.Launch = launch }()
++	var record string
++	f.keeper.Launch = func(slug, runID string) error {
++		record = filepath.Join(runOf(f.hub.Location, slug, runID).Dir, "run.json")
++		runner := execkit.Command(lym, groupName, runnerVerb, slug, runID)
++		runner.Dir = f.hub.Location.AnchorPath()
++		// With no user bus to ask, the runner stays in the scope that caps the test run.
++		runner.Env = append(battencli.CommandEnv(os.Environ()), "DBUS_SESSION_BUS_ADDRESS=", "XDG_RUNTIME_DIR=")
++		proc.Detach(runner)
++		if err := runner.Start(); err != nil {
++			return err
++		}
++		t.Cleanup(func() { _ = runner.Process.Kill() })
++		go func() { _ = runner.Wait(); f.ended <- nil }()
++		return nil
++	}
++	f.release("deploy", `"done"`)
++	if !f.start() {
++		t.Fatal("the action did not start")
++	}
++	f.eventually("the script runs", func() bool {
++		commit, err := os.ReadFile(filepath.Join(f.marks, "commit"))
++		return err == nil && len(commit) > 0
++	})
++	var run actionengine.RunRecord
++	f.eventually("the run's record names the script's process", func() bool {
++		var err error
++		run, _, err = state.ReadJSON[actionengine.RunRecord](record, record+".lock")
++		return err == nil && run.Script.PID != 0
++	})
++	reading, err := readBoard(f.hub.Location)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if holder, err := actionengine.LandLockHolder(runsDir(f.hub.Location), reading.Tasks); err != nil || holder != "ship" {
++		t.Errorf("LandLockHolder() = %q, %v; want ship", holder, err)
++	}
++
++	f.requireStopRefused("ly:task:darn", "only the operator and an orch")
++	if err := stopAction(f.hub.Location, "ship", "ly:orch"); err != nil {
++		t.Fatalf("the orch's stop = %v; want nil", err)
++	}
++
++	action, ready := f.settle()
++	if statusOf(action) != boardengine.StatusFailed || action.ActionFailure != "stopped by ly:orch" || ready {
++		t.Errorf("settled as %q (%s), the waiting task ready = %t; want failed, stopped by ly:orch, and false", statusOf(action), action.ActionFailure, ready)
++	}
++	f.eventually("the script's process ends", func() bool { return !proc.IsRunning(run.Script.PID) })
++	if !f.landLockFree() {
++		t.Error("the land lock is still held after the stop")
++	}
++	locks, landing := f.landing()
++	ctx, cancel := context.WithTimeout(context.Background(), flowWait)
++	defer cancel()
++	if _, err := locks.Acquire(ctx, f.branch, landing, parentlock.Waiter{}); err != nil {
++		t.Fatalf("a landing's wait for the parent lock after the stop = %v; want nil", err)
++	}
++	if _, err := locks.Release(f.branch, landing); err != nil {
++		t.Fatalf("release the landing's lock: %v", err)
++	}
++	f.requireStopRefused("", "failed")
++}
++
++// flowReplacesLym runs a script that renames a new file over the binary the dobby started from.
++func flowReplacesLym(t *testing.T, f *actionFlow) {
++	installed := filepath.Join(f.marks, "lym")
++	for _, name := range []string{"lym", "built"} {
++		if err := os.WriteFile(filepath.Join(f.marks, name), []byte(name), 0o755); err != nil {
++			t.Fatal(err)
++		}
++	}
++	// startDobby makes the keeper that of a dobby started from the binary installed now.
++	startDobby := func() {
++		started, err := os.Stat(installed)
++		if err != nil {
++			t.Fatal(err)
++		}
++		f.keeper.CanReexec = func() bool { return true }
++		f.keeper.RunsInstalled = func() bool {
++			now, err := os.Stat(installed)
++			return err == nil && os.SameFile(started, now)
++		}
++	}
++	startDobby()
++	f.release("install", `"done"`)
++	if !f.start() {
++		t.Fatal("the action did not start")
++	}
++
++	if action, ready := f.settle(); statusOf(action) != boardengine.StatusRunning || ready {
++		t.Errorf("with the old binary running the action is %q and the waiting task ready = %t; want running and false", statusOf(action), ready)
++	}
++	f.requireStopRefused("", `outcome "done"`)
++	startDobby()
++	if action, ready := f.settleNow(); statusOf(action) != boardengine.StatusDone || !ready {
++		t.Errorf("with the new binary running the action is %q (%s) and the waiting task ready = %t; want done and true", statusOf(action), action.ActionFailure, ready)
++	}
++}
++
+ // flowFailures runs each script that fails.
+ // The one that commits comes last, since it leaves the prime ahead of origin.
+ func flowFailures(t *testing.T, f *actionFlow) {
+-	for _, tt := range []struct{ script, want string }{
+-		{"broken", "exited with code 3"},
+-		{"slow", "ran past its timeout"},
+-		{"commits", "moved the prime's HEAD"},
++	for _, tt := range []struct{ script, want, output string }{
++		{"broken", "exited with code 3", "boom"},
++		{"slow", "ran past its timeout", ""},
++		{"commits", "moved the prime's HEAD", ""},
+ 	} {
+ 		f.release(tt.script, `"done"`)
+ 		if !f.start() {
+@@ -425,6 +550,10 @@ func flowFailures(t *testing.T, f *actionFlow) {
+ 		if strings.Contains(action.ActionFailure, f.hub.Location.HubPath) {
+ 			t.Errorf("%s: the reason %q holds the hub's path; want none of this machine's paths", tt.script, action.ActionFailure)
+ 		}
++		reports, err := f.keeper.Reports(func(string, string) bool { return false })
++		if err != nil || len(reports) != 1 || reports[0].Output != tt.output || reports[0].LogPath == "" || !slices.Equal(reports[0].Waiting, []string{"T2 after"}) {
++			t.Errorf("%s: Reports() = %+v, %v; want one with the output %q, its log and T2 after waiting", tt.script, reports, err, tt.output)
++		}
+ 		if f.start() {
+ 			t.Errorf("%s: the failed action started again by itself", tt.script)
+ 		}
+diff --git a/internal/actioncli/cli.go b/internal/actioncli/cli.go
+index bedbd9505..6777d7af0 100644
+--- a/internal/actioncli/cli.go
++++ b/internal/actioncli/cli.go
+@@ -1,4 +1,4 @@
+-// cli.go builds the `lym action` group and its hidden runner verb.
++// cli.go builds the `lym action` group and its hidden runner verb, and resolves the prime both verbs work on.
+ 
+ package actioncli
+ 
+@@ -30,14 +30,14 @@ const runnerWayForward = "; way forward: leave the run to the prime's dobby, whi
+ func Command() *cobra.Command {
+ 	group := &cobra.Command{
+ 		Use:   groupName,
+-		Short: "run the script of a board action (started by the prime's dobby)",
+-		Long: `action holds the process that runs the script of a board action in the prime.
+-The prime's dobby starts it, one at a time, once an action is released and what it
++		Short: "stop the running script of a board action",
++		Long: `action stops the script of a running board action. The prime's dobby starts
++those scripts in the prime, one at a time, once an action is released and what it
+ waits on is done. File, release and follow an action with the lym board verbs; the
+ scripts are those of action.scripts.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+-	group.AddCommand(runnerCommand())
++	group.AddCommand(stopCommand(), runnerCommand())
+ 	return group
+ }
+ 
+@@ -65,17 +65,22 @@ the board no longer names ends without its script.`,
+ 	}
+ }
+ 
+-// runRunner runs the run runID of the action slug in this process and returns the exit code.
+-func runRunner(ctx context.Context, out io.Writer, slug, runID string) int {
++// hubPrime returns the prime of the hub that holds the working directory of ctx.
++func hubPrime(ctx context.Context) (*lymcwd.Location, error) {
+ 	cwd, err := lymcwd.CwdFrom(ctx)
+ 	if err != nil {
+-		return output.Err(out, err.Error()+runnerWayForward)
++		return nil, err
+ 	}
+ 	here, err := lymcwd.ResolveWithin(cwd)
+ 	if err != nil {
+-		return output.Err(out, err.Error()+runnerWayForward)
++		return nil, err
+ 	}
+-	prime, err := hubgeom.PrimeOfHub(here.HubPath)
++	return hubgeom.PrimeOfHub(here.HubPath)
++}
++
++// runRunner runs the run runID of the action slug in this process and returns the exit code.
++func runRunner(ctx context.Context, out io.Writer, slug, runID string) int {
++	prime, err := hubPrime(ctx)
+ 	if err != nil {
+ 		return output.Err(out, err.Error()+runnerWayForward)
+ 	}
+diff --git a/internal/actioncli/doc.go b/internal/actioncli/doc.go
+index 6334e1020..31691fb43 100644
+--- a/internal/actioncli/doc.go
++++ b/internal/actioncli/doc.go
+@@ -1,9 +1,10 @@
+ // Package actioncli wires the runs of board actions to a real hub and builds the `lym action` group.
+ //
+-// The group holds one hidden verb, the process of a run's detached runner.
++// `lym action stop` ends the script of a running action, for the operator and an orch alone.
++// The group's other verb is hidden: the process of a run's detached runner.
+ // An operator or an orch files, releases and follows an action with the `lym board` verbs, never here.
+ //
+-// DobbyActions gives the prime's dobby what it starts and settles the hub's actions with.
++// DobbyActions gives the prime's dobby what it starts, settles and reports the hub's actions with.
+ // The runner registers itself under the hub in the run-process registry.
+ // It moves into a scope of its own, so neither the end nor the memory cap of the dobby that started it takes the script.
+ package actioncli
+diff --git a/internal/actioncli/hub.go b/internal/actioncli/hub.go
+index 73e951278..4da704589 100644
+--- a/internal/actioncli/hub.go
++++ b/internal/actioncli/hub.go
+@@ -25,26 +25,58 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/tendercli"
+ )
+ 
+-// DobbyActions returns what the dobby of prime starts and settles the hub's actions with.
++// DobbyActions returns what the dobby of prime starts, settles and gathers the reports of the hub's actions with.
++// It must be called as the dobby's process starts, since the binary installed then is taken as the one that process runs.
++// The post of a failed action is left for the caller to set.
+ func DobbyActions(prime *lymcwd.Location) dobbyengine.ActionDeps {
+ 	keeper := hubKeeper(prime, func(slug, runID string) error { return launchRunner(prime, slug, runID) })
+-	return dobbyengine.ActionDeps{SettleRunning: keeper.SettleRunning, StartNext: keeper.StartNext}
++	return dobbyengine.ActionDeps{
++		SettleRunning: func(now time.Time, reexecFailed bool) (dobbyengine.ActionStep, error) {
++			step, err := keeper.SettleRunning(now, reexecFailed)
++			return dobbyengine.ActionStep(step), err
++		},
++		StartNext: func(now time.Time) (dobbyengine.ActionStep, error) {
++			step, err := keeper.StartNext(now)
++			return dobbyengine.ActionStep(step), err
++		},
++		Reports: func(told func(slug, key string) bool) ([]dobbyengine.ActionReport, error) {
++			reports, err := keeper.Reports(told)
++			converted := make([]dobbyengine.ActionReport, len(reports))
++			for i, report := range reports {
++				converted[i] = dobbyengine.ActionReport(report)
++			}
++			return converted, err
++		},
++	}
+ }
+ 
+ // hubKeeper returns the keeper of the actions of prime's hub, which starts each runner through launch.
+ func hubKeeper(prime *lymcwd.Location, launch func(slug, runID string) error) *actionengine.Keeper {
++	binary := selfexec.New()
+ 	return &actionengine.Keeper{
+ 		HubDir:    prime.HubPath,
+ 		RunsDir:   runsDir(prime),
+ 		Read:      func() (actionengine.Reading, error) { return readBoard(prime) },
+ 		OpenBoard: func() (*boardengine.Board, error) { return boardengine.OpenHub(prime.HubPath) },
+ 		Launch:    launch,
++		Settings: func(name string) (actionconfig.Script, error) {
++			script, _, err := scriptSettings(prime, name)
++			return script, err
++		},
++		RunsInstalled: binary.RunsInstalled,
++		CanReexec:     binary.CanReexec,
+ 	}
+ }
+ 
++// jobName returns the name of the job that ties the processes of the run runID of the action slug together on Windows.
++func jobName(slug, runID string) string {
++	return scopeUnitPrefix + slug + "-" + runID
++}
++
+ // runsDir returns the directory of all the runs of prime's hub.
+ func runsDir(prime *lymcwd.Location) string {
+ 	return fabriclayout.ActionRunsDir(prime.HubPath)
+@@ -97,7 +129,7 @@ func hubRunner(prime *lymcwd.Location, slug, runID string) actionengine.Runner {
+ 		},
+ 		HoldJob: func() error {
+ 			// The job kills its members when its handle closes, this process included, so only the exit closes it.
+-			_, err := proc.HoldNamedJob(scopeUnitPrefix + slug + "-" + runID)
++			_, err := proc.HoldNamedJob(jobName(slug, runID))
+ 			return err
+ 		},
+ 		LandLock:  battencli.HubLock(battencli.LandLock(prime)),
+@@ -179,14 +211,20 @@ func readStanding(prime *lymcwd.Location, slug, runID string) (actionengine.Stan
+ 	return standing, nil
+ }
+ 
+-// configuredScript returns the script name of the hub's config, and false when the config names none such.
++// configuredScript returns the script name as a runner runs it, and false when the hub's config names none such.
+ func configuredScript(prime *lymcwd.Location, name string) (actionengine.Script, bool, error) {
++	script, configured, err := scriptSettings(prime, name)
++	return actionengine.Script{Command: script.Command, Timeout: time.Duration(script.TimeoutMin) * time.Minute}, configured, err
++}
++
++// scriptSettings returns the settings of the script name in the hub's config, and false when it names none such.
++func scriptSettings(prime *lymcwd.Location, name string) (actionconfig.Script, bool, error) {
+ 	config, err := actionconfig.LoadConfig(fabricengine.ConfigDirs(prime))
+ 	if err != nil {
+-		return actionengine.Script{}, false, err
++		return actionconfig.Script{}, false, err
+ 	}
+ 	script, configured := config.Scripts[name]
+-	return actionengine.Script{Command: script.Command, Timeout: time.Duration(script.TimeoutMin) * time.Minute}, configured, nil
++	return script, configured, nil
+ }
+ 
+ // sleep waits for d, or until ctx ends.
+diff --git a/internal/actioncli/stop.go b/internal/actioncli/stop.go
+new file mode 100644
+index 000000000..66f85a231
+--- /dev/null
++++ b/internal/actioncli/stop.go
+@@ -0,0 +1,83 @@
++// stop.go builds the stop verb, which ends the running script of an action on this machine.
++
++package actioncli
++
++import (
++	"fmt"
++	"os"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/actionengine"
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/runproc"
++)
++
++// stopCommand builds the verb that stops a running action.
++func stopCommand() *cobra.Command {
++	return &cobra.Command{
++		Use:         "stop <slug>",
++		Short:       "stop a running action: end its script, so it settles as failed",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `stop ends the script of a running action, with every process below it, and
++frees the locks its run holds. The prime's dobby then settles the action as
++failed, naming who stopped it. What the script had already done stays done.
++
++It runs on the machine the action runs on, and refuses an action whose run has
++already ended. The operator and an orch may stop an action; a run's agent is
++refused.
++
++Example:
++  lym action stop ship-release`,
++		Args: cobra.ExactArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			ctx, out := cmd.Context(), cmd.OutOrStdout()
++			if clihelp.ShouldAbort(ctx) {
++				return nil
++			}
++			prime, err := hubPrime(ctx)
++			if err == nil {
++				err = stopAction(prime, args[0], os.Getenv(agentname.StrandNameEnv))
++			}
++			if err != nil {
++				clihelp.SetExit(ctx, output.Err(out, err.Error()))
++				return nil
++			}
++			clihelp.SetExit(ctx, output.Ok(out, map[string]any{
++				"action": args[0],
++				"note":   "the prime's dobby settles the action as failed on its next tick",
++			}))
++			return nil
++		},
++	}
++}
++
++// stopAction stops the running action slug of prime's hub for the session strand, empty for the operator.
++func stopAction(prime *lymcwd.Location, slug, strand string) error {
++	caller := strand
++	switch {
++	case strand == "":
++		caller = hubevents.ActorOperator
++	case !creelengine.IsOrchStrand(strand):
++		return fmt.Errorf("the session %s cannot stop the action %q: only the operator and an orch stop an action; way forward: ask the orch to stop it", strand, slug)
++	}
++	reading, err := readBoard(prime)
++	if err != nil {
++		return err
++	}
++	return actionengine.Stop(reading, runsDir(prime), slug, caller, func(runID string, runner proc.TreeRecord) error {
++		// Each of the two ends the runner on the systems where the other does nothing: the job on Windows alone.
++		if _, err := proc.TerminateNamedJob(jobName(slug, runID)); err != nil {
++			return err
++		}
++		_, err := runproc.EndRecord(fabriclayout.RunProcDir(prime.HubPath), runproc.HubOwner, runner.PID, os.Getpid())
++		return err
++	})
++}
+diff --git a/internal/actionconfig/config.go b/internal/actionconfig/config.go
+index 836fac7c6..838db2cb8 100644
+--- a/internal/actionconfig/config.go
++++ b/internal/actionconfig/config.go
+@@ -34,6 +34,7 @@ const (
+ 	commandKey         = "command"
+ 	timeoutMinKey      = "timeout_min"
+ 	operatorReleaseKey = "operator_release"
++	replacesLymKey     = "replaces_lym"
+ )
+ 
+ // defaultTimeoutMin is the minutes a script may run when its entry sets no timeout.
+@@ -47,6 +48,9 @@ type Script struct {
+ 	TimeoutMin int
+ 	// OperatorRelease leaves the release of every action that names the script to the operator.
+ 	OperatorRelease bool
++	// ReplacesLym marks a script that installs a new lym binary.
++	// Its success counts only once the prime's dobby runs that binary.
++	ReplacesLym bool
+ }
+ 
+ // Config is the resolved action.yaml.
+@@ -78,6 +82,7 @@ func ConfigSpec() configengine.Spec {
+ 				commandKey:         {Text: true},
+ 				timeoutMinKey:      {},
+ 				operatorReleaseKey: {},
++				replacesLymKey:     {},
+ 			}}},
+ 		},
+ 		HubWide: true,
+@@ -92,6 +97,7 @@ type scriptEntry struct {
+ 	Command         string `yaml:"command"`
+ 	TimeoutMin      *int   `yaml:"timeout_min"`
+ 	OperatorRelease bool   `yaml:"operator_release"`
++	ReplacesLym     bool   `yaml:"replaces_lym"`
+ 	// Unknown holds every key no other field takes, such as a misspelt one.
+ 	Unknown map[string]any `yaml:",inline"`
+ }
+@@ -126,11 +132,12 @@ func (e scriptEntry) script(name string) (Script, error) {
+ 	entryKey := configengine.KeyName(ModuleName, ScriptsKey+"."+name)
+ 	if len(e.Unknown) > 0 {
+ 		unknown := slices.Sorted(maps.Keys(e.Unknown))
+-		return Script{}, fmt.Errorf("config key %q is no key of a script; way forward: the operator removes it, or uses %q, %q or %q, with `lym config action` from the prime",
++		return Script{}, fmt.Errorf("config key %q is no key of a script; way forward: the operator removes it, or uses %q, %q, %q or %q, with `lym config action` from the prime",
+ 			entryKey+"."+unknown[0],
+ 			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+commandKey),
+ 			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+timeoutMinKey),
+-			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+operatorReleaseKey))
++			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+operatorReleaseKey),
++			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+replacesLymKey))
+ 	}
+ 	if strings.TrimSpace(e.Command) == "" {
+ 		return Script{}, fmt.Errorf("config key %q is empty, and a script needs a command; way forward: the operator sets it, or removes the script, with `lym config action` from the prime", entryKey+"."+commandKey)
+@@ -142,5 +149,5 @@ func (e scriptEntry) script(name string) (Script, error) {
+ 	if timeout < 1 {
+ 		return Script{}, fmt.Errorf("config key %q is %d, and a timeout is at least 1 minute; way forward: the operator sets a positive number, or removes the key to get %d minutes, with `lym config action` from the prime", entryKey+"."+timeoutMinKey, timeout, defaultTimeoutMin)
+ 	}
+-	return Script{Command: e.Command, TimeoutMin: timeout, OperatorRelease: e.OperatorRelease}, nil
++	return Script{Command: e.Command, TimeoutMin: timeout, OperatorRelease: e.OperatorRelease, ReplacesLym: e.ReplacesLym}, nil
+ }
+diff --git a/internal/actionconfig/config_test.go b/internal/actionconfig/config_test.go
+index ce2d58929..56fbe6b74 100644
+--- a/internal/actionconfig/config_test.go
++++ b/internal/actionconfig/config_test.go
+@@ -29,10 +29,10 @@ func TestLoadConfig_ReadsScriptsAndRefusesInvalidOnes(t *testing.T) {
+ 		{name: "NoFileNamesNoScript", want: map[string]actionconfig.Script{}},
+ 		{
+ 			name: "DefaultsFillWhatAnEntryLeavesOut",
+-			hub:  "scripts:\n  deploy:\n    command: ./deploy.sh\n  publish:\n    command: ./publish.sh\n    timeout_min: 5\n    operator_release: true\n",
++			hub:  "scripts:\n  deploy:\n    command: ./deploy.sh\n  publish:\n    command: ./publish.sh\n    timeout_min: 5\n    operator_release: true\n    replaces_lym: true\n",
+ 			want: map[string]actionconfig.Script{
+ 				"deploy":  {Command: "./deploy.sh", TimeoutMin: 60},
+-				"publish": {Command: "./publish.sh", TimeoutMin: 5, OperatorRelease: true},
++				"publish": {Command: "./publish.sh", TimeoutMin: 5, OperatorRelease: true, ReplacesLym: true},
+ 			},
+ 		},
+ 		{name: "NoCommand", hub: "scripts:\n  deploy:\n    timeout_min: 5\n", wantInvalid: `"action.scripts.deploy.command"`},
+diff --git a/internal/actionconfig/doc.go b/internal/actionconfig/doc.go
+index c7b333b4b..832dab0b4 100644
+--- a/internal/actionconfig/doc.go
++++ b/internal/actionconfig/doc.go
+@@ -1,7 +1,8 @@
+ // Package actionconfig owns the hub-wide action.yaml: the scripts an action entry on the board may run.
+ //
+ // The module's one key, `action.scripts`, maps a script's name to its settings.
+-// They are its command, its timeout in minutes and whether only the operator may release an action that names it.
++// They are its command and its timeout in minutes.
++// Two more say whether only the operator may release an action that names it, and whether it installs a new lym binary.
+ // The map is empty as shipped, and its entries merge by name.
+ // The key is classified executable, so no worktree, machine or local file can set it.
+ //
+diff --git a/internal/actionconfig/template.yaml b/internal/actionconfig/template.yaml
+index fe31b4f4c..0a790eac8 100644
+--- a/internal/actionconfig/template.yaml
++++ b/internal/actionconfig/template.yaml
+@@ -4,4 +4,5 @@
+ # command: the shell command the script runs, in the prime; required.
+ # timeout_min: the minutes the command may run, at least 1; 60 when unset.
+ # operator_release: true leaves the release of each action that names the script to the operator; false when unset. Set it on every script whose tracked code agents change and that you do not trust with your own rights.
++# replaces_lym: true for a script that installs a new lym binary; false when unset. Its action is done only once the prime's dobby runs that binary, or 30 minutes after the script succeeded.
+ scripts: {}
+diff --git a/internal/actionengine/doc.go b/internal/actionengine/doc.go
+index 1ee50154a..22fe99b67 100644
+--- a/internal/actionengine/doc.go
++++ b/internal/actionengine/doc.go
+@@ -16,8 +16,16 @@
+ //   - A recorded outcome settles the action, whether or not the runner still lives.
+ //   - A runner that is gone, or that never claimed its run, settles it as failed.
+ //     What is left of the script is ended first.
++//   - A stopped run settles as failed, naming who stopped it, unless its script had already succeeded or failed.
++//     One whose runner still lives waits for the runner's end.
+ //   - A run started on another machine settles as failed, since its record is not here.
++//   - The success of a script that replaces lym waits until this process runs the installed binary.
++//     It waits no longer than half an hour, and not at all where this process cannot move to that binary by itself.
+ //
+ // Nothing here starts a failed run again.
+ // An action goes back among the released ones only when its script never started.
++//
++// Stop marks the run of an action as stopped in its record and ends the runner with its script.
++// The runner records nothing but the stop once that mark stands.
++// Reports gathers what the orch and the operator are told: the actions that ended and the drafts nobody has released.
+ package actionengine
+diff --git a/internal/actionengine/keeper.go b/internal/actionengine/keeper.go
+index 8e60eb90c..719aa44ee 100644
+--- a/internal/actionengine/keeper.go
++++ b/internal/actionengine/keeper.go
+@@ -8,13 +8,19 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/actionconfig"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+-// claimBound is how long a started runner has to claim its run before it counts as gone.
+-const claimBound = time.Minute
++const (
++	// claimBound is how long a started runner has to claim its run before it counts as gone.
++	claimBound = time.Minute
++	// reexecBound is how long the success of a script that replaces lym waits for this process to run the new binary.
++	reexecBound = 30 * time.Minute
++)
+ 
+ // boardReasonLength caps how many characters of a failure the board keeps.
+ const boardReasonLength = 400
+@@ -45,33 +51,47 @@ type Keeper struct {
+ 	OpenBoard func() (*boardengine.Board, error)
+ 	// Launch starts the detached runner of a run.
+ 	Launch func(slug, runID string) error
++	// Settings returns the settings of a script, the zero ones for a script the hub's config does not name.
++	Settings func(script string) (actionconfig.Script, error)
++	// RunsInstalled reports whether this process started from the lym binary that is installed now.
++	RunsInstalled func() bool
++	// CanReexec reports whether this process can move to a newly installed binary by itself.
++	CanReexec func() bool
+ 
+ 	// unclaimedRun is the running action's run while no runner has claimed it, and unclaimedSince when that was first seen.
+ 	unclaimedRun   string
+ 	unclaimedSince time.Time
+ }
+ 
++// Step is what one step did with an action; the zero Step did nothing.
++type Step struct {
++	// Slug is the action's slug, and Line says what was done with it.
++	Slug, Line string
++	// Event is the kind of hub event the step makes, empty for none.
++	Event string
++}
++
+ // SettleRunning settles the running action once its run has ended.
+-// It returns a line that says what it settled, empty when nothing was.
+-func (k *Keeper) SettleRunning(now time.Time) (string, error) {
++// reexecFailed reports that this process tried to move to a new binary and could not.
++func (k *Keeper) SettleRunning(now time.Time, reexecFailed bool) (Step, error) {
+ 	reading, err := k.Read()
+ 	if err != nil {
+-		return "", err
++		return Step{}, err
+ 	}
+ 	action, running := boardengine.RunningAction(reading.Tasks)
+ 	if !running {
+-		return "", nil
++		return Step{}, nil
+ 	}
+-	outcome, ended, err := k.outcomeOf(action, reading, now)
++	outcome, ended, err := k.outcomeOf(action, reading, now, reexecFailed)
+ 	if err != nil || !ended {
+-		return "", err
++		return Step{}, err
+ 	}
+ 	return k.settle(action.Slug, action.ActionRun, outcome)
+ }
+ 
+ // outcomeOf returns how the run of the running action ended, and false while it goes on.
+ // It ends what is left of the script of a dead runner.
+-func (k *Keeper) outcomeOf(action boardengine.Task, reading Reading, now time.Time) (boardengine.ActionOutcome, bool, error) {
++func (k *Keeper) outcomeOf(action boardengine.Task, reading Reading, now time.Time, reexecFailed bool) (boardengine.ActionOutcome, bool, error) {
+ 	if !reading.IsHere(action.ActionMachine) {
+ 		return boardengine.ActionOutcome{
+ 			Status:  boardengine.StatusFailed,
+@@ -82,7 +102,15 @@ func (k *Keeper) outcomeOf(action boardengine.Task, reading Reading, now time.Ti
+ 	if err != nil {
+ 		return boardengine.ActionOutcome{}, false, fmt.Errorf("read the run record of the action %s: %w", action.Slug, err)
+ 	}
+-	outcome, ended := judge(seen, k.unclaimedFor(action.ActionRun, seen, now))
++	facts := runFacts{observation: seen, unclaimed: k.unclaimedFor(action.ActionRun, seen, now), sinceEnd: now.Sub(seen.Ended)}
++	if seen.Result == ResultDone && facts.sinceEnd < reexecBound && !reexecFailed && k.CanReexec() && !k.RunsInstalled() {
++		script, err := k.Settings(action.Script)
++		if err != nil {
++			return boardengine.ActionOutcome{}, false, fmt.Errorf("read whether the script of the action %s replaces lym: %w", action.Slug, err)
++		}
++		facts.awaitsReexec = script.ReplacesLym
++	}
++	outcome, ended := judge(facts)
+ 	if ended && seen.Result == "" && seen.Script.PID != 0 {
+ 		killed, err := proc.KillTree(seen.Script)
+ 		if err != nil {
+@@ -106,42 +134,60 @@ func (k *Keeper) unclaimedFor(runID string, seen observation, now time.Time) tim
+ 	return now.Sub(k.unclaimedSince)
+ }
+ 
++// runFacts are what the end of a run on this machine is judged by.
++type runFacts struct {
++	observation
++	// unclaimed is how long the run has been seen with no runner.
++	unclaimed time.Duration
++	// awaitsReexec reports that the script replaced lym and this process can still move to the new binary.
++	awaitsReexec bool
++	// sinceEnd is how long ago the result was recorded.
++	sinceEnd time.Duration
++}
++
+ // judge returns how a run ended, and false while it goes on.
+-// unclaimed is how long the run has been seen with no runner.
+-func judge(seen observation, unclaimed time.Duration) (boardengine.ActionOutcome, bool) {
+-	switch seen.Result {
+-	case ResultDone:
+-		return boardengine.ActionOutcome{Status: boardengine.StatusDone, Commit: seen.Commit}, true
+-	case ResultNotStarted:
+-		return boardengine.ActionOutcome{}, true
+-	case "":
+-		if seen.runnerLives || (seen.Runner.PID == 0 && unclaimed < claimBound) {
++func judge(run runFacts) (boardengine.ActionOutcome, bool) {
++	failure := run.Reason
++	switch {
++	case run.Result == ResultDone:
++		if run.awaitsReexec && run.sinceEnd < reexecBound {
+ 			return boardengine.ActionOutcome{}, false
+ 		}
+-		return boardengine.ActionOutcome{Status: boardengine.StatusFailed, Commit: seen.Commit, Failure: "the runner ended without an outcome"}, true
++		return boardengine.ActionOutcome{Status: boardengine.StatusDone, Commit: run.Commit}, true
++	case run.Result != "" && run.Result != ResultNotStarted:
++	case run.Result == "" && (run.runnerLives || (run.Runner.PID == 0 && run.unclaimed < claimBound)):
++		return boardengine.ActionOutcome{}, false
++	case run.StoppedBy != "":
++		failure = stoppedFailure(run.StoppedBy)
++	case run.Result == ResultNotStarted:
++		return boardengine.ActionOutcome{}, true
+ 	default:
+-		return boardengine.ActionOutcome{Status: boardengine.StatusFailed, Commit: seen.Commit, Failure: seen.Reason}, true
++		failure = "the runner ended without an outcome"
+ 	}
++	return boardengine.ActionOutcome{Status: boardengine.StatusFailed, Commit: run.Commit, Failure: failure}, true
+ }
+ 
+-// settle writes outcome on the action slug while it still runs runID, and returns the line that says so.
+-func (k *Keeper) settle(slug, runID string, outcome boardengine.ActionOutcome) (string, error) {
++// settle writes outcome on the action slug while it still runs runID, and returns the step that says so.
++func (k *Keeper) settle(slug, runID string, outcome boardengine.ActionOutcome) (Step, error) {
+ 	outcome.Failure = k.boardReason(outcome.Failure)
+ 	board, err := k.OpenBoard()
+ 	if err != nil {
+-		return "", err
++		return Step{}, err
+ 	}
+ 	settled, err := board.SettleAction(slug, runID, outcome)
+ 	if err != nil || !settled {
+-		return "", err
++		return Step{}, err
+ 	}
++	step := Step{Slug: slug, Event: hubevents.KindActionSettle}
+ 	switch outcome.Status {
+ 	case boardengine.StatusDone:
+-		return fmt.Sprintf("action %s done at %s", slug, outcome.Commit), nil
++		step.Line = fmt.Sprintf("action %s done at %s", slug, outcome.Commit)
+ 	case boardengine.StatusFailed:
+-		return fmt.Sprintf("action %s failed: %s", slug, outcome.Failure), nil
++		step.Line = fmt.Sprintf("action %s failed: %s", slug, outcome.Failure)
++	default:
++		step.Line = fmt.Sprintf("action %s did not start its script and is released again", slug)
+ 	}
+-	return fmt.Sprintf("action %s did not start its script and is released again", slug), nil
++	return step, nil
+ }
+ 
+ // boardReason returns reason as the board keeps it: on one line, with no path of this machine, and of bounded length.
+@@ -156,36 +202,35 @@ func (k *Keeper) boardReason(reason string) string {
+ }
+ 
+ // StartNext starts the action to run next, unless none is ready or one runs.
+-// It returns a line that says what it did with that action, empty when there was none.
+-func (k *Keeper) StartNext(now time.Time) (string, error) {
++func (k *Keeper) StartNext(now time.Time) (Step, error) {
+ 	reading, err := k.Read()
+ 	if err != nil {
+-		return "", err
++		return Step{}, err
+ 	}
+ 	// The write picks the action again under the board's lock; this read spares a step with nothing to start that lock.
+ 	if _, ready := boardengine.NextAction(reading.Tasks, reading.Dependencies); !ready || reading.FrontOpen || reading.AdoptHolds {
+-		return "", nil
++		return Step{}, nil
+ 	}
+ 	board, err := k.OpenBoard()
+ 	if err != nil {
+-		return "", err
++		return Step{}, err
+ 	}
+ 	runID := now.UTC().Format("20060102-150405.000000000")
+ 	action, written, err := board.StartNextAction(runID, reading.Machine)
+ 	if err != nil || !written {
+-		return "", err
++		return Step{}, err
+ 	}
+ 	switch *action.Status {
+ 	case boardengine.StatusFailed:
+-		return fmt.Sprintf("action %s failed: %s", action.Slug, action.ActionFailure), nil
++		return Step{Slug: action.Slug, Event: hubevents.KindActionSettle, Line: fmt.Sprintf("action %s failed: %s", action.Slug, action.ActionFailure)}, nil
+ 	case boardengine.StatusDraft:
+-		return fmt.Sprintf("action %s is a draft again, since only the operator releases its script %s", action.Slug, action.Script), nil
++		return Step{Slug: action.Slug, Line: fmt.Sprintf("action %s is a draft again, since only the operator releases its script %s", action.Slug, action.Script)}, nil
+ 	}
+ 	if launchErr := k.Launch(action.Slug, runID); launchErr != nil {
+-		line, err := k.settle(action.Slug, runID, boardengine.ActionOutcome{
++		step, err := k.settle(action.Slug, runID, boardengine.ActionOutcome{
+ 			Status: boardengine.StatusFailed, Failure: "the runner did not start; the lym log of the machine names the cause",
+ 		})
+-		return line, errors.Join(fmt.Errorf("start the runner of the action %s: %w", action.Slug, launchErr), err)
++		return step, errors.Join(fmt.Errorf("start the runner of the action %s: %w", action.Slug, launchErr), err)
+ 	}
+-	return fmt.Sprintf("action %s started as the run %s", action.Slug, runID), nil
++	return Step{Slug: action.Slug, Event: hubevents.KindActionStart, Line: fmt.Sprintf("action %s started the run %s of its script %s", action.Slug, runID, action.Script)}, nil
+ }
+diff --git a/internal/actionengine/keeper_test.go b/internal/actionengine/keeper_test.go
+index a9adceaa4..4287e3f1f 100644
+--- a/internal/actionengine/keeper_test.go
++++ b/internal/actionengine/keeper_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/actionconfig"
+ 	"github.com/Knatte18/loomyard/internal/actionengine"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+@@ -30,9 +31,21 @@ func TestSettleRunning_SettlesFromTheRunRecord(t *testing.T) {
+ 		record  string
+ 		machine string
+ 		// waited is how long after the first look the second one comes.
+-		waited                 time.Duration
+-		status, commit, reason string
++		waited time.Duration
++		// replacesLym marks a script that installed a binary the keeper's process does not run.
++		// blind leaves that process no way to move to it, and reexecFailed says that it tried in vain.
++		replacesLym, blind, reexecFailed bool
++		status, commit, reason           string
+ 	}{
++		{name: "FailureWinsOverAStopMark", record: `{` + dead + `,"commit":"c1","result":"failed","reason":"exit 3","stopped_by":"ly:orch"}`, status: "failed", commit: "c1", reason: "exit 3"},
++		{name: "SuccessWinsOverAStopMark", record: `{` + dead + `,"commit":"c1","result":"done","stopped_by":"ly:orch"}`, status: "done", commit: "c1"},
++		{name: "StoppedRunThatNeverStartedFails", record: `{` + dead + `,"result":"not_started","reason":"paused","stopped_by":"ly:orch"}`, status: "failed", reason: "stopped by ly:orch"},
++		{name: "StopMarkWithADeadRunnerFails", record: `{` + dead + `,"commit":"c1","stopped_by":"ly:orch"}`, status: "failed", commit: "c1", reason: "stopped by ly:orch"},
++		{name: "StopMarkWithALiveRunnerSettlesNothingYet", record: `{` + live + `,"stopped_by":"ly:orch"}`, waited: time.Hour, status: "running"},
++		{name: "ReplacedLymWaitsForTheReexec", record: `{` + dead + `,"commit":"c1","result":"done","ended":"2026-12-24T08:59:00Z"}`, waited: 28 * time.Minute, replacesLym: true, status: "running"},
++		{name: "ReplacedLymSettlesAfterHalfAnHour", record: `{` + dead + `,"commit":"c1","result":"done","ended":"2026-12-24T08:59:00Z"}`, waited: 29 * time.Minute, replacesLym: true, status: "done", commit: "c1"},
++		{name: "ReplacedLymSettlesAtOnceWithNoReexec", record: `{` + dead + `,"commit":"c1","result":"done","ended":"2026-12-24T08:59:00Z"}`, replacesLym: true, blind: true, status: "done", commit: "c1"},
++		{name: "ReplacedLymSettlesAtOnceAfterAFailedReexec", record: `{` + dead + `,"commit":"c1","result":"done","ended":"2026-12-24T08:59:00Z"}`, replacesLym: true, reexecFailed: true, status: "done", commit: "c1"},
+ 		{name: "RecordedSuccessWinsOverADeadRunner", record: `{` + dead + `,"commit":"c1","result":"done"}`, status: "done", commit: "c1"},
+ 		{name: "UnknownKeyIsIgnored", record: `{` + live + `,"commit":"c1","result":"done","added_later":{"x":1}}`, status: "done", commit: "c1"},
+ 		{name: "FailureKeepsItsReasonWithoutTheHubsPath", record: `{` + dead + `,"commit":"c1","result":"failed","reason":"exit 3; its output is in HUB/x/script.log"}`,
+@@ -73,11 +86,16 @@ func TestSettleRunning_SettlesFromTheRunRecord(t *testing.T) {
+ 				OpenBoard: func() (*boardengine.Board, error) {
+ 					return boardengine.New(boardengine.Config{Path: boardDir, Readme: "README.md", DesignPrefix: "design-", SkipGit: true}), nil
+ 				},
++				Settings: func(string) (actionconfig.Script, error) {
++					return actionconfig.Script{ReplacesLym: tt.replacesLym}, nil
++				},
++				RunsInstalled: func() bool { return !tt.replacesLym },
++				CanReexec:     func() bool { return !tt.blind },
+ 			}
+ 
+ 			start := time.Date(2026, 12, 24, 9, 0, 0, 0, time.UTC)
+ 			for _, at := range []time.Time{start, start.Add(tt.waited)} {
+-				if _, err := keeper.SettleRunning(at); err != nil {
++				if _, err := keeper.SettleRunning(at, tt.reexecFailed); err != nil {
+ 					t.Fatalf("SettleRunning(%s) error = %v; want nil", at.Format(time.TimeOnly), err)
+ 				}
+ 			}
+diff --git a/internal/actionengine/record.go b/internal/actionengine/record.go
+index cf82ee677..6c613ce4c 100644
+--- a/internal/actionengine/record.go
++++ b/internal/actionengine/record.go
+@@ -7,7 +7,9 @@ import (
+ 	"fmt"
+ 	"path/filepath"
+ 	"strconv"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+@@ -43,6 +45,17 @@ type RunRecord struct {
+ 	Result Result `json:"result,omitempty"`
+ 	// Reason says why the run did not succeed.
+ 	Reason string `json:"reason,omitempty"`
++	// Ended is when the result was recorded.
++	Ended time.Time `json:"ended,omitzero"`
++	// HoldsLandLock is true once the run took the land lock, which it keeps until its result is recorded.
++	HoldsLandLock bool `json:"holds_land_lock,omitempty"`
++	// StoppedBy is the stop mark: the caller that stopped the run, empty while none has.
++	StoppedBy string `json:"stopped_by,omitempty"`
++}
++
++// stoppedFailure is the failure of a run that caller stopped.
++func stoppedFailure(caller string) string {
++	return "stopped by " + caller
+ }
+ 
+ // Run is the directory of one run.
+@@ -115,6 +128,20 @@ func (r Run) observe() (observation, error) {
+ 	return observation{RunRecord: record, runnerLives: lives || record.Runner.PID != first.PID}, err
+ }
+ 
++// LandLockHolder returns the slug of the action of tasks whose live runner holds the land lock, empty when none does.
++// runsDir is the directory of all the hub's runs.
++func LandLockHolder(runsDir string, tasks []boardengine.Task) (string, error) {
++	action, running := boardengine.RunningAction(tasks)
++	if !running {
++		return "", nil
++	}
++	seen, err := RunOf(runsDir, action.Slug, action.ActionRun).observe()
++	if err != nil || !seen.HoldsLandLock || seen.Result != "" || !seen.runnerLives {
++		return "", err
++	}
++	return action.Slug, nil
++}
++
+ // runnerLives reports whether the process runner still runs, and not a later one under the same id.
+ func runnerLives(runner proc.TreeRecord) bool {
+ 	if runner.PID == 0 || !proc.IsRunning(runner.PID) {
+diff --git a/internal/actionengine/report.go b/internal/actionengine/report.go
+new file mode 100644
+index 000000000..e5d14c219
+--- /dev/null
++++ b/internal/actionengine/report.go
+@@ -0,0 +1,125 @@
++// report.go gathers what the orch and the operator are told of the hub's actions:
++// each one that ended, and each draft that only its release keeps from starting.
++
++package actionengine
++
++import (
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++const (
++	// outputLines is how many of the last lines of a script's output a report holds.
++	outputLines = 40
++	// outputBytes caps the output a report holds.
++	outputBytes = 16 << 10
++)
++
++// Report is the state of one action that someone must hear of.
++type Report struct {
++	Slug, Handle, Script string
++	// Key names the state: each settling of the action has its own, and every draft state shares one.
++	Key string
++	// Status is the action's status: done, failed or draft.
++	Status string
++	// Settled is when the action ended, zero for a draft.
++	Settled time.Time
++	// Commit is the commit the script ran at, and Failure the step that failed and how.
++	Commit, Failure string
++	// OperatorRelease reports that only the operator releases the action.
++	OperatorRelease bool
++	// RestartOwed reports that the script replaced lym and this process still runs another binary.
++	RestartOwed bool
++	// Output is the end of a failed script's output, and LogPath the file that holds the whole.
++	Output, LogPath string
++	// Waiting names the entries that still wait on the action, each by handle and slug.
++	Waiting []string
++}
++
++// Reports returns a report of every action that is done, has failed, or is a draft that waits only for its release.
++// A report whose key told accepts for its slug holds only that slug, key and status.
++func (k *Keeper) Reports(told func(slug, key string) bool) ([]Report, error) {
++	reading, err := k.Read()
++	if err != nil {
++		return nil, err
++	}
++	parks := boardengine.NewParks(reading.Tasks)
++	var reports []Report
++	for _, action := range reading.Tasks {
++		if action.Kind != boardengine.KindAction || boardengine.IsEmptyStatus(action.Status) {
++			continue
++		}
++		report := Report{Slug: action.Slug, Status: *action.Status, Key: *action.Status}
++		switch report.Status {
++		case boardengine.StatusDone, boardengine.StatusFailed:
++			report.Key = fmt.Sprintf("%s-%d", report.Status, action.ActionSettled.Unix())
++		case boardengine.StatusDraft:
++			if _, parkedBy := parks.Of(action.Slug); parkedBy != "" || len(reading.Dependencies.Pending(action)) > 0 {
++				continue
++			}
++		default:
++			continue
++		}
++		if !told(report.Slug, report.Key) {
++			k.fillReport(&report, action, reading)
++		}
++		reports = append(reports, report)
++	}
++	return reports, nil
++}
++
++// fillReport adds to report every fact of action it lacks.
++func (k *Keeper) fillReport(report *Report, action boardengine.Task, reading Reading) {
++	report.Handle, report.Script = action.Handle, action.Script
++	report.Settled, report.Commit, report.Failure = action.ActionSettled, action.ActionCommit, action.ActionFailure
++	script, err := k.Settings(action.Script)
++	if err != nil {
++		// A config that does not load hides who may release the action, and the operator always may.
++		logger.Warn("actionengine: the script's settings do not read, so the report leaves the release to the operator", "action", action.Slug, "script", action.Script, "error", err)
++		script.OperatorRelease = true
++	}
++	report.OperatorRelease = script.OperatorRelease
++	report.RestartOwed = report.Status == boardengine.StatusDone && script.ReplacesLym && !k.RunsInstalled()
++	for _, waiting := range boardengine.WaitedOnBy(reading.Tasks, action.Slug) {
++		report.Waiting = append(report.Waiting, strings.TrimSpace(waiting.Handle+" "+waiting.Slug))
++	}
++	if report.Status != boardengine.StatusFailed || action.ActionRun == "" || !reading.IsHere(action.ActionMachine) {
++		return
++	}
++	logPath := RunOf(k.RunsDir, action.Slug, action.ActionRun).path(scriptLogName)
++	output, err := lastLines(logPath)
++	if errors.Is(err, fs.ErrNotExist) {
++		return
++	}
++	if err != nil {
++		logger.Warn("actionengine: the script's output does not read, so the report names only its log", "action", action.Slug, "log", logPath, "error", err)
++	}
++	report.Output, report.LogPath = output, logPath
++}
++
++// lastLines returns the last outputLines lines of the file at path, and no more than its last outputBytes bytes.
++func lastLines(path string) (string, error) {
++	file, err := os.Open(path)
++	if err != nil {
++		return "", err
++	}
++	defer file.Close()
++	info, err := file.Stat()
++	if err != nil {
++		return "", err
++	}
++	end, err := io.ReadAll(io.NewSectionReader(file, max(info.Size()-outputBytes, 0), outputBytes))
++	if err != nil {
++		return "", err
++	}
++	lines := strings.Split(strings.TrimRight(strings.ToValidUTF8(string(end), "\uFFFD"), "\r\n"), "\n")
++	return strings.Join(lines[max(len(lines)-outputLines, 0):], "\n"), nil
++}
+diff --git a/internal/actionengine/runner.go b/internal/actionengine/runner.go
+index 5fd8d1bb3..ad3e2a77d 100644
+--- a/internal/actionengine/runner.go
++++ b/internal/actionengine/runner.go
+@@ -113,17 +113,22 @@ func (r Runner) Execute(ctx context.Context) error {
+ 	if end.result == ResultNotStarted {
+ 		a.free()
+ 	}
+-	logger.Info("actionengine: an action's run ended", "action", r.Waits.Slug, "run", r.Run.Dir, "result", end.result, "reason", end.reason, "commit", a.commit)
+-	return r.Run.update(func(record *RunRecord) error {
+-		record.Result, record.Reason = end.result, end.reason
++	err := r.Run.update(func(record *RunRecord) error {
++		// The mark is read under the record's lock, so no other outcome is recorded once a stop has marked the run.
++		if record.StoppedBy != "" {
++			end = failed("%s", stoppedFailure(record.StoppedBy))
++		}
++		record.Result, record.Reason, record.Ended = end.result, end.reason, r.Waits.Now().UTC()
+ 		return nil
+ 	})
++	logger.Info("actionengine: an action's run ended", "action", r.Waits.Slug, "run", r.Run.Dir, "result", end.result, "reason", end.reason, "commit", a.commit)
++	return err
+ }
+ 
+ // steps takes the run's steps in order and returns the ending of the first that ends it.
+ func (a *attempt) steps(ctx context.Context) ending {
+ 	for _, step := range []func(context.Context) ending{
+-		a.holdJob, a.takeLandLock, a.takeParentLock, a.levelPrime, a.confirmStart, a.runScript,
++		a.holdJob, a.heedStop, a.takeLandLock, a.takeParentLock, a.levelPrime, a.confirmStart, a.heedStop, a.runScript,
+ 	} {
+ 		if end := step(ctx); end.result != "" {
+ 			return end
+@@ -142,6 +147,18 @@ func (a *attempt) free() {
+ 	a.held = nil
+ }
+ 
++// heedStop ends a run that has been stopped.
++func (a *attempt) heedStop(context.Context) ending {
++	record, err := a.Run.read()
++	if err != nil {
++		return failed("read the run's stop mark: %s", err.Error())
++	}
++	if record.StoppedBy != "" {
++		return failed("%s", stoppedFailure(record.StoppedBy))
++	}
++	return ending{}
++}
++
+ func (a *attempt) holdJob(context.Context) ending {
+ 	if err := a.HoldJob(); err != nil {
+ 		return failed("the run's job object was refused: %s", err.Error())
+@@ -153,6 +170,9 @@ func (a *attempt) takeLandLock(ctx context.Context) ending {
+ 	release, reason, paused, err := a.Waits.Lock(ctx, a.LandLock, "land lock", 0)
+ 	if release != nil {
+ 		a.held = append(a.held, release)
++		if err := a.Run.update(func(record *RunRecord) error { record.HoldsLandLock = true; return nil }); err != nil {
++			logger.Warn("actionengine: the held land lock was not recorded, so a wait for it cannot name the action", "action", a.Waits.Slug, "error", err)
++		}
+ 	}
+ 	return waitEnding(reason, paused, err)
+ }
+diff --git a/internal/actionengine/stop.go b/internal/actionengine/stop.go
+new file mode 100644
+index 000000000..eeda43671
+--- /dev/null
++++ b/internal/actionengine/stop.go
+@@ -0,0 +1,74 @@
++// stop.go implements the stop of a running action: its mark in the run record and the end of the runner.
++
++package actionengine
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// Stop marks the run of the action slug as stopped by caller, and then ends its runner through end.
++// runsDir is the directory of all the hub's runs.
++// end must end the process runner of the run runID and everything below it.
++// A run that already has an outcome keeps it, and a run already stopped keeps its first caller.
++func Stop(reading Reading, runsDir, slug, caller string, end func(runID string, runner proc.TreeRecord) error) error {
++	action, err := stoppable(reading, slug)
++	if err != nil {
++		return err
++	}
++	var runner proc.TreeRecord
++	err = RunOf(runsDir, slug, action.ActionRun).update(func(record *RunRecord) error {
++		if record.Result != "" {
++			return fmt.Errorf("the run of the action %q has already ended, with the outcome %q%s; way forward: leave it to the prime's dobby, which settles the action by that outcome",
++				slug, record.Result, reasonSuffix(record.Reason))
++		}
++		if record.StoppedBy == "" {
++			record.StoppedBy = caller
++		}
++		runner = record.Runner
++		return nil
++	})
++	if err != nil {
++		return err
++	}
++	// A runner that has not claimed its run yet reads the mark as soon as it does.
++	if runner.PID == 0 {
++		return nil
++	}
++	if err := end(action.ActionRun, runner); err != nil {
++		return fmt.Errorf("the action %q is marked as stopped, but its processes did not all end: %w; way forward: run `lym action stop %s` again", slug, err, slug)
++	}
++	return nil
++}
++
++// stoppable returns the running action slug, or an error that says why it cannot be stopped here.
++func stoppable(reading Reading, slug string) (boardengine.Task, error) {
++	i := slices.IndexFunc(reading.Tasks, func(t boardengine.Task) bool { return t.Slug == slug && t.Kind == boardengine.KindAction })
++	if i < 0 {
++		return boardengine.Task{}, fmt.Errorf("the board holds no action %q; way forward: find its slug with `lym board list`", slug)
++	}
++	action := reading.Tasks[i]
++	if running, found := boardengine.RunningAction(reading.Tasks); !found || running.Slug != slug {
++		status := "released"
++		if !boardengine.IsEmptyStatus(action.Status) {
++			status = *action.Status
++		}
++		return boardengine.Task{}, fmt.Errorf("the action %q is not running, its status is %q%s; way forward: stop only a running action, and hold back a released one by making it a draft",
++			slug, status, reasonSuffix(action.ActionFailure))
++	}
++	if !reading.IsHere(action.ActionMachine) {
++		return boardengine.Task{}, fmt.Errorf("the action %q runs on the machine %q, not on this one; way forward: run `lym action stop %s` on %q", slug, action.ActionMachine, slug, action.ActionMachine)
++	}
++	return action, nil
++}
++
++// reasonSuffix returns reason in parentheses after a space, empty for no reason.
++func reasonSuffix(reason string) string {
++	if reason == "" {
++		return ""
++	}
++	return " (" + reason + ")"
++}
+diff --git a/internal/beamcli/dobbyactions.go b/internal/beamcli/dobbyactions.go
+index a9b3ed8e3..ad30a72dc 100644
+--- a/internal/beamcli/dobbyactions.go
++++ b/internal/beamcli/dobbyactions.go
+@@ -3,12 +3,21 @@
+ package beamcli
+ 
+ import (
++	"context"
++
+ 	"github.com/Knatte18/loomyard/internal/actioncli"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/relayengine"
+ )
+ 
+-// hubActions returns the seams the dobby of prime starts and settles the hub's actions through.
+-func hubActions(prime *lymcwd.Location) dobbyengine.ActionDeps {
+-	return actioncli.DobbyActions(prime)
++// hubActions returns the seams the dobby of prime starts, settles and reports the hub's actions through.
++// relay takes the line of each failed action.
++func hubActions(prime *lymcwd.Location, relay *relayengine.Relay) dobbyengine.ActionDeps {
++	deps := actioncli.DobbyActions(prime)
++	// The item names no slug, since a slug stands for a run there and an action has none.
++	deps.PostFailed = func(ctx context.Context, line string, operatorRelease bool) error {
++		return relay.Hand(ctx, relayengine.Item{Kind: relayengine.KindActionFailed, Line: line, OperatorRelease: operatorRelease})
++	}
++	return deps
+ }
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 3f7c69184..939f3d361 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -586,7 +586,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		}
+ 		deps.Tick = primeTick(prime, programs, carrier, startPusher)
+ 		deps.CheckBinary, deps.Reexec = holdReexec(carrier.HoldsReexec, deps.CheckBinary), holdReexec(carrier.HoldsReexec, deps.Reexec)
+-		deps.PushSummary, deps.FileRecurring, deps.Actions = hubPushSummary(prime), hubFileRecurring(prime), hubActions(prime)
++		deps.PushSummary, deps.FileRecurring, deps.Actions = hubPushSummary(prime), hubFileRecurring(prime), hubActions(prime, programs.relay)
+ 		if intake, err := hubIntakeDeps(prime, boardDir); err != nil {
+ 			logger.Warn("beamcli: the intake agent's model or shuttle does not resolve; the dobby's intake is off", "error", err)
+ 		} else {
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 7892c4b06..f367e9d63 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -377,7 +377,7 @@
+ // Every dobby also runs the run relay of `internal/relayengine`, which `dobbyRelay` builds once.
+ // The relay signs as `<shortname>:RELAY` for the prime's dobby and `<shortname>:<slug>:RELAY` for a beam's.
+ // The wiring hands it each line the dobby would post to the orch, in place of the post:
+-// the run notice, chase, gate-hold, run-watch, report, notice, triage and intake lines.
++// the run notice, chase, gate-hold, run-watch, report, notice, triage, intake and failed-action lines.
+ // It also gives the relay a creel client signed as the dobby's autonomy module,
+ // so the relay takes over what an older build's module left, and the module's cache to hand its draft offers to.
+ // Every dobby builds the autonomy module of `internal/autonomyengine` too, in `dobbyAutonomyModule`.
+diff --git a/internal/boardengine/actionguard.go b/internal/boardengine/actionguard.go
+index 3eb3db45f..0fd5b8995 100644
+--- a/internal/boardengine/actionguard.go
++++ b/internal/boardengine/actionguard.go
+@@ -176,7 +176,8 @@ func checkActionStatus(before Task, existed bool, now Task) error {
+ 	}
+ 	switch {
+ 	case held == StatusRunning:
+-		return fmt.Errorf("action %q is running, and no write changes the status of a running action: way forward: wait until its script has ended, which settles the status", now.Slug)
++		return fmt.Errorf("action %q is running, and no write changes the status of a running action: way forward: wait until its script has ended, which settles the status, "+
++			"or have the operator or an orch end it with `lym action stop %s`", now.Slug, now.Slug)
+ 	case held == StatusDone:
+ 		return fmt.Errorf("action %q is done, and a done action never runs again: way forward: file a new action with the same script", now.Slug)
+ 	case wanted == "", wanted == StatusDraft && held != StatusFailed:
+@@ -274,7 +275,8 @@ func (w actionWrite) stamp(now *Task) {
+ 
+ // runningActionGoneRefusal is the refusal of a write that takes the slug of a running action off the board.
+ func runningActionGoneRefusal(slug string) error {
+-	return fmt.Errorf("action %q is running, and a running action is not removed or renamed: way forward: wait until its script has ended", slug)
++	return fmt.Errorf("action %q is running, and a running action is not removed or renamed: way forward: wait until its script has ended, "+
++		"or have the operator or an orch end it with `lym action stop %s`", slug, slug)
+ }
+ 
+ // refuseActionStatusPush refuses a pushed status write on the action selector names, and passes every other entry.
+@@ -313,7 +315,8 @@ func checkActionLocks(loaded, after []Task, ownWait func(slug string) bool) erro
+ 			continue
+ 		}
+ 		if isRunningAction(before) {
+-			return fmt.Errorf("action %q is running, and its %s and depends_on stand while it runs: way forward: wait until its script has ended", before.Slug, scriptKey)
++			return fmt.Errorf("action %q is running, and its %s and depends_on stand while it runs: way forward: wait until its script has ended, "+
++				"or have the operator or an orch end it with `lym action stop %s`", before.Slug, scriptKey, before.Slug)
+ 		}
+ 		return fmt.Errorf("action %q is done, and its %s and depends_on stay as the record of what ran: way forward: file a new action", before.Slug, scriptKey)
+ 	}
+diff --git a/internal/boardengine/actionview.go b/internal/boardengine/actionview.go
+index f81a49d22..3f01c1d2d 100644
+--- a/internal/boardengine/actionview.go
++++ b/internal/boardengine/actionview.go
+@@ -10,11 +10,21 @@ import (
+ // actionsHeading is the section that holds the actions, outside every project.
+ const actionsHeading = "Actions"
+ 
++// WaitedOnBy returns the entries of tasks that are not done and name slug in depends_on, in the order of tasks.
++func WaitedOnBy(tasks []Task, slug string) []Task {
++	return slices.DeleteFunc(slices.Clone(tasks), func(t Task) bool { return !stillWaitsOn(t, slug) })
++}
++
++// stillWaitsOn reports whether t is not done and names slug in depends_on.
++func stillWaitsOn(t Task, slug string) bool {
++	return !isDone(t) && slices.Contains(t.DependsOn, slug)
++}
++
+ // waitedOnBy returns the slugs of the entries of b that are not done and name slug in depends_on, in render order.
+ func (b boardView) waitedOnBy(slug string) []string {
+ 	var waiting []string
+ 	for _, twl := range b.ordered {
+-		if !isDone(twl.Task) && slices.Contains(twl.DependsOn, slug) {
++		if stillWaitsOn(twl.Task, slug) {
+ 			waiting = append(waiting, twl.Slug)
+ 		}
+ 	}
+diff --git a/internal/dobbyengine/actionreports.go b/internal/dobbyengine/actionreports.go
+new file mode 100644
+index 000000000..1ff0ce7e5
+--- /dev/null
++++ b/internal/dobbyengine/actionreports.go
+@@ -0,0 +1,203 @@
++// actionreports.go tells the orch, and for some scripts the operator, how the board's actions stand.
++// Each settled action and each forgotten draft is told once, and a post that fails is tried again on the next tick.
++
++package dobbyengine
++
++import (
++	"cmp"
++	"context"
++	"errors"
++	"fmt"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/hubevents"
++)
++
++// actionPrefix opens every line about an action, so the orch can tell it from operator input.
++const actionPrefix = "[dobby action]"
++
++// actionNewsAge is how long after its settling a done action a dobby has not seen yet is still news.
++// An older one was told by the dobby of another machine, or settled before this dobby told of actions.
++// A failed action is always told, since it holds what waits on it until someone acts.
++const actionNewsAge = time.Hour
++
++// ActionReport is the state of one action that the orch must hear of.
++type ActionReport struct {
++	Slug, Handle, Script string
++	// Key names the state: each settling of the action has its own, and every draft state shares one.
++	Key string
++	// Status is the action's status: done, failed or draft.
++	Status string
++	// Settled is when the action ended, zero for a draft.
++	Settled time.Time
++	// Commit is the commit the script ran at, and Failure the step that failed and how.
++	Commit, Failure string
++	// OperatorRelease reports that only the operator releases the action.
++	OperatorRelease bool
++	// RestartOwed reports that the script replaced lym and this dobby still runs another binary.
++	RestartOwed bool
++	// Output is the end of a failed script's output, and LogPath the file that holds the whole.
++	Output, LogPath string
++	// Waiting names the entries that still wait on the action.
++	Waiting []string
++}
++
++// ActionTold is the dobby's memory of what it told about one state of an action.
++type ActionTold struct {
++	// Key names the state.
++	Key string `json:"key"`
++	// Orch and Operator report that nothing about the state is owed to them any more.
++	Orch     bool `json:"orch,omitempty"`
++	Operator bool `json:"operator,omitempty"`
++}
++
++// covers reports whether the state key is told in full.
++func (t ActionTold) covers(key string) bool {
++	return t.Key == key && t.Orch && t.Operator
++}
++
++// reportActions tells what is still untold of the actions that ended and of the drafts only their release holds back.
++// An action that leaves its state is forgotten, so the same state is told again when it comes back.
++func (d *daemon) reportActions(ctx context.Context, now time.Time) error {
++	if d.deps.Actions.Reports == nil {
++		return nil
++	}
++	record, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return fmt.Errorf("read what was told of the actions: %w", err)
++	}
++	memory := record.ActionsTold
++	reports, err := d.deps.Actions.Reports(func(slug, key string) bool { return memory[slug].covers(key) })
++	if err != nil {
++		return err
++	}
++	var failures []error
++	standing := make(map[string]bool, len(reports))
++	for _, report := range reports {
++		standing[report.Slug] = true
++		if memory[report.Slug].covers(report.Key) {
++			continue
++		}
++		told, err := d.tellAction(ctx, now, report, memory[report.Slug])
++		failures = append(failures, err)
++		if told != memory[report.Slug] {
++			failures = append(failures, d.keepActionTold(report.Slug, &told))
++		}
++	}
++	for slug := range memory {
++		if !standing[slug] {
++			failures = append(failures, d.keepActionTold(slug, nil))
++		}
++	}
++	return errors.Join(failures...)
++}
++
++// keepActionTold records told as the memory of the action slug, and forgets the action when told is nil.
++func (d *daemon) keepActionTold(slug string, told *ActionTold) error {
++	return UpdateState(d.geom.StatePath, func(s *State) error {
++		if told == nil {
++			delete(s.ActionsTold, slug)
++			return nil
++		}
++		if s.ActionsTold == nil {
++			s.ActionsTold = map[string]ActionTold{}
++		}
++		s.ActionsTold[slug] = *told
++		return nil
++	})
++}
++
++// tellAction posts what told, the memory of the action, still lacks of report, and returns the memory after it.
++func (d *daemon) tellAction(ctx context.Context, now time.Time, report ActionReport, told ActionTold) (ActionTold, error) {
++	if told.Key != report.Key {
++		old := report.Status == boardengine.StatusDone && now.Sub(report.Settled) > actionNewsAge
++		told = ActionTold{Key: report.Key, Orch: old, Operator: old || !report.OperatorRelease || report.Status == boardengine.StatusDone}
++	}
++	var orchErr, operatorErr error
++	if !told.Orch {
++		orchErr = d.tellOrchOfAction(ctx, report)
++		told.Orch = orchErr == nil
++	}
++	if !told.Operator {
++		line := actionKnockOffLine(report)
++		if operatorErr = d.deps.KnockOff.Slack(ctx, line); operatorErr == nil {
++			told.Operator = true
++			d.recordEvent(hubevents.KindKnockOff, report.Slug, eventText(line))
++		}
++	}
++	return told, errors.Join(orchErr, operatorErr)
++}
++
++// tellOrchOfAction hands the orch the line of report: a step to take for a failed action, a notice for any other.
++func (d *daemon) tellOrchOfAction(ctx context.Context, report ActionReport) error {
++	if report.Status == boardengine.StatusFailed {
++		return d.deps.Actions.PostFailed(ctx, failedActionLine(report), report.OperatorRelease)
++	}
++	return d.deps.Notice(ctx, actionNoticeLine(report))
++}
++
++// actionNoticeLine renders the orch's line about a done action or a forgotten draft.
++func actionNoticeLine(report ActionReport) string {
++	if report.Status == boardengine.StatusDone {
++		line := fmt.Sprintf("%s %s is done: its script %s ran at %s", actionPrefix, actionName(report), report.Script, report.Commit)
++		if report.RestartOwed {
++			line += "; the script replaced lym, and this dobby still runs the binary from before it; " +
++				"way forward: restart the dobby from the prime with `lym beam stop`, then `lym beam start`"
++		}
++		return line
++	}
++	release := fmt.Sprintf("way forward: whoever the release-draft row of `lym beam autonomy` names releases it with `%s`", actionReleaseCommand(report.Slug))
++	if report.OperatorRelease {
++		release = "only the operator releases it, and they have been told"
++	}
++	return fmt.Sprintf("%s %s is a draft, and everything it waits on is done: its script %s starts once it is released; waiting on it: %s; %s",
++		actionPrefix, actionName(report), report.Script, actionWaiting(report), release)
++}
++
++// failedActionLine renders the orch's line about a failed action, with the end of the script's output last.
++func failedActionLine(report ActionReport) string {
++	line := fmt.Sprintf("%s %s failed: %s\nscript: %s\ncommit: %s\nwaiting on it: %s",
++		actionPrefix, actionName(report), report.Failure, report.Script, actionCommit(report), actionWaiting(report))
++	if report.LogPath != "" {
++		line += "\nlog: " + report.LogPath
++	}
++	if report.Output != "" {
++		line += "\nthe end of its output:\n" + report.Output
++	}
++	return line
++}
++
++// actionKnockOffLine renders the operator's knock-off about a failed action or a forgotten draft.
++// It never holds any of the script's output, which may hold secrets.
++func actionKnockOffLine(report ActionReport) string {
++	what := "is a draft, and everything it waits on is done"
++	way := "release it"
++	if report.Status == boardengine.StatusFailed {
++		what = fmt.Sprintf("failed at commit %s: %s", actionCommit(report), report.Failure)
++		way = "mend the cause, then release it again"
++	}
++	return fmt.Sprintf("%s %s %s: the action %s %s; script: %s; waiting on it: %s; way forward: %s in the hub view, or with `%s` in a shell outside any lym session",
++		knockOffPrefix, report.Slug, report.Key, actionName(report), what, report.Script, actionWaiting(report), way, actionReleaseCommand(report.Slug))
++}
++
++// actionName returns the action's handle and slug.
++func actionName(report ActionReport) string {
++	return strings.TrimSpace(report.Handle + " " + report.Slug)
++}
++
++// actionCommit returns the commit the action's script ran at, or the word none.
++func actionCommit(report ActionReport) string {
++	return cmp.Or(report.Commit, "none")
++}
++
++// actionWaiting lists the entries that wait on the action, or the word none.
++func actionWaiting(report ActionReport) string {
++	return cmp.Or(strings.Join(report.Waiting, ", "), "none")
++}
++
++// actionReleaseCommand returns the command that releases the action slug.
++func actionReleaseCommand(slug string) string {
++	return fmt.Sprintf(`lym board set-status '{"slug":%q,"status":null}'`, slug)
++}
+diff --git a/internal/dobbyengine/actionreports_test.go b/internal/dobbyengine/actionreports_test.go
+new file mode 100644
+index 000000000..722e13b6c
+--- /dev/null
++++ b/internal/dobbyengine/actionreports_test.go
+@@ -0,0 +1,110 @@
++// actionreports_test.go pins who is told of an action that ended or waits for its release, how often, and with what.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestActionReports_TellEachStateOnce(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const output = "the output's last line"
++	report := func(status string, change func(*ActionReport)) ActionReport {
++		r := ActionReport{Slug: "ship", Handle: "A1", Script: "deploy", Key: status, Status: status, Waiting: []string{"T2 after"}}
++		if status != "draft" {
++			r.Commit, r.Settled = "c1", newLoopClock().now()
++		}
++		if status == "failed" {
++			r.Failure, r.Output, r.LogPath = "the script exited with code 3", output, "/runs/script.log"
++		}
++		if change != nil {
++			change(&r)
++		}
++		return r
++	}
++	operators := func(r *ActionReport) { r.OperatorRelease = true }
++	tests := []struct {
++		name   string
++		report ActionReport
++		// postErr fails the first post of each kind.
++		postErr error
++		// notice, failed and knockOff are texts of the one line each channel gets, none where it gets no line.
++		notice, failed, knockOff []string
++	}{
++		{name: "Done", report: report("done", nil), notice: []string{"A1 ship is done", "deploy", "c1"}},
++		{name: "DoneWithARestartOwed", report: report("done", func(r *ActionReport) { r.RestartOwed = true }), notice: []string{"A1 ship is done", "lym beam start"}},
++		{name: "DoneOfAnOperatorsScript", report: report("done", operators), notice: []string{"A1 ship is done"}},
++		{name: "Failed", report: report("failed", nil), failed: []string{"exited with code 3", "c1", output, "/runs/script.log", "T2 after"}},
++		{name: "FailedOfAnOperatorsScriptLongAgoIsStillTold", report: report("failed", func(r *ActionReport) { r.OperatorRelease, r.Settled = true, r.Settled.Add(-2*time.Hour) }), failed: []string{output}, knockOff: []string{"exited with code 3", "T2 after"}},
++		{name: "ForgottenDraft", report: report("draft", nil), notice: []string{"A1 ship is a draft", "lym board set-status"}},
++		{name: "ForgottenDraftOfAnOperatorsScript", report: report("draft", operators), notice: []string{"only the operator"}, knockOff: []string{"is a draft"}},
++		{name: "AFailedPostIsTriedAgain", report: report("failed", operators), postErr: errors.New("no orch"), failed: []string{output}, knockOff: []string{"exited with code 3"}},
++		{name: "ADoneActionSettledLongAgoIsNoNews", report: report("done", func(r *ActionReport) { r.Settled = r.Settled.Add(-2 * time.Hour) })},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newPassHarness(t)
++			var failed, knockOffs []string
++			failFirst := func(lines *[]string) func(string) error {
++				tries := 0
++				return func(line string) error {
++					if tries++; tries == 1 && tt.postErr != nil {
++						return tt.postErr
++					}
++					*lines = append(*lines, line)
++					return nil
++				}
++			}
++			postFailed, postKnockOff := failFirst(&failed), failFirst(&knockOffs)
++			h.d.deps.KnockOff.Slack = func(_ context.Context, line string) error { return postKnockOff(line) }
++			h.d.deps.Actions = ActionDeps{
++				SettleRunning: func(time.Time, bool) (ActionStep, error) { return ActionStep{}, nil },
++				StartNext:     func(time.Time) (ActionStep, error) { return ActionStep{}, nil },
++				Reports: func(func(slug, key string) bool) ([]ActionReport, error) {
++					return []ActionReport{tt.report}, nil
++				},
++				PostFailed: func(_ context.Context, line string, operatorRelease bool) error {
++					if operatorRelease != tt.report.OperatorRelease {
++						t.Errorf("PostFailed(operatorRelease = %t); want %t", operatorRelease, tt.report.OperatorRelease)
++					}
++					return postFailed(line)
++				},
++			}
++
++			h.tick(true)
++			h.tick(true)
++			h.restartDobby()
++			h.tick(true)
++
++			requireOneLine(t, "notice", h.fake.notices, tt.notice)
++			requireOneLine(t, "failed-action line", failed, tt.failed)
++			requireOneLine(t, "knock-off", knockOffs, tt.knockOff)
++			if slices.ContainsFunc(knockOffs, func(line string) bool { return strings.Contains(line, output) }) {
++				t.Errorf("the knock-off %q holds the script's output; want none of it", knockOffs)
++			}
++		})
++	}
++}
++
++// requireOneLine fails the test unless lines is one line that holds every text of wants, or none when wants is empty.
++func requireOneLine(t *testing.T, what string, lines, wants []string) {
++	t.Helper()
++	if want := min(len(wants), 1); len(lines) != want {
++		t.Errorf("%d lines went out as a %s: %q; want %d", len(lines), what, lines, want)
++		return
++	}
++	for _, want := range wants {
++		if !strings.Contains(lines[0], want) {
++			t.Errorf("the %s %q lacks %q", what, lines[0], want)
++		}
++	}
++}
+diff --git a/internal/dobbyengine/actions.go b/internal/dobbyengine/actions.go
+index 881108a46..214870797 100644
+--- a/internal/dobbyengine/actions.go
++++ b/internal/dobbyengine/actions.go
+@@ -4,30 +4,47 @@
+ package dobbyengine
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"time"
+ )
+ 
+ // ActionDeps are the seams of the action step.
+-// Each returns a line for the dobby's log, empty when it did nothing.
+ type ActionDeps struct {
+ 	// SettleRunning settles the running action once its script's run has ended.
+-	SettleRunning func(now time.Time) (string, error)
++	// reexecFailed reports that the dobby could not re-exec onto a changed binary.
++	SettleRunning func(now time.Time, reexecFailed bool) (ActionStep, error)
+ 	// StartNext starts the action to run next, unless none is ready or one runs.
+ 	// It also starts none while a front task is open in the prime or an adopt hold stands.
+-	StartNext func(now time.Time) (string, error)
++	StartNext func(now time.Time) (ActionStep, error)
++	// Reports returns every action that is done, has failed or is a draft only its release holds back.
++	// A report whose key told accepts for its slug may hold no more than its slug, key and status.
++	Reports func(told func(slug, key string) bool) ([]ActionReport, error)
++	// PostFailed hands the orch the line of a failed action.
++	// operatorRelease reports that only the operator releases that action again.
++	PostFailed func(ctx context.Context, line string, operatorRelease bool) error
++}
++
++// ActionStep is what one part of the action step did with an action; the zero ActionStep did nothing.
++type ActionStep struct {
++	// Slug is the action's slug, and Line says what was done with it.
++	Slug, Line string
++	// Event is the kind of hub event the step makes, empty for none.
++	Event string
+ }
+ 
+ // settleActionStep settles the running action once its run has ended, and reports whether that did not fail.
+-// The adopt hold and an anchor change, named by a non-empty moving, leave the action as it is and report true.
+-func (d *daemon) settleActionStep(now time.Time, moving string) bool {
++// It then tells the orch and the operator of the actions that ended and of the drafts nobody released.
++// The adopt hold and an anchor change, named by a non-empty moving, leave the actions as they are and report true.
++func (d *daemon) settleActionStep(ctx context.Context, now time.Time, moving string) bool {
+ 	// Another machine owns the prime under the adopt hold, and the hub's paths move under an anchor change.
+ 	if d.adoptHolds || moving != "" || d.deps.Actions.SettleRunning == nil {
+ 		return true
+ 	}
+-	line, err := d.deps.Actions.SettleRunning(now)
+-	d.logActionLine(now, line)
++	step, err := d.deps.Actions.SettleRunning(now, d.reexecFailed)
++	d.noteActionStep(now, step)
+ 	stepFailed(&d.actionSettleFailures, d.geom.WorktreeName, "settle the board's running action", err)
++	stepFailed(&d.actionReportFailures, d.geom.WorktreeName, "report the board's actions", d.reportActions(ctx, now))
+ 	return err == nil
+ }
+ 
+@@ -52,14 +69,17 @@ func (d *daemon) startAction(now time.Time) error {
+ 	if paused {
+ 		return nil
+ 	}
+-	line, err := d.deps.Actions.StartNext(now)
+-	d.logActionLine(now, line)
++	step, err := d.deps.Actions.StartNext(now)
++	d.noteActionStep(now, step)
+ 	return err
+ }
+ 
+-// logActionLine writes line to the dobby's log unless it is empty.
+-func (d *daemon) logActionLine(now time.Time, line string) {
+-	if line != "" {
+-		d.logLine(now, line)
++// noteActionStep writes the line of step to the dobby's log and records its hub event, each unless it is empty.
++func (d *daemon) noteActionStep(now time.Time, step ActionStep) {
++	if step.Line != "" {
++		d.logLine(now, step.Line)
++	}
++	if step.Event != "" {
++		d.recordEvent(step.Event, step.Slug, step.Line)
+ 	}
+ }
+diff --git a/internal/dobbyengine/actions_test.go b/internal/dobbyengine/actions_test.go
+index 269f7e94d..77cb7850c 100644
+--- a/internal/dobbyengine/actions_test.go
++++ b/internal/dobbyengine/actions_test.go
+@@ -33,8 +33,8 @@ func TestActionStep_HoldsTheStartButSettles(t *testing.T) {
+ 			h := newPassHarness(t)
+ 			settles, starts := 0, 0
+ 			h.d.deps.Actions = ActionDeps{
+-				SettleRunning: func(time.Time) (string, error) { settles++; return "", tt.settleErr },
+-				StartNext:     func(time.Time) (string, error) { starts++; return "", nil },
++				SettleRunning: func(time.Time, bool) (ActionStep, error) { settles++; return ActionStep{}, tt.settleErr },
++				StartNext:     func(time.Time) (ActionStep, error) { starts++; return ActionStep{}, nil },
+ 			}
+ 			tt.hold(h)
+ 			h.tick(true)
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 92429138e..dd6fa82ae 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -852,9 +852,9 @@
+ // The action step:
+ //
+ //   - Only the dobby wired with Deps.Actions, the prime's, runs it.
+-//     Each tick settles the running action once its script's run has ended, ahead of the passes,
+-//     so an entry that waited on the action can start in the same tick.
+-//     Only an adopt hold and an anchor change stop the settling.
++//     Each tick settles the running action once its run has ended, ahead of the passes that may start what waited on it.
++//     It then tells the orch, and the operator of an `operator_release` script, once of each ended action or forgotten draft.
++//     Only an adopt hold and an anchor change stop both.
+ //   - A scheduling tick then starts the next ready action, one at a time in release order and at every autonomy level.
+ //     A pause of the hub, a replaced binary, an owed catch-up, a standing adopt hold, an anchor change,
+ //     an open front task of the prime and a failed settling each hold that start.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index a57c90070..fff56316d 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -674,8 +674,8 @@ type daemon struct {
+ 	// lastRecurCheck is when the recurring filing last ran, and recurFailures guards that step.
+ 	lastRecurCheck time.Time
+ 	recurFailures  logger.Episode
+-	// actionSettleFailures and actionStartFailures guard the two parts of the action step.
+-	actionSettleFailures, actionStartFailures logger.Episode
++	// actionSettleFailures, actionReportFailures and actionStartFailures guard the parts of the action step.
++	actionSettleFailures, actionReportFailures, actionStartFailures logger.Episode
+ 	// boltSquash delivers the outcome of the board squash in flight, nil when none is; boltSquashFailures guards its step.
+ 	boltSquash         <-chan boltSquashOutcome
+ 	boltSquashFailures logger.Episode
+@@ -920,7 +920,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	if !scheduling {
+ 		d.listingKept = false
+ 	}
+-	settled := d.settleActionStep(now, moving)
++	settled := d.settleActionStep(ctx, now, moving)
+ 	if scheduling {
+ 		if err := d.drivePasses(ctx, now); err != nil {
+ 			return err
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 64672f6db..a2c71de76 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -96,6 +96,9 @@ type State struct {
+ 	// ForeignWaits is the state, done or gone, each wait on another hub's entry last told the orch of.
+ 	// It is keyed by the wait's depends_on value.
+ 	ForeignWaits map[string]string `json:"foreign_waits,omitempty"`
++	// ActionsTold is the prime's dobby's memory of what it told about each action that ended or waits for its release.
++	// It is keyed by the action's slug.
++	ActionsTold map[string]ActionTold `json:"actions_told,omitempty"`
+ }
+ 
+ // PushPeriod is one stretch of time in which a push or a network wait stood owed.
+diff --git a/internal/hibernatecli/deps.go b/internal/hibernatecli/deps.go
+index d60f6dd4b..3d3aaa356 100644
+--- a/internal/hibernatecli/deps.go
++++ b/internal/hibernatecli/deps.go
+@@ -11,7 +11,9 @@ import (
+ 	"runtime"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/actionengine"
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -117,8 +119,12 @@ func hubDeps(location *lymcwd.Location) (hibernateengine.Deps, error) {
+ 			return readRunStatus(prime, slug)
+ 		},
+ 		RunSlugs: func() ([]string, error) { return shedrun.List(prime) },
+-		LandLockHeld: func() (bool, error) {
+-			return landLockHeld(shedrun.LandLock(prime))
++		LandLockHeld: func() (bool, string, error) {
++			held, err := landLockHeld(shedrun.LandLock(prime))
++			if err != nil || !held {
++				return false, "", err
++			}
++			return true, actionHoldingLandLock(prime.HubPath), nil
+ 		},
+ 		Pause: func(req tenderengine.PauseRequest) (tenderengine.PauseReport, error) {
+ 			deps, err := tenderDeps()
+@@ -177,6 +183,20 @@ func readRunStatus(prime *lymcwd.Location, slug string) (hibernateengine.RunStat
+ 	return hibernateengine.RunStatus{State: status.State, Producer: status.CurrentProducer}, true, nil
+ }
+ 
++// actionHoldingLandLock returns the slug of the action whose script run holds the land lock of the hub at hubPath.
++// It is empty when none does, and when the board or the run's record does not read.
++func actionHoldingLandLock(hubPath string) string {
++	tasks, err := boardengine.ReadTasks(fabriclayout.BoardDir(hubPath))
++	action := ""
++	if err == nil {
++		action, err = actionengine.LandLockHolder(fabriclayout.ActionRunsDir(hubPath), tasks)
++	}
++	if err != nil {
++		logger.Debug("hibernate: whether an action holds the land lock does not read", "error", err)
++	}
++	return action
++}
++
+ // landLockHeld reports whether one landing or one run of an action's script holds the land lock at path.
+ // A lock whose directory does not exist is not held.
+ // Otherwise the probe takes the lock once and releases it at once,
+diff --git a/internal/hibernateengine/doc.go b/internal/hibernateengine/doc.go
+index 3dda3041f..ef84cce98 100644
+--- a/internal/hibernateengine/doc.go
++++ b/internal/hibernateengine/doc.go
+@@ -74,6 +74,7 @@
+ // A pause lifted during its grace cancels the request; a pause error fails it.
+ //
+ // Confirmation needs a live hub entry, no network operation in flight and the land lock free.
++// Where the script run of a board action holds that lock, the reason that withholds the confirmation names the action.
+ // Every session must read idle, asking, dead or busy only on background shells.
+ // A session with an outstanding background fork withholds.
+ // The orch's own session is left out of the reading when the orch is the requester.
+diff --git a/internal/hibernateengine/request.go b/internal/hibernateengine/request.go
+index c7884af71..426183796 100644
+--- a/internal/hibernateengine/request.go
++++ b/internal/hibernateengine/request.go
+@@ -108,7 +108,8 @@ type Deps struct {
+ 	RunStatus func(slug string) (RunStatus, bool, error)
+ 	RunSlugs  func() ([]string, error)
+ 	// LandLockHeld reports whether one landing or one run of an action's script holds the land lock.
+-	LandLockHeld func() (bool, error)
++	// action is the slug of the action whose script run holds it, empty when no such run is known to.
++	LandLockHeld func() (held bool, action string, err error)
+ 	// Pause, TenderStatus and Lift are tender's engine.
+ 	Pause        func(tenderengine.PauseRequest) (tenderengine.PauseReport, error)
+ 	TenderStatus func() (tenderengine.StatusReport, error)
+diff --git a/internal/hibernateengine/watch.go b/internal/hibernateengine/watch.go
+index b4dba61b9..cbfacda0c 100644
+--- a/internal/hibernateengine/watch.go
++++ b/internal/hibernateengine/watch.go
+@@ -539,16 +539,16 @@ func awaitConfirmation(deps Deps, report tenderengine.PauseReport, requester str
+ 			return ConfirmationStopped, ""
+ 		}
+ 		status, err := deps.TenderStatus()
+-		landLockHeld := false
++		landLockReason := ""
+ 		if err == nil {
+-			landLockHeld, err = deps.LandLockHeld()
++			landLockReason, err = readLandLock(deps)
+ 		}
+ 		if err != nil {
+ 			logger.Debug("hibernate: a confirmation reading failed", "error", err)
+ 			withheld, forkOnly = "a confirmation reading failed: "+err.Error(), false
+ 			continue
+ 		}
+-		ok, hubEntry, onlyForks, reason := confirmed(status, landLockHeld, requester)
++		ok, hubEntry, onlyForks, reason := confirmed(status, landLockReason, requester)
+ 		switch {
+ 		case !hubEntry:
+ 			return ConfirmationLifted, ""
+@@ -566,6 +566,18 @@ func awaitConfirmation(deps Deps, report tenderengine.PauseReport, requester str
+ 	return ConfirmationTimedOut, withheld
+ }
+ 
++// readLandLock returns the reason a held land lock withholds the confirmation, empty while the lock is free.
++func readLandLock(deps Deps) (string, error) {
++	held, action, err := deps.LandLockHeld()
++	switch {
++	case err != nil || !held:
++		return "", err
++	case action != "":
++		return fmt.Sprintf("the land lock is held by the script run of the action %s", action), nil
++	}
++	return "the land lock is held", nil
++}
++
+ // hubPaused reports whether status shows a live hub entry.
+ func hubPaused(status tenderengine.StatusReport) bool {
+ 	return slices.ContainsFunc(status.Live, func(entry pauserecord.Entry) bool { return entry.Scope == pauserecord.ScopeHub })
+@@ -573,7 +585,7 @@ func hubPaused(status tenderengine.StatusReport) bool {
+ 
+ // confirmed reports whether one reading confirms the pause.
+ // A live hub entry must stand, and every session must be idle, asking, dead, or busy only on background shells.
+-// No network operation may be in flight, and the land lock must be free.
++// No network operation may be in flight, and the land lock must be free, which an empty landLockReason says.
+ // A suspend freezes a shell and resumes it on wake, so a shell withholds nothing, while a background fork does.
+ // A session whose strand is the requester is left out when the requester parses as the orch;
+ // a hub pause does not interrupt the orch.
+@@ -582,7 +594,7 @@ func hubPaused(status tenderengine.StatusReport) bool {
+ // forkOnly is true when the reading withholds and every reason is a background fork;
+ // it is never true when a network operation is in flight, the land lock is held, or any other session is busy.
+ // The parent locks in status.Holds are not read, since a paused run keeps its parent lock by design.
+-func confirmed(status tenderengine.StatusReport, landLockHeld bool, requester string) (ok bool, hubEntry bool, forkOnly bool, reason string) {
++func confirmed(status tenderengine.StatusReport, landLockReason, requester string) (ok bool, hubEntry bool, forkOnly bool, reason string) {
+ 	if !hubPaused(status) {
+ 		return false, false, false, "no hub pause is live"
+ 	}
+@@ -605,8 +617,8 @@ func confirmed(status tenderengine.StatusReport, landLockHeld bool, requester st
+ 	if len(status.NetOps) > 0 {
+ 		reasons = append(reasons, fmt.Sprintf("%d network operation(s) in flight", len(status.NetOps)))
+ 	}
+-	if landLockHeld {
+-		reasons = append(reasons, "the land lock is held")
++	if landLockReason != "" {
++		reasons = append(reasons, landLockReason)
+ 	}
+ 	if len(reasons) == 0 {
+ 		return true, true, false, ""
+diff --git a/internal/hibernateengine/watch_test.go b/internal/hibernateengine/watch_test.go
+index 72c9b7968..ce4feddbb 100644
+--- a/internal/hibernateengine/watch_test.go
++++ b/internal/hibernateengine/watch_test.go
+@@ -336,6 +336,16 @@ func TestSequence(t *testing.T) {
+ 			}
+ 			requireNotice(t, w, "The hibernate request failed: a reads busy", "its pause was lifted.")
+ 		}},
++		{"a land lock an action's script run keeps fails the request with the action named", func(t *testing.T) {
++			w := newFakeWorld(t)
++			w.landLock, w.landLockAction = []bool{true}, "ship"
++
++			got, err := watchNow(t, w)
++
++			if err != nil || got.Phase != PhaseFailed || !strings.Contains(got.Reason, "the action ship") || w.hibernates() != 0 {
++				t.Errorf("got %+v, %v; want failed with a reason naming the action ship", got, err)
++			}
++		}},
+ 		{"sessions busy only on background shells confirm at the first reading", func(t *testing.T) {
+ 			w := newFakeWorld(t)
+ 			w.readings = []statusReading{{sessions: []tenderengine.SessionStatus{sessionReading("a", "", "shell"), sessionReading("b", "", "shell", "shell")}}}
+diff --git a/internal/hibernateengine/world_test.go b/internal/hibernateengine/world_test.go
+index 61ed42a64..cd04f5f08 100644
+--- a/internal/hibernateengine/world_test.go
++++ b/internal/hibernateengine/world_test.go
+@@ -60,6 +60,8 @@ type fakeWorld struct {
+ 
+ 	// landLock holds the land lock readings, consumed per call with the last repeated; no reading is not held.
+ 	landLock []bool
++	// landLockAction is the action named as the holder of a held land lock.
++	landLockAction string
+ 
+ 	// stillBusy, refused, resumedDuringGrace and pauseErr are what the fake pause reports;
+ 	// pauseErr is returned after the entry is added and Added is called.
+@@ -196,17 +198,17 @@ func (w *fakeWorld) listRunSlugs() ([]string, error) {
+ 	return slugs, nil
+ }
+ 
+-func (w *fakeWorld) landLockHeld() (bool, error) {
++func (w *fakeWorld) landLockHeld() (bool, string, error) {
+ 	w.mu.Lock()
+ 	defer w.mu.Unlock()
+ 	if len(w.landLock) == 0 {
+-		return false, nil
++		return false, "", nil
+ 	}
+ 	held := w.landLock[0]
+ 	if len(w.landLock) > 1 {
+ 		w.landLock = w.landLock[1:]
+ 	}
+-	return held, nil
++	return held, w.landLockAction, nil
+ }
+ 
+ // pause adds an entry with the PauseCaller label unless one of the scope is live, runs onPause, then calls Added.
+diff --git a/internal/hubevents/doc.go b/internal/hubevents/doc.go
+index ee7c99fd0..c2e47af9e 100644
+--- a/internal/hubevents/doc.go
++++ b/internal/hubevents/doc.go
+@@ -21,7 +21,7 @@
+ //
+ // Important marks the events the operator's digest keeps.
+ // It reads each event's kind, class and actor, so no writer sets a mark.
+-// Knock-offs, landings, run starts and refused releases are important.
++// Knock-offs, landings, run starts, refused releases and the starts and settlings of board actions are important.
+ // So is every stop or action lym or a cold agent settled alone.
+ // So is any other call the operator, the orch, an arbiter, a tackler, a piecer or a triage agent made.
+ // A settle and a board write are such calls;
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index 4249bbb1b..809c50330 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -69,6 +69,10 @@ const (
+ 	// KindArchiveTagExpiry is an attempt of the dobby's daily expiry of the records store's archive tags on origin.
+ 	// The line's what names the outcome and how many tags were deleted, kept and refused.
+ 	KindArchiveTagExpiry = "archive-tag-expiry"
++	// KindActionStart is the start of the run of a board action's script.
++	KindActionStart = "action-start"
++	// KindActionSettle is the end of such a run: the action is done, failed or released again.
++	KindActionSettle = "action-settle"
+ )
+ 
+ // KindReleaseRefused is a release whose lym failed the install probe on this machine.
+diff --git a/internal/hubevents/hubevents_test.go b/internal/hubevents/hubevents_test.go
+index dc5aa26a4..0e61ca764 100644
+--- a/internal/hubevents/hubevents_test.go
++++ b/internal/hubevents/hubevents_test.go
+@@ -360,6 +360,8 @@ func TestImportant(t *testing.T) {
+ 		{"ALandingIsImportant", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindLanding}, true},
+ 		{"AKnockOffPostIsImportant", hubevents.Event{Actor: "ly:orch", Kind: hubevents.KindKnockOff}, true},
+ 		{"ARunStartIsImportant", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindRunStart}, true},
++		{"AnActionsStartIsImportant", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindActionStart}, true},
++		{"AnActionsSettlingIsImportant", hubevents.Event{Actor: "ly:DOBBY", Kind: hubevents.KindActionSettle}, true},
+ 		{"ASettleIsImportant", hubevents.Event{Actor: "ly:orch", Kind: hubevents.KindSettle}, true},
+ 		{"ATacklersSettleIsImportant", hubevents.Event{Actor: "tackler", Kind: hubevents.KindSettle}, true},
+ 		{"AGoRuleSettleIsRoutine", hubevents.Event{Actor: "go-rule", Kind: hubevents.KindSettle}, false},
+diff --git a/internal/hubevents/importance.go b/internal/hubevents/importance.go
+index 145dc652e..ff4c560d1 100644
+--- a/internal/hubevents/importance.go
++++ b/internal/hubevents/importance.go
+@@ -12,9 +12,10 @@ import (
+ )
+ 
+ // importantKinds are the kinds whose every event is important:
+-// a knock-off posted to the operator, a landing, a run's start on its release and a refused release.
++// a knock-off posted to the operator, a landing, a run's start on its release, a refused release,
++// and the start and the settling of a board action's script.
+ // A refused release is among them since it explains a farm that takes no run of the hub.
+-var importantKinds = []string{KindKnockOff, KindLanding, KindRunStart, KindReleaseRefused}
++var importantKinds = []string{KindKnockOff, KindLanding, KindRunStart, KindReleaseRefused, KindActionStart, KindActionSettle}
+ 
+ // routineKinds are the kinds whose events are never important, whoever made them:
+ // chases, run notices, report mails, Slack posts, config changes, replay losses and the intake agent's start and end.
+diff --git a/internal/relayengine/doc.go b/internal/relayengine/doc.go
+index e3552b7be..8bb883935 100644
+--- a/internal/relayengine/doc.go
++++ b/internal/relayengine/doc.go
+@@ -136,12 +136,15 @@
+ //
+ // An Item is one thing the relay takes, of one Kind, and the kind gives its verdict.
+ // A question, post, notice, chase or gate hold of a run is the orch's to settle at every level.
++// So is a failed action.
+ // The note-to-task row decides a triage line at the item's level.
+ // The relay mails the orch a line that names a forward file under Paths' forwards directory.
+ // The file opens with one line naming the item's kind and verdict, which a test reads.
+ // Under it comes the instruction, built from a verdict stencil and a kind stencil read at call time.
+-// A chase and a question end with one more rule, from a stencil of their own.
+-// An item that goes to the operator names the channel stopclass.OperatorReach answers for its level.
++// A chase, a question and a failed action end with one more rule, from a stencil of their own.
++// A failed action's rule says who releases it again: the orch, or the operator alone.
++// An item that goes to the operator, or that the orch may put to them, names a channel for that.
++// stopclass.OperatorReach answers which one for the item's level.
+ // That channel's words come from a stencil of their own.
+ // Under that comes the original message, quoted as data in a fence the message cannot close.
+ // A notice's trailing autonomy stamp, which begins at StampSeparator, is left out of the quote.
+diff --git a/internal/relayengine/item.go b/internal/relayengine/item.go
+index 7a023fdef..e12747cab 100644
+--- a/internal/relayengine/item.go
++++ b/internal/relayengine/item.go
+@@ -35,6 +35,8 @@ const (
+ 	// KindNotice is any other line the dobby posts.
+ 	// Examples are a landing line, an orphan-pair notice, a push summary and the Slack reach warning.
+ 	KindNotice Kind = "notice"
++	// KindActionFailed is the line about a board action that failed.
++	KindActionFailed Kind = "action-failed"
+ )
+ 
+ // Item is one thing the relay takes: a mailbox item or a line the dobby hands on.
+@@ -59,6 +61,9 @@ type Item struct {
+ 	// HandOn is the reason the relay's answerer handed the question on, quoted under it in the forward file.
+ 	// It is empty for an item no answerer took.
+ 	HandOn string
++	// OperatorRelease reports that only the operator releases the failed action the line is about.
++	// It is false for every other kind.
++	OperatorRelease bool
+ 
+ 	// takenOver marks a question read from the old autonomy module's mailbox, which the relay answers under that name.
+ 	takenOver bool
+@@ -66,10 +71,11 @@ type Item struct {
+ 
+ // verdictOf returns the verdict of an item of kind, read at reading where a settlement row decides the kind.
+ // The orch settles every stop of a run it parents, so each item of a run's stops is the orch's at every level.
++// So is a failed action, whose cause the orch finds whoever releases it again.
+ // It reports false for a kind that gives the orch no step.
+ func verdictOf(kind Kind, reading stopclass.Reading) (stopclass.Verdict, bool) {
+ 	switch kind {
+-	case KindQuestion, KindRunPost, KindRunNotice, KindChase, KindGateHold:
++	case KindQuestion, KindRunPost, KindRunNotice, KindChase, KindGateHold, KindActionFailed:
+ 		return stopclass.VerdictOrch, true
+ 	case KindTriage:
+ 		return stopclass.Decide(stopclass.ActionNoteToTask, reading), true
+@@ -85,12 +91,30 @@ const (
+ 	// The closing rules an instruction may end with.
+ 	chasePostedStencilName    = "autonomy-chase-posted"
+ 	questionNarrowStencilName = "autonomy-question-narrow"
++	actionReleaseStencilName  = "autonomy-action-release"
++	// The operator's variant names no release by anyone else.
++	actionOperatorReleaseStencilName = "autonomy-action-operator-release"
+ )
+ 
+-// closingStencils maps a kind to the stencil of the rule that ends its instruction; a kind it lacks ends with none.
+-var closingStencils = map[Kind]string{
+-	KindChase:    chasePostedStencilName,
+-	KindQuestion: questionNarrowStencilName,
++// closingStencilOf returns the stencil of the rule that ends the instruction of item, empty for none.
++func closingStencilOf(item Item) string {
++	switch item.Kind {
++	case KindChase:
++		return chasePostedStencilName
++	case KindQuestion:
++		return questionNarrowStencilName
++	case KindActionFailed:
++		if item.OperatorRelease {
++			return actionOperatorReleaseStencilName
++		}
++		return actionReleaseStencilName
++	}
++	return ""
++}
++
++// putsStepToOperator reports whether the rules of item, which the orch settles, may still put a step to the operator.
++func putsStepToOperator(item Item) bool {
++	return item.Kind == KindActionFailed && !item.OperatorRelease
+ }
+ 
+ // instruction names what a forward file's instruction is built from.
+@@ -103,7 +127,7 @@ type instruction struct {
+ 	kindStencil string
+ 	// closingStencil is the stencil whose text ends the frame's rules, empty for none.
+ 	closingStencil string
+-	// reach is the channel the operator frame names for putting the item to the operator, empty for any other frame.
++	// reach is the channel the frame names for putting the item to the operator, empty where its rules never do.
+ 	reach stopclass.Reach
+ }
+ 
+diff --git a/internal/relayengine/item_test.go b/internal/relayengine/item_test.go
+index 0c415cb65..dbb50b2dd 100644
+--- a/internal/relayengine/item_test.go
++++ b/internal/relayengine/item_test.go
+@@ -47,6 +47,11 @@ func TestDisposition_ByKindAndLevel(t *testing.T) {
+ 			item:  &relayengine.Item{Kind: relayengine.KindQuestion, Slug: "p", Sender: "ly:p:darn", ID: 5, Line: "which index?", HandOn: "the answerer escalated: open"},
+ 			halts: "orch", full: "orch", unread: "orch",
+ 		},
++		{
++			name:  "FailedAction",
++			item:  &relayengine.Item{Kind: relayengine.KindActionFailed, Sender: "ly:DOBBY", Line: "[dobby action] A1 ship failed"},
++			halts: "orch", full: "orch", unread: "orch",
++		},
+ 		{
+ 			name:  "RunWatchNotice",
+ 			item:  &relayengine.Item{Kind: relayengine.KindRunWatch, Slug: "p", Sender: "ly:DOBBY", Line: "[run watch] p: Plan-Write"},
+diff --git a/internal/relayengine/relayer.go b/internal/relayengine/relayer.go
+index 4ae68748c..f7416923f 100644
+--- a/internal/relayengine/relayer.go
++++ b/internal/relayengine/relayer.go
+@@ -168,9 +168,9 @@ func (m *Relay) dispatch(ctx context.Context, item Item, orch string) error {
+ 	verdict, asksStep := verdictOf(item.Kind, reading)
+ 	in := instructionOf(item.Kind, verdict, asksStep && !held)
+ 	if in.label != infoLabel {
+-		in.closingStencil = closingStencils[item.Kind]
++		in.closingStencil = closingStencilOf(item)
+ 	}
+-	if in.label == string(stopclass.VerdictOperator) {
++	if in.label == string(stopclass.VerdictOperator) || putsStepToOperator(item) {
+ 		in.reach = stopclass.OperatorReach(reading)
+ 	}
+ 	return m.send(item, orch, in)
+diff --git a/internal/selfexec/doc.go b/internal/selfexec/doc.go
+index eab5dab37..bc76cc1e5 100644
+--- a/internal/selfexec/doc.go
++++ b/internal/selfexec/doc.go
+@@ -16,6 +16,7 @@
+ // This is because on Linux a replaced binary's /proc/self/exe names a deleted file.
+ // A changed identity is acted on only when it is seen on two consecutive checks,
+ // so a binary caught mid-write is not exec'd.
++// RunsInstalled compares the two on one reading, for a caller that asks what runs and execs nothing.
+ // A failed exec marks that identity as failed, so no later check execs for it again.
+ // Reexec execs the recorded path whether it changed or not, for a process that must end its own image.
+ // The new image keeps the process's children but none of the goroutines that waited on them,
+diff --git a/internal/selfexec/selfexec.go b/internal/selfexec/selfexec.go
+index 9a1337dfe..41ae23ae6 100644
+--- a/internal/selfexec/selfexec.go
++++ b/internal/selfexec/selfexec.go
+@@ -136,6 +136,21 @@ func (w *Watcher) Replaced() bool {
+ 	return true
+ }
+ 
++// RunsInstalled reports whether the binary at the recorded path is, at this moment, the one the process started from.
++// It reports false where the two cannot be compared.
++func (w *Watcher) RunsInstalled() bool {
++	if !w.hasStart {
++		return false
++	}
++	current, err := w.stat(w.path)
++	return err == nil && current == w.start
++}
++
++// CanReexec reports whether the process can notice a changed binary and replace itself with it.
++func (w *Watcher) CanReexec() bool {
++	return w.hasStart
++}
++
+ // changedTwice re-stats the recorded path and updates the previous-identity state.
+ // It reports the current identity and whether it differs from the start identity on this call and the one before.
+ func (w *Watcher) changedTwice() (identity, bool) {
+diff --git a/internal/selfexec/selfexec_test.go b/internal/selfexec/selfexec_test.go
+index 311a175a3..30fcfb8bf 100644
+--- a/internal/selfexec/selfexec_test.go
++++ b/internal/selfexec/selfexec_test.go
+@@ -40,10 +40,11 @@ func TestWatcher_Check(t *testing.T) {
+ 		execErr  error
+ 		wantExec int
+ 		wantWarn int
+-		// replaced runs the steps through Replaced; wantAnswers is then one answer per call.
+-		replaced    bool
+-		wantAnswers []bool
+-		wantInfo    int
++		// replaced runs the steps through Replaced, and installed through RunsInstalled.
++		// wantAnswers is then one answer per call.
++		replaced, installed bool
++		wantAnswers         []bool
++		wantInfo            int
+ 	}{
+ 		{name: "an unchanged identity never execs", steps: []statStep{idOf(1), idOf(1), idOf(1)}},
+ 		{name: "a changed identity seen once never execs", steps: []statStep{idOf(1), idOf(2)}},
+@@ -58,6 +59,8 @@ func TestWatcher_Check(t *testing.T) {
+ 		{name: "Replaced answers false when the change flips back", replaced: true, steps: []statStep{idOf(1), idOf(2), idOf(1), idOf(2)}, wantAnswers: []bool{false, false, false}},
+ 		{name: "Replaced answers false when a failed stat separates two changed reads", replaced: true, steps: []statStep{idOf(1), idOf(2), statFailed, idOf(2)}, wantAnswers: []bool{false, false, false}},
+ 		{name: "Replaced answers false when the start stat failed", replaced: true, steps: []statStep{statFailed, idOf(2), idOf(2)}, wantAnswers: []bool{false, false}},
++		{name: "RunsInstalled follows each single reading", installed: true, steps: []statStep{idOf(1), idOf(1), idOf(2), statFailed, idOf(1)}, wantAnswers: []bool{true, false, false, true}},
++		{name: "RunsInstalled answers false when the start stat failed", installed: true, steps: []statStep{statFailed, idOf(1)}, wantAnswers: []bool{false}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -85,10 +88,17 @@ func TestWatcher_Check(t *testing.T) {
+ 					answers = append(answers, w.Replaced())
+ 					continue
+ 				}
++				if tt.installed {
++					answers = append(answers, w.RunsInstalled())
++					continue
++				}
+ 				w.CheckWith(func() { beforeCalls++ }, func(err error) { failedErrs = append(failedErrs, err) })
+ 			}
+ 			if !reflect.DeepEqual(answers, tt.wantAnswers) {
+-				t.Fatalf("Replaced answers = %v, want %v", answers, tt.wantAnswers)
++				t.Fatalf("answers = %v, want %v", answers, tt.wantAnswers)
++			}
++			if want := tt.steps[0].err == nil; w.CanReexec() != want {
++				t.Errorf("CanReexec() = %t; want %t", w.CanReexec(), want)
+ 			}
+ 			if got := strings.Count(buf.String(), "the binary changed on disk"); got != tt.wantInfo+tt.wantExec {
+ 				t.Errorf("changed-binary Info lines = %d, want %d; log:\n%s", got, tt.wantInfo+tt.wantExec, buf.String())
+diff --git a/pattern/PATTERN-action-scripts.md b/pattern/PATTERN-action-scripts.md
+index 1b710f739..1e40b275b 100644
+--- a/pattern/PATTERN-action-scripts.md
++++ b/pattern/PATTERN-action-scripts.md
+@@ -1,6 +1,6 @@
+ # PATTERN-action-scripts
+ 
+-Running a script for a board action: only the detached runner of `internal/actionengine`, under the land lock, then the parent lock; it writes its own run record alone, and the prime's dobby settles the entry; only the operator writes the script config.
++Running or stopping an action script: only `internal/actionengine`'s detached runner runs it, under land, then parent lock, writing only its run record; only `lym action stop` ends it; the prime's dobby settles it, reporting each state once; only the operator writes the config.
+ 
+ ## The runner and its locks
+ 
+@@ -26,6 +26,26 @@ Rule: The runner writes only its run record and logs; the prime's dobby writes t
+ - A run started on another machine settles as failed, since its record is not on this one.
+ - Nothing starts a failed run again by itself: a script may have changed something outside the hub before it failed.
+   A run that ended before its script started changed nothing, so its action stays released.
++- The success of a script with `replaces_lym` settles once the dobby runs the installed binary,
++  so what waited for the new version starts from a dobby that runs it.
++  Half an hour bounds that wait, and a dobby that cannot re-exec does not wait at all; its report asks for a restart.
++
++## The stop
++
++Rule: Only `lym action stop` ends a running action: it writes the stop mark into the run record, then ends the runner.
++
++- The mark comes first, and the runner reads it under the record's lock as it records its outcome.
++  A stopped run is thus never on record as a success, an exit code or a run that never started.
++- An outcome already on record stands, and the stop is refused.
++- The stop writes no board: the dobby settles the action as failed, naming the caller.
++- The operator and an orch may stop an action, and a run's agent may not.
++
++## The reports
++
++Rule: The prime's dobby tells of each settled action and each draft that waits only for its release once, through the run relay.
++
++A failed action or a forgotten draft whose script has `operator_release` is a knock-off to the operator too.
++That knock-off holds none of the script's output, which may hold secrets and stays on the machine.
+ 
+ ## The script config
+ 
