@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:43:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:43:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 rewrite-part-3
+
+- 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T2 rewrite-part-3 (task)
 
 ## rewrite-part-2
 
@@ -34,11 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
-
-## T2 rewrite-part-3
-
-- 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T2 rewrite-part-3 (task)
 
 ## repo-rewrite-scribe
 
@@ -880,5 +881,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:09 board-write by operator: changed T32 rust-preset-skills: depends_on; removed T3 scribe-skill-switch
 - 12-23 14:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-23 14:43 board-write by operator: created T12 rewrite-divide (task); created T21 rewrite-settle (task); created T34 rewrite-worker-checks (task); created T35 rewrite-spot-checks (task); created T36 rewrite-file-finish (task)
 
