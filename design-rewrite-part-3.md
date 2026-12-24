@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 3: shuttle and reed
 
-`rewrite-part-3` · Task · enhancement · landing · Finalize
+`rewrite-part-3` · Task · enhancement · done
 
 ## Paths
 
