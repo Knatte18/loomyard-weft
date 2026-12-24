@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:50:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:50:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T13 draft-after-start
-
-- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: handle B1 → T13, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note draft-after-start: a lone bug note becomes a darn task, solid since it is a race between a board write and a run start
-- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
 
 ## rewrite-part-4
 
+- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 14:50 settle by ly:RELAY: started an answerer for question #11378 from ly:rewrite-part-4:sampler, because an answerer reads the run's records before its question reaches the orch
 - 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
+
+## T13 draft-after-start
+
+- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: handle B1 → T13, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note draft-after-start: a lone bug note becomes a darn task, solid since it is a race between a board write and a run start
+- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
 
 ## rewrite-part-3
 
