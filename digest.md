@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:11:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:12:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 docs-claims-check
+
+- 12-24 23:12 board-write by ly:orch: created T2 docs-claims-check (task), because The operator said on 2026-12-25 that the claims are worth checking once the doc rewrite has landed; it waits for the rename, which changes the same docs.
 
 ## rewrite-docs-2
 
