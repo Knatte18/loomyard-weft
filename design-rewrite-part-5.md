@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l
 
-`rewrite-part-5` · Task · enhancement · starting · Seed-Child
+`rewrite-part-5` · Task · enhancement · starting · Open-Window
 
 ## Paths
 
