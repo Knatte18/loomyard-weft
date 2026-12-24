@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:26:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:27:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rust-preset-skills
+
+- 12-24 13:27 run-start by ly:DOBBY: started the run's first pass
+- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: released, status draft → none, because triage release: no feature label and no operator hold
+- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
+- 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
+- 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
 
 ## U2 farm-peer-join
 
@@ -694,13 +702,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: body, because The operator approved the cut and the build of the tool (2026-12-23)
 - 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): S1 is only the tool, which can be built at once; running a rewrite with it comes another time
 - 12-23 14:01 board-write by ly:orch: changed S1 repo-rewrite: depends_on, because The operator (2026-12-23): the rewrite waits until scribe is ready
-
-## T32 rust-preset-skills
-
-- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: released, status draft → none, because triage release: no feature label and no operator hold
-- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
-- 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
-- 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
 
 ## dobby-pass-wave-c21aa2-decisions
 

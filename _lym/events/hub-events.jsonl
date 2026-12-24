@@ -10166,3 +10166,4 @@
 {"time":"2026-12-24T13:26:19.538530316Z","id":"7175229d78fc6a06","machine":"neve","actor":"operator","kind":"config-change","what":"action.scripts.deploy.operator_release absent → true in the default layer","why":""}
 {"time":"2026-12-24T13:26:19.538530317Z","id":"80d6eb08f2c98aaa","machine":"neve","actor":"operator","kind":"config-change","what":"action.scripts.deploy.replaces_lym absent → true in the default layer","why":""}
 {"time":"2026-12-24T13:26:19.538530318Z","id":"bacf2277e9837704","machine":"neve","actor":"operator","kind":"config-change","what":"action.scripts.deploy.timeout_min absent → 60 in the default layer","why":""}
+{"time":"2026-12-24T13:27:26.039754052Z","id":"4b036e5f23d311f4","machine":"neve","actor":"ly:DOBBY","slug":"rust-preset-skills","kind":"run-start","what":"started the run's first pass","why":""}
