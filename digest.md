@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T21:18:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T08:24:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## action-entry-kind
@@ -312,7 +312,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:43 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:48 board-write by ly:orch: changed T25 cut-landing-finalize-flow: body, because fault study verdict: keep D2 with two additions
 - 12-23 14:02 board-write by ly:orch: changed T25 cut-landing-finalize-flow: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T25 cut-landing-finalize-flow: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## code-review-skips-description
 
@@ -387,7 +386,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:48 board-write by operator: replaced the decision record of T19 cut-fabriccore-small-tables
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T19 cut-fabriccore-small-tables: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## deploy-gate-before-install
 
@@ -440,7 +438,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:47 board-write by ly:orch: changed T22 cut-fabriccli-tier0: body, because fault study verdict: keep D2 with two additions
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T22 cut-fabriccli-tier0: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T22 cut-fabriccli-tier0: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## cut-teardown-tests
 
@@ -451,7 +448,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:47 board-write by ly:orch: changed T24 cut-teardown-tests: body, because fault study verdict: keep D2 with two additions
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T24 cut-teardown-tests: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T24 cut-teardown-tests: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## cut-gitrepo-dead-push-reads
 
@@ -461,7 +457,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:48 board-write by operator: replaced the decision record of T16 cut-gitrepo-dead-push-reads
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
-- 12-23 07:38 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## test-cut-fault-study
 
@@ -472,7 +467,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, because short or holds other work back
 - 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
-- 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
 
 ## T11 retro-20261223-153109
 
@@ -585,10 +579,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 08:38 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-23 08:38 settle by arbiter: circling continue: Discussion-Bouncer round 1, because F30 is answered by a recorded decision whose text edits the next fixer round makes, and the fixes for the BLOCKING findings F1 to F5 have not been reviewed yet.
 - 12-23 08:38 settle by arbiter: decision add: The scribe skills of 2026-12-22 are not the awaited ones; the two lint findings are checked again before they are built, because The entry was written on 2026-12-23 at 08:55, after the skills of 2026-12-22 were installed at 15:46 that day, and still says that the new skills are not landed and that the two checks are held against them first. The board of the scribe hub agrees: its note rust-skills, written on 2026-12-23 at 07:58, speaks of "the ongoing rewrite of the skills". The rules D18 and D19 rest on are on scribe main today, so the design can be finished now, and only the check before the build has to wait.
-- 12-23 07:56 board-write by ly:orch: changed T3 repo-rewrite: released, because Released now by the operator; it waits on nothing
-- 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
-- 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
 
 ## T32 rust-preset-skills
 
@@ -642,27 +632,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 08:44 board-write by ly:orch: changed S1 peer-one-opt-in: body, because The operator approved the revised Sketch for its raddle run
 - 12-23 08:38 board-write by ly:orch: changed S1 peer-one-opt-in: body, record_body_sha256; replaced the decision record of S1 peer-one-opt-in, because Operator decisions of 2026-12-23: LAN discovery, relay, role set after the join, no automatic move and no swap back
 - 12-23 08:28 board-write by ly:orch: changed S1 peer-one-opt-in: body, because Write down the operator decisions of 2026-12-23 on finding machines, roles, the relay and OSL46
-- 12-23 08:16 board-write by ly:orch: changed S1 peer-one-opt-in: body, because Operator decision 2026-12-23: walk through the Sketch before raddling
-- 12-23 08:16 landing by ly:DOBBY: peer-one-opt-in: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get peer-one-opt-in shows it
-- 12-23 08:16 board-write by operator: changed S1 peer-one-opt-in: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-23 08:16 board-write by operator: changed T11 peer-one-opt-in: discussed, record_body_sha256
-- 12-23 08:07 settle by ly:RELAY: dropped the run-watch item of peer-one-opt-in, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:07 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:07 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-23 08:06 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F3 (swap-back copy) was a true finding and D7 now answers it; findings fell from 26 to 3 and all three are fixed. No reviewer has read the round 2 fixes, the new key exchange in D3 among them, and the round is below the hard cap.
-- 12-23 07:55 settle by ly:orch: resume, because F18 is answered by a parent decision; another round checks the unreviewed fixes of the blocking findings F1, F2 and F3
-- 12-23 07:55 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-23 07:55 settle by ly:orch: decision add: The queued peer fixes keep their place until this design is approved, because The operator has not read this design yet, so dropping a fix of today's code now would rest on an unapproved design. The cost of keeping it is one small change replaced later. Tasks wait on each other here only over shared paths.
-- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 07:49 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-23 07:48 settle by arbiter: decision add: The tasks split from this design wait on farm-faults-are-infra-faults, because The Scope leaves build skew handling to farm-faults-are-infra-faults, D15 rests on its skew rule while builds differ, and the Notes for the plan writer say that it lands first and that D13 can land first on its own. The board holds that order only through depends_on.
-- 12-23 07:18 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released
-- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
-- 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
 
 ## merge-in-landing-old-commit
 
@@ -700,59 +669,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:53 board-write by ly:orch: changed T21 weaver-takes-added-cards: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: profile none → solid, touches, because finished commits are at risk, so solid; paths read from the body
 - 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: handle B1 → T21, kind note → task, recipe none → darn, status none → draft, because operator 2026-12-22: becomes a task once the farm is back
-
-## P2 tenter-out-of-loomyard
-
-- 12-23 07:46 board-write by ly:orch: removed P2 tenter-out-of-loomyard, because The operator asked for it on 2026-12-23: every part has landed and main holds no tenter code
-
-## T7 no-llm-line-in-commits
-
-- 12-23 07:45 board-write by operator: removed T7 no-llm-line-in-commits
-- 12-23 07:18 board-write by ly:orch: changed T7 no-llm-line-in-commits: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this one is small and gates locally
-- 12-23 07:18 board-write by ly:orch: changed T7 no-llm-line-in-commits: run_settings, because The farm is away, so this small run gates on Neve
-- 12-23 06:27 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, brief, labels, profile solid → light, title, touches, because operator, 2026-12-22: no git commit hook; use the shell guard lym already has
-- 12-22 21:49 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, because restore a lost line break in the body
-- 12-22 21:48 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: the problem is the line Claude adds unasked; the Created using block of lym is only named so that it is left alone
-- 12-22 21:47 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: an LLM is a tool and never an author; the Created using credit is something else and stays
-- 12-22 21:43 board-write by ly:orch: created T7 no-llm-line-in-commits (task), because operator, 2026-12-22: the guard against LLM signatures in commits belongs in lym, not in the tenter repository
-
-## landing-fabric-cut-redo
-
-- 12-23 07:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:38 board-write by operator: changed T3 landing-fabric-cut-redo: status running · Raddle-File → done
-- 12-23 07:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:38 settle by ly:RELAY: batched the held-turn notice #10952 of ly:landing-fabric-cut-redo:raddle, because its last question was answered at 2026-12-23T07:38:09Z and it has posted nothing since
-- 12-23 07:38 settle by ly:RELAY: relayed ly:orch's answer to question #10949 to ly:landing-fabric-cut-redo:raddle, because the orch answered the forward of the question
-- 12-23 07:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:35 settle by ly:RELAY: relayed ly:orch's answer to question #10941 to ly:landing-fabric-cut-redo:raddle, because the orch answered the forward of the question
-- 12-23 07:35 board-write by operator: replaced the decision record of T3 landing-fabric-cut-redo
-- 12-23 07:35 settle by ly:orch: decision add: Ten parts in place of fifteen, because The operator chose ten parts on 2026-12-23. Parts of one package must run in series, so fewer parts save five runs, while no review weighs more than about 3,400 net deleted lines.
-- 12-23 07:27 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:26 settle by ly:RELAY: relayed ly:orch's answer to question #10936 to ly:landing-fabric-cut-redo:raddle, because the orch answered the forward of the question
-- 12-23 07:26 board-write by operator: replaced the decision record of T3 landing-fabric-cut-redo
-- 12-23 07:26 settle by ly:orch: decision replace: Split the criteria that span packages, because Criteria that name several packages fit no single part of the split; the decisions are unchanged
-- 12-23 07:25 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:18 board-write by operator: changed T3 landing-fabric-cut-redo: record_body_sha256; replaced the decision record of T3 landing-fabric-cut-redo
-- 12-23 07:18 settle by ly:orch: decision add: Approved; every part also waits for the fault study, because test-cut-fault-study puts small faults into the packages cut earlier and judges whether the standard in D2 is safe to use for this cut.
-- 12-23 07:17 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:17 board-write by ly:orch: changed T3 landing-fabric-cut-redo: handle S1 → T3, kind note → task, recipe none → raddle, released, because The operator approved the Sketch and its raddle run on 2026-12-23
-- 12-23 07:17 board-write by ly:orch: changed S1 landing-fabric-cut-redo: body, because The operator approved the Sketch on 2026-12-23 and wants it split now; its parts also wait for test-cut-fault-study
-
-## remove-card-ranged-references
-
-- 12-23 06:44 run-start by ly:DOBBY: started the run's first pass
-
-## lym-long-lived-heap-cut
-
-- 12-23 06:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 06:28 settle by ly:orch: hold lift, because operator, 2026-12-23: lift the pause on T3
-
-## tent-out-5-rest
-
-- 12-23 06:28 run-start by ly:DOBBY: started the run's first pass
-- 12-23 06:28 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because operator, 2026-12-23: start one more task now; local gate since the farm is away
 
 ## Events with no entry
 
@@ -836,9 +752,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 13:55 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-23 08:51 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-23 08:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-23 07:47 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-23 07:39 board-write by operator: changed E3 comment-cleanup: depends_on; removed T21 tent-out-5-rest; removed T3 landing-fabric-cut-redo
-- 12-23 07:38 board-write by operator: created T16 cut-gitrepo-dead-push-reads (task); created T18 cut-gitrepo-writes-push (task); created T19 cut-fabriccore-small-tables (task); created T20 cut-fabriccore-push-merge (task); created T22 cut-fabriccli-tier0 (task); created T23 cut-fabriccli-flows (task); created T24 cut-teardown-tests (task); created T25 cut-landing-finalize-flow (task); created T26 cut-landing-gate-queue (task); created T27 cut-landing-pr-config (task)
-- 12-23 07:16 board-write by operator: changed T39 merge-in-landing-old-commit: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; removed T3 lym-long-lived-heap-cut; removed T22 remove-card-ranged-references
 
