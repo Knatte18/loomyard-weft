@@ -8,5 +8,9 @@
     "last": "",
     "wait": ""
   },
-  "history": []
+  "history": [],
+  "pause_intent": {
+    "by": "ly:orch",
+    "at": "2026-12-24T15:46:49+01:00"
+  }
 }
