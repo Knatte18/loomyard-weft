@@ -2,6 +2,8 @@
 
 `rewrite-check-layout` · Task · bug, tools · draft
 
+Depends on: [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md)
+
 ## What was seen
 
 The second pilot of the comment rewrite, `rewrite-pilot-2`, ran on 2026-12-24 over four packages.
