@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-24 13:58 UTC; every age below is as of then.
+Rendered 2026-12-24 14:00 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,25 +10,24 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Second rewrite pilot: four packages, parallel leads, and large files on Sonnet**<br>• Rewrite the comments of four packages with several leads at once before the whole repository is released<br>• `sampler: code_review false` | [`rewrite-pilot-2`](design-rewrite-pilot-2.md) | sampler | Sampler-Session | neve | `A [1]` | 56m<br>56m |  |
-| T9 | **A repository with no Go package yet fails the finalize gate**<br>• go vet ./... exits 1 when no package exists, so a new Go repository cannot land its first docs task | [`gate-no-go-package`](design-gate-no-go-package.md) | darn · solid | landing · Finalize | neve | `A [1]` | 18h<br>17h | gate, landing, profiles |
+| T1 | **Second rewrite pilot: four packages, parallel leads, and large files on Sonnet**<br>• Rewrite the comments of four packages with several leads at once before the whole repository is released<br>• `sampler: code_review false` | [`rewrite-pilot-2`](design-rewrite-pilot-2.md) | sampler | Sampler-Session | neve | `A [1]` | 57m<br>57m |  |
 
-## Layer A (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9 |  |  | 4h<br>4h | fabric, batten, landing |
+| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid |  | 1 |  | 5h<br>5h | fabric, batten, landing |
 
 ## Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **A rewrite commits broken layout, and its leads copy every prompt out**<br>• lym rewrite check compares tokens only, so gofmt had to repair 7 files; shorter prompts would cut the leads cost | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid |  |  |  | 0m<br>0m | tools |
-| T6 | `draft` **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T1 |  |  | 0m<br>0m | weaver, desktop, parsers, fsutil |
+| T5 | `draft` **A rewrite commits broken layout, and its leads copy every prompt out**<br>• lym rewrite check compares tokens only, so gofmt had to repair 7 files; shorter prompts would cut the leads cost | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid |  |  |  | 1m<br>1m | tools |
+| T6 | `draft` **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T1 |  |  | 1m<br>1m | weaver, desktop, parsers, fsutil |
 
 ## Operator steps (1)
 
