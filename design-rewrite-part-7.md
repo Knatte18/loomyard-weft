@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools
 
-`rewrite-part-7` · Task · enhancement · running · Sampler-Session
+`rewrite-part-7` · Task · enhancement · running · Drift-Verify
 
 ## Paths
 
