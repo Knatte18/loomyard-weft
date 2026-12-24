@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:08:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:08:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because Record in the body that only the operator starts the rewrite (operator, 2026-12-24)
 - 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
 - 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: status none → draft, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
