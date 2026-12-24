@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-24 13:27 UTC; every age below is as of then.
+Rendered 2026-12-24 13:28 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | starting · Worktree-Create | neve |  | 23h<br>22h | profiles, docs |
+| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | starting · Seed-Child | neve |  | 23h<br>22h | profiles, docs |
 
 ## Layer A (1)
 
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 22h<br>19h | farm |
-| U2 |  | **Join Neve and Septim with lym peer join so the farm runs again**<br>• One join on Neve; new lym, a join and two setup scripts on Septim | [`farm-peer-join`](design-farm-peer-join.md) |  | 5m<br>5m | farm |
+| U2 |  | **Join Neve and Septim with lym peer join so the farm runs again**<br>• One join on Neve; new lym, a join and two setup scripts on Septim | [`farm-peer-join`](design-farm-peer-join.md) |  | 6m<br>6m | farm |
 
 ## Enhancements (2)
 
