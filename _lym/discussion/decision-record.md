@@ -1,0 +1,92 @@
+## Goal
+
+```markdown
+## Paths
+
+Give `divide` an `--include` for each of these, and nothing else:
+
+- `internal/fabricengine`
+- `internal/fabriccore`
+- `internal/fabriccli`
+- `internal/fabriclayout`
+- `internal/shedadapters`
+- `internal/loomshed`
+- `internal/battenshed`
+- `internal/shedrecipe`
+- `internal/shedverbs`
+- `internal/shedengine`
+
+Exclude test fixtures and every `testdata` directory. Other runs work in other packages at the same time.
+
+## Goal
+
+Rewrite the comments and docstrings of these paths to the writing rules of the skills.
+It is one part of the rewrite of the whole repository; `repo-rewrite-scribe` holds the table of the parts.
+You are the coordinator: leads, workers, readers and checkers do the work.
+
+Read `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else; the path starts at the hub, the directory this worktree lies in.
+It is your instruction, with the settings and exceptions below.
+
+## Settled with the operator
+
+These settle the spec's section 1. Ask about none of them again.
+Send any other question to the orch by creel mail, and go on with the areas it does not hold.
+
+- **Rounds:** `short`, then `long`. No `doc` round. Both are piloted and approved, so skip section 2.
+- **Model:** Sonnet for everything (2026-12-24). Give `divide` `--model 'sonnet[medium]' --target 120000 --rate 2.5` in both rounds.
+  Leads, reviewers, readers and checkers run on `sonnet[medium]` too.
+- **Not every fact has to be kept.** Set right by hand only false claims, and lost warnings with their reason.
+- **Leads:** six at once, from the first area on.
+  Go down when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
+- **Focus:** these two lines, word for word, in every worker's and reviewer's prompt:
+  - `Where a rule has you leave out how a function fails, leave the sentence out: never turn "refuses X" into "the caller must" or "never".`
+  - `Keep each qualifier that limits a claim to one case.`
+
+## You only organise
+
+Your own context stays small: the coordinator of the first part passed 320,000 tokens by checking and correcting itself.
+
+- You start leads and checkers, commit each area, keep the tally and mail the orch.
+  Read no source file, diff or full report yourself, except for a point a checker could not settle.
+- When a lead ends, start one fresh checker for its area. In place of the spec's random sample, it has every changed comment read against the code:
+  it repairs with gofmt, starts the readers, checks their findings, makes the corrections,
+  writes the details to `.scratch/rewrite/check/<area>.md` and answers in at most ten lines.
+  Commit the area on that answer, while the other leads work.
+- When a subagent cannot start readers of its own, start them yourself, let each write its findings to a file and answer with the path,
+  and give the checker the paths.
+- Readers and checkers stay under 100,000 tokens of context each. Split a large area over more of them.
+
+The first part's scripts and briefs are in `loomyard/.scratch/rewrite-kit/` under the hub.
+Copy them to this worktree's `.scratch/rewrite/` and use them, after you have put this worktree's paths in place of `rewrite-part-1`.
+`contradicted.sh` ends with one entry that belongs to the first part alone: take it out.
+
+`lym rewrite check` does not see broken layout, which is why the checker runs gofmt and reads what it changed for an edited code line.
+
+## Usage limits
+
+When an agent meets a usage limit, start no new agent on that account and mail the orch at once: the operator can lift it.
+Never go over to an API key. A block that passed its check is not run again.
+
+## What to report
+
+Mail the orch when each round is committed, when the last lead has ended, and on anything that stops the leads. Put the same in the change description.
+Keep the mail short: the areas and blocks, the wall time, the failed checks, the comments read,
+the new false claims and lost warnings per 100 comments, limit errors, and the cost at list price by role.
+Write the lists of comments the code contradicts into one file, and mail the orch its path.
+
+The final gate asks for a lower recorded length in `cmd/lym/filelength_test.go` for each listed file that got shorter.
+Other parts change that file too, so take the parent in before the final gate.
+The task ends on the orch's word. Until then nothing lands.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
