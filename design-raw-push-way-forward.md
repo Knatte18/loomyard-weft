@@ -1,6 +1,6 @@
 # Refusals still tell a session to run a git push the shell guard refuses
 
-`raw-push-way-forward` · Task · bug, fabric, batten, landing · draft
+`raw-push-way-forward` · Task · bug, fabric, batten, landing
 
 Depends on: [`gate-no-go-package`](design-gate-no-go-package.md), [`action-runner`](design-action-runner.md), [`action-landing-holds`](design-action-landing-holds.md)
 
