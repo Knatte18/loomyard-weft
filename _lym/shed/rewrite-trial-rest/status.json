@@ -1,13 +1,14 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "landing stop: landing gate's only failures are test packages over their time budget, their cost baseline or their merge base's test count: github.com/Knatte18/loomyard/internal/reedengine; the change under test edits no test or fixture file of them, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/rewrite-trial-rest/.lym/verify/verify-1.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, to make a new test a row or an assertion of an existing table-driven test or flow, or, for a cost or a test count the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then run \"lym loom goto --to Finalize\" and \"lym loom resume\" in the task worktree; each package's budget finding line in the output names what rose",
+  "halt_kind": "budget-only",
   "entered_row": "Finalize",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
-    "last": "PR-Review → done",
-    "wait": ""
+    "last": "Finalize → stuck",
+    "wait": "landing stop: landing gate's only failures are test packages over their time budget, their cost baseline or their merge base's test count: github.com/Knatte18/loomyard/internal/reedengine; the change under test edits no test or fixture file of them, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/rewrite-trial-rest/.lym/verify/verify-1.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, to make a new test a row or an assertion of an existing table-driven test or flow, or, for a cost or a test count the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then run \"lym loom goto --to Finalize\" and \"lym loom resume\" in the task worktree; each package's budget finding line in the output names what rose"
   },
   "history": [
     {
@@ -137,6 +138,14 @@
       "output": "",
       "at": "2026-12-24T12:02:34Z",
       "started_at": "2026-12-24T12:02:34Z"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-24T12:05:07Z",
+      "started_at": "2026-12-24T12:02:36Z",
+      "budget_exempt": true
     }
   ],
   "product": {
