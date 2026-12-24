@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-24T14:51:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## rewrite-part-2
+
+- 12-24 14:51 settle by ly:RELAY: handed question #11386 on to ly:orch, because the answerer escalated: The question asks the operator to lift a usage limit on claude-sonnet-5-6 and to say when the run may go on. This needs an account and a step only the operator can take. The records say only "When an agent meets a usage limit, start no new agent on that account and mail the orch at once: the operator can lift it." and "Never go over to an API key. A block that passed its check is not run again." (section "Usage limits" of the decision record and the board entry). They do not say whether or when the limit is lifted. The asker reports that lead short-area-01 ended with the edits of 10 workers uncommitted and unreviewed, 10 workers stopped with no edits, and that the state of leads 02 to 06 is not confirmed. The question names no command, so no operator_step is given.
+- 12-24 14:51 settle by ly:RELAY: started an answerer for question #11386 from ly:rewrite-part-2:sampler, because an answerer reads the run's records before its question reaches the orch
+- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
+
 ## T12 rewrite-part-8
 
 - 12-24 14:51 board-write by ly:orch: changed T12 rewrite-part-8: parked, because The operator: stop them and park them, 2026-12-24
@@ -46,14 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
-
-## rewrite-part-2
-
-- 12-24 14:51 settle by ly:RELAY: started an answerer for question #11386 from ly:rewrite-part-2:sampler, because an answerer reads the run's records before its question reaches the orch
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
 
 ## rewrite-part-1
 
