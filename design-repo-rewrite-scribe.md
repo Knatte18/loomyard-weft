@@ -1,6 +1,6 @@
 # Rewrite docs/overview.md and the comments of the last four packages
 
-`repo-rewrite-scribe` · Task · enhancement, docs · running · Describe
+`repo-rewrite-scribe` · Task · enhancement, docs · running · PR-Review
 
 ## Operator decision (2026-12-24)
 
