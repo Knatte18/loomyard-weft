@@ -361,6 +361,7 @@
       "isolated": false,
       "brief": "Say whether long runs over the whole repository, with Haiku and a reviewer for ordinary files and Sonnet alone for large ones",
       "body": "The `rewrite-trial-rest` pilot has run `long` on three blocks and asks you to approve `long` and the settings for the whole repository.\n\n## The step\n\nTell the orch, or the sampler in its pane, whether you approve:\n\n- `long` as a round of the rewrite;\n- ordinary files: a `haiku[medium]` writer, then a fresh `haiku[medium]` reviewer per block, `--target 75000 --rate 3.1`;\n- files over about 25.8 KB: one `sonnet[medium]` alone, without a reviewer;\n- the writer prompt as it stands;\n- the orch's proposal that the Sonnet worker takes `short` and `long` in one pass over a large file, tried on one file first.\n\n## What to look at\n\nThe `long` diffs stand uncommitted in the `rewrite-trial-rest` worktree.\n",
+      "status": "done",
       "created": "2026-12-24T11:31:21Z",
       "revised": "2026-12-24T11:31:21Z",
       "triage_skip": "triage agent 2026-12-24: a user step only the operator can take, approving the long round and the settings of the comment rewrite"

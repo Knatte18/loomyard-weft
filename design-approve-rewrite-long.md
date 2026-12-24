@@ -1,6 +1,6 @@
 # Approve the long round and the settings of the comment rewrite
 
-`approve-rewrite-long` · Note · user, stencil
+`approve-rewrite-long` · Note · user, stencil · done
 
 The `rewrite-trial-rest` pilot has run `long` on three blocks and asks you to approve `long` and the settings for the whole repository.
 
