@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 09:47 UTC; every age below is as of then.
+Rendered 2026-12-24 09:50 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 6d 10h left, until Dec 30 19:48 UTC; `B [2]` 3d 23h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 6d 9h left, until Dec 30 19:48 UTC; `B [2]` 3d 23h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -55,26 +55,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Measure on a real laptop that a farm server under its unit uses no swap** | [`peer-carried-far-followup-6c2500`](design-peer-carried-far-followup-6c2500.md) |  | 3m<br>3m | farm |
-| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 3m<br>3m | farm |
+| E2 |  | **Measure on a real laptop that a farm server under its unit uses no swap** | [`peer-carried-far-followup-6c2500`](design-peer-carried-far-followup-6c2500.md) |  | 5m<br>5m | farm |
+| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 5m<br>5m | farm |
 
-## [P2 Actions: board entries that run a script named in the hub config](project-board-actions.md) (3)
+## [P2 Actions: board entries that run a script named in the hub config](project-board-actions.md) (2)
 
 [`board-actions`](design-board-actions.md) · Age 13h · Owner `neve`
 
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | landing · Finalize | neve | `B [2]` | 13h<br>13h | dobby, batten, board, process, pattern, docs |
-
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light | T7 |  |  | 13h<br>13h | dobby, config, stencil, hibernate, docs |
+| T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light |  | 1 |  | 13h<br>13h | dobby, config, stencil, hibernate, docs |
 
-### Layer B (1)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -98,7 +92,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finish the comment rewrite pilot: short again with the new points, then long**<br>• The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository<br>• `sampler: code_review false` | [`rewrite-trial-rest`](design-rewrite-trial-rest.md) | sampler | Sampler-Session | neve | `B [2]` | 14h<br>13h |  |
+| T2 | **Finish the comment rewrite pilot: short again with the new points, then long**<br>• The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository<br>• `sampler: code_review false` | [`rewrite-trial-rest`](design-rewrite-trial-rest.md) | sampler | Sampler-Session | neve | `B [2]` | 14h<br>14h |  |
 
 ### Layer D (1)
 
@@ -116,7 +110,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9<br>T7<br>T11 |  |  | 48m<br>47m | fabric, batten, landing |
+| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9<br>T11 |  |  | 50m<br>50m | fabric, batten, landing |
 
 ### Operator steps (1)
 
