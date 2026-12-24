@@ -1,6 +1,6 @@
 # A repository with no Go package yet fails the finalize gate
 
-`gate-no-go-package` · Task · bug, gate, landing, profiles · starting · Seed-Child
+`gate-no-go-package` · Task · bug, gate, landing, profiles · starting · Open-Window
 
 Depends on: [`rust-preset-skills`](design-rust-preset-skills.md)
 
