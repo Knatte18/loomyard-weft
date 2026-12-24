@@ -2,7 +2,7 @@
 
 `repo-rewrite-scribe` · Task · enhancement, docs · draft
 
-Depends on: [`rewrite-pilot-2`](design-rewrite-pilot-2.md), [`peer-join-once`](design-peer-join-once.md), [`raw-push-way-forward`](design-raw-push-way-forward.md), [`wsl-lan-announce`](design-wsl-lan-announce.md), [`rewrite-check-layout`](design-rewrite-check-layout.md), [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md)
+Depends on: [`rewrite-part-1`](design-rewrite-part-1.md), [`wsl-lan-announce`](design-wsl-lan-announce.md), [`rewrite-check-layout`](design-rewrite-check-layout.md), [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md), [`raw-push-way-forward`](design-raw-push-way-forward.md)
 
 ## Operator decision (2026-12-24)
 

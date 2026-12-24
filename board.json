@@ -332,12 +332,11 @@
       "issues": [],
       "recipe": "sampler",
       "depends_on": [
-        "rewrite-pilot-2",
-        "peer-join-once",
-        "raw-push-way-forward",
+        "rewrite-part-1",
         "wsl-lan-announce",
         "rewrite-check-layout",
-        "pilot-comment-contradictions"
+        "pilot-comment-contradictions",
+        "raw-push-way-forward"
       ],
       "touches": [
         "cmd",
@@ -352,7 +351,7 @@
       "body": "## Operator decision (2026-12-24)\n\nThis task stays a draft until the operator says when it starts.\nNo offer or empty queue releases it.\n\n## Goal\n\nRewrite this repository's docstrings, comments and doc files as a whole, to the writing rules of its skills.\nYou are the coordinator: leads and workers do the rewriting.\n\nRead `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else; the path starts at the hub, the directory this worktree lies in.\nIt is your instruction for the rewrite, with the settings and exceptions below.\n\n## Settled with the operator\n\nThese settle the spec's section 1. Ask about none of them again.\nSend any other question to the orch by creel mail, and go on with the areas it does not hold.\n\n- **Rounds:** `short`, then `long`, then `doc`.\n- **Models:** the defaults, with no `--model`, `--target` or `--rate`.\n- **Focus:** none beyond the skills.\n- **Not every fact has to be kept.** Set right by hand only false claims, and lost warnings with their reason.\n- **Leads:** four at once. Go up to six when the first hour shows no usage-limit or rate-limit error and the machine has memory to spare.\n\nLeave out of `short` and `long`:\n\n- test fixtures, and every `testdata` directory;\n- `docs/research` and `docs/benchmarks`, which are records;\n- `internal/weaverengine`, `internal/kwinplace`, `internal/yamlengine` and `internal/discussionparser`,\n  which the second pilot, `rewrite-pilot-2`, has rewritten in both rounds;\n- `internal/shuttleengine/send.go`, which the first pilot rewrote in both rounds.\n\n## Exceptions to the spec\n\n- `short` and `long` are piloted and approved, so skip section 2 for them.\n  Divide each over the whole repository, and start four leads at once from the first area on.\n- `lym rewrite check` does not see broken layout: in the pilot, 7 files passed it that gofmt had to repair.\n  Before you commit an area, run gofmt on its Go files, and read the diff of each file gofmt changed for an edited code line.\n- Nothing else is to land while you work, so the parent needs taking in only when it has moved.\n\n## The doc round\n\nIt is not piloted, so its section 2 holds.\nLeave out `docs/research`, `docs/benchmarks` and `docs/quarry-holistic-fix-log.md`, which are records.\nLeave out `contracts/stencils`, `contracts/specs`, `contracts/orchrole` and `plugins` too: they instruct agents, so a change of wording can change behaviour.\nRun a pilot over a few files once `long` is committed, commit it, and mail the orch its commit and your findings.\nStart the rest of the round only when the orch passes on the operator's approval.\n\n## Usage limits\n\nWhen an agent meets a usage limit, start no new agent on that account and mail the orch at once: the operator can lift it.\nNever go over to an API key.\nWork already done stays: a block that passes its check is not run again.\n\n## What to report\n\nMail the orch when the first hour is over, when each round is committed, and on anything that stops the leads.\nGive the areas done and left, the errors in the random samples by kind, any limit error, and the cost at list price.\nPut the same in the change description.\n\nThe final gate asks for a lower recorded length in `cmd/lym/filelength_test.go` for each listed file that got shorter.\nWrite the leads' lists of comments the code contradicts into one file, and mail the orch its path before the task ends.\nThe task ends on the operator's word, which the orch passes on.\n",
       "status": "draft",
       "created": "2026-12-24T14:06:54Z",
-      "revised": "2026-12-24T14:08:25Z",
+      "revised": "2026-12-24T14:09:40Z",
       "released": "2026-12-24T14:07:19Z",
       "run_settings": {
         "sampler": {
