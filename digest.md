@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:27:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:28:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 rewrite-pilot-2
+
+- 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator lifted the park and said yes to starting the pilot on 2026-12-24
+- 12-24 13:19 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator wrote in chat on 2026-12-24: T1: Parker
+- 12-24 13:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-24 13:02 board-write by ly:orch: changed T1 rewrite-pilot-2: body, brief, title, touches, because The operator asked on 2026-12-24 for a larger second pilot, big enough to need Sonnet and to run parallel workers, before the whole rewrite
+- 12-24 13:02 board-write by ly:orch: created T1 rewrite-pilot-2 (task)
 
 ## rust-preset-skills
 
@@ -23,13 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 13:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 13:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F2: the dropped assertion in TestJoinedMachinesLinkAndNoOtherDoes stands without a Loosened-Check trailer. D12 retires the hub's peer list, so no behaviour is left for it to hold. No fixer work, no open BLOCKING finding, live gate not red.
 - 12-24 12:35 run-start by ly:DOBBY: started the run's first pass
-
-## T1 rewrite-pilot-2
-
-- 12-24 13:19 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator wrote in chat on 2026-12-24: T1: Parker
-- 12-24 13:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-24 13:02 board-write by ly:orch: changed T1 rewrite-pilot-2: body, brief, title, touches, because The operator asked on 2026-12-24 for a larger second pilot, big enough to need Sonnet and to run parallel workers, before the whole rewrite
-- 12-24 13:02 board-write by ly:orch: created T1 rewrite-pilot-2 (task)
 
 ## rewrite-trial-rest
 

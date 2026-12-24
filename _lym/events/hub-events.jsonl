@@ -10168,3 +10168,4 @@
 {"time":"2026-12-24T13:26:19.538530318Z","id":"bacf2277e9837704","machine":"neve","actor":"operator","kind":"config-change","what":"action.scripts.deploy.timeout_min absent → 60 in the default layer","why":""}
 {"time":"2026-12-24T13:27:26.039754052Z","id":"4b036e5f23d311f4","machine":"neve","actor":"ly:DOBBY","slug":"rust-preset-skills","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-24T13:27:52.417291566Z","id":"f3aa53a520131c4a","machine":"neve","actor":"operator","kind":"board-write","what":"changed T32 rust-preset-skills: depends_on; changed T9 gate-no-go-package: depends_on; removed T31 farm-hub-one-switch","why":""}
+{"time":"2026-12-24T13:28:45.751113714Z","id":"c9411b7c6c680517","machine":"neve","actor":"ly:orch","handle":"T1","slug":"rewrite-pilot-2","kind":"board-write","what":"changed T1 rewrite-pilot-2: parked","why":"The operator lifted the park and said yes to starting the pilot on 2026-12-24"}
