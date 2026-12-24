@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T12:05:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T12:08:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-trial-rest
@@ -757,6 +757,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 12:08 board-write by operator: removed T2 rewrite-trial-rest; removed U2 approve-rewrite-long
 - 12-24 11:40 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11308, because its forward has no entry in the relay record
 - 12-24 11:32 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-rewrite-long`; notes waiting: none; notes gone: none; tasks released: none, because approve-rewrite-long is a user note, which is never a task and waits on the operator's approval, so I set a triage_skip on it and made no task.
 - 12-24 11:31 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-rewrite-long, because the note-to-task row gives the module the line's notes
