@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:40:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:51:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-machines
+
+- 12-24 13:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## T4 wsl-lan-announce
 
@@ -755,8 +759,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:01 settle by ly:RELAY: relayed ly:orch's answer to question #10996 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
 - 12-23 13:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 13:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:51 settle by piecer: the piecer settled the run-notice driver-dead|running|1798015544874847545 with respawn, because The dobby stop said the driver strand was dead while the run stood at Raddle-Write. I ran `lym loom start`, which returned ok and re-bound the driver; the run's last step trace id then changed (a5270127 to d622a8fc), so the driver is stepping again and the stop is settled.
-- 12-23 13:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## merge-in-landing-old-commit
 
