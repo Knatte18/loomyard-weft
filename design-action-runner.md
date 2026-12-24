@@ -1,6 +1,6 @@
 # The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it
 
-`action-runner` · Task · feature, dobby, batten, board, process, pattern, docs · running · Drift-Expect
+`action-runner` · Task · feature, dobby, batten, board, process, pattern, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-action-runner.md)
 
