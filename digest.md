@@ -1,7 +1,29 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T21:43:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T21:43:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 rewrite-part-6
+
+- 12-24 21:43 board-write by ly:orch: changed T10 rewrite-part-6: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
+- 12-24 15:05 board-write by ly:orch: changed T10 rewrite-part-6: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
+- 12-24 14:59 board-write by ly:orch: changed T10 rewrite-part-6: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
+- 12-24 14:59 board-write by ly:orch: changed T10 rewrite-part-6: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
+- 12-24 14:56 board-write by ly:orch: changed T10 rewrite-part-6: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
+- 12-24 14:56 board-write by ly:orch: changed T10 rewrite-part-6: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
+- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
+- 12-24 14:52 board-write by operator: changed T10 rewrite-part-6: status running · Sampler-Session → draft
+- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:51 board-write by ly:orch: changed T10 rewrite-part-6: parked, because The operator: stop them and park them, 2026-12-24
+- 12-24 14:47 settle by ly:orch: hold: The operator does not want every part at once; held until an earlier part is through its rounds, because The operator said on 2026-12-24 that not every part may run at once, and this one started although it had been set back to draft
+- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:44 board-write by ly:orch: changed T10 rewrite-part-6: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
+- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T10 rewrite-part-6 (task)
 
 ## T9 rewrite-part-5
 
@@ -93,27 +115,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T11 rewrite-part-7: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T11 rewrite-part-7: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T11 rewrite-part-7 (task)
-
-## T10 rewrite-part-6
-
-- 12-24 15:05 board-write by ly:orch: changed T10 rewrite-part-6: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
-- 12-24 14:59 board-write by ly:orch: changed T10 rewrite-part-6: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
-- 12-24 14:59 board-write by ly:orch: changed T10 rewrite-part-6: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
-- 12-24 14:56 board-write by ly:orch: changed T10 rewrite-part-6: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:56 board-write by ly:orch: changed T10 rewrite-part-6: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
-- 12-24 14:52 board-write by operator: changed T10 rewrite-part-6: status running · Sampler-Session → draft
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:51 board-write by ly:orch: changed T10 rewrite-part-6: parked, because The operator: stop them and park them, 2026-12-24
-- 12-24 14:47 settle by ly:orch: hold: The operator does not want every part at once; held until an earlier part is through its rounds, because The operator said on 2026-12-24 that not every part may run at once, and this one started although it had been set back to draft
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:44 board-write by ly:orch: changed T10 rewrite-part-6: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T10 rewrite-part-6 (task)
 
 ## P2 comment-rewrite
 
