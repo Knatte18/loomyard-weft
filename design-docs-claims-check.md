@@ -1,6 +1,6 @@
 # Check the doc claims the code contradicts, and correct the docs
 
-`docs-claims-check` · Task · enhancement, docs · draft
+`docs-claims-check` · Task · enhancement, docs
 
 Depends on: [`auto-mode-names`](design-auto-mode-names.md)
 
