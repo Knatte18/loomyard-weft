@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:22:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:26:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## solid-review-rounds
+
+- 12-24 23:26 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap. The operator decision of 2026-12-25 in the board entry keeps docs/research as it is, so the outcome of arras-code-perch-yield.md stays as the record of what was decided on 2026-12-10. No BLOCKING finding, no refusal, no fixer work left.
+- 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
+- 12-24 23:18 board-write by ly:orch: changed T6 solid-review-rounds: depends_on, because It shares no path with the open tasks but the rename, which waits for it.
+- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
+- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## repo-rewrite-scribe
 
@@ -39,13 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
-
-## solid-review-rounds
-
-- 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
-- 12-24 23:18 board-write by ly:orch: changed T6 solid-review-rounds: depends_on, because It shares no path with the open tasks but the rename, which waits for it.
-- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
-- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## T3 auto-mode-names
 
