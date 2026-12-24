@@ -1,0 +1,552 @@
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index 4e42f890e..f8f5cb9d4 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -74,7 +74,8 @@
+ // `--set key=value` (repeatable) writes values through `configengine.Set` with no editor and syncs once.
+ // A value of two double quotes or two single quotes is the empty string, the same as `key=`.
+ // Keys under a declared open map (`configreg.Module.OpenMaps`) add or rewrite one entry.
+-// A value whose first non-blank character is `{` or `[` writes the entry as a YAML flow mapping or list.
++// Where the map has no shape, a value starting with `{` or `[` writes the entry as a YAML flow mapping or list.
++// A map with a shape takes the form of each value from the shape.
+ // Any other key must exist in the template; pre-existing keys the template lacks are preserved and reported.
+ // A spec that sets `configengine.Spec.JSONEntries` takes a top-level name and a JSON object, or a dotted key below one.
+ // A dot in a key always separates levels.
+diff --git a/internal/discussionparser/carryover.go b/internal/discussionparser/carryover.go
+index 742343237..46bb77611 100644
+--- a/internal/discussionparser/carryover.go
++++ b/internal/discussionparser/carryover.go
+@@ -74,7 +74,8 @@ type CarryOver struct {
+ // An entry is delimited by marker lines naming the segment.
+ // Writing the same entry again gives the same bytes.
+ //
+-// Every line outside the written entry stays byte-identical.
++// Every line outside the written entry stays byte-identical, except for one blank line before it.
++// An append adds that line, and a removal drops it.
+ // A record with no entry for the segment is not rewritten when the entry has no findings.
+ // entry.Segment must be a non-empty run of ASCII letters, digits and hyphens.
+ //
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index 49eed39bc..e085888b0 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -5,7 +5,7 @@
+ // Session.OpenWindow runs the checks first, on the session that ThisSession returns.
+ // A window that fails a check opens as it would without placement, and the reason is logged.
+ //
+-// Every script run holds a per-user script lock from before its load until its script has left KWin,
++// Every script run holds a per-user script lock from before its load until the run ends,
+ // so no two runs of this package overlap.
+ // The next run unloads a script that a killed run left loaded.
+ // The arm script alone stays loaded after its run ends, until its window shows.
+@@ -40,15 +40,18 @@
+ // The parent orch is the hub's orch for a task of the hub's root, and a beam's orch for that beam's tasks.
+ // The prime's own window has no parent and counts from the current desktop.
+ // A home that is no longer a desktop is forgotten once the window is placed.
+-// The window takes the desktop it lands on as its home.
+-// It takes none when it passed its full home, went untiled onto the last desktop, or was left where it opened.
++// A window with no home among the desktops takes the desktop it lands on as its home, also when its mode is off.
++// It takes none when it went untiled onto the last desktop or when its placement failed.
++// Nor does it take one when it was left where it opened for want of its parent orch's window.
++// A window's own placement never changes a home it has, also when the window passed that home because it was full.
+ //
+ // The parent orch's window is found from its terminal session, whoever opened it and whatever its title reads.
+ // The desktop the window stands on at the time is the one that counts.
+ // The window is left where it opens when no window of the parent orch's session is found.
+ // The log then says why.
+ //
+-// The desktop is chosen before the window is launched, so the window never shows on the active desktop first.
++// The desktop is chosen before the window is launched,
++// so a window the arm script puts on its planned desktop never shows on another one first.
+ // The plan reads the places file, the parent orch's window and each desktop's free tiles as they stand.
+ // As KWin adds the new Konsole window, it is set onto its planned desktop and output.
+ // The focus stays with the window that held it, even when KWin activates the new one.
+@@ -76,7 +79,8 @@
+ // A window keeps its home while its placement runs or it is minimized.
+ // It keeps it too while its worktree's mode is off or cannot be read.
+ // So does one on several desktops or on all, on another screen or in no tile.
+-// So does one that stands where it was last placed or seen, so a window put past its full home keeps that home.
++// So does one that stands where it was last placed or seen, while its home is still a desktop,
++// so a window put past its full home keeps that home.
+ //
+ // A retile puts the hub's open windows back on their home desktops, under the same placement lock.
+ // A window already in a tile of its home stays in it.
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index 8583b8903..2e7dc659c 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -144,7 +144,7 @@ type flowRun struct {
+ 	recorded bool
+ 	// applied reports that the window was moved to its desktop, whether or not that was then recorded.
+ 	applied bool
+-	// disarmed reports that the script armed before the launch has been unloaded.
++	// disarmed reports that the unload of the script armed before the launch has been tried, whether or not it succeeded.
+ 	disarmed bool
+ 	// lockBudget is what is left of the time the attempt may spend waiting for the lock.
+ 	lockBudget time.Duration
+diff --git a/internal/kwinplace/homeread.go b/internal/kwinplace/homeread.go
+index a37e58aec..32e0b9964 100644
+--- a/internal/kwinplace/homeread.go
++++ b/internal/kwinplace/homeread.go
+@@ -29,7 +29,7 @@ type RehomedWindow struct {
+ 	Desktop string
+ }
+ 
+-// movedWindow is a remembered window that stands in a tile of a desktop its entry does not record it on.
++// movedWindow is a remembered window whose entry is to record the desktop it stands on now.
+ type movedWindow struct {
+ 	worktree string
+ 	// pid is the window process the entry named when it was read.
+@@ -49,7 +49,7 @@ type movedWindow struct {
+ // or while its worktree's mode is off or cannot be read.
+ // A window that sits on several desktops or on all,
+ // on another screen than the tiling one, or in no tile keeps its home.
+-// A window that stands where it was last placed or seen keeps its home.
++// A window that stands where it was last placed or seen keeps its home while that home is still a desktop.
+ // A window seen back on its home, in a tile or not, is recorded as last seen there.
+ // The windows sitting on a desktop that took one are ordered as they stand there.
+ // An entry that has since taken a newer window is left unchanged.
+@@ -117,8 +117,8 @@ func modePlaces(mode func(string) (string, error), worktree string) bool {
+ 
+ // planMovedWindows returns the remembered windows whose desktop is to be recorded.
+ // Such a window stands in a tile of a desktop it was not last recorded on.
+-// A window back on its home counts in a tile or not,
+-// and one with no home among the desktops counts wherever it is tiled.
++// A window back on its home counts in a tile or not.
++// One with no home among the desktops counts wherever it is tiled, on the desktop last recorded too.
+ // They come in worktree order.
+ // parentOf returns the parent process of a process, and false when it is not known.
+ func planMovedWindows(snap Snapshot, places Places, tilingOutput string, req HomeReadRequest, parentOf func(pid int) (int, bool)) []movedWindow {
+diff --git a/internal/kwinplace/places.go b/internal/kwinplace/places.go
+index f3a43a01d..2d1e920c8 100644
+--- a/internal/kwinplace/places.go
++++ b/internal/kwinplace/places.go
+@@ -245,7 +245,7 @@ func removeUndecodablePlaces(path string) error {
+ // The placed window is settled where it landed, and windows moved by hand are rehomed.
+ // A home of the placed window that is no longer a desktop is forgotten,
+ // so a window placed without taking a home is left with none.
+-// An entry that names a newer window of the placed one's worktree is left unchanged.
++// An entry that names a newer window of the placed one's worktree takes nothing from the placed window.
+ // The order keys of disturbed desktops are renumbered, and the entries of removed worktrees are dropped.
+ func updatePlaces(cur Places, update ReportUpdate) Places {
+ 	places := maps.Clone(cur)
+diff --git a/internal/kwinplace/planner_test.go b/internal/kwinplace/planner_test.go
+index 26ef824c2..7305d04c6 100644
+--- a/internal/kwinplace/planner_test.go
++++ b/internal/kwinplace/planner_test.go
+@@ -116,7 +116,7 @@ func TestCurrentOrder(t *testing.T) {
+ 	}
+ }
+ 
+-// planWindow is a window of a planned desktop, its process id being n and its title "T<n>".
++// planWindow is a window of a planned desktop, its process id being n and its title "T<n>!".
+ func planWindow(n int, desktops ...string) Window {
+ 	return Window{
+ 		InternalID:    "w" + strconv.Itoa(n),
+diff --git a/internal/kwinplace/report.go b/internal/kwinplace/report.go
+index 2d0352a33..1a1f24aab 100644
+--- a/internal/kwinplace/report.go
++++ b/internal/kwinplace/report.go
+@@ -51,7 +51,7 @@ func ReportLines(journal []byte, runID string) ([]string, bool) {
+ 	return lines, false
+ }
+ 
+-// decodeReport calls handle with the kind and JSON of each line, the end marker left out.
++// decodeReport calls handle with the kind of each line and a function that decodes its JSON, the end marker left out.
+ // A no-output line is ErrNoTilingOutput naming the output.
+ func decodeReport(lines []string, handle func(kind string, decode func(v any) error) error) error {
+ 	for _, line := range lines {
+diff --git a/internal/kwinplace/retile.go b/internal/kwinplace/retile.go
+index 3b2030c4d..7462d54f1 100644
+--- a/internal/kwinplace/retile.go
++++ b/internal/kwinplace/retile.go
+@@ -114,7 +114,7 @@ func (f Flow) queryTiling(ctx context.Context, tilingOutput string) (Snapshot, e
+ // Windows of the hub that sit in no tile go into the first free tile of the desktop they sit on or a later one.
+ // The windows put on their home are recorded as last seen there; no order key changes.
+ // A failed apply lists its desktop's windows as not placed, naming the failure, and the other desktops are still retiled.
+-// An error from the screen, the lock or a query means no window was placed on its home.
++// An error from the screen, the lock or the first query means no window was placed on its home.
+ // The report comes back with the error, holding what was done before it, also when a ctx ends during the applies.
+ func (f Flow) Retile(ctx context.Context, req RetileRequest) (RetileReport, error) {
+ 	tilingOutput, err := f.ReadTilingOutput(ctx)
+diff --git a/internal/kwinplace/runner_test.go b/internal/kwinplace/runner_test.go
+index ba2bbe652..d24a1e431 100644
+--- a/internal/kwinplace/runner_test.go
++++ b/internal/kwinplace/runner_test.go
+@@ -26,7 +26,8 @@ const (
+ 	applyRunID = "d5083f4ee1ed"
+ )
+ 
+-// recordedExec stands in for qdbus6, journalctl and kscreen-doctor, answering each call with a recording.
++// recordedExec stands in for qdbus6, journalctl and kscreen-doctor.
++// It answers from recordings, and a script's run and unload with no output.
+ type recordedExec struct {
+ 	t *testing.T
+ 
+@@ -40,7 +41,7 @@ type recordedExec struct {
+ 	journalStderr []byte
+ 	// journalReads counts the journalctl calls.
+ 	journalReads int
+-	// scripts are the scripts loaded, in order.
++	// scripts are the scripts of the load calls, refused ones included, in order.
+ 	scripts []string
+ 	// refuseLoad answers every load as one of a plugin name already loaded.
+ 	refuseLoad bool
+@@ -80,7 +81,7 @@ func (e *recordedExec) run(ctx context.Context, name string, args ...string) ([]
+ 	return output, nil, err
+ }
+ 
+-// answer returns the recorded standard output of one call.
++// answer returns the standard output of one call, nil for a script's run and unload.
+ func (e *recordedExec) answer(ctx context.Context, name string, args ...string) ([]byte, error) {
+ 	if err := ctx.Err(); err != nil {
+ 		return nil, err
+diff --git a/internal/weaverengine/git_test.go b/internal/weaverengine/git_test.go
+index 0bea703d8..7d7381a4b 100644
+--- a/internal/weaverengine/git_test.go
++++ b/internal/weaverengine/git_test.go
+@@ -108,7 +108,7 @@ func TestNewGit_ReadsARepository(t *testing.T) {
+ // parentBranchName is the name of the branch that a merge is taken from as the parent.
+ const parentBranchName = "parent"
+ 
+-// commitOnBranch commits name=content on branch, which it creates off the current branch when absent.
++// commitOnBranch commits name=content on branch, a new branch it creates off the current one.
+ // It checks the current branch back out.
+ func commitOnBranch(t *testing.T, dir, branch, name, content string) {
+ 	t.Helper()
+diff --git a/internal/weaverengine/journal.go b/internal/weaverengine/journal.go
+index 691022958..8cf0cee91 100644
+--- a/internal/weaverengine/journal.go
++++ b/internal/weaverengine/journal.go
+@@ -28,7 +28,7 @@ func FixerReplyPath(reportsDir string, fixer int) string {
+ // journalReadsLabel opens the list of files and spans a journal entry carries.
+ const journalReadsLabel = "Reads:"
+ 
+-// JournalEntry returns the journal text of one attempt's report, which opens with the report's journal.
++// JournalEntry returns the journal text of one attempt's report, which opens with the report's journal when it has one.
+ // A `signature change:` line follows for each target built with another signature than its card declared,
+ // so a later batch builds against what was built.
+ // When the report lists reads, a `Reads:` list follows, with one bullet per file or span and what it holds.
+diff --git a/internal/weaverengine/record.go b/internal/weaverengine/record.go
+index 66fe88341..1a957c80e 100644
+--- a/internal/weaverengine/record.go
++++ b/internal/weaverengine/record.go
+@@ -394,7 +394,8 @@ func addDelivered(delivered *[]string, headings []string) bool {
+ 
+ // commitRecords commits Weaver's run directory and the plan directory through the told commit seam.
+ // The commit message is `weaver: batch <label>`.
+-// A failure is returned with its way forward: the fault is transient, so re-step the row.
++// A failed commit is returned with its way forward: the fault is transient, so take reentryStep,
++// or the default re-entry step when it is empty.
+ func commitRecords(commit func(msg string) error, label, reentryStep string) error {
+ 	if commit == nil {
+ 		return errors.New("weaver: no commit seam was told; way forward: the CLI layer must set RunDeps.CommitRecords")
+diff --git a/internal/weaverengine/reset.go b/internal/weaverengine/reset.go
+index 4e9aaf79e..bef1347c6 100644
+--- a/internal/weaverengine/reset.go
++++ b/internal/weaverengine/reset.go
+@@ -66,27 +66,29 @@ type ResetResult struct {
+ 	PlanCommit string
+ 	// Archived names the entries the run directory's record was renamed to.
+ 	Archived []string
+-	// Finished reports that the call completed an earlier reset's commit instead of resetting.
++	// Finished reports that the call finished an earlier reset instead of resetting.
+ 	Finished bool
+ }
+ 
+-// resetRefusal returns an error that refuses a reset without changing anything, naming the reason and the way forward.
++// resetRefusal returns an error that refuses a reset, naming the reason and the way forward.
+ func resetRefusal(reason, wayForward string) error {
+ 	return fmt.Errorf("weaver: reset refused: %s; way forward: %s", reason, wayForward)
+ }
+ 
+-// Reset starts the Weaver run over, or finishes the commit of an earlier reset that died before it.
+-// It refuses, changing nothing, in this order:
++// Reset starts the Weaver run over, or finishes an earlier reset that left its marker standing.
++// It refuses in this order, having changed nothing but the strands it stopped:
+ // while the run lock is held;
+-// over an absent state file, unless a reset's marker stands with its commit still pending;
++// over an absent state file, unless a reset's marker stands;
+ // over a corrupt state file with no committed version that parses, or while a Weaver strand is live;
+ // over a state with no begun batch;
+ // while a merge is in progress;
+ // while a probe by output file finds a strand of the run, unless stopStrands stops it;
+-// and while a tracked path the run did not leave is uncommitted.
++// while a tracked path the run did not leave is uncommitted;
++// and over a state in which no batch recorded a start commit.
+ // The uncommitted edits of a strand it stopped count as the run's own.
+ // It holds the run lock for its whole call.
+-// It then writes the marker and moves the task branch to the run's start commit.
++// Over an absent state file with a marker, it commits what the earlier reset left pending and removes the marker.
++// Otherwise it writes the marker and moves the task branch to the run's start commit.
+ // It restores the plan to its content at the commit the run recorded and archives the run record in place.
+ // It clears the scratch directory but its locks and the marker, and commits the restore and the record together.
+ // A failed commit is returned naming the re-run, which finishes it.
+diff --git a/internal/weaverengine/resume.go b/internal/weaverengine/resume.go
+index 407047e3c..cb60078d2 100644
+--- a/internal/weaverengine/resume.go
++++ b/internal/weaverengine/resume.go
+@@ -74,7 +74,7 @@ func resumeStrands(deps RunDeps, st *State) (resumeResult, error) {
+ }
+ 
+ // stopRecordedStrands stops the strand of every attempt with a recorded outcome and an uncleared in-flight mark.
+-// It also stops the strand of every fixer whose outcome is recorded.
++// It also stops the strand of every fixer whose outcome and strand are both recorded.
+ // It returns the failed stop's text as a stop cause.
+ func stopRecordedStrands(deps RunDeps, st *State) (stopCause string, err error) {
+ 	changed := false
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index 4163862ba..a358071cc 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -755,7 +755,8 @@ func lostFixersOnRung(st *State, rung int) int {
+ 	return lost
+ }
+ 
+-// planDirDisplay spells the plan directory relative to the panes' directory, as the prompts' card pointers carry it.
++// planDirDisplay spells the plan directory as the prompts' card pointers carry it, with forward slashes.
++// It is relative to the panes' directory when it lies under it, and otherwise as the geometry holds it.
+ func planDirDisplay(geom Geometry) string {
+ 	rel, err := filepath.Rel(geom.PaneCwd, geom.PlanDir)
+ 	if err != nil || strings.HasPrefix(rel, "..") {
+@@ -819,7 +820,9 @@ func clipBytes(text string) string {
+ }
+ 
+ // finishRun runs the plan-level verify and its fixers once every batch is recorded.
+-// A failure goes to one verify fixer on the next rung, and the verify runs again before any next fixer.
++// A failure goes to one verify fixer, and the verify runs again before any next fixer.
++// Each fixer runs one rung above the one before it, but a lost fixer may be retried on its own rung,
++// and the first fixer after a verify stop is re-entered runs on the last rung.
+ // A pass writes summary.md and outcome.yaml, commits the run record and returns done.
+ // Every result it returns, done or stuck, carries the spans of the verify runs and fixers it started.
+ func finishRun(deps RunDeps, st *State) (result RunResult, err error) {
+diff --git a/internal/weaverengine/run_fixture_test.go b/internal/weaverengine/run_fixture_test.go
+index c4f8f4c4e..8785cb9dd 100644
+--- a/internal/weaverengine/run_fixture_test.go
++++ b/internal/weaverengine/run_fixture_test.go
+@@ -577,11 +577,11 @@ type scriptedVerify struct {
+ 	mu      sync.Mutex
+ 	scripts []verifyScript
+ 	calls   []string
+-	// dropped holds the commands whose verified-tree entry drop removed, in order.
++	// dropped holds the commands drop was called with, in order.
+ 	dropped []string
+ }
+ 
+-// drop records command as dropped from the verified-tree record.
++// drop stands in for the removal of command's verified-tree entry, and only records the call.
+ func (v *scriptedVerify) drop(command string) error {
+ 	v.mu.Lock()
+ 	defer v.mu.Unlock()
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index d92bcc965..c5a1f4a61 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -363,7 +363,7 @@ func TestRun(t *testing.T) {
+ 		name string
+ 		// first scripts the failing first attempt.
+ 		first attemptScript
+-		// setup prepares the fixture's index or runner.
++		// setup prepares the fixture's fakes, nil for a case that needs none prepared.
+ 		setup func(fx *runFixture)
+ 		// cause is what the failed attempt's recorded cause holds.
+ 		cause string
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 52ee34e8b..8789d525d 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -44,7 +44,8 @@ const fixCommitPrefix = "fix:"
+ type VerifyFunc func(site verifytree.Site, command string) (verifytree.Result, error)
+ 
+ // RunDeps is everything the row's producer is told.
+-// A nil Verify or Clock takes the production value, and a nil Deliver or ParentBranch is legal.
++// A nil Verify, DropPass or Clock takes the production value,
++// and a nil DriftAmendments, ParentBranch, MergeParent or Deliver is legal.
+ // Run refuses any other nil seam as a wiring error naming the field.
+ type RunDeps struct {
+ 	Geom Geometry
+@@ -172,19 +173,20 @@ type verifyOutcome struct {
+ 	// The verify judged no code, by a runner crash, a memory pressure stop, a farm fault or a gate config refusal.
+ 	// It also halts when the verify lost its prebuilt binary,
+ 	// or when its only failures are test packages over their time budget, cost or test count.
++	// A parent merge that moves HEAD's tree is verified before such a budget halt.
+ 	Halts bool
+ }
+ 
+ // runVerify runs the hub's verify gate call through the verify seam under the geometry's pause hold.
+ // A failure is rerun once, and a pass on the rerun is a pass whose failing identities are flaky.
+-// A timeout, a dirty tree, an unjudged run and a budget-only run are not rerun,
+-// and an unjudged or budget-only run halts with no fixer.
++// A timeout, a dirty tree, an unjudged run and a budget-only run are not rerun.
+ // A failure whose budget findings stand beside other failures is rerun.
+-// A rerun that passes halts on the first run's budget findings alone.
+-// It first drops the call's verified-tree entry the pass wrote, so the verify runs again after the stop.
++// When that rerun passes, the first run's budget findings are left as a budget-only result,
++// and the call's verified-tree entry the pass wrote is dropped, so the verify runs again after a stop.
++// An unjudged run halts with no fixer.
++// A budget-only result judged against baselines the branch lacks first merges the parent once.
++// A merge that moves HEAD's tree verifies again, and without one a budget-only result halts with no fixer.
+ // A failure writes the verify-failure record and returns its findings.
+-// A budget-only result judged against baselines the branch lacks first merges the parent once,
+-// and a merge that moves HEAD's tree verifies again.
+ // Each run of the verify appends one gate span to spans.
+ func runVerify(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.GateSpan) (verifyOutcome, error) {
+ 	return verifyOnce(deps, st, evaluation, spans, true)
+diff --git a/internal/yamlengine/doc.go b/internal/yamlengine/doc.go
+index 4e2bc972a..899347ba4 100644
+--- a/internal/yamlengine/doc.go
++++ b/internal/yamlengine/doc.go
+@@ -10,8 +10,11 @@
+ // # Layer operations
+ //
+ // These operations work on raw unexpanded YAML bytes for the layer stack.
+-// Each takes openMaps and, where it reads units, a wholeEntries flag;
+-// [DropTemplateEqualNames] takes the per-name maps alone:
++// Each takes openMaps except two.
++// [RemoveKeys] takes only the keys to remove.
++// [DropTemplateEqualNames] takes the per-name maps alone.
++// [Merge], [Strip], [LeafPaths] and [AnnotateLeaves] also take a wholeEntries flag.
++// The operations are:
+ //
+ //   - [Merge] lays an upper layer over a lower one key by key;
+ //     no layer deletes a key from the one below.
+diff --git a/internal/yamlengine/follow.go b/internal/yamlengine/follow.go
+index c20da0991..e866bb4db 100644
+--- a/internal/yamlengine/follow.go
++++ b/internal/yamlengine/follow.go
+@@ -43,7 +43,8 @@ var ErrInvalidBase = errors.New("the template base is not a YAML mapping")
+ // It keeps every value the operator set.
+ // base is the template the file last followed.
+ // haveBase false says the file has no record of one, so base is not read.
+-// A unit is a mapping key, descended into while the file, template and base each hold a mapping or nothing there.
++// A unit is a mapping key, descended into while the file and the template each hold a mapping there.
++// The base must then hold a mapping or nothing there.
+ // Otherwise a unit is compared whole, so a scalar or a sequence is always one unit.
+ // With a base, a unit the file holds as the base does, absence included, takes the template's value.
+ // Such a unit is gained, changed or lost accordingly.
+diff --git a/internal/yamlengine/layers.go b/internal/yamlengine/layers.go
+index 4aed810f6..dc2a76f75 100644
+--- a/internal/yamlengine/layers.go
++++ b/internal/yamlengine/layers.go
+@@ -1,6 +1,7 @@
+ // layers.go implements the node-level operations over layered YAML:
+ // merge, strip, sparse set, prune, unit paths and unit annotation.
+-// Every operation works on raw unexpanded bytes and shares one notion of a unit.
++// Every operation works on raw unexpanded bytes.
++// Merge, strip, prune, unit paths and unit annotation share one notion of a unit.
+ 
+ package yamlengine
+ 
+@@ -157,10 +158,13 @@ func (rule unitRule) stripMapping(lower, upper *yaml.Node, path string, topLevel
+ 
+ // SetSparse applies pairs to existing, or to an empty mapping when existing is empty or comment-only.
+ // It writes only the set keys, creating intermediate mappings.
+-// It never scaffolds from the template, which only decides which keys are known.
++// It never scaffolds from the template, which only decides which keys are known and how their values are written.
+ // A key is known when the template holds it as a leaf or a list.
+-// A key lying under a declared openMaps path P is known as P.<name>.
+-// A list key takes a YAML flow list such as [] or [a, b], and an open-map entry is a scalar in the mapping at P.
++// A declared openMaps path P is known itself, and a key lying under it is known as P.<name>.
++// A list key takes a YAML flow list such as [] or [a, b].
++// An open-map entry is set in the mapping at P.
++// Where P has no shape, its value is a YAML flow mapping or list when its first non-blank character is { or [.
++// Any other such value is a string.
+ // A key at P itself, when P holds a scalar or a list, takes either form.
+ // A value starting with [ is written as a flow list of scalars or mappings of scalars, and any other value as a string.
+ // A bracketed value must be such a list.
+@@ -174,6 +178,10 @@ func (rule unitRule) stripMapping(lower, upper *yaml.Node, path string, topLevel
+ // A value that tag cannot decode is written as text, unless it resolves to another scalar type, when it keeps the tag.
+ // A YAML 1.1 boolean spelling such as `yes` or `off` over a boolean tag keeps the tag too.
+ // An open map that shapes maps to a shape takes a key at any path the shape reaches, and at no other.
++// There a value is a string where the shape takes a string.
++// Elsewhere a value whose first non-blank character is { or [ is a flow mapping or list.
++// Any other value is a string where the shape takes a mapping.
++// Where the shape takes neither a string nor a mapping, such a value is a scalar under the tag its own text resolves to.
+ // A whole-map value must hold no mapping or list where the shape takes a string.
+ // Preserved stays empty.
+ //
+diff --git a/internal/yamlengine/move.go b/internal/yamlengine/move.go
+index 78aca595a..f08943e72 100644
+--- a/internal/yamlengine/move.go
++++ b/internal/yamlengine/move.go
+@@ -26,7 +26,8 @@ const (
+ 	MoveDropped MoveOutcome = "dropped"
+ )
+ 
+-// Move is one change a key move made: the old and new dotted paths, relative to the prefix moved under, and the outcome.
++// Move is one change a key move made: the old and new dotted paths and the outcome.
++// The paths are relative to the prefix moved under, or to the root for a move without a prefix.
+ type Move struct {
+ 	Old     string
+ 	New     string
+diff --git a/internal/yamlengine/resolve.go b/internal/yamlengine/resolve.go
+index 1eeb82789..a706e0af1 100644
+--- a/internal/yamlengine/resolve.go
++++ b/internal/yamlengine/resolve.go
+@@ -42,8 +42,7 @@ func Resolve(src []byte, env map[string]string) ([]byte, error) {
+ 	return out, nil
+ }
+ 
+-// walkAndExpand recursively walks a node tree and expands env markers in
+-// every scalar leaf node, mutating the tree in place.
++// walkAndExpand expands the env markers in every scalar of the tree under n but the mapping keys, in place.
+ func walkAndExpand(n *yaml.Node, env map[string]string) error {
+ 	if n == nil {
+ 		return nil
+diff --git a/internal/yamlengine/set.go b/internal/yamlengine/set.go
+index 2894e9ffd..189c3c332 100644
+--- a/internal/yamlengine/set.go
++++ b/internal/yamlengine/set.go
+@@ -19,8 +19,9 @@ import (
+ const preservedKeyComment = "# preserved (not in current template)"
+ 
+ // KV is a single key=value pair.
+-// Key is a dotted leaf key path, or the dotted path of a list-valued key.
+-// Value is the scalar value, or for a list key a YAML flow list such as [] or [a, b].
++// Key is a dotted key path.
++// Value is the text of a scalar, of a YAML flow list such as [] or [a, b], of a YAML flow mapping or of a JSON object.
++// The key decides which of them it may be.
+ type KV struct {
+ 	Key   string
+ 	Value string
+@@ -28,7 +29,8 @@ type KV struct {
+ 
+ // SetResult is the outcome of applying key=value pairs to a YAML document.
+ // Merged holds the new file bytes and is only valid when Unknown is empty.
+-// Unknown lists requested keys absent from the template's leaf and list keys.
++// Unknown lists the requested keys that are not known:
++// neither a leaf or list key of the template, nor a declared open map or a key under one, nor a key a per-name map takes.
+ // Known is the sorted set of keys the template knows, open-map and per-name keys included.
+ // Preserved lists the pre-existing top-level keys carried through, nil when none.
+ type SetResult struct {
+@@ -98,8 +100,9 @@ func shapeOfType(t reflect.Type) *Shape {
+ }
+ 
+ // SetValues applies pairs to a template-shaped YAML document, preserving comments and key order.
+-// If any pairs[i].Key is absent from the template's leaf and list keys, SetResult.Unknown is non-empty;
+-// Merged is then nil.
++// A key is known when it is a leaf or list key of the template, a declared open map or any key under one,
++// or a key a per-name map takes.
++// If any pairs[i].Key is not known, SetResult.Unknown is non-empty and Merged is nil.
+ // Existing lists are carried whole, never merged element by element;
+ // a list key's value replaces its list whole, and it must be a YAML list.
+ // Otherwise SetResult.Merged holds the document with every pair applied, a later pair for a repeated key winning.
+@@ -117,7 +120,8 @@ func shapeOfType(t reflect.Type) *Shape {
+ // Each openMaps entry is a dotted key path whose value is an open map.
+ // Any key P.<name> is known;
+ // existing's value at P is carried whole;
+-// and a pair sets <name> to the scalar value, appending the key when absent.
++// and a pair sets <name>, appending the key when absent:
++// a value whose first non-blank character is { or [ is written as a YAML mapping or list, and any other as a string.
+ // P must hold a mapping or null for such a pair: a list there is never converted.
+ // A pair at P itself, when P holds a scalar or a list, replaces P whole with the shape the value spells:
+ // a value starting with [ must be a YAML flow list of scalars or mappings of scalars, and any other value is a string.
+@@ -213,7 +217,7 @@ func SetValues(template, existing []byte, pairs []KV, perNameMaps []string, shap
+ 		return SetResult{}, err
+ 	}
+ 
+-	// Every key but a per-name entry key has a real node in templateNode:
++	// Every key outside the open maps and per-name maps has a real node in templateNode:
+ 	// the working tree always contains every template leaf.
+ 	// Apply pairs in order, so a repeated key's later value wins.
+ 	for _, pair := range pairs {
