@@ -1,0 +1,16 @@
+{
+  "slug": "action-stop-and-report",
+  "handle": "T8",
+  "title": "Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0901d98a3c9a172f62be5537903b99d0da3da77e",
+  "landing_time": "2026-12-24T10:21:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
