@@ -103,6 +103,18 @@ Every later release travels over the links.
 Rationale: the operator's decision (2026-12-23).
 Few machines are paired, and one command on each costs less than code that reads two generations of records.
 
+### Added after Discussion (parent, 2026-12-24): Drop the unused remote forwarding setting and boot id from the peer setup script
+
+Decision: In `lymnet/peerengine/setup.go`, set `AllowTcpForwarding no` in the sshd drop-in, and drop the `boot=` line and the `boot` value of the setup record. Drop `netdirs.BootIDFile`, update the record `lymnet/peerengine/start_test.go` writes, and raise `PeerSetupRevision`. The setting stands above the `Match` block, so it also stops the operator's own `ssh -R` through that sshd: say so in `docs/gate-farm.md`.
+
+Rationale: The arbiter of peer-carried-farm-runs left this out because it makes the operator run the root script again on each farm machine. The first deploy of the peer parts comes after this task, so changing the script here costs no extra run of it.
+
+### Added after Discussion (parent, 2026-12-24): The move's steps end with a check that the farm server uses no swap
+
+Decision: End the steps of the move in `docs/gate-farm.md` with a check for a farm machine with swap on: after one run, the server cgroup's `memory.swap.max` and `memory.swap.current` both read 0. This adds no code and no test.
+
+Rationale: The tests of peer-carried-farm-runs use a stand-in swap table and cgroup directory, so only a check on a real machine shows it under the systemd unit, and the move is when a machine first serves that way.
+
 ## Constraints
 
 - Today's `farmwire` has a keyed MAC and no encryption,
