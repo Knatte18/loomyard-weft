@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:43:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:43:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 rewrite-part-8
+
+- 12-24 14:43 board-write by ly:orch: changed T12 rewrite-part-8: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T12 rewrite-part-8 (task)
 
 ## T11 rewrite-part-7
 
@@ -32,10 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
-
-## T12 rewrite-part-8
-
-- 12-24 14:42 board-write by ly:orch: created T12 rewrite-part-8 (task)
 
 ## repo-rewrite-scribe
 
@@ -601,7 +602,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 16:39 board-write by ly:orch: removed T33 lint-comment-length-and-names, because The operator said on 2026-12-23 that lym rewrite does the same work, so the task is redundant
 - 12-23 14:54 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-23 14:43 board-write by ly:orch: changed T33 lint-comment-length-and-names: status none → draft, because Released at 14:34:18 UTC against its own body: the operator said on 2026-12-23 that scribe is not finished and that they say when it is, so this stays a draft until that word.
 
 ## remove-webster
 
@@ -769,7 +769,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:44 board-write by operator: removed T7 repo-rewrite
 - 12-23 14:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:43 board-write by operator: changed T7 repo-rewrite: status running · Raddle-File → done
-- 12-23 14:43 settle by ly:RELAY: relayed ly:orch's answer to question #11080 to ly:repo-rewrite:raddle, because the orch answered the forward of the question
 
 ## Events with no entry
 
