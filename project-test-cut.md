@@ -1,9 +1,9 @@
 # P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine
 
-Rendered 2026-12-24 14:11 UTC; every age below is as of then.
+Rendered 2026-12-24 14:18 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`test-cut`](design-test-cut.md) · Age 4d · Owner `neve`
+[`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
 Test code outweighs production code (about 726,000 lines against 630,000 on 2026-12-19), built up from one narrow test per fix and finding.
 Each member task cuts one area the way the fabric engine was cut: rules moved into pure functions with table tests, a shared rig, a few broad flows, and the narrow tests deleted.

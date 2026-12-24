@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 14:11 UTC; every age below is as of then.
+Rendered 2026-12-24 14:18 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,13 +31,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **One join per machine: keep the approved role until the setup scripts have run**<br>• A farm-user machine needs two joins, and its setup script overrides the WSL memory the operator chose | [`peer-join-once`](design-peer-join-once.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 38m<br>37m | farm |
+| T2 | **One join per machine: keep the approved role until the setup scripts have run**<br>• A farm-user machine needs two joins, and its setup script overrides the WSL memory the operator chose | [`peer-join-once`](design-peer-join-once.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 45m<br>44m | farm |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | T2<br>T8 |  |  | 31m<br>1m | farm |
+| T4 | **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | T2<br>T8 |  |  | 38m<br>8m | farm |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -47,7 +47,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
-[`test-cut`](design-test-cut.md) · Age 4d · Owner `neve`
+[`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
@@ -57,16 +57,16 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 5h<br>5h | fabric, batten, landing |
-| T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve |  | 1m<br>0m |  |
+| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 5h<br>5h | fabric, batten, landing |
+| T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `A [1]` | 8m<br>8m |  |
 
 ### Draft (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **A rewrite commits broken layout, and its leads copy every prompt out**<br>• lym rewrite check compares tokens only, so gofmt had to repair 7 files; shorter prompts would cut the leads cost | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid | T8 |  |  | 12m<br>1m | tools |
-| T6 | `draft` **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 12m<br>1m | weaver, desktop, parsers, fsutil |
-| T7 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T8<br>T4<br>T5<br>T6<br>T3 |  |  | 4m<br>0m | docs |
+| T5 | `draft` **A rewrite commits broken layout, and its leads copy every prompt out**<br>• lym rewrite check compares tokens only, so gofmt had to repair 7 files; shorter prompts would cut the leads cost | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid | T8 |  |  | 19m<br>8m | tools |
+| T6 | `draft` **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 19m<br>8m | weaver, desktop, parsers, fsutil |
+| T7 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T8<br>T4<br>T5<br>T6<br>T3 |  |  | 11m<br>7m | docs |
 
 ### Operator steps (1)
 
@@ -79,4 +79,4 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>19h | codex, shuttle |
-| E4 |  | `parked` **Send to Slack only what needs the operator and can be answered in text**<br>• **Parked**: the operator asked to park it (operator, 2026-12-24)<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) |  | 4h<br>2h | slack, dobby, orch, stencil |
+| E4 |  | `parked` **Send to Slack only what needs the operator and can be answered in text**<br>• **Parked**: the operator asked to park it (operator, 2026-12-24)<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) |  | 4h<br>3h | slack, dobby, orch, stencil |
