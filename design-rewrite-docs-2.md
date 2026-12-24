@@ -1,6 +1,6 @@
 # Rewrite the doc files, second half: PATTERN, sandbox suites and reference
 
-`rewrite-docs-2` · Task · enhancement, docs · draft
+`rewrite-docs-2` · Task · enhancement, docs
 
 Depends on: [`rewrite-part-5`](design-rewrite-part-5.md)
 
