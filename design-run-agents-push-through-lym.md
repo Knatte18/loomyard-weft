@@ -1,6 +1,6 @@
 # Refuse plain git push by a run's agents, since lym pushes their commits with the secret check
 
-`run-agents-push-through-lym` · Task · enhancement, process, stencil, fabric · running · Code-Burler-Fix
+`run-agents-push-through-lym` · Task · enhancement, process, stencil, fabric · running · Code-Bouncer
 
 ## Seen
 

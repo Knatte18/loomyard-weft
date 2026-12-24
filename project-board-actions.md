@@ -1,6 +1,6 @@
 # P2 Actions: board entries that run a script named in the hub config
 
-Rendered 2026-12-24 08:23 UTC; every age below is as of then.
+Rendered 2026-12-24 08:32 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`board-actions`](design-board-actions.md) · Age 11h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | Darn-Write | neve | `A [1]` | 11h<br>11h | board, config, heddle, docs |
+| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | Darn-Write | neve | `B [2]` | 11h<br>11h | board, config, heddle, docs |
 
 ## Layer A (1)
 
