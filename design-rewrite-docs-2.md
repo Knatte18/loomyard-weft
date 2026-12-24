@@ -1,4 +1,4 @@
-# Rewrite the doc files, second half: PATTERN, sandbox suites and reference
+# Rewrite the doc files outside docs/overview.md
 
 `rewrite-docs-2` · Task · enhancement, docs
 
@@ -14,8 +14,26 @@ Give `divide doc` an `--include` for each of these, and nothing else:
 - `docs/reference`
 - `docs/shared-libs`
 - `internal/gatecli`
+- `README.md`
+- `docs/design`
+- `docs/code-comment-conventions.md`
+- `docs/dotnet-hub.md`
+- `docs/gate-farm.md`
+- `docs/getting-started.md`
+- `docs/hub-view.md`
+- `docs/languages.md`
+- `docs/logging-inventory.md`
+- `docs/python-hub.md`
+- `docs/reed-exploration.md`
+- `docs/reed-proposal.md`
+- `docs/rust-hub.md`
+- `docs/sandbox-howto.md`
+- `docs/sandbox-hub.md`
+- `docs/skills.md`
+- `docs/slack-app.md`
+- `docs/typescript-hub.md`
 
-`repo-rewrite-scribe` rewrites the other doc files at the same time, on the other account.
+`repo-rewrite-scribe` rewrites `docs/overview.md`, on the other account. Leave out `docs/quarry-holistic-fix-log.md`, which is a record.
 
 ## Goal
 
