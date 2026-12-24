@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T09:44:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T09:44:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 peer-carried-far-followup-cff50d
+
+- 12-24 09:44 board-write by ly:triage: changed E3 peer-carried-far-followup-cff50d: triage_skip, because E3: not for now on its own, since its cleanup alone costs a root step on each farm machine (triage rules, triage_skip)
+- 12-24 09:44 board-write by operator: created E3 peer-carried-far-followup-cff50d (note)
 
 ## E2 peer-carried-far-followup-6c2500
 
@@ -15,10 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 09:43 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruled F5: keep the code and accept the laptop swap measurement as a gap, since the record bars this run from changing a serve setting on a real machine. Ruled F10: keep the root setup script as it is, since each peer key line refuses forwards. Neither leaves fixer work, no BLOCKING finding is open and the gate is green.
 - 12-23 21:18 run-start by ly:DOBBY: started the run's first pass
 - 12-23 18:02 board-write by ly:orch: changed T28 peer-carried-farm-runs: depends_on, because Both change internal/gatecli, and the test cut is smaller
-
-## E3 peer-carried-far-followup-cff50d
-
-- 12-24 09:44 board-write by operator: created E3 peer-carried-far-followup-cff50d (note)
 
 ## T1 fork-git-audit-by-result
 
