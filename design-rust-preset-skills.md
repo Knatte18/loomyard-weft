@@ -1,6 +1,6 @@
 # Name the scribe Rust skills in the Rust preset
 
-`rust-preset-skills` · Task · enhancement, profiles, docs · running · PR-Review
+`rust-preset-skills` · Task · enhancement, profiles, docs · landing · Finalize
 
 ## What was seen
 
