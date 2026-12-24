@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:13:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:14:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-part-4
 
+- 12-24 22:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 22:13 settle by ly:RELAY: started an answerer for question #11478 from ly:rewrite-part-4:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-24 22:12 settle by ly:RELAY: relayed ly:orch's answer to question #11474 to ly:rewrite-part-4:describe, because the orch answered the forward of the question
 - 12-24 22:11 settle by ly:RELAY: handed question #11474 on to ly:orch, because the answerer escalated: The records do not answer this: it needs a view outside them (the figures as mailed to the orch), and I am in doubt about leaving them out. The board entry and the decision record ('## What to report') say to mail the orch the figures and 'Put the same in the change description.', so omitting them would depart from the entry. Neither holds any figure, and I found no file under the worktree's .scratch with the final per-round totals. The describe step asks the orch to send the final figures per round (areas and blocks, wall time, failed checks, comments read, new false claims and lost warnings per 100 comments, limit errors, cost at list price by role), or to name a file that holds them and allow it to be read. Partial sources seen in /home/knatte/Code/loomyard-LYMHUB/rewrite-part-4/.scratch/rewrite, not checked for completeness: the per-area reports short-area-NN.md and long-area-NN.md, agents.tsv (one cost line per agent, written by cost.sh) and contradicted-comments.md.
