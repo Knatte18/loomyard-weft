@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:26:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:27:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-join-once
+
+- 12-24 14:27 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F2: accept the gap and keep the code. A join on a WSL machine awaiting its Windows script that names an unlinked machine records nothing and asks no yes, so the operator still approves once, after the script; the rule that no exchange widens a role forbids recording the bare name. No fixer work is left, no BLOCKING finding is open and the gate is green.
+- 12-24 14:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 13:35 run-start by ly:DOBBY: started the run's first pass
+- 12-24 13:35 board-write by ly:orch: changed T2 peer-join-once: released, status draft → none, because The operator ordered the release in chat on 2026-12-24; no open task shares its paths
+- 12-24 13:33 board-write by ly:triage: changed T2 peer-join-once: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: note peer-join-once, a bug note alone in its group, becomes a darn task; profile solid for several fixes across the join, the setup script and the farm window
+- 12-24 13:33 board-write by ly:orch: created B1 peer-join-once (note), because Seen while joining Septim on 2026-12-24; the operator objected to linking by hand again
 
 ## T4 wsl-lan-announce
 
@@ -12,14 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 13:39 board-write by ly:triage: changed T4 wsl-lan-announce: handle E2 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Lone note wsl-lan-announce: an enhancement becomes a darn task (entry-types); solid, as it changes the Windows setup script and what a machine announces on the network
 - 12-24 13:39 board-write by ly:orch: created E2 wsl-lan-announce (note), because The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does
-
-## peer-join-once
-
-- 12-24 14:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 13:35 run-start by ly:DOBBY: started the run's first pass
-- 12-24 13:35 board-write by ly:orch: changed T2 peer-join-once: released, status draft → none, because The operator ordered the release in chat on 2026-12-24; no open task shares its paths
-- 12-24 13:33 board-write by ly:triage: changed T2 peer-join-once: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: note peer-join-once, a bug note alone in its group, becomes a darn task; profile solid for several fixes across the join, the setup script and the farm window
-- 12-24 13:33 board-write by ly:orch: created B1 peer-join-once (note), because Seen while joining Septim on 2026-12-24; the operator objected to linking by hand again
 
 ## T6 pilot-comment-contradictions
 
