@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:14:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:15:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 slack-decision
+
+- 12-24 22:15 board-write by ly:orch: created E2 slack-decision (note), because The operator agreed to the whole list in chat on 2026-12-24
 
 ## rewrite-part-4
 
