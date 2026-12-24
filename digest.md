@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## rewrite-part-4
 
 - 12-24 22:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 22:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 22:06 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:42 settle by ly:orch: hold lift, because Part 1's coordinator has ended its work, so account B is free for the next rewrite part
