@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-24T14:41:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## peer-machines
+
+- 12-24 14:41 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-24 13:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+
 ## rewrite-part-1
 
 - 12-24 14:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -86,10 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 13:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-24 13:02 board-write by ly:orch: changed T1 rewrite-pilot-2: body, brief, title, touches, because The operator asked on 2026-12-24 for a larger second pilot, big enough to need Sonnet and to run parallel workers, before the whole rewrite
 - 12-24 13:02 board-write by ly:orch: created T1 rewrite-pilot-2 (task)
-
-## peer-machines
-
-- 12-24 13:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## gate-no-go-package
 
