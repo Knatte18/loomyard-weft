@@ -51,7 +51,8 @@ Print it with its command before you take the step, and follow it:
 
 - Read "Sketch" (capital S) as the decision record: the approved record a Discussion writes, stored on the board for a discussed entry.
 - Read "Merriam" as webster's long-lived master session, which forks one implementer per batch.
-- Read "auto" as the `beam.autonomy` setting, and "auto full" or "full auto" as its `full` level.
+- Read "auto off" as `beam.autonomy` at its `halts` level, and "auto on" as its `full` level.
+- Read "full auto" as auto on while the operator is away, the most automatic mode there is; never use it for `full` alone.
 - Use every nickname in this list freely with the operator.
 - Keep the formal names in code, files, verbs and specs.
 ```

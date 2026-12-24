@@ -3,7 +3,7 @@
   "entries": [
     {
       "slug": "nicknames",
-      "text": "## Nicknames\n\n- Read \"Sketch\" (capital S) as the decision record: the approved record a Discussion writes, stored on the board for a discussed entry.\n- Read \"Merriam\" as webster's long-lived master session, which forks one implementer per batch.\n- Read \"auto\" as the `beam.autonomy` setting, and \"auto full\" or \"full auto\" as its `full` level.\n- Use every nickname in this list freely with the operator.\n- Keep the formal names in code, files, verbs and specs.\n",
+      "text": "## Nicknames\n\n- Read \"Sketch\" (capital S) as the decision record: the approved record a Discussion writes, stored on the board for a discussed entry.\n- Read \"Merriam\" as webster's long-lived master session, which forks one implementer per batch.\n- Read \"auto off\" as `beam.autonomy` at its `halts` level, and \"auto on\" as its `full` level.\n- Read \"full auto\" as auto on while the operator is away, the most automatic mode there is; never use it for `full` alone.\n- Use every nickname in this list freely with the operator.\n- Keep the formal names in code, files, verbs and specs.\n\n",
       "order": 900,
       "targets": [
         "orch-prompt",
