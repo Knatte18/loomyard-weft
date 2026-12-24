@@ -10182,3 +10182,4 @@
 {"time":"2026-12-24T13:36:07.494230972Z","id":"5624d3730e25fa1c","machine":"neve","actor":"operator","handle":"U2","slug":"farm-peer-join","kind":"board-write","what":"removed U2 farm-peer-join","why":""}
 {"time":"2026-12-24T13:36:12.89885576Z","id":"bb62f94e3ab54c0d","machine":"neve","actor":"ly:DOBBY","slug":"gate-no-go-package","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-24T13:37:18.873572966Z","id":"fb226dc4ce8fa0a4","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-24T13:39:37.571222679Z","id":"9a4ac871f926efe0","machine":"neve","actor":"ly:orch","handle":"E2","slug":"wsl-lan-announce","kind":"board-write","what":"created E2 wsl-lan-announce (note)","why":"The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does"}

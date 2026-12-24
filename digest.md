@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:37:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:39:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 wsl-lan-announce
+
+- 12-24 13:39 board-write by ly:orch: created E2 wsl-lan-announce (note), because The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does
 
 ## gate-no-go-package
 
