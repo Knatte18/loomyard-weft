@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-24 10:55 UTC; every age below is as of then.
+Rendered 2026-12-24 11:00 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T29<br>T30<br>T31 |  |  | 20h<br>20h | profiles, docs |
+| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T29<br>T30<br>T31 |  |  | 21h<br>20h | profiles, docs |
 
 ## Layer D (1)
 
@@ -32,18 +32,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9<br>T11 |  |  | 1h<br>1h | fabric, batten, landing |
+| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9<br>T11 |  |  | 2h<br>2h | fabric, batten, landing |
 
 ## Operator steps (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 20h<br>17h | farm |
-| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 5m<br>5m | stencil |
+| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 10m<br>10m | stencil |
 
 ## Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>16h | codex, shuttle |
-| E4 |  | `parked` **Send to Slack only what needs the operator and can be answered in text**<br>• **Parked**: the operator asked to park it (operator, 2026-12-24)<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) |  | 1h<br>58m | slack, dobby, orch, stencil |
+| E4 |  | `parked` **Send to Slack only what needs the operator and can be answered in text**<br>• **Parked**: the operator asked to park it (operator, 2026-12-24)<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) |  | 1h<br>1h | slack, dobby, orch, stencil |
