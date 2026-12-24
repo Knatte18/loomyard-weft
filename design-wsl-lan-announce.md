@@ -2,7 +2,7 @@
 
 `wsl-lan-announce` · Task · enhancement, farm
 
-Depends on: [`peer-join-once`](design-peer-join-once.md)
+Depends on: [`peer-join-once`](design-peer-join-once.md), [`rewrite-part-1`](design-rewrite-part-1.md)
 
 ## What is missing
 
