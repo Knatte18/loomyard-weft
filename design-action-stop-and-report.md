@@ -1,6 +1,6 @@
 # Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym
 
-`action-stop-and-report` · Task · feature, dobby, config, stencil, hibernate, docs · starting · Seed-Child
+`action-stop-and-report` · Task · feature, dobby, config, stencil, hibernate, docs · starting · Open-Window
 
 Decision record: [Sketch](decision-action-stop-and-report.md)
 
