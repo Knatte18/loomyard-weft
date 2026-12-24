@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:28:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:33:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 peer-join-once
+
+- 12-24 13:33 board-write by ly:orch: created B1 peer-join-once (note), because Seen while joining Septim on 2026-12-24; the operator objected to linking by hand again
 
 ## rewrite-pilot-2
 
