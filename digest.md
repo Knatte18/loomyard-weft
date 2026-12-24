@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:27:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:30:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T1 rewrite-block-reviewer
-
-- 12-24 11:27 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, brief, title, because The operator decided on 2026-12-24 that files known to pass 100k run on Sonnet alone
-- 12-24 11:23 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The pilot cannot commit its two prompts, so the task that needs them holds them
-- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: released, status draft → none, because triage release of the darn task made from note rewrite-block-reviewer; no feature label and no operator hold
-- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note rewrite-block-reviewer: an enhancement becomes a darn task; solid as the change spans stencils, the coordinator spec and the rewrite engine
-- 12-24 11:17 board-write by ly:orch: created E2 rewrite-block-reviewer (note), because The operator approved the writer and reviewer pair for the short round, and the whole-repository rewrite needs it in lym rewrite
 
 ## rewrite-trial-rest
 
+- 12-24 11:30 settle by ly:RELAY: started an answerer for question #11303 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
 - 12-24 11:27 settle by ly:orch: decision add: Files known to pass 100k go to one Sonnet, without a reviewer, because The operator's decision in chat on 2026-12-24: when it is known that a file passes the 100k limit, use Sonnet alone, without a reviewer.
 - 12-24 11:23 settle by ly:RELAY: relayed ly:orch's answer to question #11294 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
 - 12-24 11:23 settle by ly:orch: decision add: The long pilot also takes a full block and a large file, because The long round has run on one small block only, and 389 files, 31 percent of the text, are too large for one writer. The settled limit of 100k tokens of context stands, a Haiku request above it costs five times as much, and a split by line range may keep the limit.
@@ -31,6 +24,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
 - 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
+
+## T1 rewrite-block-reviewer
+
+- 12-24 11:27 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, brief, title, because The operator decided on 2026-12-24 that files known to pass 100k run on Sonnet alone
+- 12-24 11:23 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The pilot cannot commit its two prompts, so the task that needs them holds them
+- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: released, status draft → none, because triage release of the darn task made from note rewrite-block-reviewer; no feature label and no operator hold
+- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note rewrite-block-reviewer: an enhancement becomes a darn task; solid as the change spans stencils, the coordinator spec and the rewrite engine
+- 12-24 11:17 board-write by ly:orch: created E2 rewrite-block-reviewer (note), because The operator approved the writer and reviewer pair for the short round, and the whole-repository rewrite needs it in lym rewrite
 
 ## peer-lan-and-relay
 
