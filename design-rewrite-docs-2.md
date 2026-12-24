@@ -1,6 +1,6 @@
 # Rewrite the doc files outside docs/overview.md
 
-`rewrite-docs-2` · Task · enhancement, docs · running · PR-Review
+`rewrite-docs-2` · Task · enhancement, docs · landing · Finalize
 
 ## Paths
 
