@@ -45,10 +45,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T31 | **One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide** | [`farm-hub-one-switch`](design-farm-hub-one-switch.md)<br>[Sketch](decision-farm-hub-one-switch.md) | darn · light | T30 |  |  | 20h<br>20h | gate, farm, config, cwd, docs |
 
-## [P2 Actions: board entries that run a script named in the hub config](project-board-actions.md) (0)
-
-[`board-actions`](design-board-actions.md) · Age 14h · Owner `neve`
-
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
 `unattended-nights` · Age 7d · Lane `fast` · Owner `neve`
@@ -92,7 +88,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 20h<br>17h | farm |
-| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 23m<br>23m | stencil |
+| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 24m<br>24m | stencil |
 
 ### Enhancements (2)
 

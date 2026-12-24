@@ -295,38 +295,6 @@
       "profile": "solid"
     },
     {
-      "id": 3305,
-      "handle": "P2",
-      "slug": "board-actions",
-      "title": "Actions: board entries that run a script named in the hub config",
-      "kind": "project",
-      "labels": [
-        "feature",
-        "board",
-        "config",
-        "heddle",
-        "docs",
-        "dobby",
-        "batten",
-        "process",
-        "pattern",
-        "stencil",
-        "hibernate",
-        "landing",
-        "loom",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Groups the entries filed from the Sketch `script-entries`: action-entry-kind, action-runner, action-stop-and-report, action-landing-holds.\n",
-      "created": "2026-12-23T20:32:54Z",
-      "revised": "2026-12-23T20:32:54Z",
-      "discussed": true,
-      "record_body_sha256": "8ef277045c05b82233362d94d8412a5e85e173b2bd06303acdf9a1d6c0c9c013"
-    },
-    {
       "id": 3310,
       "handle": "T3",
       "slug": "raw-push-way-forward",
