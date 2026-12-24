@@ -10145,3 +10145,4 @@
 {"time":"2026-12-24T12:22:24.875870462Z","id":"393eff075c5fceed","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-24T12:22:25.065881044Z","id":"ff0fe32187ae0cb5","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 1 batched events to the orch: 6263006641dc5963","why":""}
 {"time":"2026-12-24T12:35:55.199925537Z","id":"a48964ea977d730f","machine":"neve","actor":"ly:DOBBY","slug":"farm-hub-one-switch","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-24T12:36:21.609532403Z","id":"70b76e564015e418","machine":"neve","actor":"operator","kind":"board-write","what":"changed T32 rust-preset-skills: depends_on; changed T31 farm-hub-one-switch: depends_on; removed T30 peer-lan-and-relay","why":""}

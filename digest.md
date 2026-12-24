@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T12:35:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T12:36:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-hub-one-switch
@@ -761,6 +761,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 12:36 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T31 farm-hub-one-switch: depends_on; removed T30 peer-lan-and-relay
 - 12-24 12:22 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 12:08 board-write by operator: removed T2 rewrite-trial-rest; removed U2 approve-rewrite-long
 - 12-24 11:40 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11308, because its forward has no entry in the relay record
