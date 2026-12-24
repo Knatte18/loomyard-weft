@@ -2,6 +2,7 @@
   "current_producer": "Finalize",
   "state": "running",
   "error": "",
+  "entered_row": "Finalize",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
