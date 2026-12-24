@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T10:50:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T10:50:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 approve-rewrite-short-round
 
+- 12-24 10:50 board-write by ly:triage: changed U2 approve-rewrite-short-round: triage_skip, because note approve-rewrite-short-round is type user, which lym board entry-types makes no task, and it needs the operator to decide
 - 12-24 10:49 board-write by ly:orch: created U2 approve-rewrite-short-round (note), because The pilot asks for an approval its entry leaves to the operator, and no user note on the board named it
 
 ## rewrite-trial-rest
