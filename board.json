@@ -239,8 +239,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "peer-join-once",
-        "repo-rewrite-scribe"
+        "peer-join-once"
       ],
       "touches": [
         "lymnet/peerservice",
@@ -252,7 +251,7 @@
       "brief": "A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address",
       "body": "## What is missing\n\nA joined machine announces its name by multicast on the local network, and `lym peer join \u003cmachine\u003e` then links it by name.\nA Windows machine that runs lym in WSL under NAT networking does neither: the announcement stays on the virtual network inside Windows,\nand it hears no other machine.\n`docs/gate-farm.md` tells the operator to use `--ssh` with an address there.\n\nThe operator expects such a machine to be found by name as any other, with no address to look up (2026-12-24).\nThe case: a laptop outside the tailnet, on one local network with the farm machine, and no relay beside them.\n\n## Wanted\n\n- On the laptop, `lym peer join \u003cuser\u003e@\u003cmachine\u003e` links to the Windows machine by name, as it does to a Linux machine.\n- After that one join the two find each other by themselves on any shared network, also at a new address.\n- `lym peer list` on the Windows machine shows the machines heard on its local network.\n\n## Idea\n\nLet the Windows side announce and listen for WSL.\nThe Windows setup script already registers `lym tailnet feed`, a task that hands WSL the tailnet status each minute, and points the SSH port at WSL.\nThe announcement must carry the port and the host key that a login through that port meets.\nIt must show nothing beyond what `lymnet/peerservice/multicast.go` announces today, and hearing one must still link nothing.\n\nA change to the setup script means the operator runs it again, so carry its revision together with any other pending change to it.\n",
       "created": "2026-12-24T13:39:36Z",
-      "revised": "2026-12-24T14:07:13Z",
+      "revised": "2026-12-24T14:08:07Z",
       "released": "2026-12-24T13:51:18Z",
       "profile": "solid",
       "project": "peer-machines"
