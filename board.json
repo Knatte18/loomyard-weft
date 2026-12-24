@@ -327,38 +327,6 @@
       "record_body_sha256": "8ef277045c05b82233362d94d8412a5e85e173b2bd06303acdf9a1d6c0c9c013"
     },
     {
-      "id": 3309,
-      "handle": "T11",
-      "slug": "action-landing-holds",
-      "title": "An action holds named tasks before they land, and the docs of actions as a whole",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "landing",
-        "board",
-        "batten",
-        "loom",
-        "config",
-        "testkit",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `script-entries`.\n\nTakes: The kind and its rules from action-entry-kind, the start and the settling from action-runner, and lym action stop and replaces_lym from action-stop-and-report, which the docs describe. internal/landingshed reads no board itself and may not import internal/boardengine: the holds reach it as one more seam in its Deps, wired in internal/loomcli/landingdeps.go. A run that waits in Finalize counts as holding a run place today, so the held run is taken out of the count in internal/battencli/dobbyreads.go. A long wait can open a row-overrun stall today, so the hold joins DeclaredWait in internal/battencli/dobbynotice.go. internal/landingshed/finalize.go may only shrink.\nDelivers: D7: whole, with the entry field holds and the refusal of that field on every other kind that D1 names. D2: the key holds_landings. D3: the edge from a held task to the action that holds it in the board's cycle check, and with it the refusal of a front task that waits on an action through a held task. D6: the return to draft after another session's change of holds. D9: what earlier parts left, which is held tasks marked as held on the row, and the refusal of a change of holds on a running and on a done action. D11: the docs on when to use landing.deploy and when an action. The failed line of D8 names the held tasks too, through the board's reading of what waits on an action. The docs of the whole feature in docs/overview.md, with lym's own deploy as the worked example.\nExports: The board's reading of the actions that hold a task, called by the Finalize seam in internal/loomcli and by the place count and the declared wait in internal/battencli. The field holds, read by that reading, the README and the hub view. The key holds_landings, read by the board's check of a write to holds.\n\nThe part changes these packages:\n\n- internal/boardengine (about 480 changed lines)\n- internal/landingshed (about 450 changed lines)\n- internal/loomcli (about 130 changed lines)\n- internal/battencli (about 110 changed lines)\n- internal/actionconfig (about 30 changed lines)\n- internal/boardcli (about 20 changed lines)\n- internal/hubview (about 20 changed lines)\n- internal/parentlock (about 10 changed lines)\n- internal/testkit/mergekit (about 10 changed lines)\n- internal/testkit/envkit (about 10 changed lines)\n- docs (about 150 changed lines)\n- pattern (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-23T20:32:54Z",
-      "revised": "2026-12-23T20:32:54Z",
-      "released": "2026-12-23T20:32:54Z",
-      "profile": "light",
-      "project": "board-actions",
-      "discussed": true,
-      "record_body_sha256": "3f1fe1b478993ae50af456fc7989fac8f4c5a27ebbb3c41d89d95277dd0a7958"
-    },
-    {
       "id": 3310,
       "handle": "T3",
       "slug": "raw-push-way-forward",
@@ -373,8 +341,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "gate-no-go-package",
-        "action-landing-holds"
+        "gate-no-go-package"
       ],
       "touches": [
         "internal/fabriccore",

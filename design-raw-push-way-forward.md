@@ -2,7 +2,7 @@
 
 `raw-push-way-forward` · Task · bug, fabric, batten, landing
 
-Depends on: [`gate-no-go-package`](design-gate-no-go-package.md), [`action-landing-holds`](design-action-landing-holds.md)
+Depends on: [`gate-no-go-package`](design-gate-no-go-package.md)
 
 ## What was seen
 
