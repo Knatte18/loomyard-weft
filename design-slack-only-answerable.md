@@ -24,6 +24,9 @@ Where they come from:
 - `internal/dobbyengine/doc.go`, "The wait reminders": reminds of each wait and each open knock-off while the operator is away.
 - `contracts/orchrole/role-raddle-split.md` and `contracts/stencils/autonomy/autonomy-reach-board-and-slack.md`:
   have the orch post splits, and every item put to the operator at `full`.
+- `internal/dobbyengine/actionreports.go`, added after the count above:
+  for an action whose script has `operator_release`, a failure and a draft whose waits are all met go to the operator as a knock-off.
+  The release itself is made in the hub view or a shell outside any lym session.
 
 ## Proposed design
 
