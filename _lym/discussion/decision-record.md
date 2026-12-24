@@ -45,6 +45,12 @@ The rewrite of the whole repository is a later task, which waits for this one an
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-24): The short round is approved with try 3
+
+Decision: The short round runs as try 3: haiku[medium] writes each block, and one fresh haiku[medium] reviewer per block puts back lost facts. The reviewer prompt takes the two changed lines the sampler proposed: a vague name counts only for outside programs, commands and the standard library, and a fact is lost also when another function states it. The sampler sets right the losses left in the three packages, commits them and starts the long pilot, which uses the same writer and reviewer.
+
+Rationale: The operator asked for the variant of two Haikus, one that does the work and one that reviews, and on 2026-12-24, asked to approve try 3, told the orch to pass that on. Try 3 is the only try that kept the program names and ended without a false claim.
+
 ## Constraints
 
 ## Auto-mode assumptions
