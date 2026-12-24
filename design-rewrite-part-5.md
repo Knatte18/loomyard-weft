@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l
 
-`rewrite-part-5` · Task · enhancement · draft
+`rewrite-part-5` · Task · enhancement
 
 Depends on: [`rewrite-part-4`](design-rewrite-part-4.md)
 
