@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools
 
-`rewrite-part-7` · Task · enhancement · starting · Seed-Child
+`rewrite-part-7` · Task · enhancement · starting · Open-Window
 
 Depends on: [`rewrite-part-3`](design-rewrite-part-3.md)
 
