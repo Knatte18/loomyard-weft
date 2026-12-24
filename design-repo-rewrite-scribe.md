@@ -1,6 +1,6 @@
 # Rewrite the doc files, the last part of the repository rewrite
 
-`repo-rewrite-scribe` · Task · enhancement, docs · draft
+`repo-rewrite-scribe` · Task · enhancement, docs
 
 Depends on: [`rewrite-part-3`](design-rewrite-part-3.md), [`rewrite-part-4`](design-rewrite-part-4.md), [`rewrite-part-5`](design-rewrite-part-5.md), [`rewrite-part-7`](design-rewrite-part-7.md), [`rewrite-check-layout`](design-rewrite-check-layout.md)
 
