@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "7fc5cf71d2421f5aaaf433c44928fabba6e29508",
+  "added_decisions": [
+    {
+      "title": "Drop the unused remote forwarding setting and boot id from the peer setup script",
+      "digest": "ef34d8bed84f7ee5d3ffeb3a69b9e704db9cc55cb3c2c96e12c0ee4dd72a1cf1"
+    },
+    {
+      "title": "The move's steps end with a check that the farm server uses no swap",
+      "digest": "d94ec148ebeb1b9fb7dffb09a2365fde67f6f1a285895454b917fd47fea8e2e9"
+    }
+  ]
+}
