@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-join-once
 
+- 12-24 14:27 settle by ly:RELAY: dropped the run-watch item of peer-join-once, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-24 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-24 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 14:27 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F2: accept the gap and keep the code. A join on a WSL machine awaiting its Windows script that names an unlinked machine records nothing and asks no yes, so the operator still approves once, after the script; the rule that no exchange widens a role forbids recording the bare name. No fixer work is left, no BLOCKING finding is open and the gate is green.
