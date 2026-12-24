@@ -73,7 +73,6 @@ Give `divide` an `--include` for each of these, and nothing else:
 - `internal/shortcutcli`
 - `internal/shuttleengines`
 - `internal/shuttleparity`
-- `internal/slackcli`
 - `internal/sleepjournal`
 - `internal/sourceformat`
 - `internal/specverb`
@@ -86,7 +85,6 @@ Give `divide` an `--include` for each of these, and nothing else:
 - `internal/stencilcli`
 - `internal/stencilsource`
 - `internal/stencilstore`
-- `internal/stopclass`
 - `internal/summaryparser`
 - `internal/tendercli`
 - `internal/tenderengine`
