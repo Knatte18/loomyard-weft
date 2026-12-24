@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "The only decision finding, F4, asks whether to keep a refusal that D2 and D7 do not spell out:\ncheckAddedHolds also refuses a write that changes an action's script to one without holds_landings while the action still lists a held task.\nI ruled to keep it.\nD2 makes holds_landings the key that says which scripts' actions may hold landings, and only the operator writes it.\nWithout the refusal, a session could add holds under a script that has the key and then switch to one that lacks it.\nD7's \"Slugs already on the list are not checked again\" reads as being about the held slugs, and the code does not judge those again.\nThe refusal names its ways forward, an action with an empty holds is not affected, and internal/boardengine/doc.go and a row in action_test.go cover it.\nThe ruling leaves no fixer work.\nThe review holds no BLOCKING finding and the brief names no refusal and no red live gate.\nThe round's fixer reports F1, F2, F3, F5, F6, F7 and F8 as fixed; I read the source changes of F1, F5, F6, F7 and F8.\nTier0 of boardengine, landingshed, landingqueue, loomcli, battencli and actionconfig passed at 2d4cfebce: 4668 passed, 53 skipped, 0 failed.\nI ran no higher tier.\nThe accept means no review round re-reads the fixer's changes, F5's differing fix included.\nI made no edit and no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym gate test ./internal/boardengine ./internal/landingshed ./internal/landingqueue ./internal/loomcli ./internal/battencli ./internal/actionconfig",
+    "lym loom circling accept action-landing-holds --why \"Ruling on F4: keep the refusal of a script change to a script without holds_landings while the action still holds a task. ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/action-landing-holds/_lym/shed/action-landing-holds/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/action-landing-holds/_lym/shed/action-landing-holds/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step action-landing-holds --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F4",
+      "call": "Keep the code: a change of an action's script to one without holds_landings stays refused while the action lists any held task, since D2's key governs which script may hold a landing; D7's \"Slugs already on the list are not checked again\" covers the held slugs, not the new script."
+    }
+  ]
+}

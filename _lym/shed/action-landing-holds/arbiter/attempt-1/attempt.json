@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-24T12:06:02.505190691+01:00",
+  "deadline": "2026-12-24T12:36:02.505190691+01:00",
+  "strand_guid": "c3093a03da1163407e9b7dc8c255d43a",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/action-landing-holds/_lym/shed/action-landing-holds/drive-reports/drive-envelope-20261224-120602-e0f5.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/action-landing-holds/_lym/shed/action-landing-holds/drive-reports/drive-report-20261224-120602-0750.md",
+  "snapshot": {
+    "head": "2d4cfebce1805a5d05569377d16d72cf9bd67948",
+    "branch": "action-landing-holds",
+    "dirty": {}
+  }
+}
