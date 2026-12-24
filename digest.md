@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:50:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:50:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 draft-after-start
+
+- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: handle B1 → T13, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note draft-after-start: a lone bug note becomes a darn task, solid since it is a race between a board write and a run start
+- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
 
 ## rewrite-part-4
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T2 rewrite-part-3 (task)
-
-## B1 draft-after-start
-
-- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
 
 ## rewrite-part-8
 
