@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 holds one finding, F1 (MEDIUM, decision), with a CONVERGED verdict, no BLOCKING finding, no refusal and no red gate.\nF1 asks whether the outcome in the preamble of docs/research/arras-code-perch-yield.md should follow the new round counts.\nThe board entry's operator decision of 2026-12-25 answers it under What stays: docs/research stays as it is, since its reports say what was decided then.\nThe status acted-on stays true, and PATTERN-research-preamble names no change that reverses an earlier one.\nThe ruling leaves the fixer no work, so the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept solid-review-rounds --why \"F1 ruled: accept the gap. The operator decision of 2026-12-25 in the board entry keeps docs/research as it is, so the outcome of arras-code-perch-yield.md stays as the record of what was decided on 2026-12-10. No BLOCKING finding, no refusal, no fixer work left.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/solid-review-rounds/_lym/shed/solid-review-rounds/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/solid-review-rounds/_lym/shed/solid-review-rounds/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step solid-review-rounds --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the gap: docs/research stays unchanged, as the board entry's operator decision of 2026-12-25 says, and the study's outcome stands as the record of what was decided on 2026-12-10."
+    }
+  ]
+}
