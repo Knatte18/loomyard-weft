@@ -37,7 +37,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 7h · Owner `neve`
 
-Eight parts for the source comments, then the doc files
+Six parts for the source comments, then the doc files; one run at a time on each account
 
 ### Draft (3)
 
