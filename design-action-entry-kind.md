@@ -1,6 +1,6 @@
 # The board entry kind action, its operator-only script config and its release rules
 
-`action-entry-kind` · Task · feature, board, config, heddle, docs · landing · Finalize
+`action-entry-kind` · Task · feature, board, config, heddle, docs · done
 
 Decision record: [Sketch](decision-action-entry-kind.md)
 

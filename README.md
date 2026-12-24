@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 08:55 UTC; every age below is as of then.
+Rendered 2026-12-24 08:57 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -51,29 +51,23 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T31 | **One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide** | [`farm-hub-one-switch`](design-farm-hub-one-switch.md)<br>[Sketch](decision-farm-hub-one-switch.md) | darn · light | T30 |  |  | 18h<br>18h | gate, farm, config, cwd, docs |
 
-## [P2 Actions: board entries that run a script named in the hub config](project-board-actions.md) (4)
+## [P2 Actions: board entries that run a script named in the hub config](project-board-actions.md) (3)
 
 [`board-actions`](design-board-actions.md) · Age 12h · Owner `neve`
 
-### Running (1)
+### Ready (1)
 
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | landing · Finalize | neve | `B [2]` | 12h<br>12h | board, config, heddle, docs |
+| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light |  | 1 |  | 12h<br>12h | dobby, batten, board, process, pattern, docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | T4 |  |  | 12h<br>12h | dobby, batten, board, process, pattern, docs |
-
-### Layer B (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light | T7 |  |  | 12h<br>12h | dobby, config, stencil, hibernate, docs |
 
-### Layer C (1)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
