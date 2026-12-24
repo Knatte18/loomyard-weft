@@ -14,7 +14,7 @@ It is your instruction, with the settings and exceptions below.
 ## Settled with the operator
 
 These settle the spec's section 1. Ask about none of them again.
-The operator is away, so send any other question to the orch by creel mail, and go on with the areas it does not hold.
+Send any other question to the orch by creel mail, and go on with the areas it does not hold.
 
 - **Rounds:** `short`, then `long`. No `doc` round.
 - **Paths:** `--include` for each of `internal/gatecli`, `internal/boardengine`, `internal/boardcli`, `internal/creelengine`, `internal/creelcli`,
@@ -23,12 +23,16 @@ The operator is away, so send any other question to the orch by creel mail, and 
 - **Models:** the defaults, with no `--model`, `--target` or `--rate`.
 - **Focus:** none beyond the skills.
 - **Not every fact has to be kept.** Set right by hand only false claims, and lost warnings with their reason.
-- **Leads:** four at once.
-  Go up to six when an hour has passed with no usage-limit or rate-limit error and the machine has memory to spare.
+- **Leads:** up to six at once, from the start.
+  Go down when an agent meets a usage limit or a rate limit, or the machine runs short of memory.
+- **Time:** the operator is available until 16:00 on 2026-12-24 and wants to see results by then.
+  Read and commit each area as its lead ends, while the other leads work, and start the next lead at once.
+  At 15:45, mail the orch what is done so far, with the examples and the false claims found, whether or not a round is committed.
+  Then go on: the work itself has no time limit, and no check is skipped to save time.
 
 ## Exceptions to the spec
 
-- Both rounds are piloted and approved, so skip section 2. Start four leads at once from the first area on.
+- Both rounds are piloted and approved, so skip section 2. Start six leads at once from the first area on.
 - `lym rewrite check` does not see broken layout: in the last pilot, 7 files passed it that gofmt had to repair.
   Before you commit an area, run gofmt on its Go files, and read the diff of each file gofmt changed for an edited code line.
 - The spec has a fresh subagent read a random sample of each area. Here fresh subagents on `sonnet[medium]` read every changed comment of the area
