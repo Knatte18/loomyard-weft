@@ -1,79 +1,68 @@
-# Carry farm connections between peer services, and serve with swap on
+# Carry farm connections between peer services; serve with swap on
 
-Two linked machines now talk only through their peer services, farm runs included.
-A hub's farm listener takes farm connections on a unix socket, `.lym/farm/farms.sock`, and opens no TCP port.
-The farm server takes them on `farm.sock` in its status directory, only from the user its machine's peer service runs as.
-The peer services carry the bytes between those two sockets over a connection of their own,
-which opens with the same key proof as a link, names one hub and is encrypted.
+Two linked machines now talk only through their peer services.
+The farm listener and the farm server open no TCP port and dial no address.
+Each takes farm connections on a unix socket from its machine's peer service.
+Before this, the farm dialled the listener, or reached it through a reverse SSH forward,
+so the hub's machine had to take inbound connections or keep a separate transport.
 
-What this gives a user:
+## What changes
 
-- A machine that takes no inbound connection, such as a laptop behind a managed firewall, both sends and takes runs
-  once it links over SSH to a machine it can log in to.
-- Peers linked over SSH alone can run each other's gates; before, runs needed a tailnet.
-- No firewall rule, listen address or transport choice is needed for the farm connection.
-- An own-user machine serves while its swap is on.
+- The peer services keep one farm connection per hub and peer.
+  It opens with the key proof of a link, names the hub and is encrypted.
+- Over a tailnet the hub's machine dials.
+  Over SSH the machine that holds the login opens every session, so gate runs now go either way over an SSH-only link.
+- The hub's farm token travels over the link, and the farm machine keeps it in memory alone.
+  A link names only the hubs whose `gate.farm.enabled` is true and that admit the other machine.
+- A lost farm connection is retried, after one second doubling to 30.
+  A peer service that ends or restarts cuts the runs it carries, and each goes the way of a failed farm attempt.
+- `lym gate farm start` sends the word `start` alone.
+  The farm user's server is still started and updated through the sender's login.
+- An own-user farm server can serve while swap is on: its systemd unit sets `MemorySwapMax=0`.
+  A start is refused while swap is on when the user manager lacks the memory controller, or when no unit is used.
+  No unit limits a farm-user server's swap, so the way forward there stays turning swap off.
 
-Removed: the direct dial to the listener with its candidate addresses, the reverse forward with its pinned and parked ports,
-the relay session per hub of an own-user machine, the kept copies of the server binary at the hub,
-the handoff between two starts of a farm server, and the stored pairings.
+## Removed
 
-## Design decisions
+- The direct dial to the listener, the reverse forward with its pinned loopback ports,
+  the own-user relay session per hub, and the handoff between two server starts.
+- The line an own-user setup had the sender's peer service write into `~/.ssh/authorized_keys`.
+- Stored pairings: a starting farm server deletes the ones an earlier build wrote.
+- The `--listen` flag of `lym gate farm pair`, so a command line that passes it now fails.
+- The `forward` object in `lym gate status`.
+- `gate.farm.listen` and `gate.farm.transport` no longer decide anything.
+  Both stay in the config template.
 
-- On a tailnet the machine that sends runs opens the farm connection.
-  Over SSH the machine that holds the login opens every session, and the other asks for one over the link.
-- The hub's farm token travels over the encrypted link, and the farm machine holds it in memory alone.
-  The listener and the farm server still prove it to each other, unchanged, inside the carried connection.
-- A link names only hubs whose `gate.farm.enabled` is true and that admit the other machine.
-- The sender's peer service keeps one farm connection per hub and peer while the hub's listener answers.
-  It tries a lost one again after a wait that starts at a second and doubles to half a minute.
-  A pairing that arrives after the connection it belongs to costs one such retry.
-- A peer service that ends or restarts, as after an install, cuts the runs it carries.
-  They end with no verdict and are treated as any failed farm attempt.
-- `lymnet/peerservice` reaches either end through its `FarmEnd` interface, so it imports no farm package.
-- One farm server serves every peer, so a start beside a running server changes nothing and exits.
-- The sender's login still starts and updates the farm user's server, but hands it no pairing.
-- `gate.farm.listen` and `gate.farm.transport` still load and decide nothing.
-- The sshd drop-in still holds `AllowTcpForwarding remote`, so no machine needs a new root step.
-  The key line of each peer is what refuses forwards, and a test against a real sshd holds that.
-- The user unit of an own-user server sets `MemorySwapMax=0`.
-  The swap probe passes when no swap is on, or when the server's cgroup or one above it holds `memory.swap.max` 0.
-  A start without a unit is refused while swap is on, and a farm user's server still needs swap off.
+## Design notes
 
-## Upgrading
+- `lymnet/peerservice` hands a connection on through the `FarmEnd` interface,
+  which `farmlisten.FarmSocket` and `farmserve.FarmServer` implement.
+- The farm server takes a connection on its socket only from the user the peer service runs as,
+  and takes the peer's name from the proven key.
+- With swap off the disk for the server's cgroup, the farm's memory cannot be paged out,
+  so a full RAM root presses on the machine's other programs.
+  A laptop that hibernates still writes the RAM root to disk.
+- The old direct dial and forward are gone, so both machines of a farm need this build.
 
-Both machines must run this build: a peer on an earlier one takes no farm connection, and the log says so.
-A farm server that starts removes the pairings an earlier build stored.
-Two leftovers stay on disk and are read by nothing:
-the hub's `.lym/farm/lymfarm-bin` directory and the `forwards` directory beside the peer record.
+## To check or run by hand
 
-## Tests
-
-One top-level test is new, since none linked two peer services over SSH:
-`TestFarmConnectionsCrossBothWaysOverOneLogin` in `cmd/lym`.
-It runs two peer services over a real local sshd where one side alone can log in, through the built `lym peer link`.
-A farm connection passes each way, and a hub with its farm off is not named to the peer.
-The tailnet way is covered inside `TestJoinedMachinesLinkAndNoOtherDoes`.
-
-These tests are deleted with the code they covered:
-
-- `TestPickListenAddress`, `TestNewFarmPairing`, `TestFarmCandidates`, `TestFarmForwardCommand`
-  and `TestPruneFarmServersKeepsOnlyTheBuildsInUse` in `internal/gatecli`
-- `TestRunKeepsItsForwardSession` in `lymnet/farmlisten`
-- `TestHandoff`, `TestALinksPairingIsTakenOnlyFromItsOwnPeerAndHub`, `TestAPairingThatRenamesTheFarmClosesTheHeldConnection`
-  and `TestARevokedKeysHeldForwardKeepsItsPortsParked` in `lymnet/farmserve`
-- `TestAForwardClaimedByOneHubNamesItToAnother` in `lymnet/peerengine`
-
-`TestAServerOutlastsItsListenerAndRefusesAStartBesideIt` replaces `TestServerDialsTheNextCandidateAndFollowsAMovedListener`.
-`TestTheRefusalOfAnUpdateNamesWhatStandsBeforeIt` replaces `TestBeginRefusesWhileTheFarmDrains`.
-
-## Not run
-
-- `TestPeerLinkFlows`, `TestFarmListenerLifeCycle`, `TestFarmLeaseFlowsOnOneLiveFarm` and `TestFarmWorktreeFlowsOnOneLiveFarm`
-  in `internal/gatecli`: they are changed and compile, and are marked to run at the landing alone.
-- On a real laptop: a run served while `/proc/swaps` lists its swap file and the server's cgroup holds `memory.swap.max` 0,
-  after which the server's `memory.swap.current` reads 0.
-- Two real machines, on a tailnet and over SSH, with a WSL distribution at one end.
+- **A real laptop with swap on** (`lymnet/farmserve/units.go`, `noSwapSetting`):
+  no run has been served there through the unit.
+  Serve one and confirm that `/proc/swaps` lists the swap, the server cgroup's `memory.swap.max` is 0
+  and its `memory.swap.current` reads 0 afterwards.
+- **Leftovers of the reverse forward** (`lymnet/peerengine/setup.go`):
+  the root setup script still sets `AllowTcpForwarding remote` and records a boot id that nothing reads.
+  The key line of each peer already refuses a forward.
+- **Two hubs of one origin** (`lymnet/peerservice/farmkeep.go`): each now gets its own farm connection, keyed by hub name.
+  No test covers two such hubs when the farm side dials.
+- **A unit changed but not reloaded** (`lymnet/farmserve/units.go`, `Keep`):
+  it is now reloaded and not trusted to limit swap, but no test drives `NeedDaemonReload=yes`.
+- **Tests added or edited here that were not run:**
+  - In `cmd/lym`, `TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor` and `TestNetworkModule_EachConcernHasItsOwner`:
+    `lym gate test --tier 0 ./cmd/lym -- -run '^(TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor|TestNetworkModule_EachConcernHasItsOwner)$'`
+  - In `internal/gatecli`, `TestFarmLeaseFlowsOnOneLiveFarm`, `TestFarmListenerLifeCycle`,
+    `TestFarmWorktreeFlowsOnOneLiveFarm` and `TestPeerLinkFlows`:
+    `lym gate test --tier 1 ./internal/gatecli -- -run '^(TestFarmLeaseFlowsOnOneLiveFarm|TestFarmListenerLifeCycle|TestFarmWorktreeFlowsOnOneLiveFarm|TestPeerLinkFlows)$'`
 
 ## Merge danger
 
