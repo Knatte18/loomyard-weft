@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 8: lymnet, commands and tools
 
-`rewrite-part-8` · Task · enhancement · starting · Open-IDE
+`rewrite-part-8` · Task · enhancement · running · Preflight
 
 ## Paths
 
