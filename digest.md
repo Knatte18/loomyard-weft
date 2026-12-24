@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:42:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:42:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 rewrite-found-bugs
+
+- 12-24 23:42 board-write by ly:orch: changed T1 rewrite-found-bugs: released, status draft → none, because Small confirmed fixes, nothing left to decide; overlaps no running task
+- 12-24 23:42 board-write by ly:orch: created T1 rewrite-found-bugs (task), because The orch told the operator it would gather the faults the comment rewrite found in one small task; each was confirmed in the code
 
 ## T3 auto-mode-names
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
 - 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
 - 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
-
-## T1 rewrite-found-bugs
-
-- 12-24 23:42 board-write by ly:orch: created T1 rewrite-found-bugs (task), because The orch told the operator it would gather the faults the comment rewrite found in one small task; each was confirmed in the code
 
 ## repo-rewrite-scribe
 
