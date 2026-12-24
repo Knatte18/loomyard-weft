@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T10:27:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T10:34:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-trial-rest
+
+- 12-24 10:34 settle by ly:RELAY: started an answerer for question #11282 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
+- 12-23 20:13 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: released, status draft → none, because the operator: T2 starts once the deploy user note it waits on is closed, 2026-12-23
+- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: body, depends_on, parked, because the operator: T2 waits on the deploy user note, which replaces the park, 2026-12-23
+- 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
+- 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
 
 ## E3 peer-carried-far-followup-cff50d
 
@@ -138,15 +148,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:25 board-write by operator: replaced the decision record of T5 peer-join-and-roles
 - 12-23 17:25 settle by ly:orch: decision add: The farm keeps its check of the hub until D7 replaces it (plan review round 1, F2); Proved keys of unrecorded callers stay outside the cap, and the plan says so (plan review round 1, F8), because This record keeps the text of PATTERN-gate-farm in this part, and that entry has both machines approve the hub at every lease. D2 leaves the new check of the hubs the link names to D7, which is no leave to run without a check until then.; D4 already settles which keys go. A cap on proved keys would let a flood of callers push out the key of a real machine, which then needs lym peer forget by hand. Such a caller gains no entry, no run and no mail; what it can do is leave small files, and the plan must state that plainly in place of a bound that does not hold.
 - 12-23 17:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## rewrite-trial-rest
-
-- 12-23 20:13 run-start by ly:DOBBY: started the run's first pass
-- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: released, status draft → none, because the operator: T2 starts once the deploy user note it waits on is closed, 2026-12-23
-- 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: body, depends_on, parked, because the operator: T2 waits on the deploy user note, which replaces the park, 2026-12-23
-- 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
-- 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
 
 ## U2 deploy-for-rewrite-pilot
 
