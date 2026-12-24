@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:28:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:28:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 rewrite-pilot-2
+## rewrite-pilot-2
 
+- 12-24 13:28 run-start by ly:DOBBY: started the run's first pass
 - 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: released, status draft → none, because The operator said yes to starting the pilot on 2026-12-24; production lym eee484f0c holds 37802ef94, and no open task shares its paths
 - 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator lifted the park and said yes to starting the pilot on 2026-12-24
 - 12-24 13:19 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator wrote in chat on 2026-12-24: T1: Parker
