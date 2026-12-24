@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T10:49:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T10:50:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 approve-rewrite-short-round
@@ -706,6 +706,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 10:50 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-rewrite-short-round, because the note-to-task row gives the module the line's notes
 - 12-24 10:22 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T29 farm-starts-own-server: depends_on; changed T9 gate-no-go-package: depends_on; changed T11 action-landing-holds: depends_on; removed T28 peer-carried-farm-runs; removed T8 action-stop-and-report
 - 12-24 10:21 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 09:51 board-write by operator: changed T8 action-stop-and-report: depends_on; changed T3 raw-push-way-forward: depends_on; removed T7 action-runner
