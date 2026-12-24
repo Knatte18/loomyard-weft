@@ -51,7 +51,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `A [1]` | 33m<br>32m |  |
+| T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `A [1]` | 33m<br>33m |  |
 
 ### Layer A (2)
 
@@ -71,7 +71,7 @@ Owner `neve`
 | T9 | `draft` **Rewrite the comments of the repository, part 5: plans, gate slots, git and the orch**<br>• Every comment on Sonnet, each changed one read against the code; part 5 of 8<br>• `sampler: code_review false` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler |  |  |  | 0m<br>0m |  |
 | T10 | `draft` **Rewrite the comments of the repository, part 6: the other internal packages, a to l**<br>• Every comment on Sonnet, each changed one read against the code; part 6 of 8<br>• `sampler: code_review false` | [`rewrite-part-6`](design-rewrite-part-6.md) | sampler |  |  |  | 0m<br>0m |  |
 | T11 | `draft` **Rewrite the comments of the repository, part 7: the other internal packages, l to z**<br>• Every comment on Sonnet, each changed one read against the code; part 7 of 8<br>• `sampler: code_review false` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler |  |  |  | 0m<br>0m |  |
-| T12 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`rewrite-part-8`](design-rewrite-part-8.md) | sampler |  |  |  | 0m<br>0m |  |
+| T12 | `draft` **Rewrite the comments of the repository, part 8: lymnet, commands and tools**<br>• Every comment on Sonnet, each changed one read against the code; part 8 of 8<br>• `sampler: code_review false` | [`rewrite-part-8`](design-rewrite-part-8.md) | sampler |  |  |  | 0m<br>0m |  |
 
 ### Operator steps (1)
 
