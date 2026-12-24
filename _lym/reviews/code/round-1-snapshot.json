@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2f532461947ac24998ba638c269109d29c40a38b",
+  "added_decisions": [
+    {
+      "title": "No test seam: the task corrects comments only",
+      "digest": "d571cab7fad118e84360a16296415da4c7df883ba9f9930141e453456e1e6b6d"
+    }
+  ]
+}
