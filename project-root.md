@@ -17,17 +17,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | landing · Finalize | neve | `A [1]` | 5h<br>5h | fabric, batten, landing |
 | T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `A [1]` | 12m<br>11m |  |
 
-## Layer A (1)
+## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **A rewrite commits broken layout, and its leads copy every prompt out**<br>• lym rewrite check compares tokens only, so gofmt had to repair 7 files; shorter prompts would cut the leads cost | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid | T8 |  |  | 23m<br>12m | tools |
+| T6 | **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 23m<br>12m | weaver, desktop, parsers, fsutil |
 
-## Draft (2)
+## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | `draft` **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 23m<br>12m | weaver, desktop, parsers, fsutil |
 | T7 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T8<br>T4<br>T5<br>T6<br>T3 |  |  | 15m<br>11m | docs |
 
 ## Operator steps (1)
