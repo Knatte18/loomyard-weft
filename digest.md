@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T21:49:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T21:49:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## draft-after-start
 
+- 12-24 21:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 21:49 settle by arbiter: circling continue: Code-Bouncer round 1, because F5 is already asked for by the board entry: "In no case does the call answer ok while the run goes on", and a start that has not yet made its worktree may give way to the draft. The second claim at Worktree-Create runs before the worktree exists, so build the second choice of F5: the owner write with a Claim leaves a draft task unwritten and reports it, claimBoardEntry refuses the row naming the release as way forward, and the halted transition at Worktree-Create leaves that draft standing. A draft beam project is still claimed as before.
 - 12-24 14:50 run-start by ly:DOBBY: started the run's first pass
 - 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: released, status draft → none, because triage release of draft-after-start: a bug task with no feature label and no operator hold
