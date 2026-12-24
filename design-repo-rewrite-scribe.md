@@ -1,11 +1,64 @@
 # Rewrite the repository's comments and docs
 
-`repo-rewrite-scribe` · Task · enhancement · draft
+`repo-rewrite-scribe` · Task · enhancement, docs · draft
+
+Depends on: [`rewrite-pilot-2`](design-rewrite-pilot-2.md), [`peer-join-once`](design-peer-join-once.md), [`raw-push-way-forward`](design-raw-push-way-forward.md)
 
 ## Goal
 
 Rewrite this repository's docstrings, comments and doc files as a whole, to the writing rules of its skills.
-You are the coordinator: the operator works with you in this pane, and leads and workers do the rewriting.
+You are the coordinator: leads and workers do the rewriting.
 
 Read `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else; the path starts at the hub, the directory this worktree lies in.
-It is your whole instruction for the rewrite, and its first step is the agreement with the operator.
+It is your instruction for the rewrite, with the settings and exceptions below.
+
+## Settled with the operator
+
+These settle the spec's section 1. Ask about none of them again.
+The operator is away, so send a question to the orch by creel mail and go on with the areas it does not hold.
+
+- **Rounds:** `short`, then `long`, then `doc`.
+- **Models:** the defaults, with no `--model`, `--target` or `--rate`.
+- **Focus:** none beyond the skills.
+- **Not every fact has to be kept.** Set right by hand only false claims, and lost warnings with their reason.
+- **Leads:** four at once. Go up to six when the first hour shows no usage-limit or rate-limit error and the machine has memory to spare.
+
+Leave out of `short` and `long`:
+
+- test fixtures, and every `testdata` directory;
+- `docs/research` and `docs/benchmarks`, which are records;
+- `internal/weaverengine`, `internal/kwinplace`, `internal/yamlengine` and `internal/discussionparser`,
+  which the second pilot, `rewrite-pilot-2`, has rewritten in both rounds;
+- `internal/shuttleengine/send.go`, which the first pilot rewrote in both rounds.
+
+## Exceptions to the spec
+
+- `short` and `long` are piloted and approved, so skip section 2 for them.
+  Divide each over the whole repository, and start four leads at once from the first area on.
+- `lym rewrite check` does not see broken layout: in the pilot, 7 files passed it that gofmt had to repair.
+  Before you commit an area, run gofmt on its Go files, and read the diff of each file gofmt changed for an edited code line.
+- Nothing else is to land while you work, so the parent needs taking in only when it has moved.
+
+## The doc round
+
+It is not piloted, so its section 2 holds.
+Leave out `docs/research`, `docs/benchmarks` and `docs/quarry-holistic-fix-log.md`, which are records.
+Leave out `contracts/stencils`, `contracts/specs`, `contracts/orchrole` and `plugins` too: they instruct agents, so a change of wording can change behaviour.
+Run a pilot over a few files once `long` is committed, commit it, and mail the orch its commit and your findings.
+Start the rest of the round only when the orch passes on the operator's approval.
+
+## Usage limits
+
+When an agent meets a usage limit, start no new agent on that account and mail the orch at once: the operator can lift it.
+Never go over to an API key.
+Work already done stays: a block that passes its check is not run again.
+
+## What to report
+
+Mail the orch when the first hour is over, when each round is committed, and on anything that stops the leads.
+Give the areas done and left, the errors in the random samples by kind, any limit error, and the cost at list price.
+Put the same in the change description.
+
+The final gate asks for a lower recorded length in `cmd/lym/filelength_test.go` for each listed file that got shorter.
+Write the leads' lists of comments the code contradicts into one file, and mail the orch its path before the task ends.
+The task ends on the operator's word, which the orch passes on.
