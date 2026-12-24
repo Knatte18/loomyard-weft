@@ -2,8 +2,6 @@
 
 `fork-git-audit-by-result` · Task · bug, burler, stencil · starting · Worktree-Create
 
-Depends on: [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md)
-
 ## Seen
 
 A review round is thrown away and its run halts when the audit of a review fork's git commands cannot place one.
