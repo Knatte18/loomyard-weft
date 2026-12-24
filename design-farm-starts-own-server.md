@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-farm-starts-own-server.md)
 
-Depends on: [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md)
-
 Filed from the Sketch `peer-one-opt-in`.
 
 Takes: From peer-join-and-roles: the role, the release push over the link and the policy file. From peer-carried-farm-runs: farm connections that need no pairing and no sender's login.

@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-action-landing-holds.md)
 
-Depends on: [`action-stop-and-report`](design-action-stop-and-report.md)
-
 Filed from the Sketch `script-entries`.
 
 Takes: The kind and its rules from action-entry-kind, the start and the settling from action-runner, and lym action stop and replaces_lym from action-stop-and-report, which the docs describe. internal/landingshed reads no board itself and may not import internal/boardengine: the holds reach it as one more seam in its Deps, wired in internal/loomcli/landingdeps.go. A run that waits in Finalize counts as holding a run place today, so the held run is taken out of the count in internal/battencli/dobbyreads.go. A long wait can open a row-overrun stall today, so the hold joins DeclaredWait in internal/battencli/dobbynotice.go. internal/landingshed/finalize.go may only shrink.
