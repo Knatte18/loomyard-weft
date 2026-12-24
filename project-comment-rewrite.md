@@ -1,6 +1,6 @@
 # P2 Rewrite the comments and docs of the repository, two runs at a time
 
-Rendered 2026-12-24 22:51 UTC; every age below is as of then.
+Rendered 2026-12-24 22:52 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 7h · Owner `neve`
@@ -27,17 +27,12 @@ The doc round is split in two the same way. All are released, and each starts by
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T5 | **Rewrite the doc files outside docs/overview.md**<br>• Every doc file but the overview on Sonnet in one shot, on account B after rewrite-part-5<br>• `beam: land_notice on` | [`rewrite-docs-2`](design-rewrite-docs-2.md) | sampler | starting · Worktree-Create | neve |  | 23m<br>4m | docs |
 | T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | Sampler-Session | neve | `A [1]` | 8h<br>34m |  |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Rewrite the doc files outside docs/overview.md**<br>• Every doc file but the overview on Sonnet in one shot, on account B after rewrite-part-5<br>• `beam: land_notice on` | [`rewrite-docs-2`](design-rewrite-docs-2.md) | sampler |  | 1 |  | 22m<br>4m | docs |
 
 ## Layer A (1)
 
