@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:13:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:13:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## slack-only-answerable
-
-- 12-24 22:13 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: released, status draft → none, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: handle E4 → T1, kind note → task, recipe none → darn, status none → draft, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 22:13 board-write by ly:orch: changed E4 slack-only-answerable: body, parked, profile none → solid, touches, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 09:57 board-write by ly:orch: changed E4 slack-only-answerable: body, because the documentation check found no official field for a prompt source, only a variable for the connection
-- 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
-- 12-24 09:54 board-write by ly:orch: created E4 slack-only-answerable (note), because the operator asked for a parked enhancement note with the findings on what reaches Slack
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 22:13 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: T7 cannot run with a stop, since they sleep while it runs; the orch settles what comes up
 - 12-24 22:13 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC; its two packages are left to this task
 - 12-24 22:12 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: T7 waits for every other rewrite part anyway and can be released
 - 12-24 22:12 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, run_settings, because The operator, 2026-12-24: T7 waits for every other rewrite part anyway and can be released
@@ -36,6 +27,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
+
+## slack-only-answerable
+
+- 12-24 22:13 run-start by ly:DOBBY: started the run's first pass
+- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: released, status draft → none, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
+- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: handle E4 → T1, kind note → task, recipe none → darn, status none → draft, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
+- 12-24 22:13 board-write by ly:orch: changed E4 slack-only-answerable: body, parked, profile none → solid, touches, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
+- 12-24 09:57 board-write by ly:orch: changed E4 slack-only-answerable: body, because the documentation check found no official field for a prompt source, only a variable for the connection
+- 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
+- 12-24 09:54 board-write by ly:orch: created E4 slack-only-answerable (note), because the operator asked for a parked enhancement note with the findings on what reaches Slack
 
 ## T11 rewrite-part-7
 
