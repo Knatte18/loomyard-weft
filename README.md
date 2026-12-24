@@ -43,7 +43,7 @@ Six comment parts and two doc parts; one run at a time on each account
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | Code-Bouncer | neve | `B [2]` | 8h<br>30m |  |
+| T9 | **Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | Drift-Recheck | neve | `B [2]` | 8h<br>30m |  |
 | T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | Sampler-Session | neve | `A [1]` | 8h<br>30m |  |
 
 ### Layer A (2)
