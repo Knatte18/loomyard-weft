@@ -37,3 +37,9 @@ The operator approves a machine once, and everything after that happens by itsel
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-9bc47b -->
+- Ruled by arbiter on 2026-12-24, on finding F2, at round 1 at Code-Bouncer of run peer-join-once: Accept the gap and keep the code: on a WSL machine that awaits its Windows script, a join whose --farm-for or --trust-orch names a machine not linked yet records nothing, asks for no yes and names the same join as the step after the script, since PATTERN-peer-join forbids recording a bare name for a later exchange to fill; no Pattern-Departure trailer is needed, as this ruling explains the difference from the goal.
+<!-- /lym:ruling arbiter-r1-9bc47b -->
