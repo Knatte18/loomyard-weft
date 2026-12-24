@@ -1,0 +1,16 @@
+{
+  "slug": "action-runner",
+  "handle": "T7",
+  "title": "The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a6ede866190f163d2a1314d6761ab713727111d2",
+  "landing_time": "2026-12-24T09:47:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
