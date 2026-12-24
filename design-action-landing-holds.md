@@ -1,6 +1,6 @@
 # An action holds named tasks before they land, and the docs of actions as a whole
 
-`action-landing-holds` · Task · feature, landing, board, batten, loom, config, testkit, pattern, docs · running · Drift-Recheck
+`action-landing-holds` · Task · feature, landing, board, batten, loom, config, testkit, pattern, docs · running · Describe
 
 Decision record: [Sketch](decision-action-landing-holds.md)
 
