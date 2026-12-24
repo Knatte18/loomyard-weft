@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:17:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:18:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 23:18 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because It starts now; its body says how it handles what slack-only-answerable changes.
 - 12-24 23:17 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The overview and two packages need not wait for slack-only-answerable, so the run can start now and take the two shared packages once that has landed.
 - 12-24 23:14 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-docs-2 has landed: the table says so, and the overview section it removed is gone.
 - 12-24 23:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator approved on 2026-12-25 running the overview beside the package rounds, since they share no file; rewrite-docs-2 removes the sandbox suites and their overview section.
