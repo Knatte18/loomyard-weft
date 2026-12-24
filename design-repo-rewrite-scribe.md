@@ -9,6 +9,19 @@ Depends on: [`rewrite-part-1`](design-rewrite-part-1.md), [`wsl-lan-announce`](d
 This task stays a draft until the operator says when it starts.
 No offer or empty queue releases it.
 
+## What is rewritten
+
+This table is the one record of how far the rewrite has come. The orch updates it when a part is released and when it lands.
+A part counts as done only once it has landed; everything not named here is left.
+
+| Part | Paths | Rounds | State |
+| --- | --- | --- | --- |
+| First pilot | `internal/shuttleengine/send.go` | `short`, `long` | landed, `37802ef94` |
+| First pilot, one round only, so taken again | `internal/termwindow`, `internal/friction`, `internal/state`, and single files of `internal/hubevents`, `internal/mergeresolve` and `internal/reedengine` | one | landed, `37802ef94` |
+| `rewrite-pilot-2` | `internal/weaverengine`, `internal/kwinplace`, `internal/yamlengine`, `internal/discussionparser` | `short`, `long` | landed, `1efd3d887` |
+| `rewrite-part-1` | `internal/gatecli`, `internal/boardengine`, `internal/boardcli`, `internal/creelengine`, `internal/creelcli`, `internal/slackengine`, `internal/reportengine`, `internal/driftengine` | `short`, `long` | released, not landed |
+| Doc files | none yet | `doc` | not started |
+
 ## Goal
 
 Rewrite this repository's docstrings, comments and doc files as a whole, to the writing rules of its skills.
@@ -32,11 +45,7 @@ Leave out of `short` and `long`:
 
 - test fixtures, and every `testdata` directory;
 - `docs/research` and `docs/benchmarks`, which are records;
-- `internal/weaverengine`, `internal/kwinplace`, `internal/yamlengine` and `internal/discussionparser`,
-  which the second pilot, `rewrite-pilot-2`, has rewritten in both rounds;
-- the eight packages the task `rewrite-part-1` takes: `internal/gatecli`, `internal/boardengine`, `internal/boardcli`, `internal/creelengine`,
-  `internal/creelcli`, `internal/slackengine`, `internal/reportengine` and `internal/driftengine`;
-- `internal/shuttleengine/send.go`, which the first pilot rewrote in both rounds.
+- every path the table above gives both `short` and `long`.
 
 ## Exceptions to the spec
 
