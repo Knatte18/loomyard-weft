@@ -1,0 +1,553 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 2a9fe0e50..5c87cb479 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -199,7 +199,7 @@ It carries that run from the green record when no commit landed between,
+ and over a fix or a moved parent that changed inert files alone.
+ It runs whole again after a fix or a moved parent changed any other file.
+ When the hub sets `gate.inert_paths` and every file the branch changed matches them, the Finalize gate runs no tier,
+-except a tier with `carry: false`, which always runs whole.
++except a tier with `carry: false`, which runs whole unless the repository holds no code yet.
+ 
+ ## A timing tier
+ 
+@@ -231,8 +231,9 @@ Run it only through a direct call, which passes `--wait` so it runs its drain in
+ lym gate test --wait --tier 2 -- <benchmark arguments>
+ ```
+ 
+-Three paths still skip or narrow a `carry: false` tier:
+-a verify site's verified-tree record, explicit targets, and a listed tier whose `covers` names it.
++These still skip or narrow a `carry: false` tier:
++a verify site's verified-tree record, explicit targets, a listed tier whose `covers` names it,
++and a repository that holds no code yet, for a tier whose command takes targets.
+ So keep the tier out of darn's gate keys and out of every tier's `covers`, and never run it through a verify site.
+ 
+ ## Refusing raw test runs
+diff --git a/docs/languages.md b/docs/languages.md
+index caf3b40fd..3dc5496b0 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -16,6 +16,8 @@ Every extension is a dot followed by lowercase letters and digits.
+ The `files` group:
+ 
+ - `source_extensions` are the extensions of the language's source files; no two rows share one.
++- `runner_extensions` are the extensions of the other files the language's test runners run, such as `.js` for TypeScript.
++  A repository that holds no file of either list has no code to test, so a gate tier that takes targets runs nothing there.
+ - `fixture_dirs` are the directories whose files tests read by path.
+ - `tool_paths` are the directories the language's tools leave that no test reads, such as a venv or a cache.
+ - `shell_guard_extensions` are the extensions of the files the shell guard refuses a shell write to.
+diff --git a/docs/overview.md b/docs/overview.md
+index a9456a96b..d7129c63f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1405,8 +1405,10 @@ User-facing modules each get one `lym <module>` namespace:
+   and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record,
+   and once per call on the farm, as the first command of the call's first such tier run sent there, whose built tree the farm keeps for the call's later runs.
+   A build on this machine that crashes runs once more.
++  A repository that holds no code of the hub's language yet gives a tier nothing to run, so the tier passes and says so.
+   `gate.inert_paths` makes a diff of files no test reads run no tier,
+-  and a tier with `carry: false` runs whole under every scope form but explicit targets and never carries.
++  and a tier with `carry: false` runs whole under every scope form but explicit targets, bar in a repository with no code,
++  and never carries.
+   `gate.risk` ranks a task's change by the paths it touches:
+   a high-risk change widens the scope-`own` keys to the packages that depend on it,
+   a low-risk change narrows the scope-`diff` keys to the changed packages alone,
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 44cc95382..7af548c88 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -66,6 +66,7 @@
+ // It runs the tier whole when the task's change touches a file a pattern matches, and runs no test of it otherwise.
+ // A change that cannot be read runs it whole, and a key of scope `all` or explicit targets run it as any other tier.
+ // Under `--no-carry` or a tier's `carry: false`, a key of scope `card`, `diff` or `own` runs it whole on any change.
++// A repository with no code is the exception.
+ // A key of scope `marked` runs only the tests marked for it, as the Held tests section says.
+ // Explicit `<targets>` beside `--gate` replace the key's scope, bar a key of scope `marked`, whose call they narrow.
+ // Each run record carries the key as `gate_key`.
+@@ -265,6 +266,7 @@
+ // An empty scope, such as a diff of Markdown files only, runs no listed tier's command, bar a tier with `carry: false`:
+ // each other listed tier passes with zero discovered and takes no slot, and only the guard step runs.
+ // A tier with `carry: false` runs whole over its `all_targets` under every scope form but explicit targets.
++// A repository with no code is the exception.
+ // The import graph cannot see everything a narrower run skips, such as `go build ./...`;
+ // the whole runs at `final` and `landing` cover that.
+ // A landing gate that a `--tier0-base` call narrows lacks that cover.
+@@ -341,6 +343,28 @@
+ // It sends a session that is not the prime to its parent, reporting status: FAILED and naming `gate.tiers.tier0`.
+ // Such a session runs no test any other way.
+ //
++// # A repository with no code
++//
++// A repository that holds no code of the hub's language yet has nothing to test,
++// and a runner such as `go vet ./...` fails there.
++// A tier whose command takes targets then runs no command and no shared build, a tier with `carry: false` included.
++// It passes with a stderr line that says so.
++// `langtable.Row.IsCodeFile` tells a code file by the row's extensions, and a row with no source extension never applies.
++// Both the working tree, untracked files included, and the commit the change starts from must hold none.
++// That commit is `--base`'s, else the merge base with the parent branch, else HEAD.
++// So the call that tests the removal of the last code file still runs its tiers, and fails where the runner does.
++// These run as in any other repository:
++// explicit targets, a key of scope `marked`, a `--card` scope that names packages, and a command that takes no targets.
++// Bound: a repository whose only code files are ones its runner leaves out still runs its tiers.
++// Bound: the listings show no ignored file and nothing inside a git submodule,
++// so a repository whose only code stands there passes such a tier.
++// Bound: a file under a directory named like one of the row's fixture or tool directories is no code file.
++// Code only there, such as `src/coverage` under `typescript` or `crates/target` under `rust`, passes such a tier.
++// Bound: a tier whose command runs another language's tests than the hub's row passes too, if it takes targets.
++// Bound: only a `go` card scope names packages here.
++// Under another scoper a `--card` call can pass when the source its card names was not written.
++// Bound: with no parent branch, a removal that is already committed is not seen.
++//
+ // # Inert paths
+ //
+ // A hub's `gate.inert_paths` lists the patterns of files no test reads, and `gateslot.Config.Inert` is the one matcher.
+@@ -368,7 +392,7 @@
+ // A hub's `gate.build` declares a shell command, run once per call here, that `shared_build: true` tiers depend on.
+ // The first such tier in plan order whose run takes slots runs it inside its slots, before its own command.
+ // A call whose opted-in tiers are all carried or empty runs no build; a `carry: false` tier runs it before its command.
+-// A `shared_build` tier with no invocation takes its slots only to run the build,
++// A `shared_build` tier with no invocation, bar in a repository with no code, takes its slots only to run the build,
+ // so a compile break still fails the gate.
+ // The command runs in the build's `dir` with the call's environment plus the build's `env`.
+ // The words after `--` never reach it.
+diff --git a/internal/gatecli/nocode.go b/internal/gatecli/nocode.go
+new file mode 100644
+index 000000000..049111aff
+--- /dev/null
++++ b/internal/gatecli/nocode.go
+@@ -0,0 +1,83 @@
++// nocode.go finds a repository that holds no code of the hub's language yet, whose tiers have nothing to run.
++
++package gatecli
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// withoutCode returns sc with noCode set and no guard test when the repository of request holds no code to test.
++// A scope of explicit targets and a marked scope are returned as they are, since each names tests that must exist.
++// So is a card scope that names packages.
++func withoutCode(cfg gateslot.Config, location *lymcwd.Location, request testRequest, sc scope) scope {
++	namesTests := sc.form == scopeTargets || sc.form == scopeMarked || sc.form == scopeCard && len(sc.modules) > 0
++	if namesTests || !lacksCode(cfg.Language(), location, request) {
++		return sc
++	}
++	sc.noCode = true
++	sc.guards = map[int]map[string][]string{}
++	return sc
++}
++
++// lacksCode reports whether neither the working tree nor the commit the change starts from holds a code file of row.
++// Untracked files count as the working tree's, and ignored ones do not.
++// So a change that removes the last code file reports false.
++// A row that names no source extension, and a listing that cannot be read, report false too.
++func lacksCode(row langtable.Row, location *lymcwd.Location, request testRequest) bool {
++	if len(row.Files.SourceExtensions) == 0 {
++		return false
++	}
++	repo := gitrepo.New(request.root)
++	// The tracked files alone settle nearly every repository, so the untracked ones are listed second.
++	for _, query := range []gitrepo.FileQuery{{Tracked: true}, {Untracked: true}} {
++		paths, err := repo.Files(query)
++		if err != nil {
++			logger.Warn("gate test: could not list the worktree's files, so the tiers run as if it holds code", "root", request.root, "cause", err)
++			return false
++		}
++		if slices.ContainsFunc(paths, row.IsCodeFile) {
++			return false
++		}
++	}
++	base, err := changeStart(location, request)
++	if err != nil {
++		logger.Warn("gate test: could not read the commit the change starts from, so the tiers run as if the repository holds code", "cause", err)
++		return false
++	}
++	files, err := repo.TreeFiles(base)
++	if err != nil {
++		logger.Warn("gate test: could not list the files the change starts from, so the tiers run as if the repository holds code", "base", base, "cause", err)
++		return false
++	}
++	return !slices.ContainsFunc(files, func(file gitrepo.TreeFile) bool { return row.IsCodeFile(file.Path) })
++}
++
++// changeStart returns the revision the change under test starts from:
++// the call's own base, else the merge base with the parent branch, else HEAD for a worktree with no parent branch.
++func changeStart(location *lymcwd.Location, request testRequest) (string, error) {
++	if request.base != "" {
++		return request.base, nil
++	}
++	base, ok, err := parentMergeBase(location)
++	if err != nil {
++		return "", err
++	}
++	if !ok {
++		return "HEAD", nil
++	}
++	return base, nil
++}
++
++// noCodeLine returns the line saying that tier number has nothing to run in a repository with no code of row.
++func noCodeLine(row langtable.Row, number int) string {
++	extensions := strings.Join(slices.Concat(row.Files.SourceExtensions, row.Files.RunnerExtensions), ", ")
++	return fmt.Sprintf("gate test: the repository holds no %s code (%s), so %s has nothing to run", row.Name, extensions, tierName(number))
++}
+diff --git a/internal/gatecli/rig_test.go b/internal/gatecli/rig_test.go
+index 540cb75d2..207f56aaa 100644
+--- a/internal/gatecli/rig_test.go
++++ b/internal/gatecli/rig_test.go
+@@ -531,7 +531,7 @@ func (f *scopesHub) step(t *testing.T, name string, body func(t *testing.T)) {
+ // reset returns the hub to its seed state.
+ // Both worktrees are at the seed commit and clean, with no green record and the go-scoper config.
+ // The card plan is in the pair and none is in the prime.
+-// A step changes the prime only through commitOnPrime and editPrime, which tell reset to restore it.
++// A step that changes the prime sets primeChanged, which commitOnPrime and editPrime do themselves.
+ func (f *scopesHub) reset(t *testing.T) {
+ 	t.Helper()
+ 	changed := []string{f.pair}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index a9363921b..f19c8937e 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -165,6 +165,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if nestedNotes.Len() > 0 {
+ 		printLine(request.stderr, strings.TrimSuffix(nestedNotes.String(), "\n"))
+ 	}
++	sc = withoutCode(cfg, location, request, sc)
+ 
+ 	// The guard groups come from the scan's tiers, so the scan runs before the plan.
+ 	if (request.guards || sc.guardStep) && cfg.GoExtras() && sc.guards == nil {
+@@ -639,7 +640,10 @@ func (e *execution) runListed(run tierRun) runEnd {
+ 		return e.reportBlocked(run)
+ 	}
+ 	if len(run.invocations) == 0 && !run.buildOnly {
+-		printLine(e.request.stderr, fmt.Sprintf("gate test: the scope is empty, so %s runs no command", tierName(run.number)))
++		// A tier with no code to test already has its own line.
++		if !run.noCode {
++			printLine(e.request.stderr, fmt.Sprintf("gate test: the scope is empty, so %s runs no command", tierName(run.number)))
++		}
+ 		return e.runWithSlots(run, true, nil, func(env []string, _ slotWait) tierResult {
+ 			return runTier(e.ctx, e.out, run, env, e.request)
+ 		})
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 1d17eca69..246e5a833 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -121,6 +121,8 @@ type scope struct {
+ 	// unrunNested maps a tier's dir to the worktree-relative directories of the modules nested in its module.
+ 	// It holds them when the scoper runs none of them, so a run that reaches one names it on stderr.
+ 	unrunNested map[string][]string
++	// noCode means the repository holds no code to test, so a tier whose command takes targets runs nothing.
++	noCode bool
+ }
+ 
+ // forTier returns s with the narrowing of tier number in place of its own whole, modules, noTests and skip.
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index f90d82769..9acdb8b63 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -132,6 +132,40 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		f.requireFree(t)
+ 	})
+ 
++	f.step(t, "a key of scope all runs no command in a repository with no code, and runs whole over the removal of the last package, a first package and a named target", func(t *testing.T) {
++		f.writeGates(t, "go", nil)
++		gitkit.Git(t, f.pair, "rm", "-r", "-q", "lib", "user", "other", "guardpkg", "watched", "nested")
++		gitkit.Git(t, f.pair, "commit", "-q", "-m", "remove every package")
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "finalize"), []string{"./..."})
++
++		// Once the parent branch holds no package either, the change removes none.
++		f.primeChanged = true
++		gitkit.Git(t, f.prime, "merge", "--ff-only", "-q", gitkit.RevParse(t, f.pair, "HEAD"))
++		f.edit(t, "docs/note.md", "a note in a repository with no package\n")
++		for scoper, want := range map[string]string{
++			"go":     "gate test: the repository holds no go code (.go), so tier0 has nothing to run\n",
++			"python": "gate test: the repository holds no python code (.py), so tier0 has nothing to run\n",
++		} {
++			f.writeGates(t, scoper, nil)
++			g := f.gate(t, f.pair, nil, "--gate", "finalize")
++			f.wantArgs(t, g)
++			if run, _ := runRecordOf(t, g.stdout.String(), 0); run.Discovered != 0 || run.ExitCode != 0 || !strings.Contains(g.stdout.String(), want) {
++				t.Errorf("tier0 run record = %+v, stdout %q; want an empty pass and the line %q", run, g.stdout.String(), want)
++			}
++			if strings.Contains(g.stdout.String(), "the scope is empty") {
++				t.Errorf("stdout = %q; want no empty-scope line beside the no-code line", g.stdout.String())
++			}
++		}
++
++		f.writeGates(t, "go", nil)
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "finalize", "./lib"), []string{"./lib"})
++		// A card names packages that must exist, so its call runs them before they are written.
++		f.removeGreen(t)
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "card", "--card", "1"), []string{"./lib", "./nested"})
++		plankit.WriteTree(t, f.pair, map[string]string{"lib/lib.go": "package lib\n"})
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "finalize"), []string{"./..."})
++	})
++
+ 	f.step(t, "a key of scope all runs whole and names why when the parent branch's merge base cannot be read", func(t *testing.T) {
+ 		f.writeInert(t, "go", nil)
+ 		recorded, found, err := fabricengine.ReadOriginFor(f.hub.Location, hubforge.TemplatePairSlug)
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index dac420264..f86174794 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -630,6 +630,8 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 			cfg["gates"] = map[string]any{"finalize": map[string]any{"tiers": []int{0, 2}, "scope": "all"}}
+ 		}))
+ 		t.Cleanup(func() { f.makeDirty(t) })
++		// A repository with no Go file would leave tier0 nothing to run.
++		gitkit.CommitFile(t, f.prime, "code/code.go", "package code\n", "add a package")
+ 		f.clean(t)
+ 		pass := func(t *testing.T) *runningGate {
+ 			t.Helper()
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index da2fca8b5..26d81a7ed 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -65,6 +65,8 @@ type tierRun struct {
+ 	vetStep bool
+ 	// buildOnly marks a shared_build tier whose share selected no test: it runs only the build step.
+ 	buildOnly bool
++	// noCode marks a tier with no invocation because the repository holds no code to test.
++	noCode bool
+ 	// skip names the `//lym:watch` and held tests whose `-skip` filter args carries, so the empty-tier check discounts them.
+ 	skip []string
+ 	// held names the `//lym:only` tests of skip that the call's key holds back, sorted; empty when none is skipped so.
+@@ -140,6 +142,7 @@ func filterInPlaceOfTargets(numbers []int, tiers map[int]gateslot.Tier) string {
+ // A tier that a scope selecting no test runs whole is named on request.stderr when it has one.
+ // So is a tier whose command holds neither {targets} nor {test_targets}, which runs whole over any scope;
+ // that line prints only once no refusal can follow.
++// Under sc.noCode a tier whose command takes targets makes no invocation and no build, and a line there says so.
+ // A call in a checkout of a base runs no shared build unless the hub's language row sets red_first_shared_build.
+ // It refuses explicit targets that no kept tier's command takes, since such a call runs none of the tests named.
+ // It refuses words after `--` that end in `--filter`, which has no expression to take.
+@@ -206,6 +209,11 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 			return nil, errors.New(refusal)
+ 		}
+ 		share := sc.forTier(number)
++		share.noCode = share.noCode && gateslot.HoldsTargets(tier.Command)
++		if share.noCode {
++			share.noTests = false
++			printLine(request.stderr, noCodeLine(cfg.Language(), number))
++		}
+ 		if share.noTests && !tier.SharedBuild {
+ 			printLine(request.stderr, fmt.Sprintf("gate test: the scope selected no %s, so %s runs whole", cfg.Language().Gate.TestUnit, tierName(number)))
+ 		}
+@@ -225,6 +233,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 			junitFile:    request.junitFile,
+ 			buildOnly:    tier.SharedBuild && share.noTests && len(invocations) == 0,
+ 			coveredTiers: coveredTiers[number],
++			noCode:       share.noCode,
+ 		}
+ 		var watched []string
+ 		if !share.whole {
+@@ -362,6 +371,7 @@ func watchSkipArgs(names []string) []string {
+ // A command holding neither {targets} nor {test_targets} runs once, whole.
+ // It does so under explicit targets and under a non-empty narrower scope.
+ // A marked scope makes none, whatever the tier's settings, since only its guard step runs tests.
++// Neither does a scope with noCode set, bar one of explicit targets.
+ func scopeInvocations(tier gateslot.Tier, request testRequest, sc scope) (invocations []invocation, ignoresTargets bool) {
+ 	runsWhole := []invocation{{dir: tier.Dir, targets: strings.Fields(tier.AllTargets)}}
+ 	if gateslot.HoldsTargets(tier.Command) {
+@@ -388,6 +398,8 @@ func scopeInvocations(tier gateslot.Tier, request testRequest, sc scope) (invoca
+ 			invocations = append(invocations, invocation{dir: module.dir, targets: module.targets})
+ 		}
+ 		return invocations, !gateslot.HoldsTargets(tier.Command)
++	case sc.noCode:
++		return nil, false
+ 	case sc.whole, tier.NoCarry:
+ 		return runsWhole, false
+ 	case sc.noTests && tier.SharedBuild:
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index e10c18119..1efab827a 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -354,6 +354,25 @@ func TestPlanTierRuns(t *testing.T) {
+ 			scope: scope{form: scopeComputed, guardStep: true, guardDir: ".", guards: tier1Guards},
+ 			want:  []string{"tier0 computed none", "tier1 guard dir=. guard"},
+ 		},
++		{
++			name: "a repository with no code runs neither the command nor the build of a tier that takes targets, a carry: false one included",
++			mutate: func(cfg *gateslot.Config) {
++				noCarry(cfg)
++				cfg.Scoper = "typescript"
++				t0 := cfg.Tiers["tier0"]
++				t0.SharedBuild = true
++				cfg.Tiers["tier0"] = t0
++			},
++			scope:      scope{form: scopeComputed, tiers: map[int]tierScope{0: {noTests: true}}, noCode: true},
++			want:       []string{"tier0 computed none"},
++			wantStderr: "gate test: the repository holds no typescript code (.ts, .tsx, .mts, .cts, .js, .jsx, .mjs, .cjs), so tier0 has nothing to run\n",
++		},
++		{
++			name:   "a repository with no code still runs a command that takes no targets",
++			mutate: wholeTier0,
++			scope:  scope{form: scopeAll, whole: true, noCode: true},
++			want:   []string{"tier0 all dir=. ./..."},
++		},
+ 		{
+ 			name:  "a whole fallback runs the tier whole and still plans the guard group",
+ 			scope: scope{form: scopeComputed, whole: true, guardStep: true, guardDir: ".", guards: tier1Guards},
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 57d09a055..09cd94e60 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -364,6 +364,8 @@ var placeholderPattern = regexp.MustCompile(`\{[^{}]*\}`)
+ type Files struct {
+ 	// SourceExtensions are the extensions of the language's source files; no two rows share one.
+ 	SourceExtensions []string `yaml:"source_extensions"`
++	// RunnerExtensions are the extensions of the other files the language's test runners run, such as a .js test file.
++	RunnerExtensions []string `yaml:"runner_extensions"`
+ 	// FixtureDirs are the names of directories whose files tests read by path.
+ 	FixtureDirs []string `yaml:"fixture_dirs"`
+ 	// ToolPaths are the names of the directories the language's tools leave that no test reads, such as a venv or a cache.
+@@ -490,6 +492,15 @@ func (r Row) NamesTestFile(p string) bool {
+ 		slices.ContainsFunc(r.Plan.TestFiles.NamePrefixes, func(prefix string) bool { return strings.HasPrefix(base, prefix) })
+ }
+ 
++// IsCodeFile reports whether p, a slash-separated repository-relative path, has a source or runner extension of the row.
++// A file under one of the row's fixture or tool directories is none.
++func (r Row) IsCodeFile(p string) bool {
++	return slices.Contains(slices.Concat(r.Files.SourceExtensions, r.Files.RunnerExtensions), path.Ext(p)) &&
++		!slices.ContainsFunc(strings.Split(path.Dir(p), "/"), func(dir string) bool {
++			return slices.Contains(r.Files.FixtureDirs, dir) || slices.Contains(r.Files.ToolPaths, dir)
++		})
++}
++
+ // hasSuffixIn reports whether name ends in one of suffixes.
+ func hasSuffixIn(name string, suffixes []string) bool {
+ 	return slices.ContainsFunc(suffixes, func(suffix string) bool { return strings.HasSuffix(name, suffix) })
+@@ -783,7 +794,7 @@ func parseRow(spelled rowFile) (Row, error) {
+ 	refusal := func(format string, args ...any) error {
+ 		return fmt.Errorf("language table: row %q: "+format, append([]any{spelled.Name}, args...)...)
+ 	}
+-	extensions := slices.Concat(spelled.Files.SourceExtensions, spelled.Files.ShellGuardExtensions, spelled.Files.BuildConfig.Extensions)
++	extensions := slices.Concat(spelled.Files.SourceExtensions, spelled.Files.RunnerExtensions, spelled.Files.ShellGuardExtensions, spelled.Files.BuildConfig.Extensions)
+ 	if spelled.Gate.Narrowing != nil {
+ 		extensions = append(extensions, spelled.Gate.Narrowing.Extension)
+ 	}
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 9ac9ef853..c2c4ea8e3 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -61,8 +61,13 @@ func TestShipped_RowsKeepTheGateFactsOfEachLanguage(t *testing.T) {
+ func TestShipped_FilesFactsFeedTheSitesThatReadEveryRow(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	var shellGuard, buildNames, buildExtensions []string
++	var shellGuard, buildNames, buildExtensions, codeFiles []string
+ 	for _, row := range langtable.Shipped().Rows() {
++		for _, file := range []string{"a.go", "testdata/a.go", "a.cs", "a.fs", "a.py", ".venv/lib/a.py", "a.ts", "a.js", "node_modules/a/a.js", "a.rs", "a.md"} {
++			if row.IsCodeFile(file) {
++				codeFiles = append(codeFiles, row.Name+" "+file)
++			}
++		}
+ 		shellGuard = append(shellGuard, row.Files.ShellGuardExtensions...)
+ 		buildNames = append(buildNames, row.Files.BuildConfig.BaseNames...)
+ 		buildExtensions = append(buildExtensions, row.Files.BuildConfig.Extensions...)
+@@ -75,6 +80,7 @@ func TestShipped_FilesFactsFeedTheSitesThatReadEveryRow(t *testing.T) {
+ 		{"build config base names", buildNames, []string{
+ 			"go.mod", "go.sum", "go.work", "package.json", "package-lock.json", "tsconfig.json", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml",
+ 		}},
++		{"code files", codeFiles, []string{"go a.go", "dotnet a.cs", "dotnet a.fs", "python a.py", "typescript a.ts", "typescript a.js", "rust a.rs"}},
+ 		{"build config extensions", buildExtensions, []string{".csproj", ".sln", ".props", ".targets"}},
+ 		{"source extensions of go-packages", langtable.Shipped().SourceExtensionsOf(langtable.ScopeGoPackages), []string{".go"}},
+ 	}
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 22e14ad53..4973eec8c 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -13,6 +13,7 @@ languages:
+   - name: go
+     files:
+       source_extensions: [.go]
++      runner_extensions: []
+       fixture_dirs: [testdata]
+       tool_paths: []
+       shell_guard_extensions: [.go, .mod, .sum]
+@@ -66,6 +67,7 @@ languages:
+   - name: none
+     files:
+       source_extensions: []
++      runner_extensions: []
+       fixture_dirs: []
+       tool_paths: []
+       shell_guard_extensions: []
+@@ -88,6 +90,8 @@ languages:
+   - name: dotnet
+     files:
+       source_extensions: [.cs]
++      # dotnet test runs an F# or Visual Basic test project too.
++      runner_extensions: [.fs, .vb]
+       fixture_dirs: []
+       tool_paths: []
+       shell_guard_extensions: [.cs, .csproj, .sln, .props, .targets]
+@@ -153,6 +157,7 @@ languages:
+   - name: python
+     files:
+       source_extensions: [.py]
++      runner_extensions: []
+       fixture_dirs: []
+       tool_paths: [.venv, __pycache__, .pytest_cache]
+       shell_guard_extensions: [.py]
+@@ -239,6 +244,8 @@ languages:
+     files:
+       # The four extensions quarry's TypeScript alphabet parses; a .d.ts file is a .ts file.
+       source_extensions: [.ts, .tsx, .mts, .cts]
++      # vitest runs a JavaScript test file too.
++      runner_extensions: [.js, .jsx, .mjs, .cjs]
+       fixture_dirs: []
+       # vitest's reporters write under .vitest by default, and its cache lies under node_modules/.vite.
+       tool_paths: [node_modules, coverage, .vitest]
+@@ -331,6 +338,7 @@ languages:
+   - name: rust
+     files:
+       source_extensions: [.rs]
++      runner_extensions: []
+       fixture_dirs: []
+       # cargo's build directory, which no test reads.
+       tool_paths: [target]
+diff --git a/internal/langtable/literalscan_enforcement_test.go b/internal/langtable/literalscan_enforcement_test.go
+index 8284b24cb..c3ab8684f 100644
+--- a/internal/langtable/literalscan_enforcement_test.go
++++ b/internal/langtable/literalscan_enforcement_test.go
+@@ -52,14 +52,17 @@ var literalExemptions = []scankit.Entry{
+ 	{Key: "internal/testkit/", Why: "test support"},
+ 
+ 	{Key: "internal/testcover/", Why: "the per-test coverage of cmd/testtiming, which runs only on lym's own repository"},
++
++	{Key: "internal/hubview/server.go", Why: "its .js is the content type key of a static file"},
+ }
+ 
+ // rowLiterals returns every file-name fact of table's rows a literal may copy:
+-// the source and shell guard extensions, and the build configuration base names and extensions.
++// the source, runner and shell guard extensions, and the build configuration base names and extensions.
+ func rowLiterals(table langtable.Table) []string {
+ 	var literals []string
+ 	for _, row := range table.Rows() {
+ 		literals = append(literals, row.Files.SourceExtensions...)
++		literals = append(literals, row.Files.RunnerExtensions...)
+ 		literals = append(literals, row.Files.ShellGuardExtensions...)
+ 		literals = append(literals, row.Files.BuildConfig.BaseNames...)
+ 		literals = append(literals, row.Files.BuildConfig.Extensions...)
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index 43b31d5ee..dfa80ac1a 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -56,7 +56,8 @@ Rule: Code that a row cannot say as data sits behind a kind the row names, and a
+ Rule: A row's file-name facts are spelled only in the table and in the code behind its kinds.
+ 
+ - A tier0 scan fails on a string literal, in a non-test Go file under `internal/` or `cmd/`, equal to a row's source extension,
+-  shell guard extension, or build configuration base name or extension, such as `".go"`, `".cs"` or `"go.mod"`.
++  runner extension, shell guard extension, or build configuration base name or extension,
++  such as `".go"`, `".cs"` or `"go.mod"`.
+ - It matches whole literals only, and it scans no row name.
+ - Its exempt set, each entry listed by path in the test, is each file that holds a registry entry or implements a kind,
+   the packages that implement a scope kind, `internal/testkit/`, and lym's own Go tooling that runs only on lym's own repository;
