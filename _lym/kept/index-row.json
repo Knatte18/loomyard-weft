@@ -1,0 +1,18 @@
+{
+  "slug": "peer-carried-farm-runs",
+  "handle": "T28",
+  "title": "Peer services carry every gate run over one proven connection, and a farm serves with swap on",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e23122cbec35e5e6fc74e300f4b206daa790ddb1",
+  "landing_time": "2026-12-24T09:56:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
