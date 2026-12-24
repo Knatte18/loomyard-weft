@@ -137,8 +137,8 @@ Send any other question to the orch by creel mail, and go on with the areas it d
 - **Not every fact has to be kept, and small errors in comments are accepted** (operator, 2026-12-24).
   Sonnet rewrites in one shot: no block gets a reviewer, also where its `review` is not null, and nothing reads the comments afterwards.
   Leave a comment the code contradicts as it is.
-- **Leads:** at most three at once, since another part runs on the other account and agents at once are limited.
-  Go down when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
+- **Leads:** six at once, from the first area on (operator, 2026-12-24).
+  Go down to three when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
 - **Focus:** these three lines, word for word, in every worker's prompt:
   - `Where a rule has you leave out how a function fails, leave the sentence out: never turn "refuses X" into "the caller must" or "never".`
   - `Keep each qualifier that limits a claim to one case.`
