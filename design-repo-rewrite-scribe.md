@@ -6,8 +6,7 @@ Depends on: [`rewrite-part-3`](design-rewrite-part-3.md), [`rewrite-part-4`](des
 
 ## Operator decision (2026-12-24)
 
-This task stays a draft until the operator says when it starts.
-No offer or empty queue releases it.
+This task is released and waits, through its `depends_on`, for every other part of the rewrite to land.
 
 ## What is rewritten
 
@@ -45,13 +44,15 @@ Send any other question to the orch by creel mail, and go on with the areas it d
 - **Model:** Sonnet for everything (2026-12-24). Give `divide` `--model 'sonnet[medium]' --target 120000 --rate 2.5` for `short` and `long`,
   and the defaults for `doc`.
 - **Focus:** none beyond the skills.
-- **Not every fact has to be kept.** Set right by hand only false claims, and lost warnings with their reason.
-- **Your own context:** you only organise. Start leads and checkers, commit each area, keep the tally and mail the orch.
-  When a lead ends, a fresh checker on `sonnet[medium]`, one per area, does everything between the lead's report and your commit:
-  gofmt and its diff, the readers, checking their findings against the code, and the corrections.
-  It writes the details to a file under `.scratch/rewrite/` and answers you in at most ten lines.
-  Read no source file, diff or full report yourself, except for a point a checker could not settle.
-- **Leads:** four at once. Go up to six when the first hour shows no usage-limit or rate-limit error and the machine has memory to spare.
+- **Not every fact has to be kept, and small errors are accepted.** Sonnet rewrites in one shot:
+  in `short` and `long` no block gets a reviewer, also where its `review` is not null, and nothing reads the comments afterwards.
+  Leave a comment the code contradicts as it is.
+- **Your own context:** you only organise. Start leads, commit each area, keep the tally and mail the orch.
+  The lead runs `lym rewrite check` as soon as a block's worker is done.
+  When a lead ends, run `gofmt -w` on its Go files and compare them with the guard in `cmd/lym/filelength_test.go`, as one command, and commit the area.
+  Only a file over its limit, or code gofmt cannot repair, gets one agent, which trims comments, never code.
+  Read no source file, diff or full report yourself.
+- **Leads:** four at once. Go down when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
 
 Leave out of `short` and `long`:
 
@@ -63,8 +64,6 @@ Leave out of `short` and `long`:
 
 - `short` and `long` are piloted and approved, so skip section 2 for them.
   Divide each over the whole repository, and start four leads at once from the first area on.
-- `lym rewrite check` does not see broken layout: in the pilot, 7 files passed it that gofmt had to repair.
-  Before you commit an area, run gofmt on its Go files, and read the diff of each file gofmt changed for an edited code line.
 - Nothing else is to land while you work, so the parent needs taking in only when it has moved.
 
 ## The doc round
@@ -84,9 +83,8 @@ Work already done stays: a block that passes its check is not run again.
 ## What to report
 
 Mail the orch when the first hour is over, when each round is committed, and on anything that stops the leads.
-Give the areas done and left, the errors in the random samples by kind, any limit error, and the cost at list price.
-Put the same in the change description.
+Give the areas done and left, any limit error, and the cost at list price.
 
 The final gate asks for a lower recorded length in `cmd/lym/filelength_test.go` for each listed file that got shorter.
 Write the leads' lists of comments the code contradicts into one file, and mail the orch its path before the task ends.
-The task ends on the operator's word, which the orch passes on.
+When the final gate is green, mail the orch the closing report and end the task without a further word.
