@@ -1,6 +1,6 @@
 # The board entry kind action, its operator-only script config and its release rules
 
-`action-entry-kind` · Task · feature, board, config, heddle, docs · running · Drift-Recheck
+`action-entry-kind` · Task · feature, board, config, heddle, docs · running · Describe
 
 Decision record: [Sketch](decision-action-entry-kind.md)
 
