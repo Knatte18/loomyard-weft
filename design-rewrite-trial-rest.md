@@ -1,6 +1,6 @@
 # Finish the comment rewrite pilot: short again with the new points, then long
 
-`rewrite-trial-rest` · Task · enhancement · running · Code-Bouncer
+`rewrite-trial-rest` · Task · enhancement · running · Drift-Recheck
 
 ## Goal
 
