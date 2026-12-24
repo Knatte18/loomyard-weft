@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:43:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:43:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-part-5
+
+- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## T4 wsl-lan-announce
 
@@ -31,12 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T10 rewrite-part-6 (task)
-
-## T9 rewrite-part-5
-
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## T3 rewrite-part-4
 
