@@ -10492,3 +10492,4 @@
 {"time":"2026-12-24T23:26:56.672406994Z","id":"c23a565a39f9ed99","machine":"neve","actor":"arbiter","slug":"solid-review-rounds","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-24T23:31:49.35353816Z","id":"f47d20ddafa88936","machine":"neve","actor":"operator","handle":"T5","slug":"rewrite-docs-2","kind":"board-write","what":"removed T5 rewrite-docs-2","why":""}
 {"time":"2026-12-24T23:33:01.973055887Z","id":"3a91939dde4d5881","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-24T23:34:32.346413234Z","id":"54939d48950278a6","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 auto-mode-names: depends_on; removed T1 slack-only-answerable; removed T6 solid-review-rounds","why":""}
