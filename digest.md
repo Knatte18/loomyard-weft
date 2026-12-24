@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T08:58:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T08:59:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 raw-push-way-forward
+
+- 12-24 08:59 board-write by ly:orch: created B1 raw-push-way-forward (note), because board tidy 20261224T085734Z found it in the landing message of cba53f339, and the search on main confirms the texts
 
 ## action-runner
 
