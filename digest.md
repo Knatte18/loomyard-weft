@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:55:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:56:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 comment-rewrite
+
+- 12-24 14:56 board-write by ly:orch: created P2 comment-rewrite (project), because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
 
 ## rewrite-part-4
 
