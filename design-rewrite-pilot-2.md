@@ -1,6 +1,6 @@
 # Second rewrite pilot: four packages, parallel leads, and large files on Sonnet
 
-`rewrite-pilot-2` · Task · enhancement · running · Record-Write
+`rewrite-pilot-2` · Task · enhancement · running · Drift-Baseline
 
 ## Goal
 
