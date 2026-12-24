@@ -1,0 +1,18 @@
+{
+  "slug": "farm-starts-own-server",
+  "handle": "T29",
+  "title": "A farm starts and updates its own farm server, and senders stop deploying to it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cbfa46bbb7107039047769bafb6795822edbbd4e",
+  "landing_time": "2026-12-24T11:26:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
