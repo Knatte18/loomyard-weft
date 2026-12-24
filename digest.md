@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:53:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:54:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-part-4
 
+- 12-24 14:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 14:53 settle by ly:orch: hold lift, because My hold stopped its sampler; the overload is over with parts 5 to 8 ended, and it goes on with two leads
 - 12-24 14:51 settle by ly:RELAY: relayed ly:orch's answer to question #11378 to ly:rewrite-part-4:sampler, because the orch answered the forward of the question
 - 12-24 14:50 settle by ly:orch: hold: Too many agents at once: agents meet a limit, because The operator reports agents stopping on a limit with three parts running beside part 1
@@ -668,7 +669,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T33 lint-comment-length-and-names
 
 - 12-23 16:39 board-write by ly:orch: removed T33 lint-comment-length-and-names, because The operator said on 2026-12-23 that lym rewrite does the same work, so the task is redundant
-- 12-23 14:54 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## remove-webster
 
@@ -798,27 +798,22 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T12 rewrite-divide
 
 - 12-23 15:00 board-write by ly:orch: removed T12 rewrite-divide, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-- 12-23 14:53 board-write by ly:orch: changed T12 rewrite-divide: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
 
 ## T21 rewrite-settle
 
 - 12-23 15:00 board-write by ly:orch: removed T21 rewrite-settle, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-- 12-23 14:53 board-write by ly:orch: changed T21 rewrite-settle: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
 
 ## T34 rewrite-worker-checks
 
 - 12-23 14:59 board-write by ly:orch: removed T34 rewrite-worker-checks, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-- 12-23 14:53 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
 
 ## T35 rewrite-spot-checks
 
 - 12-23 14:59 board-write by ly:orch: removed T35 rewrite-spot-checks, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-- 12-23 14:53 board-write by ly:orch: changed T35 rewrite-spot-checks: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
 
 ## T36 rewrite-file-finish
 
 - 12-23 14:59 board-write by ly:orch: removed T36 rewrite-file-finish, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-- 12-23 14:53 board-write by ly:orch: changed T36 rewrite-file-finish: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
 
 ## Events with no entry
 
