@@ -1,6 +1,6 @@
 # P2 Actions: board entries that run a script named in the hub config
 
-Rendered 2026-12-24 09:44 UTC; every age below is as of then.
+Rendered 2026-12-24 09:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`board-actions`](design-board-actions.md) · Age 13h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | Code-Bouncer | neve | `B [2]` | 13h<br>13h | dobby, batten, board, process, pattern, docs |
+| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | Drift-Recheck | neve | `B [2]` | 13h<br>13h | dobby, batten, board, process, pattern, docs |
 
 ## Layer A (1)
 
