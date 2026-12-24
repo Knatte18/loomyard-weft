@@ -59,7 +59,7 @@ Owner `neve`
 | T10 | `parked` **Rewrite the comments of the repository, part 6: the other internal packages, a to l**<br>• **Parked**: the operator asked to stop and park it (operator, 2026-12-24)<br>• Every comment on Sonnet, each changed one read against the code; part 6 of 8<br>• `sampler: code_review false` | [`rewrite-part-6`](design-rewrite-part-6.md) | sampler | Sampler-Session | neve |  | 8m<br>8m |  |
 | T11 | **Rewrite the comments of the repository, part 7: the other internal packages, l to z**<br>• Every comment on Sonnet, each changed one read against the code; part 7 of 8<br>• `sampler: code_review false` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | Sampler-Session | neve | `A [1]` | 8m<br>8m |  |
 | T12 | **Rewrite the comments of the repository, part 8: lymnet, commands and tools**<br>• Every comment on Sonnet, each changed one read against the code; part 8 of 8<br>• `sampler: code_review false` | [`rewrite-part-8`](design-rewrite-part-8.md) | sampler | Sampler-Session | neve | `A [1]` | 8m<br>8m |  |
-| T13 | **Setting a task back to draft answers ok while its run has already started**<br>• The dobby starts a run seconds before the board shows it, and a draft set in that gap is written over | [`draft-after-start`](design-draft-after-start.md) | darn · solid | starting · Worktree-Create | neve |  | 2m<br>0m | board, dobby, batten |
+| T13 | **Setting a task back to draft answers ok while its run has already started**<br>• The dobby starts a run seconds before the board shows it, and a draft set in that gap is written over | [`draft-after-start`](design-draft-after-start.md) | darn · solid | starting · Seed-Child | neve |  | 2m<br>0m | board, dobby, batten |
 
 ### Layer A (2)
 
