@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:39:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:40:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 wsl-lan-announce
@@ -796,6 +796,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 13:40 settle by ly:triage: the triage agent settled its line: tasks made: `wsl-lan-announce` (`wsl-lan-announce`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made wsl-lan-announce a draft darn task with profile solid (now T4), keeping its wait on peer-join-once. Left it a draft because it stays in project peer-machines, which the release rules of `lym beam triage-rules` leave to the draft offer.
 - 12-24 13:39 settle by ly:AUTONOMY: started the triage agent ly:triage over wsl-lan-announce, because the note-to-task row gives the module the line's notes
 - 12-24 13:37 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-24 13:33 settle by ly:triage: the triage agent settled its line: tasks made: `peer-join-once` (`peer-join-once`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made peer-join-once a draft darn task with profile solid, a lone bug note with several fixes. Left it a draft with no depends_on set, since it stays in the open project peer-machines, whose draft offer releases it.
