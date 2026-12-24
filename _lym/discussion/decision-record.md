@@ -192,6 +192,15 @@ Rationale: the two answer different needs, and `lym adopt root` also runs `landi
   Such a measurement is better run as a task in a worktree of its own, and the docs say so.
 - A held run keeps its worktree, its driver and its session while it waits.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F4 (class decision, severity LOW, open in rounds 1)
+  - absent-board-reads-as-no-hold (class design, severity MEDIUM, open in rounds 1)
+  - batch-hold-checks-untested (class scope, severity MEDIUM, open in rounds 1)
+  - status-spec-lacks-held-landing-wait (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D3: a pure decision over read facts starts an action only when every condition holds, and never two at once; a `depends_on` or `holds` write that closes a cycle is refused, also through a project's members and through a front task that waits on an action; a `depends_on` write that names an entry under an open beam is refused with the outermost open beam named. Tier0.
