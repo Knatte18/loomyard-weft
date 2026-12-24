@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:22:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:22:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 farm-peer-join
 
+- 12-24 13:22 board-write by ly:triage: changed U2 farm-peer-join: triage_skip, because farm-peer-join is type user, never a task, and its work is manual operator steps on two machines
 - 12-24 13:22 board-write by ly:orch: created U2 farm-peer-join (note), because The deploy of eee484f0c made the step possible, and the farm is down until both machines have joined
 
 ## farm-hub-one-switch
