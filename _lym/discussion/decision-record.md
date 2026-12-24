@@ -161,6 +161,12 @@ Line numbers are as the files stand now, and paths start at `internal/`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-24): No test seam: the task corrects comments only
+
+Decision: The run changes comments and docstrings alone, so no test can fail before the change and pass after it. A case where the code is wrong is reported and its code left unchanged. The entry holds only while the diff changes no code line.
+
+Rationale: The board entry has the run correct false comments and change no code, so there is no behaviour to test
+
 ## Constraints
 
 ## Auto-mode assumptions
