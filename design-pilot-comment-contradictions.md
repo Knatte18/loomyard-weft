@@ -1,6 +1,6 @@
 # Check the comments the second rewrite pilot found the code may contradict
 
-`pilot-comment-contradictions` · Task · bug, weaver, desktop, parsers, fsutil · starting · Seed-IDE
+`pilot-comment-contradictions` · Task · bug, weaver, desktop, parsers, fsutil · starting · Open-IDE
 
 Depends on: [`rewrite-part-1`](design-rewrite-part-1.md)
 
