@@ -1,6 +1,6 @@
 # Send to Slack only what needs the operator and can be answered in text
 
-`slack-only-answerable` · Task · enhancement, slack, dobby, orch, stencil · running · PR-Review
+`slack-only-answerable` · Task · enhancement, slack, dobby, orch, stencil · landing · Finalize
 
 ## What was seen
 
