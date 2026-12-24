@@ -10180,3 +10180,4 @@
 {"time":"2026-12-24T13:35:45.764987898Z","id":"b780ac753e3879bc","machine":"neve","actor":"ly:orch","handle":"T2","slug":"peer-join-once","kind":"board-write","what":"changed T2 peer-join-once: released, status draft → none","why":"The operator ordered the release in chat on 2026-12-24; no open task shares its paths"}
 {"time":"2026-12-24T13:35:46.525697221Z","id":"d76938d216ec791c","machine":"neve","actor":"ly:DOBBY","slug":"peer-join-once","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-24T13:36:07.494230972Z","id":"5624d3730e25fa1c","machine":"neve","actor":"operator","handle":"U2","slug":"farm-peer-join","kind":"board-write","what":"removed U2 farm-peer-join","why":""}
+{"time":"2026-12-24T13:36:12.89885576Z","id":"bb62f94e3ab54c0d","machine":"neve","actor":"ly:DOBBY","slug":"gate-no-go-package","kind":"run-start","what":"started the run's first pass","why":""}
