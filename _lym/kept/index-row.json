@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-docs-2",
+  "handle": "T5",
+  "title": "Rewrite the doc files outside docs/overview.md",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "d87bab4c99e1f61be11357d7eb99d2ecfe34da02",
+  "landing_time": "2026-12-24T23:14:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
