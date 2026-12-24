@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:43:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:43:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 rewrite-part-4
+
+- 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
 
 ## T2 rewrite-part-3
 
@@ -28,10 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 rewrite-part-5
 
 - 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
-
-## T3 rewrite-part-4
-
-- 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
 
 ## repo-rewrite-scribe
 
