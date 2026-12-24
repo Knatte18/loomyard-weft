@@ -1,0 +1,1244 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 950f59168..819c91885 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -25,7 +25,7 @@ var fileLengthRoots = scankit.SourceRoots()
+ // A listed file may only shrink: its entry is lowered to its new count as it does,
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+-	"internal/battencli/arm.go":               1105,
++	"internal/battencli/arm.go":               1024,
+ 	"internal/battencli/wire.go":              1652,
+ 	"internal/battenshed/innerrun.go":         1222,
+ 	"internal/beamcli/dobbydeps.go":           1045,
+diff --git a/docs/overview.md b/docs/overview.md
+index 279123dac..cc080adee 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2244,6 +2244,10 @@ User-facing modules each get one `lym <module>` namespace:
+   The code is `internal/battenshed`, `internal/battenrecipe` and `internal/battencli`.
+   Its verbs are `lym batten run|step|status|pause|goto|cancel <run-id>` and `lym batten cleanup [--apply]`.
+   `lym batten lock list|release` lists and releases the hub's parent locks.
++  A start claims its board entry before it makes a worktree, and gives way when the task was set to `draft` before that claim.
++  The Worktree-Create row claims again after it pulls the board,
++  and refuses the row when the pulled entry is a draft from another machine.
++  From the claim on, the board refuses to set the entry to `draft` and names the pause and the cancel.
+   `lym batten cancel <slug> [--remove]` ends a run for good from the prime, whatever its state.
+   It leaves the task's claim `draft` and keeps batten's record with the cancel's finish, state `cancelled`.
+   `--remove` also removes its pair and task branches and deletes the record.
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index 7a13856a5..364193261 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -782,92 +782,11 @@ func (c *battenCLI) battenPreRun(ctx context.Context) error {
+ 	// so this hook seeds it here, at the entry row, before the Shed ever reads it.
+ 	// The mutate closure is idempotent against a concurrently-seeded file:
+ 	// it leaves an already-present status untouched rather than overwriting it.
+-	// The pre-drive check and the marker clear run inside it, under the status lock,
+-	// so a refused seeding writes no status and clears no marker.
++	// The pre-drive check, the marker clear and the claim of the board entry run inside it, under the status lock,
++	// so a refused seeding writes no status.
+ 	return c.seedFreshStatus()
+ }
+ 
+-// seedFreshStatus seeds the absent status.
+-// Once it seeded one, it commits the Worktree-Create running row through the seam, as it commits any transition.
+-// The seeding writes that row without a shed transition, so no seam call would otherwise carry it;
+-// a run that found its status makes no such commit.
+-// The commit runs after the status lock is released.
+-func (c *battenCLI) seedFreshStatus() error {
+-	seeded := false
+-	err := state.UpdateJSON(c.shedPaths.StatusPath, c.shedPaths.StatusLockPath, func(cur shedengine.Status, found bool) (shedengine.Status, error) {
+-		next, err := c.seedAbsentStatus(cur, found)
+-		seeded = err == nil && !found
+-		return next, err
+-	})
+-	if err != nil || !seeded || c.commitStatus == nil {
+-		return err
+-	}
+-	if err := c.commitStatus(battenrecipe.NameWorktreeCreate, string(shedengine.StateRunning)); err != nil {
+-		return seedCommitFailure{err}
+-	}
+-	return nil
+-}
+-
+-// seedCommitFailure marks a failed commit of the seeded status, so a caller can tell it from a failed seeding:
+-// the status is durable, and the next run resumes it.
+-type seedCommitFailure struct{ error }
+-
+-// Unwrap returns the seam's failure.
+-func (e seedCommitFailure) Unwrap() error { return e.error }
+-
+-// preDriveRefusal marks the refusal of the pre-drive check inside seedAbsentStatus,
+-// so a caller can tell it from a failed marker clear or write.
+-type preDriveRefusal struct{ error }
+-
+-// Unwrap returns the check's refusal.
+-func (e preDriveRefusal) Unwrap() error { return e.error }
+-
+-// seedAbsentStatus is the mutate closure of the status seeding: a found status stays as it is;
+-// otherwise the pre-drive check runs, the run markers are cleared, and the Worktree-Create running status is returned.
+-// A refusal of the check comes back as a preDriveRefusal with nothing cleared and nothing written.
+-func (c *battenCLI) seedAbsentStatus(cur shedengine.Status, found bool) (shedengine.Status, error) {
+-	if found {
+-		return cur, nil
+-	}
+-	if c.preDrive != nil {
+-		if err := c.preDrive(); err != nil {
+-			return cur, preDriveRefusal{err}
+-		}
+-	}
+-	if err := battenshed.ClearRunMarkers(c.env.ScratchDir); err != nil {
+-		return cur, err
+-	}
+-	return shedengine.Status{
+-		CurrentProducer: battenrecipe.NameWorktreeCreate,
+-		State:           shedengine.StateRunning,
+-		History:         []shedengine.HistoryEntry{},
+-	}, nil
+-}
+-
+-// preDriveCheck re-reads the cancel's lock and the seed:
+-// a run that passed the arm-time checks before a cancel began must still be refused.
+-// A held cancel lock refuses with the cancel refusal.
+-// A cancel holds it from before it writes its intent until it ends, and this check runs under batten's status lock.
+-// An absent seed refuses naming the fresh start, since the run was cancelled or never started.
+-// It writes nothing.
+-func (c *battenCLI) preDriveCheck() error {
+-	cancelErr := c.refuseCancelLock()
+-	found := false
+-	if cancelErr == nil {
+-		var err error
+-		if _, found, err = shedrun.ReadSeed(c.location, c.slug); err != nil {
+-			return err
+-		}
+-	}
+-	switch preDriveStopOf(cancelErr != nil, found) {
+-	case preDriveStopCancel:
+-		return cancelErr
+-	case preDriveStopNoSeed:
+-		return fmt.Errorf("battencli: %s has no seed, so its run was cancelled or never started; way forward: run %s and \"lym batten run %s\" for a fresh start", c.slug, releaseCommand(c.slug), c.slug)
+-	}
+-	return nil
+-}
+-
+ // doneSlugRefusal is the refusal of every start of a slug whose run has already completed.
+ // It names the whole abandon path, not the run directory alone:
+ // a torn-down pair keeps its task branch locally and on the remote.
+@@ -890,9 +809,9 @@ func doneSlugRefusal(location *lymcwd.Location, slug string) error {
+ // so a fresh slug's first step would loop rather than seed.
+ //
+ // Its refusal-kind mapping stays inside the closed set of shedverbs kinds.
+-// The run lock already held is shedverbs.KindBusy, and so is a seeding the pre-drive check refuses:
+-// the run is held by a cancel or no longer seeded, and the driver leaves it to its holder.
+-// A status decode failure, a failed marker clear or a failed status seed is shedverbs.KindUnseeded.
++// The run lock already held is shedverbs.KindBusy, and so is a seeding the pre-drive check or a draft entry refuses:
++// the run is held by a cancel, no longer seeded or not released, and the driver leaves it to its holder.
++// A status decode failure, a failed marker clear, board claim or status seed is shedverbs.KindUnseeded.
+ // Any other pre-producer failure is shedverbs.KindBootstrap:
+ // the unrecognized-state default and the done-slug refusal alike.
+ // shedverbs.KindOwnership is not used, since it reports a seeded status that belongs to another slug.
+diff --git a/internal/battencli/cancelflow_integration_test.go b/internal/battencli/cancelflow_integration_test.go
+index b4ef7680f..32818a693 100644
+--- a/internal/battencli/cancelflow_integration_test.go
++++ b/internal/battencli/cancelflow_integration_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubboard"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+@@ -189,6 +190,19 @@ func TestBattenCancelFlowAcrossEveryRunShapeOverOneHub(t *testing.T) {
+ 		if err := board.SetStatus(deleted, nil); err != nil {
+ 			t.Fatalf("clear the claim of %q: %v", deleted, err)
+ 		}
++		// The run's record still stands, so a user's draft over the cleared status is refused.
++		config, err := hubboard.Config(h.Location)
++		if err != nil {
++			t.Fatalf("load the board config: %v", err)
++		}
++		draft := boardengine.StatusDraft
++		var draftErr *boardengine.RunDraftError
++		if _, _, err := boardengine.New(config).SetStatusReleasingProject(deleted, &draft); !errors.As(err, &draftErr) {
++			t.Fatalf("draft of %q under its run error = %v; want a *RunDraftError", deleted, err)
++		}
++		if status, found := boardStatusOf(t, h, deleted); !found || status != nil {
++			t.Fatalf("board entry status = %v, found %v; want it left cleared", status, found)
++		}
+ 		if err := os.RemoveAll(shedrun.RunDir(h.Location, deleted)); err != nil {
+ 			t.Fatalf("delete the run directory of %q: %v", deleted, err)
+ 		}
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 1e9830545..27dcd3f7c 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -147,9 +147,11 @@
+ // A beam's own landing run, whose entry its Land pruned, resumes its Worktree-Teardown over the mark its Beam-Up wrote.
+ // The promote refusal never names a cancel that refuses back.
+ //
+-// The Worktree-Create row opens by claiming the slug's board entry with "starting · Worktree-Create".
+-// The claim comes before the pair exists, so the board's run lock starts at the claim.
+-// The claim is one Bolt commit that also records this machine as the entry's owner.
++// A fresh start claims the slug's board entry with "starting · Worktree-Create" as it seeds the run's status.
++// The board's run lock starts there, before the pair exists, and from then on the entry takes no draft.
++// A task set to draft before that claim stays one: the start gives way, with no status and no pair.
++// The Worktree-Create row opens by claiming the entry once more.
++// That claim is one Bolt commit that also records this machine as the entry's owner.
+ // An absent or done entry is skipped.
+ // A failed owner write or push refuses the row.
+ // So does an entry another machine owns, which the claim never takes.
+diff --git a/internal/battencli/commitstatus.go b/internal/battencli/commitstatus.go
+index 04422489a..1b164ed37 100644
+--- a/internal/battencli/commitstatus.go
++++ b/internal/battencli/commitstatus.go
+@@ -9,6 +9,7 @@
+ //
+ // A transition at a row listed before Run-Shed first writes "<FSM state> · <row>" on the task's board entry.
+ // The FSM state is runfsm.TransitionState's word for the transition: starting, halted or paused, never the shed state.
++// At the claim row, Worktree-Create, a draft task is left a draft.
+ // The board follows batten from its claim at Worktree-Create until the inner run writes the entry's status itself.
+ // A failed board write only warns, since the board is the hub's overview, never the run's own bookkeeping.
+ //
+@@ -65,6 +66,7 @@ type commitStatusDeps struct {
+ 	// A nil Push pushes nothing, for a receiver a test builds by hand.
+ 	Push func() error
+ 	// SetBoardStatus writes status onto the run's board entry, leaving an absent or already done entry untouched.
++	// A status at the claim row also leaves a draft task untouched.
+ 	// A nil SetBoardStatus writes nothing.
+ 	SetBoardStatus func(status string) error
+ }
+@@ -160,6 +162,7 @@ func commitRunRecords(deps commitStatusDeps, slug string) error {
+ // and a hand-over it triggers removes the local pair.
+ // Push goes out under network, so a pause holds it at the gate network carries.
+ // SetBoardStatus writes the hub board's entry runID names, a batten run's id being its task's slug.
++// At the claim row, Worktree-Create, it writes as a claim does, so a draft set against the start stands.
+ func battenCommitStatusDeps(location *lymcwd.Location, runID string, network context.Context) commitStatusDeps {
+ 	return commitStatusDeps{
+ 		MergeActive: func() (bool, error) {
+@@ -193,6 +196,10 @@ func battenCommitStatusDeps(location *lymcwd.Location, runID string, network con
+ 			if err != nil {
+ 				return err
+ 			}
++			if producer, _ := boardengine.RunStatusProducer(&status); producer == battenrecipe.NameWorktreeCreate {
++				_, err := board.ClaimRunStart(runID, status)
++				return err
++			}
+ 			return board.SetRunStatus(runID, status)
+ 		},
+ 	}
+diff --git a/internal/battencli/commitstatus_test.go b/internal/battencli/commitstatus_test.go
+index 8f242cda6..3646b1ff5 100644
+--- a/internal/battencli/commitstatus_test.go
++++ b/internal/battencli/commitstatus_test.go
+@@ -181,6 +181,7 @@ func TestNewCommitStatusSeam_BoardWriteFailureDoesNotStopTheCommit(t *testing.T)
+ 
+ // TestBattenCommitStatusDeps_SetBoardStatusWritesTheRunsEntry pins that the real SetBoardStatus writes the status.
+ // The status lands on the board entry whose slug is the run id.
++// A status at Worktree-Create leaves a draft task a draft.
+ // The test sets the board skip variables, which are process-global, so it does not call t.Parallel.
+ func TestBattenCommitStatusDeps_SetBoardStatusWritesTheRunsEntry(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -196,6 +197,10 @@ func TestBattenCommitStatusDeps_SetBoardStatusWritesTheRunsEntry(t *testing.T) {
+ 	if _, err := board.UpsertTask(map[string]any{"slug": slug, "kind": "task", "labels": []string{"bug"}}); err != nil {
+ 		t.Fatalf("seed: %v", err)
+ 	}
++	// A new task is a draft, which a claim leaves alone.
++	if err := board.SetStatus(slug, nil); err != nil {
++		t.Fatalf("release the seeded task: %v", err)
++	}
+ 	location := &lymcwd.Location{HubPath: hub, WorktreeName: "code", AnchorRel: "."}
+ 
+ 	status := boardengine.RunStatus("running", "Worktree-Create")
+@@ -210,6 +215,22 @@ func TestBattenCommitStatusDeps_SetBoardStatusWritesTheRunsEntry(t *testing.T) {
+ 	if task.Status == nil || *task.Status != status {
+ 		t.Errorf("board status = %v; want %q", task.Status, status)
+ 	}
++
++	draft := boardengine.StatusDraft
++	if err := board.SetStatus(slug, &draft); err != nil {
++		t.Fatalf("draft the entry: %v", err)
++	}
++	halted := boardengine.RunStatus("halted", "Worktree-Create")
++	if err := battenCommitStatusDeps(location, slug, context.Background()).SetBoardStatus(halted); err != nil {
++		t.Fatalf("SetBoardStatus(%q) = %v; want nil", halted, err)
++	}
++	task, found, err = board.GetTask(slug)
++	if err != nil || !found {
++		t.Fatalf("GetTask(%q) = %v, %v; want the entry", slug, found, err)
++	}
++	if task.Status == nil || *task.Status != boardengine.StatusDraft {
++		t.Errorf("board status of a draft task = %v; want %q", task.Status, boardengine.StatusDraft)
++	}
+ }
+ 
+ // TestStatusPushSpawns_TellTheirLocationAndGateSlug pins what batten's cleanup push spawn asks fabric for:
+diff --git a/internal/battencli/owner.go b/internal/battencli/owner.go
+index 8a6362f7a..b316b2f52 100644
+--- a/internal/battencli/owner.go
++++ b/internal/battencli/owner.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"io/fs"
+ 	"os"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+@@ -42,6 +43,10 @@ type ownerSeams struct {
+ 	ParentOf func(slug string) (string, error)
+ 	// Set records owners and a claim in one Bolt commit and pushes it.
+ 	Set func(req boardengine.OwnerRequest) (boardengine.OwnerWrite, error)
++	// ClaimStart writes a run status on the entry of a run about to start, on the local board alone.
++	// claimed is false, with nothing written, when the entry is a draft task.
++	// A nil ClaimStart claims nothing.
++	ClaimStart func(slug, status string) (claimed bool, err error)
+ }
+ 
+ // hubOwnerSeams builds the owner seams over the Bolt of the hub location sits in.
+@@ -72,6 +77,13 @@ func hubOwnerSeams(location *lymcwd.Location, network func() context.Context) ow
+ 			req.Context = network()
+ 			return boardengine.SetOwners(boardDir, req)
+ 		},
++		ClaimStart: func(slug, status string) (bool, error) {
++			board, err := boardengine.OpenHub(location.HubPath)
++			if err != nil {
++				return false, err
++			}
++			return board.ClaimRunStart(slug, status)
++		},
+ 	}
+ }
+ 
+@@ -216,9 +228,16 @@ func (c *battenCLI) claimPrimeOwner() error {
+ 	return nil
+ }
+ 
++// worktreeCreateClaim returns the run status a start claims its board entry with.
++func worktreeCreateClaim() string {
++	display := runfsm.TransitionState(shedengine.StateRunning, false, false)
++	return boardengine.RunStatus(string(display), battenrecipe.NameWorktreeCreate)
++}
++
+ // claimBoardEntry records this machine as slug's owner together with the Worktree-Create run claim, in one Bolt commit.
+ // An absent entry writes nothing, and a receiver with no owner seams writes no claim.
+ // An entry another machine owns is never taken, so the claim of a start cannot move a run.
++// A draft task keeps its draft and is refused.
+ func (c *battenCLI) claimBoardEntry(slug string) error {
+ 	if c.owner.Set == nil {
+ 		return nil
+@@ -227,9 +246,7 @@ func (c *battenCLI) claimBoardEntry(slug string) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	display := runfsm.TransitionState(shedengine.StateRunning, false, false)
+-	claim := boardengine.RunStatus(string(display), battenrecipe.NameWorktreeCreate)
+-	write, err := c.owner.Set(boardengine.OwnerRequest{Machine: machine, Slugs: []string{slug}, Claim: claim})
++	write, err := c.owner.Set(boardengine.OwnerRequest{Machine: machine, Slugs: []string{slug}, Claim: worktreeCreateClaim()})
+ 	if err != nil {
+ 		return fmt.Errorf("battencli: claim the board entry of %q: %w", slug, err)
+ 	}
+@@ -244,6 +261,9 @@ func (c *battenCLI) claimBoardEntry(slug string) error {
+ 		}
+ 		return ownedElsewhereFor(slug, owner, subject)
+ 	}
++	if slices.Contains(write.Drafts, slug) {
++		return fmt.Errorf("battencli: %s was set to draft while its run was being started, so the start gave way; way forward: run %s once it may start, then \"lym batten run %s\"", slug, releaseCommand(slug), slug)
++	}
+ 	return nil
+ }
+ 
+diff --git a/internal/battencli/predrive_test.go b/internal/battencli/predrive_test.go
+index 51fc09b7d..2ad5635bf 100644
+--- a/internal/battencli/predrive_test.go
++++ b/internal/battencli/predrive_test.go
+@@ -7,10 +7,12 @@ import (
+ 	"context"
+ 	"errors"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -18,6 +20,7 @@ import (
+ // TestFreshStartCommitsWorktreeCreateThroughTheSeam pins that seeding an absent status commits the Worktree-Create row.
+ // Both pre-run hooks seed through the same call: the Worktree-Create commit starts the pusher and pushes nothing,
+ // and the Seed-Child row that follows commits and starts it like any transition.
++// A start whose board entry was set to draft gives way first, with no status and no commit.
+ func TestFreshStartCommitsWorktreeCreateThroughTheSeam(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -39,10 +42,43 @@ func TestFreshStartCommitsWorktreeCreateThroughTheSeam(t *testing.T) {
+ 				StartPush:   func() bool { starts++; return true },
+ 				Push:        func() error { pushes++; return nil },
+ 			}, markerPath, markerPath+".lock")
++			board := boardengine.New(boardengine.Config{Path: t.TempDir(), Readme: "Home.md", DesignPrefix: "proposal-", Types: []boardengine.Label{{Name: "bug"}}, SkipGit: true})
++			if _, err := board.UpsertTask(map[string]any{"slug": c.slug, "title": "Some", "kind": "task", "labels": []string{"bug"}}); err != nil {
++				t.Fatalf("file the task: %v", err)
++			}
++			requireEntryStatus := func(want string) {
++				t.Helper()
++				task, found, err := board.GetTask(c.slug)
++				if err != nil || !found || task.Status == nil || *task.Status != want {
++					t.Errorf("board entry = %+v, %v, %v; want status %q", task, found, err, want)
++				}
++			}
++			var claims []string
++			c.owner.ClaimStart = func(slug, status string) (bool, error) {
++				claims = append(claims, slug+": "+status)
++				return board.ClaimRunStart(slug, status)
++			}
+ 
++			if err := hook(c); err == nil || !strings.Contains(err.Error(), releaseCommand(c.slug)) {
++				t.Fatalf("%s() of a draft entry = %v; want a refusal naming the release", name, err)
++			}
++			requireNoStatus(t, c)
++			requireEntryStatus(boardengine.StatusDraft)
++			if commits != 0 {
++				t.Errorf("commits after the start gave way = %d; want 0", commits)
++			}
++
++			if err := board.SetStatus(c.slug, nil); err != nil {
++				t.Fatalf("release the entry: %v", err)
++			}
+ 			if err := hook(c); err != nil {
+ 				t.Fatalf("%s() = %v; want nil", name, err)
+ 			}
++			requireEntryStatus("starting · Worktree-Create")
++			claim := "some-slug: starting · Worktree-Create"
++			if want := []string{claim, claim}; !slices.Equal(claims, want) {
++				t.Errorf("board claims = %q; want %q", claims, want)
++			}
+ 			if commits != 1 || starts != 1 || pushes != 0 {
+ 				t.Fatalf("after the fresh start, commits = %d, pusher starts = %d, pushes = %d; want 1, 1 and 0", commits, starts, pushes)
+ 			}
+diff --git a/internal/battencli/seedstatus.go b/internal/battencli/seedstatus.go
+new file mode 100644
+index 000000000..67c5c34fc
+--- /dev/null
++++ b/internal/battencli/seedstatus.go
+@@ -0,0 +1,121 @@
++// seedstatus.go seeds the status of a fresh start.
++// It holds the checks that still refuse the start under the status lock, and the claim of its board entry.
++
++package battencli
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// seedFreshStatus seeds the absent status.
++// Once it seeded one, it commits the Worktree-Create running row through the seam, as it commits any transition.
++// The seeding writes that row without a shed transition, so no seam call would otherwise carry it;
++// a run that found its status makes no such commit.
++// The commit runs after the status lock is released.
++func (c *battenCLI) seedFreshStatus() error {
++	seeded := false
++	err := state.UpdateJSON(c.shedPaths.StatusPath, c.shedPaths.StatusLockPath, func(cur shedengine.Status, found bool) (shedengine.Status, error) {
++		next, err := c.seedAbsentStatus(cur, found)
++		seeded = err == nil && !found
++		return next, err
++	})
++	// The closure succeeded, so the entry is claimed and the write of the status after it failed.
++	if err != nil && seeded {
++		return fmt.Errorf("battencli: write the status of %q after its board entry was claimed: %w; the entry stays claimed with no status; way forward: fix the cause it names, then run \"lym batten run %s\" again, which takes the same claim, or end it with \"lym batten cancel %s\"", c.slug, err, c.slug, c.slug)
++	}
++	if err != nil || !seeded || c.commitStatus == nil {
++		return err
++	}
++	if err := c.commitStatus(battenrecipe.NameWorktreeCreate, string(shedengine.StateRunning)); err != nil {
++		return seedCommitFailure{err}
++	}
++	return nil
++}
++
++// seedCommitFailure marks a failed commit of the seeded status, so a caller can tell it from a failed seeding:
++// the status is durable, and the next run resumes it.
++type seedCommitFailure struct{ error }
++
++// Unwrap returns the seam's failure.
++func (e seedCommitFailure) Unwrap() error { return e.error }
++
++// preDriveRefusal marks a start that something else holds back: a cancel, an absent seed or a draft board entry.
++// A caller tells it so from a failed marker clear, claim or write.
++type preDriveRefusal struct{ error }
++
++// Unwrap returns the refusal itself.
++func (e preDriveRefusal) Unwrap() error { return e.error }
++
++// seedAbsentStatus returns the status a start writes: a found status as it is, else a running Worktree-Create.
++// Before it returns a new one, it clears the run markers and claims the run's board entry.
++// A start that is held back returns a preDriveRefusal and claims nothing.
++func (c *battenCLI) seedAbsentStatus(cur shedengine.Status, found bool) (shedengine.Status, error) {
++	if found {
++		return cur, nil
++	}
++	if c.preDrive != nil {
++		if err := c.preDrive(); err != nil {
++			return cur, preDriveRefusal{err}
++		}
++	}
++	if err := battenshed.ClearRunMarkers(c.env.ScratchDir); err != nil {
++		return cur, err
++	}
++	// Last, so that no later check or cleanup can fail and leave the entry claimed with no status.
++	// Only the write of the status follows it.
++	if err := c.claimFreshStart(); err != nil {
++		return cur, err
++	}
++	return shedengine.Status{
++		CurrentProducer: battenrecipe.NameWorktreeCreate,
++		State:           shedengine.StateRunning,
++		History:         []shedengine.HistoryEntry{},
++	}, nil
++}
++
++// claimFreshStart writes the starting run status on the run's board entry.
++// It returns a preDriveRefusal, with the entry unchanged, when the entry is a draft task.
++// A receiver with no claim seam claims nothing.
++func (c *battenCLI) claimFreshStart() error {
++	if c.owner.ClaimStart == nil {
++		return nil
++	}
++	claimed, err := c.owner.ClaimStart(c.slug, worktreeCreateClaim())
++	if err != nil {
++		return fmt.Errorf("battencli: claim the board entry of %q for its start: %w; way forward: fix the cause it names, then run \"lym batten run %s\" again", c.slug, err, c.slug)
++	}
++	if !claimed {
++		return preDriveRefusal{fmt.Errorf("battencli: %s was set to draft while its run was being started, so the start gave way; way forward: run %s once it may start, then \"lym batten run %s\"", c.slug, releaseCommand(c.slug), c.slug)}
++	}
++	return nil
++}
++
++// preDriveCheck re-reads the cancel's lock and the seed:
++// a run that passed the arm-time checks before a cancel began must still be refused.
++// A held cancel lock refuses with the cancel refusal.
++// A cancel holds it from before it writes its intent until it ends, and this check runs under batten's status lock.
++// An absent seed refuses naming the fresh start, since the run was cancelled or never started.
++// It writes nothing.
++func (c *battenCLI) preDriveCheck() error {
++	cancelErr := c.refuseCancelLock()
++	found := false
++	if cancelErr == nil {
++		var err error
++		if _, found, err = shedrun.ReadSeed(c.location, c.slug); err != nil {
++			return err
++		}
++	}
++	switch preDriveStopOf(cancelErr != nil, found) {
++	case preDriveStopCancel:
++		return cancelErr
++	case preDriveStopNoSeed:
++		return fmt.Errorf("battencli: %s has no seed, so its run was cancelled or never started; way forward: run %s and \"lym batten run %s\" for a fresh start", c.slug, releaseCommand(c.slug), c.slug)
++	}
++	return nil
++}
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 87108eb5c..f089c0138 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -557,6 +557,10 @@ func TestWire_CreateWorktreeClaimsTheBoardEntry(t *testing.T) {
+ 		if _, err := board.UpsertTask(map[string]any{"slug": slug, "kind": "task", "labels": []string{"bug"}}); err != nil {
+ 			t.Fatalf("seed: %v", err)
+ 		}
++		// A new task is a draft, which a claim leaves alone.
++		if err := board.SetStatus(slug, nil); err != nil {
++			t.Fatalf("release the seeded task: %v", err)
++		}
+ 		return hub
+ 	}
+ 	tests := []struct {
+@@ -594,6 +598,13 @@ func TestWire_CreateWorktreeClaimsTheBoardEntry(t *testing.T) {
+ 			},
+ 			wantErr: []string{`"there"`, "`lym adopt some-beam`"},
+ 		},
++		{
++			name: "DraftTaskFailsTheRow",
++			set: func(boardengine.OwnerRequest) (boardengine.OwnerWrite, error) {
++				return boardengine.OwnerWrite{Drafts: []string{slug}}, nil
++			},
++			wantErr: []string{"set to draft", "lym batten run " + slug},
++		},
+ 		{
+ 			name: "AbsentEntryPassesTheClaimWithNothingWritten",
+ 			set: func(req boardengine.OwnerRequest) (boardengine.OwnerWrite, error) {
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index b2ec2e3ec..f1d1bcb4e 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -803,7 +803,7 @@ Example:
+ 		Use:         "set-status {slug|id|handle, status, why?}",
+ 		Short:       "set the status of a task, or release it with null",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `Set the lifecycle status of a task. A new task is "draft"; null releases it, leaving it with no status, and an empty string on a task gives "draft" again.
++		Long: `Set the lifecycle status of a task. A new task is "draft"; null releases it, leaving it with no status, and an empty string on a task gives "draft" again. An entry that has a run refuses "draft", naming the pause and the cancel.
+ Null on a project with no status also releases its draft member tasks in the same write, and the notice names them.
+ Null on a project with a run status or done is refused, naming the release of each draft member.
+ Null also releases a draft or failed action, and "draft" holds back a released one; no other status write on an action passes.
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 2b1001f2a..0e228545e 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -38,6 +38,8 @@ type Board struct {
+ 	parentOf     func(slug string) (string, error)
+ 	// pairExists is copied onto every store the board builds.
+ 	pairExists func(slug string) bool
++	// runUnfinished reports a run the board status may no longer show; nil reports none.
++	runUnfinished func(slug string) bool
+ 	// validateSlug is applied to the task and project slugs a write makes.
+ 	validateSlug func(slug string) error
+ 	// strandName is the writing session's agent name, which the write's task-creation check judges.
+@@ -69,6 +71,9 @@ type Board struct {
+ 	// actionRunWrite marks the writes lym makes for the run of an action's script.
+ 	// The rules on who writes an action, on its status and on its release judge the writes of others.
+ 	actionRunWrite bool
++	// ownStatusWrite marks the status writes lym makes itself, such as the draft that ends a cancelled run.
++	// The refusal of a draft on an entry that has a run judges the writes of others.
++	ownStatusWrite bool
+ 	// recordReplaced is the slug of the entry whose stored decision record the write changes, empty for none.
+ 	recordReplaced string
+ }
+@@ -90,6 +95,7 @@ func New(cfg Config) *Board {
+ 		pushLockWait:    cfg.PushLockWait,
+ 		parentOf:        cfg.ParentOf,
+ 		pairExists:      cfg.PairExists,
++		runUnfinished:   cfg.RunUnfinished,
+ 		validateSlug:    cfg.ValidateSlug,
+ 		strandName:      cfg.StrandName,
+ 		hubShortname:    cfg.HubShortname,
+@@ -150,6 +156,7 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It stamps the release of each task the write releases and the entry dates.
+ // It assigns the handles the mutation left missing or of another letter;
+ // it refuses a net change to a run-held entry's scope and a run agent's new task.
++// It refuses to set an entry that has a run to draft, bar in lym's own status write.
+ // It refuses a new wait on a raddle task, and a new wait on another hub's entry of a hub `lym creel hubs` does not list.
+ // It records what that hub's board holds of each new wait it passes.
+ // It refuses a change to a park from any session but the operator's or an orch's, and the release of a task under a park.
+@@ -297,6 +304,11 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkRunLocks(loaded, store.Tasks(), b.vocab, isOperatorOrOrchSession(b.strandName), ownWait); err != nil {
+ 		return nil, "", err
+ 	}
++	if !b.ownStatusWrite {
++		if err := checkRunDrafts(loaded, store.Tasks(), b.runUnfinished); err != nil {
++			return nil, "", err
++		}
++	}
+ 	if err := checkProjectRules(loaded, store.Tasks(), store.pairExists); err != nil {
+ 		return nil, "", err
+ 	}
+@@ -440,8 +452,11 @@ func (b *Board) UpsertTask(fields map[string]any) (Task, error) {
+ 
+ // SetStatus sets or clears the status field of the task identified by idOrSlug.
+ // It acquires the write lock, mutates the store, and triggers a render.
++// It is lym's own write: unlike one made for a user, it may set an entry that has a run to draft.
+ func (b *Board) SetStatus(idOrSlug any, status *string) error {
+-	_, _, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	own := *b
++	own.ownStatusWrite = true
++	_, _, err := own.boardCriticalSection(func(store *Store) (any, error) {
+ 		return nil, store.SetStatus(idOrSlug, status)
+ 	}, nil)
+ 	return err
+@@ -535,11 +550,30 @@ func (b *Board) writePushed(ctx context.Context, message, what string, mutate fu
+ // It writes nothing when the entry is absent, done, or already carries status.
+ // A run's own status write makes no event in the hub's event record.
+ func (b *Board) SetRunStatus(slug, status string) error {
++	return b.writeRunStatus(slug, status, func(Task) bool { return true })
++}
++
++// ClaimRunStart sets the run status of a run about to start on the entry slug, as SetRunStatus does.
++// A draft task is left as it is, and claimed is then false.
++// The entry is judged and written under one hold of the write lock,
++// so a draft set before the claim stands and one set after it meets a run status.
++func (b *Board) ClaimRunStart(slug, status string) (claimed bool, err error) {
++	claimed = true
++	err = b.writeRunStatus(slug, status, func(task Task) bool {
++		claimed = !isDraftTask(task)
++		return claimed
++	})
++	return claimed && err == nil, err
++}
++
++// writeRunStatus sets status on the entry slug under the write lock when admits accepts the entry as it stands there.
++// It writes nothing when the entry is absent, done, or already carries status, and it makes no event.
++func (b *Board) writeRunStatus(slug, status string, admits func(task Task) bool) error {
+ 	silent := *b
+-	silent.noEvent = true
++	silent.noEvent, silent.ownStatusWrite = true, true
+ 	_, _, err := silent.boardCriticalSection(func(store *Store) (any, error) {
+ 		task, found := store.GetTask(slug)
+-		if !found || isDone(task) || (task.Status != nil && *task.Status == status) {
++		if !found || isDone(task) || (task.Status != nil && *task.Status == status) || !admits(task) {
+ 			return noWrite{}, nil
+ 		}
+ 		return nil, store.SetStatus(slug, &status)
+diff --git a/internal/boardengine/board_test.go b/internal/boardengine/board_test.go
+index 8570960ad..f69a53e90 100644
+--- a/internal/boardengine/board_test.go
++++ b/internal/boardengine/board_test.go
+@@ -331,6 +331,7 @@ func TestFilterLabelValidation(t *testing.T) {
+ 
+ // TestSetRunStatus pins the skip in SetRunStatus: an entry with no status is set.
+ // A done entry, an entry already carrying the status and an absent slug are left alone.
++// A start's claim writes as it does, but leaves a draft task alone and reports it.
+ func TestSetRunStatus(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -343,7 +344,13 @@ func TestSetRunStatus(t *testing.T) {
+ 		absent bool
+ 		// unchanged requires the call to write nothing, so the Home.md removed before the call stays absent.
+ 		unchanged bool
++		// claim makes the write a start's claim, and gaveWay requires it to report the entry unclaimed.
++		claim, gaveWay bool
+ 	}{
++		{name: "start claim gives way to a draft task", claim: true, gaveWay: true, seed: map[string]any{"slug": "x", "kind": "task", "labels": bugLabels}, slug: "x", want: strPtr("draft"), unchanged: true},
++		{name: "start claim takes a draft project", claim: true, seed: map[string]any{"slug": "x", "kind": "project", "labels": bugLabels, "status": "draft"}, slug: "x", want: strPtr("running · Weave")},
++		{name: "start claim takes an entry with no status", claim: true, seed: map[string]any{"slug": "x", "labels": bugLabels}, slug: "x", want: strPtr("running · Weave")},
++		{name: "run status replaces a draft", seed: map[string]any{"slug": "x", "kind": "task", "labels": bugLabels}, slug: "x", want: strPtr("running · Weave")},
+ 		{name: "entry with no status is set", seed: map[string]any{"slug": "x", "labels": bugLabels}, slug: "x", want: strPtr("running · Weave")},
+ 		{name: "done entry is left done", seed: map[string]any{"slug": "x", "labels": bugLabels, "status": "done"}, slug: "x", want: strPtr("done")},
+ 		{name: "entry already carrying the status writes nothing", seed: map[string]any{"slug": "x", "labels": bugLabels, "status": "running · Weave"}, slug: "x", want: strPtr("running · Weave"), unchanged: true},
+@@ -362,7 +369,12 @@ func TestSetRunStatus(t *testing.T) {
+ 				t.Fatalf("remove rendered Home.md: %v", err)
+ 			}
+ 
+-			if err := b.SetRunStatus(tc.slug, "running · Weave"); err != nil {
++			if tc.claim {
++				claimed, err := b.ClaimRunStart(tc.slug, "running · Weave")
++				if err != nil || claimed == tc.gaveWay {
++					t.Fatalf("ClaimRunStart = %v, %v; want %v, nil", claimed, err, !tc.gaveWay)
++				}
++			} else if err := b.SetRunStatus(tc.slug, "running · Weave"); err != nil {
+ 				t.Fatalf("SetRunStatus = %v; want nil", err)
+ 			}
+ 
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 429632b59..ea18de5af 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -65,6 +65,10 @@ type Config struct {
+ 	// so a write that moves or renames an entry with a pair is refused;
+ 	// nil reads every pair as absent.
+ 	PairExists func(slug string) bool `yaml:"-"`
++	// RunUnfinished reports whether an entry has a run that has not ended, whatever its board status reads,
++	// so a write that sets the entry to draft is refused;
++	// nil reads every run as absent.
++	RunUnfinished func(slug string) bool `yaml:"-"`
+ 	// ValidateSlug applies the pair slug rule to a task or project slug a write makes, returning the rule's refusal;
+ 	// nil checks nothing, which is what a Board that makes no slug builds.
+ 	ValidateSlug func(slug string) error `yaml:"-"`
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 49cd8c691..dccce659f 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -48,6 +48,7 @@
+ // An entry whose project the write leaves unchanged is never refused, so marking a project done refuses nothing.
+ // A change of project on an entry whose pair exists is refused naming `lym batten cancel <slug> --remove`.
+ // Config.PairExists reports whether a pair exists, and nil reads as absent for every entry.
++// Config.RunUnfinished reports whether an entry has a run that has not ended, and nil reads as absent for every entry.
+ // Prune keeps a done project while an entry the same prune does not remove names it in project.
+ // A remove of a project, or a change of its kind away from project, is refused while a member is not done.
+ // A member is an entry the write leaves that names the project, and the refusal names each one.
+@@ -357,12 +358,17 @@
+ // The same refusal applies to a net change that touches a field other than status.
+ // The net change runs from the entries as loaded under the board file lock to the entries after the whole mutation,
+ // so a batch or merge that clears the status early and then edits the entry is still refused, and nothing reaches disk.
+-// A status-only net change passes.
++// A status-only net change passes, bar one to draft: the run would go on under it.
++// That refusal is a *RunDraftError, which matches ErrRunLocked and names the pause and the cancel.
++// It covers every entry with a run status and every entry Config.RunUnfinished reports a run for,
++// so a status cleared or replaced by another word does not lift it.
++// It leaves out the draft lym itself writes as it ends a run.
++// ClaimRunStart is how a start takes its entry: it leaves a draft task alone, so a draft set before the claim stands.
+ // The discussed flag is no scope either, and only StoreDecisionRecord writes it.
+ // The plan-ahead mark, ahead_of, is no scope, as run_settings and profile are not.
+ // MakeSketch's change, ending a Discussion-only run, passes.
+ // Prune passes, since a held entry's dependency on a done entry that the same write removes is not a change.
+-// The refusal is a *RunLockedError that matches ErrRunLocked through errors.Is.
++// The refusal of a scope change is a *RunLockedError that matches ErrRunLocked through errors.Is.
+ // An abandoned run is ended with `lym batten cancel <slug>` from the prime.
+ //
+ // A run's plan-ahead mark is the ahead_of list: the slugs of the dependencies whose plan the run plans or parks ahead of.
+diff --git a/internal/boardengine/ownerplan.go b/internal/boardengine/ownerplan.go
+index b8bc1a60c..a5ce3076e 100644
+--- a/internal/boardengine/ownerplan.go
++++ b/internal/boardengine/ownerplan.go
+@@ -25,16 +25,17 @@ const holdWaitWayForward = "wait for that machine's adopt to finish, and if that
+ // planOwnerWrite sets on store the owners req asks for, the prime and the owners its replace set selects included.
+ // When req carries an identity with an ID, it checks the registration against the store's registry first.
+ // It then registers the machine in the same change.
+-// It returns the names it wrote, OwnerWritePrime among them, and whether the registry changed.
++// It returns the names it wrote, OwnerWritePrime among them.
++// It also returns the draft tasks a claim left alone and whether the registry changed.
+ // An entry left alone for an owner elsewhere is added to lost with that owner.
+ // A refused registration returns its refusal with the store unchanged.
+ // So does the beam flag of req.Beam over a named project that holds an account or run settings.
+-func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (written []string, registered bool, err error) {
++func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (written, drafts []string, registered bool, err error) {
+ 	registration := Registration{Identity: req.Identity}
+ 	registers := req.Identity.ID != ""
+ 	if registers {
+ 		if err := store.machines.Check(registration); err != nil {
+-			return nil, false, err
++			return nil, nil, false, err
+ 		}
+ 	}
+ 	here := req.Identity
+@@ -43,7 +44,7 @@ func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (wri
+ 	}
+ 	if req.Beam {
+ 		if err := refuseBeamFlagOverEntrySettings(store.tasks, req.Slugs); err != nil {
+-			return nil, false, err
++			return nil, nil, false, err
+ 		}
+ 	}
+ 
+@@ -62,7 +63,7 @@ func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (wri
+ 		}
+ 		effective, err := store.effectiveOwner(slug)
+ 		if err != nil {
+-			return nil, false, fmt.Errorf("entry %q: resolve its owner: %w", slug, err)
++			return nil, nil, false, fmt.Errorf("entry %q: resolve its owner: %w", slug, err)
+ 		}
+ 		if !req.Takeover && OwnedElsewhere(effective, store.machines, here) {
+ 			lost[slug] = effective
+@@ -82,10 +83,15 @@ func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (wri
+ 		isBeam := entry.Kind == KindProject && entry.Beam
+ 		switch {
+ 		// A claim writes only the run status: a task or a beam project takes it, and any other project keeps its status.
++		// A draft task keeps its draft.
+ 		case req.Claim != "":
+ 			if entry.Kind != KindTask && !isBeam {
+ 				continue
+ 			}
++			if isDraftTask(*entry) {
++				drafts = append(drafts, slug)
++				continue
++			}
+ 			claim := req.Claim
+ 			entry.Status = &claim
+ 		// A root-drive write turns a self-driven beam root-driven, and leaves every other entry alone.
+@@ -122,7 +128,7 @@ func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (wri
+ 	if registers {
+ 		store.machines, registered = store.machines.apply(registration)
+ 	}
+-	return written, registered, nil
++	return written, drafts, registered, nil
+ }
+ 
+ // refuseBeamFlagOverEntrySettings refuses the beam flag on a project slugs names that holds an account or run settings.
+@@ -398,7 +404,7 @@ func planAdopt(store *Store, req AdoptRequest, subjects []string) (written []str
+ 		return nil, false, false, err
+ 	}
+ 	ownerRequest := OwnerRequest{Machine: req.Machine, Identity: req.Identity, Slugs: req.Slugs, Prime: req.Prime, Takeover: true, ParentOf: req.ParentOf}
+-	written, registered, err := planOwnerWrite(store, ownerRequest, map[string]string{})
++	written, _, registered, err := planOwnerWrite(store, ownerRequest, map[string]string{})
+ 	if err != nil {
+ 		return nil, false, false, err
+ 	}
+diff --git a/internal/boardengine/ownerplan_test.go b/internal/boardengine/ownerplan_test.go
+index e1636bd3a..0e3b7171e 100644
+--- a/internal/boardengine/ownerplan_test.go
++++ b/internal/boardengine/ownerplan_test.go
+@@ -113,6 +113,7 @@ func TestOwnerWritePlan(t *testing.T) {
+ 		wantMessage  string
+ 		wantRecorded []string
+ 		wantLost     map[string]string
++		wantDrafts   []string
+ 		// wantOwners maps a slug to the owner recorded for it afterwards.
+ 		wantOwners map[string]string
+ 		// wantRootDriven maps a slug to its root-driven mark afterwards.
+@@ -166,6 +167,17 @@ func TestOwnerWritePlan(t *testing.T) {
+ 			req:          OwnerRequest{Machine: "neve", Slugs: []string{"alpha"}, Claim: claim},
+ 			wantRecorded: []string{"alpha"}, wantOwners: map[string]string{"alpha": ""}, wantPrime: "neve", wantStatus: map[string]string{"alpha": claim},
+ 		},
++		{
++			name: "ClaimOnADraftTaskLeavesItAndReportsIt", primeOwner: "neve",
++			extra: func(t *testing.T, store *Store) {
++				draft := StatusDraft
++				if err := store.SetStatus("alpha", &draft); err != nil {
++					t.Fatalf("draft alpha: %v", err)
++				}
++			},
++			req:        OwnerRequest{Machine: "neve", Slugs: []string{"alpha"}, Claim: claim},
++			wantDrafts: []string{"alpha"}, wantPrime: "neve", wantStatus: map[string]string{"alpha": StatusDraft},
++		},
+ 		{
+ 			name: "ClaimOnATaskWhoseBeamAnotherMachineOwnsIsLostWithNoStatus", primeOwner: "neve",
+ 			req:      OwnerRequest{Machine: "neve", Slugs: []string{"away"}, Claim: claim, ParentOf: parentOfBoxed},
+@@ -276,7 +288,7 @@ func TestOwnerWritePlan(t *testing.T) {
+ 			}
+ 
+ 			lost := map[string]string{}
+-			written, _, err := planOwnerWrite(store, tt.req, lost)
++			written, drafts, _, err := planOwnerWrite(store, tt.req, lost)
+ 			if len(tt.wantErr) > 0 {
+ 				for _, want := range tt.wantErr {
+ 					if err == nil || !strings.Contains(err.Error(), want) {
+@@ -304,6 +316,9 @@ func TestOwnerWritePlan(t *testing.T) {
+ 			if !maps.Equal(got.Lost, tt.wantLost) {
+ 				t.Errorf("Lost = %v; want %v", got.Lost, tt.wantLost)
+ 			}
++			if !slices.Equal(drafts, tt.wantDrafts) {
++				t.Errorf("drafts = %v; want %v", drafts, tt.wantDrafts)
++			}
+ 			for slug, want := range tt.wantOwners {
+ 				if owner := entryOfStore(t, store, slug).OwnerMachine; owner != want {
+ 					t.Errorf("owner of %s = %q; want %q", slug, owner, want)
+@@ -338,7 +353,7 @@ func TestOwnerWritePlan(t *testing.T) {
+ 		}
+ 		req := OwnerRequest{Machine: "neve", Slugs: []string{"grouping"}, Beam: true, BeamColor: pick}
+ 
+-		if written, _, err := planOwnerWrite(store, req, map[string]string{}); err != nil || !slices.Equal(written, []string{"grouping"}) {
++		if written, _, _, err := planOwnerWrite(store, req, map[string]string{}); err != nil || !slices.Equal(written, []string{"grouping"}) {
+ 			t.Fatalf("planOwnerWrite() = %v, %v; want grouping written", written, err)
+ 		}
+ 		grouping := entryOfStore(t, store, "grouping")
+@@ -350,7 +365,7 @@ func TestOwnerWritePlan(t *testing.T) {
+ 		}
+ 
+ 		req.BeamColor = func([]string) string { return "#ffffff" }
+-		if _, _, err := planOwnerWrite(store, req, map[string]string{}); err != nil {
++		if _, _, _, err := planOwnerWrite(store, req, map[string]string{}); err != nil {
+ 			t.Fatalf("second planOwnerWrite() error = %v; want nil", err)
+ 		}
+ 		if color := entryOfStore(t, store, "grouping").BeamColor; color != "#2d4f7d" {
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index db555dcfe..59e602bfc 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -99,6 +99,7 @@ type OwnerRequest struct {
+ 	Replace []string
+ 	// Claim is a run status written on the one slug in the same commit; it records no owner and needs exactly one slug.
+ 	// Only a task or beam project takes a claim, and an entry another machine owns is reported in OwnerWrite.Lost.
++	// A draft task takes none and is reported in OwnerWrite.Drafts.
+ 	Claim string
+ 	// Beam sets the beam flag and the project recipe on each project the write records, in the same commit as the owner.
+ 	Beam bool
+@@ -128,18 +129,22 @@ type OwnerRequest struct {
+ 	Context context.Context
+ }
+ 
+-// OwnerWrite reports the entries an owner write recorded, and those that another owner keeps.
++// OwnerWrite reports the entries an owner write recorded, those that another owner keeps,
++// and the draft tasks a claim left alone.
+ type OwnerWrite struct {
+ 	// Recorded lists the slugs, and OwnerWritePrime, whose owner reads as the request's Machine after the push.
+ 	// They are the slugs the request named, the prime when asked, and those its replace set selected.
+ 	Recorded []string
+ 	// Lost maps a slug, or OwnerWritePrime, to the owner that stands instead of the request's Machine.
+ 	Lost map[string]string
++	// Drafts lists the draft tasks a claim left alone.
++	Drafts []string
+ }
+ 
+ // SetOwners records req.Machine as owner of the beam projects among req.Slugs, and of the prime if req.Prime is set.
+ // It makes one commit of the board at boardDir, then pushes it.
+ // With req.Claim it writes the run status of the one slug instead, and records no owner.
++// A draft task takes no claim: it keeps its draft and is reported in Drafts.
+ // The commit is made after the board is brought up to date with its upstream, so a stale copy is never written over.
+ // Without req.Takeover, a named entry whose effective owner is another machine is neither written nor claimed,
+ // and it is reported in Lost; req.Replace selects only entries whose recorded owner it names.
+@@ -179,12 +184,12 @@ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 	opts := fabricengine.SyncOptions{SkipGit: cfg.SkipGit, SkipPush: cfg.SkipPush, BackoffSleep: req.BackoffSleep, Context: req.Context}
+ 	bolt := fabricengine.NewBolt(boardDir)
+ 
+-	var written []string
++	var written, drafts []string
+ 	lost := map[string]string{}
+ 	write := func() ([]string, error) {
+ 		var paths []string
+ 		var err error
+-		written, paths, err = writeOwners(boardDir, req, lost)
++		written, drafts, paths, err = writeOwners(boardDir, req, lost)
+ 		return paths, err
+ 	}
+ 
+@@ -219,31 +224,40 @@ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 	if err != nil {
+ 		return OwnerWrite{}, err
+ 	}
+-	return settleOwnerWrite(owners, req, written, lost)
++	settled, err := settleOwnerWrite(owners, req, written, lost)
++	if err != nil {
++		return OwnerWrite{}, err
++	}
++	settled.Drafts = drafts
++	return settled, nil
+ }
+ 
+ // writeOwners sets the owners req asks for on the board at boardDir, then saves and renders it.
+ // The owners include those its replace set selects.
+-// It returns the names it wrote, OwnerWritePrime among them, and the board-relative paths it changed.
++// It returns the names it wrote, OwnerWritePrime among them.
++// It also returns the draft tasks a claim left alone and the board-relative paths it changed.
+ // An entry left alone for an owner elsewhere is added to lost with that owner.
+ // A request with an identity is checked against the registry before any owner is touched.
+ // It registers the machine in the same save.
+ // The caller holds the board write lock.
+-func writeOwners(boardDir string, req OwnerRequest, lost map[string]string) (written, paths []string, err error) {
++func writeOwners(boardDir string, req OwnerRequest, lost map[string]string) (written, drafts, paths []string, err error) {
+ 	store := NewStore(boardDir)
+ 	store.parentOf = req.ParentOf
+ 	if err := store.Load(); err != nil {
+-		return nil, nil, err
++		return nil, nil, nil, err
++	}
++	written, drafts, registered, err := planOwnerWrite(store, req, lost)
++	if err != nil {
++		return nil, nil, nil, err
+ 	}
+-	written, registered, err := planOwnerWrite(store, req, lost)
+-	if err != nil || (len(written) == 0 && !registered) {
+-		return nil, nil, err
++	if len(written) == 0 && !registered {
++		return nil, drafts, nil, nil
+ 	}
+ 	paths, err = saveAndRenderOwnerWrite(boardDir, store)
+ 	if err != nil {
+-		return nil, nil, err
++		return nil, nil, nil, err
+ 	}
+-	return written, paths, nil
++	return written, drafts, paths, nil
+ }
+ 
+ // renderOwnerWrite renders the board's output files from store when its config loads.
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 9b02d5e56..06719c202 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -89,7 +89,8 @@ func ProjectRecordHeld(task Task) bool {
+ 	return ok && task.Kind == KindProject && task.Beam && !slices.Contains(recordFreeProducers, producer)
+ }
+ 
+-// ErrRunLocked matches, through errors.Is, a write refused because it would change the scope of an entry a run holds.
++// ErrRunLocked matches, through errors.Is, a write refused because a run has the entry:
++// one that would change the scope of an entry the run holds, or set the entry to draft.
+ var ErrRunLocked = errors.New("board entry is held by a run")
+ 
+ // RunLockedError is the refusal of a write that changes a run-held entry's scope.
+@@ -155,6 +156,70 @@ func (e *ProjectRecordLockedError) Is(target error) bool {
+ 	return target == ErrRunLocked
+ }
+ 
++// RunDraftError is the refusal of a write that sets an entry that has a run to draft.
++// Status is empty for an entry whose status was cleared.
++type RunDraftError struct {
++	Slug   string
++	Status string
++}
++
++// Error names the entry, its status, the pause that holds the run once its pair exists,
++// and the batten cancel that ends it at any row.
++// For an entry with no run status it also names the draft to set again after that cancel.
++// For a done entry it names instead the batten run that finishes the run.
++func (e *RunDraftError) Error() string {
++	if IsDoneStatus(&e.Status) {
++		return fmt.Sprintf("entry %q is done and its run has not ended, so it is not set to draft: "+
++			"let the run finish, resuming it with `lym batten run %s` from the hub's prime worktree if it stopped, "+
++			"then set it to draft again", e.Slug, e.Slug)
++	}
++	shown := fmt.Sprintf("status %q", e.Status)
++	if e.Status == "" {
++		shown = "no board status"
++	}
++	// The cancel writes a draft only over a run status.
++	cancelLeaves := "which leaves the entry a draft"
++	if !IsRunStatus(&e.Status) {
++		cancelLeaves = "which leaves the entry's status as it is, so set the entry to draft again once the cancel is done"
++	}
++	return fmt.Sprintf("entry %q has a run (%s), which a draft status would not stop, so it is not set to draft: "+
++		"to hold the run, pause it with `lym tender pause %s --hold \"<reason>\"`, which needs the run's pair, "+
++		"so a run still at Worktree-Create takes it only once the pair is made; "+
++		"to end the run at any row, run `lym batten cancel %s` from the hub's prime worktree, %s",
++		e.Slug, shown, e.Slug, e.Slug, cancelLeaves)
++}
++
++// Is matches ErrRunLocked.
++func (e *RunDraftError) Is(target error) bool {
++	return target == ErrRunLocked
++}
++
++// checkRunDrafts refuses, with a RunDraftError, the first entry that the write turns into a draft while it has a run.
++// It has one when its loaded status is a run status or runUnfinished reports one for its slug;
++// a nil runUnfinished reports none.
++func checkRunDrafts(loaded, after []Task, runUnfinished func(slug string) bool) error {
++	undrafted := make(map[string]Task)
++	for _, task := range loaded {
++		if !isDraft(task) {
++			undrafted[task.Slug] = task
++		}
++	}
++	for _, task := range after {
++		before, found := undrafted[task.Slug]
++		if !found || !isDraft(task) {
++			continue
++		}
++		if IsRunStatus(before.Status) || (runUnfinished != nil && runUnfinished(task.Slug)) {
++			status := ""
++			if before.Status != nil {
++				status = *before.Status
++			}
++			return &RunDraftError{Slug: task.Slug, Status: status}
++		}
++	}
++	return nil
++}
++
+ // checkRunLocks judges each run-status entry of loaded by its net change to after.
+ // An entry a run holds is refused when it is absent from after, or when any field but Status differs;
+ // Unknown is never compared, since this binary cannot change a kept key.
+diff --git a/internal/boardengine/runlock_test.go b/internal/boardengine/runlock_test.go
+index 6c5951dfe..ec4d880ca 100644
+--- a/internal/boardengine/runlock_test.go
++++ b/internal/boardengine/runlock_test.go
+@@ -42,6 +42,11 @@ func TestRunLock(t *testing.T) {
+ 		return map[string]any{"kind": "project", "recipe": boardengine.ProjectRecipe, "status": status}
+ 	}
+ 
++	draftByUser := func(b *boardengine.Board) error {
++		_, _, err := b.SetStatusReleasingProject("locked", strPtr(boardengine.StatusDraft))
++		return err
++	}
++
+ 	rows := []struct {
+ 		name    string
+ 		locked  map[string]any
+@@ -58,6 +63,8 @@ func TestRunLock(t *testing.T) {
+ 		beamRefusal bool
+ 		// recordRefusal requires a refused row to be the *ProjectRecordLockedError of a beam project whose run holds its record.
+ 		recordRefusal bool
++		// draftRefusal requires a refused row to name the pause and the cancel of a run that a draft would not stop.
++		draftRefusal bool
+ 		// strand is the writing session's agent name; empty is the operator.
+ 		strand string
+ 	}{
+@@ -105,6 +112,15 @@ func TestRunLock(t *testing.T) {
+ 			return err
+ 		}},
+ 
++		{name: "set-status to draft by a user", refused: true, draftRefusal: true, locked: map[string]any{"status": "starting · Worktree-Create"}, act: draftByUser},
++		{name: "set-status to draft by a user on a beam whose run holds nothing", refused: true, draftRefusal: true, unknown: beamKey, locked: heldBeam(awaiting), act: draftByUser},
++		{name: "upsert of an empty status, which reads draft", refused: true, draftRefusal: true, act: upsertLocked(map[string]any{"status": ""})},
++		{name: "merge whose set_status drafts it", refused: true, draftRefusal: true, extra: []map[string]any{other}, act: func(b *boardengine.Board) error {
++			_, _, err := b.MergeTasks(nil, map[string]any{"slug": "other", "body": "merged"}, &boardengine.MergeStatusUpdate{Selector: "locked", Status: strPtr(boardengine.StatusDraft)})
++			return err
++		}},
++		{name: "draft lym writes as it ends the run", act: func(b *boardengine.Board) error { return b.SetStatus("locked", strPtr(boardengine.StatusDraft)) }},
++
+ 		{name: "set-status to another value", unknown: `"zz_scalar":9007199254740993`, act: func(b *boardengine.Board) error { return b.SetStatus("locked", strPtr("paused · X")) }},
+ 		{name: "set-status to nil", act: func(b *boardengine.Board) error { return b.SetStatus("locked", nil) }},
+ 		{name: "merge whose set_status targets it", extra: []map[string]any{other}, act: func(b *boardengine.Board) error {
+@@ -249,6 +265,17 @@ func TestRunLock(t *testing.T) {
+ 				}
+ 				return
+ 			}
++			if tc.draftRefusal {
++				for _, want := range []string{`"locked"`, status, "lym tender pause locked --hold", "lym batten cancel locked"} {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("message %q lacks %q", err.Error(), want)
++					}
++				}
++				if string(after) != string(before) {
++					t.Error("board.json changed on a refused write")
++				}
++				return
++			}
+ 			if tc.beamRefusal {
+ 				var beamErr *boardengine.BeamRunLockedError
+ 				if !errors.As(err, &beamErr) {
+diff --git a/internal/hubboard/layoutseams.go b/internal/hubboard/layoutseams.go
+index a8372c266..9307df45a 100644
+--- a/internal/hubboard/layoutseams.go
++++ b/internal/hubboard/layoutseams.go
+@@ -26,12 +26,14 @@ func Config(layout *lymcwd.Location) (boardengine.Config, error) {
+ }
+ 
+ // setLayoutSeams gives cfg the board dir of layout's hub and the seams that answer from layout.
+-// They name the hub, a slug's parent and pair, the gate's judgement of a task's gate calls and a slug's validity.
++// They name the hub and answer for a slug's parent, pair and unfinished run.
++// They also judge a task's gate calls and a slug's validity.
+ func setLayoutSeams(cfg *boardengine.Config, layout *lymcwd.Location) {
+ 	cfg.Path = fabriclayout.BoardDir(layout.HubPath)
+ 	cfg.HubShortname, _ = fabricengine.ReadShortname(fabriclayout.BoltDir(layout.HubPath))
+ 	cfg.ParentOf = func(slug string) (string, error) { return hubgeom.ParentOf(layout, slug) }
+ 	cfg.PairExists = func(slug string) bool { return fabricengine.PairWorktreeStands(layout, slug) }
++	cfg.RunUnfinished = func(slug string) bool { return runUnfinished(layout, slug) }
+ 	cfg.GateCallRefused = gatecli.RunAgentCallJudge(layout)
+ 	cfg.ValidateSlug = func(slug string) error {
+ 		fabricConfig, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(layout))
+diff --git a/internal/hubboard/rununfinished.go b/internal/hubboard/rununfinished.go
+new file mode 100644
+index 000000000..f5421c7d6
+--- /dev/null
++++ b/internal/hubboard/rununfinished.go
+@@ -0,0 +1,42 @@
++// rununfinished.go reads whether a task's run, as its status file in the prime worktree records it, has ended.
++
++package hubboard
++
++import (
++	"encoding/json"
++	"errors"
++	"io/fs"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// runUnfinished reports whether the hub at layout holds a run of slug that is neither done nor cancelled.
++// A slug with no status file has no run.
++// A status that does not read is logged and reported as a run, so that an unknown run is never taken for an ended one.
++func runUnfinished(layout *lymcwd.Location, slug string) bool {
++	prime, err := hubgeom.PrimeWithoutGit(layout)
++	if err != nil {
++		logger.Warn("hubboard: the prime worktree does not resolve, so the task counts as having a run", "task", slug, "error", err)
++		return true
++	}
++	// Read with no lock: a run holds its status lock while it takes the board's write lock, which the caller holds,
++	// and every write replaces the file atomically.
++	data, err := os.ReadFile(shedrun.StatusFile(prime, slug))
++	if errors.Is(err, fs.ErrNotExist) {
++		return false
++	}
++	var status shedengine.Status
++	if err == nil {
++		err = json.Unmarshal(data, &status)
++	}
++	if err != nil {
++		logger.Warn("hubboard: the run status does not read, so the task counts as having a run", "task", slug, "error", err)
++		return true
++	}
++	return status.State != shedengine.StateDone && status.State != shedengine.StateCancelled
++}
+diff --git a/internal/shedverbs/step.go b/internal/shedverbs/step.go
+index e4fad50ed..d8a9b6336 100644
+--- a/internal/shedverbs/step.go
++++ b/internal/shedverbs/step.go
+@@ -28,7 +28,8 @@ import (
+ const (
+ 	// KindBusy means the run is held and step leaves it to its holder:
+ 	// the run lock held by a live driver or another `step` invocation,
+-	// or a check the spec runs before the drive, under the run lock or in its seeding, refusing because the run is held elsewhere or no longer seeded.
++	// or a check the spec runs before the drive, under the run lock or in its seeding.
++	// Such a check refuses because the run is held elsewhere, no longer seeded or not released.
+ 	KindBusy = "busy"
+ 	// KindUnseeded means the status file specifically -- not seed.json, which "lym shed seed"
+ 	// writes and this vocabulary never reports on -- could not be seeded: the bootstrap's status
