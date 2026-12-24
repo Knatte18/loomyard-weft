@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:46:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:47:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-trial-rest
 
+- 12-24 11:47 settle by ly:orch: decision add: This run puts the approved settings into lym rewrite; The rewrite sets right only false claims and lost warnings, because The operator asked on 2026-12-24 whether the sampler can do the tuning directly. It has the prompts and the measurements at hand, and the code is small, so a separate task would only read them again.; The operator said on 2026-12-24 that not every fact has to be kept, and approved this rule. A small fact can be read from the code or found in git; a false claim or a lost warning can lead someone wrong.
 - 12-24 11:46 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 11:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 11:40 settle by ly:RELAY: relayed ly:orch's answer to question #11303 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
