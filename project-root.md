@@ -10,11 +10,11 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light |  | 1 |  | 0m<br>0m | dobby, config, arbiter |
+| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | dobby, config, arbiter |
 
 ## Layer B (1)
 
