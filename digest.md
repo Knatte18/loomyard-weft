@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:30:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:31:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-trial-rest
 
+- 12-24 11:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 11:30 settle by ly:RELAY: started an answerer for question #11303 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
 - 12-24 11:27 settle by ly:orch: decision add: Files known to pass 100k go to one Sonnet, without a reviewer, because The operator's decision in chat on 2026-12-24: when it is known that a file passes the 100k limit, use Sonnet alone, without a reviewer.
 - 12-24 11:23 settle by ly:RELAY: relayed ly:orch's answer to question #11294 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
