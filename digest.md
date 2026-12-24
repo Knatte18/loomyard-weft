@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:35:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:36:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 farm-peer-join
+
+- 12-24 13:36 board-write by operator: removed U2 farm-peer-join
+- 12-24 13:33 board-write by ly:orch: changed U2 farm-peer-join: status none → done, because Both machines have joined, and a tier0 gate call ran on farm:septim with 47 passed
+- 12-24 13:22 board-write by ly:triage: changed U2 farm-peer-join: triage_skip, because farm-peer-join is type user, never a task, and its work is manual operator steps on two machines
+- 12-24 13:22 board-write by ly:orch: created U2 farm-peer-join (note), because The deploy of eee484f0c made the step possible, and the farm is down until both machines have joined
 
 ## peer-join-once
 
@@ -9,12 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 13:35 board-write by ly:orch: changed T2 peer-join-once: released, status draft → none, because The operator ordered the release in chat on 2026-12-24; no open task shares its paths
 - 12-24 13:33 board-write by ly:triage: changed T2 peer-join-once: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: note peer-join-once, a bug note alone in its group, becomes a darn task; profile solid for several fixes across the join, the setup script and the farm window
 - 12-24 13:33 board-write by ly:orch: created B1 peer-join-once (note), because Seen while joining Septim on 2026-12-24; the operator objected to linking by hand again
-
-## U2 farm-peer-join
-
-- 12-24 13:33 board-write by ly:orch: changed U2 farm-peer-join: status none → done, because Both machines have joined, and a tier0 gate call ran on farm:septim with 47 passed
-- 12-24 13:22 board-write by ly:triage: changed U2 farm-peer-join: triage_skip, because farm-peer-join is type user, never a task, and its work is manual operator steps on two machines
-- 12-24 13:22 board-write by ly:orch: created U2 farm-peer-join (note), because The deploy of eee484f0c made the step possible, and the farm is down until both machines have joined
 
 ## rewrite-pilot-2
 
