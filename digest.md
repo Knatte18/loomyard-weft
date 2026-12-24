@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:18:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:18:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## solid-review-rounds
+
+- 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
+- 12-24 23:18 board-write by ly:orch: changed T6 solid-review-rounds: depends_on, because It shares no path with the open tasks but the rename, which waits for it.
+- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
+- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## T3 auto-mode-names
 
@@ -10,12 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
 - 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
 - 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
-
-## T6 solid-review-rounds
-
-- 12-24 23:18 board-write by ly:orch: changed T6 solid-review-rounds: depends_on, because It shares no path with the open tasks but the rename, which waits for it.
-- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
-- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## T2 docs-claims-check
 
