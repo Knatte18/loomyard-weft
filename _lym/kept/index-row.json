@@ -1,0 +1,16 @@
+{
+  "slug": "peer-join-once",
+  "handle": "T2",
+  "title": "One join per machine: keep the approved role until the setup scripts have run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "27a6a53c064f2108aa9953b9599203d07ee95954",
+  "landing_time": "2026-12-24T14:30:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
