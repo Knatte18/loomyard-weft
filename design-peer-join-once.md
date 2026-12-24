@@ -1,6 +1,6 @@
 # One join per machine: keep the approved role until the setup scripts have run
 
-`peer-join-once` · Task · bug, farm · running · Darn-Write
+`peer-join-once` · Task · bug, farm · running · Drift-Verify
 
 ## What was seen
 
