@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T21:40:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T21:40:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 rewrite-part-8
@@ -367,6 +367,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 21:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 21:40 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-24 14:55 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-24 14:50 settle by ly:triage: the triage agent settled its line: tasks made: `draft-after-start` (`draft-after-start`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `draft-after-start`, because Made the lone bug note B1 a darn task of profile solid (a race between a board write and a run start) and released it with no waits. The running rewrite-part tasks may edit comments in the same packages, but they were released before this line, so no wait on them was set.
