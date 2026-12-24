@@ -1,6 +1,6 @@
 # P2 Actions: board entries that run a script named in the hub config
 
-Rendered 2026-12-24 09:58 UTC; every age below is as of then.
+Rendered 2026-12-24 10:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`board-actions`](design-board-actions.md) · Age 13h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light | Darn-Write | neve | `B [2]` | 13h<br>13h | dobby, config, stencil, hibernate, docs |
+| T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light | Drift-Verify | neve | `B [2]` | 13h<br>13h | dobby, config, stencil, hibernate, docs |
 
 ## Layer A (1)
 

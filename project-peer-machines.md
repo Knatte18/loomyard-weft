@@ -1,6 +1,6 @@
 # P1 Approved lym machines run each other's gate tier runs
 
-Rendered 2026-12-24 09:58 UTC; every age below is as of then.
+Rendered 2026-12-24 10:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`peer-machines`](design-peer-machines.md) · Age 8d · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T29 | **A farm starts and updates its own farm server, and senders stop deploying to it** | [`farm-starts-own-server`](design-farm-starts-own-server.md)<br>[Sketch](decision-farm-starts-own-server.md) | darn · light | Darn-Write | neve |  | 19h<br>17h | farm, gate, deploy, docs, pattern |
+| T29 | **A farm starts and updates its own farm server, and senders stop deploying to it** | [`farm-starts-own-server`](design-farm-starts-own-server.md)<br>[Sketch](decision-farm-starts-own-server.md) | darn · light | Darn-Write | neve | `B [2]` | 19h<br>17h | farm, gate, deploy, docs, pattern |
 
 ## Layer A (1)
 
@@ -32,5 +32,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Measure on a real laptop that a farm server under its unit uses no swap** | [`peer-carried-far-followup-6c2500`](design-peer-carried-far-followup-6c2500.md) |  | 13m<br>13m | farm |
-| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 13m<br>13m | farm |
+| E2 |  | **Measure on a real laptop that a farm server under its unit uses no swap** | [`peer-carried-far-followup-6c2500`](design-peer-carried-far-followup-6c2500.md) |  | 22m<br>22m | farm |
+| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 22m<br>22m | farm |
