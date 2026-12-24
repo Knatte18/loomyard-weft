@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2421214490541d52089e1c4d3d15fa12eb902434",
+  "added_decisions": [
+    {
+      "title": "What goes to Slack at autonomy full",
+      "digest": "07beec64b6d62cfb385ff21b14b52b42a08a5207abf6f1efaebdac395e4c5a87"
+    }
+  ]
+}
