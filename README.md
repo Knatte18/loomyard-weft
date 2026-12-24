@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 09:51 UTC; every age below is as of then.
+Rendered 2026-12-24 09:54 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -55,8 +55,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Measure on a real laptop that a farm server under its unit uses no swap** | [`peer-carried-far-followup-6c2500`](design-peer-carried-far-followup-6c2500.md) |  | 6m<br>6m | farm |
-| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 6m<br>6m | farm |
+| E2 |  | **Measure on a real laptop that a farm server under its unit uses no swap** | [`peer-carried-far-followup-6c2500`](design-peer-carried-far-followup-6c2500.md) |  | 10m<br>10m | farm |
+| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 10m<br>10m | farm |
 
 ## [P2 Actions: board entries that run a script named in the hub config](project-board-actions.md) (2)
 
@@ -84,7 +84,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 [`test-cut`](design-test-cut.md) · Age 4d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (6)
+## [P0 Root: entries under no project](project-root.md) (7)
 
 Owner `neve`
 
@@ -110,7 +110,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9<br>T11 |  |  | 51m<br>51m | fabric, batten, landing |
+| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9<br>T11 |  |  | 55m<br>55m | fabric, batten, landing |
 
 ### Operator steps (1)
 
@@ -118,8 +118,9 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 19h<br>16h | farm |
 
-### Enhancements (1)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>15h | codex, shuttle |
+| E4 |  | `parked` **Send to Slack only what needs the operator and can be answered in text**<br>• **Parked**: the operator asked to park it (operator, 2026-12-24)<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) |  | 0m<br>0m | slack, dobby, orch, stencil |
