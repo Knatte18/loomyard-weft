@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:56:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:56:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 rewrite-part-5
+
+- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
+- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
+- 12-24 14:51 board-write by operator: changed T9 rewrite-part-5: status starting · Seed-Child → draft
+- 12-24 14:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:51 board-write by ly:orch: changed T9 rewrite-part-5: parked, because The operator: stop them and park them, 2026-12-24
+- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:44 board-write by ly:orch: changed T9 rewrite-part-5: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
+- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## P2 comment-rewrite
 
@@ -101,20 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T10 rewrite-part-6 (task)
-
-## rewrite-part-5
-
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
-- 12-24 14:51 board-write by operator: changed T9 rewrite-part-5: status starting · Seed-Child → draft
-- 12-24 14:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:51 board-write by ly:orch: changed T9 rewrite-part-5: parked, because The operator: stop them and park them, 2026-12-24
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:44 board-write by ly:orch: changed T9 rewrite-part-5: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## rewrite-part-1
 
