@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## rewrite-part-4
 
+- 12-24 14:50 settle by ly:RELAY: handed question #11378 on to ly:orch, because the answerer escalated: The question concerns an account and other runs' load on it, and asks to have a limit lifted, which the entry leaves to the operator ("Usage limits": "start no new agent on that account and mail the orch at once: the operator can lift it"). It needs a view across runs. The entry sets "Leads: six at once" and says "Go down when an agent meets a rate limit", but gives no lower number, and does not say how many leads fit beside the other parts on account 1 (.claude-account1). The sampler proposes two leads at a time, with the stopped blocks run again; it reports 42 of 120 workers stopped with rateLimitType "concurrents", starts no new agent, and areas 07-11 are not started. The orch needs to decide the number of leads for this part and bring the limit to the operator if it is to be lifted.
 - 12-24 14:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 14:50 settle by ly:RELAY: started an answerer for question #11378 from ly:rewrite-part-4:sampler, because an answerer reads the run's records before its question reaches the orch
