@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:21:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:21:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-hub-one-switch
 
+- 12-24 13:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 13:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F2: the dropped assertion in TestJoinedMachinesLinkAndNoOtherDoes stands without a Loosened-Check trailer. D12 retires the hub's peer list, so no behaviour is left for it to hold. No fixer work, no open BLOCKING finding, live gate not red.
 - 12-24 12:35 run-start by ly:DOBBY: started the run's first pass
 
