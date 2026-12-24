@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:14:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:17:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 solid-review-rounds
+
+- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## T7 repo-rewrite-scribe
 
