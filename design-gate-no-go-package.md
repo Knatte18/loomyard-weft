@@ -2,7 +2,7 @@
 
 `gate-no-go-package` · Task · bug, gate, landing, profiles
 
-Depends on: [`rust-preset-skills`](design-rust-preset-skills.md), [`farm-starts-own-server`](design-farm-starts-own-server.md), [`farm-hub-one-switch`](design-farm-hub-one-switch.md)
+Depends on: [`rust-preset-skills`](design-rust-preset-skills.md), [`farm-hub-one-switch`](design-farm-hub-one-switch.md)
 
 ## What was seen
 

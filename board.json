@@ -109,7 +109,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-starts-own-server",
         "peer-lan-and-relay",
         "farm-hub-one-switch"
       ],
@@ -127,35 +126,6 @@
       "profile": "light"
     },
     {
-      "id": 3269,
-      "handle": "T29",
-      "slug": "farm-starts-own-server",
-      "title": "A farm starts and updates its own farm server, and senders stop deploying to it",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "gate",
-        "deploy",
-        "docs",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From peer-join-and-roles: the role, the release push over the link and the policy file. From peer-carried-farm-runs: farm connections that need no pairing and no sender's login.\nDelivers: D7: whole, with the loopback login to the farm user, the policy's senders and their hubs, the lease's check of those hubs, the failed release record, and the peer service's own restart on another build.\nD14: lym gate farm pair and lym gate farm start with --repin go, with the sender's deploy and swap back behind them; lym peer start lifts the refusal of a release; no message in the code names a removed verb.\nD15: step 3, the peer setup script named as lacking while the farm user's lym is of an earlier build, and the three steps of the move in docs/gate-farm.md.\ngate.farm.ssh loses its last reader here and leaves the template in farm-hub-one-switch.\nExports: The farm server's start, stop and release steps in lymnet/farmserve, called by the peer service's entry there and by internal/machinecli.\nThe failed release record in lymnet/peerengine, written by lymnet/peerservice and read by internal/peercli's list and start.\n\nThe part changes these packages:\n\n- lymnet/farmserve (about 420 changed lines)\n- lymnet/peerservice (about 230 changed lines)\n- lymnet/peerengine (about 230 changed lines)\n- lymnet/farmlisten (about 40 changed lines)\n- internal/farmlive (about 400 changed lines)\n- internal/peercli (about 80 changed lines)\n- internal/machinecli (about 40 changed lines)\n- internal/gatecli (about 200 changed lines)\n- tools/deploy (about 40 changed lines)\n- docs (about 120 changed lines)\n- pattern (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-23T14:19:54Z",
-      "revised": "2026-12-23T16:28:24Z",
-      "released": "2026-12-23T14:19:54Z",
-      "profile": "light",
-      "project": "peer-machines",
-      "discussed": true,
-      "record_body_sha256": "c738cf663e0bfb404ef9b41a65ba25a3b3e8f58c3c3e360b836e78124086e928"
-    },
-    {
       "id": 3270,
       "handle": "T30",
       "slug": "peer-lan-and-relay",
@@ -169,9 +139,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-starts-own-server"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From peer-join-and-roles: the join over SSH, the key proof and the rules for a known name. From peer-carried-farm-runs: the connection that carries gate runs, releases and mail. From farm-starts-own-server: releases that travel over the links alone.\nDelivers: D17: whole, with lym peer join \u003cmachine\u003e of D1, D5 and D14, and the found machines in lym peer list.\nD18: whole, with the flag --relay of D1, the relay shown in lym peer list, and what a block or a forget of a relay drops.\nD16: the lines role and relay.\nThe local network code lives in lymnet/peerservice, so no new package joins the module's layer list.\nExports: The announcement and the introduction in lymnet/peerservice, called by its own service loop.\nThe flag --relay and the form lym peer join \u003cmachine\u003e, called by the operator.\n\nThe part changes these packages:\n\n- lymnet/peerservice (about 1050 changed lines)\n- lymnet/peerengine (about 130 changed lines)\n- lymnet/farmwire (about 40 changed lines)\n- lymnet/farmcore (about 40 changed lines)\n- internal/peercli (about 230 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- docs (about 110 changed lines)\n",
@@ -278,7 +246,6 @@
       "recipe": "darn",
       "depends_on": [
         "rust-preset-skills",
-        "farm-starts-own-server",
         "farm-hub-one-switch"
       ],
       "touches": [
@@ -347,26 +314,6 @@
       "created": "2026-12-24T09:54:37Z",
       "revised": "2026-12-24T11:13:09Z",
       "parked": "the operator asked to park it (operator, 2026-12-24)"
-    },
-    {
-      "id": 3314,
-      "handle": "U2",
-      "slug": "approve-rewrite-short-round",
-      "title": "Approve the short round of the comment rewrite pilot",
-      "kind": "note",
-      "labels": [
-        "user",
-        "stencil"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes",
-      "body": "The `rewrite-trial-rest` pilot has run its three tries of the `short` round and starts `long` only once you approve `short`.\n\n## The step\n\nTell the orch, or the sampler in its pane, whether you approve `short` with try 3 and the two changed reviewer lines.\n\n- Try 3 is `haiku[medium]` as writer, then one fresh `haiku[medium]` reviewer per block that puts back lost facts.\n- The two changed reviewer lines are not tested:\n  a vague name counts only for outside programs, commands and the standard library,\n  and a fact is lost also when another function states it.\n\nThe orch recommends approving it.\n\n## What to look at\n\nThe diffs are `short-try0.diff` to `short-try3.diff` in `.scratch` of the `rewrite-trial-rest` worktree.\n\n## After the approval\n\nThe sampler sets right the losses left in the three packages, commits them and starts the `long` pilot.\nThe orch files a task for a reviewer step in `lym rewrite`, which the rewrite of the whole repository needs.\n",
-      "status": "done",
-      "created": "2026-12-24T10:49:55Z",
-      "revised": "2026-12-24T10:49:55Z",
-      "triage_skip": "triage agent 2026-12-24: a user note, never a task; it waits on the operator to approve or refuse the short round of the comment rewrite pilot"
     },
     {
       "id": 3315,

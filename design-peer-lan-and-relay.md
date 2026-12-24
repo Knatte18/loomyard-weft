@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-peer-lan-and-relay.md)
 
-Depends on: [`farm-starts-own-server`](design-farm-starts-own-server.md)
-
 Filed from the Sketch `peer-one-opt-in`.
 
 Takes: From peer-join-and-roles: the join over SSH, the key proof and the rules for a known name. From peer-carried-farm-runs: the connection that carries gate runs, releases and mail. From farm-starts-own-server: releases that travel over the links alone.
