@@ -1,22 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:28:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:29:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T5 rewrite-docs-2
-
-- 12-24 22:28 board-write by ly:orch: changed T5 rewrite-docs-2: released, status draft → none, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:28 board-write by ly:orch: created T5 rewrite-docs-2 (task), because The operator, 2026-12-24: split the doc round in two, one part per account
-
-## T3 auto-mode-names
-
-- 12-24 22:28 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
-- 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
-- 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 22:29 board-write by ly:orch: changed T7 repo-rewrite-scribe: touches, because The operator, 2026-12-24: split the doc round in two, one part per account
 - 12-24 22:28 board-write by ly:orch: changed T7 repo-rewrite-scribe: account, body, brief, depends_on, title, because The operator, 2026-12-24: split the doc round in two, one part per account
 - 12-24 22:17 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: six leads at once in each rewrite part
 - 12-24 22:13 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: T7 cannot run with a stop, since they sleep while it runs; the orch settles what comes up
@@ -41,6 +30,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
+
+## T5 rewrite-docs-2
+
+- 12-24 22:28 board-write by ly:orch: changed T5 rewrite-docs-2: released, status draft → none, because The operator, 2026-12-24: split the doc round in two, one part per account
+- 12-24 22:28 board-write by ly:orch: created T5 rewrite-docs-2 (task), because The operator, 2026-12-24: split the doc round in two, one part per account
+
+## T3 auto-mode-names
+
+- 12-24 22:28 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The operator, 2026-12-24: split the doc round in two, one part per account
+- 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
+- 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
+- 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
 
 ## rewrite-part-3
 
