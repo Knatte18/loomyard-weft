@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:41:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:42:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 rewrite-part-2
+
+- 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
 
 ## repo-rewrite-scribe
 
@@ -737,7 +741,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:43 board-write by operator: changed T7 repo-rewrite: status running · Raddle-File → done
 - 12-23 14:43 settle by ly:RELAY: relayed ly:orch's answer to question #11080 to ly:repo-rewrite:raddle, because the orch answered the forward of the question
 - 12-23 14:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
