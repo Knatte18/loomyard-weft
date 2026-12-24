@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:06:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:06:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## action-landing-holds
 
+- 12-24 11:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 11:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F4: keep the refusal of a script change to a script without holds_landings while the action still holds a task. D7's 'Slugs already on the list are not checked again' reads as being about the held slugs, which the code does not judge again; D2's key governs which script may hold a landing. No fixer work is left, no BLOCKING finding is open, the round's fixer fixed every other finding, and tier0 of the changed packages is green.
 - 12-24 10:22 run-start by ly:DOBBY: started the run's first pass
 
