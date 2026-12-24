@@ -1,6 +1,6 @@
 # P2 Rewrite the comments and docs of the repository, two runs at a time
 
-Rendered 2026-12-24 22:48 UTC; every age below is as of then.
+Rendered 2026-12-24 22:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 7h · Owner `neve`
@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | Describe | neve | `B [2]` | 8h<br>31m |  |
+| T9 | **Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | PR-Review | neve | `B [2]` | 8h<br>31m |  |
 | T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | Sampler-Session | neve | `A [1]` | 8h<br>31m |  |
 
 ## Layer A (2)
