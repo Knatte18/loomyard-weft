@@ -64,6 +64,11 @@ Leave out of `short` and `long`:
 
 ## Exceptions to the spec
 
+- `slack-only-answerable` changes `internal/slackcli`, `internal/stopclass` and about twenty lines of `docs/overview.md`, and may land while you work.
+  Start with the overview and the packages `internal/rewriteengine` and `internal/rewritecli`.
+  Once it has landed, take the parent in, then run `short` and `long` over `internal/slackcli` and `internal/stopclass`.
+  Where the overview conflicts, keep what that change says, in the rewritten form.
+  When everything else is done before it lands, mail the orch and wait for the answer.
 - `short` and `long` are piloted and approved, so skip section 2 for them.
   Give `divide` an `--include` for each of the four packages alone, and start six leads at once from the first area on.
 - Other runs land while you work: take the parent in before the final gate.
