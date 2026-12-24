@@ -34,11 +34,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` `parked` **Second rewrite pilot: four packages, parallel leads, and large files on Sonnet**<br>• **Parked**: Parked by the operator on 2026-12-24. Starts only on their word, and needs a production lym that holds 37802ef94.<br>• Rewrite the comments of four packages with several leads at once before the whole repository is released<br>• `sampler: code_review false` | [`rewrite-pilot-2`](design-rewrite-pilot-2.md) | sampler |  |  |  | 19m<br>19m |  |
 
-## Operator steps (1)
+## Operator steps (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 22h<br>19h | farm |
+| U2 |  | **Join Neve and Septim with lym peer join so the farm runs again**<br>• One join on Neve; new lym, a join and two setup scripts on Septim | [`farm-peer-join`](design-farm-peer-join.md) |  | 0m<br>0m | farm |
 
 ## Enhancements (2)
 

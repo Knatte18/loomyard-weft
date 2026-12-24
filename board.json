@@ -288,6 +288,24 @@
         }
       },
       "parked": "Parked by the operator on 2026-12-24. Starts only on their word, and needs a production lym that holds 37802ef94."
+    },
+    {
+      "id": 3315,
+      "handle": "U2",
+      "slug": "farm-peer-join",
+      "title": "Join Neve and Septim with lym peer join so the farm runs again",
+      "kind": "note",
+      "labels": [
+        "user",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "One join on Neve; new lym, a join and two setup scripts on Septim",
+      "body": "## Why\n\nThe deploy of `eee484f0c` on 2026-12-24 replaced the old pairing with `lym peer join`.\nNo gate of this hub runs on Septim until both machines have joined; until then the gates run on Neve.\n`gate.farm.peers` already names `septim` for this hub.\n\nRun every command from a shell outside any lym session.\n\n## On Neve\n\n```\nlym peer join --send\n```\n\n## On Septim\n\n1. In WSL, install the new `lym`. In a clone of the loomyard repository, with Go installed:\n\n   ```\n   git fetch origin\n   git checkout eee484f0c\n   ./update-plugins.sh\n   ```\n\n2. In WSL, run the join. It prints the scripts to run, and may stop until the Windows script has run:\n\n   ```\n   lym peer join --farm-for all\n   ```\n\n3. In Windows, run the `lym-farm-setup.cmd` it names. It may restart WSL.\n4. In WSL, run the same join again if it stopped, then the peer setup script it prints.\n\n## Done when\n\n`lym peer list` on Neve shows an open link to `septim` with `runs_there` possible.\nThe guide is `docs/gate-farm.md`, under \"Moving machines an earlier build linked\".\n",
+      "created": "2026-12-24T13:22:09Z",
+      "revised": "2026-12-24T13:22:09Z"
     }
   ],
   "prime_owner": "neve",
