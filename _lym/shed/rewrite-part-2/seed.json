@@ -1,0 +1,8 @@
+{
+  "recipe": "sampler",
+  "driver": "go",
+  "params": {
+    "parent": "main"
+  },
+  "started_at": "2026-12-24T14:45:32Z"
+}
