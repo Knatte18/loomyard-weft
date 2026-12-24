@@ -1,0 +1,17 @@
+{
+  "slug": "peer-lan-and-relay",
+  "handle": "T30",
+  "title": "Find opted-in machines on the local network, and relay between two peers of one machine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "eee484f0cee9919263916c1ef68ac8ad15643c42",
+  "landing_time": "2026-12-24T12:35:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
