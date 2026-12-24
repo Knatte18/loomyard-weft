@@ -1,12 +1,12 @@
 {
-  "current_producer": "Open-Window",
-  "state": "failed",
-  "error": "run \"slack-only-answerable\" cannot act: a pause covers the run; way forward: run `lym tender resume slack-only-answerable`, then run \"lym batten run slack-only-answerable\" again",
+  "current_producer": "Seed-IDE",
+  "state": "running",
+  "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Open-Window",
-    "last": "Seed-Child → done",
-    "wait": "run \"slack-only-answerable\" cannot act: a pause covers the run; way forward: run `lym tender resume slack-only-answerable`, then run \"lym batten run slack-only-answerable\" again"
+    "now": "Seed-IDE",
+    "last": "Open-Window → done",
+    "wait": ""
   },
   "history": [
     {
@@ -23,6 +23,15 @@
       "output": "",
       "at": "2026-12-24T22:14:19Z",
       "started_at": "2026-12-24T22:14:19Z",
+      "machine": "neve"
+    },
+    {
+      "producer": "Open-Window",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-24T22:16:22Z",
+      "started_at": "2026-12-24T22:16:21Z",
+      "by": "shed",
       "machine": "neve"
     }
   ]
