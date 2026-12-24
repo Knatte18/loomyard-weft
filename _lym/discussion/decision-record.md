@@ -88,6 +88,12 @@ When the final gate is green, mail the orch the closing report and end the task 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-24): Remove the manual sandbox suites in this run
+
+Decision: Remove tools/sandbox, the root sandbox/ launchers, cmd/lym/sandbox_coverage_test.go, docs/sandbox-howto.md and docs/sandbox-hub.md, and every live reference to them: the allowlist rows in cmd/lym/hermeticenv_test.go and tierpurity_test.go, the suite bullet in internal/hardenshed/substrate.go, what internal/lymcwd/enforcement_test.go says of tools/sandbox, docs/getting-started.md, and in docs/overview.md the section 'Sandbox Hub' and its two links alone. Kept: lym harden sandbox with internal/sandboxhub and sandboxcli, the creel.sandbox_hubs key, records under docs/research and docs/benchmarks, and the pattern files with the guards' skip of sandbox/.
+
+Rationale: The operator decided on 2026-12-25 to remove the suites here rather than in a task of its own: no trace of a run of them was found since lym is developed on its own repository, while tasks still keep them up to date and a test demands them.
+
 ## Constraints
 
 ## Auto-mode assumptions
