@@ -183,6 +183,14 @@ Setting it off spares every other script that wait.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - anchor-change-ends-waiting-runner (class design, severity MEDIUM, open in rounds 1)
+  - claim-between-observe-reads-settles-live-run-failed (class design, severity MEDIUM, open in rounds 1)
+  - settling-skipped-off-the-scheduling-path (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D3, D4, D5: one flow over a real hub fixture takes an action from release to `done` once its dependency has landed. It shows that the script ran in the prime at the recorded commit, that a landing tried meanwhile waited, and that a task that waits on the action became ready only afterwards. Integration tier; it is the broad test of the new package.
