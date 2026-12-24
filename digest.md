@@ -1,7 +1,32 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:31:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:36:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-part-5
+
+- 12-24 22:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 22:21 run-start by ly:DOBBY: started the run's first pass
+- 12-24 22:17 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: six leads at once in each rewrite part
+- 12-24 22:11 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator approved the merged parts; depends_on starts each when the part before it on its account has landed
+- 12-24 22:10 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on; changed T9 rewrite-part-5: account, body, brief, depends_on, parked, title, touches; merged T10 rewrite-part-6 into rewrite-part-5, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
+- 12-24 21:43 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
+- 12-24 15:05 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
+- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
+- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
+- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
+- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
+- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
+- 12-24 14:51 board-write by operator: changed T9 rewrite-part-5: status starting · Seed-Child → draft
+- 12-24 14:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:51 board-write by ly:orch: changed T9 rewrite-part-5: parked, because The operator: stop them and park them, 2026-12-24
+- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:44 board-write by ly:orch: changed T9 rewrite-part-5: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
+- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## F1 project-max-runs
 
@@ -101,30 +126,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:55 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-24 14:41 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-24 13:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## rewrite-part-5
-
-- 12-24 22:21 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:17 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: six leads at once in each rewrite part
-- 12-24 22:11 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator approved the merged parts; depends_on starts each when the part before it on its account has landed
-- 12-24 22:10 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on; changed T9 rewrite-part-5: account, body, brief, depends_on, parked, title, touches; merged T10 rewrite-part-6 into rewrite-part-5, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 21:43 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-- 12-24 15:05 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
-- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
-- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
-- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
-- 12-24 14:51 board-write by operator: changed T9 rewrite-part-5: status starting · Seed-Child → draft
-- 12-24 14:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:51 board-write by ly:orch: changed T9 rewrite-part-5: parked, because The operator: stop them and park them, 2026-12-24
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:44 board-write by ly:orch: changed T9 rewrite-part-5: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## E2 slack-decision
 
