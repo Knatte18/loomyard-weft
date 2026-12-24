@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## solid-review-rounds
 
+- 12-24 23:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-24 23:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 23:26 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap. The operator decision of 2026-12-25 in the board entry keeps docs/research as it is, so the outcome of arras-code-perch-yield.md stays as the record of what was decided on 2026-12-10. No BLOCKING finding, no refusal, no fixer work left.
 - 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
