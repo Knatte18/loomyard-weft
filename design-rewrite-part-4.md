@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 4: fabric and the sheds
 
-`rewrite-part-4` · Task · enhancement · starting · Open-Window
+`rewrite-part-4` · Task · enhancement · starting · Seed-IDE
 
 ## Paths
 
