@@ -105,4 +105,13 @@ Rationale: The operator agreed to the whole list in chat on 2026-12-24
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - halt-chase-min-comment-stale (class consistency, severity MEDIUM, open in rounds 1)
+  - operator-step-halt-without-handback-untold (class design, severity MEDIUM, open in rounds 1)
+  - sampler-session-wait-no-note (class scope, severity MEDIUM, open in rounds 1)
+  - slack-message-keeps-undecided-prompt (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
