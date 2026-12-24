@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 13:32 UTC; every age below is as of then.
+Rendered 2026-12-24 13:33 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -23,9 +23,15 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (0)
+## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (1)
 
 [`peer-machines`](design-peer-machines.md) · Age 8d · Owner `neve`
+
+### Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **One join per machine: keep the approved role until the setup scripts have run**<br>• A farm-user machine needs two joins, and its setup script overrides the WSL memory the operator chose | [`peer-join-once`](design-peer-join-once.md) |  | 0m<br>0m | farm |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
