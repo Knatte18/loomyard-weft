@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:14:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:14:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-part-4
 
+- 12-24 22:14 settle by ly:RELAY: handed question #11478 on to ly:orch, because the answerer escalated: I am in doubt, and the records do not explain a gap between the board entry and what the worktree shows. The entry's body, under "You only organise", requires one fresh checker per area that has every changed comment read against the code. The decision record copies that requirement and has no "Added after Discussion" entry that drops it. What the worktree shows at 69f4b92bd: there is no .scratch/rewrite/check/ directory, so none of the check reports the entry asks for exists; .scratch/rewrite/agents.tsv lists no agent of a checker or reader kind; .scratch/rewrite/lead-prompt.md says, "on the operator's word", that no block gets a reviewer and that no agent is started to read, correct or improve what a worker wrote. I found that operator word in neither the board entry nor the decision record. Comments the code contradicts do still stand: of those listed in .scratch/rewrite/contradicted-comments.md, a sample is still in the source, such as `pollFloor` in internal/battenshed/innerrun.go ("floored to it"), internal/fabricengine/referencerule.go ("never recompile") and internal/shedverbs/testsupport_test.go (`assertNoFailedWrite`). I did not check every entry of that list. The orch should say whether the per-area check was dropped by the operator or is still owed. If it was dropped, or stays undone, the description should tell the reader that the changed comments were not checked against the code and that known contradicted comments remain; if it is still owed, it has to run before the description claims it.
 - 12-24 22:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 22:13 settle by ly:RELAY: started an answerer for question #11478 from ly:rewrite-part-4:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-24 22:12 settle by ly:RELAY: relayed ly:orch's answer to question #11474 to ly:rewrite-part-4:describe, because the orch answered the forward of the question
