@@ -1,55 +1,65 @@
-# Judge review forks by what changed in the target
+# Judge a review fork by what changed in the target, not by its commands
 
-A review round was thrown away, and its run halted, whenever the audit of a fork's git commands could not place one of them.
-A commit in a throwaway repository named through a loop variable was enough, and so was a push between two throwaway repositories after an `ln`.
-Neither touched the reviewed repository.
+The fork audit failed a review round, or a fixer's self-check, when it could not place a fork's git command from its shell text.
+Harmless experiments in a throwaway repository under `.scratch` halted runs that way:
+a commit in a repository named through a variable, and a push between two throwaway repositories after an `ln`.
+The audit now compares the target's git state before and after the forks,
+and reads the commands only for pushes and for the shared refs they write.
 
-The audit now compares the repository's git state from before the forks started with its state once they finished.
-It covers HEAD, the index, the working tree, local branches, tags, the stash and the branch's head on origin.
-A difference fails the round, and the error names what changed.
-With no difference the round stands, however the commands are written.
-A fork that called a write tool, spawned a subagent or was given a name still fails the round.
+## What changes
 
-## How the state is recorded
+- The new `internal/gitmark` package records HEAD, index, working tree, local branches, tags, stash
+  and the branch's head on origin, and names what differs between two such marks.
+- A spec that names a `ForkTargetDir` gets that worktree marked before its forks start,
+  by a `PreToolUse` hook on the Claude engine (the hidden `shuttle hook-fork-target`),
+  and again when `shuttle await-forks` sees them finished.
+- A changed target fails the round, and the error names what changed.
+  An unchanged target passes, however the commands are written.
+- A `git push` from a repository that is no throwaway one still fails the round, even when it was refused.
+  A push the audit cannot place, or cannot tell how the command runs, is a warning.
+- Audit warnings reach the round's usage record as `review_warnings` and `fix_warnings`, on failed rounds too.
+- The fork instructions drop the rules on how a git command must be written, and say the target is compared.
 
-- `internal/gitmark` takes a mark of a worktree and names the differences between two marks.
-- A `PreToolUse` hook on the Claude engine runs the hidden `lym shuttle hook-fork-target` before each fork starts.
-  `lym shuttle await-forks` takes the second mark when the last fork has finished.
-- If a session never makes that wait, a review is compared with the end of its run, since the reviewer changes nothing either.
-  A fixer commits after its forks, so there the round gets a warning that the target was not compared.
-- `.scratch` and the round's own output files are left out.
+## Design decisions
 
-## Changes made by others
+- Worktrees share branches, tags and the stash, so a change of one counts only when a fork's command writes that ref.
+  Otherwise another session may own the change: it warns, or says nothing for a branch a worktree has checked out.
+- Origin taking in the branch's own commits does not count.
+  Any other change of HEAD, index, working tree or the branch on origin fails the round, whoever made it.
+- A target, or a point of it, that could not be compared is a warning, never a halt.
+- A review compares up to the end of its run when the end of the forks was not marked,
+  since the reviewer changes nothing either.
+  A fixer commits after its forks, so there the audit only warns.
+- `.scratch`, the round's output files and the lens reports beside them are not part of the target.
+- Only the session's own fork spawns mark the target; a fork spawned by a subagent does not.
 
-- A branch checked out in another worktree is not compared.
-- A push of the branch's own commits does not count as a change on origin.
-- Every worktree shares the other branches, the tags and the stash.
-  A change to one of those fails the round only when a fork's command writes it by name, and is a warning otherwise.
-  A fork that writes such a ref through a variable is therefore only warned about.
+The full rules are in the fork-discipline section of `internal/burlerengine/doc.go`.
 
-## Pushes
+## Known limits
 
-The comparison cannot see a push to a remote, so that is all the audit still reads commands for.
-A push from a repository that is not a throwaway one fails the round.
-A push the audit cannot place, or one from a throwaway repository to a network address, is a warning.
-A push from a throwaway repository to a local path now passes; before, the audit had to know the destination.
+- A push with an option such as `--mirror` is not charged with a ref change when it reaches the target
+  through a remote that the fork added to a repository it made with `git init`.
+- A fork command whose directory the audit cannot place, such as `git checkout -b`,
+  still counts for a branch it names when no worktree holds that branch.
 
-The fork instructions drop their rules on variables, segments and `--git-dir`.
-Warnings are kept in the round's usage record as `review_warnings` and `fix_warnings`.
+## To check by hand
 
-## Tests
+The first six are behaviours the code is meant to handle and are worth confirming there:
 
-New top-level tests:
-
-- `TestCompareNamesWhatChangedInTheWorktree`: the differences between two marks of a real worktree, in a new package.
-- `TestForkAuditNamesOnlyWhatChangedWhileTheForksRan`: several waves of forks in one run, which no test reached.
-- `TestHookForkTargetVerbMarksTheTargetOnlyForAFork`: the new hidden verb.
-- `TestReadForkCommandsNotesEachPushThatMayLeaveTheThrowawayRepositories`: how a push is read.
-  It replaces `TestFirstMutatingGitCommand`, `TestFirstMutatingGitCommandScopesToForkRepositories` and `TestMutatingGitCommandsNameTheBrokenRule`, whose rules are gone.
-
-The two halts that prompted this are rows of `TestAuditClusterRound`.
-
-To check by hand, and not run: a fanned review with a live Claude session, to see `fork-target.json` appear in the run directory before the first fork starts and gain its second mark after the wait.
+- A push from a `.scratch` directory where the fork made no repository warns instead of passing as throwaway
+  (`internal/burlerengine/forkcommands.go`).
+- A violation's error still names an outside push and the changes no fork command accounts for
+  (`internal/burlerengine/cluster.go`).
+- A push line in a here-document that may be only text warns instead of halting the round
+  (`internal/burlerengine/forkcommands.go`).
+- An unreadable index or working tree leaves the other points of the target compared
+  (`internal/gitmark/gitmark.go`).
+- A push behind a wrapper, `bash -c` or a substitution warns instead of passing in silence
+  (`internal/burlerengine/forkcommands.go`).
+- A shared ref of the target written through a variable or `--mirror` fails the round, not only warns;
+  the exception is under `## Known limits` (`internal/burlerengine/forkcommands.go`).
+- No test covers the fork target on probed and resumed tables (`internal/burlerengine`),
+  or the review producer recording warnings on a failed round (`internal/shedadapters/burlerreview.go`).
 
 ## Merge danger
 
