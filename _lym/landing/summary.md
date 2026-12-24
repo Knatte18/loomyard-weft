@@ -1,55 +1,89 @@
-# Run the script of a released action in the prime
+# Start released board actions and run their scripts under the land locks
 
-A released action now runs: the prime's dobby starts it once what it waits on is done,
-a detached runner runs its `action.scripts` command in the prime, and the dobby settles the entry.
-Until now a released action only waited, and everything that depended on it waited with it.
+A released action on the board waited, and nothing started its script.
+The prime's dobby now starts it, a detached runner runs the script in the prime, and the dobby settles the action.
 
-**Start.** The dobby gets an action step right before its start step.
-It starts one action at a time, in release order, and an action takes no run place and no account.
-A pause of the hub, an adopt hold, an owed catch-up, a replaced binary and an open front task of the prime each hold the start.
-An action whose script the config no longer names fails at once.
-One that needs the operator's release and lacks it for that script becomes a draft again.
+## Start
 
-**Run.** `internal/actionengine` holds the runner, and `internal/actioncli` its hub wiring and the hidden verb `lym action run`.
-The runner takes the land lock and then the parent lock of the prime's branch, and holds both until its outcome is recorded.
-In between it waits for a clean prime, pulls it, waits until origin holds its tip and runs the script tied to its own process.
-The clean wait, the prime lock, the pull and the wait for origin each end after 10 minutes with a failure that names the step.
-The run succeeds only when the script exits 0 and leaves HEAD where it was.
+The dobby of the prime starts one action at a time, in release order, on the machine that owns the prime,
+once every `depends_on` is met and the action is not parked.
+A pause of the hub, an adopt hold, an owed catch-up, a replaced binary or an open front task of the prime holds the start.
+Run caps and accounts do not.
 
-**Settling.** The runner writes only its own run record and logs, under `.lym/action/` in the Bolt checkout.
-The dobby settles the entry from that record as `done`, with the commit, or as `failed`, with the reason.
-A pause, an adopt hold or a front task that comes before the script starts leaves the action released.
+- The action gets the status `running`, a run id and the machine's name, and the runner starts as the hidden verb `lym action run`.
+- An action whose script `action.scripts` no longer names settles as `failed` at its start.
+- A script with `operator_release` starts only on an operator's release that names it; otherwise the action returns to draft.
 
-Decisions a reviewer needs to know:
+## Run
 
-- Nothing runs a failed or unknown run again by itself, since a script may have changed something outside the hub before it failed.
-- A recorded outcome wins over a dead runner, so the dobby reads whether the runner lives before it reads the outcome.
-  What is left of a dead runner's script is ended before the action settles.
-- A settling write applies only while the entry still names the judged run.
-- A run started on another machine settles as failed, since its record is not on this one.
-- An end of a subject's processes spares the runner, because a script cut off half-way leaves its work half done.
-- The Land row's waits and effects on the prime moved behind `battenshed.PrimeWaits` and `internal/battencli/primeeffects.go`,
-  and both Land and the runner use them.
-- A done action stays on the board for 7 days before a prune takes it, and its row shows the commit, the time and any failure.
-  `Board.Prune` takes the time for that and moved to a file of its own.
-- `PATTERN-action-scripts` is new, and `PATTERN-dobby-runs` now covers actions.
+The runner (`internal/actionengine`, `internal/actioncli`) takes the land lock and then the parent lock of the prime's branch,
+waits for clean tracked files, pulls, waits until origin holds HEAD, and runs the script with `timeout_min` as its limit.
+The waits for the two locks have no limit.
+The clean wait, the prime lock, the pull and the push wait each have a limit of 10 minutes,
+and a failure names the step that ran out.
 
-New tests, each for an area no test covered:
+While the script runs, landings into the prime's branch wait, and so does every `Land` row of the hub,
+whatever branch it lands into.
+A hub pause and hibernate wait for the script too.
 
-- `TestActionFlow_OverOneHub` in `internal/actioncli` takes an action over a real hub from its release to `done`.
-  It covers a landing that waits meanwhile, a pause and a front task during the lock wait, a script left by a dead runner,
-  and a script that exits non-zero, runs past its timeout or commits.
-- `TestSettleRunning_SettlesFromTheRunRecord` in `internal/actionengine` settles from each state of a run record.
-- `TestActionStep_HoldsTheStartButSettles` in `internal/dobbyengine` covers what holds the dobby's step.
+The run succeeds only when the script exits 0 and HEAD has not moved.
+A pause, an adopt hold, an open front task or a standing anchor change seen before the script starts
+leaves the action released.
 
-Not run:
+The runner writes only its run record and logs, under `.lym/action/` in the Bolt checkout, and never the board.
+It has a scope of its own where the host can start one, and ending one subject's processes spares it.
+An anchor move waits for live runners.
 
-- None of the tests above, nor the changed ones; the packages compile and vet clean.
-- The detached start by a live dobby, with the runner's move into its own scope.
-  To try it, release an action with a harmless script and read `runner.log` and `script.log` in its run directory.
-- The Windows path, with its job object, which is only compiled.
+## Settle
+
+The dobby writes `done` or `failed` from the run record, with the commit, the time and the failure reason.
+The board page and the hub view show them; the README shows them for a failed action, since it lists no done one.
+A recorded outcome wins over a runner that is gone.
+A runner that is gone or never claimed its run with no outcome on record, and a run started on another machine,
+settle as `failed`.
+A dead runner's leftover script is ended before that.
+Nothing runs a failed action again until someone releases it.
+`lym board prune` keeps a done action for 7 days after it settled.
+
+## Design decisions
+
+- The land lock and the parent lock are held through the whole script, so the commit on record is the one the script saw.
+- A pause frees both locks before the script starts, so a waiting runner cannot keep a hub pause from being confirmed.
+- The waits and prime effects of batten's `Land` row moved to `battenshed.PrimeWaits` and
+  `internal/battencli/primeeffects.go`, shared by the row and the runner.
+- There is no verb that stops a running action; `timeout_min` bounds the script.
+- The run record is read tolerantly: an unknown field is ignored and a missing one is unset,
+  since the runner may be the old build and the dobby that settles the run the new one.
+
+## Tests
+
+`TestActionFlow_OverOneHub` in `internal/actioncli` walks actions over one real hub fixture:
+from release to `done` once the dependency is done, with a landing held off meanwhile;
+a pause, an anchor change or a front task during the lock wait;
+a dead runner's stray script;
+and scripts that fail, time out or move HEAD.
+
+## Check by hand
+
+- Check that an anchor change cannot end or strand a waiting runner:
+  `moveAnchor` in `internal/fabriccli/anchor.go` and `readStanding` in `internal/actioncli/hub.go`.
+- Check that a runner which claims its run between the two record reads is not settled as `failed`:
+  `Run.observe` in `internal/actionengine/record.go`.
+- Check that the running action is still settled on ticks that do not schedule,
+  bar those under an adopt hold or an anchor change, which skip it on purpose:
+  `daemon.tick` and `daemon.settleActionStep` in `internal/dobbyengine`.
+- These changed tests in `cmd/lym` have not been run:
+  - `TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor` and `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`:
+    `go test -run '^(TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor|TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet)$' ./cmd/lym`
+  - `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain`:
+    `LYM_TEST_TIER=1 go test -run '^TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain$' ./cmd/lym`
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** board
+**Blast radius:** landings
+
+The board gains `action_*` entry fields and writes the action statuses `running`, `done` and `failed`,
+and a script that has run may have changed things outside the hub; a revert undoes neither.
+A runner that misbehaves holds the locks that landings into the prime's branch, every `Land` row of the hub,
+a hub pause and hibernate wait for.
