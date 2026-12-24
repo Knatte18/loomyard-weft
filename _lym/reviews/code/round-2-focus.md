@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "`contracts/orchrole/orch-role.md`, `## Working rules`, against `PushStep` in `internal/fabriclayout/pushtypes.go`: the text sends a `git push` in the prime to the orch or the operator. Settle whether an orch reading its whole role text can carry that step out, whether any permission the role text grants for it reaches further than the refusals and notices that name such a step, and whether a test in `internal/orchengine` pins the wording or size of that text."
+  - "`FailedTeardownSteps`, `PendingWayForward` and `(*ArchiveTagPush).before` in `internal/fabriccore/teardownjob.go`: settle whether each way forward names a lym verb first where one does the step, and whether running `lym fabric remove <slug> --remote` again pushes the archive tag in every job kind and state the text is shown for (see `OwedTagPushes`, `TeardownChild` and `SettleGonePair`). Include the matching tests and the archive tag line in `tools/sandbox/SANDBOX-FABRIC-SUITE.md`."
+  - "`(*ErrRemoteLeftover).Error` in `internal/fabricengine/remoteleftover.go` against `remoteWarpKeptReason` and `RemoteWarpDelete` in `internal/fabriccore/remotewarp.go`: settle whether every command the text names does the step for the branch the refusal is about, including a branch the cleanup sweep keeps."
+  - "`pattern/PATTERN-refusal-way-forward.md` and `contracts/specs/refusal-spec.md`: settle whether the two agree with each other and with every module in the diff that shows a raw push with an owner clause, including `internal/runpusher` and loom's landing halt in `internal/loomcli/landingparentpush.go`, and whether the scan in `cmd/lym/norecoverydeny_test.go` still passes over `contracts/specs`."
+  - "The tests of `internal/fabricengine` have not been run on this change: settle whether any of them asserts a refusal or notice text the diff changed, including the delete command in `checkUnlandedRemoteTip` in `internal/fabricengine/destroy.go`."
+---

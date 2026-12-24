@@ -1,0 +1,377 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 92775d4a5..eafe31b71 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -354,6 +354,7 @@ work that belongs outside the beam goes to its parent orch, as `role-beams.md` s
+   An instruction outside that strand's role's limits goes to whoever `role-run-calls.md` names for it.
+ - Never edit, commit or push code or docs in the prime worktree: a change goes through a task worktree.
+   Board, config and orch rules writes through `lym` are no prime edits.
++  A `git push` that a `lym` refusal or notice names as the orch's step is the exception: run it exactly as the text gives it.
+ - Never edit or commit in either worktree of a task pair, `_lym/plan` and the decision record included.
+ - Never edit a file lym manages by hand: file the change it needs on the board.
+ - Run `lym loom decision add`, `lym loom circling` and `lym loom resume` in the background.
+diff --git a/contracts/specs/refusal-spec.md b/contracts/specs/refusal-spec.md
+index e494e2484..137a7040b 100644
+--- a/contracts/specs/refusal-spec.md
++++ b/contracts/specs/refusal-spec.md
+@@ -14,6 +14,7 @@ A refusal has a way forward when its message names one of these:
+ 
+ A way forward never names a command the agents' settings deny (`PATTERN-refusal-way-forward` holds the list);
+ when a step needs one, lym performs it itself, as `lym weaver reset` does.
++The one exception is a raw push that no lym verb does, which carries the owner clause `PATTERN-refusal-way-forward` describes.
+ 
+ Hand-editing a lym-owned state file (`state.json`, `status.json`, `seed.json`, report files) never counts,
+ and neither does a code fix plus a deploy.
+diff --git a/internal/battencli/owner_readopt_test.go b/internal/battencli/owner_readopt_test.go
+index cebafaf20..0a544bebf 100644
+--- a/internal/battencli/owner_readopt_test.go
++++ b/internal/battencli/owner_readopt_test.go
+@@ -256,7 +256,7 @@ func TestOwnerPreflight_GoneTaskWorktree(t *testing.T) {
+ 				recordsAt + "fetch origin " + leftoverTip,
+ 				recordsAt + "tag " + leftoverTag + " " + leftoverTip,
+ 				recordsAt + "push origin refs/tags/" + leftoverTag + ":refs/tags/" + leftoverTag,
+-				recordsAt + "push --force-with-lease=refs/heads/" + recordsBranch + ":" + leftoverTip + " origin --delete refs/heads/" + recordsBranch,
++				recordsAt + "push --force-with-lease=refs/heads/" + recordsBranch + ":" + leftoverTip + " origin --delete refs/heads/" + recordsBranch + "` (the orch's or the operator's step",
+ 				recordsAt + "branch --unset-upstream " + recordsBranch,
+ 				rerun,
+ 			},
+diff --git a/internal/battencli/readoptstop.go b/internal/battencli/readoptstop.go
+index cfa439da2..cfb815822 100644
+--- a/internal/battencli/readoptstop.go
++++ b/internal/battencli/readoptstop.go
+@@ -195,8 +195,8 @@ func leftoverArchiveWayForward(c *battenCLI, leftover *fabricengine.ErrRemoteLef
+ 		steps = append(steps, fmt.Sprintf("`git -C %s tag %s %s`", recordsRoot, tag, tip))
+ 	}
+ 	steps = append(steps,
+-		fmt.Sprintf("`git -C %s push origin refs/tags/%s:%s`", recordsRoot, tag, tagRef),
+-		fmt.Sprintf("`git -C %s push --force-with-lease=%s:%s origin --delete %s`", recordsRoot, branchRef, tip, branchRef),
++		fmt.Sprintf("`git -C %s push origin refs/tags/%s:%s`%s", recordsRoot, tag, tagRef, fabriclayout.RawPushOwner),
++		fmt.Sprintf("`git -C %s push --force-with-lease=%s:%s origin --delete %s`%s", recordsRoot, branchRef, tip, branchRef, fabriclayout.RawPushOwner),
+ 	)
+ 	upstream, err := c.readopt.Upstream(leftover.Branch)
+ 	if err != nil {
+diff --git a/internal/fabriccore/failedpush.go b/internal/fabriccore/failedpush.go
+index 1996cc853..187024697 100644
+--- a/internal/fabriccore/failedpush.go
++++ b/internal/fabriccore/failedpush.go
+@@ -63,14 +63,15 @@ func FailedPushNotice(f fabriclayout.FailedPush, dirs VerbDirs) fabriclayout.Pus
+ 
+ // PushStep names the push that retries f, with the directory it runs in.
+ // A bolt record is pushed by the board sync, since the pair push never reaches Bolt.
+-// A prime's code branch is pushed by a plain git push, since the prime's pair push is records-only.
++// A prime's code branch is pushed by a plain git push, since the prime's pair push is records-only;
++// the step then says whose it is.
+ // Every other code branch, a beam parent's included, is pushed by the pair push.
+ func PushStep(f fabriclayout.FailedPush, dirs VerbDirs) string {
+ 	switch {
+ 	case f.Repo == fabriclayout.RepoBolt:
+ 		return "`lym board sync` from the prime worktree"
+ 	case f.Repo == fabriclayout.RepoCode && f.Prime:
+-		return fmt.Sprintf("`git push` in %s", f.RepoPath)
++		return fmt.Sprintf("`git push` in %s%s", f.RepoPath, fabriclayout.RawPushOwner)
+ 	case f.Repo == fabriclayout.RepoRecords:
+ 		return fmt.Sprintf("`lym fabric push` in %s", dirs.of(f.CodeWorktree))
+ 	default:
+@@ -142,14 +143,10 @@ func RecordsConflictWayForward(worktree, branch string, paths, commits []string,
+ }
+ 
+ // CodeDivergedWayForward names the merge that settles a code branch origin moved past.
+-// The merge runs at the worktree root and the push in the directory dirs gives the worktree.
+-// A prime's branch is pushed by a plain git push, since the pair push leaves the prime's code branch unpushed.
++// The merge runs at the worktree root, and the branch is then pushed by the push step of a code branch.
+ // unmade names the commits on origin's branch that this machine did not make, so the branch was not reset past them.
+ func CodeDivergedWayForward(worktree, branch string, prime bool, dirs VerbDirs, unmade ...string) string {
+-	push := fmt.Sprintf("`lym fabric push` in %s", dirs.of(worktree))
+-	if prime {
+-		push = fmt.Sprintf("`git push` in %s", worktree)
+-	}
++	push := PushStep(fabriclayout.FailedPush{Repo: fabriclayout.RepoCode, RepoPath: worktree, Prime: prime}, dirs)
+ 	found := fmt.Sprintf("origin/%s holds commits this branch lacks", branch)
+ 	if len(unmade) > 0 {
+ 		found = fmt.Sprintf("origin/%s holds commits this machine did not make (%s), so it was not reset", branch, strings.Join(unmade, " "))
+@@ -160,12 +157,14 @@ func CodeDivergedWayForward(worktree, branch string, prime bool, dirs VerbDirs,
+ 
+ // RewoundWayForward names the two ways to settle a task branch origin rewound to originHead.
+ // dropped holds the commits the rewind removed from origin.
+-// The git steps run at the worktree root and the push in the directory dirs gives the worktree.
++// The git steps run at the worktree root and the pair push in the directory dirs gives the worktree.
++// The pair push holds a rewound branch back, so restoring the commits takes a raw push,
++// and the text says whose step it is.
+ func RewoundWayForward(worktree, branch, originHead string, dropped []string, dirs VerbDirs) string {
+ 	return fmt.Sprintf("origin rewound %s to %s, dropping %s; "+
+ 		"to accept the rewind, run `git reset --keep %s` in %s, which drops the local commits past origin's head, then `lym fabric push` in %s; "+
+-		"to restore the dropped commits, run `git push origin %s` in %s, a plain fast-forward",
+-		branch, originHead, JoinOrNone(dropped), originHead, worktree, dirs.of(worktree), branch, worktree)
++		"to restore the dropped commits, a plain fast-forward, run `git push origin %s` in %s%s",
++		branch, originHead, JoinOrNone(dropped), originHead, worktree, dirs.of(worktree), branch, worktree, fabriclayout.RawPushOwner)
+ }
+ 
+ // JoinOrNone joins items with single spaces, or returns "none" for no items.
+diff --git a/internal/fabriccore/failedpush_test.go b/internal/fabriccore/failedpush_test.go
+index a4a1ce41b..f55918f21 100644
+--- a/internal/fabriccore/failedpush_test.go
++++ b/internal/fabriccore/failedpush_test.go
+@@ -51,7 +51,15 @@ func TestFailedPushWayForward(t *testing.T) {
+ 			anchored,
+ 			"origin rewound task to abc123, dropping def456; " +
+ 				"to accept the rewind, run `git reset --keep abc123` in " + anchoredTask + ", which drops the local commits past origin's head, then `lym fabric push` in " + anchoredDir + "; " +
+-				"to restore the dropped commits, run `git push origin task` in " + anchoredTask + ", a plain fast-forward",
++				"to restore the dropped commits, a plain fast-forward, run `git push origin task` in " + anchoredTask +
++				" (the orch's or the operator's step, since any other agent session is refused a raw push and asks the orch to run it)",
++		},
++		{
++			"PrimeCodeNotFastForwardSaysWhoseStepTheRawPushIs",
++			fabriclayout.FailedPush{Repo: "code", RepoPath: "/hub/main", Branch: "main", Prime: true, Class: fabriclayout.PushFailureNotFastForward},
++			nil,
++			"origin/main holds commits this branch lacks; run `git merge origin/main` in /hub/main, settle any conflict and commit, then run `git push` in /hub/main" +
++				" (the orch's or the operator's step, since any other agent session is refused a raw push and asks the orch to run it)",
+ 		},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/fabriccore/seedpush.go b/internal/fabriccore/seedpush.go
+index a5c8175d4..642bcefcf 100644
+--- a/internal/fabriccore/seedpush.go
++++ b/internal/fabriccore/seedpush.go
+@@ -6,6 +6,8 @@ package fabriccore
+ import (
+ 	"fmt"
+ 	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ )
+ 
+ // SeedPushFailure is what is read of the error of a failed seed push.
+@@ -103,9 +105,9 @@ func JudgeUnansweredSeedPush(f UnansweredSeedPush) SeedPushVerdict {
+ 	keep := func(reason string) SeedPushVerdict {
+ 		return SeedPushVerdict{Step: SeedPushKeep, Err: fmt.Errorf(
+ 			"the seed push of the %s ended without origin's answer: %w; %s, so the hub at %s is kept and origin may hold %s; "+
+-				"way forward: list what origin holds with `git -C %s ls-remote origin %s`, delete each ref listed with `git -C %s push origin --delete <ref>`, "+
++				"way forward: list what origin holds with `git -C %s ls-remote origin %s`, delete each ref listed with `git -C %s push origin --delete <ref>`%s, "+
+ 				"then remove the hub at %s and run the same clone again",
+-			what, f.Cause, reason, f.HubPath, strings.Join(mayHold, " and "), f.RecordsPath, strings.Join(mayHold, " "), f.RecordsPath, f.HubPath)}
++			what, f.Cause, reason, f.HubPath, strings.Join(mayHold, " and "), f.RecordsPath, strings.Join(mayHold, " "), f.RecordsPath, fabriclayout.RawPushOwner, f.HubPath)}
+ 	}
+ 	rollBack := func(err error) SeedPushVerdict {
+ 		return SeedPushVerdict{Step: SeedPushRollBack, Err: err}
+diff --git a/internal/fabriccore/seedpush_test.go b/internal/fabriccore/seedpush_test.go
+index d4c57327d..1492eebd5 100644
+--- a/internal/fabriccore/seedpush_test.go
++++ b/internal/fabriccore/seedpush_test.go
+@@ -66,7 +66,9 @@ func TestJudgeUnansweredSeedPush(t *testing.T) {
+ 		}
+ 	}
+ 	const boardKept = "way forward: list what origin holds with `git -C /hub/main-weft ls-remote origin refs/lym/heads/bolt refs/lym/heads/main-weft`, " +
+-		"delete each ref listed with `git -C /hub/main-weft push origin --delete <ref>`, then remove the hub at /hub and run the same clone again"
++		"delete each ref listed with `git -C /hub/main-weft push origin --delete <ref>`" +
++		" (the orch's or the operator's step, since any other agent session is refused a raw push and asks the orch to run it)" +
++		", then remove the hub at /hub and run the same clone again"
+ 
+ 	tests := []struct {
+ 		name          string
+diff --git a/internal/fabriccore/teardownjob.go b/internal/fabriccore/teardownjob.go
+index dfb68caa8..9ff2b8574 100644
+--- a/internal/fabriccore/teardownjob.go
++++ b/internal/fabriccore/teardownjob.go
+@@ -115,14 +115,14 @@ type ArchiveTagPush struct {
+ 	Remote string
+ }
+ 
+-// before returns wayForward preceded by the hand push p, or wayForward alone when p is nil.
++// followedByHandPush returns wayForward followed by the hand push p as its fallback, or wayForward alone when p is nil.
+ // The push spells its destination out: a push with no destination bypasses a records store's push refspec,
+ // and a one-repository hub keeps the code store's archive tags under their own prefix.
+-func (p *ArchiveTagPush) before(wayForward string) string {
++func (p *ArchiveTagPush) followedByHandPush(wayForward string) string {
+ 	if p == nil {
+ 		return wayForward
+ 	}
+-	return fmt.Sprintf("push the archive tag with `git -C %s push %s refs/tags/%s:%s`, then %s", p.Dir, p.Remote, p.Tag, p.Destination, wayForward)
++	return fmt.Sprintf("%s; when origin still lacks the archive tag %s after that, push it with `git -C %s push %s refs/tags/%s:%s`%s", wayForward, p.Tag, p.Dir, p.Remote, p.Tag, p.Destination, fabriclayout.RawPushOwner)
+ }
+ 
+ // discardRerunWayForward returns the re-run that retries the remote steps of a discard job: the command the job names.
+@@ -155,17 +155,17 @@ func rerunWayForward(job TeardownJob) string {
+ 
+ // FailedTeardownSteps returns every failed remote step of job's outcome, in the order the steps ran.
+ // A step that stopped the job leaves the later steps unrun, so their outcome fields are empty.
+-// push is the hand push of the tip job tagged locally, which then precedes the re-run of the failed archive.
++// push is the hand push of the tip job tagged locally, the fallback after the re-run of the failed archive.
+ // It is nil when job carries no such tip or its store cannot be named, and the way forward is then the re-run alone.
+ func FailedTeardownSteps(job TeardownJob, out TeardownOutcome, push *ArchiveTagPush) []TeardownStepFailure {
+ 	var failures []TeardownStepFailure
+ 	switch {
+ 	case out.ArchiveError != "" && job.Kind == TeardownKindDiscard:
+-		failures = append(failures, TeardownStepFailure{"the archive and origin delete of its task branch", out.ArchiveError, push.before(discardRerunWayForward(job))})
++		failures = append(failures, TeardownStepFailure{"the archive and origin delete of its task branch", out.ArchiveError, push.followedByHandPush(discardRerunWayForward(job))})
+ 	case out.RecordsRootError != "":
+ 		failures = append(failures, TeardownStepFailure{"the lookup of its records repository", out.RecordsRootError, rerunWayForward(job)})
+ 	case out.ArchiveError != "":
+-		failures = append(failures, TeardownStepFailure{"the archive of its records", out.ArchiveError, push.before(rerunWayForward(job))})
++		failures = append(failures, TeardownStepFailure{"the archive of its records", out.ArchiveError, push.followedByHandPush(rerunWayForward(job))})
+ 	}
+ 	if out.WeftRemoteError != "" {
+ 		failures = append(failures, TeardownStepFailure{"the delete of its records branch on origin", out.WeftRemoteError, rerunWayForward(job)})
+@@ -279,7 +279,7 @@ func SettleResult(snapshot Snapshot) (fabriclayout.RemoveResult, bool) {
+ // PendingWayForward returns what finishes the remote teardown record names.
+ // It serves a record that holds no way forward of a failed step.
+ // A tip the record carries may be tagged on this machine alone.
+-// The hand pushes of those tips' archive tags, given as pushes, therefore come before the re-run, in order.
++// The hand pushes of those tips' archive tags, given as pushes, therefore follow the re-run as fallbacks, in order.
+ // A nil push adds nothing, and with none the re-run is named alone.
+ func PendingWayForward(record fabriclayout.PendingTeardown, pushes ...*ArchiveTagPush) string {
+ 	job := TeardownJob{Kind: TeardownKind(record.Kind), Slug: record.Slug, Rerun: record.Rerun}
+@@ -292,8 +292,8 @@ func PendingWayForward(record fabriclayout.PendingTeardown, pushes ...*ArchiveTa
+ 	default:
+ 		return UnknownKindWayForward(record.Slug)
+ 	}
+-	for _, push := range slices.Backward(pushes) {
+-		wayForward = push.before(wayForward)
++	for _, push := range pushes {
++		wayForward = push.followedByHandPush(wayForward)
+ 	}
+ 	return wayForward
+ }
+diff --git a/internal/fabriccore/teardownjob_test.go b/internal/fabriccore/teardownjob_test.go
+index af67b1c6f..02e3e1049 100644
+--- a/internal/fabriccore/teardownjob_test.go
++++ b/internal/fabriccore/teardownjob_test.go
+@@ -24,8 +24,9 @@ func TestFailedTeardownSteps(t *testing.T) {
+ 		taskDelete     = "the delete of its task branch on origin"
+ 		removeAgain    = "run `lym fabric remove pair --remote` again"
+ 		discardAgain   = "run the command that discarded the task branch again"
+-		recordsPush    = "push the archive tag with `git -C /weft push origin refs/tags/archive/pair/aaa:refs/lym/tags/archive/pair/aaa`, then "
+-		taskPush       = "push the archive tag with `git -C /code push origin refs/tags/archive/pair/bbb:refs/lym/code-tags/archive/pair/bbb`, then "
++		pushOwner      = " (the orch's or the operator's step, since any other agent session is refused a raw push and asks the orch to run it)"
++		recordsPush    = "; when origin still lacks the archive tag archive/pair/aaa after that, push it with `git -C /weft push origin refs/tags/archive/pair/aaa:refs/lym/tags/archive/pair/aaa`" + pushOwner
++		taskPush       = "; when origin still lacks the archive tag archive/pair/bbb after that, push it with `git -C /code push origin refs/tags/archive/pair/bbb:refs/lym/code-tags/archive/pair/bbb`" + pushOwner
+ 	)
+ 	recordsTag := &fabriccore.ArchiveTagPush{Dir: "/weft", Tag: "archive/pair/aaa", Destination: "refs/lym/tags/archive/pair/aaa", Remote: "origin"}
+ 	taskTag := &fabriccore.ArchiveTagPush{Dir: "/code", Tag: "archive/pair/bbb", Destination: "refs/lym/code-tags/archive/pair/bbb", Remote: "origin"}
+@@ -41,12 +42,12 @@ func TestFailedTeardownSteps(t *testing.T) {
+ 		want []fabriccore.TeardownStepFailure
+ 	}{
+ 		{"RecordsArchive", removeJob, archiveFailure, recordsTag,
+-			[]fabriccore.TeardownStepFailure{{recordsArchive, "tag push refused", recordsPush + removeAgain}}},
++			[]fabriccore.TeardownStepFailure{{recordsArchive, "tag push refused", removeAgain + recordsPush}}},
+ 		{"RecordsRepositoryLookupNamesNoHandPush", removeJob,
+ 			fabriccore.TeardownOutcome{ArchiveError: "no records repository", RecordsRootError: "no records repository"}, recordsTag,
+ 			[]fabriccore.TeardownStepFailure{{"the lookup of its records repository", "no records repository", removeAgain}}},
+ 		{"TaskArchiveOfADiscard", discardJob, archiveFailure, taskTag,
+-			[]fabriccore.TeardownStepFailure{{taskArchive, "tag push refused", taskPush + discardAgain}}},
++			[]fabriccore.TeardownStepFailure{{taskArchive, "tag push refused", discardAgain + taskPush}}},
+ 		{"BothDeletesOnOrigin", removeJob,
+ 			fabriccore.TeardownOutcome{WeftRemoteError: "lease lost", TaskKept: "ls-remote refused", TaskFailed: true}, nil,
+ 			[]fabriccore.TeardownStepFailure{{recordsDelete, "lease lost", removeAgain}, {taskDelete, "ls-remote refused", removeAgain}}},
+diff --git a/internal/fabricengine/cleanupremotewarp.go b/internal/fabricengine/cleanupremotewarp.go
+index fd6b63791..6d15181eb 100644
+--- a/internal/fabricengine/cleanupremotewarp.go
++++ b/internal/fabricengine/cleanupremotewarp.go
+@@ -323,8 +323,8 @@ func PlainArchiveTagsOnOrigin(l *lymcwd.Location) ([]fabriclayout.PlainArchiveTa
+ 		}
+ 		name := strings.TrimPrefix(ref, "refs/tags/")
+ 		tags = append(tags, fabriclayout.PlainArchiveTag{Ref: ref, SHA: sha, WayForward: fmt.Sprintf(
+-			"move it under %s with `git -C %s fetch --no-tags %s %s`, then `git -C %s push --atomic %s %s:%s%s :%s`",
+-			codeTags, codeDir, originRemoteName, ref, codeDir, originRemoteName, sha, codeTags, name, ref)})
++			"move it under %s with `git -C %s fetch --no-tags %s %s`, then `git -C %s push --atomic %s %s:%s%s :%s`%s",
++			codeTags, codeDir, originRemoteName, ref, codeDir, originRemoteName, sha, codeTags, name, ref, fabriclayout.RawPushOwner)})
+ 	}
+ 	sort.Slice(tags, func(i, j int) bool { return tags[i].Ref < tags[j].Ref })
+ 	return tags, nil
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index 6030c8f53..220d635e4 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -680,7 +680,7 @@ func checkUnlandedRemoteTip(req remoteBranchRequest) error {
+ 	if err != nil {
+ 		return refuse(fmt.Sprintf("cannot read the origin layout to name the branch's delete: %v", err))
+ 	}
+-	return refuse(fmt.Sprintf("%d commit(s) on the remote branch are reachable from no other ref and not landed on the parent; if the work is disposable, delete it by hand with: git push %s --delete %s", count, req.remote, ns.Branch(req.branch)))
++	return refuse(fmt.Sprintf("%d commit(s) on the remote branch are reachable from no other ref and not landed on the parent; if the work is disposable, delete it by hand with: `git push %s --delete %s`%s", count, req.remote, ns.Branch(req.branch), fabriclayout.RawPushOwner))
+ }
+ 
+ // checkUnlandedWork refuses a checked-out local branch.
+diff --git a/internal/fabricengine/remoteleftover.go b/internal/fabricengine/remoteleftover.go
+index fccd27b5d..e1b9fd2c2 100644
+--- a/internal/fabricengine/remoteleftover.go
++++ b/internal/fabricengine/remoteleftover.go
+@@ -47,12 +47,12 @@ func (e *ErrRemoteLeftover) Error() string {
+ 	switch e.kind {
+ 	case leftoverDivergedAdoptedWeft:
+ 		return fmt.Sprintf(
+-			"weft branch %q on origin (at %s) diverges from the local %q this add would adopt; delete it with \"git push origin --delete %s\" once its content is disposable, or use a different slug",
+-			e.Branch, e.RemoteTip, e.Branch, e.originRef)
++			"weft branch %q on origin (at %s) diverges from the local %q this add would adopt; delete it with \"git push origin --delete %s\"%s once its content is disposable, or use a different slug",
++			e.Branch, e.RemoteTip, e.Branch, e.originRef, fabriclayout.RawPushOwner)
+ 	default:
+ 		return fmt.Sprintf(
+-			"warp branch %q already exists on origin at %s and is not an ancestor of this worktree's HEAD; delete it with \"git push origin --delete %s\" once its work is landed, or use a different slug",
+-			e.Branch, e.RemoteTip, e.Branch)
++			"warp branch %q already exists on origin at %s and is not an ancestor of this worktree's HEAD; once its work is landed, run \"lym fabric cleanup --apply --remote\" from the prime, which deletes landed leftover task branches on origin and also sweeps the rest of the hub's leftover branches, so read the dry run \"lym fabric cleanup --remote\" first; delete a landed branch that sweep keeps with \"git push origin --delete %s\"%s; or use a different slug",
++			e.Branch, e.RemoteTip, e.Branch, fabriclayout.RawPushOwner)
+ 	}
+ }
+ 
+diff --git a/internal/fabriclayout/pushtypes.go b/internal/fabriclayout/pushtypes.go
+index 70c208ac8..b2a437c1d 100644
+--- a/internal/fabriclayout/pushtypes.go
++++ b/internal/fabriclayout/pushtypes.go
+@@ -55,6 +55,10 @@ const (
+ 	RepoBolt = "bolt"
+ )
+ 
++// RawPushOwner is the clause a way forward puts right after a raw git push it names.
++// It says whose step the push is, since an agent session that is no orch is refused the command.
++const RawPushOwner = " (the orch's or the operator's step, since any other agent session is refused a raw push and asks the orch to run it)"
++
+ // RescueBranchPrefix opens the name of every rescue branch on origin.
+ // A rescue branch carries the local tip of a pair's branch while origin cannot take one of the pair's branches,
+ // so the tip still reaches origin.
+diff --git a/internal/runpusher/parentseams.go b/internal/runpusher/parentseams.go
+index 84c8da73f..b19a53a18 100644
+--- a/internal/runpusher/parentseams.go
++++ b/internal/runpusher/parentseams.go
+@@ -14,6 +14,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+@@ -209,7 +210,7 @@ func parentSeams(network context.Context, t Target) ParentDeps {
+ 	pushStep := fmt.Sprintf("`lym fabric push` in %s", t.Location.AnchorPath())
+ 	var refresh func() error
+ 	if isPrimeParent {
+-		pushStep = fmt.Sprintf("`git push` in %s", parentPath)
++		pushStep = fabriccore.PushStep(fabriclayout.FailedPush{Repo: fabriclayout.RepoCode, RepoPath: parentPath, Prime: true}, nil)
+ 		refresh = func() error { return boardengine.PullBolt(network, boardDir) }
+ 	}
+ 
+diff --git a/pattern/PATTERN-refusal-way-forward.md b/pattern/PATTERN-refusal-way-forward.md
+index eb09d04c7..aa98de606 100644
+--- a/pattern/PATTERN-refusal-way-forward.md
++++ b/pattern/PATTERN-refusal-way-forward.md
+@@ -41,5 +41,9 @@ An example is `lym weaver reset`.
+   it marks the form as forbidden.
+   The marker covers the form only as the direct object of "never", a prohibition;
+   a denied form offered later in the same sentence, or preceded by anything else, still fails.
++- A fabric, batten or runpusher way forward may name a raw `git push` where no lym verb does the step.
++  A module that passes such a text on, as loom's landing halt does, keeps the clause with it.
++  It then puts `fabriclayout.RawPushOwner` right after the command, which says the step is the orch's or the operator's.
++  This is review discipline, since the scan does not reach those modules.
+ - `git reset --keep <sha>`, `git checkout <head> -- <path>` and a plain `rm <path>` are not denied and stay valid steps.
+ - The scan reports each hit with file and line, and a self-test plants the shapes above to pin it.
+diff --git a/tools/sandbox/SANDBOX-FABRIC-SUITE.md b/tools/sandbox/SANDBOX-FABRIC-SUITE.md
+index 0fc2afd77..88ad11fdb 100644
+--- a/tools/sandbox/SANDBOX-FABRIC-SUITE.md
++++ b/tools/sandbox/SANDBOX-FABRIC-SUITE.md
+@@ -970,7 +970,8 @@ Then add a pair and push it, commit one more records file in its records worktre
+ and install a `pre-receive` hook on origin that sleeps on that pair's `refs/lym/heads/<slug>-weft` and then declines it.
+ Run `lym fabric remove <slug> --remote`, and `kill -9` its `lym fabric remote-teardown` child once the hook runs.
+ `lym fabric status` and `lym fabric prune` must list the slug under `pending_teardowns`;
+-its way forward must name the `git push` of the pair's archive tag and then `lym fabric remove <slug> --remote`.
++its way forward must name `lym fabric remove <slug> --remote` and then, as the fallback,
++the `git push` of the pair's archive tag.
+ With the hook removed, that re-run must leave the archive tag of the unpushed records commit on origin,
+ delete both of the pair's branches there and leave `pending_teardowns` empty.
+ Then make the hook decline `refs/lym/tags/archive/*` and remove one more pushed pair with `--remote`:
