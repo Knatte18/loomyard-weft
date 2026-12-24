@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 8: lymnet, commands and tools
 
-`rewrite-part-8` · Task · enhancement
+`rewrite-part-8` · Task · enhancement · draft
 
 ## Paths
 
