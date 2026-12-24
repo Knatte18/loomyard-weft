@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T21:48:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T21:48:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pilot-comment-contradictions
 
+- 12-24 21:48 settle by ly:orch: decision add: No test seam: the task corrects comments only, because The board entry has the run correct false comments and change no code, so there is no behaviour to test
 - 12-24 21:48 settle by ly:RELAY: handed question #11449 on to ly:orch, because the answerer escalated: A 'No test seam' entry needs a reason confirmed in the run's diff, and there is no diff yet, so I am in doubt: in worktree pilot-comment-contradictions, HEAD equals the merge base with main (d7f5aa4d5) and git status is clean. The asker is still checking the listed comments. The board entry's Goal does point to a comment-only change: 'Check each against the code as it stands now, and correct those that are false' and 'Where the comment says what the code should do and the code is wrong, report the code as a bug and change neither.' The orch can record the decision on that basis, or have darn ask again once its comment edits are in the worktree.
 - 12-24 21:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:48 settle by ly:RELAY: started an answerer for question #11449 from ly:pilot-comment-contradictions:darn, because an answerer reads the run's records before its question reaches the orch
