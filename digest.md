@@ -3,6 +3,17 @@
 The important events of the 24 hours up to 2026-12-24T22:14:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## slack-only-answerable
+
+- 12-24 22:14 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 22:13 run-start by ly:DOBBY: started the run's first pass
+- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: released, status draft → none, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
+- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: handle E4 → T1, kind note → task, recipe none → darn, status none → draft, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
+- 12-24 22:13 board-write by ly:orch: changed E4 slack-only-answerable: body, parked, profile none → solid, touches, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
+- 12-24 09:57 board-write by ly:orch: changed E4 slack-only-answerable: body, because the documentation check found no official field for a prompt source, only a variable for the connection
+- 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
+- 12-24 09:54 board-write by ly:orch: created E4 slack-only-answerable (note), because the operator asked for a parked enhancement note with the findings on what reaches Slack
+
 ## rewrite-part-4
 
 - 12-24 22:14 settle by ly:RELAY: handed question #11478 on to ly:orch, because the answerer escalated: I am in doubt, and the records do not explain a gap between the board entry and what the worktree shows. The entry's body, under "You only organise", requires one fresh checker per area that has every changed comment read against the code. The decision record copies that requirement and has no "Added after Discussion" entry that drops it. What the worktree shows at 69f4b92bd: there is no .scratch/rewrite/check/ directory, so none of the check reports the entry asks for exists; .scratch/rewrite/agents.tsv lists no agent of a checker or reader kind; .scratch/rewrite/lead-prompt.md says, "on the operator's word", that no block gets a reviewer and that no agent is started to read, correct or improve what a worker wrote. I found that operator word in neither the board entry nor the decision record. Comments the code contradicts do still stand: of those listed in .scratch/rewrite/contradicted-comments.md, a sample is still in the source, such as `pollFloor` in internal/battenshed/innerrun.go ("floored to it"), internal/fabricengine/referencerule.go ("never recompile") and internal/shedverbs/testsupport_test.go (`assertNoFailedWrite`). I did not check every entry of that list. The orch should say whether the per-area check was dropped by the operator or is still owed. If it was dropped, or stays undone, the description should tell the reader that the changed comments were not checked against the code and that known contradicted comments remain; if it is still owed, it has to run before the description claims it.
@@ -54,16 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
-
-## slack-only-answerable
-
-- 12-24 22:13 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: released, status draft → none, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: handle E4 → T1, kind note → task, recipe none → darn, status none → draft, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 22:13 board-write by ly:orch: changed E4 slack-only-answerable: body, parked, profile none → solid, touches, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 09:57 board-write by ly:orch: changed E4 slack-only-answerable: body, because the documentation check found no official field for a prompt source, only a variable for the connection
-- 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
-- 12-24 09:54 board-write by ly:orch: created E4 slack-only-answerable (note), because the operator asked for a parked enhancement note with the findings on what reaches Slack
 
 ## T11 rewrite-part-7
 
