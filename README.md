@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 08:57 UTC; every age below is as of then.
+Rendered 2026-12-24 08:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -91,7 +91,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Judge a review fork by what changed in the target, not by reading its shell commands**<br>• The audit of a fork git commands halts runs over harmless tests in a throwaway repository | [`fork-git-audit-by-result`](design-fork-git-audit-by-result.md) | darn · solid | Drift-Verify | neve | `B [2]` | 15h<br>15h | burler, stencil |
+| T1 | **Judge a review fork by what changed in the target, not by reading its shell commands**<br>• The audit of a fork git commands halts runs over harmless tests in a throwaway repository | [`fork-git-audit-by-result`](design-fork-git-audit-by-result.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 15h<br>15h | burler, stencil |
 | T2 | **Finish the comment rewrite pilot: short again with the new points, then long**<br>• The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository<br>• `sampler: code_review false` | [`rewrite-trial-rest`](design-rewrite-trial-rest.md) | sampler | Sampler-Session | neve | `B [2]` | 13h<br>13h |  |
 
 ### Layer D (1)
