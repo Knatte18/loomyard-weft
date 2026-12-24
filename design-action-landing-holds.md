@@ -1,6 +1,6 @@
 # An action holds named tasks before they land, and the docs of actions as a whole
 
-`action-landing-holds` · Task · feature, landing, board, batten, loom, config, testkit, pattern, docs · running · PR-Review
+`action-landing-holds` · Task · feature, landing, board, batten, loom, config, testkit, pattern, docs · landing · Finalize
 
 Decision record: [Sketch](decision-action-landing-holds.md)
 
