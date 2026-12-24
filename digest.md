@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T21:48:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T21:49:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## draft-after-start
+
+- 12-24 21:49 settle by arbiter: circling continue: Code-Bouncer round 1, because F5 is already asked for by the board entry: "In no case does the call answer ok while the run goes on", and a start that has not yet made its worktree may give way to the draft. The second claim at Worktree-Create runs before the worktree exists, so build the second choice of F5: the owner write with a Claim leaves a draft task unwritten and reports it, claimBoardEntry refuses the row naming the release as way forward, and the halted transition at Worktree-Create leaves that draft standing. A draft beam project is still claimed as before.
+- 12-24 14:50 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: released, status draft → none, because triage release of draft-after-start: a bug task with no feature label and no operator hold
+- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: handle B1 → T13, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note draft-after-start: a lone bug note becomes a darn task, solid since it is a race between a board write and a run start
+- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
 
 ## pilot-comment-contradictions
 
@@ -187,13 +195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
-
-## draft-after-start
-
-- 12-24 14:50 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: released, status draft → none, because triage release of draft-after-start: a bug task with no feature label and no operator hold
-- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: handle B1 → T13, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note draft-after-start: a lone bug note becomes a darn task, solid since it is a race between a board write and a run start
-- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
 
 ## rewrite-part-3
 
