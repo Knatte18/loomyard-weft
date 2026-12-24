@@ -1,0 +1,28 @@
+## Goal
+
+```markdown
+## What was seen
+
+Scribe now ships `rust-code` and `rust-testing`.
+The `rust` row of `internal/langtable/languages.yaml` sets no `language.skills`,
+so the code roles of a Rust hub load no skill for their language.
+The section "Skills, lenses and rename tools" of `docs/rust-hub.md` says that scribe ships no Rust skills, which no longer holds.
+
+## Idea
+
+- The `rust` preset sets `language.skills` to `scribe:rust-code` and `scribe:rust-testing`, as the Python and TypeScript presets do.
+- `docs/rust-hub.md` says which skills the preset sets.
+- Tests that pin the presets' skill lists cover the Rust row.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
