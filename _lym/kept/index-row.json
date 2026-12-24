@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-check-layout",
+  "handle": "T5",
+  "title": "A rewrite commits broken layout, and its leads copy every prompt out",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "17b23c433a6ad9842dc805e8f63940c9f14683fa",
+  "landing_time": "2026-12-24T22:16:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
