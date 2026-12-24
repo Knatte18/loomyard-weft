@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  The stop's one decision finding, F5, is already asked for by the board entry, so it is ruled in scope and the next round's fixer takes it.
+  The entry says "In no case does the call answer ok while the run goes on", and lets a start that has not yet made its worktree give way to the draft. It makes no exception for a draft set on another machine.
+  The code confirms the finding: when another machine's draft is on origin first, the replay keeps it, and planOwnerWrite (internal/boardengine/ownerplan.go:85) then writes the claim over it. claimBoardEntry runs that write before the worktree is made (CreateWorktree in internal/battencli/wire.go), so the start can still give way.
+  The fix is F5's second choice: the claim leaves a draft task unwritten and reports it, the row refuses with the release as way forward, and the halted transition at Worktree-Create leaves that draft standing.
+  The brief names no refusal. The verification closed F1, the round's only BLOCKING finding. Round 1 is below the hard cap, and the judge's verdict was CONTINUE, so the fixes of F2 and F3 get a fresh review in the same round.
+  The arbiter made no edit and no commit.
+verbs:
+  - |-
+    lym loom circling continue draft-after-start --in-scope F5 --why '<F5 is already asked for by the board entry; build its second choice>'
