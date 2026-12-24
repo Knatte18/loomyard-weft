@@ -2,7 +2,7 @@
 
 `pilot-comment-contradictions` · Task · bug, weaver, desktop, parsers, fsutil · draft
 
-Depends on: [`rewrite-pilot-2`](design-rewrite-pilot-2.md)
+Depends on: [`rewrite-pilot-2`](design-rewrite-pilot-2.md), [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md)
 
 ## Goal
 
