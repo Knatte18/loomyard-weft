@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 4: fabric and the sheds
 
-`rewrite-part-4` · Task · enhancement · starting · Worktree-Create
+`rewrite-part-4` · Task · enhancement · starting · Seed-Child
 
 ## Paths
 
