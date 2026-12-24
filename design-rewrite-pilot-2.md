@@ -1,6 +1,6 @@
 # Second rewrite pilot: four packages, parallel leads, and large files on Sonnet
 
-`rewrite-pilot-2` · Task · enhancement · starting · Seed-IDE
+`rewrite-pilot-2` · Task · enhancement · starting · Open-IDE
 
 ## Goal
 
