@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:39:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:39:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 wsl-lan-announce
+## T4 wsl-lan-announce
 
+- 12-24 13:39 board-write by ly:triage: changed T4 wsl-lan-announce: handle E2 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Lone note wsl-lan-announce: an enhancement becomes a darn task (entry-types); solid, as it changes the Windows setup script and what a machine announces on the network
 - 12-24 13:39 board-write by ly:orch: created E2 wsl-lan-announce (note), because The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does
 
 ## gate-no-go-package
