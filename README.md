@@ -27,11 +27,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 8d · Owner `neve`
 
-### Bugs (1)
+### Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **One join per machine: keep the approved role until the setup scripts have run**<br>• A farm-user machine needs two joins, and its setup script overrides the WSL memory the operator chose | [`peer-join-once`](design-peer-join-once.md) |  | 0m<br>0m | farm |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **One join per machine: keep the approved role until the setup scripts have run**<br>• A farm-user machine needs two joins, and its setup script overrides the WSL memory the operator chose | [`peer-join-once`](design-peer-join-once.md) | darn · solid |  |  |  | 0m<br>0m | farm |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
