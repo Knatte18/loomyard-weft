@@ -1,6 +1,6 @@
 # Give profile solid two Code-Review rounds on darn and sampler, and wide three
 
-`solid-review-rounds` · Task · enhancement, config, loom · running · Code-Bouncer
+`solid-review-rounds` · Task · enhancement, config, loom · running · Code-Burler-Review
 
 ## Operator decision (2026-12-25)
 
