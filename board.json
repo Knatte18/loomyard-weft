@@ -649,25 +649,6 @@
       "body": "## What was seen\n\nOn 2026-12-24 the operator wanted the rewrite of the repository's comments in a project of its own with at most two runs at once.\nA project has no such limit: `beam.max_runs` counts all runs of a worktree, and `lane` only orders starts.\nEight parts of the rewrite were released together and started together, and the account's limit on agents at once stopped many of their agents.\n\n## Workaround used\n\nThe parts wait on each other through `depends_on` in two chains, and two that had started are held with `lym tender pause --hold`.\nA chain also makes a part wait for the one before it when a slot is free elsewhere, and it reads as a dependency that is not real.\n\n## Idea\n\nA project's board entry carries the most runs its tasks may have going at once.\nThe dobby starts no further task of the project while that many are in flight, whatever slots `beam.max_runs` leaves,\nand `lym beam status` names the limit as what a waiting task waits on.\nA run held or parked before its agents work counts as `beam.max_runs` counts it today.\n",
       "created": "2026-12-24T14:56:53Z",
       "revised": "2026-12-24T14:56:53Z"
-    },
-    {
-      "id": 3332,
-      "handle": "E2",
-      "slug": "slack-decision",
-      "title": "Decision for slack-only-answerable: what goes to Slack",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "slack"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The operator's settled list of what is posted to Slack and what is not",
-      "body": "The operator settled on 2026-12-24 what goes to Slack at autonomy `full`. This wins over the entry's body where they differ.\n\n| | What | Where it goes |\n|---|---|---|\n| A | A run's third halt at one row | The orch settles it. Slack gets a post only when the orch cannot settle it |\n| B | An agent's question left unanswered, or a standing stall | The orch is chased. Slack gets one post when the orch does not answer at all |\n| C | A raddle split waiting for approval | The orch approves it. No post |\n| D | A step at the machine, such as a tenter approval or the release of a deploy action | A user note on the board, and part of the overview when the operator is back. No post and no reminder, also when something important stands still until then |\n| E | Reminders of what still waits | Only for what the operator can answer in text |\n| F | A pull request ready to merge | Posted, as today |\n| G | A choice only the operator can make, which a text reply can settle | Posted, as today |\n\nNothing is posted when work is done or has landed, as today.\n\nA message sent through Remote Control does not end away; a line typed at the machine does.\n",
-      "created": "2026-12-24T22:15:48Z",
-      "revised": "2026-12-24T22:15:48Z",
-      "triage_skip": "a decision for the running task slack-only-answerable, never a task of its own"
     }
   ],
   "prime_owner": "neve",
