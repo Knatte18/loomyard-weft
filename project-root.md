@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **lym rewrite: a Haiku reviewer per block, and Sonnet alone for large files**<br>• A fresh reviewer puts back what the Haiku worker lost; a file past 100k tokens goes to one Sonnet without a reviewer | [`rewrite-block-reviewer`](design-rewrite-block-reviewer.md) | darn · solid | T2 |  |  | 22m<br>12m | stencil |
+| T1 | **lym rewrite: a Haiku reviewer per block, and Sonnet alone for large files**<br>• A fresh reviewer puts back what the Haiku worker lost; a file past 100k tokens goes to one Sonnet without a reviewer | [`rewrite-block-reviewer`](design-rewrite-block-reviewer.md) | darn · solid | T2 |  |  | 22m<br>0m | stencil |
 
 ## Layer B (1)
 

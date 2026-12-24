@@ -14,8 +14,11 @@ and that this helps more than a longer prompt or a higher effort.
   It changes nothing else.
 - The worker stays `haiku[medium]`.
 - A file whose reckoned context passes 100k tokens for a `haiku[medium]` worker goes to one `sonnet[medium]` worker alone,
-  in a block of its own and with no reviewer, in `short` and in `long`.
-  `lym rewrite divide` picks this from the rate and prints each block's model, and whether it takes a reviewer.
+  in a block of its own and with no reviewer.
+  That worker takes `short` and `long` in one pass, so the file is in one round's plan only.
+- `lym rewrite divide` picks the large files from the rate and puts both kinds of block in the same plan.
+  It prints each block's model, and whether it takes a reviewer.
+- The defaults for ordinary files, `short` and `long`: `haiku[medium]`, a target of 75000 tokens and a rate of 3.1 tokens per byte.
 - `lym rewrite check` runs on a reviewed block after the reviewer, so that it judges the final text.
 - The coordinator text starts the reviewer and counts its tokens beside the worker's.
 
