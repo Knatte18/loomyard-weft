@@ -2,8 +2,6 @@
 
 `rewrite-docs-2` · Task · enhancement, docs
 
-Depends on: [`rewrite-part-5`](design-rewrite-part-5.md)
-
 ## Paths
 
 Give `divide doc` an `--include` for each of these, and nothing else:

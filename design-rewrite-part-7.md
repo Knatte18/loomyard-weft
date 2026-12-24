@@ -2,8 +2,6 @@
 
 `rewrite-part-7` · Task · enhancement · running · Sampler-Session
 
-Depends on: [`rewrite-part-3`](design-rewrite-part-3.md)
-
 ## Paths
 
 Give `divide` an `--include` for each of these, and nothing else:
