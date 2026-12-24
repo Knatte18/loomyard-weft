@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T08:24:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T08:36:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fork-git-audit-by-result
+
+- 12-24 08:36 run-start by ly:DOBBY: started the run's first pass
+- 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: released, status draft → none, because triage of bug note fork-git-audit-by-result: no feature label and no operator hold
+- 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: depends_on, because the waits the triage line names for note fork-git-audit-by-result
+- 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note fork-git-audit-by-result: a bug becomes a darn task; solid because it changes what a safety audit of review forks lets through
+- 12-23 17:51 board-write by ly:orch: created B1 fork-git-audit-by-result (note), because two false halts within 15 minutes, in retro-reads-every-account and secret-files-in-code-commits
 
 ## action-entry-kind
 
@@ -277,13 +285,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 17:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 17:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation: the one open BLOCKING entry, join-parts-slot-wait-per-part (F8), is not deferred by the fixer report, the accept is closed and the segment's continue is open, so one more round checks the fix.
 - 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
-
-## T1 fork-git-audit-by-result
-
-- 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: released, status draft → none, because triage of bug note fork-git-audit-by-result: no feature label and no operator hold
-- 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: depends_on, because the waits the triage line names for note fork-git-audit-by-result
-- 12-23 17:52 board-write by ly:triage: changed T1 fork-git-audit-by-result: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note fork-git-audit-by-result: a bug becomes a darn task; solid because it changes what a safety audit of review forks lets through
-- 12-23 17:51 board-write by ly:orch: created B1 fork-git-audit-by-result (note), because two false halts within 15 minutes, in retro-reads-every-account and secret-files-in-code-commits
 
 ## T2 retro-reads-every-account
 
@@ -631,7 +632,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 08:44 board-write by ly:orch: changed T7 peer-one-opt-in: handle S1 → T7, kind note → task, recipe none → raddle, released, because Operator go-ahead 2026-12-23 after the walk-through
 - 12-23 08:44 board-write by ly:orch: changed S1 peer-one-opt-in: body, because The operator approved the revised Sketch for its raddle run
 - 12-23 08:38 board-write by ly:orch: changed S1 peer-one-opt-in: body, record_body_sha256; replaced the decision record of S1 peer-one-opt-in, because Operator decisions of 2026-12-23: LAN discovery, relay, role set after the join, no automatic move and no swap back
-- 12-23 08:28 board-write by ly:orch: changed S1 peer-one-opt-in: body, because Write down the operator decisions of 2026-12-23 on finding machines, roles, the relay and OSL46
 
 ## merge-in-landing-old-commit
 
