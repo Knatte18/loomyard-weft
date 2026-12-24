@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:17:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:17:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T6 solid-review-rounds
-
-- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
-- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 23:17 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The overview and two packages need not wait for slack-only-answerable, so the run can start now and take the two shared packages once that has landed.
 - 12-24 23:14 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-docs-2 has landed: the table says so, and the overview section it removed is gone.
 - 12-24 23:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator approved on 2026-12-25 running the overview beside the package rounds, since they share no file; rewrite-docs-2 removes the sandbox suites and their overview section.
 - 12-24 22:57 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-part-7 has landed, so the table of the rewrite says so.
@@ -40,6 +36,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
+
+## T6 solid-review-rounds
+
+- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
+- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## rewrite-docs-2
 
