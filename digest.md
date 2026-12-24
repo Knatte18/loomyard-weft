@@ -1,27 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:14:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:14:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## rewrite-docs-2
-
-- 12-24 23:14 landing by ly:DOBBY: rewrite-docs-2: landed as d87bab4c99e1
-- 12-24 23:11 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:04 settle by ly:orch: decision add: Remove the manual sandbox suites in this run, because The operator decided on 2026-12-25 to remove the suites here rather than in a task of its own: no trace of a run of them was found since lym is developed on its own repository, while tasks still keep them up to date and a test demands them.
-- 12-24 23:00 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:51 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:47 board-write by ly:orch: changed T5 rewrite-docs-2: body, brief, title, touches, because The operator approved on 2026-12-24 moving every doc file but docs/overview.md here, since this task starts before repo-rewrite-scribe.
-- 12-24 22:28 board-write by ly:orch: changed T5 rewrite-docs-2: released, status draft → none, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:28 board-write by ly:orch: created T5 rewrite-docs-2 (task), because The operator, 2026-12-24: split the doc round in two, one part per account
-
-## T2 docs-claims-check
-
-- 12-24 23:12 board-write by ly:orch: changed T2 docs-claims-check: released, status draft → none, because The operator asked on 2026-12-25 for the claims to be checked; it starts by itself after the rename.
-- 12-24 23:12 board-write by ly:orch: created T2 docs-claims-check (task), because The operator said on 2026-12-25 that the claims are worth checking once the doc rewrite has landed; it waits for the rename, which changes the same docs.
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 23:14 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-docs-2 has landed: the table says so, and the overview section it removed is gone.
 - 12-24 23:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator approved on 2026-12-25 running the overview beside the package rounds, since they share no file; rewrite-docs-2 removes the sandbox suites and their overview section.
 - 12-24 22:57 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-part-7 has landed, so the table of the rewrite says so.
 - 12-24 22:51 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-part-5 has landed, so the table of the rewrite says so.
@@ -51,6 +35,23 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
+
+## rewrite-docs-2
+
+- 12-24 23:14 landing by ly:DOBBY: rewrite-docs-2: landed as d87bab4c99e1
+- 12-24 23:11 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 23:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 23:04 settle by ly:orch: decision add: Remove the manual sandbox suites in this run, because The operator decided on 2026-12-25 to remove the suites here rather than in a task of its own: no trace of a run of them was found since lym is developed on its own repository, while tasks still keep them up to date and a test demands them.
+- 12-24 23:00 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 22:51 run-start by ly:DOBBY: started the run's first pass
+- 12-24 22:47 board-write by ly:orch: changed T5 rewrite-docs-2: body, brief, title, touches, because The operator approved on 2026-12-24 moving every doc file but docs/overview.md here, since this task starts before repo-rewrite-scribe.
+- 12-24 22:28 board-write by ly:orch: changed T5 rewrite-docs-2: released, status draft → none, because The operator, 2026-12-24: split the doc round in two, one part per account
+- 12-24 22:28 board-write by ly:orch: created T5 rewrite-docs-2 (task), because The operator, 2026-12-24: split the doc round in two, one part per account
+
+## T2 docs-claims-check
+
+- 12-24 23:12 board-write by ly:orch: changed T2 docs-claims-check: released, status draft → none, because The operator asked on 2026-12-25 for the claims to be checked; it starts by itself after the rename.
+- 12-24 23:12 board-write by ly:orch: created T2 docs-claims-check (task), because The operator said on 2026-12-25 that the claims are worth checking once the doc rewrite has landed; it waits for the rename, which changes the same docs.
 
 ## rewrite-part-7
 
