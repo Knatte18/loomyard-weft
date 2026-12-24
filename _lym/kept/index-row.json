@@ -1,0 +1,16 @@
+{
+  "slug": "raw-push-way-forward",
+  "handle": "T3",
+  "title": "Refusals still tell a session to run a git push the shell guard refuses",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "855e684c9f5de7087c6c3ab48dd384ee34b28e81",
+  "landing_time": "2026-12-24T14:22:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
