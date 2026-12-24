@@ -1,6 +1,6 @@
 # One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide
 
-`farm-hub-one-switch` · Task · enhancement, gate, farm, config, cwd, docs · running · Describe
+`farm-hub-one-switch` · Task · enhancement, gate, farm, config, cwd, docs · running · PR-Review
 
 Decision record: [Sketch](decision-farm-hub-one-switch.md)
 
