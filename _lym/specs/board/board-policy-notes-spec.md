@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=036f986de33eabcc7ef5a1cbe8ed6a5756a5ad387da9c0c046dcccd1a22c4983 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
+<!-- lym-stencil: sha256=503c076fd573dee2d9feff6fd9f84cb4347f06e21a3c723ed5a202eab28109f8 build=eee484f0cee9919263916c1ef68ac8ad15643c42 time=2026-12-24T12:35:41Z -->
 
 # Board policy — notes
 
@@ -16,7 +16,7 @@
   An entry of a hub `lym creel hubs` lists is named `<hub shortname>:<slug>`, such as `ten:standing-approval`.
   A wait on something that is no board entry, such as a release tag, names the entry that makes it.
 - A note of type `user` is a task for the operator: a step only they can take and can take now,
-  such as approving a peer machine or running a trial by hand.
+  such as joining a machine as a peer or running a trial by hand.
   It stands on the board only while that holds.
   A step that waits on another entry is filed once that entry lands, never before, and carries no `depends_on` of its own.
   An entry that waits on the step names its note in `depends_on`;

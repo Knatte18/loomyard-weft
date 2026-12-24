@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=7d2dbb3f30f94e2d482596eade33d924855c39f7ce8fe34ba80d59b1017e8a4d build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
+<!-- lym-stencil: sha256=53490712c400b19a74af856ccbbf03026c91129c282bc913ea8fb1e59a56db83 build=eee484f0cee9919263916c1ef68ac8ad15643c42 time=2026-12-24T12:35:41Z -->
 
 # Board entry types — what each type of entry becomes
 
@@ -23,6 +23,14 @@
 
 A `motif` task runs Discussion alone:
 it stores the approved decision record on its entry, lands no code and makes the entry a Sketch.
+
+An action is no task: it is for running one script the hub's action config names, such as a deploy,
+in the prime once the entries it waits on have landed.
+No type of note becomes one, and no entry changes kind to or from action.
+The operator or an orch files it as an entry of its own, with kind `action` and the script's name as `script`.
+Where a task must not land before the action is done, the action names it in `holds`,
+which the board takes only for a script configured with `holds_landings`.
+A fix to the script itself is a task.
 
 Never set recipe `arras`: arras runs only on a part a raddle run files from a motif's stored record.
 Never set recipe `tapestry`.
