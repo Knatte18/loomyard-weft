@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:51:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:58:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-pilot-2
+
+- 12-24 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 13:28 run-start by ly:DOBBY: started the run's first pass
+- 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: released, status draft → none, because The operator said yes to starting the pilot on 2026-12-24; production lym eee484f0c holds 37802ef94, and no open task shares its paths
+- 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator lifted the park and said yes to starting the pilot on 2026-12-24
+- 12-24 13:19 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator wrote in chat on 2026-12-24: T1: Parker
+- 12-24 13:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-24 13:02 board-write by ly:orch: changed T1 rewrite-pilot-2: body, brief, title, touches, because The operator asked on 2026-12-24 for a larger second pilot, big enough to need Sonnet and to run parallel workers, before the whole rewrite
+- 12-24 13:02 board-write by ly:orch: created T1 rewrite-pilot-2 (task)
 
 ## peer-machines
 
@@ -34,16 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 13:35 board-write by ly:orch: changed T2 peer-join-once: released, status draft → none, because The operator ordered the release in chat on 2026-12-24; no open task shares its paths
 - 12-24 13:33 board-write by ly:triage: changed T2 peer-join-once: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: note peer-join-once, a bug note alone in its group, becomes a darn task; profile solid for several fixes across the join, the setup script and the farm window
 - 12-24 13:33 board-write by ly:orch: created B1 peer-join-once (note), because Seen while joining Septim on 2026-12-24; the operator objected to linking by hand again
-
-## rewrite-pilot-2
-
-- 12-24 13:28 run-start by ly:DOBBY: started the run's first pass
-- 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: released, status draft → none, because The operator said yes to starting the pilot on 2026-12-24; production lym eee484f0c holds 37802ef94, and no open task shares its paths
-- 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator lifted the park and said yes to starting the pilot on 2026-12-24
-- 12-24 13:19 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator wrote in chat on 2026-12-24: T1: Parker
-- 12-24 13:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-24 13:02 board-write by ly:orch: changed T1 rewrite-pilot-2: body, brief, title, touches, because The operator asked on 2026-12-24 for a larger second pilot, big enough to need Sonnet and to run parallel workers, before the whole rewrite
-- 12-24 13:02 board-write by ly:orch: created T1 rewrite-pilot-2 (task)
 
 ## rust-preset-skills
 
@@ -413,7 +414,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:10 run-start by ly:DOBBY: started the run's first pass
 - 12-23 17:38 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: labels, because Webster is removed; Weaver runs the card gate now
 - 12-23 15:31 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change the webster packages, which remove-webster deletes; repair nothing in code about to go
-- 12-23 13:52 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change internal/websterengine
 
 ## T13 rewrite-leads-start-safely
 
@@ -618,12 +618,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## test-cut-fault-study
 
 - 12-23 15:47 landing by ly:DOBBY: test-cut-fault-study: landed as 50dcbeaf6dd6
-- 12-23 13:57 settle by ly:RELAY: relayed the answerer's answer to question #11021 to ly:test-cut-fault-study:darn, because the answerer answered within the run's records
-- 12-23 13:57 settle by ly:RELAY: batched the held-turn notice #11023 of ly:test-cut-fault-study:darn, because an answerer works on its question #11021
-- 12-23 13:56 settle by ly:RELAY: started an answerer for question #11021 from ly:test-cut-fault-study:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, because short or holds other work back
-- 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
 
 ## T11 retro-20261223-153109
 
@@ -645,9 +639,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 15:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 15:12 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: keep OperatorLaunch as it is. The switch replaces scribe's LYM_STRAND_NAME check, which never silenced the operator's own session, and that session gets no skill list from lym. The fixer only names lym claude run and lym claude login as left out in the third section of _lym/landing/summary.md; no code change. The round also re-reviews the fix to F1.
-- 12-23 13:53 run-start by ly:DOBBY: started the run's first pass
-- 12-23 13:53 board-write by ly:orch: changed T13 session-windows-and-env: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 13:52 board-write by ly:orch: changed T13 session-windows-and-env: profile none → light, because three small changes
 
 ## heddle-launch-la-followup-a3d1c9
 
@@ -656,18 +647,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:05 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
-- 12-23 13:56 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## T11 launcher-full-names
 
 - 12-23 15:05 board-write by operator: removed T11 launcher-full-names
-- 12-23 13:53 board-write by ly:orch: changed T11 launcher-full-names: released, because short or holds other work back
-- 12-23 13:52 run-start by ly:DOBBY: started the run's first pass
-- 12-23 13:52 board-write by ly:orch: changed T11 launcher-full-names: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 13:52 board-write by ly:orch: created T11 launcher-full-names (task), because operator 2026-12-23 asked for it as an enhancement to fix at once
 
 ## P2 rewrite-tool
 
@@ -739,10 +722,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 13:58 settle by ly:RELAY: closed the user note step-dobby-pass-wave-c2-73038ac1, because the run moved on from where its agent asked for the operator's step
 - 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
-- 12-23 13:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
 
 ## T7 peer-one-opt-in
 
@@ -757,8 +736,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:02 settle by ly:RELAY: relayed ly:orch's answer to question #11041 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
 - 12-23 14:02 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:01 settle by ly:RELAY: relayed ly:orch's answer to question #10996 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
-- 12-23 13:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## merge-in-landing-old-commit
 
@@ -770,7 +747,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: released, status draft → none, because The operator approved the release (2026-12-23)
 - 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: profile none → light, because Size and paths read from the body: the Windows setup and logon steps, the watch, and their docs
 - 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: handle B1 → T9, kind note → task, recipe none → darn, status none → draft, because The operator approved making it a task and releasing it now (2026-12-23)
-- 12-23 13:55 board-write by ly:orch: created B1 farm-window-says-nothing (note), because the operator could not tell whether the farm ran (2026-12-23)
 
 ## T9 machine-start-fa-followup-a9db22
 
@@ -780,21 +756,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
-- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:53 settle by ly:orch: hold lift, because Operator 2026-12-23: the farm is up, lift the pauses
-
-## T3 scribe-skill-switch
-
-- 12-23 13:53 board-write by ly:orch: changed T3 scribe-skill-switch: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-
-## T21 weaver-takes-added-cards
-
-- 12-23 13:53 board-write by ly:orch: changed T21 weaver-takes-added-cards: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
-- 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: profile none → solid, touches, because finished commits are at risk, so solid; paths read from the body
-- 12-23 13:52 board-write by ly:orch: changed T21 weaver-takes-added-cards: handle B1 → T21, kind note → task, recipe none → darn, status none → draft, because operator 2026-12-22: becomes a task once the farm is back
 
 ## Events with no entry
 
@@ -910,7 +871,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:18 settle by ly:RELAY: dropped ly:peer-one-opt-in:raddle's reply #11062, because its forward has no entry in the relay record
 - 12-23 14:11 board-write by operator: changed T39 merge-in-landing-old-commit: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; removed T5 dobby-pass-wave-followup-a0c69b; removed U1 step-dobby-pass-wave-c2-73038ac1
 - 12-23 14:00 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
-- 12-23 13:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:55 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 
