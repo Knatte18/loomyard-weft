@@ -1,6 +1,6 @@
 # Name the scribe Rust skills in the Rust preset
 
-`rust-preset-skills` · Task · enhancement, profiles, docs · starting · Open-Window
+`rust-preset-skills` · Task · enhancement, profiles, docs · starting · Seed-IDE
 
 ## What was seen
 
