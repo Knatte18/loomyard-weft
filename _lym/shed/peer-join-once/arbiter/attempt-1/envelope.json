@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The round stopped on one decision finding, F2 (MEDIUM). It has no open BLOCKING finding, its live gate is not red, no refusal is named, and the fixer fixed the other nine findings.\nF2: a join on a WSL machine that awaits its Windows script, and whose --farm-for or --trust-orch names a machine not linked yet, records nothing and asks for the same join after the script.\nThe board entry asks for one approval and no second join, and does not say what holds for such a name, so this is a ruling and not a recorded decision.\nThe gap is accepted:\n- The case the entry reports, `--farm-for all`, records its role on the one join, and so does every join that names no unlinked machine.\n- PATTERN-peer-join's rule that no exchange widens a machine's role stood before this diff, and it forbids recording a bare name for a later connection to fill. A second join for such a name is needed under either option of the finding.\n- The join that records nothing also asks for no yes (`runJoinNamingUnread` in internal/peercli/join.go), so the operator still approves once, after the script. Recording a part of the request would ask for two approvals and leave a role the operator did not ask for as a whole.\n- The join's `next` text, the package doc, docs/gate-farm.md and the PATTERN entry state the limit.\nThe ruling leaves no fixer work, so the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept peer-join-once --why \"Ruling on F2: accept the gap and keep the code. A join on a WSL machine awaiting its Windows script that names an unlinked machine records nothing and asks no yes, so the operator still approves once, after the script; the rule that no exchange widens a role forbids recording the bare name. No fixer work is left, no BLOCKING finding is open and the gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/peer-join-once/_lym/shed/peer-join-once/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/peer-join-once/_lym/shed/peer-join-once/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step peer-join-once --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap and keep the code: on a WSL machine that awaits its Windows script, a join whose --farm-for or --trust-orch names a machine not linked yet records nothing, asks for no yes and names the same join as the step after the script, since PATTERN-peer-join forbids recording a bare name for a later exchange to fill; no Pattern-Departure trailer is needed, as this ruling explains the difference from the goal."
+    }
+  ]
+}
