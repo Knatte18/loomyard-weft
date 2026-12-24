@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Send to Slack only what needs the operator and can be answered in text**<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 13h<br>1h | slack, dobby, orch, stencil |
-| T6 | **Give profile solid two Code-Review rounds on darn and sampler, and wide three**<br>• On darn and sampler, solid and wide review no more than light today; climb by one round per profile again | [`solid-review-rounds`](design-solid-review-rounds.md) | darn · light | Code-Bouncer | neve | `A [1]` | 9m<br>8m | config, loom |
+| T6 | **Give profile solid two Code-Review rounds on darn and sampler, and wide three**<br>• On darn and sampler, solid and wide review no more than light today; climb by one round per profile again | [`solid-review-rounds`](design-solid-review-rounds.md) | darn · light | Drift-Recheck | neve | `A [1]` | 9m<br>8m | config, loom |
 
 ## Layer B (1)
 
