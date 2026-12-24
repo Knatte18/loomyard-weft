@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:33:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:33:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 farm-peer-join
+
+- 12-24 13:33 board-write by ly:orch: changed U2 farm-peer-join: status none → done, because Both machines have joined, and a tier0 gate call ran on farm:septim with 47 passed
+- 12-24 13:22 board-write by ly:triage: changed U2 farm-peer-join: triage_skip, because farm-peer-join is type user, never a task, and its work is manual operator steps on two machines
+- 12-24 13:22 board-write by ly:orch: created U2 farm-peer-join (note), because The deploy of eee484f0c made the step possible, and the farm is down until both machines have joined
 
 ## B1 peer-join-once
 
@@ -24,11 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
 - 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
 - 12-23 13:59 board-write by ly:orch: created E2 rust-preset-skills (note), because scr:orch mailed that the Rust skills have landed; the running switch covers four other languages and keeps its scope
-
-## U2 farm-peer-join
-
-- 12-24 13:22 board-write by ly:triage: changed U2 farm-peer-join: triage_skip, because farm-peer-join is type user, never a task, and its work is manual operator steps on two machines
-- 12-24 13:22 board-write by ly:orch: created U2 farm-peer-join (note), because The deploy of eee484f0c made the step possible, and the farm is down until both machines have joined
 
 ## farm-hub-one-switch
 
