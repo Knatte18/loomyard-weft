@@ -1,6 +1,6 @@
 # Refusals still tell a session to run a git push the shell guard refuses
 
-`raw-push-way-forward` · Task · bug, fabric, batten, landing · running · PR-Review
+`raw-push-way-forward` · Task · bug, fabric, batten, landing · landing · Finalize
 
 ## What was seen
 
