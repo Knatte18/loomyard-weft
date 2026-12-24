@@ -1,0 +1,3529 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 9195824cd..c2fbee3dc 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -34,7 +34,7 @@
+ - `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: via gitexec/gitrepo; lym hooks only; only gitrepo/dotgit parse git output; fetch/pull/push under the remote-refs lock; a git-dir write in process only where git writes the same bytes, a ref or config write under git's lock file. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+ - `PATTERN-pair-remote` — Record pushes, pair teardown, tag deletion: one hub-round background push per repo on milestone or max age, records first; teardown only by locked `pairteardown`; archive tags expire only in housekeeping. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf`; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+-- `PATTERN-landing` — Landing or deciding a pull request: only in Finalize under `internal/parentlock`'s lock, decided by landingshed's one resolver; a PR review ends only on the operator's word. — [background](pattern/PATTERN-landing.md)
++- `PATTERN-landing` — Landing or deciding a pull request: only in Finalize under `internal/parentlock`'s lock, never a task an open action holds, decided by landingshed's one resolver; a PR review ends only on the operator's word. — [background](pattern/PATTERN-landing.md)
+ - `PATTERN-github-auth` — Calling GitHub: auth and gh only via internal/githubclient; issues only via lym selfreport create; pull requests only in the callers the background names; no beam verb merges. (test) — [background](pattern/PATTERN-github-auth.md)
+ 
+ ## Shed and loom
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index 451772c83..59abe8c63 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -73,6 +73,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/slackengine/relay.go",
+ 	"internal/slackengine/bridgepoll.go",
+ 	"internal/slackengine/holder.go",
++	"internal/landingshed/finalize_hold.go",
+ 	"internal/landingshed/finalize_outage.go",
+ 	"internal/landingshed/finalize_stand.go",
+ 	"internal/loomcli/parkwait.go",
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index f3bd453d3..9c3725279 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -31,15 +31,15 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/beamcli/dobbydeps.go":           1045,
+ 	"internal/boardcli/cli.go":                1441,
+ 	"internal/boardengine/render.go":          1044,
+-	"internal/boardengine/store.go":           1084,
++	"internal/boardengine/store.go":           1081,
+ 	"internal/creelengine/verbs.go":           1324,
+ 	"internal/driftengine/verify.go":          1314,
+ 	"internal/fabricengine/destroy.go":        2624,
+ 	"internal/fabricengine/pushclassified.go": 1035,
+-	"internal/landingshed/finalize.go":        1406,
++	"internal/landingshed/finalize.go":        1400,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            1914,
+-	"internal/loomcli/landingdeps.go":         1055,
++	"internal/loomcli/landingdeps.go":         1052,
+ 	"internal/loomcli/wiring.go":              1463,
+ 	"internal/orchcli/start.go":               1014,
+ 	"internal/orchengine/watcher.go":          1145,
+diff --git a/contracts/specs/board-entry-types-spec.md b/contracts/specs/board-entry-types-spec.md
+index 4b98150de..13cfb0e66 100644
+--- a/contracts/specs/board-entry-types-spec.md
++++ b/contracts/specs/board-entry-types-spec.md
+@@ -26,6 +26,8 @@ An action is no task: it is for running one script the hub's action config names
+ in the prime once the entries it waits on have landed.
+ No type of note becomes one, and no entry changes kind to or from action.
+ The operator or an orch files it as an entry of its own, with kind `action` and the script's name as `script`.
++Where a task must not land before the action is done, the action names it in `holds`,
++which the board takes only for a script configured with `holds_landings`.
+ A fix to the script itself is a task.
+ 
+ Never set recipe `arras`: arras runs only on a part a raddle run files from a motif's stored record.
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 5a7bb7f8a..a9d5f75dc 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -64,7 +64,7 @@ It carries `state: "running"`, empty `history`, and a `product` with only `slug`
+   "pause_requested_by": "",                    // optional, outside-set: the caller label of the actor that set pause_requested; cleared in the write that clears the request
+   "pause_before": "",                          // optional, outside-set: a producer name the run pauses before running; Shed clears it with pause_after when a condition fires, and `goto` clears both
+   "pause_before_by": "",                       // optional, outside-set: the caller label of the actor that recorded pause_before; cleared with it
+-  "pause_after": "",                           // optional, outside-set: a producer name the run pauses after it returns a routed running outcome; cleared with pause_before, or alone by a halt that ends a parent lock wait
++  "pause_after": "",                           // optional, outside-set: a producer name the run pauses after it returns a routed running outcome; cleared with pause_before, or alone by a halt that ends a parent lock wait or a wait for a held landing
+   "pause_after_by": "",                        // optional, outside-set: the caller label of the actor that recorded pause_after; cleared with it
+   "activity": {"now": "...", "last": "...", "wait": "..."}, // Shed-owned, mechanically composed
+   "history": [                                 // Shed-owned: one entry per producer call
+@@ -98,7 +98,8 @@ every other field is `Shed`'s, documented in `internal/shedengine`'s own package
+   `pause_before` fires when `current_producer` equals it, before that producer is called.
+   `pause_after` fires when the named producer returns a routed running outcome, pausing at the routed row;
+   it stays recorded across a halting outcome or a producer error, with one exception:
+-  a `pause_after` naming the row that waits for the parent lock ends that wait mid-row and halts the run blocked at the row.
++  a `pause_after` naming the row that waits for the parent lock or for a held landing
++  ends that wait mid-row and halts the run blocked at the row.
+   The write that records the halt clears `pause_after` and `pause_after_by`, and `pause_before` stands.
+   A fired `pause_before`, or a `pause_after` fired by a routed outcome, pauses the run and clears both keys.
+   The reason reads `paused before <target>, as requested` or `paused after <target>, as requested`.
+@@ -112,7 +113,7 @@ every other field is `Shed`'s, documented in `internal/shedengine`'s own package
+   Each is cleared in the write that clears its request:
+   the persist that records `paused` clears `pause_requested_by`;
+   a fired condition or a goto clears both condition labels;
+-  a halt that ends a parent lock wait clears `pause_after_by` alone, with `pause_after`.
++  a halt that ends either of those waits clears `pause_after_by` alone, with `pause_after`.
+ - **`history[]` is budget-bearing, not only a log.**
+   It holds one entry per producer call and is the sole storage of every producer's episode-scoped bounce budget.
+   The budget is the count of a producer's own `stuck` entries since the latest of these, which ends its episode:
+@@ -178,7 +179,8 @@ Batten's Run-Shed row reads that clause and re-steps a failed child left so, onc
+ The waits are read in order:
+ 
+ 1. a gate wait, read from the worktree's live gate wait records, which each gate caller writes while it waits for a gate slot;
+-2. a parent lock wait, read from the record a landing row writes while it waits for the parent lock;
++2. a parent lock wait or a wait for a held landing,
++   read from the one record a landing row writes while it waits for either;
+ 3. a push lock wait, read from the record a landing row's task-branch push writes while it retries a busy push lock;
+ 4. a verify, read from the verify marker, running or waiting for a gate slot;
+ 5. a shuttle wait, read from the run's wait marker (a gate entry or the background-shell wait).
+@@ -197,6 +199,9 @@ A verify waiting for a gate slot renders `<producer>: verify waiting for a gate
+ Its elapsed is measured from the wait start.
+ A parent lock wait renders `<producer>: waiting for the parent lock on <branch> held by <slug> <elapsed>`.
+ Its elapsed is measured from the record's start.
++A held landing renders `<producer>: the landing is held by <holder> <elapsed>`,
++where `<holder>` is `action <handle>`, `actions <handle>, <handle>` or `an unreadable board`.
++Its elapsed is measured from the record's start too.
+ A push lock wait renders `<producer>: waiting for the push lock <elapsed>`.
+ Its elapsed is measured from the push's first attempt, which already waited for the lock.
+ A lock wait record whose writer is dead is ignored.
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index a99a88c49..1ae460134 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -304,6 +304,7 @@ Under it stands one table for each section that holds an entry, with the columns
+ The Actions table stands above the projects and outside them all, and holds every action, done ones included.
+ Its status is one plain word: `draft`, `released`, `running`, `failed` or `done`.
+ Under the word stands how the last run of the script ended: the commit it ran at, when it settled and why it failed.
++Its `waited on by` cell marks each task whose landing the action holds, as in `T4 (held)`.
+ A done project is a row of the Done section of the project it stands under.
+ A title leads with `draft` or `parked` as tags, and a parked entry is greyed with its reason or the parking project under the title.
+ A note's brief is a bullet under its title, and its priority the letter `H` or `L`.
+@@ -339,7 +340,7 @@ Every op but `create` carries the entry's `slug` and `revision`.
+ A release of a task a run holds, a status write on a note, a draft of a task with a status and a promote of a task are refused.
+ `release` and `draft` take an action too, and `remove` takes an action alone.
+ A release from the panel is the operator's own, so it also releases an action whose script has `operator_release`.
+-The panel creates no action and changes no action's script; `lym board upsert` does both.
++The panel creates no action and changes no action's script or `holds`; `lym board upsert` does all three.
+ A `release` of a task with no status answers that nothing is to be released.
+ An edit sends only the fields changed since the form was opened, and refuses an edit that changes none:
+ beside each field the form posts `was-<field>`, a digest of the value the field opened with.
+diff --git a/docs/overview.md b/docs/overview.md
+index a0a687b14..b26960af0 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -595,6 +595,8 @@ User-facing modules each get one `lym <module>` namespace:
+   on the machine that owns the prime.
+   A pause of the hub, an adopt hold and an open front task of the prime each hold that start; no run cap does.
+   A detached runner takes the land lock and then the parent lock of the prime's branch, so no landing moves the prime meanwhile.
++  Every landing into the prime's branch, every batten `Land` row, a hibernate and a hub pause wait while the script runs.
++  A script that needs hours, such as a long measurement, is better run as a task in a worktree of its own.
+   It pulls the prime, waits until origin holds its tip, runs the script there with `timeout_min` as its limit
+   and records the outcome, with the script's log beside it, under `.lym/action/` in the Bolt checkout.
+   The dobby settles the action from that record: `done` with the commit it ran at when the script exits 0 and leaves HEAD alone,
+@@ -611,7 +613,38 @@ User-facing modules each get one `lym <module>` namespace:
+   Set `operator_release: true` on every script whose tracked code agents change
+   and that is not trusted with the operator's rights, since the script runs with them.
+   Only the operator then releases an action that names it, in the hub view or in a shell outside any lym session,
+-  and a later change of its script or waits by another session makes it a draft again.
++  and a later change of its script, waits or held tasks by another session makes it a draft again.
++  A lym call the script makes passes as the operator's, so without that setting such code could release another action or write this config.
++  A script must call no lym verb that waits for the land lock or for the parent lock of the prime's branch:
++  its own runner holds both, so the call waits until `timeout_min` ends the script.
++  An action whose script has `holds_landings: true` may name tasks in its `holds` field, and none of them lands before the action is done.
++  The hold stands from that write until the action is done or removed, or the task is taken off the list;
++  a draft, parked or failed action holds too.
++  A held run works as usual up to `Finalize` and waits there with no lock held, outside the landing queue and every batch.
++  Its board status shows the action's handle, and it takes no run place, so the tasks the action waits on can start.
++  It keeps its worktree, its driver and its session meanwhile.
++  `Finalize` reads the holds again under the parent lock right before it lands, and a board that does not read holds the landing until it does.
++  A hold written after that read does not stop the landing, and no hold stops a pull request the operator merges on GitHub.
++  A held task whose parent is a beam on another machine is held once that machine has pulled the board.
++  An older lym does not see the holds, and a run's driver started before the update can land a held run.
++  Before you make the first action with `holds`, update lym on every machine of the hub
++  and let every driver started before that end, or restart it.
++  LoomYard's own deploy is an example of such a script, in the hub's `action.yaml`:
++
++  ```yaml
++  scripts:
++    deploy:
++      command: ./update-plugins.sh
++      timeout_min: 120
++      operator_release: true
++      holds_landings: true
++      replaces_lym: true
++  ```
++
++  An action that names `deploy`, waits on the tasks to ship and holds the tasks that need the new version installs lym between the two.
++  Its `timeout_min` must cover the release gate that the script runs.
++  Keep the prime free of untracked files that git does not ignore, since the script refuses a dirty tree and the action then fails.
++  For a command after every landing, use `landing.deploy` instead; an action runs a script at one chosen moment.
+   The README renders tasks in sections by Running, Ready (waiting on nothing open) and dependency layer.
+   The entries of one dependency layer can run in parallel.
+   It then renders one section per note type label, Operator steps and then Sketches first,
+@@ -1872,6 +1905,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A failure runs the merge fixer, and a fixer change sends it back to the lock-free merge.
+   Unless that gate passed, it then waits up to `landing.batch_wait_min`, with no lock held, for other runs on its parent.
+   Those are the runs past their recipe's last review row and at `Finalize` or estimated to reach it within that time.
++  A run whose landing an action holds is not waited for: it waits for that action before its own lock-free merge.
+   It then waits in the parent lock's queue, and the lock's holder gates and lands up to `landing.batch_max` queued runs together.
+   A run that joins the queue early in the holder's gate stops that gate,
+   and the holder gates again with the run in its batch.
+@@ -1936,6 +1970,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `landing.finalize_fix_attempts` and `landing.finalize_fix_max_lines` are landing keys too.
+   `landing.finalize_fix_review_rounds` is a landing key as well.
+   `landing.deploy_branches` lists the base branches whose landing runs `landing.deploy`.
++  That command runs after every such landing; for a script at one chosen moment, use an action.
+   `landing.describe` (the `Describe` row's model), `landing.describe_timeout_min` and the `landing.credit*` keys
+   are there too.
+   An existing hub takes their template defaults until `lym config reconcile --apply` writes them.
+diff --git a/internal/actionconfig/config.go b/internal/actionconfig/config.go
+index 838db2cb8..d337a1d89 100644
+--- a/internal/actionconfig/config.go
++++ b/internal/actionconfig/config.go
+@@ -35,6 +35,7 @@ const (
+ 	timeoutMinKey      = "timeout_min"
+ 	operatorReleaseKey = "operator_release"
+ 	replacesLymKey     = "replaces_lym"
++	holdsLandingsKey   = "holds_landings"
+ )
+ 
+ // defaultTimeoutMin is the minutes a script may run when its entry sets no timeout.
+@@ -51,6 +52,8 @@ type Script struct {
+ 	// ReplacesLym marks a script that installs a new lym binary.
+ 	// Its success counts only once the prime's dobby runs that binary.
+ 	ReplacesLym bool
++	// HoldsLandings lets an action that names the script hold back the landing of named tasks until it is done.
++	HoldsLandings bool
+ }
+ 
+ // Config is the resolved action.yaml.
+@@ -83,6 +86,7 @@ func ConfigSpec() configengine.Spec {
+ 				timeoutMinKey:      {},
+ 				operatorReleaseKey: {},
+ 				replacesLymKey:     {},
++				holdsLandingsKey:   {},
+ 			}}},
+ 		},
+ 		HubWide: true,
+@@ -98,6 +102,7 @@ type scriptEntry struct {
+ 	TimeoutMin      *int   `yaml:"timeout_min"`
+ 	OperatorRelease bool   `yaml:"operator_release"`
+ 	ReplacesLym     bool   `yaml:"replaces_lym"`
++	HoldsLandings   bool   `yaml:"holds_landings"`
+ 	// Unknown holds every key no other field takes, such as a misspelt one.
+ 	Unknown map[string]any `yaml:",inline"`
+ }
+@@ -132,12 +137,13 @@ func (e scriptEntry) script(name string) (Script, error) {
+ 	entryKey := configengine.KeyName(ModuleName, ScriptsKey+"."+name)
+ 	if len(e.Unknown) > 0 {
+ 		unknown := slices.Sorted(maps.Keys(e.Unknown))
+-		return Script{}, fmt.Errorf("config key %q is no key of a script; way forward: the operator removes it, or uses %q, %q, %q or %q, with `lym config action` from the prime",
++		return Script{}, fmt.Errorf("config key %q is no key of a script; way forward: the operator removes it, or uses %q, %q, %q, %q or %q, with `lym config action` from the prime",
+ 			entryKey+"."+unknown[0],
+ 			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+commandKey),
+ 			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+timeoutMinKey),
+ 			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+operatorReleaseKey),
+-			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+replacesLymKey))
++			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+replacesLymKey),
++			configengine.KeyName(ModuleName, ScriptsKey+"."+name+"."+holdsLandingsKey))
+ 	}
+ 	if strings.TrimSpace(e.Command) == "" {
+ 		return Script{}, fmt.Errorf("config key %q is empty, and a script needs a command; way forward: the operator sets it, or removes the script, with `lym config action` from the prime", entryKey+"."+commandKey)
+@@ -149,5 +155,5 @@ func (e scriptEntry) script(name string) (Script, error) {
+ 	if timeout < 1 {
+ 		return Script{}, fmt.Errorf("config key %q is %d, and a timeout is at least 1 minute; way forward: the operator sets a positive number, or removes the key to get %d minutes, with `lym config action` from the prime", entryKey+"."+timeoutMinKey, timeout, defaultTimeoutMin)
+ 	}
+-	return Script{Command: e.Command, TimeoutMin: timeout, OperatorRelease: e.OperatorRelease, ReplacesLym: e.ReplacesLym}, nil
++	return Script{Command: e.Command, TimeoutMin: timeout, OperatorRelease: e.OperatorRelease, ReplacesLym: e.ReplacesLym, HoldsLandings: e.HoldsLandings}, nil
+ }
+diff --git a/internal/actionconfig/config_test.go b/internal/actionconfig/config_test.go
+index 56fbe6b74..35f12748e 100644
+--- a/internal/actionconfig/config_test.go
++++ b/internal/actionconfig/config_test.go
+@@ -29,10 +29,10 @@ func TestLoadConfig_ReadsScriptsAndRefusesInvalidOnes(t *testing.T) {
+ 		{name: "NoFileNamesNoScript", want: map[string]actionconfig.Script{}},
+ 		{
+ 			name: "DefaultsFillWhatAnEntryLeavesOut",
+-			hub:  "scripts:\n  deploy:\n    command: ./deploy.sh\n  publish:\n    command: ./publish.sh\n    timeout_min: 5\n    operator_release: true\n    replaces_lym: true\n",
++			hub:  "scripts:\n  deploy:\n    command: ./deploy.sh\n  publish:\n    command: ./publish.sh\n    timeout_min: 5\n    operator_release: true\n    replaces_lym: true\n    holds_landings: true\n",
+ 			want: map[string]actionconfig.Script{
+ 				"deploy":  {Command: "./deploy.sh", TimeoutMin: 60},
+-				"publish": {Command: "./publish.sh", TimeoutMin: 5, OperatorRelease: true, ReplacesLym: true},
++				"publish": {Command: "./publish.sh", TimeoutMin: 5, OperatorRelease: true, ReplacesLym: true, HoldsLandings: true},
+ 			},
+ 		},
+ 		{name: "NoCommand", hub: "scripts:\n  deploy:\n    timeout_min: 5\n", wantInvalid: `"action.scripts.deploy.command"`},
+diff --git a/internal/actionconfig/doc.go b/internal/actionconfig/doc.go
+index 832dab0b4..7321ba176 100644
+--- a/internal/actionconfig/doc.go
++++ b/internal/actionconfig/doc.go
+@@ -3,6 +3,7 @@
+ // The module's one key, `action.scripts`, maps a script's name to its settings.
+ // They are its command and its timeout in minutes.
+ // Two more say whether only the operator may release an action that names it, and whether it installs a new lym binary.
++// The last, `holds_landings`, lets such an action hold back the landing of named tasks until it is done.
+ // The map is empty as shipped, and its entries merge by name.
+ // The key is classified executable, so no worktree, machine or local file can set it.
+ //
+diff --git a/internal/actionconfig/template.yaml b/internal/actionconfig/template.yaml
+index 0a790eac8..6ec69a717 100644
+--- a/internal/actionconfig/template.yaml
++++ b/internal/actionconfig/template.yaml
+@@ -5,4 +5,6 @@
+ # timeout_min: the minutes the command may run, at least 1; 60 when unset.
+ # operator_release: true leaves the release of each action that names the script to the operator; false when unset. Set it on every script whose tracked code agents change and that you do not trust with your own rights.
+ # replaces_lym: true for a script that installs a new lym binary; false when unset. Its action is done only once the prime's dobby runs that binary, or 30 minutes after the script succeeded.
++# holds_landings: true lets an action that names the script hold back the landing of the tasks in its `holds` field until the action is done; false when unset.
++# An action runs a script at one chosen moment; for a command after every landing, use landing.deploy.
+ scripts: {}
+diff --git a/internal/actionengine/report.go b/internal/actionengine/report.go
+index e5d14c219..1bc81b63e 100644
+--- a/internal/actionengine/report.go
++++ b/internal/actionengine/report.go
+@@ -41,6 +41,7 @@ type Report struct {
+ 	// Output is the end of a failed script's output, and LogPath the file that holds the whole.
+ 	Output, LogPath string
+ 	// Waiting names the entries that still wait on the action, each by handle and slug.
++	// The tasks whose landing it holds are among them.
+ 	Waiting []string
+ }
+ 
+@@ -88,7 +89,7 @@ func (k *Keeper) fillReport(report *Report, action boardengine.Task, reading Rea
+ 	}
+ 	report.OperatorRelease = script.OperatorRelease
+ 	report.RestartOwed = report.Status == boardengine.StatusDone && script.ReplacesLym && !k.RunsInstalled()
+-	for _, waiting := range boardengine.WaitedOnBy(reading.Tasks, action.Slug) {
++	for _, waiting := range boardengine.WaitedOnBy(reading.Tasks, action) {
+ 		report.Waiting = append(report.Waiting, strings.TrimSpace(waiting.Handle+" "+waiting.Slug))
+ 	}
+ 	if report.Status != boardengine.StatusFailed || action.ActionRun == "" || !reading.IsHere(action.ActionMachine) {
+diff --git a/internal/battencli/dobbynotice.go b/internal/battencli/dobbynotice.go
+index 48e72e570..15436b4fd 100644
+--- a/internal/battencli/dobbynotice.go
++++ b/internal/battencli/dobbynotice.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -225,6 +226,7 @@ func ChildDriverLocked(prime *lymcwd.Location, slug string) (bool, error) {
+ // The plan-ahead record's park mark declares one at any row.
+ // At Raddle-Write in interactive mode, a passing proposal of the current session with no approval recorded declares one:
+ // the run waits on the operator's approval in the agent's pane.
++// At Finalize, a live wait record that names what holds the landing declares one.
+ // An absent task worktree declares none.
+ func DeclaredWait(prime *lymcwd.Location, slug, row string) (bool, error) {
+ 	taskLocation, _, found, err := stopLocation(prime, slug, false)
+@@ -242,6 +244,10 @@ func DeclaredWait(prime *lymcwd.Location, slug, row string) (bool, error) {
+ 	if found && planAhead.Parked != "" {
+ 		return true, nil
+ 	}
++	if row == loomshed.NameFinalize {
++		wait, found, err := parentlock.ReadWait(parentlock.WaitRecordPath(loomengine.LoomScratchDir(taskLocation)), parentlock.ProcessAlive)
++		return found && wait.Hold != "", err
++	}
+ 	if row != loomshed.NameRaddleWrite {
+ 		return false, nil
+ 	}
+diff --git a/internal/battencli/dobbynotice_test.go b/internal/battencli/dobbynotice_test.go
+index c089cb823..18dc71ab9 100644
+--- a/internal/battencli/dobbynotice_test.go
++++ b/internal/battencli/dobbynotice_test.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
+@@ -80,6 +81,9 @@ func TestDeclaredWait(t *testing.T) {
+ 	earlierSession := passing
+ 	earlierSession.Session = 3
+ 	noSession := loomshed.RaddleState{Mode: loomengine.RaddleModeInteractive}
++	lockWait := parentlock.NewWait("main", "other")
++	heldLanding := parentlock.NewWait("main", "")
++	heldLanding.Hold = "action A3"
+ 
+ 	tests := []struct {
+ 		name string
+@@ -87,6 +91,8 @@ func TestDeclaredWait(t *testing.T) {
+ 		// planAhead and raddle are the plan-ahead record and raddle state written, none when nil.
+ 		planAhead *loomshed.PlanAheadRecord
+ 		raddle    *loomshed.RaddleState
++		// landingWait is the landing's wait record written, none when nil.
++		landingWait *parentlock.Wait
+ 		// approvalFile leaves the approval file the approval verb writes, whose presence alone ends the wait.
+ 		approvalFile bool
+ 		// otherSlug asks about a run whose task worktree is absent.
+@@ -101,6 +107,8 @@ func TestDeclaredWait(t *testing.T) {
+ 		{name: "AProposalOfAnEarlierSessionDeclaresNone", row: loomshed.NameRaddleWrite, raddle: &earlierSession},
+ 		{name: "ARaddleStateCountsOnlyAtRaddleWrite", row: "Darn-Write", raddle: &passing},
+ 		{name: "AnInteractiveStateWithNoSessionDeclaresNone", row: loomshed.NameRaddleWrite, raddle: &noSession},
++		{name: "AHeldLandingDeclaresAWait", row: loomshed.NameFinalize, landingWait: &heldLanding, want: true},
++		{name: "AParentLockWaitDeclaresNone", row: loomshed.NameFinalize, landingWait: &lockWait},
+ 		{name: "NoRecordsDeclareNone", row: loomshed.NameRaddleWrite},
+ 		{name: "AnAbsentTaskWorktreeDeclaresNone", row: "Darn-Write", otherSlug: true},
+ 	}
+@@ -128,6 +136,15 @@ func TestDeclaredWait(t *testing.T) {
+ 					t.Fatalf("write the raddle state: %v", err)
+ 				}
+ 			}
++			if tt.landingWait != nil {
++				scratch := loomengine.LoomScratchDir(taskLocation)
++				if err := os.MkdirAll(scratch, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := parentlock.WriteWait(parentlock.WaitRecordPath(scratch), *tt.landingWait); err != nil {
++					t.Fatal(err)
++				}
++			}
+ 			if tt.approvalFile {
+ 				writeRecord(t, loomengine.RaddleApproval(taskLocation), "")
+ 			}
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index cfd6c3827..ca4d9a467 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -390,11 +390,19 @@ func TestRunTakesNoSlot(t *testing.T) {
+ 		value := boardengine.RunStatus("running", producer)
+ 		return &value
+ 	}
++	done := boardengine.StatusDone
++	entries := []boardengine.Task{
++		{Slug: "deploy", Kind: boardengine.KindAction, Holds: []string{"held"}},
++		{Slug: "deployed", Kind: boardengine.KindAction, Holds: []string{"freed"}, Status: &done},
++	}
+ 	tests := []struct {
+ 		name string
+ 		task boardengine.Task
+ 		want bool
+ 	}{
++		{"HeldTaskAtFinalize", boardengine.Task{Slug: "held", Kind: boardengine.KindTask, Status: status("Finalize")}, true},
++		{"HeldTaskBeforeFinalize", boardengine.Task{Slug: "held", Kind: boardengine.KindTask, Status: status("PR-Review")}, false},
++		{"TaskOfADoneActionAtFinalize", boardengine.Task{Slug: "freed", Kind: boardengine.KindTask, Status: status("Finalize")}, false},
+ 		{"BeamProjectAtBeamAwait", boardengine.Task{Kind: boardengine.KindProject, Beam: true, Status: status("Beam-Await")}, true},
+ 		{"BeamProjectAtWorktreeCreate", boardengine.Task{Kind: boardengine.KindProject, Beam: true, Status: status("Worktree-Create")}, true},
+ 		{"BeamProjectAtFinalize", boardengine.Task{Kind: boardengine.KindProject, Beam: true, Status: status("Finalize")}, false},
+@@ -405,7 +413,7 @@ func TestRunTakesNoSlot(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := runTakesNoSlot(tt.task); got != tt.want {
++			if got := runTakesNoSlot(entries, tt.task); got != tt.want {
+ 				t.Errorf("runTakesNoSlot(%+v) = %v; want %v", tt.task, got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/battencli/dobbyreadrules.go b/internal/battencli/dobbyreadrules.go
+index 69a5ce9cc..195441250 100644
+--- a/internal/battencli/dobbyreadrules.go
++++ b/internal/battencli/dobbyreadrules.go
+@@ -3,7 +3,12 @@
+ 
+ package battencli
+ 
+-import "time"
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++)
+ 
+ // driveFacts is what was read of a run before judging whether its child drives.
+ // A fact left unread is false.
+@@ -45,6 +50,13 @@ func countsInHubSlots(f hubSlotFacts) bool {
+ 	return f.ownedHere && !f.parkedFree
+ }
+ 
++// landingHeld reports whether the run behind task stands at Finalize while an action of entries holds its landing.
++// entries are the board's entries.
++func landingHeld(entries []boardengine.Task, task boardengine.Task) bool {
++	row, isRun := boardengine.RunStatusProducer(task.Status)
++	return isRun && row == loomshed.NameFinalize && len(boardengine.HoldingActions(entries, task.Slug)) > 0
++}
++
+ // statusSteady reports whether a judgment stands:
+ // the child status's modification time did not move from before the judgment to after it.
+ func statusSteady(before, after time.Time) bool {
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index d59265e35..5e3d0ebff 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -106,9 +106,9 @@ func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, rootDriven m
+ 
+ // HubSlots reads beam.hub_max_runs through the prime's config stack.
+ // It also counts the runs the hub's other dobbies drive here.
+-// A counted run is a batten run of the prime that geom's worktree does not drive and that takes a slot:
+-// its entry on the local board at geom.BoardDir is neither done nor gone, it is no pawl run without its landing hold,
+-// and the board reads no other machine as its owner.
++// A counted run is a batten run of the prime that geom's worktree does not drive and that takes a slot.
++// Its entry on the local board at geom.BoardDir is neither done nor gone, and no action holds it at Finalize.
++// It is no pawl run without its landing hold, and the board reads no other machine as its owner.
+ // A run in state done takes a slot only while its driver lock is held, and one in state cancelled takes none.
+ // A parked run takes none while a dependency of its entry is pending.
+ // It takes none either once none is pending, while neither its batten nor its child driver lock is held.
+@@ -150,7 +150,7 @@ func HubSlots(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyP
+ 	for _, run := range runs {
+ 		entry, onBoard := entryOf[run.slug]
+ 		// Each early exit leaves a run countsInHubSlots rejects on the facts read so far, so no later read is made.
+-		facts := hubSlotFacts{precheck: slotPrecheckOf(entry, onBoard, run.status.State)}
++		facts := hubSlotFacts{precheck: slotPrecheckOf(entries, entry, onBoard, run.status.State)}
+ 		if facts.precheck == slotPrecheckLeavesOut {
+ 			continue
+ 		}
+@@ -385,7 +385,7 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 		slug := run.slug
+ 		entry, onBoard := entryOf[slug]
+ 		view := statusRunView(slug, run.status, record.CoverageOf(slug, now))
+-		view.NoSlot, view.EntryEnded, view.Review = runTakesNoSlot(entry), entryEnded(entry, onBoard), entry.OriginBranch != ""
++		view.NoSlot, view.EntryEnded, view.Review = runTakesNoSlot(entries, entry), entryEnded(entry, onBoard), entry.OriginBranch != ""
+ 		outcome := battenrecipe.LandOutcomeOf(run.status)
+ 		view.PastLand, view.Landed = outcome != battenrecipe.LandOutcomeAhead, outcome == battenrecipe.LandOutcomeLanded
+ 		var judged judgedRun
+@@ -669,8 +669,9 @@ func keptSince(reading runfsm.Reading, batten shedengine.Status) time.Time {
+ // A pawl run stands at Worktree-Create, Preflight, Record-Write, Beam-Up or Beam-Await with no hold.
+ // It waits on its members there, and takes a slot from Finalize on.
+ // A review task takes none either, since its run waits on the operator for as long as origin holds the branch.
+-func runTakesNoSlot(task boardengine.Task) bool {
+-	return task.OriginBranch != "" || task.Kind == boardengine.KindProject && task.Beam && boardengine.IsRunStatus(task.Status) && !boardengine.RunHolds(task)
++// Nor does a run at Finalize whose landing an action of entries holds, so what the action waits on can start.
++func runTakesNoSlot(entries []boardengine.Task, task boardengine.Task) bool {
++	return task.OriginBranch != "" || landingHeld(entries, task) || task.Kind == boardengine.KindProject && task.Beam && boardengine.IsRunStatus(task.Status) && !boardengine.RunHolds(task)
+ }
+ 
+ // slotPrecheck is what a run's board entry and state alone say about whether it holds a hub slot.
+@@ -685,13 +686,13 @@ const (
+ 	slotPrecheckNeedsDriverLock
+ )
+ 
+-// slotPrecheckOf judges whether a run holds a hub slot from its board entry and status state alone.
++// slotPrecheckOf judges whether a run holds a hub slot from the board's entries, its own entry and its state alone.
+ // It reads no lock and no owner.
+ // A run whose entry ended or takes no slot holds none, and neither does a cancelled run.
+ // A done run holds one only while its driver lock is held.
+-func slotPrecheckOf(entry boardengine.Task, onBoard bool, state shedengine.State) slotPrecheck {
++func slotPrecheckOf(entries []boardengine.Task, entry boardengine.Task, onBoard bool, state shedengine.State) slotPrecheck {
+ 	switch {
+-	case entryEnded(entry, onBoard), runTakesNoSlot(entry), state == shedengine.StateCancelled:
++	case entryEnded(entry, onBoard), runTakesNoSlot(entries, entry), state == shedengine.StateCancelled:
+ 		return slotPrecheckLeavesOut
+ 	case state == shedengine.StateDone:
+ 		return slotPrecheckNeedsDriverLock
+diff --git a/internal/battencli/hubslots_test.go b/internal/battencli/hubslots_test.go
+index f93486bc1..7cde01db1 100644
+--- a/internal/battencli/hubslots_test.go
++++ b/internal/battencli/hubslots_test.go
+@@ -19,6 +19,7 @@ func TestSlotPrecheckOf_JudgesFromTheEntryAndTheState(t *testing.T) {
+ 	}
+ 	draft := taskWithStatus(boardengine.KindTask, "draft")
+ 	done := taskWithStatus(boardengine.KindTask, "done")
++	entries := []boardengine.Task{{Slug: "deploy", Kind: boardengine.KindAction, Holds: []string{"subject"}}}
+ 	tests := []struct {
+ 		name    string
+ 		entry   boardengine.Task
+@@ -31,6 +32,8 @@ func TestSlotPrecheckOf_JudgesFromTheEntryAndTheState(t *testing.T) {
+ 		{"ARunWhoseEntryIsGoneLeavesOut", boardengine.Task{}, false, shedengine.StateRunning, slotPrecheckLeavesOut},
+ 		{"APawlRunWithoutItsLandingHoldLeavesOut", taskWithStatus(boardengine.KindProject, "running · Beam-Await"),
+ 			true, shedengine.StateRunning, slotPrecheckLeavesOut},
++		{"ARunHeldAtFinalizeLeavesOut", taskWithStatus(boardengine.KindTask, "landing · Finalize · A1"),
++			true, shedengine.StateRunning, slotPrecheckLeavesOut},
+ 		{"ACancelledRunLeavesOut", draft, true, shedengine.StateCancelled, slotPrecheckLeavesOut},
+ 		{"ADoneRunNeedsItsDriverLock", draft, true, shedengine.StateDone, slotPrecheckNeedsDriverLock},
+ 		{"ADoneRunWhoseEntryIsDoneLeavesOut", done, true, shedengine.StateDone, slotPrecheckLeavesOut},
+@@ -38,7 +41,7 @@ func TestSlotPrecheckOf_JudgesFromTheEntryAndTheState(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := slotPrecheckOf(tt.entry, tt.onBoard, tt.state); got != tt.want {
++			if got := slotPrecheckOf(entries, tt.entry, tt.onBoard, tt.state); got != tt.want {
+ 				t.Errorf("slotPrecheckOf(%+v, %v, %v) = %v; want %v", tt.entry, tt.onBoard, tt.state, got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/battencli/rig_test.go b/internal/battencli/rig_test.go
+index 068fe2f4b..8f1346a8f 100644
+--- a/internal/battencli/rig_test.go
++++ b/internal/battencli/rig_test.go
+@@ -302,6 +302,8 @@ var intentionallyNil = map[string]string{
+ 	"Landing.Gather.Runs":                 "loom-only seam, batten lands no branch",
+ 	"Landing.Gather.Now":                  "loom-only seam, batten lands no branch",
+ 	"Landing.Gather.Sleep":                "loom-only seam, batten lands no branch",
++	"Landing.Hold.Actions":                "loom-only seam, batten lands no branch",
++	"Landing.Hold.ShowStatus":             "loom-only seam, batten lands no branch",
+ 	"Landing.WriteLedgerLanding":          "loom-only seam, batten lands no branch",
+ 	"Landing.RecordsToHold":               "loom-only seam, batten lands no branch",
+ 	"Landing.BuildChain":                  "loom-only seam, batten lands no branch",
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index ee40b8714..87108eb5c 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -51,6 +51,7 @@ import (
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#GatherDeps
++//lym:seam internal/landingshed#HoldDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 2a0379066..b2ec2e3ec 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -635,7 +635,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	// upsert subcommand: create or update a single task.
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, script?, origin_branch?, review_pull_request?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, script?, holds?, origin_branch?, review_pull_request?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update the task its slug names.
+@@ -666,7 +666,7 @@ Optional fields:
+   "lane"       string — a project's lane, "fast" to start its tasks first; "" clears
+   "parked", "triage_skip", "motif_reason" string — each its reason; "" clears
+   "recur"      string — a note's "daily", "weekly" or "monthly"; "" clears
+-  "script"     string — an action's name in action.scripts
++  "script", "holds" — an action's script, slugs it holds back
+ 
+ Example:
+   lym board upsert '{"slug":"my-task","title":"My Task","kind":"task","labels":["enhancement"]}'` + slugLimitNote(),
+diff --git a/internal/boardengine/action_test.go b/internal/boardengine/action_test.go
+index 685d174f2..b371ba7df 100644
+--- a/internal/boardengine/action_test.go
++++ b/internal/boardengine/action_test.go
+@@ -16,7 +16,7 @@ import (
+ )
+ 
+ // actionRow is one write over a board whose hub configures two scripts.
+-// The script deploy leaves its release to the operator, and publish does not.
++// The script deploy leaves its release to the operator and lets its actions hold landings, and publish does neither.
+ type actionRow struct {
+ 	name string
+ 	// seed holds the board.json entries the write starts from.
+@@ -28,6 +28,8 @@ type actionRow struct {
+ 	refusal string
+ 	// status, stamp and script are what the action a holds after a write that passes.
+ 	status, stamp, script string
++	// holds are the slugs whose landing the action holds after that write, joined by commas.
++	holds string
+ 	// run and commit are the facts of the action's last run after that write, and failure is text of its failure.
+ 	run, commit, failure string
+ }
+@@ -94,6 +96,7 @@ func actionVerbRows() []verbRow {
+ 	rows := append(actionPayloadRows(), actionStatusRows()...)
+ 	rows = append(rows, actionReleaseRows()...)
+ 	rows = append(rows, actionWaitRows()...)
++	rows = append(rows, actionHoldRows()...)
+ 	rows = append(rows, actionRunRows()...)
+ 	verbs := make([]verbRow, 0, len(rows)+1)
+ 	for _, row := range rows {
+@@ -118,6 +121,9 @@ func actionVerbRows() []verbRow {
+ 				t.Errorf("action = handle %s, status %q, stamp %q, script %q; want A1, %q, %q, %q",
+ 					got.Handle, status, got.OperatorRelease, got.Script, row.status, row.stamp, row.script)
+ 			}
++			if holds := strings.Join(got.Holds, ","); holds != row.holds {
++				t.Errorf("holds = %q; want %q", holds, row.holds)
++			}
+ 			if got.ActionRun != row.run || got.ActionCommit != row.commit || (got.ActionFailure == "") != (row.failure == "") || !strings.Contains(got.ActionFailure, row.failure) {
+ 				t.Errorf("last run = %q at %q, failure %q; want %q at %q, a failure holding %q",
+ 					got.ActionRun, got.ActionCommit, got.ActionFailure, row.run, row.commit, row.failure)
+@@ -134,7 +140,7 @@ func newActionBoard(t *testing.T, strand string, seed ...string) (*boardengine.B
+ 		cfg.StrandName = strand
+ 		cfg.ActionScripts = func() (actionconfig.Config, error) {
+ 			return actionconfig.Config{Scripts: map[string]actionconfig.Script{
+-				"deploy":  {Command: "./deploy.sh", TimeoutMin: 60, OperatorRelease: true},
++				"deploy":  {Command: "./deploy.sh", TimeoutMin: 60, OperatorRelease: true, HoldsLandings: true},
+ 				"publish": {Command: "./publish.sh", TimeoutMin: 60},
+ 			}}, nil
+ 		}
+@@ -259,6 +265,47 @@ func actionWaitRows() []actionRow {
+ 	}
+ }
+ 
++// actionHoldRows are the rows on the tasks whose landing an action holds.
++func actionHoldRows() []actionRow {
++	const stamped = `,"operator_release":"deploy"`
++	const holding = `,"holds":["t"]`
++	hold := actionUpsert(map[string]any{"holds": []string{"t"}})
++	open := taskEntry("t", "null", "")
++	return []actionRow{
++		{name: "an open task is held", seed: []string{actionEntry(`"draft"`, ""), open}, write: hold, status: "draft", script: "deploy", holds: "t"},
++		{name: "a script without holds_landings holds none", seed: []string{publishEntry(`"draft"`, ""), open}, write: hold, refusal: "action.scripts.publish.holds_landings"},
++		{name: "a holding action takes no script without holds_landings", seed: []string{actionEntry(`"draft"`, holding), open},
++			write: actionUpsert(map[string]any{"script": "publish"}), refusal: "action.scripts.publish.holds_landings"},
++		{name: "a front task is not held", seed: []string{actionEntry(`"draft"`, ""), taskEntry("t", "null", `,"front":true`)}, write: hold, refusal: "front task"},
++		{name: "a done task is not held", seed: []string{actionEntry(`"draft"`, ""), taskEntry("t", `"done"`, "")}, write: hold, refusal: "no open task"},
++		{name: "a slug the board lacks is not held", seed: []string{actionEntry(`"draft"`, "")}, write: hold, refusal: "dangling hold"},
++		{name: "a hold on a note is refused", seed: []string{open}, write: actionUpsert(map[string]any{"labels": bugLabels, "holds": []string{"t"}}), refusal: "only an action holds landings"},
++		{name: "a hold that landed stays listed unjudged", seed: []string{actionEntry(`"draft"`, holding), taskEntry("t", `"done"`, "")},
++			write: actionUpsert(map[string]any{"title": "New"}), status: "draft", script: "deploy", holds: "t"},
++		{name: "a wait on a held task is refused", seed: []string{actionEntry(`"draft"`, holding), open},
++			write: actionUpsert(map[string]any{"depends_on": []string{"t"}}), refusal: "take the task out of holds"},
++		{name: "a wait on the project of a held task is refused", seed: []string{
++			actionEntry(`"draft"`, `,"depends_on":["p"]`), taskEntry("t", "null", `,"project":"p"`),
++			`{"id":900,"slug":"p","title":"P","kind":"project","labels":["bug"],"issues":[]}`,
++		}, write: hold, refusal: "take the task out of holds"},
++		{name: "a front task that waits on a held task is refused", seed: []string{actionEntry(`"draft"`, holding), open}, write: func(b *boardengine.Board) error {
++			_, err := b.FileFrontTask(map[string]any{"slug": "f", "title": "F", "kind": "task", "labels": bugLabels, "depends_on": []string{"t"}}, "")
++			return err
++		}, refusal: "take the held task out of holds"},
++		{name: "an orch's change of the holds voids the release", seed: []string{actionEntry("null", stamped), open}, strand: actionOrch, write: hold, status: "draft", script: "deploy", holds: "t"},
++		{name: "a prune strips a landed hold and keeps the release", seed: []string{actionEntry("null", stamped+holding), taskEntry("t", `"done"`, "")}, strand: actionOrch, write: func(b *boardengine.Board) error {
++			_, err := b.Prune(true)
++			return err
++		}, stamp: "deploy", script: "deploy"},
++		{name: "a renamed held task stays held under a running action", seed: []string{actionEntry(`"running"`, stamped+holding), open}, strand: actionOrch, write: func(b *boardengine.Board) error {
++			_, err := b.Rename("t", "renamed")
++			return err
++		}, status: "running", stamp: "deploy", script: "deploy", holds: "renamed"},
++		{name: "running refuses a hold", seed: []string{actionEntry(`"running"`, ""), open}, write: hold, refusal: "is running"},
++		{name: "done refuses a hold", seed: []string{actionEntry(`"done"`, ""), open}, write: hold, refusal: "is done"},
++	}
++}
++
+ // actionRunRows are the rows on the writes of an action's own run, made from a session that may write no action.
+ func actionRunRows() []actionRow {
+ 	stamped := `,"operator_release":"deploy"`
+@@ -300,11 +347,11 @@ func actionRunRows() []actionRow {
+ }
+ 
+ // checkActionRender requires a released action in the Actions section of README.md and of the page's data.
+-// It also requires the layers of the action and of the task that waits on it.
++// It also requires the layers of the action and of the tasks that wait on it or are held by it.
+ func checkActionRender(t *testing.T, _ *boardengine.Board, _ string) {
+ 	b, boardPath := newActionBoard(t, "",
+-		actionEntry(`"draft"`, `,"depends_on":["first"]`), taskEntry("first", "null", `,"handle":"T1"`),
+-		taskEntry("next", "null", `,"handle":"T2","depends_on":["a"]`))
++		actionEntry(`"draft"`, `,"depends_on":["first"],"holds":["held"]`), taskEntry("first", "null", `,"handle":"T1"`),
++		taskEntry("next", "null", `,"handle":"T2","depends_on":["a"]`), taskEntry("held", "null", `,"handle":"T3"`))
+ 	if err := b.SetStatus("a", nil); err != nil {
+ 		t.Fatalf("SetStatus(a, nil) error = %v; want nil", err)
+ 	}
+@@ -312,7 +359,7 @@ func checkActionRender(t *testing.T, _ *boardengine.Board, _ string) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	for _, want := range []string{"## Actions (1)", "| A1 | **Ship it** | `a` | `deploy` | T1 | T2 | released |", "entries under no project](project-root.md) (2)"} {
++	for _, want := range []string{"## Actions (1)", "| A1 | **Ship it** | `a` | `deploy` | T1 | T3 (held)<br>T2 | released |", "entries under no project](project-root.md) (3)"} {
+ 		if !strings.Contains(string(readme), want) {
+ 			t.Errorf("Home.md lacks %q:\n%s", want, readme)
+ 		}
+@@ -321,7 +368,7 @@ func checkActionRender(t *testing.T, _ *boardengine.Board, _ string) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	for _, want := range []string{`"section":"Actions"`, `"waited_on_by":["T2"]`, `"script":"deploy"`} {
++	for _, want := range []string{`"section":"Actions"`, `"waited_on_by":["T3 (held)","T2"]`, `"script":"deploy"`} {
+ 		if !strings.Contains(string(data), want) {
+ 			t.Errorf("board-data.js lacks %q", want)
+ 		}
+@@ -334,7 +381,7 @@ func checkActionRender(t *testing.T, _ *boardengine.Board, _ string) {
+ 	for _, entry := range listed {
+ 		layers[entry.Slug] = entry.Layer
+ 	}
+-	if layers["first"] != "Ready" || layers["a"] != "Action" || layers["next"] != "B" {
+-		t.Errorf("layers = %v; want first Ready, a Action, next B", layers)
++	if layers["first"] != "Ready" || layers["a"] != "Action" || layers["next"] != "B" || layers["held"] != "Ready" {
++		t.Errorf("layers = %v; want first and held Ready, a Action, next B", layers)
+ 	}
+ }
+diff --git a/internal/boardengine/actionentry.go b/internal/boardengine/actionentry.go
+index 9dde94e2c..6c4fbd48b 100644
+--- a/internal/boardengine/actionentry.go
++++ b/internal/boardengine/actionentry.go
+@@ -35,9 +35,13 @@ func isRunningAction(t Task) bool {
+ }
+ 
+ // checkActionFields refuses an action that names no script or carries a field only another kind carries.
+-// It also refuses a script on any other kind.
++// It also refuses a script or a hold on any other kind.
+ func checkActionFields(t Task) error {
+ 	if t.Kind != KindAction {
++		if len(t.Holds) > 0 {
++			return fmt.Errorf("%s %q has %s, and only an action holds landings: drop the %s field, or set it on the action the tasks must land after",
++				t.Kind, t.Slug, holdsKey, holdsKey)
++		}
+ 		if t.Script != "" {
+ 			return fmt.Errorf("%s %q has %s %q, and only an action names a script: drop the %s field, or file the script's run as an entry of its own with \"kind\":\"action\"",
+ 				t.Kind, t.Slug, scriptKey, t.Script, scriptKey)
+@@ -77,8 +81,8 @@ func checkActionFields(t Task) error {
+ 			// A merge fills the field from the entries it removes, so the payload may hold none to drop.
+ 			wayForward += ", or, in a merge, fold the entry that records the issues into a task or a note instead"
+ 		}
+-		return fmt.Errorf("action %q has %s, and an action carries only a slug, title, brief, body, %s, depends_on, parked and status: %s",
+-			t.Slug, c.field, scriptKey, wayForward)
++		return fmt.Errorf("action %q has %s, and an action carries only a slug, title, brief, body, %s, depends_on, %s, parked and status: %s",
++			t.Slug, c.field, scriptKey, holdsKey, wayForward)
+ 	}
+ 	if strings.TrimSpace(t.Script) == "" {
+ 		return fmt.Errorf("action %q has no %s, and an action runs one script: set %s to a name the hub's action config holds", t.Slug, scriptKey, scriptKey)
+diff --git a/internal/boardengine/actionguard.go b/internal/boardengine/actionguard.go
+index 0fd5b8995..7a991cf1d 100644
+--- a/internal/boardengine/actionguard.go
++++ b/internal/boardengine/actionguard.go
+@@ -69,7 +69,7 @@ func tasksBySlug(tasks []Task) map[string]Task {
+ }
+ 
+ // prior returns the entry the board held under now's slug, and whether it held one.
+-// Its dependencies leave out every slug the write removed from the board, which strips them itself.
++// Its dependencies and holds leave out every slug the write removed from the board, which strips them itself.
+ func (w actionWrite) prior(now Task) (Task, bool) {
+ 	before, existed := w.loaded[now.Slug]
+ 	if !existed {
+@@ -78,14 +78,15 @@ func (w actionWrite) prior(now Task) (Task, bool) {
+ 	if w.ownRewrite {
+ 		before.DependsOn = now.DependsOn
+ 	} else {
+-		before.DependsOn = keptDependencies(before.DependsOn, w.loaded, w.after)
++		before.DependsOn = keptSlugs(before.DependsOn, w.loaded, w.after)
+ 	}
++	before.Holds = keptSlugs(before.Holds, w.loaded, w.after)
+ 	return before, true
+ }
+ 
+-// keptDependencies returns the slugs of dependsOn whose entry the write kept, those of other hubs' entries included.
+-func keptDependencies(dependsOn []string, loaded, after map[string]Task) []string {
+-	return slices.DeleteFunc(slices.Clone(dependsOn), func(slug string) bool {
++// keptSlugs returns the slugs whose entry the write kept, those of other hubs' entries included.
++func keptSlugs(slugs []string, loaded, after map[string]Task) []string {
++	return slices.DeleteFunc(slices.Clone(slugs), func(slug string) bool {
+ 		_, held := loaded[slug]
+ 		_, kept := after[slug]
+ 		return held && !kept
+@@ -93,6 +94,7 @@ func keptDependencies(dependsOn []string, loaded, after map[string]Task) []strin
+ }
+ 
+ // replayedOwnWaits returns a function that reports whether a commit's change of a wait on slug is the board's own.
++// A hold of slug counts as a wait on it.
+ // parent and commit are the entries before and after the commit, and origin those it is applied onto.
+ // The board's own are the waits on an entry the commit took off the board, and on the entry a rename of it added.
+ // An entry that origin changed, or gave a new dependent, stays on the board, so no wait on it is the board's own.
+@@ -108,7 +110,8 @@ func replayedOwnWaits(parent, commit, origin []Task) func(slug string) bool {
+ 			changed = !replayFields.Same(now, before)
+ 		}
+ 		waitedOnAnew := slices.ContainsFunc(origin, func(t Task) bool {
+-			return slices.Contains(t.DependsOn, before.Slug) && !slices.Contains(held[t.Slug].DependsOn, before.Slug)
++			return slices.Contains(t.DependsOn, before.Slug) && !slices.Contains(held[t.Slug].DependsOn, before.Slug) ||
++				slices.Contains(t.Holds, before.Slug) && !slices.Contains(held[t.Slug].Holds, before.Slug)
+ 		})
+ 		if !changed && !waitedOnAnew {
+ 			own[before.Slug], removedIDs[before.ID] = true, true
+@@ -152,6 +155,9 @@ func (w actionWrite) judge(now Task) error {
+ 			return err
+ 		}
+ 	}
++	if err := w.checkAddedHolds(before, now); err != nil {
++		return err
++	}
+ 	return w.checkAddedWaits(before.DependsOn, now)
+ }
+ 
+@@ -252,7 +258,7 @@ func (w actionWrite) checkAddedWaits(before []string, now Task) error {
+ // The operator's release stamps the script's name, and any other session's release clears the stamp.
+ // A release also clears the facts of the last run.
+ // The operator's change of the script on a stamped action moves the stamp to the new name.
+-// Another session's change of the script or the dependencies voids the stamp and makes the action a draft.
++// Another session's change of the script, the dependencies or the holds voids the stamp and makes the action a draft.
+ func (w actionWrite) stamp(now *Task) {
+ 	before, existed := w.prior(*now)
+ 	now.OperatorRelease = before.OperatorRelease
+@@ -267,7 +273,7 @@ func (w actionWrite) stamp(now *Task) {
+ 	case now.OperatorRelease == "":
+ 	case w.strandName == "" && scriptChanged:
+ 		now.OperatorRelease = now.Script
+-	case w.strandName != "" && (scriptChanged || !slices.Equal(before.DependsOn, now.DependsOn)):
++	case w.strandName != "" && (scriptChanged || !slices.Equal(before.DependsOn, now.DependsOn) || !slices.Equal(before.Holds, now.Holds)):
+ 		draft := StatusDraft
+ 		now.OperatorRelease, now.Status = "", &draft
+ 	}
+@@ -289,16 +295,18 @@ func refuseActionStatusPush(store *Store, selector any) error {
+ }
+ 
+ // checkActionLocks refuses a write that removes a running action.
+-// It also refuses one that changes the script or the dependencies of a running or done action.
+-// A dependency the write itself removed from the board is no change.
++// It also refuses one that changes the script, the dependencies or the holds of a running or done action.
++// A dependency or a held task the write itself removed from the board is no change.
+ // Nor is one ownWait accepts, whether it was added or removed; a nil ownWait accepts none.
+ func checkActionLocks(loaded, after []Task, ownWait func(slug string) bool) error {
+ 	loadedBySlug, afterBySlug := tasksBySlug(loaded), tasksBySlug(after)
+-	othersWaits := func(waits []string) []string {
+-		if ownWait == nil {
+-			return waits
++	unchanged := func(before, now []string) bool {
++		before = keptSlugs(before, loadedBySlug, afterBySlug)
++		if ownWait != nil {
++			before = slices.DeleteFunc(before, ownWait)
++			now = slices.DeleteFunc(slices.Clone(now), ownWait)
+ 		}
+-		return slices.DeleteFunc(slices.Clone(waits), ownWait)
++		return slices.Equal(before, now)
+ 	}
+ 	for _, before := range loaded {
+ 		if before.Kind != KindAction || (!isRunningAction(before) && !isDone(before)) {
+@@ -311,14 +319,14 @@ func checkActionLocks(loaded, after []Task, ownWait func(slug string) bool) erro
+ 			}
+ 			continue
+ 		}
+-		if before.Script == now.Script && slices.Equal(othersWaits(keptDependencies(before.DependsOn, loadedBySlug, afterBySlug)), othersWaits(now.DependsOn)) {
++		if before.Script == now.Script && unchanged(before.DependsOn, now.DependsOn) && unchanged(before.Holds, now.Holds) {
+ 			continue
+ 		}
+ 		if isRunningAction(before) {
+-			return fmt.Errorf("action %q is running, and its %s and depends_on stand while it runs: way forward: wait until its script has ended, "+
+-				"or have the operator or an orch end it with `lym action stop %s`", before.Slug, scriptKey, before.Slug)
++			return fmt.Errorf("action %q is running, and its %s, depends_on and %s stand while it runs: way forward: wait until its script has ended, "+
++				"or have the operator or an orch end it with `lym action stop %s`", before.Slug, scriptKey, holdsKey, before.Slug)
+ 		}
+-		return fmt.Errorf("action %q is done, and its %s and depends_on stay as the record of what ran: way forward: file a new action", before.Slug, scriptKey)
++		return fmt.Errorf("action %q is done, and its %s, depends_on and %s stay as the record of what ran: way forward: file a new action", before.Slug, scriptKey, holdsKey)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/boardengine/actionhold.go b/internal/boardengine/actionhold.go
+new file mode 100644
+index 000000000..6cbb30b3d
+--- /dev/null
++++ b/internal/boardengine/actionhold.go
+@@ -0,0 +1,74 @@
++// actionhold.go holds what an action's `holds` means:
++// which actions hold a task's landing, and what a write may add to the field.
++
++package boardengine
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/actionconfig"
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// holdsKey is the board.json and upsert payload key of Task.Holds.
++const holdsKey = "holds"
++
++// holdsLandingsKey is the key of a script's config entry that lets its actions hold landings.
++const holdsLandingsKey = "holds_landings"
++
++// HoldingActions returns the actions of tasks that hold the landing of the task slug, in the order of tasks.
++// An action holds each task it names in `holds` until it is done, whatever other status it has and also under a park.
++func HoldingActions(tasks []Task, slug string) []Task {
++	return slices.DeleteFunc(slices.Clone(tasks), func(t Task) bool { return !holdsLanding(t, slug) })
++}
++
++// holdsLanding reports whether t is an action that is not done and names slug in `holds`.
++func holdsLanding(t Task, slug string) bool {
++	return t.Kind == KindAction && !isDone(t) && slices.Contains(t.Holds, slug)
++}
++
++// isOpenTask reports whether t is a task that is neither done nor abandoned.
++func isOpenTask(t Task) bool {
++	return t.Kind == KindTask && !isDone(t) && statusText(t.Status) != StatusAbandoned
++}
++
++// checkHoldsExist refuses an entry that names a slug in `holds` that held does not contain.
++func checkHoldsExist(t Task, held map[string]*Task) error {
++	for _, slug := range t.Holds {
++		if _, found := held[slug]; !found {
++			return fmt.Errorf("dangling hold: %q names %q in %s, and the board holds no such entry: way forward: name an open task by its slug, or take it out", t.Slug, slug, holdsKey)
++		}
++	}
++	return nil
++}
++
++// checkAddedHolds refuses a landing the write lets the action now hold when its script or the held entry rules it out.
++// before is the action as it stood, the zero Task for a new one.
++// Under another script than before, the script is judged for every landing the action holds.
++func (w actionWrite) checkAddedHolds(before, now Task) error {
++	added := slices.DeleteFunc(slices.Clone(now.Holds), func(slug string) bool { return slices.Contains(before.Holds, slug) })
++	if len(added) == 0 && (before.Script == now.Script || len(now.Holds) == 0) {
++		return nil
++	}
++	config, err := w.readScripts(now.Slug)
++	if err != nil {
++		return err
++	}
++	if !config.Scripts[now.Script].HoldsLandings {
++		return fmt.Errorf("action %q cannot hold a landing, since %s is off; way forward: leave %s empty, name a script that has it on, "+
++			"or have the operator turn it on with `lym config %s --set '%s.%s.%s=true'`, from the hub's prime worktree in a shell outside any lym session",
++			now.Slug, configengine.KeyName(actionconfig.ModuleName, actionconfig.ScriptsKey+"."+now.Script+"."+holdsLandingsKey), holdsKey,
++			actionconfig.ModuleName, actionconfig.ScriptsKey, now.Script, holdsLandingsKey)
++	}
++	for _, slug := range added {
++		held := w.after[slug]
++		if !isOpenTask(held) {
++			return fmt.Errorf("action %q cannot hold %q, which is no open task: way forward: take it out of %s, or name a task that has not landed", now.Slug, slug, holdsKey)
++		}
++		if held.Front {
++			return fmt.Errorf("action %q cannot hold %q, which is a front task and lands ahead of other work: way forward: take it out of %s", now.Slug, slug, holdsKey)
++		}
++	}
++	return nil
++}
+diff --git a/internal/boardengine/actionview.go b/internal/boardengine/actionview.go
+index 3f01c1d2d..f39721f7b 100644
+--- a/internal/boardengine/actionview.go
++++ b/internal/boardengine/actionview.go
+@@ -10,21 +10,31 @@ import (
+ // actionsHeading is the section that holds the actions, outside every project.
+ const actionsHeading = "Actions"
+ 
+-// WaitedOnBy returns the entries of tasks that are not done and name slug in depends_on, in the order of tasks.
+-func WaitedOnBy(tasks []Task, slug string) []Task {
+-	return slices.DeleteFunc(slices.Clone(tasks), func(t Task) bool { return !stillWaitsOn(t, slug) })
++// WaitedOnBy returns the entries of tasks that wait on action, in the order of tasks:
++// those not done that name it in depends_on, and the open tasks whose landing it holds.
++func WaitedOnBy(tasks []Task, action Task) []Task {
++	return slices.DeleteFunc(slices.Clone(tasks), func(t Task) bool { return !stillWaitsOn(t, action) })
+ }
+ 
+-// stillWaitsOn reports whether t is not done and names slug in depends_on.
+-func stillWaitsOn(t Task, slug string) bool {
+-	return !isDone(t) && slices.Contains(t.DependsOn, slug)
++// stillWaitsOn reports whether t is not done and names action in depends_on, or is an open task whose landing it holds.
++func stillWaitsOn(t, action Task) bool {
++	return !isDone(t) && slices.Contains(t.DependsOn, action.Slug) || isOpenTask(t) && holdsLanding(action, t.Slug)
+ }
+ 
+-// waitedOnBy returns the slugs of the entries of b that are not done and name slug in depends_on, in render order.
+-func (b boardView) waitedOnBy(slug string) []string {
++// heldMark returns the mark that follows the name of the entry slug where the entries waiting on action are listed.
++// It is empty for an entry whose landing action does not hold.
++func heldMark(action Task, slug string) string {
++	if holdsLanding(action, slug) {
++		return " (held)"
++	}
++	return ""
++}
++
++// waitedOnBy returns the slugs of the entries of b that wait on action, in render order.
++func (b boardView) waitedOnBy(action Task) []string {
+ 	var waiting []string
+ 	for _, twl := range b.ordered {
+-		if stillWaitsOn(twl.Task, slug) {
++		if stillWaitsOn(twl.Task, action) {
+ 			waiting = append(waiting, twl.Slug)
+ 		}
+ 	}
+@@ -45,9 +55,14 @@ func (b boardView) actionsSection() []string {
+ 		if settled := actionSettledText(twl.Task); settled != "" {
+ 			status += cellBreak + cellText(settled)
+ 		}
++		waiting := b.waitedOnBy(twl.Task)
++		waitingNames := b.handlesOf(waiting)
++		for i, slug := range waiting {
++			waitingNames[i] += heldMark(twl.Task, slug)
++		}
+ 		rows = append(rows, tableRow([]string{
+ 			cellText(twl.Handle), b.entryCell(unmarked), slugColumnCell(twl.Task, b.out.DesignPrefix), codeSpan(cellText(twl.Script)),
+-			b.afterCell(twl.Task), strings.Join(b.handlesOf(b.waitedOnBy(twl.Slug)), cellBreak), status,
++			b.afterCell(twl.Task), strings.Join(waitingNames, cellBreak), status,
+ 		}))
+ 	}
+ 	if len(rows) == 0 {
+diff --git a/internal/boardengine/brieftask.go b/internal/boardengine/brieftask.go
+index b30f819c4..0fd3b64a3 100644
+--- a/internal/boardengine/brieftask.go
++++ b/internal/boardengine/brieftask.go
+@@ -51,6 +51,8 @@ type BriefTask struct {
+ 	Recur string `json:"recur,omitempty"`
+ 	// Script is the name of the script an action runs; empty for every other entry.
+ 	Script string `json:"script,omitempty"`
++	// Holds lists the slugs of the tasks that land only once an action is done; empty for every other entry.
++	Holds []string `json:"holds,omitempty"`
+ }
+ 
+ // IsDone reports whether the entry is done, the state that sorts it after every open entry.
+diff --git a/internal/boardengine/dependency.go b/internal/boardengine/dependency.go
+index fd1de30e1..ee7725483 100644
+--- a/internal/boardengine/dependency.go
++++ b/internal/boardengine/dependency.go
+@@ -4,6 +4,7 @@ package boardengine
+ 
+ import (
+ 	"fmt"
++	"maps"
+ 	"slices"
+ 	"strings"
+ )
+@@ -173,36 +174,59 @@ func (d Dependencies) overlap(a, b string) bool {
+ 
+ // checkCycle refuses entries in which the entry slug waits, directly or through others, on an entry that waits on itself.
+ // A project waits on its landing members, so a dependency on a project that one of them leads back to is a cycle.
+-// An action that is not done counts as waiting for every open front task of the prime too.
++// An action that is not done counts as waiting for every open front task of the prime too,
++// and each open task it holds counts as waiting for the action.
+ // A cycle made of project membership alone passes, since another rule refuses it naming the project field to correct.
+ func checkCycle(entries []Task, slug string) error {
+ 	dependencies := NewDependencies(entries)
+ 	fronts := frontWaits(entries)
+-	adjacency := make(map[string][]string, len(entries))
+ 	stored := make(map[string][]string, len(entries))
+ 	membership := make(map[string][]string, len(entries))
+ 	for _, t := range entries {
+ 		stored[t.Slug] = dependencies.waitsOn(t)
+-		adjacency[t.Slug] = stored[t.Slug]
+-		if t.Kind == KindAction && !isDone(t) {
+-			adjacency[t.Slug] = append(slices.Clone(stored[t.Slug]), fronts...)
+-		}
+ 		if t.Kind == KindProject {
+ 			membership[t.Slug] = dependencies.members[t.Slug]
+ 		}
+ 	}
+-	hit, cyclic := findCycle(adjacency, slug)
++	withFronts, withHolds, withBoth := maps.Clone(stored), maps.Clone(stored), maps.Clone(stored)
++	for _, t := range entries {
++		if t.Kind != KindAction || isDone(t) {
++			continue
++		}
++		addWaits(withFronts, t.Slug, fronts...)
++		addWaits(withBoth, t.Slug, fronts...)
++		for _, held := range t.Holds {
++			if isOpenTask(dependencies.bySlug[held]) {
++				addWaits(withHolds, held, t.Slug)
++				addWaits(withBoth, held, t.Slug)
++			}
++		}
++	}
++	hit, cyclic := findCycle(withBoth, slug)
+ 	if !cyclic {
+ 		return nil
+ 	}
+ 	if _, membershipOnly := findCycle(membership, slug); membershipOnly {
+ 		return nil
+ 	}
+-	if _, withoutFronts := findCycle(stored, slug); withoutFronts {
++	if _, storedAlone := findCycle(stored, slug); storedAlone {
+ 		return fmt.Errorf("cycle detected: %q -> %q", slug, hit)
+ 	}
+-	return fmt.Errorf("cycle detected: %q -> %q, since an action waits for every open front task of the prime (%s): way forward: take out the dependency that leads from the front task to the action",
+-		slug, hit, strings.Join(fronts, ", "))
++	if _, byFronts := findCycle(withFronts, slug); byFronts {
++		return fmt.Errorf("cycle detected: %q -> %q, since an action waits for every open front task of the prime (%s): way forward: take out the dependency that leads from the front task to the action",
++			slug, hit, strings.Join(fronts, ", "))
++	}
++	if _, byHolds := findCycle(withHolds, slug); byHolds {
++		return fmt.Errorf("cycle detected: %q -> %q, since a task an action holds lands only after that action: way forward: take the task out of %s, or take out the dependency that leads from the action to the task",
++			slug, hit, holdsKey)
++	}
++	return fmt.Errorf("cycle detected: %q -> %q, since an action waits for every open front task of the prime (%s) and a task it holds lands only after it: way forward: take the held task out of %s, or take out the dependency that leads from the front task to it",
++		slug, hit, strings.Join(fronts, ", "), holdsKey)
++}
++
++// addWaits makes the entry from wait on each of to in edges, leaving the slice edges held for it unchanged.
++func addWaits(edges map[string][]string, from string, to ...string) {
++	edges[from] = slices.Concat(edges[from], to)
+ }
+ 
+ // findCycle walks adjacency depth-first from start and reports the first slug it meets again on its own path.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index d00c82cc1..49cd8c691 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -85,9 +85,9 @@
+ //
+ // An action runs one script of the hub's action config in the prime, once the entries it waits on have landed.
+ // It has no run and lands no code, and it stands outside every project.
+-// It carries a slug, title, brief, body, `script`, depends_on, a park and a status.
++// It carries a slug, title, brief, body, `script`, depends_on, `holds`, a park and a status.
+ // A write giving it another field is refused.
+-// No write changes an entry's kind to or from action, and only an action carries a script.
++// No write changes an entry's kind to or from action, and only an action carries a script or `holds`.
+ // Config.ActionScripts reads the configured scripts.
+ // A write that sets the script to a name they lack is refused, listing the names they hold.
+ // An action whose script has left the config still takes every other write.
+@@ -104,8 +104,8 @@
+ // An ended run stamps the commit the script ran at, when it settled and, for a failed one, why.
+ // The next release clears those facts, and a payload naming one is refused.
+ // The release of a failed action is its retry.
+-// A running action takes no status, no removal, no rename and no change of its script or depends_on.
+-// A done one takes no change of those two fields.
++// A running action takes no status, no removal, no rename and no change of its script, depends_on or `holds`.
++// A done one takes no change of those three fields.
+ // The board's own strip of a removed slug and its rewrite of a renamed one pass both locks.
+ // On a direct write, so does the move a raddle filing makes of a wait onto the filed parts.
+ //
+@@ -115,15 +115,25 @@
+ // The operator's release stamps the script's name on the action as `operator_release`,
+ // and a release by any other session clears the stamp.
+ // The operator's own change of the script moves the stamp to the new name.
+-// Another session's change of the script or of depends_on on a stamped action clears the stamp and makes it a draft.
+-// The board's own strips and rewrites of depends_on keep the stamp.
++// Another session's change of a stamped action's script, depends_on or `holds` clears the stamp and makes it a draft.
++// The board's own strips and rewrites of depends_on and `holds` keep the stamp.
+ // A payload naming the stamp is refused as an unknown field.
+ //
+ // A write that adds a wait on an entry inside an open beam is refused, naming the outermost open beam to wait on instead.
+ // In the cycle check, an action that is not done also waits for every front task of the prime not done or abandoned.
+-// The rules on scripts, writers, releases and added waits run only on a direct write;
++// The rules on scripts, writers, releases, added waits and added holds run only on a direct write;
+ // the locks of a running and a done action hold in the replay too.
+ //
++// `holds` names tasks that must not land before the action is done, and HoldingActions reads which actions hold a task.
++// The hold stands from the write that names the task until the action is done or removed, or the slug is taken off.
++// So it stands while the action is a draft, parked, waiting, running or failed.
++// A write that adds a slug is refused when the script lacks `holds_landings`.
++// So is one that adds a front task or a slug that is no open task.
++// A slug already listed is not judged again, but a new script must have `holds_landings` while any is listed.
++// Every strip and rewrite of depends_on treats `holds` alike, bar the move a raddle filing makes.
++// In the cycle check a held open task waits for the action, and nothing else reads that edge, so no task's start waits.
++// A replay refuses the removal of an entry that an action on origin's board still holds.
++//
+ // # Labels
+ //
+ // Each entry but an action carries labels, validated against the types and labels maps in board.yaml.
+diff --git a/internal/boardengine/prune.go b/internal/boardengine/prune.go
+index cb87bd464..cf683d836 100644
+--- a/internal/boardengine/prune.go
++++ b/internal/boardengine/prune.go
+@@ -11,7 +11,7 @@ import (
+ const settledActionKept = 7 * 24 * time.Hour
+ 
+ // Prune removes every done entry except the survivors described here, and returns the removed slugs in store order.
+-// It strips the removed slugs from the depends_on, ahead_of and order of the surviving entries.
++// It strips the removed slugs from the depends_on, holds, ahead_of and order of the surviving entries.
+ // An abandoned entry survives, and so does a done project that a surviving entry names as its project.
+ // A done action survives for a week after it settled, counted back from now.
+ func (s *Store) Prune(now time.Time) []string {
+@@ -43,20 +43,10 @@ func (s *Store) Prune(now time.Time) []string {
+ 		kept = append(kept, t)
+ 	}
+ 
++	isGone := func(slug string) bool { return gone[slug] }
++	stripReferences(kept, isGone)
+ 	for i := range kept {
+-		deps := make([]string, 0, len(kept[i].DependsOn))
+-		for _, dep := range kept[i].DependsOn {
+-			if !gone[dep] {
+-				deps = append(deps, dep)
+-			}
+-		}
+-		kept[i].DependsOn = deps
+-		if len(kept[i].Order) > 0 {
+-			kept[i].Order = slices.DeleteFunc(slices.Clone(kept[i].Order), func(slug string) bool { return gone[slug] })
+-		}
+-		if len(kept[i].AheadOf) > 0 {
+-			kept[i].AheadOf = slices.DeleteFunc(slices.Clone(kept[i].AheadOf), func(slug string) bool { return gone[slug] })
+-		}
++		kept[i].Order = slices.DeleteFunc(slices.Clone(kept[i].Order), isGone)
+ 	}
+ 
+ 	s.tasks = kept
+diff --git a/internal/boardengine/references.go b/internal/boardengine/references.go
+new file mode 100644
+index 000000000..ef38792e9
+--- /dev/null
++++ b/internal/boardengine/references.go
+@@ -0,0 +1,14 @@
++// references.go strips removed slugs from the fields in which one entry waits on, holds or runs ahead of another.
++
++package boardengine
++
++import "slices"
++
++// stripReferences takes each slug gone accepts out of the depends_on, holds and ahead_of of every entry of tasks.
++func stripReferences(tasks []Task, gone func(slug string) bool) {
++	for i := range tasks {
++		tasks[i].DependsOn = slices.DeleteFunc(slices.Clone(tasks[i].DependsOn), gone)
++		tasks[i].Holds = slices.DeleteFunc(slices.Clone(tasks[i].Holds), gone)
++		tasks[i].AheadOf = slices.DeleteFunc(slices.Clone(tasks[i].AheadOf), gone)
++	}
++}
+diff --git a/internal/boardengine/rename.go b/internal/boardengine/rename.go
+index 8980fe6ad..be3f4a298 100644
+--- a/internal/boardengine/rename.go
++++ b/internal/boardengine/rename.go
+@@ -26,7 +26,7 @@ type RenameResult struct {
+ 
+ // Rename changes the slug of the entry that selector names to the slug to, under the write lock.
+ // selector is a slug string, a numeric id or a Handle.
+-// It replaces the old slug with to in every other entry's depends_on, ahead_of, project and order.
++// It replaces the old slug with to in every other entry's depends_on, holds, ahead_of, project and order.
+ // The entry keeps its id, handle, position and every other field, and no entry's dates are revised by the rename.
+ // It refuses an absent entry, an entry a run holds, a running action, a front task and a beam.
+ // It refuses an entry whose pair exists too.
+@@ -53,7 +53,7 @@ func (b *Board) Rename(selector any, to string) (RenameResult, error) {
+ }
+ 
+ // Rename changes the slug of the entry that selector names to the slug to.
+-// It rewrites every other entry's depends_on, ahead_of, project and order to match.
++// It rewrites every other entry's depends_on, holds, ahead_of, project and order to match.
+ // It refuses an absent entry, an entry a run holds, a running action, a front task and a beam.
+ // It refuses an entry whose pair exists too.
+ // It also refuses a target that is empty, longer than MaxSlugLength, or already an entry's slug.
+@@ -110,7 +110,7 @@ func (s *Store) Rename(selector any, to string) (RenameResult, error) {
+ 	return RenameResult{Task: task, From: current.Slug, Mentions: mentions}, nil
+ }
+ 
+-// renameSlug replaces from with to in place, in every entry's slug, project, depends_on, ahead_of and order.
++// renameSlug replaces from with to in place, in every entry's slug, project, depends_on, holds, ahead_of and order.
+ func renameSlug(tasks []Task, from, to string) {
+ 	for i := range tasks {
+ 		if tasks[i].Slug == from {
+@@ -119,19 +119,11 @@ func renameSlug(tasks []Task, from, to string) {
+ 		if tasks[i].Project == from {
+ 			tasks[i].Project = to
+ 		}
+-		for j, dep := range tasks[i].DependsOn {
+-			if dep == from {
+-				tasks[i].DependsOn[j] = to
+-			}
+-		}
+-		for j, ahead := range tasks[i].AheadOf {
+-			if ahead == from {
+-				tasks[i].AheadOf[j] = to
+-			}
+-		}
+-		for j, member := range tasks[i].Order {
+-			if member == from {
+-				tasks[i].Order[j] = to
++		for _, slugs := range [][]string{tasks[i].DependsOn, tasks[i].Holds, tasks[i].AheadOf, tasks[i].Order} {
++			for j, slug := range slugs {
++				if slug == from {
++					slugs[j] = to
++				}
+ 			}
+ 		}
+ 	}
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 39add04fa..31d4558d5 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -236,6 +236,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: recurKey, Get: func(t Task) any { return t.Recur }, Set: func(dst *Task, src Task) { dst.Recur = src.Recur }},
+ 		{Name: recurFiledKey, Get: func(t Task) any { return t.RecurFiled }, Set: func(dst *Task, src Task) { dst.RecurFiled = src.RecurFiled }},
+ 		{Name: scriptKey, Get: func(t Task) any { return t.Script }, Set: func(dst *Task, src Task) { dst.Script = src.Script }},
++		{Name: holdsKey, Get: func(t Task) any { return orEmpty(t.Holds) }, Set: func(dst *Task, src Task) { dst.Holds = slices.Clone(src.Holds) }},
+ 		{Name: operatorReleaseKey, Get: func(t Task) any { return t.OperatorRelease }, Set: func(dst *Task, src Task) { dst.OperatorRelease = src.OperatorRelease }},
+ 		{Name: actionRunKey, Get: func(t Task) any { return t.ActionRun }, Set: func(dst *Task, src Task) { dst.ActionRun = src.ActionRun }},
+ 		{Name: actionMachineKey, Get: func(t Task) any { return t.ActionMachine }, Set: func(dst *Task, src Task) { dst.ActionMachine = src.ActionMachine }},
+@@ -709,9 +710,9 @@ func (r *replayRun) originEntry(slug string) (Task, int, bool) {
+ 	return Task{}, -1, false
+ }
+ 
+-// refusedDependency returns the slug in entry's depends_on that a refused change added, and whether there is one.
++// refusedDependency returns the slug in entry's depends_on or holds that a refused change added, if there is one.
+ func (r *replayRun) refusedDependency(entry Task) (string, bool) {
+-	for _, dep := range entry.DependsOn {
++	for _, dep := range slices.Concat(entry.DependsOn, entry.Holds) {
+ 		if r.refusedAdds[dep] {
+ 			return dep, true
+ 		}
+@@ -745,7 +746,7 @@ func (r *replayRun) addEntry(commit Task) {
+ 	incoming.Labels, incoming.Issues, incoming.DependsOn = orEmpty(incoming.Labels), orEmpty(incoming.Issues), orEmpty(incoming.DependsOn)
+ 	if dep, refused := r.refusedDependency(incoming); refused {
+ 		r.refusedAdds[incoming.Slug] = true
+-		r.refuse(incoming.Slug, "", fmt.Errorf("depends on %q, whose own change was refused", dep))
++		r.refuse(incoming.Slug, "", fmt.Errorf("names %q in depends_on or holds, whose own change was refused", dep))
+ 		return
+ 	}
+ 	if err := ValidateEntrySlug(incoming.Slug); err != nil {
+@@ -859,7 +860,7 @@ func (r *replayRun) changeEntry(before, commit Task) (string, error) {
+ 	}
+ 	label := strings.Join(applied, ", ")
+ 	if dep, refused := r.refusedDependency(incoming); refused {
+-		return label, fmt.Errorf("depends on %q, whose own change was refused", dep)
++		return label, fmt.Errorf("names %q in depends_on or holds, whose own change was refused", dep)
+ 	}
+ 	if err := normalizeTask(&incoming); err != nil {
+ 		return label, err
+@@ -891,6 +892,7 @@ func (r *replayRun) changeEntry(before, commit Task) (string, error) {
+ // removeEntry removes before's entry from origin's board when origin still holds it unchanged.
+ // An entry origin changed is kept and reported lost.
+ // A removal that a dependent entry, an open member of the removed project or the run lock refuses returns the reason.
++// So does the removal of a task whose landing an action holds.
+ func (r *replayRun) removeEntry(before Task) error {
+ 	origin, index, held := r.originEntry(before.Slug)
+ 	if !held {
+@@ -904,6 +906,9 @@ func (r *replayRun) removeEntry(before Task) error {
+ 		if slices.Contains(task.DependsOn, before.Slug) {
+ 			return fmt.Errorf("dangling dependency: %q depends on the entry", task.Slug)
+ 		}
++		if slices.Contains(task.Holds, before.Slug) {
++			return fmt.Errorf("dangling hold: %q holds the entry's landing", task.Slug)
++		}
+ 	}
+ 	after := slices.Delete(cloneTasks(r.store.tasks), index, index+1)
+ 	if err := checkRemovedProject(before.Slug, after); err != nil {
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index 6da9e5aba..6794a0908 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -59,6 +59,10 @@ func withDependsOn(slugs ...string) func(*Task) {
+ 	return func(task *Task) { task.DependsOn = slugs }
+ }
+ 
++func withHolds(slugs ...string) func(*Task) {
++	return func(task *Task) { task.Holds = slugs }
++}
++
+ func withIssues(numbers ...int) func(*Task) {
+ 	return func(task *Task) { task.Issues = numbers }
+ }
+@@ -710,6 +714,24 @@ func TestFabricReplay(t *testing.T) {
+ 			commit:      []Task{replayEntry("u", withTitle("t"), withStatus(StatusDone)), replayEntry("a", asAction(StatusRunning), withDependsOn("u"))},
+ 			wantEntries: map[string]string{"a": "a", "t": "", "u": "t"},
+ 		},
++		{
++			name:        "ARenameOfARunningActionsHeldTaskLands",
++			base:        []Task{replayEntry("t"), replayEntry("a", asAction(StatusRunning), withHolds("t"))},
++			origin:      []Task{replayEntry("t"), replayEntry("a", asAction(StatusRunning), withHolds("t"))},
++			parent:      []Task{replayEntry("t"), replayEntry("a", asAction(StatusRunning), withHolds("t"))},
++			commit:      []Task{replayEntry("u", withTitle("t")), replayEntry("a", asAction(StatusRunning), withHolds("u"))},
++			wantEntries: map[string]string{"a": "a", "t": "", "u": "t"},
++		},
++		{
++			name:        "RemovalOfATaskAnActionOnOriginHoldsIsRefused",
++			base:        []Task{replayEntry("t")},
++			origin:      []Task{replayEntry("t"), replayEntry("a", asAction(StatusDraft), withHolds("t"))},
++			parent:      []Task{replayEntry("t")},
++			commit:      []Task{},
++			wantEmpty:   true,
++			wantRefused: map[string]string{"t": "holds the entry's landing"},
++			wantEntries: map[string]string{"a": "a", "t": "t"},
++		},
+ 		{
+ 			name:        "RemovalOfAProjectWithAnOpenMemberIsRefused",
+ 			base:        []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 46768147b..9b02d5e56 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -167,8 +167,8 @@ func (e *ProjectRecordLockedError) Is(target error) bool {
+ // that refusal is skipped when correctsBody is set.
+ // correctsBody is set for a writer that may correct such a body's wording: the operator or an orch.
+ // A dependency on a done entry that the same write removes does not count as a change, so prune passes.
+-// A running or done action takes no change of its script or its dependencies, and a running one no removal.
+-// A change of its wait on a slug that ownWait accepts does not count; a nil ownWait accepts none.
++// A running or done action takes no change of its script, its dependencies or its holds, and a running one no removal.
++// A change of its wait on a slug, or its hold of one, that ownWait accepts does not count; a nil ownWait accepts none.
+ // It returns the first refusal in loaded order.
+ func checkRunLocks(loaded, after []Task, vocab Vocabulary, correctsBody bool, ownWait func(slug string) bool) error {
+ 	if err := checkActionLocks(loaded, after, ownWait); err != nil {
+@@ -222,7 +222,7 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // scopeChanged reports whether any field but Status, Created, Revised and Released differs between before and now.
+ // A release stamp places a task in its queue and is no scope, so a queue move revises nothing.
+ // Slices compare element-wise with nil equal to empty;
+-// before's DependsOn and Order are first stripped of the slugs in removedDone.
++// before's DependsOn, Holds and Order are first stripped of the slugs in removedDone.
+ // Project, Order and Beam are compared, so a held entry takes no membership or beam change.
+ // Front and OnLand are compared as Kind is: they never change after the filing,
+ // and a run-held entry takes no change to them.
+@@ -231,12 +231,9 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // A change to any of these fields is no scope change, so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+-	dependsOn := slices.DeleteFunc(slices.Clone(before.DependsOn), func(slug string) bool {
+-		return removedDone[slug]
+-	})
+-	order := slices.DeleteFunc(slices.Clone(before.Order), func(slug string) bool {
+-		return removedDone[slug]
+-	})
++	kept := func(slugs []string) []string {
++		return slices.DeleteFunc(slices.Clone(slugs), func(slug string) bool { return removedDone[slug] })
++	}
+ 	return before.Title != now.Title ||
+ 		before.Kind != now.Kind ||
+ 		before.Recipe != now.Recipe ||
+@@ -252,10 +249,11 @@ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+ 		before.OriginBranch != now.OriginBranch ||
+ 		before.ReviewPullRequest != now.ReviewPullRequest ||
+ 		before.Script != now.Script ||
+-		!slices.Equal(order, now.Order) ||
++		!slices.Equal(kept(before.Holds), now.Holds) ||
++		!slices.Equal(kept(before.Order), now.Order) ||
+ 		!slices.Equal(before.Labels, now.Labels) ||
+ 		!slices.Equal(before.Issues, now.Issues) ||
+-		!slices.Equal(dependsOn, now.DependsOn)
++		!slices.Equal(kept(before.DependsOn), now.DependsOn)
+ }
+ 
+ // cloneSettings returns a deep copy of a run settings map, nil for nil.
+@@ -297,6 +295,7 @@ func cloneTasks(tasks []Task) []Task {
+ 		task.Touches = slices.Clone(task.Touches)
+ 		task.Order = slices.Clone(task.Order)
+ 		task.AheadOf = slices.Clone(task.AheadOf)
++		task.Holds = slices.Clone(task.Holds)
+ 		task.RunSettings = cloneSettings(task.RunSettings)
+ 		task.Unknown = maps.Clone(task.Unknown)
+ 		if task.Status != nil {
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 351af62c8..fca2ca533 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -361,6 +361,9 @@ func (s *Store) validateWrite(snapshot []Task, incoming Task) error {
+ 		}
+ 	}
+ 
++	if err := checkHoldsExist(incoming, snapshotIndex); err != nil {
++		return err
++	}
+ 	projected := slices.Clone(snapshot)
+ 	if index := slices.IndexFunc(projected, func(t Task) bool { return t.Slug == incoming.Slug }); index >= 0 {
+ 		projected[index] = incoming
+@@ -412,11 +415,12 @@ type MergeStatusUpdate struct {
+ // "triage_skip" is accepted from any session: a note's reason full autonomy's triage leaves it out, "" clearing it.
+ // "recur" is accepted on a note alone: the period it files a task for, "" clearing it.
+ // "recur_filed" is output only as well: the write that files a recurring note's task stamps it.
+-// "script" is accepted on an action alone: the name of the script it runs.
++// "script" and "holds" are accepted on an action alone:
++// the name of the script it runs, and the tasks that land only once it is done.
+ // "operator_release" is output only as well: the operator's release of an action stamps it.
+ // So are the "action_" keys, which hold the facts of an action's last run.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey, scriptKey}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey, scriptKey, holdsKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts, enforced at the store boundary.
+@@ -568,14 +572,14 @@ func (s *Store) GetTask(selector any) (Task, bool) {
+ }
+ 
+ // RemoveTask deletes the entry that selector identifies: a slug string, a numeric id or a Handle.
+-// It strips the entry's slug from the depends_on and ahead_of of every remaining entry.
++// It strips the entry's slug from the depends_on, holds and ahead_of of every remaining entry.
+ // It returns an error when no entry matches.
+ func (s *Store) RemoveTask(selector any) error {
+ 	return s.removeEntry(selector, true)
+ }
+ 
+ // removeEntry deletes the entry that selector identifies.
+-// When stripDependencies is set, it also strips that slug from every remaining entry's depends_on and ahead_of.
++// When stripDependencies is set, it also strips that slug from every remaining entry's depends_on, holds and ahead_of.
+ // A caller that puts an entry of the same slug back in the same write passes false, so its dependents keep waiting.
+ func (s *Store) removeEntry(selector any, stripDependencies bool) error {
+ 	i, found := s.index(selector)
+@@ -584,16 +588,8 @@ func (s *Store) removeEntry(selector any, stripDependencies bool) error {
+ 	}
+ 	slug := s.tasks[i].Slug
+ 	s.tasks = append(s.tasks[:i], s.tasks[i+1:]...)
+-	if !stripDependencies {
+-		return nil
+-	}
+-	for j := range s.tasks {
+-		if slices.Contains(s.tasks[j].DependsOn, slug) {
+-			s.tasks[j].DependsOn = slices.DeleteFunc(slices.Clone(s.tasks[j].DependsOn), func(dep string) bool { return dep == slug })
+-		}
+-		if slices.Contains(s.tasks[j].AheadOf, slug) {
+-			s.tasks[j].AheadOf = slices.DeleteFunc(slices.Clone(s.tasks[j].AheadOf), func(ahead string) bool { return ahead == slug })
+-		}
++	if stripDependencies {
++		stripReferences(s.tasks, func(named string) bool { return named == slug })
+ 	}
+ 	return nil
+ }
+@@ -761,6 +757,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 		}
+ 		brief.Parked, brief.ParkedBy = parks.Of(t.Slug)
+ 		brief.TriageSkip, brief.Driven, brief.Recur, brief.Script = t.TriageSkip, DrivenText(t), t.Recur, t.Script
++		brief.Holds = t.Holds
+ 		result = append(result, brief)
+ 	}
+ 	return result
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 2d9714e74..499d79644 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -132,6 +132,8 @@ type Task struct {
+ 	FiledBy string `json:"filed_by,omitempty"`
+ 	// Script is the name of the configured script an action runs; only an action carries it.
+ 	Script string `json:"script,omitempty"`
++	// Holds lists the slugs of the tasks that must not land before the action is done; only an action carries it.
++	Holds []string `json:"holds,omitempty"`
+ 	// OperatorRelease is the name of the script the operator released the action for, empty when no such release stands.
+ 	// Only the write critical section sets it, and a payload naming it is refused as an unknown field.
+ 	OperatorRelease string `json:"operator_release,omitempty"`
+@@ -431,7 +433,8 @@ func CheckAccount(value string) error {
+ // No entry's run_settings hold beam.task_account, which only the prime's and a beam's beam.yaml set.
+ // An account takes one of its forms, and a beam project carries none.
+ // The review fields fit the entry as checkReviewFields says.
+-// An action names a script and carries none of the fields that belong to the other kinds, and only an action names one.
++// An action names a script and carries none of the fields that belong to the other kinds.
++// Only an action names a script or holds landings.
+ func normalizeTask(t *Task) error {
+ 	clearEndedRunFacts(t)
+ 	if t.Kind != KindTask && t.Kind != KindNote && t.Kind != KindProject && t.Kind != KindAction {
+diff --git a/internal/boardengine/taskguard.go b/internal/boardengine/taskguard.go
+index 82a80d20a..e5f1ebd67 100644
+--- a/internal/boardengine/taskguard.go
++++ b/internal/boardengine/taskguard.go
+@@ -24,7 +24,8 @@ func isModuleSession(strandName string) bool {
+ // checkModuleWrite refuses a net change of the autonomy module strandName that does anything but remove notes.
+ // The module's one board write is the removal of a note a board-tidy report lists; its other verbs write no entry.
+ // An entry left as it was is no write of the module's.
+-// That holds bar the removed slugs dropped from its depends_on and ahead_of, and the revised time that drop stamps.
++// That holds bar the removed slugs dropped from its depends_on, holds and ahead_of,
++// and the revised time that drop stamps.
+ // Neither is a done entry it drops.
+ // It returns the first refusal in after's order, then in loaded's.
+ func checkModuleWrite(strandName string, loaded, after []Task) error {
+@@ -41,12 +42,9 @@ func checkModuleWrite(strandName string, loaded, after []Task) error {
+ 			return refuseModuleWrite(strandName, task.Slug)
+ 		}
+ 	}
+-	before := make(map[string]Task, len(loaded))
+-	for _, task := range loaded {
+-		task.DependsOn = slices.DeleteFunc(slices.Clone(task.DependsOn), removed)
+-		task.AheadOf = slices.DeleteFunc(slices.Clone(task.AheadOf), removed)
+-		before[task.Slug] = task
+-	}
++	stripped := slices.Clone(loaded)
++	stripReferences(stripped, removed)
++	before := tasksBySlug(stripped)
+ 	for _, task := range after {
+ 		prior, existed := before[task.Slug]
+ 		if existed {
+diff --git a/internal/boardengine/view.go b/internal/boardengine/view.go
+index 1d38cdc5d..6e9b19509 100644
+--- a/internal/boardengine/view.go
++++ b/internal/boardengine/view.go
+@@ -128,7 +128,8 @@ type ViewEntry struct {
+ 	Front bool `json:"front"`
+ 	// Script is the name of the script an action runs, empty for every other entry.
+ 	Script string `json:"script"`
+-	// WaitedOnBy lists the handles of the entries not done that depend on an action, none for every other entry.
++	// WaitedOnBy lists the handles of the entries that wait on an action, none for every other entry.
++	// The handle of a task whose landing the action holds is followed by a mark, as in `T4 (held)`.
+ 	WaitedOnBy []string `json:"waited_on_by"`
+ 	// Settled is how the last run of an action's script ended, in plain text: its commit, its time and its failure.
+ 	// It is empty for an action no run has settled since its last release, and for every other entry.
+@@ -298,9 +299,9 @@ func (b boardView) viewEntry(twl TaskWithLayer, storedEntry Task) ViewEntry {
+ 	}
+ 	if twl.Kind == KindAction {
+ 		entry.Project = ""
+-		for _, waiting := range b.waitedOnBy(twl.Slug) {
++		for _, waiting := range b.waitedOnBy(twl.Task) {
+ 			name, _ := b.waitName(waiting)
+-			entry.WaitedOnBy = append(entry.WaitedOnBy, name)
++			entry.WaitedOnBy = append(entry.WaitedOnBy, name+heldMark(twl.Task, waiting))
+ 		}
+ 	}
+ 	if twl.Discussed {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index dd6fa82ae..be292e701 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -1,6 +1,5 @@
+ // Package dobbyengine is the engine of dobby, the daemon that drives the batten runs of one beam worktree.
+ // It runs behind the hidden `lym beam dobby` verb, one process per beam worktree on its owning machine.
+-// Its caller tells it every path it touches.
+ //
+ // The prime is the root beam:
+ // its dobby has an empty slug in Geometry, and the dobby of any other beam carries that beam's slug.
+@@ -164,6 +163,7 @@
+ //   - A run whose RunView carries NoSlot takes no slot under `beam.max_runs`.
+ //     NoSlot marks a pawl run whose landing hold does not stand, while it only waits on its members,
+ //     a parked run with a dependency pending, and a review, which also starts ahead of the queue past both caps.
++//     It also marks a run at Finalize whose landing an action holds, so the tasks the action waits on can start.
+ //   - A run whose RunView carries EntryEnded takes no slot either, whatever batten's state says.
+ //   - A parked run with no dependency pending takes a slot only while a resume of it is in flight
+ //     or its batten or child driver lock is held.
+@@ -383,7 +383,7 @@
+ //     `lym loom resume`, a `goto` or a circling verb, or at a batten row `lym batten run` or `lym batten goto`.
+ //   - A running run stands in a declared wait while it is parked, or while its child runs at a row of WaitReminders.Rows
+ //     or KnockOff.AwaitRows, or at a row whose task worktree's records KnockOff.DeclaredWait reads as a wait:
+-//     the plan-ahead record's park mark, or a raddle split proposal waiting on the operator's approval.
++//     the plan-ahead record's park mark, a raddle split proposal awaiting the operator, or a landing that an action holds.
+ //     A declared wait holds the idle and row-overrun stalls off, and no halt.
+ //   - An idle stall opens on the probe tick the quiet run notice's condition holds for the run,
+ //     every agent idle for the quiet window with its driver alive and no wait live, in no declared wait.
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 66a70348f..988a5e919 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -110,7 +110,8 @@ type RunView struct {
+ 	// One carrying a hold reason becomes a hold that only `lym tender resume <slug>` lifts.
+ 	Held bool
+ 	// NoSlot reports whether the run takes no slot under beam.max_runs:
+-	// a pawl run whose landing hold does not stand, a parked run whose entry has a dependency pending, or a review's run.
++	// a pawl run whose landing hold does not stand, a parked run whose entry has a dependency pending, a review's run,
++	// or a run at Finalize whose landing an action holds.
+ 	NoSlot bool
+ 	// Review reports whether the run's board entry names a branch on origin that the run reviews.
+ 	Review bool
+diff --git a/internal/landingqueue/queue.go b/internal/landingqueue/queue.go
+index 8f7e801be..8eda39466 100644
+--- a/internal/landingqueue/queue.go
++++ b/internal/landingqueue/queue.go
+@@ -41,6 +41,7 @@ const (
+ 	// OutcomeFailed means the run lands alone, with its own gate and fixer:
+ 	// a batch's gate failed on its work, its own fixer or fix review took it,
+ 	// or it waits for queued runs to land first.
++	// A run waiting for a held landing has it until it joins again.
+ 	OutcomeFailed Outcome = "failed"
+ )
+ 
+@@ -68,6 +69,8 @@ type Entry struct {
+ 	// A run a batch's gate failed is held at the chain commit that failed.
+ 	// A run its own fixer or fix review took, and one that waits for queued runs to land first, is held at its task head.
+ 	Commit string `json:"commit,omitempty"`
++	// UntilRejoin marks a failed outcome that the run's next join drops.
++	UntilRejoin bool `json:"until_rejoin,omitempty"`
+ 	// Held keeps the entry of a run whose landing gate judged no code, so the entry outlasts the run's process.
+ 	// The run's next join clears it.
+ 	Held bool `json:"held,omitempty"`
+@@ -153,11 +156,12 @@ func lockPath(path string) string {
+ // Join writes entry, replacing the run's standing one.
+ // The standing entry's join time is kept, so a run that joins again keeps its place.
+ // A standing failed or conflict outcome is kept with its commit whatever task head entry names.
++// A failed one given until the run joins again is dropped instead.
+ // A standing landed outcome is kept only while the task head is unchanged.
+ func (s *Store) Join(entry Entry) error {
+ 	path := s.entryPath(entry.Slug)
+ 	err := state.UpdateJSON(path, lockPath(path), func(standing Entry, found bool) (Entry, error) {
+-		kept := standing.Outcome == OutcomeFailed || standing.Outcome == OutcomeConflict ||
++		kept := (standing.Outcome == OutcomeFailed && !standing.UntilRejoin) || standing.Outcome == OutcomeConflict ||
+ 			(standing.Outcome == OutcomeLanded && standing.TaskHead == entry.TaskHead)
+ 		if found {
+ 			entry.JoinedAt = standing.JoinedAt
+@@ -238,7 +242,13 @@ func (s *Store) SetOutcome(slug string, outcome Outcome, commit string) error {
+ 	if outcome == "" {
+ 		commit = ""
+ 	}
+-	return s.update(slug, func(entry *Entry) { entry.Outcome, entry.Commit = outcome, commit })
++	return s.update(slug, func(entry *Entry) { entry.Outcome, entry.Commit, entry.UntilRejoin = outcome, commit, false })
++}
++
++// FailUntilRejoin gives the entry of slug the failed outcome at commit, which lasts until the run joins again.
++// An absent entry is an error.
++func (s *Store) FailUntilRejoin(slug, commit string) error {
++	return s.update(slug, func(entry *Entry) { entry.Outcome, entry.Commit, entry.UntilRejoin = OutcomeFailed, commit, true })
+ }
+ 
+ // SetLanded gives the entry of slug the landed outcome with the landing commit, only while the entry names taskHead.
+diff --git a/internal/landingqueue/queue_test.go b/internal/landingqueue/queue_test.go
+index 779bef3fc..7f10030c8 100644
+--- a/internal/landingqueue/queue_test.go
++++ b/internal/landingqueue/queue_test.go
+@@ -165,6 +165,24 @@ func TestStore_Entries(t *testing.T) {
+ 				}
+ 			}
+ 		}},
++		{"JoinDropsAFailedOutcomeGivenUntilRejoinAndKeepsALaterVerdict", func(t *testing.T, store *Store) {
++			join(t, store, testEntry("alpha", 1))
++			if err := store.FailUntilRejoin("alpha", "c1"); err != nil {
++				t.Fatal(err)
++			}
++			join(t, store, testEntry("alpha", 2))
++			if got, _ := read(t, store, "alpha"); got.Outcome != "" || got.Commit != "" {
++				t.Errorf("Join over a failed outcome given until rejoin = outcome %q, commit %q; want both empty", got.Outcome, got.Commit)
++			}
++			if err := store.FailUntilRejoin("alpha", "c1"); err != nil {
++				t.Fatal(err)
++			}
++			setOutcome(t, store, "alpha", OutcomeFailed, "c2")
++			join(t, store, testEntry("alpha", 3))
++			if got, _ := read(t, store, "alpha"); got.Outcome != OutcomeFailed || got.Commit != "c2" {
++				t.Errorf("Join over a later verdict = outcome %q, commit %q; want failed, c2", got.Outcome, got.Commit)
++			}
++		}},
+ 		{"JoinKeepsLandedOnlyForTheSameHead", func(t *testing.T, store *Store) {
+ 			join(t, store, testEntry("alpha", 1))
+ 			setOutcome(t, store, "alpha", OutcomeLanded, "c1")
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 740c5f097..d7875ff66 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -529,6 +529,19 @@ type Deps struct {
+ 
+ 	// Gather is the told seams of the wait before the parent lock, in which the run gathers a landing batch.
+ 	Gather GatherDeps
++
++	// Hold is the told seams of what on the board holds the run's landing.
++	Hold HoldDeps
++}
++
++// HoldDeps carries the told seams through which Finalize reads and shows what holds the run's landing.
++type HoldDeps struct {
++	// Actions reads the handles of the board's actions that hold the run's landing, none when nothing does.
++	// An error holds the landing too, since a hold may stand behind it.
++	// Nil reads as none.
++	Actions func() ([]string, error)
++	// ShowStatus makes the run's board status show detail after its row, and restores the status for an empty detail.
++	ShowStatus func(detail string) error
+ }
+ 
+ // GatherDeps carries the told seams of Finalize's wait for other runs to join its landing batch.
+@@ -557,6 +570,8 @@ type GatherRun struct {
+ 	LastReviewRow string
+ 	// Running reports whether the run is running, rather than paused, halted, failed or done.
+ 	Running bool
++	// Held reports whether an action holds the run's landing.
++	Held bool
+ 	// History is the run's status history, oldest entry first.
+ 	History []shedengine.HistoryEntry
+ }
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index cdc5c25c3..0685f9d9c 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -52,6 +52,21 @@
+ // CheckRealignReport is Go's check that every finding is covered; the session is re-prompted until the report passes.
+ // Its turns are kept in the attempt record of the row it serves, never Finalize's.
+ //
++// An action of the board can hold a run's landing until it is done.
++// A held run waits in Finalize with no parent lock held, before it merges the parent and joins the landing queue.
++// Its board status shows the handles of the actions, and its wait record names what holds it.
++// Finalize reads the holds again under the lock, before it gates and right before it moves the parent.
++// It does so too right before it merges the pull request on GitHub.
++// A hold found there takes the run's queue entry out, frees the lock and sends the run back to the wait.
++// A batch leader leaves a held run out when it takes the batch and when it checks its members before the move.
++// The batch wait waits for no held run.
++// A board that cannot be read holds the landing and is read again, so a failed read never lets a run through.
++// A `lym loom pause --after` naming Finalize ends the wait as it ends the one for the parent lock.
++// A run whose work the parent already holds has nothing left to hold.
++// Bound: a hold written after the last read under the lock does not stop that landing.
++// Bound: nor does one stop a pull request the operator merges on GitHub.
++// Bound: a hold made on another machine counts once this machine has pulled the board.
++//
+ // Finalize first merges the parent's tip into the task worktree with no parent lock held and runs no gate there.
+ // It runs the owner checks before that lock-free merge, and again under the lock.
+ // The lock-free merge takes the upstream tip.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index ce4de1cd5..5275ce995 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -31,7 +31,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/landingwait"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -218,6 +217,8 @@ func (fz *Finalize) flakySection() string {
+ // The merge runs with no lock, and the gate runs under it unless a pre-verify passed.
+ // Under the lock Finalize merges the parent again and gates the merged tree there.
+ // A parent already holding the task's work runs no lock-free merge.
++// A run whose landing is held first waits, with no lock held, until nothing holds it.
++// The holds are read again under the lock right before the landing, and one found there sends the run back to that wait.
+ // What lands is a tree that passed the gate on top of the parent it lands on.
+ //
+ // With a landing queue, Finalize writes the run's entry between the lock-free merge and the lock.
+@@ -355,6 +356,10 @@ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 		if end := fz.landMergedBeam(ctx, front); end != nil {
+ 			return end.result()
+ 		}
++		// The wait comes before the merge, so a run held for long merges the parent as it is when the hold ends.
++		if end := fz.waitForHold(ctx); end != nil {
++			return end.result()
++		}
+ 		if end := fz.mergeUnlocked(ctx, front); end != nil {
+ 			return end.result()
+ 		}
+@@ -422,38 +427,12 @@ func (fz *Finalize) detachedStop(ctx context.Context) *ending {
+ // It returns nil when the caller goes on to the parent lock, and how the call ends otherwise.
+ func (fz *Finalize) mergeUnlocked(ctx context.Context, front bool) *ending {
+ 	// A landed run's work is not merged back into its branch while the task head is unchanged.
+-	landedOnParent := func() (bool, error) {
+-		if fz.deps.Queue == nil {
+-			return false, nil
+-		}
+-		entry, found, err := fz.deps.Queue.Read(fz.deps.Slug)
+-		if err != nil || !found || entry.Outcome != landingqueue.OutcomeLanded {
+-			return false, err
+-		}
+-		head, err := fz.deps.TaskHead()
+-		if err != nil || head != entry.TaskHead {
+-			return false, err
+-		}
+-		return fz.deps.IsAncestor(entry.Commit, "refs/heads/"+fz.deps.ParentBranch)
+-	}
+-	landed, err := landedOnParent()
+-	if err != nil {
+-		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read whether the run already landed: %w", finalizeName, err))
+-	}
+-	if landed {
+-		return nil
+-	}
+-
+-	held, err := fz.parentHoldsWork()
+-	if err != nil {
+-		return halt(ctx, finalizeName, ownerHoldsReadReason(err))
+-	}
+-	if held {
+-		return nil
++	if nothing, end := fz.nothingLeftToLand(ctx); nothing || end != nil {
++		return end
+ 	}
+ 	// The pre-push check leaves a run at this row alone,
+ 	// so the owners are judged before any commit the merge or a fixer makes.
+-	if end := fz.ownerChecks(ctx, held); end != nil {
++	if end := fz.ownerChecks(ctx, false); end != nil {
+ 		return end
+ 	}
+ 	fz.readConfigBeforeMerge()
+@@ -469,7 +448,8 @@ func (fz *Finalize) mergeUnlocked(ctx context.Context, front bool) *ending {
+ 		return end
+ 	}
+ 	// The tip read under the lock finishes an earlier move's records, which can mark this run landed.
+-	if landed, err = landedOnParent(); err != nil {
++	landed, err := fz.landedOnParent()
++	if err != nil {
+ 		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read whether the run already landed: %w", finalizeName, err))
+ 	}
+ 	if landed {
+@@ -512,7 +492,7 @@ func (fz *Finalize) returningFromFixer() (bool, error) {
+ // It lands alone otherwise, as does a landing that has anything to do with a pull request.
+ // A landing that takes or drops a pull request, or holds an unjudged fixer change, first waits behind the queued runs.
+ // summary and credit compose the GitHub merge's title and message and the landing commit's message once the gate passed.
+-// It returns nil when the pass freed the lock with nothing landed, as for a fixer whose change was let through.
++// It returns nil when the pass freed the lock with nothing landed, as for a fixer whose change was let through or a hold.
+ // On nil the caller runs the passes again.
+ // Otherwise it returns how the call ends.
+ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summaryparser.Summary, credit string) *ending {
+@@ -600,6 +580,13 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 		return halt(ctx, finalizeName, ownerHoldsReadReason(err))
+ 	}
+ 
++	// Step 1b3a: a hold written while the run waited for the lock is met here, before a gate is spent on the landing.
++	if !held {
++		if stopped, end := fz.stopForHold(ctx); stopped {
++			return end
++		}
++	}
++
+ 	// Step 1b3b: under the same lock, halt a beam's landing while a member or a forked pair remains under it.
+ 	if end := fz.landCheck(ctx, held); end != nil {
+ 		return end
+@@ -686,6 +673,13 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 			return end
+ 		}
+ 
++		// Step 5a: a hold written since stops the landing, unless its pull request is already merged on GitHub.
++		if !held && !(landing.merge && retried) {
++			if stopped, end := fz.stopForHold(ctx); stopped {
++				return end
++			}
++		}
++
+ 		// Step 5b: a landing through an open pull request merges it on GitHub first, once,
+ 		// so the parent-side merge below finds the parent holding the task's work.
+ 		// The retry never comes back here, since the GitHub merge is done.
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 6d191b80d..4d3e3270e 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -11,10 +11,8 @@ import (
+ 	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+@@ -32,22 +30,24 @@ type standFacts struct {
+ 	// gone marks a run whose owner process no longer lives.
+ 	gone   bool
+ 	paused bool
++	// held marks a run whose landing is held.
++	held bool
+ 	// headRead marks taskHead as read: the head the run's task branch is at.
+ 	headRead bool
+ 	taskHead string
+ }
+ 
+ // memberStands reports whether the queued run of entry still stands, from the facts read about it.
+-// A run does not stand when its owner process is gone or a pause covers it.
++// A run does not stand when its owner process is gone, a pause covers it or its landing is held.
+ // It does not stand either when its task branch is off the head its entry names.
+ func memberStands(entry landingqueue.Entry, facts standFacts) bool {
+-	if facts.gone || facts.paused {
++	if facts.gone || facts.paused || facts.held {
+ 		return false
+ 	}
+ 	return !facts.headRead || facts.taskHead == entry.TaskHead
+ }
+ 
+-// stands reports whether the run's owner process lives, no pause covers it and its task branch is where its entry says.
++// stands reports whether the run may land in a batch as far as its process, pauses, holds and task branch tell.
+ // The reads end at the first fact that leaves the run out.
+ // A failed read answers false.
+ func (m batchMember) stands(queue *landingqueue.Store) bool {
+@@ -66,7 +66,12 @@ func (m batchMember) stands(queue *landingqueue.Store) bool {
+ 			return false
+ 		}
+ 	}
+-	return m.atEntryHead()
++	hold := m.deps.Hold.read()
++	if hold.unread != nil {
++		logger.Warn("landingshed: the board does not read, so the batch leaves the queued run out", "producer", finalizeName, "slug", m.entry.Slug, "cause", hold.unread)
++	}
++	facts.held = hold.stands()
++	return memberStands(m.entry, facts) && m.atEntryHead()
+ }
+ 
+ // atEntryHead reports whether the run's task branch is at the head its entry names; a failed read answers false.
+@@ -730,145 +735,13 @@ func (fz *Finalize) removeDetachMarker() {
+ 	}
+ }
+ 
+-// memberFacts is what has been read about one queued run to decide whether a batch may land it.
+-// A field not yet read holds its zero value, which is never a reason to leave the run out.
+-type memberFacts struct {
+-	slug        string
+-	fixerChange bool
+-	// origin is the report of the run's origin reconcile.
+-	origin          fabriclayout.OriginReport
+-	parentElsewhere bool
+-	landBlockers    int
+-	ownedElsewhere  bool
+-	needsGitHub     bool
+-	pullRequest     PullRequestDecision
+-}
+-
+-// memberMayLand reports whether a batch may land the run the facts describe.
+-// It may not land a run that holds a fixer change, or whose origin is unreachable.
+-// Nor one with an entry that ended, stopped or is owned by another machine, or a task branch behind origin.
+-// Nor one whose parent or own run another machine owns, whose landing is blocked, or whose landing goes through GitHub.
+-// A pull request decision that halts leaves the run out too.
+-func memberMayLand(facts memberFacts) bool {
+-	if facts.fixerChange || facts.origin.Unreachable {
+-		return false
+-	}
+-	for _, entry := range facts.origin.Entries {
+-		switch entry.State {
+-		case fabriclayout.EntryEnded, fabriclayout.EntryStopped, fabriclayout.EntryOwnedElsewhere:
+-			return false
+-		}
+-	}
+-	// A task branch behind origin would be fast-forwarded by the run's own reconcile first.
+-	for _, branch := range facts.origin.Branches {
+-		if branch.Slug == facts.slug && branch.Repo == fabriclayout.RepoCode && branch.State == fabriclayout.BranchFastForward {
+-			return false
+-		}
+-	}
+-	if facts.parentElsewhere || facts.landBlockers > 0 || facts.ownedElsewhere || facts.needsGitHub {
+-		return false
+-	}
+-	return !facts.pullRequest.Open && facts.pullRequest.Halt == ""
+-}
+-
+-// judgeMember reports whether the caller may land member's run, from reads over that run's own seams alone.
+-// The reads run in a fixed order and end at the first fact that leaves the run out,
+-// so no later seam is called for such a run.
+-// A failed read is returned as the error, with false.
+-func (fz *Finalize) judgeMember(ctx context.Context, member batchMember) (bool, error) {
+-	deps := member.deps
+-	run := &Finalize{deps: deps}
+-	facts := memberFacts{slug: member.entry.Slug}
+-	reads := []func() error{
+-		func() (err error) {
+-			facts.fixerChange, err = run.holdsFixerChange()
+-			return err
+-		},
+-		func() (err error) {
+-			if deps.Reconcile != nil {
+-				facts.origin, err = reconcileReport(ctx, finalizeName, deps.Reconcile)
+-			}
+-			return err
+-		},
+-		func() error {
+-			if deps.ParentOwner == nil {
+-				return nil
+-			}
+-			parent, err := deps.ParentOwner()
+-			facts.parentElsewhere = !parent.Here
+-			return err
+-		},
+-		func() error {
+-			if deps.LandBlockers == nil {
+-				return nil
+-			}
+-			blockers, err := deps.LandBlockers()
+-			facts.landBlockers = len(blockers)
+-			return err
+-		},
+-		func() (err error) {
+-			if deps.OwnedElsewhere != nil && !deps.PushSkipped {
+-				_, _, facts.ownedElsewhere, err = deps.OwnedElsewhere()
+-			}
+-			return err
+-		},
+-		func() (err error) {
+-			facts.needsGitHub, err = run.needsGitHubOnDisk()
+-			return err
+-		},
+-		func() (err error) {
+-			facts.pullRequest, err = run.memberPullRequest(ctx)
+-			return err
+-		},
+-	}
+-	for _, read := range reads {
+-		if err := read(); err != nil {
+-			return false, err
+-		}
+-		if !memberMayLand(facts) {
+-			return false, nil
+-		}
+-	}
+-	return true, nil
+-}
+-
+-// memberPullRequest decides whether the run's landing goes through a pull request.
+-// The decision includes GitHub's rules for the parent branch.
+-// With no mode seam wired it decides on none.
+-func (fz *Finalize) memberPullRequest(ctx context.Context) (PullRequestDecision, error) {
+-	pr := fz.deps.PullRequest
+-	if pr.Mode == nil {
+-		return PullRequestDecision{}, nil
+-	}
+-	mode, err := pr.Mode()
+-	if err != nil {
+-		return PullRequestDecision{}, err
+-	}
+-	origin, err := pr.Origin()
+-	if err != nil {
+-		return PullRequestDecision{}, err
+-	}
+-	hasCommits, err := pr.TaskHasCommits()
+-	if err != nil {
+-		return PullRequestDecision{}, err
+-	}
+-	_, found, err := pullrequest.ReadRecord(pr.RecordPath, pr.RecordLockPath)
+-	if err != nil {
+-		return PullRequestDecision{}, err
+-	}
+-	beam := NotABeam
+-	if pr.BeamRecord != nil {
+-		beam = BeamWithoutPullRequest
+-	}
+-	return resolveWithParentRule(ctx, finalizeName, fz.deps, mode, beam, origin, hasCommits, found)
+-}
+-
+ // landPrefix moves the parent from base onto the last commit of prefix and records the landing of each of its runs.
+ // The first commit of prefix is the caller's own, and members holds the runs of every commit.
+ // It first runs the caller's owner checks and judges the other runs; it marks one that no longer lands left out.
+ // It reports false with a nil ending when it moved nothing and the chain must be built again:
+ // for a run left out and for a parent that moved from base.
+-// A true answer, or a non-nil ending, ends the call with that ending.
++// A true answer with a nil ending freed the lock for a hold on the caller's own landing.
++// Any other true answer, or a non-nil ending, ends the call with that ending.
+ func (fz *Finalize) landPrefix(ctx context.Context, parent parentMerger, base string, prefix []fabricengine.ChainCommit, members []batchMember, notice string) (bool, *ending) {
+ 	failed := func(what string, err error) (bool, *ending) {
+ 		return true, fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: %s: %w", finalizeName, what, err))
+@@ -922,6 +795,9 @@ func (fz *Finalize) landPrefix(ctx context.Context, parent parentMerger, base st
+ 	if head != base {
+ 		return false, nil
+ 	}
++	if stopped, end := fz.stopForHold(ctx); stopped {
++		return true, end
++	}
+ 
+ 	mark := landingqueue.MoveMark{Base: base}
+ 	for i, link := range prefix {
+diff --git a/internal/landingshed/finalize_batch_test.go b/internal/landingshed/finalize_batch_test.go
+index d23310f0d..795c2e6ae 100644
+--- a/internal/landingshed/finalize_batch_test.go
++++ b/internal/landingshed/finalize_batch_test.go
+@@ -84,6 +84,7 @@ func TestMemberStands_LeavesOutEveryCause(t *testing.T) {
+ 		{"NothingRead", standFacts{}, true},
+ 		{"OwnerGone", standFacts{gone: true}, false},
+ 		{"PauseCovers", standFacts{paused: true}, false},
++		{"LandingHeld", standFacts{held: true}, false},
+ 		{"TaskBranchMoved", standFacts{headRead: true, taskHead: "head3"}, false},
+ 		{"TaskBranchEmptyHead", standFacts{headRead: true}, false},
+ 		{"TaskBranchAtEntryHead", standFacts{headRead: true, taskHead: "head2"}, true},
+diff --git a/internal/landingshed/finalize_gather.go b/internal/landingshed/finalize_gather.go
+index b12fa8c80..430711dff 100644
+--- a/internal/landingshed/finalize_gather.go
++++ b/internal/landingshed/finalize_gather.go
+@@ -25,7 +25,7 @@ const (
+ 
+ // gatherBatch waits, with no lock held, for the other runs a landing batch of the caller's could take.
+ // It waits for a run on the same parent branch that runs, has not passed Finalize and has no queue entry.
+-// That run must also be past its recipe's last review row.
++// That run must also be past its recipe's last review row, and nothing may hold its landing.
+ // It does so only while that run's estimated arrival at Finalize falls before the deadline.
+ // A run already at Finalize counts as arriving now.
+ // The deadline lies landing.batch_wait_min after the wait begins.
+@@ -130,6 +130,7 @@ func (fz *Finalize) queueHoldsFullBatch() (bool, error) {
+ // runsDue returns, sorted, the slugs of the runs the batch wait waits for at now.
+ // Each of them runs on the caller's parent branch, has no queue entry and is past its recipe's last review row.
+ // Each is also estimated to reach Finalize no later than deadline, and is not overdue by more than window.
++// None of them has a held landing.
+ func (fz *Finalize) runsDue(now, deadline time.Time, window time.Duration) ([]string, error) {
+ 	runs, err := fz.deps.Gather.Runs()
+ 	if err != nil {
+@@ -142,7 +143,7 @@ func (fz *Finalize) runsDue(now, deadline time.Time, window time.Duration) ([]st
+ 	medians := rowMedians(runs)
+ 	var due []string
+ 	for _, run := range runs {
+-		if run.Slug == fz.deps.Slug || run.ParentBranch != fz.deps.ParentBranch || !run.Running || !pastLastReview(run) {
++		if run.Slug == fz.deps.Slug || run.ParentBranch != fz.deps.ParentBranch || !run.Running || run.Held || !pastLastReview(run) {
+ 			continue
+ 		}
+ 		// A held entry whose owner is dead is left from an earlier process, so the resumed run is still waited for.
+diff --git a/internal/landingshed/finalize_hold.go b/internal/landingshed/finalize_hold.go
+new file mode 100644
+index 000000000..dbf02e4d1
+--- /dev/null
++++ b/internal/landingshed/finalize_hold.go
+@@ -0,0 +1,199 @@
++// finalize_hold.go keeps a run from landing while something on the board holds its landing.
++// The run waits with no parent lock held before it joins the landing queue,
++// and a hold found under the lock sends it back to that wait.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++)
++
++// The poll spacing of the wait for a held landing starts at holdPollBase.
++// It doubles to holdPollCeiling while what holds the landing is unchanged.
++const (
++	holdPollBase    = 5 * time.Second
++	holdPollCeiling = 30 * time.Second
++)
++
++// landingHold is one read of what holds a run's landing.
++// The zero value is a landing nothing holds.
++type landingHold struct {
++	// actions are the handles of the actions that hold the landing.
++	actions []string
++	// unread is the error of a failed read, which holds the landing too.
++	unread error
++}
++
++// read reads what holds the run's landing now; with no seam wired nothing does.
++func (d HoldDeps) read() landingHold {
++	if d.Actions == nil {
++		return landingHold{}
++	}
++	actions, err := d.Actions()
++	return landingHold{actions: actions, unread: err}
++}
++
++// stands reports whether the landing is held.
++func (h landingHold) stands() bool {
++	return h.unread != nil || len(h.actions) > 0
++}
++
++// holder names what holds the landing, as in "action A3"; it is empty when nothing does.
++func (h landingHold) holder() string {
++	switch {
++	case h.unread != nil:
++		return "an unreadable board"
++	case len(h.actions) == 0:
++		return ""
++	case len(h.actions) == 1:
++		return "action " + h.actions[0]
++	}
++	return "actions " + strings.Join(h.actions, ", ")
++}
++
++// holdWait is what a run shows of its wait for a held landing, and where.
++type holdWait struct {
++	fz *Finalize
++	// record is the wait record the run's scratch directory holds, naming the holder shown last.
++	record parentlock.Wait
++	// status is the detail the run's board status shows, empty for none.
++	status                       string
++	readFailures, statusFailures logger.Episode
++}
++
++// show shows hold on the run's wait record and board status, and reports whether the holder changed.
++// A failed read leaves the board status as it is.
++// A failed write is logged, and a failed status write is tried again by the next call.
++func (w *holdWait) show(hold landingHold) (changed bool) {
++	if hold.unread != nil {
++		w.readFailures.Fail("landingshed: the board does not read, so it holds the landing until it does", "producer", finalizeName, "cause", hold.unread)
++	} else {
++		w.readFailures.Recover("landingshed: the board reads again during the wait for a held landing", "producer", finalizeName)
++		w.showStatus(strings.Join(hold.actions, ", "))
++	}
++	if hold.holder() == w.record.Hold {
++		return false
++	}
++	w.record.Hold = hold.holder()
++	logger.Info("landingshed: the landing is held, so the run waits with no lock held", "producer", finalizeName, "holder", w.record.Hold)
++	if err := parentlock.WriteWait(w.fz.guard.lock.WaitPath, w.record); err != nil {
++		logger.Warn("landingshed: could not write the record of the wait for a held landing", "producer", finalizeName, "cause", err)
++	}
++	w.fz.guard.markWait("landing held by "+w.record.Hold, w.record.Started)
++	return true
++}
++
++// showStatus makes the run's board status show detail, and restores it for an empty one.
++func (w *holdWait) showStatus(detail string) {
++	if detail == w.status {
++		return
++	}
++	if err := w.fz.deps.Hold.ShowStatus(detail); err != nil {
++		w.statusFailures.Fail("landingshed: could not show the held landing on the board status", "producer", finalizeName, "detail", detail, "cause", err)
++		return
++	}
++	w.statusFailures.Recover("landingshed: the board status shows the held landing again", "producer", finalizeName)
++	w.status = detail
++}
++
++// end takes the wait off the run's wait record and board status.
++func (w *holdWait) end() {
++	w.showStatus("")
++	if err := parentlock.RemoveWait(w.fz.guard.lock.WaitPath); err != nil {
++		logger.Warn("landingshed: could not remove the record of the wait for a held landing", "producer", finalizeName, "cause", err)
++	}
++	w.fz.guard.markWait("", time.Time{})
++	logger.Info("landingshed: the wait for a held landing ended", "producer", finalizeName, "waited", time.Since(w.record.Started).Round(time.Second).String())
++}
++
++// waitForHold waits, with no parent lock held, until nothing holds the run's landing.
++// The run's board status shows the handles of the actions that hold it meanwhile.
++// A failed read of the holds holds the landing too, and is tried again.
++// A run with nothing left to land waits for nothing.
++// An entry the run already has in the landing queue is kept out of every batch while the run waits.
++// An entry with no outcome when the wait began is kept out only until the run joins the queue again.
++// It returns nil when the pass goes on, and otherwise how the call ends.
++// A pause asking for the run's wait to end halts it and is spent.
++func (fz *Finalize) waitForHold(ctx context.Context) *ending {
++	hold := fz.deps.Hold.read()
++	if !hold.stands() {
++		return nil
++	}
++	if nothing, end := fz.nothingLeftToLand(ctx); nothing || end != nil {
++		return end
++	}
++	keep := func(head string) error { return fz.deps.Queue.FailUntilRejoin(fz.deps.Slug, head) }
++	if end := fz.failUndecidedEntry(ctx, keep); end != nil {
++		return end
++	}
++	wait := &holdWait{fz: fz, record: parentlock.NewWait(fz.deps.ParentBranch, "")}
++	defer wait.end()
++	var pauseFailures logger.Episode
++	for pause := holdPollBase; ; pause = min(2*pause, holdPollCeiling) {
++		if wait.show(hold) {
++			pause = holdPollBase
++		}
++		if fz.guard.pauseRequested(&pauseFailures) {
++			return lockEnding(ctx, finalizeName, holdPausedReason(hold), parentlock.ErrPaused)
++		}
++		if err := fz.deps.Gather.Sleep(ctx, pause); err != nil {
++			if cerr := cancelErr(ctx, finalizeName); cerr != nil {
++				return &ending{err: cerr}
++			}
++			return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: wait for a held landing: %w", finalizeName, err))
++		}
++		if hold = fz.deps.Hold.read(); !hold.stands() {
++			return nil
++		}
++		if nothing, end := fz.nothingLeftToLand(ctx); nothing || end != nil {
++			return end
++		}
++	}
++}
++
++// holdPausedReason is the halt reason of a wait for a held landing that the operator's pause ended.
++func holdPausedReason(hold landingHold) string {
++	return fmt.Sprintf("halted while the landing was held by %s, as \"lym loom pause --after %s\" asked, and that pause is now cleared; way forward: run \"lym loom resume\", which waits again until nothing holds the landing", hold.holder(), finalizeName)
++}
++
++// nothingLeftToLand reports whether the parent branch already holds the run's work or its landing.
++// A failed read of whether it holds the work halts as an owner check.
++func (fz *Finalize) nothingLeftToLand(ctx context.Context) (bool, *ending) {
++	landed, err := fz.landedOnParent()
++	if err != nil {
++		return false, fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read whether the run already landed: %w", finalizeName, err))
++	}
++	if landed {
++		return true, nil
++	}
++	held, err := fz.parentHoldsWork()
++	if err != nil {
++		return false, halt(ctx, finalizeName, ownerHoldsReadReason(err))
++	}
++	return held, nil
++}
++
++// stopForHold reads the holds again under the parent lock, for a landing that would move the parent next.
++// When one stands, it takes the run's queue entry out, frees the lock and reports true.
++// The next pass then waits for the hold.
++// A non-nil ending, for an entry that could not be taken out, comes with true.
++func (fz *Finalize) stopForHold(ctx context.Context) (stopped bool, end *ending) {
++	hold := fz.deps.Hold.read()
++	if !hold.stands() {
++		return false, nil
++	}
++	if fz.deps.Queue != nil {
++		if err := fz.deps.Queue.Remove(fz.deps.Slug); err != nil {
++			return true, fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: take a held run out of the landing queue: %w", finalizeName, err))
++		}
++	}
++	logger.Info("landingshed: the landing is held, so the run frees the parent lock with nothing landed", "producer", finalizeName, "holder", hold.holder(), "cause", hold.unread)
++	fz.freeLock()
++	return true, nil
++}
+diff --git a/internal/landingshed/finalize_hold_test.go b/internal/landingshed/finalize_hold_test.go
+new file mode 100644
+index 000000000..34198032d
+--- /dev/null
++++ b/internal/landingshed/finalize_hold_test.go
+@@ -0,0 +1,158 @@
++// finalize_hold_test.go drives Finalize over a real parent lock and landing queue while an action holds the landing.
++
++package landingshed
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// heldLanding is a gate fixture whose landing a hold can stand on.
++type heldLanding struct {
++	*finalizeGateFixture
++	queue *landingqueue.Store
++	// standing reports that the hold stands, and written that it was written once.
++	standing, written bool
++	// unread is the error each read of the hold gives while it stands; nil makes the action A3 the holder.
++	unread error
++	// statuses are the details shown on the run's board status, in order.
++	statuses []string
++}
++
++// newHeldLanding builds a Finalize with a landing queue and the hold seams of a heldLanding.
++func newHeldLanding(t *testing.T) *heldLanding {
++	t.Helper()
++	h := &heldLanding{
++		finalizeGateFixture: newFinalizeGateFixture(t),
++		queue:               &landingqueue.Store{Dir: t.TempDir(), Branch: "main", Alive: func(int, string) bool { return true }},
++	}
++	h.fz.guard = newParentGuard(h.deps)
++	h.fz.deps.Queue = h.queue
++	h.fz.deps.RecordsHead = func() (string, error) { return "records-head", nil }
++	h.fz.deps.Hold = HoldDeps{
++		Actions: func() ([]string, error) {
++			switch {
++			case !h.standing:
++				return nil, nil
++			case h.unread != nil:
++				return nil, h.unread
++			}
++			return []string{"A3"}, nil
++		},
++		ShowStatus: func(detail string) error {
++			h.statuses = append(h.statuses, detail)
++			return nil
++		},
++	}
++	h.fz.deps.Gather = GatherDeps{
++		Now:   func() time.Time { return gateMarkStart },
++		Sleep: func(context.Context, time.Duration) error { return errors.New("no wait was expected") },
++	}
++	return h
++}
++
++// write writes the hold, once however often it is called.
++func (h *heldLanding) write() {
++	if !h.written {
++		h.standing, h.written = true, true
++	}
++}
++
++func TestFinalize_AHeldRunWaitsOutsideTheQueueUntilTheHoldEnds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// arm makes the hold get written at the point of the landing the row is about.
++		arm          func(h *heldLanding)
++		unread       error
++		wantHold     string
++		wantStatuses []string
++		// wantGates is how many gates ran when the wait began.
++		wantGates int
++	}{
++		{
++			name:         "HeldBeforeFinalize",
++			arm:          func(h *heldLanding) { h.write() },
++			wantHold:     "action A3",
++			wantStatuses: []string{"A3", ""},
++		},
++		{
++			name:     "UnreadableBoard",
++			arm:      func(h *heldLanding) { h.write() },
++			unread:   errors.New("board.json: unexpected end of JSON input"),
++			wantHold: "an unreadable board",
++		},
++		{
++			name: "WrittenWhileTheRunWaitedForTheParentLock",
++			arm: func(h *heldLanding) {
++				h.fz.deps.Reconcile = func() (fabriclayout.OriginReport, error) {
++					if _, held, _ := h.deps.Lock.Store.Read("main"); held {
++						h.write()
++					}
++					return fabriclayout.OriginReport{}, nil
++				}
++			},
++			wantHold:     "action A3",
++			wantStatuses: []string{"A3", ""},
++		},
++		{
++			name: "WrittenAfterTheGate",
++			arm: func(h *heldLanding) {
++				h.fz.deps.CommitParentRecords = func() error { h.write(); return nil }
++			},
++			wantHold:     "action A3",
++			wantStatuses: []string{"A3", ""},
++			wantGates:    1,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newHeldLanding(t)
++			h.unread = tt.unread
++			tt.arm(h)
++			sleeps := 0
++			h.fz.deps.Gather.Sleep = func(context.Context, time.Duration) error {
++				sleeps++
++				if _, held, err := h.deps.Lock.Store.Read("main"); err != nil || held || len(h.merger.calls) != 0 {
++					t.Errorf("during the wait: parent lock held = %v, %v, parent-side merges = %d; want neither", held, err, len(h.merger.calls))
++				}
++				if entry, found, err := h.queue.Read("me"); err != nil || found {
++					t.Errorf("own queue entry during the wait = %+v, %v, %v; want none", entry, found, err)
++				}
++				wait, found, err := parentlock.ReadWait(h.deps.Lock.WaitPath, func(int, string) bool { return true })
++				if err != nil || !found || wait.Hold != tt.wantHold {
++					t.Errorf("wait record during the wait = %+v, %v, %v; want one held by %q", wait, found, err, tt.wantHold)
++				}
++				if h.gate.fake.verifyCalls != tt.wantGates {
++					t.Errorf("gates before the wait = %d; want %d", h.gate.fake.verifyCalls, tt.wantGates)
++				}
++				h.standing = false
++				return nil
++			}
++
++			outcome, ptr := h.call(t)
++
++			h.requireLanded(t, outcome, ptr)
++			if sleeps != 1 {
++				t.Errorf("sleeps before the landing = %d; want 1, until the hold ended", sleeps)
++			}
++			if !slices.Equal(h.statuses, tt.wantStatuses) {
++				t.Errorf("board status details = %q; want %q", h.statuses, tt.wantStatuses)
++			}
++			if _, found, err := parentlock.ReadWait(h.deps.Lock.WaitPath, func(int, string) bool { return true }); err != nil || found {
++				t.Errorf("wait record after the landing = %v, %v; want none", found, err)
++			}
++		})
++	}
++}
+diff --git a/internal/landingshed/finalize_member.go b/internal/landingshed/finalize_member.go
+new file mode 100644
+index 000000000..2b7ee13d7
+--- /dev/null
++++ b/internal/landingshed/finalize_member.go
+@@ -0,0 +1,143 @@
++// finalize_member.go judges whether a landing batch may land one queued run, from reads over that run's own seams.
++
++package landingshed
++
++import (
++	"context"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++)
++
++// memberFacts is what has been read about one queued run to decide whether a batch may land it.
++// A field not yet read holds its zero value, which is never a reason to leave the run out.
++type memberFacts struct {
++	slug        string
++	fixerChange bool
++	// origin is the report of the run's origin reconcile.
++	origin          fabriclayout.OriginReport
++	parentElsewhere bool
++	landBlockers    int
++	ownedElsewhere  bool
++	needsGitHub     bool
++	pullRequest     PullRequestDecision
++}
++
++// memberMayLand reports whether a batch may land the run the facts describe.
++// It may not land a run that holds a fixer change, or whose origin is unreachable.
++// Nor one with an entry that ended, stopped or is owned by another machine, or a task branch behind origin.
++// Nor one whose parent or own run another machine owns, whose landing is blocked, or whose landing goes through GitHub.
++// A pull request decision that halts leaves the run out too.
++func memberMayLand(facts memberFacts) bool {
++	if facts.fixerChange || facts.origin.Unreachable {
++		return false
++	}
++	for _, entry := range facts.origin.Entries {
++		switch entry.State {
++		case fabriclayout.EntryEnded, fabriclayout.EntryStopped, fabriclayout.EntryOwnedElsewhere:
++			return false
++		}
++	}
++	// A task branch behind origin would be fast-forwarded by the run's own reconcile first.
++	for _, branch := range facts.origin.Branches {
++		if branch.Slug == facts.slug && branch.Repo == fabriclayout.RepoCode && branch.State == fabriclayout.BranchFastForward {
++			return false
++		}
++	}
++	if facts.parentElsewhere || facts.landBlockers > 0 || facts.ownedElsewhere || facts.needsGitHub {
++		return false
++	}
++	return !facts.pullRequest.Open && facts.pullRequest.Halt == ""
++}
++
++// judgeMember reports whether the caller may land member's run, from reads over that run's own seams alone.
++// The reads run in a fixed order and end at the first fact that leaves the run out,
++// so no later seam is called for such a run.
++// A failed read is returned as the error, with false.
++func (fz *Finalize) judgeMember(ctx context.Context, member batchMember) (bool, error) {
++	deps := member.deps
++	run := &Finalize{deps: deps}
++	facts := memberFacts{slug: member.entry.Slug}
++	reads := []func() error{
++		func() (err error) {
++			facts.fixerChange, err = run.holdsFixerChange()
++			return err
++		},
++		func() (err error) {
++			if deps.Reconcile != nil {
++				facts.origin, err = reconcileReport(ctx, finalizeName, deps.Reconcile)
++			}
++			return err
++		},
++		func() error {
++			if deps.ParentOwner == nil {
++				return nil
++			}
++			parent, err := deps.ParentOwner()
++			facts.parentElsewhere = !parent.Here
++			return err
++		},
++		func() error {
++			if deps.LandBlockers == nil {
++				return nil
++			}
++			blockers, err := deps.LandBlockers()
++			facts.landBlockers = len(blockers)
++			return err
++		},
++		func() (err error) {
++			if deps.OwnedElsewhere != nil && !deps.PushSkipped {
++				_, _, facts.ownedElsewhere, err = deps.OwnedElsewhere()
++			}
++			return err
++		},
++		func() (err error) {
++			facts.needsGitHub, err = run.needsGitHubOnDisk()
++			return err
++		},
++		func() (err error) {
++			facts.pullRequest, err = run.memberPullRequest(ctx)
++			return err
++		},
++	}
++	for _, read := range reads {
++		if err := read(); err != nil {
++			return false, err
++		}
++		if !memberMayLand(facts) {
++			return false, nil
++		}
++	}
++	return true, nil
++}
++
++// memberPullRequest decides whether the run's landing goes through a pull request.
++// The decision includes GitHub's rules for the parent branch.
++// With no mode seam wired it decides on none.
++func (fz *Finalize) memberPullRequest(ctx context.Context) (PullRequestDecision, error) {
++	pr := fz.deps.PullRequest
++	if pr.Mode == nil {
++		return PullRequestDecision{}, nil
++	}
++	mode, err := pr.Mode()
++	if err != nil {
++		return PullRequestDecision{}, err
++	}
++	origin, err := pr.Origin()
++	if err != nil {
++		return PullRequestDecision{}, err
++	}
++	hasCommits, err := pr.TaskHasCommits()
++	if err != nil {
++		return PullRequestDecision{}, err
++	}
++	_, found, err := pullrequest.ReadRecord(pr.RecordPath, pr.RecordLockPath)
++	if err != nil {
++		return PullRequestDecision{}, err
++	}
++	beam := NotABeam
++	if pr.BeamRecord != nil {
++		beam = BeamWithoutPullRequest
++	}
++	return resolveWithParentRule(ctx, finalizeName, fz.deps, mode, beam, origin, hasCommits, found)
++}
+diff --git a/internal/landingshed/finalize_queue.go b/internal/landingshed/finalize_queue.go
+index 92126c966..0f1b898cd 100644
+--- a/internal/landingshed/finalize_queue.go
++++ b/internal/landingshed/finalize_queue.go
+@@ -277,6 +277,23 @@ func (fz *Finalize) ownLandingCommit() (string, bool, error) {
+ 	return head, false, nil
+ }
+ 
++// landedOnParent reports whether the run's queue entry is landed at the current task head, on a commit the parent holds.
++// It is false for a run with no landing queue.
++func (fz *Finalize) landedOnParent() (bool, error) {
++	if fz.deps.Queue == nil {
++		return false, nil
++	}
++	entry, found, err := fz.deps.Queue.Read(fz.deps.Slug)
++	if err != nil || !found || entry.Outcome != landingqueue.OutcomeLanded {
++		return false, err
++	}
++	head, err := fz.deps.TaskHead()
++	if err != nil || head != entry.TaskHead {
++		return false, err
++	}
++	return fz.deps.IsAncestor(entry.Commit, "refs/heads/"+fz.deps.ParentBranch)
++}
++
+ // holdsFixerChange reports whether the run's attempt record holds a fixer change in the current row entry.
+ // A record that does not decode counts as holding one.
+ func (fz *Finalize) holdsFixerChange() (bool, error) {
+@@ -289,9 +306,17 @@ func (fz *Finalize) holdsFixerChange() (bool, error) {
+ 
+ // keepOutOfBatches gives the run's queue entry the failed outcome at the task head when it has none,
+ // so no leader takes the run while its parent lock is freed.
+-// It is freed for a session that works on the run's branch, and for a wait until queued runs have landed.
++// It is freed for a session that works on the run's branch, and for a wait until queued runs have landed or a hold ends.
+ // It returns nil when the call goes on.
+ func (fz *Finalize) keepOutOfBatches(ctx context.Context) *ending {
++	return fz.failUndecidedEntry(ctx, func(head string) error {
++		return fz.deps.Queue.SetOutcome(fz.deps.Slug, landingqueue.OutcomeFailed, head)
++	})
++}
++
++// failUndecidedEntry calls setFailed with the task head when the run's queue entry has no outcome.
++// It returns nil when the call goes on.
++func (fz *Finalize) failUndecidedEntry(ctx context.Context, setFailed func(head string) error) *ending {
+ 	if fz.deps.Queue == nil {
+ 		return nil
+ 	}
+@@ -309,7 +334,7 @@ func (fz *Finalize) keepOutOfBatches(ctx context.Context) *ending {
+ 	if err != nil {
+ 		return failed("read the task head", err)
+ 	}
+-	if err := fz.deps.Queue.SetOutcome(fz.deps.Slug, landingqueue.OutcomeFailed, head); err != nil {
++	if err := setFailed(head); err != nil {
+ 		return failed("set the failed outcome", err)
+ 	}
+ 	return nil
+diff --git a/internal/landingshed/finalize_recheck_test.go b/internal/landingshed/finalize_recheck_test.go
+index 3f7093ed2..fa9196160 100644
+--- a/internal/landingshed/finalize_recheck_test.go
++++ b/internal/landingshed/finalize_recheck_test.go
+@@ -1,5 +1,5 @@
+ // finalize_recheck_test.go drives Finalize's parent lock over a real parentlock.Store:
+-// a paused wait for it, its release on an error and its re-check before the landing.
++// a paused wait before the landing, the lock's release on an error and its re-check before the landing.
+ 
+ package landingshed
+ 
+@@ -9,6 +9,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -57,20 +58,58 @@ func TestFinalize_LockRecheckAndLanding(t *testing.T) {
+ 		}
+ 	}
+ 
+-	t.Run("a released record halts the landing, and the resume lands under a fresh lock", func(t *testing.T) {
+-		t.Parallel()
+-		fx := newFixture(t, 1, releaseOwn)
++	garbleRecord := func(fx *finalizeGateFixture) {
++		recordFile := filepath.Join(fx.deps.Lock.Store.Dir, hex.EncodeToString([]byte("main"))+".json")
++		if err := os.WriteFile(recordFile, []byte("{nope"), 0o644); err != nil {
++			t.Error(err)
++		}
++	}
+ 
+-		outcome, ptr := fx.call(t)
++	lost := []struct {
++		name string
++		// at is the parent-records commit at which loseLock runs, and loseLock what makes the re-check fail.
++		at       int
++		loseLock func(fx *finalizeGateFixture)
++		// merges scripts the parent-side merges, one success when nil, and wantMerges is how many run before the halt.
++		merges     []mergeCallResult
++		wantMerges int
++		wantReason []string
++		// resumes calls the row again after the halt, which then lands under a fresh lock.
++		resumes bool
++	}{
++		{name: "a released record halts the landing, and the resume lands under a fresh lock",
++			at: 1, loseLock: releaseOwn, wantReason: []string{"no longer names this run"}, resumes: true},
++		{name: "a release during the retry after a merge-in-required error halts before the retry's landing",
++			at: 2, loseLock: releaseOwn, wantReason: []string{"no longer names this run"}, wantMerges: 1,
++			merges: []mergeCallResult{{err: &fabricengine.ErrMergeInRequired{Source: "task-branch"}}, {result: fabriclayout.MergeResult{Committed: true}}}},
++		{name: "an unreadable record halts naming the release verb",
++			at: 1, loseLock: garbleRecord, wantReason: []string{"is unreadable before the landing", `"lym batten lock release main"`}},
++	}
++	for _, tt := range lost {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newFixture(t, tt.at, tt.loseLock)
++			if tt.merges != nil {
++				fx.merger.results = tt.merges
++			}
+ 
+-		fx.requireHaltNoLanding(t, outcome, ptr, "no longer names this run")
+-		requireNoLock(t, fx)
++			outcome, ptr := fx.call(t)
+ 
+-		outcome, ptr = fx.call(t)
++			requireHalt(t, outcome, ptr, tt.wantReason...)
++			if ptr.Reroute || len(fx.merger.calls) != tt.wantMerges {
++				t.Errorf("reroute = %v, parent-side merges = %d; want no reroute and %d", ptr.Reroute, len(fx.merger.calls), tt.wantMerges)
++			}
++			if !tt.resumes {
++				return
++			}
++			requireNoLock(t, fx)
+ 
+-		fx.requireLanded(t, outcome, ptr)
+-		requireNoLock(t, fx)
+-	})
++			outcome, ptr = fx.call(t)
++
++			fx.requireLanded(t, outcome, ptr)
++			requireNoLock(t, fx)
++		})
++	}
+ 
+ 	t.Run("a landing that ends in an error frees the lock", func(t *testing.T) {
+ 		t.Parallel()
+@@ -96,53 +135,46 @@ func TestFinalize_LockRecheckAndLanding(t *testing.T) {
+ 		requireNoLock(t, fx)
+ 	})
+ 
+-	t.Run("a paused lock wait halts, spends the pause and lands nothing", func(t *testing.T) {
+-		t.Parallel()
+-		fx := newFixture(t, 0, nil)
+-		other := parentlock.Owner{Slug: "other", Pair: "/p/other", RunID: "r9", PID: 111, StartTime: "t1"}
+-		if _, err := fx.deps.Lock.Store.TryAcquire("main", other); err != nil {
+-			t.Fatalf("take the lock for the other run: %v", err)
+-		}
+-		// The pause then meets the first lock wait.
+-		fx.fz.deps.PushSkipped = true
+-		fx.deps.Lock.PauseRequested = func() (bool, error) { return true, nil }
+-		fx.deps.Lock.Sleep = func(context.Context, time.Duration) error { return errors.New("the wait missed the pause") }
+-		fx.fz.guard = newParentGuard(fx.deps)
+-
+-		outcome, ptr := fx.call(t)
+-
+-		if outcome != shedengine.Stuck || !ptr.Halt || !ptr.ClearPauseAfter {
+-			t.Errorf("Call() = %q, %+v; want a halting Stuck that spends the pause", outcome, ptr)
+-		}
+-		if len(fx.merger.calls) != 0 {
+-			t.Errorf("parent-side merges = %d; want none", len(fx.merger.calls))
+-		}
+-	})
+-
+-	t.Run("a release during the retry after a merge-in-required error halts before the retry's landing", func(t *testing.T) {
+-		t.Parallel()
+-		fx := newFixture(t, 2, releaseOwn)
+-		fx.merger.results = []mergeCallResult{{err: &fabricengine.ErrMergeInRequired{Source: fx.deps.TaskBranch}}, {result: fabriclayout.MergeResult{Committed: true}}}
+-
+-		outcome, ptr := fx.call(t)
+-
+-		requireHalt(t, outcome, ptr, "no longer names this run")
+-		if len(fx.merger.calls) != 1 {
+-			t.Errorf("parent-side merges = %d; want the first attempt's one", len(fx.merger.calls))
+-		}
+-	})
+-
+-	t.Run("an unreadable record halts naming the release verb", func(t *testing.T) {
+-		t.Parallel()
+-		fx := newFixture(t, 1, func(fx *finalizeGateFixture) {
+-			recordFile := filepath.Join(fx.deps.Lock.Store.Dir, hex.EncodeToString([]byte("main"))+".json")
+-			if err := os.WriteFile(recordFile, []byte("{nope"), 0o644); err != nil {
+-				t.Error(err)
++	paused := []struct {
++		name string
++		// block makes the run wait before its landing.
++		block      func(t *testing.T, fx *finalizeGateFixture)
++		wantReason string
++	}{
++		{"a paused lock wait halts, spends the pause and lands nothing", func(t *testing.T, fx *finalizeGateFixture) {
++			other := parentlock.Owner{Slug: "other", Pair: "/p/other", RunID: "r9", PID: 111, StartTime: "t1"}
++			if _, err := fx.deps.Lock.Store.TryAcquire("main", other); err != nil {
++				t.Fatalf("take the lock for the other run: %v", err)
++			}
++		}, "held by other"},
++		{"a paused wait for a held landing halts, spends the pause and lands nothing", func(_ *testing.T, fx *finalizeGateFixture) {
++			fx.fz.deps.Hold = HoldDeps{
++				Actions:    func() ([]string, error) { return []string{"A3"}, nil },
++				ShowStatus: func(string) error { return nil },
++			}
++		}, "held by action A3"},
++	}
++	for _, tt := range paused {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newFixture(t, 0, nil)
++			tt.block(t, fx)
++			missed := func(context.Context, time.Duration) error { return errors.New("the wait missed the pause") }
++			// The pause then meets the first lock wait.
++			fx.fz.deps.PushSkipped = true
++			fx.fz.deps.Gather.Sleep = missed
++			fx.deps.Lock.PauseRequested = func() (bool, error) { return true, nil }
++			fx.deps.Lock.Sleep = missed
++			fx.fz.guard = newParentGuard(fx.deps)
++
++			outcome, ptr := fx.call(t)
++
++			if outcome != shedengine.Stuck || !ptr.Halt || !ptr.ClearPauseAfter || !strings.Contains(ptr.Reason, tt.wantReason) {
++				t.Errorf("Call() = %q, %+v; want a halting Stuck that says %q and spends the pause", outcome, ptr, tt.wantReason)
++			}
++			if len(fx.merger.calls) != 0 {
++				t.Errorf("parent-side merges = %d; want none", len(fx.merger.calls))
+ 			}
+ 		})
+-
+-		outcome, ptr := fx.call(t)
+-
+-		fx.requireHaltNoLanding(t, outcome, ptr, "is unreadable before the landing", `"lym batten lock release main"`)
+-	})
++	}
+ }
+diff --git a/internal/landingshed/template.yaml b/internal/landingshed/template.yaml
+index aec02bd12..b582a6e85 100644
+--- a/internal/landingshed/template.yaml
++++ b/internal/landingshed/template.yaml
+@@ -24,7 +24,7 @@ credit_loomyard: "LoomYard https://github.com/Knatte18/loomyard"  # credit block
+ credit_engines:  # engine name to the credit block item listed when that engine ran a session in the task; an engine left out or set to "" adds nothing
+   claude: "Claude Code <noreply@anthropic.com>"
+   codex: "Codex https://github.com/openai/codex"
+-deploy: ""  # shell command batten's Land row runs in the prime after a landing into a branch listed in landing.deploy_branches; empty runs nothing
++deploy: ""  # shell command batten's Land row runs in the prime after a landing into a branch listed in landing.deploy_branches; it runs after every such landing, so for a script at one chosen moment use an action on the board (action.scripts); empty runs nothing
+ fixer: opus[high]  # model-spec for the merge fixer session that Finalize runs to fix a merge or test failure, and for the fix review Finalize runs over a fixer change past the caps (see contracts/specs/llm-model-spec.md)
+ fixer_timeout_min: 60  # minutes one fixer turn, or the fix review session, may run
+ finalize_fix_attempts: 2  # fixer turns one Finalize row entry may spend
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 9d5e1f4d9..13e2096f0 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -476,9 +476,10 @@ anything. The refusal names the two ways forward: "lym tender pause <slug>"
+ stops the run's agents now, and "--after <current_producer>" halts the run at
+ its next producer boundary.
+ 
+---after naming a row that waits for the parent lock also ends that wait
+-mid-row, halting the run at the row. Ending the wait clears the condition,
+-so "lym loom resume" re-runs the row, which waits for the lock again.
++--after naming a row that waits for the parent lock, or for an action that
++holds the run's landing, also ends that wait mid-row, halting the run at the
++row. Ending the wait clears the condition, so "lym loom resume" re-runs the
++row, which waits again.
+ 
+ An optional run-id positional addresses a run other than this worktree's
+ own default ("self"); pause refuses when no seed already exists at that
+diff --git a/internal/loomcli/finalize_queue_batch_test.go b/internal/loomcli/finalize_queue_batch_test.go
+index b8c3dbf47..ce64c20ea 100644
+--- a/internal/loomcli/finalize_queue_batch_test.go
++++ b/internal/loomcli/finalize_queue_batch_test.go
+@@ -5,22 +5,70 @@
+ package loomcli
+ 
+ import (
++	"context"
+ 	"slices"
++	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/landingshed"
+ )
+ 
++// holdQueuedRun makes an action hold the landing of the queued run at pair, as the leader of deps reads that run.
++func holdQueuedRun(deps *landingshed.Deps, pair string) {
++	members := deps.MemberDeps
++	deps.MemberDeps = func(path string) (landingshed.Deps, error) {
++		member, err := members(path)
++		if path == pair {
++			member.Hold.Actions = func() ([]string, error) { return []string{"A1"}, nil }
++		}
++		return member, err
++	}
++}
++
++// holdLeaderUnderLock makes an action hold the own landing of the leader of deps.
++// The hold stands from the leader's commit of the parent's records until its wait for the hold.
++// It returns the count of those waits, and fails the test for a wait with the parent lock of branch held.
++func holdLeaderUnderLock(t *testing.T, deps *landingshed.Deps, branch, slug string) *int {
++	written, waits := false, new(int)
++	commit := deps.CommitParentRecords
++	deps.CommitParentRecords = func() error {
++		written = true
++		return commit()
++	}
++	deps.Hold.Actions = func() ([]string, error) {
++		if written && *waits == 0 {
++			return []string{"A1"}, nil
++		}
++		return nil, nil
++	}
++	deps.Hold.ShowStatus = func(string) error { return nil }
++	deps.Gather.Sleep = func(context.Context, time.Duration) error {
++		*waits++
++		if lockHeldBy(t, *deps, branch, slug) {
++			t.Error("the parent lock is held during the wait for a held landing; want it free")
++		}
++		return nil
++	}
++	return waits
++}
++
+ // aBatchLandsItsRuns covers how a leader gates and lands its batch over real git.
+ // The leader records and keeps its own chain commit in its call, and a member does the same in its own.
+ // The leader's branch holds every parent commit, so its task head stays.
++// A queued run an action holds stays out of the batch.
++// A hold on the leader's own landing sends it to its wait before the parent moves.
+ func (q *queueHub) aBatchLandsItsRuns(t *testing.T) {
+ 	q.phase(t, "ABatchLandsItsRunsWithOneGateRun", func(q *queueHub) {
+ 		t := q.t
+ 		q.join("two", true)
+ 		q.join("three", true)
++		q.join("waiting", true)
+ 		gate, record := q.headGate("")
+ 		deps := q.leader("one", 5, gate)
++		holdQueuedRun(&deps, q.h.PairCodeWorktree("waiting"))
++		waits := holdLeaderUnderLock(t, &deps, q.branch, "one")
+ 		seen := recordLandings(&deps)
+ 		head := q.taskHead("one")
+ 		var holders []string
+@@ -36,8 +84,14 @@ func (q *queueHub) aBatchLandsItsRuns(t *testing.T) {
+ 
+ 		q.requireDone(deps)
+ 
+-		if want := []string{q.rev("HEAD") + " detached"}; !slices.Equal(recordedLines(t, record), want) {
+-			t.Errorf("gate runs = %q; want %q", recordedLines(t, record), want)
++		// The pass after the leader's wait builds the chain again and reuses the gate's result for the same tree,
++		// so the landed commit need not be the gated one.
++		runs := recordedLines(t, record)
++		if len(runs) != 1 || detachedRuns(runs) != 1 {
++			t.Fatalf("gate runs = %q; want one over a detached chain commit", runs)
++		}
++		if gated, _, _ := strings.Cut(runs[0], " "); q.rev(gated+"^{tree}") != q.rev("HEAD^{tree}") {
++			t.Errorf("gated commit = %s; want one with the tree of the landed chain", gated)
+ 		}
+ 		landings := q.landingsByRun()
+ 		for slug, ref := range map[string]string{"one": "HEAD~2", "two": "HEAD~1", "three": "HEAD"} {
+@@ -49,6 +103,16 @@ func (q *queueHub) aBatchLandsItsRuns(t *testing.T) {
+ 			t.Errorf("lock holders at the ledger writes = %v; want the leader at all three", holders)
+ 		}
+ 		q.requireOnBranch("one", head)
++		if *waits != 1 {
++			t.Errorf("waits of the leader for its hold = %d; want 1", *waits)
++		}
++		q.requireOutcome("waiting", "")
++		if landing, found := landings["waiting"]; found {
++			t.Errorf("landing of the held run = %+v; want none", landing)
++		}
++		if err := q.store.Remove("waiting"); err != nil {
++			t.Fatalf("Remove(waiting): %v", err)
++		}
+ 		q.requireOutcome("two", landingqueue.OutcomeLanded)
+ 		first, second := q.rev("HEAD~2"), q.rev("HEAD~1")
+ 		if !slices.Equal(seen.recorded, []string{first}) || !slices.Equal(seen.landed, []string{first}) {
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 10c472d23..2de7113fa 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -371,12 +371,9 @@ func landingDeps(
+ 			}
+ 			return f.IsAncestor(sha, ref)
+ 		},
+-		Queue: &landingqueue.Store{Dir: landingqueue.Dir(fabriclayout.BoltDir(l.HubPath)), Branch: parentBranch},
+-		Gather: landingshed.GatherDeps{
+-			Runs:  gatherRuns(l),
+-			Now:   time.Now,
+-			Sleep: sleepContext,
+-		},
++		Queue:  &landingqueue.Store{Dir: landingqueue.Dir(fabriclayout.BoltDir(l.HubPath)), Branch: parentBranch},
++		Gather: landingshed.GatherDeps{Runs: gatherRuns(l), Now: time.Now, Sleep: sleepContext},
++		Hold:   landingHoldDeps(l),
+ 		RecordsHead: func() (string, error) {
+ 			return gitrepo.New(fabricengine.RecordsWorktree(l)).CurrentSHA()
+ 		},
+diff --git a/internal/loomcli/landingdeps_markdone_test.go b/internal/loomcli/landingdeps_markdone_test.go
+index 0fc7d9fc5..09c630a00 100644
+--- a/internal/loomcli/landingdeps_markdone_test.go
++++ b/internal/loomcli/landingdeps_markdone_test.go
+@@ -1,14 +1,19 @@
+-// landingdeps_markdone_test.go drives landingDeps' MarkTaskDone closure against a hub directory.
+-// It holds only the board config, so the config load, the hub-board path and the status write run for real.
++// landingdeps_markdone_test.go drives the board seams of landingDeps against a hub directory:
++// the MarkTaskDone closure and the seams of a held landing.
++// The hub holds only the board and its config, so the config load, the hub-board path and the writes run for real.
+ // No git and no hub fixture are involved.
+ // Every test sets the board skip variables, which are process-global, so none calls t.Parallel.
+ 
+ package loomcli
+ 
+ import (
++	"os"
++	"path/filepath"
++	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+@@ -20,28 +25,22 @@ import (
+ )
+ 
+ // markDoneFixtureDir builds a hub directory whose board directory carries the board config.
+-// It returns landingDeps' MarkTaskDone closure for the pair named slug.
+-// It also returns the hub-board handle and the slug.
+-func markDoneFixtureDir(t *testing.T) (markDone func() error, board *boardengine.Board, slug string) {
++// It returns the landingDeps of the pair markdone, and the board directory.
++func markDoneFixtureDir(t *testing.T) (deps landingshed.Deps, boardDir string) {
+ 	t.Helper()
+ 	t.Setenv("BOARD_SKIP_GIT", "1")
+ 	t.Setenv("BOARD_SKIP_PUSH", "1")
+ 
+-	slug = "markdone"
+-	location := &lymcwd.Location{HubPath: boardkit.HubWithBoardConfig(t), WorktreeName: slug, AnchorRel: "."}
+-
+-	deps := landingDeps(location, shedrun.RecipeTapestry, weaverengine.Geometry{}, "task", "main",
++	location := &lymcwd.Location{HubPath: boardkit.HubWithBoardConfig(t), WorktreeName: "markdone", AnchorRel: "."}
++	deps = landingDeps(location, shedrun.RecipeTapestry, weaverengine.Geometry{}, "task", "main",
+ 		true, modelspec.Registry{}, &shuttleengine.Runner{}, landingshed.Config{}, "", nil, nil, nil, planVerifySource(location), parentLockDeps(location, shedrun.SelfRunID, "", ""))
+-
+-	board, err := boardengine.OpenHub(location.HubPath)
+-	if err != nil {
+-		t.Fatalf("OpenHub error = %v; want nil", err)
+-	}
+-	return deps.MarkTaskDone, board, slug
++	return deps, fabriclayout.BoardDir(location.HubPath)
+ }
+ 
+ // TestLandingDeps_MarkTaskDone asserts MarkTaskDone leaves the task done through the pushed write.
+ // It also asserts that MarkTaskDone fails for a slug with no board task.
++// Before that, the hold seams read the open action that names the task and show it on the task's status.
++// An unreadable board is an error of the hold's read, and so is an absent one.
+ // Under the skip variables the write commits and pushes nothing, so the board file alone holds the status.
+ func TestLandingDeps_MarkTaskDone(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -54,25 +53,56 @@ func TestLandingDeps_MarkTaskDone(t *testing.T) {
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			markDone, board, slug := markDoneFixtureDir(t)
++			deps, boardDir := markDoneFixtureDir(t)
+ 			if !tt.onBoard {
+-				if err := markDone(); err == nil {
++				if err := deps.MarkTaskDone(); err == nil {
+ 					t.Error("MarkTaskDone() error = nil for a slug with no board task; want an error")
+ 				}
+ 				return
+ 			}
+-			if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Mark done", "kind": "task", "labels": []string{"bug"}}); err != nil {
+-				t.Fatalf("UpsertTask error = %v; want nil", err)
++			boardkit.WriteBoard(t, boardDir,
++				`{"id":1,"handle":"B1","slug":"markdone","title":"Mark done","kind":"task","labels":["bug"],"status":"landing · Finalize"}`,
++				`{"id":2,"handle":"A1","slug":"deploy","title":"Deploy","kind":"action","script":"deploy","holds":["markdone"],"status":"draft"}`,
++				`{"id":3,"handle":"A2","slug":"deployed","title":"Deployed","kind":"action","script":"deploy","holds":["markdone"],"status":"done"}`,
++			)
++			requireStatus := func(after, want string) {
++				t.Helper()
++				tasks, err := boardengine.ReadTasks(boardDir)
++				if err != nil {
++					t.Fatal(err)
++				}
++				at := slices.IndexFunc(tasks, func(task boardengine.Task) bool { return task.Slug == "markdone" })
++				if at < 0 || tasks[at].Status == nil || *tasks[at].Status != want {
++					t.Errorf("board after %s = %+v; want the task's status %q", after, tasks, want)
++				}
++			}
++
++			if got, err := deps.Hold.Actions(); err != nil || !slices.Equal(got, []string{"A1"}) {
++				t.Errorf("Hold.Actions() = %v, %v; want the handle of the open action alone", got, err)
+ 			}
+-			if err := markDone(); err != nil {
++			for _, shown := range []struct{ detail, want string }{{"A1", "landing · Finalize · A1"}, {"", "landing · Finalize"}} {
++				if err := deps.Hold.ShowStatus(shown.detail); err != nil {
++					t.Fatalf("Hold.ShowStatus(%q) error = %v; want nil", shown.detail, err)
++				}
++				requireStatus("Hold.ShowStatus("+shown.detail+")", shown.want)
++			}
++
++			if err := deps.MarkTaskDone(); err != nil {
+ 				t.Fatalf("MarkTaskDone() error = %v; want nil", err)
+ 			}
+-			task, found, err := board.GetTask(slug)
+-			if err != nil || !found {
+-				t.Fatalf("GetTask(%q) = found %v, err %v; want found", slug, found, err)
++			requireStatus("MarkTaskDone()", boardengine.StatusDone)
++
++			if err := os.WriteFile(filepath.Join(boardDir, boardengine.BoardFileRel()), []byte("{"), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			if got, err := deps.Hold.Actions(); err == nil {
++				t.Errorf("Hold.Actions() on an unreadable board = %v, nil; want an error", got)
++			}
++			if err := os.Remove(filepath.Join(boardDir, boardengine.BoardFileRel())); err != nil {
++				t.Fatal(err)
+ 			}
+-			if task.Status == nil || *task.Status != "done" {
+-				t.Errorf("task status = %v; want done", task.Status)
++			if got, err := deps.Hold.Actions(); err == nil {
++				t.Errorf("Hold.Actions() on an absent board = %v, nil; want an error", got)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/loomcli/landingdeps_test.go b/internal/loomcli/landingdeps_test.go
+index f577f96ba..206a7bf4c 100644
+--- a/internal/loomcli/landingdeps_test.go
++++ b/internal/loomcli/landingdeps_test.go
+@@ -163,6 +163,10 @@ func TestLandingDeps_EveryFieldPopulated(t *testing.T) {
+ 		}
+ 	}
+ 
++	if deps.Hold.Actions == nil || deps.Hold.ShowStatus == nil {
++		t.Error("landingDeps(...).Hold has a nil seam; want both populated")
++	}
++
+ 	detach := reflect.ValueOf(deps.Detach)
+ 	for i := 0; i < detach.NumField(); i++ {
+ 		if detach.Field(i).IsZero() {
+diff --git a/internal/loomcli/landinggather.go b/internal/loomcli/landinggather.go
+index f87fe35c6..223a62d02 100644
+--- a/internal/loomcli/landinggather.go
++++ b/internal/loomcli/landinggather.go
+@@ -21,7 +21,7 @@ import (
+ // gatherRuns returns the reader of the in-flight runs on this machine of the hub at l.
+ // A run is a board task whose run holds its entry and whose worktree is on this machine.
+ // Its parent branch comes from its origin record and its rows from its recipe.
+-// Its state and history come from its status file.
++// Its state and history come from its status file, and whether an action holds its landing from the board.
+ // A run with no origin record or status file is left out, and so, with a Warn, is one whose records cannot be read.
+ func gatherRuns(l *lymcwd.Location) func() ([]landingshed.GatherRun, error) {
+ 	return func() ([]landingshed.GatherRun, error) {
+@@ -42,6 +42,7 @@ func gatherRuns(l *lymcwd.Location) func() ([]landingshed.GatherRun, error) {
+ 				continue
+ 			}
+ 			if found {
++				run.Held = len(boardengine.HoldingActions(tasks, task.Slug)) > 0
+ 				runs = append(runs, run)
+ 			}
+ 		}
+diff --git a/internal/loomcli/landinghold.go b/internal/loomcli/landinghold.go
+new file mode 100644
+index 000000000..a2a6cfe69
+--- /dev/null
++++ b/internal/loomcli/landinghold.go
+@@ -0,0 +1,49 @@
++// landinghold.go builds the landing's hold seams over the hub's board:
++// the read of the actions that hold a run's landing, and the board status that shows them.
++
++package loomcli
++
++import (
++	"cmp"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/runfsm"
++)
++
++// landingHoldDeps builds the hold seams of the run of the worktree l.
++// Every call reads or writes the hub's local board anew.
++// An action with no handle is named by its slug.
++// A board that holds no entry is a failed read of the holds.
++func landingHoldDeps(l *lymcwd.Location) landingshed.HoldDeps {
++	slug := seedSlug(l.WorktreeName)
++	boardDir := fabriclayout.BoardDir(l.HubPath)
++	return landingshed.HoldDeps{
++		Actions: func() ([]string, error) {
++			tasks, err := boardengine.ReadTasks(boardDir)
++			if err != nil {
++				return nil, err
++			}
++			// An absent board file reads as an empty board, which would let a held run land.
++			if len(tasks) == 0 {
++				return nil, fmt.Errorf("the board at %s holds no entry, so it cannot tell what holds the landing", boardDir)
++			}
++			var handles []string
++			for _, action := range boardengine.HoldingActions(tasks, slug) {
++				handles = append(handles, cmp.Or(action.Handle, action.Slug))
++			}
++			return handles, nil
++		},
++		ShowStatus: func(detail string) error {
++			board, err := boardengine.OpenHub(l.HubPath)
++			if err != nil {
++				return err
++			}
++			return board.SetRunStatus(slug, boardengine.RunStatusShowing(string(runfsm.Landing), loomshed.NameFinalize, detail))
++		},
++	}
++}
+diff --git a/internal/loomcli/readsfamily_gather_test.go b/internal/loomcli/readsfamily_gather_test.go
+index 546fed268..da52241b1 100644
+--- a/internal/loomcli/readsfamily_gather_test.go
++++ b/internal/loomcli/readsfamily_gather_test.go
+@@ -28,6 +28,7 @@ import (
+ // A run with no worktree, origin record or status file on this machine is left out.
+ // The pair no-origin stands for the run with no origin record.
+ // The pair peer stands for the run with no status file, and after it gets a paused status file for a paused run.
++// An action of the board holds the landing of peer alone.
+ // It replaces the hub's board entries.
+ func readsGatherRunsStep(t *testing.T, hub *hubforge.Hub) {
+ 	const (
+@@ -70,6 +71,7 @@ func readsGatherRunsStep(t *testing.T, hub *hubforge.Hub) {
+ 	for i, slug := range []string{running, peer, noOrigin, "noworktree"} {
+ 		entries = append(entries, fmt.Sprintf(`{"id":%d,"slug":%q,"kind":"task","labels":["bug"],"recipe":%q,"status":"running · Describe"}`, i+1, slug, shedrun.RecipeDarn))
+ 	}
++	entries = append(entries, fmt.Sprintf(`{"id":5,"slug":"deploy","kind":"action","script":"deploy","holds":[%q],"status":"draft"}`, peer))
+ 	boardkit.WriteBoard(t, hub.BoardDir(), entries...)
+ 	rows, err := loomrecipe.RowNames(shedrun.RecipeDarn)
+ 	if err != nil {
+@@ -78,7 +80,7 @@ func readsGatherRunsStep(t *testing.T, hub *hubforge.Hub) {
+ 
+ 	deps := seamDeps(prime, shedrun.RecipeTapestry, "main", "main")
+ 	run := func(slug string, isRunning bool) landingshed.GatherRun {
+-		return landingshed.GatherRun{Slug: slug, ParentBranch: origin.ParentBranch, Rows: rows, Current: "Describe", LastReviewRow: "Code-Burler-Fix", Running: isRunning, History: history}
++		return landingshed.GatherRun{Slug: slug, ParentBranch: origin.ParentBranch, Rows: rows, Current: "Describe", LastReviewRow: "Code-Burler-Fix", Running: isRunning, Held: slug == peer, History: history}
+ 	}
+ 
+ 	got, err := deps.Gather.Runs()
+diff --git a/internal/loomcli/reviewstatus.go b/internal/loomcli/reviewstatus.go
+index cbce1425c..8b54f9108 100644
+--- a/internal/loomcli/reviewstatus.go
++++ b/internal/loomcli/reviewstatus.go
+@@ -175,6 +175,7 @@ func shuttleWaiting(readMarker func() (shuttleengine.WaitMarker, bool, error), n
+ 
+ // parentLockWaiting returns the Waiting hook that reports a live parent lock wait from the record at waitPath, and falls through to next otherwise.
+ // The note reads `<producer>: waiting for the parent lock on <branch> held by <slug> <elapsed>`.
++// For a held landing it reads `<producer>: the landing is held by <holder> <elapsed>`.
+ // Elapsed counts from the record's start.
+ // A record whose writer `alive` reports as not alive reads as absent, so a wait left by a dead step is ignored.
+ func parentLockWaiting(waitPath string, alive func(pid int, startTime string) bool, now func() time.Time, next func(st shedengine.Status) (shedverbs.WaitNote, error)) func(st shedengine.Status) (shedverbs.WaitNote, error) {
+@@ -187,6 +188,9 @@ func parentLockWaiting(waitPath string, alive func(pid int, startTime string) bo
+ 			return next(st)
+ 		}
+ 		return timedNote(func(shown string) string {
++			if wait.Hold != "" {
++				return fmt.Sprintf("%s: the landing is held by %s %s", st.CurrentProducer, wait.Hold, shown)
++			}
+ 			return fmt.Sprintf("%s: waiting for the parent lock on %s held by %s %s", st.CurrentProducer, wait.Branch, wait.Holder, shown)
+ 		}, now().Sub(wait.Started)), nil
+ 	}
+diff --git a/internal/loomcli/reviewstatus_test.go b/internal/loomcli/reviewstatus_test.go
+index 65e25fc8d..83df52b67 100644
+--- a/internal/loomcli/reviewstatus_test.go
++++ b/internal/loomcli/reviewstatus_test.go
+@@ -350,6 +350,19 @@ func TestLockWaiting(t *testing.T) {
+ 			liveNote: "Finalize: waiting for the parent lock on main held by other-task 6m",
+ 			elapsed:  "6m",
+ 		},
++		{
++			name: "HeldLanding",
++			path: parentlock.WaitRecordPath,
++			write: func(t *testing.T, path string) {
++				if err := parentlock.WriteWait(path, parentlock.Wait{Branch: "main", Hold: "action A3", PID: 42, StartTime: "42-start", Started: parentStarted}); err != nil {
++					t.Fatal(err)
++				}
++			},
++			waiting:  parentLockWaiting,
++			now:      func() time.Time { return parentStarted.Add(6 * time.Minute) },
++			liveNote: "Finalize: the landing is held by action A3 6m",
++			elapsed:  "6m",
++		},
+ 		{
+ 			name: "PushLock",
+ 			path: func(dir string) string { return filepath.Join(dir, pushLockWaitName) },
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index d5e894b4a..55b970759 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -64,6 +64,7 @@ const wantDarnWriteCall = "lym gate test --wait --gate darn-write --stop-on-fail
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#GatherDeps
++//lym:seam internal/landingshed#HoldDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index dfaba8369..02c24347d 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -43,6 +43,8 @@ var intentionallyNil = map[string]string{
+ 	"Landing.Gather.Runs":                 "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Gather.Now":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Gather.Sleep":                "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Hold.Actions":                "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Hold.ShowStatus":             "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.WriteLedgerLanding":          "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.RecordsToHold":               "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.BuildChain":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/internal/parentlock/doc.go b/internal/parentlock/doc.go
+index ceb535b73..d88db7fd9 100644
+--- a/internal/parentlock/doc.go
++++ b/internal/parentlock/doc.go
+@@ -49,6 +49,7 @@
+ // A pause, a cancelled context and an attempt error each return with the caller's ticket removed.
+ // The wait only waits and takes; it never frees another owner's live record.
+ // A caller keeps its wait on disk as a Wait record at WaitRecordPath.
++// A run whose landing is held keeps one too, which names what holds it, before it asks for the lock.
+ // ReadWait ignores such a record once its writing process is dead.
+ //
+ // # Idle
+diff --git a/internal/parentlock/waitrecord.go b/internal/parentlock/waitrecord.go
+index f4db02383..cb7388ac7 100644
+--- a/internal/parentlock/waitrecord.go
++++ b/internal/parentlock/waitrecord.go
+@@ -17,10 +17,13 @@ import (
+ const waitRecordName = "parent-lock-wait.json"
+ 
+ // Wait is the record of a run waiting for the lock on Branch, held by the run with slug Holder.
++// Hold is set instead of Holder while the run asks for no lock yet because its landing is held.
++// It then names what holds the landing, as in "action A3".
+ // PID and StartTime name the waiting process, so a record left by a dead step is recognisable.
+ type Wait struct {
+ 	Branch    string    `json:"branch"`
+ 	Holder    string    `json:"holder"`
++	Hold      string    `json:"hold,omitempty"`
+ 	PID       int       `json:"pid"`
+ 	StartTime string    `json:"start_time"`
+ 	Started   time.Time `json:"started"`
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index ac3759940..79c7b6670 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -279,6 +279,10 @@ func LandingDeps(t testing.TB, dir string) landingshed.Deps {
+ 			Now:   time.Now,
+ 			Sleep: func(context.Context, time.Duration) error { return nil },
+ 		},
++		Hold: landingshed.HoldDeps{
++			Actions:    func() ([]string, error) { return nil, nil },
++			ShowStatus: func(string) error { return nil },
++		},
+ 		Detach: landingshed.DetachDeps{
+ 			WriteMarker:  func() error { return nil },
+ 			RemoveMarker: func() error { return nil },
+diff --git a/internal/testkit/envkit/envkit_test.go b/internal/testkit/envkit/envkit_test.go
+index 842f18165..410a47f4a 100644
+--- a/internal/testkit/envkit/envkit_test.go
++++ b/internal/testkit/envkit/envkit_test.go
+@@ -38,6 +38,7 @@ import (
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#GatherDeps
++//lym:seam internal/landingshed#HoldDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
+@@ -123,6 +124,7 @@ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#GatherDeps
++//lym:seam internal/landingshed#HoldDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
+@@ -181,6 +183,7 @@ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#GatherDeps
++//lym:seam internal/landingshed#HoldDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index 4729832ce..31ddf17b7 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -1,6 +1,6 @@
+ # PATTERN-landing
+ 
+-Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy.
++Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch, and never for a task an open action holds; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy.
+ 
+ ## Parent lock
+ 
+@@ -14,6 +14,20 @@ Rule: Moving, merging into or landing on a local parent branch, or merging a run
+   its recorded pull request is merged into the parent branch with every beam commit and the local parent then has that merge,
+   or none is recorded and its tree equals the upstream tip's.
+ 
++## Held landings
++
++Rule: No landing lands a task that an action not yet done names in its `holds`.
++
++- Finalize waits for the hold before its lock-free merge, with no lock held and with no entry a batch can take.
++  A run whose work the parent already holds has nothing left to land and does not wait.
++- Finalize reads the holds again under the parent lock, right before it moves the parent or merges the pull request.
++  A hold found there takes the run's queue entry out, frees the lock and sends the run back to the wait.
++  A hold written after that read does not stop the landing.
++- A batch leader leaves a held run out as it takes its batch and again right before the move, and the gather waits for no held run.
++- A failed read of the board holds the landing and is tried again.
++- landingshed reads no board: the holds reach it through `HoldDeps`, which loomcli wires.
++- A held run takes no run place, and the stall chain reads its wait as declared.
++
+ ## Landing queue
+ 
+ A run at Finalize writes an entry in its parent branch's landing queue and waits for the parent lock.
