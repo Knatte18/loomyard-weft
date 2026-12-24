@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:13:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:13:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E4 slack-only-answerable
+## T1 slack-only-answerable
 
+- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: handle E4 → T1, kind note → task, recipe none → darn, status none → draft, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
 - 12-24 22:13 board-write by ly:orch: changed E4 slack-only-answerable: body, parked, profile none → solid, touches, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
 - 12-24 09:57 board-write by ly:orch: changed E4 slack-only-answerable: body, because the documentation check found no official field for a prompt source, only a variable for the connection
 - 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
