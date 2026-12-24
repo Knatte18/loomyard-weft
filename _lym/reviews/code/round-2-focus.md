@@ -1,0 +1,10 @@
+---
+round: 2
+focus:
+  - "`StartNext` in internal/actionengine/keeper.go and `readBoard` in internal/actioncli/hub.go: does every hold that D3 names, the standing adopt hold included when this machine owns the prime, stop the start, and do the comments on `ActionDeps.StartNext` (internal/dobbyengine/actions.go) and in internal/dobbyengine/doc.go name the holds the code applies?"
+  - "`pull` in internal/actionengine/runner.go and the `Pull` seam of `hubRunner` in internal/actioncli/hub.go: with a hub pause standing before the pull or arriving during it, are the land, parent and prime locks freed at once, does the 10-minute bound end the pull, and how does the run end in each case? Check whether a refusing gate sleep ends every fetch or is retried."
+  - "`observe` and `judge` in internal/actionengine/record.go: can any interleaving of a runner claiming its run or writing its result with the two record reads settle a live or finished run wrongly?"
+  - "`tick` in internal/dobbyengine/loop.go and the action step in internal/dobbyengine/actions.go: on which ticks is a finished or dead run settled, which holds and earlier step errors stop it or the start, do the comments and internal/dobbyengine/doc.go say the same, and do the tests in internal/dobbyengine/actions_test.go drive the path `tick` takes?"
+  - "The anchor change in internal/fabriccli/anchor.go and anchordeps.go: what happens to an action runner that runs its script, waits for the land lock or queues for the parent lock, including one that appears between the check and the parent lock being taken, and can one go on with paths from the old anchor?"
+  - "Statements about who holds or waits for the land lock and what `.lym` caches: pattern/PATTERN-daemon-wakeups.md, pattern/PATTERN-lym-files.md, the comments in internal/hibernatecli/deps.go, internal/hibernateengine/request.go, internal/shedrun/paths.go, internal/battencli/paths.go and on `PrimeWaitBound` in internal/battenshed/primewaits.go, and the `Long` help of `pruneCmd` in internal/boardcli/cli.go: does each agree with the code?"
+---

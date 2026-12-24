@@ -1,0 +1,4176 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 69f879986..cd6114e37 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -46,7 +46,8 @@
+ - `PATTERN-autonomy-table` — Who takes a step at an autonomy level: only `stopclass`'s settlement table and its allowed cell overrides; run machinery has no row. (test) — [background](pattern/PATTERN-autonomy-table.md)
+ - `PATTERN-autonomy-module` — Full autonomy's board work: only the autonomy module, run by the dobby at `full` via `lym` child verbs; run machinery and the run relay run at every level, outside it. — [background](pattern/PATTERN-autonomy-module.md)
+ - `PATTERN-run-relay` — A run's post or dobby line the autonomy module leaves: to the orch only via the run relay, signed `RELAY`, with one orch prompt, at every level; with its tick record stale, straight to the orch. — [background](pattern/PATTERN-run-relay.md)
+-- `PATTERN-dobby-runs` — Starting or holding a board task's run: only its parent's dobby, started with its orch bar `lym adopt --no-orch`; front tasks only via `fronttask`; an adopt holds the hub until its check is green. — [background](pattern/PATTERN-dobby-runs.md)
++- `PATTERN-action-scripts` — Running a script for a board action: only the detached runner of `internal/actionengine`, under the land lock, then the parent lock; it writes its own run record alone, and the prime's dobby settles the entry; only the operator writes the script config. — [background](pattern/PATTERN-action-scripts.md)
++- `PATTERN-dobby-runs` — Starting or holding a board task's run or an action: only its parent's dobby, started with its orch bar `lym adopt --no-orch`; front tasks only via `fronttask`; an adopt holds the hub until its check is green. — [background](pattern/PATTERN-dobby-runs.md)
+ - `PATTERN-run-records` — A run's friction note, usage or project record: only its one writer; findings, ask answers, fixer records and reports, landing record and index row are tracked. (test) — [background](pattern/PATTERN-run-records.md)
+ - `PATTERN-tolerant-records` — Go-written JSON records: never refuse an unknown key; rewrite via `internal/state`. (test) — [background](pattern/PATTERN-tolerant-records.md)
+ - `PATTERN-hub-events` — Recording a hub event or web lookup: only `internal/hubevents`, under the board's write lock; a failed write fails no verb. — [background](pattern/PATTERN-hub-events.md)
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index 5cfeaae97..20bc3fec7 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -35,6 +35,9 @@ var unboundedWaitFiles = []string{
+ 	"internal/hubview/run.go",
+ 	"internal/battenshed/land.go",
+ 	"internal/battenshed/primelockwait.go",
++	"internal/battenshed/primewaits.go",
++	"internal/actionengine/runner.go",
++	"internal/actioncli/hub.go",
+ 	"internal/pawlengine/beamawait.go",
+ 	"internal/parentlock/acquire.go",
+ 	"internal/sheddriver/drive.go",
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 7c1068a22..f3bd453d3 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -31,7 +31,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/beamcli/dobbydeps.go":           1045,
+ 	"internal/boardcli/cli.go":                1441,
+ 	"internal/boardengine/render.go":          1044,
+-	"internal/boardengine/store.go":           1135,
++	"internal/boardengine/store.go":           1084,
+ 	"internal/creelengine/verbs.go":           1324,
+ 	"internal/driftengine/verify.go":          1314,
+ 	"internal/fabricengine/destroy.go":        2624,
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index dbc048ce8..58705f67f 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/lymnet/spawn"
+ 	"github.com/spf13/cobra"
+ 
++	"github.com/Knatte18/loomyard/internal/actioncli"
+ 	"github.com/Knatte18/loomyard/internal/adoptcli"
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+@@ -230,7 +231,7 @@ envelope: what it did, each error and warning, and each way forward, with long
+ lists collapsed to a count. --envelope prints the full envelope instead; any
+ output that is no terminal, as an agent's or a script's, gets the envelope.
+ 
+-Available modules: board, config, ide, reed, fabric, selfreport, shuttle, burler, weaver, stencil, loom, quarry, batten, shed, orch, cleanup, adopt, beam, report, retro, rewrite, tender, hibernate, drift, gate, creel, slack, heddle, machine, claude, harden, view, peer, sandbox, version, help.
++Available modules: board, config, ide, reed, fabric, selfreport, shuttle, burler, weaver, stencil, loom, quarry, batten, shed, orch, cleanup, adopt, beam, report, retro, rewrite, tender, hibernate, drift, gate, creel, slack, heddle, machine, claude, harden, view, peer, sandbox, action, version, help.
+ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under their own heading in lym --help.`,
+ 		SilenceUsage:  true,
+ 		SilenceErrors: true,
+@@ -335,6 +336,7 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 		viewcli.Command(),
+ 		reviewcli.Command(),
+ 		sandboxcli.Command(),
++		actioncli.Command(),
+ 	)
+ 
+ 	// SetHelpCommand replaces cobra's built-in help command;
+diff --git a/cmd/lym/sandbox_coverage_test.go b/cmd/lym/sandbox_coverage_test.go
+index 3c4842b85..ea3c1b6a6 100644
+--- a/cmd/lym/sandbox_coverage_test.go
++++ b/cmd/lym/sandbox_coverage_test.go
+@@ -23,6 +23,10 @@ var coversLinePattern = regexp.MustCompile(`^\*\*Covers:\*\*\s*(.+)$`)
+ // excludedModules is the allowlist of modules that no sandbox scenario exercises;
+ // each entry carries a written reason and excludes the whole module, since coverage is module-level.
+ var excludedModules = []scankit.Entry{
++	{
++		Key: "action",
++		Why: "its one hidden verb is the process the prime's dobby starts for a script only the operator configures, which no sandbox scenario may do; exercised by internal/actioncli's own hubforge test instead",
++	},
+ 	{
+ 		Key: "ide",
+ 		Why: "side-effect heavy: open and spawn start a real VS Code window, seed writes into a task worktree a scenario would have to create a pair for, menu is an interactive stdin picker",
+diff --git a/cmd/lym/testonlycode_linux_test.go b/cmd/lym/testonlycode_linux_test.go
+index 9c654d156..dc9f388c0 100644
+--- a/cmd/lym/testonlycode_linux_test.go
++++ b/cmd/lym/testonlycode_linux_test.go
+@@ -66,7 +66,7 @@ var testOnlyCodeAllowed = []scankit.Entry{
+ 	{Key: "internal/shedrecipe.Names", Why: "oracle of internal/shedbuild's engine test and internal/shedrecipe's coverage guard test"},
+ 	{Key: "internal/shortcutcli.Load", Why: "reads the embedded shortcut file for cmd/lym's shortcut test"},
+ 	{Key: "internal/driftengine.UpdateScope", Why: "writes the scope record driftengine alone writes, for internal/driftcli's and internal/loomcli's tests"},
+-	{Key: "internal/boardengine.WriteHold", Why: "writes the hold record boardengine alone writes, for internal/adoptcli's, internal/beamcli's, internal/orchcli's, internal/pairteardown's and internal/tendercli's tests"},
++	{Key: "internal/boardengine.WriteHold", Why: "writes the hold record boardengine alone writes, for internal/actioncli's, internal/adoptcli's, internal/beamcli's, internal/orchcli's, internal/pairteardown's and internal/tendercli's tests"},
+ 	{Key: "internal/boardengine.judgeHoldWrite", Why: "the standing and repeat judgement of internal/boardengine.WriteHold, for the same tests"},
+ 	{Key: "internal/fabricvocab.SideTokens", Why: "the fabric vocabulary the enforcement tests of internal/planparser, internal/partsparser and internal/reportengine check against"},
+ 	{Key: "internal/fabricvocab.BareTokenInRootDoc", Why: "the fabric vocabulary check internal/lymcwd's enforcement test runs"},
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index 21d934bb0..a99a88c49 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -303,6 +303,7 @@ Under it stands one table for each section that holds an entry, with the columns
+ 
+ The Actions table stands above the projects and outside them all, and holds every action, done ones included.
+ Its status is one plain word: `draft`, `released`, `running`, `failed` or `done`.
++Under the word stands how the last run of the script ended: the commit it ran at, when it settled and why it failed.
+ A done project is a row of the Done section of the project it stands under.
+ A title leads with `draft` or `parked` as tags, and a parked entry is greyed with its reason or the parking project under the title.
+ A note's brief is a bullet under its title, and its priority the letter `H` or `L`.
+diff --git a/docs/overview.md b/docs/overview.md
+index e32891825..5ea1c3a1e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -323,6 +323,8 @@ github.com/Knatte18/loomyard/
+ │   ├── sshdest/                  the parser of an SSH destination into its user, host and port
+ │   └── tailnet/                  the reader of `tailscale status --json` and the pure decisions over its status: which peers discovery dials and answers
+ ├── internal/actionconfig/        the hub-wide `action.yaml` config: the scripts an action on the board may run, each with its command, its timeout and whether only the operator may release an action that names it, a leaf
++├── internal/actionengine/        the run of a board action's script: the detached runner with its locks, level prime and run record, and the keeper that starts the next action and settles the running one from that record
++├── internal/actioncli/           the `lym action` group with the hidden runner verb `run`, and the hub wiring of `internal/actionengine` that the prime's dobby and the runner share
+ ├── internal/adoptcli/            the adopt CLI command (`lym adopt`, the takeover of beam projects or root, and the runs under them, from another machine)
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+@@ -588,7 +590,16 @@ User-facing modules each get one `lym <module>` namespace:
+   An action names one script of `action.scripts` in its `script` field and waits on other entries through `depends_on`.
+   It stands outside every project, in the README's, the hub view's and the board page's Actions section.
+   Only the operator and an orch write one, and it is released as a task is.
+-  A released action waits: nothing starts its script yet, and it holds what depends on it until it is done.
++  The prime's dobby starts a released action once what it waits on is done, one at a time and in release order,
++  on the machine that owns the prime.
++  A pause of the hub, an adopt hold and an open front task of the prime each hold that start; no run cap does.
++  A detached runner takes the land lock and then the parent lock of the prime's branch, so no landing moves the prime meanwhile.
++  It pulls the prime, waits until origin holds its tip, runs the script there with `timeout_min` as its limit
++  and records the outcome, with the script's log beside it, under `.lym/action/` in the Bolt checkout.
++  The dobby settles the action from that record: `done` with the commit it ran at when the script exits 0 and leaves HEAD alone,
++  and otherwise `failed` with the step and the reason.
++  A pause, an adopt hold or a front task that comes before the script starts leaves the action released.
++  A failed action holds what depends on it until someone releases it again, since nothing runs a script twice by itself.
+   Set `operator_release: true` on every script whose tracked code agents change
+   and that is not trusted with the operator's rights, since the script runs with them.
+   Only the operator then releases an action that names it, in the hub view or in a shell outside any lym session,
+diff --git a/internal/actioncli/actionflow_integration_test.go b/internal/actioncli/actionflow_integration_test.go
+new file mode 100644
+index 000000000..4c384edeb
+--- /dev/null
++++ b/internal/actioncli/actionflow_integration_test.go
+@@ -0,0 +1,432 @@
++// actionflow_integration_test.go walks a hub's actions from their release to their settling over one real hub.
++// The runner runs in the test's own process, where the dobby would start it detached.
++
++package actioncli
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/actionengine"
++	"github.com/Knatte18/loomyard/internal/battencli"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// flowWait bounds every wait of the flow for something the runner does.
++const flowWait = 30 * time.Second
++
++// actionFlow is one hub, its keeper and the runner in flight.
++type actionFlow struct {
++	t      *testing.T
++	hub    *hubforge.Hub
++	keeper *actionengine.Keeper
++	// marks is the directory the scripts write to and wait on.
++	marks string
++	// ended delivers the end of the runner in flight.
++	ended  chan error
++	branch string
++}
++
++// newActionFlow returns a flow over a hub that configures one script per way a script can end.
++func newActionFlow(t *testing.T) *actionFlow {
++	t.Helper()
++	f := &actionFlow{t: t, hub: hubforge.CopyHub(t, hubforge.Shape{Anchor: "."}), marks: t.TempDir(), ended: make(chan error, 1)}
++	f.branch = gitkit.CurrentBranch(t, f.hub.PrimeWorktree())
++	wait := fmt.Sprintf(`git rev-parse HEAD > '%[1]s/commit' && while [ ! -e '%[1]s/go' ]; do sleep 0.05; done`, f.marks)
++	hubforge.SeedBoltConfig(t, f.hub, map[string]string{"action": "scripts:\n" +
++		"  deploy:\n    command: " + fmt.Sprintf("%q", wait) + "\n" +
++		"  broken:\n    command: exit 3\n" +
++		"  slow:\n    command: sleep 600\n" +
++		"  commits:\n    command: git commit --quiet --allow-empty -m moved\n"})
++	f.keeper = hubKeeper(f.hub.Location, f.launch)
++	// The flow reads board.json alone, so its writes commit nothing and start no pusher.
++	f.keeper.OpenBoard = func() (*boardengine.Board, error) {
++		config, err := boardengine.HubConfig(f.hub.Location.HubPath)
++		config.SkipGit = true
++		return boardengine.New(config), err
++	}
++	return f
++}
++
++// launch runs the runner in this process, with short polls and a short timeout.
++func (f *actionFlow) launch(slug, runID string) error {
++	runner := hubRunner(f.hub.Location, slug, runID)
++	runner.Waits.Sleep = func(ctx context.Context, _ time.Duration) { sleep(ctx, 20*time.Millisecond) }
++	configured := runner.ScriptOf
++	runner.ScriptOf = func(name string) (actionengine.Script, bool, error) {
++		script, found, err := configured(name)
++		if name == "slow" {
++			script.Timeout = 200 * time.Millisecond
++		}
++		return script, found, err
++	}
++	go func() { f.ended <- runner.Execute(context.Background()) }()
++	return nil
++}
++
++// release writes the board afresh with the released action ship, which runs script.
++// The action waits on the task dep, whose status is depStatus, and the released task after waits on the action.
++func (f *actionFlow) release(script, depStatus string) {
++	f.t.Helper()
++	boardkit.WriteBoard(f.t, f.hub.BoardDir(),
++		`{"id":1,"handle":"T1","slug":"dep","title":"Dep","kind":"task","labels":["bug"],"issues":[],"status":`+depStatus+`}`,
++		`{"id":2,"handle":"A1","slug":"ship","title":"Ship","kind":"action","labels":[],"issues":[],"script":"`+script+`","status":null,"depends_on":["dep"],"released":"2026-12-01T00:00:00Z"}`,
++		`{"id":3,"handle":"T2","slug":"after","title":"After","kind":"task","labels":["bug"],"issues":[],"status":null,"depends_on":["ship"]}`)
++}
++
++// start starts the next action and reports whether one started.
++func (f *actionFlow) start() bool {
++	f.t.Helper()
++	line, err := f.keeper.StartNext(time.Now())
++	if err != nil {
++		f.t.Fatalf("StartNext() error = %v; want nil", err)
++	}
++	return line != ""
++}
++
++// settle waits for the runner in flight, settles its action and returns the action and whether after may start.
++func (f *actionFlow) settle() (action boardengine.Task, afterReady bool) {
++	f.t.Helper()
++	select {
++	case err := <-f.ended:
++		if err != nil {
++			f.t.Fatalf("Execute() = %v; want nil", err)
++		}
++	case <-time.After(flowWait):
++		f.t.Fatal("the runner did not end")
++	}
++	if _, err := f.keeper.SettleRunning(time.Now()); err != nil {
++		f.t.Fatalf("SettleRunning() error = %v; want nil", err)
++	}
++	return f.entries()
++}
++
++// entries returns the action ship and whether after waits on nothing.
++func (f *actionFlow) entries() (action boardengine.Task, afterReady bool) {
++	f.t.Helper()
++	reading, err := readBoard(f.hub.Location)
++	if err != nil {
++		f.t.Fatalf("readBoard() error = %v; want nil", err)
++	}
++	for _, task := range reading.Tasks {
++		switch task.Slug {
++		case "ship":
++			action = task
++		case "after":
++			afterReady = len(reading.Dependencies.Pending(task)) == 0
++		}
++	}
++	return action, afterReady
++}
++
++// statusOf returns the status of action, empty for a released one.
++func statusOf(action boardengine.Task) string {
++	if action.Status == nil {
++		return ""
++	}
++	return *action.Status
++}
++
++// eventually fails the test unless done comes true.
++func (f *actionFlow) eventually(what string, done func() bool) {
++	f.t.Helper()
++	if !pollkit.Until(flowWait, 10*time.Millisecond, done) {
++		f.t.Fatalf("never happened: %s", what)
++	}
++}
++
++// landing returns the parent locks of the hub and an owner that is no run of an action.
++func (f *actionFlow) landing() (*parentlock.Store, parentlock.Owner) {
++	self := proc.SelfRecord()
++	return hubRunner(f.hub.Location, "ship", "none").ParentLocks, parentlock.Owner{Slug: "landing", RunID: "l1", PID: self.PID, StartTime: self.StartTime}
++}
++
++// landLockFree reports whether a landing could take the land lock now.
++func (f *actionFlow) landLockFree() bool {
++	f.t.Helper()
++	release, free, err := battencli.HubLock(battencli.LandLock(f.hub.Location)).Acquire()
++	if err != nil {
++		f.t.Fatalf("try the land lock: %v", err)
++	}
++	if free {
++		if err := release(); err != nil {
++			f.t.Fatalf("release the land lock: %v", err)
++		}
++	}
++	return free
++}
++
++func TestActionFlow_OverOneHub(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	f := newActionFlow(t)
++
++	// The steps share the hub, so they run in order.
++	for _, step := range []struct {
++		name string
++		run  func(t *testing.T, f *actionFlow)
++	}{
++		{"AnActionRunsOnceItsWaitIsDoneAndHoldsLandingsMeanwhile", flowRunsToDone},
++		{"APauseOrAFrontTaskDuringTheLockWaitReleasesTheActionAgain", flowGivesWay},
++		{"AScriptLeftByADeadRunnerIsEnded", flowEndsAStrayScript},
++		{"AFailedScriptNamesItsStepAndKeepsTheWait", flowFailures},
++	} {
++		if !t.Run(step.name, func(t *testing.T) {
++			f.t = t
++			step.run(t, f)
++		}) {
++			t.FailNow()
++		}
++	}
++}
++
++// flowRunsToDone takes the action from its release to done.
++func flowRunsToDone(t *testing.T, f *actionFlow) {
++	f.release("deploy", "null")
++	if f.start() {
++		t.Fatal("the action started before the task it waits on was done")
++	}
++	f.release("deploy", `"done"`)
++	adopt := boardengine.Hold{Kind: boardengine.HoldKindAdopt, Machine: "elsewhere", At: time.Now()}
++	if _, err := boardengine.WriteHold(f.hub.BoardDir(), adopt); err != nil {
++		t.Fatalf("write the adopt hold: %v", err)
++	}
++	if f.start() {
++		t.Fatal("the action started under a standing adopt hold")
++	}
++	// The release writes the board afresh, without the hold.
++	f.release("deploy", `"done"`)
++	if !f.start() {
++		t.Fatal("the action did not start once the task it waits on was done")
++	}
++	f.eventually("the script runs", func() bool {
++		commit, err := os.ReadFile(filepath.Join(f.marks, "commit"))
++		return err == nil && len(commit) > 0
++	})
++
++	locks, landing := f.landing()
++	landed := make(chan error, 1)
++	go func() {
++		_, err := locks.Acquire(context.Background(), f.branch, landing, parentlock.Waiter{})
++		landed <- err
++	}()
++	f.eventually("the landing queues", func() bool { return f.waiters(locks) == 1 })
++	if f.landLockFree() {
++		t.Error("the land lock is free while the script runs; want it held")
++	}
++	if _, err := f.keeper.SettleRunning(time.Now()); err != nil {
++		t.Fatalf("SettleRunning() error = %v; want nil", err)
++	}
++	if action, ready := f.entries(); statusOf(action) != boardengine.StatusRunning || ready {
++		t.Errorf("while the script runs the action is %q and the waiting task ready = %t; want running and false", statusOf(action), ready)
++	}
++	select {
++	case err := <-landed:
++		t.Fatalf("the landing got the parent lock while the script ran (error %v)", err)
++	default:
++	}
++	if err := os.WriteFile(filepath.Join(f.marks, "go"), nil, 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	action, ready := f.settle()
++	head := gitkit.RevParse(t, f.hub.PrimeWorktree(), "HEAD")
++	if statusOf(action) != boardengine.StatusDone || action.ActionCommit != head || action.ActionSettled.IsZero() || !ready {
++		t.Errorf("settled as %q at %q (%s), the waiting task ready = %t; want done at %q and true", statusOf(action), action.ActionCommit, action.ActionFailure, ready, head)
++	}
++	if ranAt, err := os.ReadFile(filepath.Join(f.marks, "commit")); err != nil || strings.TrimSpace(string(ranAt)) != head {
++		t.Errorf("the script ran at %q (error %v); want the prime at %q", ranAt, err, head)
++	}
++	select {
++	case err := <-landed:
++		if err != nil {
++			t.Fatalf("the landing's wait for the parent lock = %v; want nil", err)
++		}
++	case <-time.After(flowWait):
++		t.Fatal("the landing never got the parent lock")
++	}
++	if released, err := locks.Release(f.branch, landing); err != nil || !released {
++		t.Fatalf("release the landing's lock = %t, %v; want true, nil", released, err)
++	}
++}
++
++// waiters returns how many owners queue for a parent lock of locks.
++func (f *actionFlow) waiters(locks *parentlock.Store) int {
++	f.t.Helper()
++	entries, err := locks.List()
++	if err != nil {
++		f.t.Fatalf("list the parent locks: %v", err)
++	}
++	waiting := 0
++	for _, entry := range entries {
++		waiting += len(entry.Waiters)
++	}
++	return waiting
++}
++
++// flowGivesWay lets a landing hold the parent lock while the run queues for it, and then gives the run a reason to end.
++func flowGivesWay(t *testing.T, f *actionFlow) {
++	locks, landing := f.landing()
++	pausePath := hubgeom.PauseGeometryAs(f.hub.Location, true).RecordPath
++	pause := func(live ...pauserecord.Entry) {
++		t.Helper()
++		if _, err := pauserecord.Update(pausePath, time.Now(), func(record *pauserecord.Record) error { record.Live = live; return nil }); err != nil {
++			t.Fatalf("write the pause record: %v", err)
++		}
++	}
++	freeParent := func() {
++		t.Helper()
++		if _, err := locks.Release(f.branch, landing); err != nil {
++			t.Fatalf("release the landing's lock: %v", err)
++		}
++	}
++	prime := f.hub.Location
++	movePath := fabriclayout.MoveRecordPath(fabricengine.RecordsWorktreePath(prime, prime.WorktreeName))
++	tests := []struct {
++		name string
++		// interrupt gives the queued run its reason, and clear takes it away again.
++		interrupt, clear func()
++	}{
++		{"pause", func() { pause(pauserecord.Entry{Scope: pauserecord.ScopeHub, PausedAt: time.Now()}) }, func() { pause(); freeParent() }},
++		{"anchor change", func() {
++			record := fabriclayout.MoveRecord{A: ".", B: "sub", Kind: fabriclayout.MoveKindMove}
++			if err := state.WriteJSON(movePath, movePath+".lock", record); err != nil {
++				t.Fatalf("write the move record: %v", err)
++			}
++			freeParent()
++		}, func() {
++			if err := os.Remove(movePath); err != nil {
++				t.Fatalf("remove the move record: %v", err)
++			}
++		}},
++		{"front task", func() {
++			board, err := f.keeper.OpenBoard()
++			if err != nil {
++				t.Fatal(err)
++			}
++			if _, err := board.FileFrontTask(map[string]any{"slug": "front", "title": "Front", "kind": "task", "labels": []string{"bug"}}, ""); err != nil {
++				t.Fatalf("file the front task: %v", err)
++			}
++			if err := board.SetStatus("front", nil); err != nil {
++				t.Fatalf("release the front task: %v", err)
++			}
++			freeParent()
++		}, func() {
++			if f.start() {
++				t.Error("the action started again while the front task was open")
++			}
++		}},
++	}
++	if err := os.Remove(filepath.Join(f.marks, "commit")); err != nil {
++		t.Fatal(err)
++	}
++	for _, tt := range tests {
++		f.release("deploy", `"done"`)
++		if _, err := locks.Acquire(context.Background(), f.branch, landing, parentlock.Waiter{}); err != nil {
++			t.Fatalf("%s: hold the parent lock: %v", tt.name, err)
++		}
++		if !f.start() {
++			t.Fatalf("%s: the action did not start", tt.name)
++		}
++		f.eventually(tt.name+": the run queues", func() bool { return f.waiters(locks) == 1 })
++		tt.interrupt()
++
++		action, ready := f.settle()
++
++		if statusOf(action) != "" || action.Released.IsZero() || action.ActionRun != "" || ready {
++			t.Errorf("%s: the action is %q with the run %q, its release kept = %t; want released with no run", tt.name, statusOf(action), action.ActionRun, !action.Released.IsZero())
++		}
++		if !f.landLockFree() {
++			t.Errorf("%s: the land lock is still held", tt.name)
++		}
++		tt.clear()
++	}
++	if _, err := os.Stat(filepath.Join(f.marks, "commit")); err == nil {
++		t.Error("the script ran; want it never started")
++	}
++}
++
++// flowEndsAStrayScript settles a run whose record names a live script and a runner that is gone.
++func flowEndsAStrayScript(t *testing.T, f *actionFlow) {
++	f.release("deploy", `"done"`)
++	stray := exec.Command("sleep", "600")
++	proc.Detach(stray)
++	if err := stray.Start(); err != nil {
++		t.Fatalf("start the stray script: %v", err)
++	}
++	died := make(chan struct{})
++	go func() { _ = stray.Wait(); close(died) }()
++	t.Cleanup(func() { _ = stray.Process.Kill() })
++
++	launch := f.keeper.Launch
++	defer func() { f.keeper.Launch = launch }()
++	f.keeper.Launch = func(slug, runID string) error {
++		pid := stray.Process.Pid
++		started, _ := proc.StartTime(pid)
++		path := filepath.Join(runOf(f.hub.Location, slug, runID).Dir, "run.json")
++		f.ended <- nil
++		return state.WriteJSON(path, path+".lock", actionengine.RunRecord{
++			Runner: proc.TreeRecord{PID: pid, StartTime: "another start"},
++			Script: proc.TreeRecord{PID: pid, PGID: pid, StartTime: started},
++		})
++	}
++	if !f.start() {
++		t.Fatal("the action did not start")
++	}
++
++	action, ready := f.settle()
++
++	if statusOf(action) != boardengine.StatusFailed || !strings.Contains(action.ActionFailure, "without an outcome") || ready {
++		t.Errorf("settled as %q (%s), the waiting task ready = %t; want failed with no outcome and false", statusOf(action), action.ActionFailure, ready)
++	}
++	select {
++	case <-died:
++	case <-time.After(flowWait):
++		t.Error("the stray script still runs")
++	}
++}
++
++// flowFailures runs each script that fails.
++// The one that commits comes last, since it leaves the prime ahead of origin.
++func flowFailures(t *testing.T, f *actionFlow) {
++	for _, tt := range []struct{ script, want string }{
++		{"broken", "exited with code 3"},
++		{"slow", "ran past its timeout"},
++		{"commits", "moved the prime's HEAD"},
++	} {
++		f.release(tt.script, `"done"`)
++		if !f.start() {
++			t.Fatalf("%s: the action did not start", tt.script)
++		}
++
++		action, ready := f.settle()
++
++		if statusOf(action) != boardengine.StatusFailed || !strings.Contains(action.ActionFailure, tt.want) || ready {
++			t.Errorf("%s: settled as %q (%s), the waiting task ready = %t; want failed, a reason holding %q, and false", tt.script, statusOf(action), action.ActionFailure, ready, tt.want)
++		}
++		if strings.Contains(action.ActionFailure, f.hub.Location.HubPath) {
++			t.Errorf("%s: the reason %q holds the hub's path; want none of this machine's paths", tt.script, action.ActionFailure)
++		}
++		if f.start() {
++			t.Errorf("%s: the failed action started again by itself", tt.script)
++		}
++	}
++}
+diff --git a/internal/actioncli/cli.go b/internal/actioncli/cli.go
+new file mode 100644
+index 000000000..bedbd9505
+--- /dev/null
++++ b/internal/actioncli/cli.go
+@@ -0,0 +1,96 @@
++// cli.go builds the `lym action` group and its hidden runner verb.
++
++package actioncli
++
++import (
++	"context"
++	"io"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/runproc"
++)
++
++// The group and the verb a runner is started with.
++const (
++	groupName  = "action"
++	runnerVerb = "run"
++)
++
++// runnerWayForward ends a refusal of the runner verb.
++const runnerWayForward = "; way forward: leave the run to the prime's dobby, which settles it, and release the action again once it has"
++
++// Command returns the cobra command for `lym action`.
++func Command() *cobra.Command {
++	group := &cobra.Command{
++		Use:   groupName,
++		Short: "run the script of a board action (started by the prime's dobby)",
++		Long: `action holds the process that runs the script of a board action in the prime.
++The prime's dobby starts it, one at a time, once an action is released and what it
++waits on is done. File, release and follow an action with the lym board verbs; the
++scripts are those of action.scripts.`,
++		RunE: clihelp.GroupRunE,
++	}
++	group.AddCommand(runnerCommand())
++	return group
++}
++
++// runnerCommand builds the hidden verb that is the detached runner of one run.
++func runnerCommand() *cobra.Command {
++	return &cobra.Command{
++		Use:         runnerVerb + " <slug> <run-id>",
++		Short:       "run one started action's script in the prime and record how it ended",
++		Hidden:      true,
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
++		Long: `run is the detached runner of one run of an action's script, started by the
++prime's dobby, never by hand. It takes the land lock and then the parent lock of
++the prime's branch, brings the prime level with origin, runs the script and
++records the outcome beside the script's log. It writes no board: the dobby reads
++the outcome and settles the action. A run already claimed is refused, and a run
++the board no longer names ends without its script.`,
++		Args: cobra.ExactArgs(2),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			clihelp.SetExit(cmd.Context(), runRunner(cmd.Context(), cmd.OutOrStdout(), args[0], args[1]))
++			return nil
++		},
++	}
++}
++
++// runRunner runs the run runID of the action slug in this process and returns the exit code.
++func runRunner(ctx context.Context, out io.Writer, slug, runID string) int {
++	cwd, err := lymcwd.CwdFrom(ctx)
++	if err != nil {
++		return output.Err(out, err.Error()+runnerWayForward)
++	}
++	here, err := lymcwd.ResolveWithin(cwd)
++	if err != nil {
++		return output.Err(out, err.Error()+runnerWayForward)
++	}
++	prime, err := hubgeom.PrimeOfHub(here.HubPath)
++	if err != nil {
++		return output.Err(out, err.Error()+runnerWayForward)
++	}
++	processes, record := fabriclayout.RunProcDir(prime.HubPath), runproc.SelfRecord(runproc.RoleActionRunner)
++	if err := runproc.Register(processes, runproc.HubOwner, record); err != nil {
++		return output.Err(out, err.Error()+runnerWayForward)
++	}
++	defer func() {
++		if err := runproc.Remove(processes, runproc.HubOwner, record); err != nil {
++			logger.Warn("actioncli: the runner's process record was not removed", "action", slug, "error", err)
++		}
++	}()
++	leaveStarterScope(slug)
++	if err := hubRunner(prime, slug, runID).Execute(ctx); err != nil {
++		return output.Err(out, err.Error()+runnerWayForward)
++	}
++	return output.Ok(out, map[string]any{"action": slug, "run": runID})
++}
+diff --git a/internal/actioncli/doc.go b/internal/actioncli/doc.go
+new file mode 100644
+index 000000000..6334e1020
+--- /dev/null
++++ b/internal/actioncli/doc.go
+@@ -0,0 +1,9 @@
++// Package actioncli wires the runs of board actions to a real hub and builds the `lym action` group.
++//
++// The group holds one hidden verb, the process of a run's detached runner.
++// An operator or an orch files, releases and follows an action with the `lym board` verbs, never here.
++//
++// DobbyActions gives the prime's dobby what it starts and settles the hub's actions with.
++// The runner registers itself under the hub in the run-process registry.
++// It moves into a scope of its own, so neither the end nor the memory cap of the dobby that started it takes the script.
++package actioncli
+diff --git a/internal/actioncli/hub.go b/internal/actioncli/hub.go
+new file mode 100644
+index 000000000..73e951278
+--- /dev/null
++++ b/internal/actioncli/hub.go
+@@ -0,0 +1,200 @@
++// hub.go wires a runner and the prime's dobby's action step to the board, the locks and the prime of a real hub.
++
++package actioncli
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"sync/atomic"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/actionconfig"
++	"github.com/Knatte18/loomyard/internal/actionengine"
++	"github.com/Knatte18/loomyard/internal/battencli"
++	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fronttask"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tendercli"
++)
++
++// DobbyActions returns what the dobby of prime starts and settles the hub's actions with.
++func DobbyActions(prime *lymcwd.Location) dobbyengine.ActionDeps {
++	keeper := hubKeeper(prime, func(slug, runID string) error { return launchRunner(prime, slug, runID) })
++	return dobbyengine.ActionDeps{SettleRunning: keeper.SettleRunning, StartNext: keeper.StartNext}
++}
++
++// hubKeeper returns the keeper of the actions of prime's hub, which starts each runner through launch.
++func hubKeeper(prime *lymcwd.Location, launch func(slug, runID string) error) *actionengine.Keeper {
++	return &actionengine.Keeper{
++		HubDir:    prime.HubPath,
++		RunsDir:   runsDir(prime),
++		Read:      func() (actionengine.Reading, error) { return readBoard(prime) },
++		OpenBoard: func() (*boardengine.Board, error) { return boardengine.OpenHub(prime.HubPath) },
++		Launch:    launch,
++	}
++}
++
++// runsDir returns the directory of all the runs of prime's hub.
++func runsDir(prime *lymcwd.Location) string {
++	return fabriclayout.ActionRunsDir(prime.HubPath)
++}
++
++// readBoard reads what the start and the settling of an action rest on.
++func readBoard(prime *lymcwd.Location) (actionengine.Reading, error) {
++	boardDir := fabriclayout.BoardDir(prime.HubPath)
++	tasks, err := boardengine.ReadTasks(boardDir)
++	if err != nil {
++		return actionengine.Reading{}, fmt.Errorf("read the board: %w", err)
++	}
++	owners, err := boardengine.ReadOwners(boardDir)
++	if err != nil {
++		return actionengine.Reading{}, err
++	}
++	here, err := machinename.ReadIdentity()
++	if err != nil {
++		return actionengine.Reading{}, err
++	}
++	_, frontOpen := fronttask.OpenFront(tasks, "")
++	return actionengine.Reading{
++		Tasks: tasks, Dependencies: boardengine.DependenciesAt(boardDir, tasks), FrontOpen: frontOpen,
++		// Every adopt hold holds every slug but an adopt's fix task, which is never an action.
++		AdoptHolds: len(owners.Holds) > 0,
++		Machine:    here.Name,
++		IsHere:     func(machine string) bool { return !boardengine.OwnedElsewhere(machine, owners.Registry, here) },
++	}, nil
++}
++
++// hubRunner returns the runner of the run runID of the action slug over prime.
++func hubRunner(prime *lymcwd.Location, slug, runID string) actionengine.Runner {
++	pauseRecord := hubgeom.PauseGeometryAs(prime, true).RecordPath
++	process := proc.SelfRecord()
++	return actionengine.Runner{
++		Run: runOf(prime, slug, runID),
++		Waits: battenshed.PrimeWaits{
++			Name: groupName, Slug: slug,
++			Dirty:       func() ([]string, error) { return battencli.PrimeDirty(prime) },
++			TipOnOrigin: func(branch string) (bool, error) { return battencli.PrimeTipOnOrigin(prime, branch) },
++			PushTip:     func() error { return battencli.PushPrimeTip(prime) },
++			PauseRequested: func() (bool, error) {
++				coverage, err := pauserecord.ReadCoverage(pauseRecord, "", time.Now())
++				return coverage.Covered, err
++			},
++			PausedReason: func(what string) string { return "the hub was paused while the run waited for " + what },
++			Retry:        fmt.Sprintf("release the action %s again", slug),
++			Sleep:        sleep,
++			Now:          time.Now,
++		},
++		HoldJob: func() error {
++			// The job kills its members when its handle closes, this process included, so only the exit closes it.
++			_, err := proc.HoldNamedJob(scopeUnitPrefix + slug + "-" + runID)
++			return err
++		},
++		LandLock:  battencli.HubLock(battencli.LandLock(prime)),
++		PrimeLock: battencli.HubLock(battencli.PrimeRunLock(prime)),
++		ParentLocks: &parentlock.Store{
++			Dir:     parentlock.Dir(fabriclayout.BoltDir(prime.HubPath)),
++			Covered: func(slug string) bool { return pauseCovers(pauseRecord, slug) },
++		},
++		// The owner names no pair path, so a lookup of the lock a run in that pair holds never takes this record for it.
++		ParentOwner: parentlock.Owner{Slug: prime.WorktreeName, RunID: groupName + "-" + slug + "-" + runID, PID: process.PID, StartTime: process.StartTime},
++		Branch:      func() (string, error) { return battencli.PrimeBranch(prime) },
++		Head:        func() (string, error) { return battencli.PrimeHead(prime) },
++		Pull:        func(ctx context.Context) (string, error) { return pullPrime(ctx, prime, slug) },
++		Standing:    func() (actionengine.Standing, error) { return readStanding(prime, slug, runID) },
++		ScriptOf:    func(name string) (actionengine.Script, bool, error) { return configuredScript(prime, name) },
++		PrimeDir:    prime.WorktreePath(),
++		Env:         battencli.CommandEnv(os.Environ()),
++	}
++}
++
++// pullPrime pulls the prime for the entry slug, with its network calls under ctx.
++// A pause of the hub fails each of those calls at once instead of holding it,
++// and the pull's error then matches actionengine.ErrPullPaused.
++func pullPrime(ctx context.Context, prime *lymcwd.Location, slug string) (recordsStop string, err error) {
++	var held atomic.Bool
++	if gate, gated := tendercli.PassGate(prime, ""); gated {
++		gate.Sleep = func(context.Context, time.Duration) error {
++			held.Store(true)
++			return actionengine.ErrPullPaused
++		}
++		ctx = pauserecord.WithGate(ctx, gate)
++	}
++	recordsStop, err = battencli.PullPrime(ctx, prime, slug)
++	if err != nil && held.Load() {
++		err = fmt.Errorf("%w: %w", actionengine.ErrPullPaused, err)
++	}
++	return recordsStop, err
++}
++
++// pauseCovers reports whether the pause record at path covers slug.
++// A record that does not read covers nothing, so a broken file never stops the lock queue.
++func pauseCovers(path, slug string) bool {
++	coverage, err := pauserecord.ReadCoverage(path, slug, time.Now())
++	if err != nil {
++		logger.Warn("actioncli: the pause record does not read, so the parent lock's queue takes the run as uncovered", "slug", slug, "error", err)
++		return false
++	}
++	return coverage.Covered
++}
++
++// readStanding reads whether the run runID of the action slug may start its script.
++func readStanding(prime *lymcwd.Location, slug, runID string) (actionengine.Standing, error) {
++	boardDir := fabriclayout.BoardDir(prime.HubPath)
++	tasks, err := boardengine.ReadTasks(boardDir)
++	if err != nil {
++		return actionengine.Standing{}, err
++	}
++	owners, err := boardengine.ReadOwners(boardDir)
++	if err != nil {
++		return actionengine.Standing{}, err
++	}
++	_, moving, err := fabricengine.ReadMoveRecord(fabricengine.RecordsWorktreePath(prime, prime.WorktreeName))
++	if err != nil {
++		return actionengine.Standing{}, err
++	}
++	action, running := boardengine.RunningAction(tasks)
++	if !running || action.Slug != slug || action.ActionRun != runID {
++		return actionengine.Standing{Blocked: "the board no longer names this run"}, nil
++	}
++	standing := actionengine.Standing{Script: action.Script}
++	if front, open := fronttask.OpenFront(tasks, ""); open {
++		standing.Blocked = fmt.Sprintf("the front task %s is open in the prime", front.Slug)
++	} else if hold, held := owners.HoldOf(slug); held {
++		standing.Blocked = fmt.Sprintf("an adopt by the machine %q holds the hub", hold.Machine)
++	} else if moving {
++		// The pull leaves the code behind under an anchor change, and the change moves the paths the script runs in.
++		standing.Blocked = "an anchor change of the prime stands"
++	}
++	return standing, nil
++}
++
++// configuredScript returns the script name of the hub's config, and false when the config names none such.
++func configuredScript(prime *lymcwd.Location, name string) (actionengine.Script, bool, error) {
++	config, err := actionconfig.LoadConfig(fabricengine.ConfigDirs(prime))
++	if err != nil {
++		return actionengine.Script{}, false, err
++	}
++	script, configured := config.Scripts[name]
++	return actionengine.Script{Command: script.Command, Timeout: time.Duration(script.TimeoutMin) * time.Minute}, configured, nil
++}
++
++// sleep waits for d, or until ctx ends.
++func sleep(ctx context.Context, d time.Duration) {
++	timer := time.NewTimer(d)
++	defer timer.Stop()
++	select {
++	case <-ctx.Done():
++	case <-timer.C:
++	}
++}
+diff --git a/internal/actioncli/launch.go b/internal/actioncli/launch.go
+new file mode 100644
+index 000000000..bd45e6418
+--- /dev/null
++++ b/internal/actioncli/launch.go
+@@ -0,0 +1,81 @@
++// launch.go starts the detached runner of a run and moves a running one into a scope of its own.
++
++package actioncli
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/actionengine"
++	"github.com/Knatte18/loomyard/internal/battencli"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++)
++
++// scopeUnitPrefix starts the name of the scope a runner runs in; the runner's pid and ".scope" end it.
++const scopeUnitPrefix = "lym-action-"
++
++// launchRunner starts the detached runner of the run runID of the action slug in the prime.
++// The runner's output goes to the run's directory.
++// A test binary starts none, since it would run itself again.
++func launchRunner(prime *lymcwd.Location, slug, runID string) error {
++	if testing.Testing() {
++		return errors.New("an action's runner is not started under go test")
++	}
++	lym, err := selfexec.LymBinary()
++	if err != nil {
++		return fmt.Errorf("locate the lym executable: %w", err)
++	}
++	run := runOf(prime, slug, runID)
++	if err := os.MkdirAll(run.Dir, 0o755); err != nil {
++		return err
++	}
++	log, err := os.OpenFile(run.RunnerLog(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
++	if err != nil {
++		return err
++	}
++	defer log.Close()
++
++	command := exec.Command(lym, groupName, runnerVerb, slug, runID)
++	command.Dir = prime.AnchorPath()
++	command.Env = battencli.CommandEnv(os.Environ())
++	command.Stdout, command.Stderr = log, log
++	proc.Detach(command)
++	if err := command.Start(); err != nil {
++		return err
++	}
++	proc.Reap(command)
++	logger.Info("actioncli: started an action's runner", "exe", lym, "action", slug, "run", runID, "dir", command.Dir, "pid", command.Process.Pid, "log", run.RunnerLog())
++	return nil
++}
++
++// runOf returns the run runID of the action slug in the hub of prime.
++func runOf(prime *lymcwd.Location, slug, runID string) actionengine.Run {
++	return actionengine.RunOf(runsDir(prime), slug, runID)
++}
++
++// leaveStarterScope moves this process into a scope of its own with no memory cap.
++// A scope that does not start leaves the process where it runs, with the cause in the log.
++// A test binary stays in the scope that caps its test run.
++func leaveStarterScope(slug string) {
++	if testing.Testing() {
++		return
++	}
++	pid := os.Getpid()
++	unit := fmt.Sprintf("%s%d.scope", scopeUnitPrefix, pid)
++	logger.Info("actioncli: moving an action's runner into a scope of its own through busctl", "action", slug, "pid", pid, "scope", unit)
++	cgroup, err := proc.CapProcessMemory(pid, unit, 0)
++	switch {
++	case err == nil:
++		logger.Info("actioncli: the runner runs in a scope of its own", "action", slug, "cgroup", cgroup)
++	case errors.Is(err, proc.ErrNoUserBus) || errors.Is(err, errors.ErrUnsupported):
++		logger.Info("actioncli: the runner runs where it was started, since this host starts no scope", "action", slug, "cause", err)
++	default:
++		logger.Warn("actioncli: the runner runs where it was started, since its scope did not start", "action", slug, "error", err)
++	}
++}
+diff --git a/internal/actioncli/testmain_test.go b/internal/actioncli/testmain_test.go
+new file mode 100644
+index 000000000..aa1163d1a
+--- /dev/null
++++ b/internal/actioncli/testmain_test.go
+@@ -0,0 +1,17 @@
++// testmain_test.go runs the package's tests under the hermetic git environment and testmain.Main.
++// So no test reaches the operator's gitconfig, and every temp file lives in the process run directory.
++
++package actioncli
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
++)
++
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(testmain.Main(m))
++}
+diff --git a/internal/actionengine/doc.go b/internal/actionengine/doc.go
+new file mode 100644
+index 000000000..1ee50154a
+--- /dev/null
++++ b/internal/actionengine/doc.go
+@@ -0,0 +1,23 @@
++// Package actionengine runs the script of a board action in the prime and settles the action by how that run ended.
++//
++// A run has two sides, and they share only the run's directory in the hub's scratch tree.
++//
++// The Runner is the side of the detached process that lives as long as the run.
++// It claims the run and takes the land lock and then the parent lock of the prime's branch.
++// It brings the prime level with origin, runs the script and records the outcome.
++// It holds both locks until the outcome is recorded, so no landing moves the prime while the script runs.
++// The run record is the only state it writes: it writes no board and sends no mail.
++//
++// The Keeper is the side of the one process that starts and settles the hub's actions.
++// It starts the action released first among the ready ones, and never two at once.
++// It starts none while a front task is open in the prime or an adopt hold stands.
++// It settles the running action from the run record:
++//
++//   - A recorded outcome settles the action, whether or not the runner still lives.
++//   - A runner that is gone, or that never claimed its run, settles it as failed.
++//     What is left of the script is ended first.
++//   - A run started on another machine settles as failed, since its record is not here.
++//
++// Nothing here starts a failed run again.
++// An action goes back among the released ones only when its script never started.
++package actionengine
+diff --git a/internal/actionengine/keeper.go b/internal/actionengine/keeper.go
+new file mode 100644
+index 000000000..8e60eb90c
+--- /dev/null
++++ b/internal/actionengine/keeper.go
+@@ -0,0 +1,191 @@
++// keeper.go implements the side that starts the hub's actions and settles the running one from its run record.
++
++package actionengine
++
++import (
++	"errors"
++	"fmt"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// claimBound is how long a started runner has to claim its run before it counts as gone.
++const claimBound = time.Minute
++
++// boardReasonLength caps how many characters of a failure the board keeps.
++const boardReasonLength = 400
++
++// Reading is what one step reads of the hub's board.
++type Reading struct {
++	Tasks        []boardengine.Task
++	Dependencies boardengine.Dependencies
++	// FrontOpen reports a front task open in the prime, which holds every start.
++	FrontOpen bool
++	// AdoptHolds reports a standing adopt hold, which holds every start.
++	AdoptHolds bool
++	// Machine is this machine's name.
++	Machine string
++	// IsHere reports whether a recorded machine name means this machine.
++	IsHere func(machine string) bool
++}
++
++// Keeper starts and settles the actions of one hub.
++// It is not safe for concurrent use, and every exported field must be set.
++type Keeper struct {
++	// HubDir is the hub's directory, which a reason kept on the board leaves out of its paths.
++	HubDir string
++	// RunsDir is the directory of all the hub's runs.
++	RunsDir string
++	Read    func() (Reading, error)
++	// OpenBoard opens the board the start and the settling are written to.
++	OpenBoard func() (*boardengine.Board, error)
++	// Launch starts the detached runner of a run.
++	Launch func(slug, runID string) error
++
++	// unclaimedRun is the running action's run while no runner has claimed it, and unclaimedSince when that was first seen.
++	unclaimedRun   string
++	unclaimedSince time.Time
++}
++
++// SettleRunning settles the running action once its run has ended.
++// It returns a line that says what it settled, empty when nothing was.
++func (k *Keeper) SettleRunning(now time.Time) (string, error) {
++	reading, err := k.Read()
++	if err != nil {
++		return "", err
++	}
++	action, running := boardengine.RunningAction(reading.Tasks)
++	if !running {
++		return "", nil
++	}
++	outcome, ended, err := k.outcomeOf(action, reading, now)
++	if err != nil || !ended {
++		return "", err
++	}
++	return k.settle(action.Slug, action.ActionRun, outcome)
++}
++
++// outcomeOf returns how the run of the running action ended, and false while it goes on.
++// It ends what is left of the script of a dead runner.
++func (k *Keeper) outcomeOf(action boardengine.Task, reading Reading, now time.Time) (boardengine.ActionOutcome, bool, error) {
++	if !reading.IsHere(action.ActionMachine) {
++		return boardengine.ActionOutcome{
++			Status:  boardengine.StatusFailed,
++			Failure: fmt.Sprintf("the outcome is unknown here: the run started on the machine %q", action.ActionMachine),
++		}, true, nil
++	}
++	seen, err := RunOf(k.RunsDir, action.Slug, action.ActionRun).observe()
++	if err != nil {
++		return boardengine.ActionOutcome{}, false, fmt.Errorf("read the run record of the action %s: %w", action.Slug, err)
++	}
++	outcome, ended := judge(seen, k.unclaimedFor(action.ActionRun, seen, now))
++	if ended && seen.Result == "" && seen.Script.PID != 0 {
++		killed, err := proc.KillTree(seen.Script)
++		if err != nil {
++			return boardengine.ActionOutcome{}, false, fmt.Errorf("end the script the dead runner of the action %s left: %w", action.Slug, err)
++		}
++		if killed {
++			logger.Info("actionengine: ended the script a dead runner left", "action", action.Slug, "pgid", seen.Script.PGID)
++		}
++	}
++	return outcome, ended, nil
++}
++
++// unclaimedFor returns how long the run runID has been seen with no runner, zero once one claimed it.
++func (k *Keeper) unclaimedFor(runID string, seen observation, now time.Time) time.Duration {
++	if seen.Runner.PID != 0 {
++		return 0
++	}
++	if k.unclaimedRun != runID {
++		k.unclaimedRun, k.unclaimedSince = runID, now
++	}
++	return now.Sub(k.unclaimedSince)
++}
++
++// judge returns how a run ended, and false while it goes on.
++// unclaimed is how long the run has been seen with no runner.
++func judge(seen observation, unclaimed time.Duration) (boardengine.ActionOutcome, bool) {
++	switch seen.Result {
++	case ResultDone:
++		return boardengine.ActionOutcome{Status: boardengine.StatusDone, Commit: seen.Commit}, true
++	case ResultNotStarted:
++		return boardengine.ActionOutcome{}, true
++	case "":
++		if seen.runnerLives || (seen.Runner.PID == 0 && unclaimed < claimBound) {
++			return boardengine.ActionOutcome{}, false
++		}
++		return boardengine.ActionOutcome{Status: boardengine.StatusFailed, Commit: seen.Commit, Failure: "the runner ended without an outcome"}, true
++	default:
++		return boardengine.ActionOutcome{Status: boardengine.StatusFailed, Commit: seen.Commit, Failure: seen.Reason}, true
++	}
++}
++
++// settle writes outcome on the action slug while it still runs runID, and returns the line that says so.
++func (k *Keeper) settle(slug, runID string, outcome boardengine.ActionOutcome) (string, error) {
++	outcome.Failure = k.boardReason(outcome.Failure)
++	board, err := k.OpenBoard()
++	if err != nil {
++		return "", err
++	}
++	settled, err := board.SettleAction(slug, runID, outcome)
++	if err != nil || !settled {
++		return "", err
++	}
++	switch outcome.Status {
++	case boardengine.StatusDone:
++		return fmt.Sprintf("action %s done at %s", slug, outcome.Commit), nil
++	case boardengine.StatusFailed:
++		return fmt.Sprintf("action %s failed: %s", slug, outcome.Failure), nil
++	}
++	return fmt.Sprintf("action %s did not start its script and is released again", slug), nil
++}
++
++// boardReason returns reason as the board keeps it: on one line, with no path of this machine, and of bounded length.
++func (k *Keeper) boardReason(reason string) string {
++	reason = strings.ReplaceAll(reason, k.HubDir+"/", "")
++	reason = strings.ReplaceAll(reason, k.HubDir+`\`, "")
++	reason = strings.Join(strings.Fields(reason), " ")
++	if characters := []rune(reason); len(characters) > boardReasonLength {
++		reason = string(characters[:boardReasonLength]) + " …"
++	}
++	return reason
++}
++
++// StartNext starts the action to run next, unless none is ready or one runs.
++// It returns a line that says what it did with that action, empty when there was none.
++func (k *Keeper) StartNext(now time.Time) (string, error) {
++	reading, err := k.Read()
++	if err != nil {
++		return "", err
++	}
++	// The write picks the action again under the board's lock; this read spares a step with nothing to start that lock.
++	if _, ready := boardengine.NextAction(reading.Tasks, reading.Dependencies); !ready || reading.FrontOpen || reading.AdoptHolds {
++		return "", nil
++	}
++	board, err := k.OpenBoard()
++	if err != nil {
++		return "", err
++	}
++	runID := now.UTC().Format("20060102-150405.000000000")
++	action, written, err := board.StartNextAction(runID, reading.Machine)
++	if err != nil || !written {
++		return "", err
++	}
++	switch *action.Status {
++	case boardengine.StatusFailed:
++		return fmt.Sprintf("action %s failed: %s", action.Slug, action.ActionFailure), nil
++	case boardengine.StatusDraft:
++		return fmt.Sprintf("action %s is a draft again, since only the operator releases its script %s", action.Slug, action.Script), nil
++	}
++	if launchErr := k.Launch(action.Slug, runID); launchErr != nil {
++		line, err := k.settle(action.Slug, runID, boardengine.ActionOutcome{
++			Status: boardengine.StatusFailed, Failure: "the runner did not start; the lym log of the machine names the cause",
++		})
++		return line, errors.Join(fmt.Errorf("start the runner of the action %s: %w", action.Slug, launchErr), err)
++	}
++	return fmt.Sprintf("action %s started as the run %s", action.Slug, runID), nil
++}
+diff --git a/internal/actionengine/keeper_test.go b/internal/actionengine/keeper_test.go
+new file mode 100644
+index 000000000..a9adceaa4
+--- /dev/null
++++ b/internal/actionengine/keeper_test.go
+@@ -0,0 +1,98 @@
++// keeper_test.go pins how the running action settles from each state its run's record can be in.
++// The records are written as files, so a record of another build is read as this one reads it.
++
++package actionengine_test
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/actionengine"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestSettleRunning_SettlesFromTheRunRecord(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	self := proc.SelfRecord()
++	live := fmt.Sprintf(`"runner":{"pid":%d,"start_time":%q}`, self.PID, self.StartTime)
++	dead := fmt.Sprintf(`"runner":{"pid":%d,"start_time":"another start"}`, self.PID)
++	tests := []struct {
++		name string
++		// record is the run's record, empty for none; HUB stands for the hub's directory.
++		record  string
++		machine string
++		// waited is how long after the first look the second one comes.
++		waited                 time.Duration
++		status, commit, reason string
++	}{
++		{name: "RecordedSuccessWinsOverADeadRunner", record: `{` + dead + `,"commit":"c1","result":"done"}`, status: "done", commit: "c1"},
++		{name: "UnknownKeyIsIgnored", record: `{` + live + `,"commit":"c1","result":"done","added_later":{"x":1}}`, status: "done", commit: "c1"},
++		{name: "FailureKeepsItsReasonWithoutTheHubsPath", record: `{` + dead + `,"commit":"c1","result":"failed","reason":"exit 3; its output is in HUB/x/script.log"}`,
++			status: "failed", commit: "c1", reason: "exit 3; its output is in x/script.log"},
++		{name: "NotStartedReleasesTheActionAgain", record: `{` + dead + `,"result":"not_started","reason":"paused"}`, status: ""},
++		{name: "LiveRunnerRunsOn", record: `{` + live + `}`, waited: time.Hour, status: "running"},
++		{name: "DeadRunnerWithNoOutcomeFails", record: `{` + dead + `,"commit":"c1"}`, status: "failed", commit: "c1", reason: "the runner ended without an outcome"},
++		{name: "UnclaimedRunIsGivenItsMinute", waited: 59 * time.Second, status: "running"},
++		{name: "RunUnclaimedForAMinuteFails", waited: time.Minute, status: "failed", reason: "the runner ended without an outcome"},
++		{name: "RunOfAnotherMachineFailsNamingIt", record: `{` + live + `}`, machine: "elsewhere", status: "failed", reason: `the outcome is unknown here: the run started on the machine "elsewhere"`},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			hub, boardDir := t.TempDir(), t.TempDir()
++			machine := tt.machine
++			if machine == "" {
++				machine = "here"
++			}
++			boardkit.WriteBoard(t, boardDir, `{"id":1,"handle":"A1","slug":"ship","title":"Ship","kind":"action","labels":[],"issues":[],"script":"deploy",`+
++				`"status":"running","action_run":"r1","action_machine":"`+machine+`"}`)
++			if tt.record != "" {
++				run := filepath.Join(hub, "runs", "ship", "r1")
++				if err := os.MkdirAll(run, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				record := strings.ReplaceAll(tt.record, "HUB", filepath.ToSlash(hub))
++				if err := os.WriteFile(filepath.Join(run, "run.json"), []byte(record), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			keeper := &actionengine.Keeper{
++				HubDir: filepath.ToSlash(hub), RunsDir: filepath.Join(hub, "runs"),
++				Read: func() (actionengine.Reading, error) {
++					tasks, err := boardengine.ReadTasks(boardDir)
++					return actionengine.Reading{Tasks: tasks, Machine: "here", IsHere: func(name string) bool { return name == "here" }}, err
++				},
++				OpenBoard: func() (*boardengine.Board, error) {
++					return boardengine.New(boardengine.Config{Path: boardDir, Readme: "README.md", DesignPrefix: "design-", SkipGit: true}), nil
++				},
++			}
++
++			start := time.Date(2026, 12, 24, 9, 0, 0, 0, time.UTC)
++			for _, at := range []time.Time{start, start.Add(tt.waited)} {
++				if _, err := keeper.SettleRunning(at); err != nil {
++					t.Fatalf("SettleRunning(%s) error = %v; want nil", at.Format(time.TimeOnly), err)
++				}
++			}
++
++			tasks, err := boardengine.ReadTasks(boardDir)
++			if err != nil {
++				t.Fatal(err)
++			}
++			got, status := tasks[0], ""
++			if got.Status != nil {
++				status = *got.Status
++			}
++			if status != tt.status || got.ActionCommit != tt.commit || got.ActionFailure != tt.reason {
++				t.Errorf("settled as %q at %q, failure %q; want %q at %q, failure %q", status, got.ActionCommit, got.ActionFailure, tt.status, tt.commit, tt.reason)
++			}
++		})
++	}
++}
+diff --git a/internal/actionengine/record.go b/internal/actionengine/record.go
+new file mode 100644
+index 000000000..cf82ee677
+--- /dev/null
++++ b/internal/actionengine/record.go
+@@ -0,0 +1,138 @@
++// record.go defines the directory and the record of one run of an action's script.
++// It holds the claim of a run and the read that tells a live runner from a dead one.
++
++package actionengine
++
++import (
++	"fmt"
++	"path/filepath"
++	"strconv"
++
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// The files of a run's directory.
++const (
++	recordFileName = "run.json"
++	scriptLogName  = "script.log"
++	runnerLogName  = "runner.log"
++)
++
++// Result is how a run ended; the empty one stands for a run with no recorded outcome.
++type Result string
++
++// The results a runner records.
++const (
++	// ResultDone is a script that succeeded.
++	ResultDone Result = "done"
++	// ResultFailed is a run that failed at a step its reason names.
++	ResultFailed Result = "failed"
++	// ResultNotStarted is a run that gave way before its script started.
++	ResultNotStarted Result = "not_started"
++)
++
++// RunRecord is what a runner tells of its run.
++type RunRecord struct {
++	// Runner is the process that claimed the run, zero while none has.
++	Runner proc.TreeRecord `json:"runner,omitzero"`
++	// Script is the process tree of the script, zero until it started.
++	Script proc.TreeRecord `json:"script,omitzero"`
++	// Commit is the prime's HEAD the script ran at, empty until it was read.
++	Commit string `json:"commit,omitempty"`
++	Result Result `json:"result,omitempty"`
++	// Reason says why the run did not succeed.
++	Reason string `json:"reason,omitempty"`
++}
++
++// Run is the directory of one run.
++type Run struct {
++	Dir string
++}
++
++// RunOf returns the run runID of the action slug under runsDir, the directory of all the hub's runs.
++func RunOf(runsDir, slug, runID string) Run {
++	return Run{Dir: filepath.Join(runsDir, slug, runID)}
++}
++
++// path returns the path of the run's file name.
++func (r Run) path(name string) string {
++	return filepath.Join(r.Dir, name)
++}
++
++// RunnerLog returns the path of the file that holds the runner's own output.
++func (r Run) RunnerLog() string {
++	return r.path(runnerLogName)
++}
++
++// read returns the run's record, the zero record when there is none.
++func (r Run) read() (RunRecord, error) {
++	path := r.path(recordFileName)
++	record, _, err := state.ReadJSON[RunRecord](path, path+".lock")
++	return record, err
++}
++
++// update changes the run's record under its lock, creating both.
++func (r Run) update(change func(*RunRecord) error) error {
++	path := r.path(recordFileName)
++	return state.UpdateJSON(path, path+".lock", func(record RunRecord, _ bool) (RunRecord, error) {
++		err := change(&record)
++		return record, err
++	})
++}
++
++// claim records the calling process as the run's one runner.
++func (r Run) claim() error {
++	self := proc.SelfRecord()
++	self.StartTime, _ = startReading(self.PID)
++	return r.update(func(record *RunRecord) error {
++		if record.Runner.PID != 0 {
++			return fmt.Errorf("the run is already claimed by the process %d; way forward: leave the run to that process, and release the action again once it has settled", record.Runner.PID)
++		}
++		record.Runner = self
++		return nil
++	})
++}
++
++// observation is one look at a run: its record and whether its runner counted as live when the record was read.
++type observation struct {
++	RunRecord
++	runnerLives bool
++}
++
++// observe looks at the run.
++func (r Run) observe() (observation, error) {
++	record, err := r.read()
++	if err != nil {
++		return observation{}, err
++	}
++	// The liveness comes before the read of the outcome:
++	// the other way round, a runner that records its outcome and exits in between would read as dead with none.
++	// A runner that only the second read names claimed the run just now, so it counts as live until the next look.
++	first := record.Runner
++	lives := runnerLives(first)
++	record, err = r.read()
++	return observation{RunRecord: record, runnerLives: lives || record.Runner.PID != first.PID}, err
++}
++
++// runnerLives reports whether the process runner still runs, and not a later one under the same id.
++func runnerLives(runner proc.TreeRecord) bool {
++	if runner.PID == 0 || !proc.IsRunning(runner.PID) {
++		return false
++	}
++	started, _ := startReading(runner.PID)
++	return started == runner.StartTime
++}
++
++// startReading returns a reading of when the process pid started that no later process under that id shares.
++func startReading(pid int) (string, bool) {
++	if started, ok := proc.StartTime(pid); ok {
++		return started, true
++	}
++	// Windows has no start time in ticks, only the creation time.
++	created, ok := proc.CreationTime(pid)
++	if !ok {
++		return "", false
++	}
++	return strconv.FormatInt(created.UnixNano(), 10), true
++}
+diff --git a/internal/actionengine/runner.go b/internal/actionengine/runner.go
+new file mode 100644
+index 000000000..5fd8d1bb3
+--- /dev/null
++++ b/internal/actionengine/runner.go
+@@ -0,0 +1,316 @@
++// runner.go implements the detached side of a run: the locks, the level prime, the script and the recorded outcome.
++
++package actionengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/verifyrun"
++)
++
++// ErrPullPaused marks the error of a pull that a pause of the hub ended.
++var ErrPullPaused = errors.New("a pause of the hub stands")
++
++// Script is the command of an action, as the hub's config holds it.
++type Script struct {
++	Command string
++	// Timeout is how long the command may run, above zero.
++	Timeout time.Duration
++}
++
++// Standing is what the board and the hub say of a run right before its script starts.
++type Standing struct {
++	// Script is the name of the script the action runs.
++	Script string
++	// Blocked says why the script must not start now, empty when it may.
++	Blocked string
++}
++
++// Runner runs one action's script in the prime; every field must be set.
++type Runner struct {
++	Run Run
++	// Waits holds the reads and the wording of the waits for a lock, a clean prime and a pushed tip.
++	Waits battenshed.PrimeWaits
++	// HoldJob ties every process of the run to this one until it exits, where the system needs a job for that.
++	HoldJob func() error
++	// LandLock keeps every landing out, and PrimeLock keeps the hub's worktree changes out during the pull.
++	LandLock, PrimeLock battenshed.PrimeLock
++	// ParentLocks holds the parent lock of the prime's branch, which the run takes as ParentOwner.
++	ParentLocks *parentlock.Store
++	ParentOwner parentlock.Owner
++	// Branch and Head read the prime's branch and HEAD.
++	Branch, Head func() (string, error)
++	// Pull brings the prime level with origin; a recordsStop says why the records side alone did not follow.
++	// It must give up when ctx ends, and start no network call while a pause stands.
++	// The error of a call a pause kept it from matches ErrPullPaused.
++	Pull func(ctx context.Context) (recordsStop string, err error)
++	// Standing reads whether the script may still start.
++	Standing func() (Standing, error)
++	// ScriptOf returns the script called name, and false when the config names none.
++	ScriptOf func(name string) (Script, bool, error)
++	// PrimeDir is the directory the script runs in, and Env its whole environment.
++	PrimeDir string
++	Env      []string
++}
++
++// ending is how a step ended the run; the zero ending lets the run go on.
++type ending struct {
++	result Result
++	reason string
++}
++
++// failed returns the ending of a run that failed for the formatted reason.
++func failed(format string, args ...any) ending {
++	return ending{result: ResultFailed, reason: fmt.Sprintf(format, args...)}
++}
++
++// notStarted returns the ending of a run that gives way for reason.
++func notStarted(reason string) ending {
++	return ending{result: ResultNotStarted, reason: reason}
++}
++
++// waitEnding returns the ending the three results of a wait stand for.
++func waitEnding(reason string, paused bool, err error) ending {
++	switch {
++	case err != nil:
++		return failed("%s", err.Error())
++	case paused:
++		return notStarted(reason)
++	case reason != "":
++		return failed("%s", reason)
++	}
++	return ending{}
++}
++
++// attempt is the state of a run between its steps.
++type attempt struct {
++	Runner
++	branch, commit string
++	script         Script
++	// held frees what the run holds, in the order it was taken.
++	held []func() error
++}
++
++// Execute claims the run, runs the script under the locks and records the outcome.
++// Its error is only a run that could not be claimed or an outcome that could not be recorded.
++func (r Runner) Execute(ctx context.Context) error {
++	if err := r.Run.claim(); err != nil {
++		return err
++	}
++	a := &attempt{Runner: r}
++	defer a.free()
++	end := a.steps(ctx)
++	if end.result == ResultNotStarted {
++		a.free()
++	}
++	logger.Info("actionengine: an action's run ended", "action", r.Waits.Slug, "run", r.Run.Dir, "result", end.result, "reason", end.reason, "commit", a.commit)
++	return r.Run.update(func(record *RunRecord) error {
++		record.Result, record.Reason = end.result, end.reason
++		return nil
++	})
++}
++
++// steps takes the run's steps in order and returns the ending of the first that ends it.
++func (a *attempt) steps(ctx context.Context) ending {
++	for _, step := range []func(context.Context) ending{
++		a.holdJob, a.takeLandLock, a.takeParentLock, a.levelPrime, a.confirmStart, a.runScript,
++	} {
++		if end := step(ctx); end.result != "" {
++			return end
++		}
++	}
++	return ending{result: ResultDone}
++}
++
++// free frees everything the run holds, the last taken first, and may be called again.
++func (a *attempt) free() {
++	for _, release := range slices.Backward(a.held) {
++		if err := release(); err != nil {
++			logger.Warn("actionengine: a lock of an action's run was not released; it ends with the runner", "action", a.Waits.Slug, "error", err)
++		}
++	}
++	a.held = nil
++}
++
++func (a *attempt) holdJob(context.Context) ending {
++	if err := a.HoldJob(); err != nil {
++		return failed("the run's job object was refused: %s", err.Error())
++	}
++	return ending{}
++}
++
++func (a *attempt) takeLandLock(ctx context.Context) ending {
++	release, reason, paused, err := a.Waits.Lock(ctx, a.LandLock, "land lock", 0)
++	if release != nil {
++		a.held = append(a.held, release)
++	}
++	return waitEnding(reason, paused, err)
++}
++
++// takeParentLock queues for the parent lock of the prime's branch.
++func (a *attempt) takeParentLock(ctx context.Context) ending {
++	branch, err := a.Branch()
++	if err != nil {
++		return failed("read the prime's branch: %s", err.Error())
++	}
++	a.branch = branch
++	var pauseErr error
++	_, err = a.ParentLocks.Acquire(ctx, branch, a.ParentOwner, parentlock.Waiter{
++		OnWait: func(holder parentlock.Record) {
++			logger.Info("actionengine: an action's run waits for the parent lock", "action", a.Waits.Slug, "branch", branch, "holder", holder.Owner.Slug)
++		},
++		Paused: func() bool {
++			var paused bool
++			paused, pauseErr = a.Waits.PauseRequested()
++			return paused || pauseErr != nil
++		},
++		Sleep: func(ctx context.Context, d time.Duration) error {
++			a.Waits.Sleep(ctx, d)
++			return ctx.Err()
++		},
++		Now: a.Waits.Now,
++	})
++	switch {
++	case pauseErr != nil:
++		return failed("parent lock failed: read the pause flag: %s", pauseErr.Error())
++	case errors.Is(err, parentlock.ErrPaused):
++		return notStarted(a.Waits.PausedReason("the parent lock of " + branch))
++	case err != nil:
++		return failed("parent lock failed: %s", err.Error())
++	}
++	a.held = append(a.held, func() error {
++		_, err := a.ParentLocks.Release(branch, a.ParentOwner)
++		return err
++	})
++	return ending{}
++}
++
++// levelPrime waits for a clean prime, pulls it and waits until origin holds its tip.
++func (a *attempt) levelPrime(ctx context.Context) ending {
++	if end := waitEnding(a.Waits.CleanPrime(ctx)); end.result != "" {
++		return end
++	}
++	if end := a.pull(ctx); end.result != "" {
++		return end
++	}
++	return waitEnding(a.Waits.TipLanded(ctx, a.branch))
++}
++
++// pull pulls the prime under the prime lock, which it holds no longer than the pull.
++func (a *attempt) pull(ctx context.Context) ending {
++	release, reason, paused, err := a.Waits.Lock(ctx, a.PrimeLock, "prime lock", battenshed.PrimeWaitBound)
++	if release == nil {
++		return waitEnding(reason, paused, err)
++	}
++	defer func() {
++		if err := release(); err != nil {
++			logger.Warn("actionengine: the prime lock of an action's run was not released; it ends with the runner", "action", a.Waits.Slug, "error", err)
++		}
++	}()
++	pausedBefore, err := a.Waits.PauseRequested()
++	if err != nil {
++		return failed("read the pause flag before the pull: %s", err.Error())
++	}
++	if pausedBefore {
++		return notStarted(a.Waits.PausedReason("the pull of the prime"))
++	}
++	pullCtx, cancel := context.WithTimeout(ctx, battenshed.PrimeWaitBound)
++	defer cancel()
++	recordsStop, err := a.Pull(pullCtx)
++	if err != nil {
++		paused, pauseErr := a.Waits.PauseRequested()
++		switch {
++		case pauseErr != nil:
++			return failed("read the pause flag after the failed pull: %s; the pull: %s", pauseErr.Error(), err.Error())
++		case paused || errors.Is(err, ErrPullPaused):
++			return notStarted(a.Waits.PausedReason("the pull of the prime"))
++		case ctx.Err() == nil && pullCtx.Err() != nil:
++			return failed("the pull of the prime was not done after %s; way forward: mend the connection to origin, then %s", battenshed.PrimeWaitBound, a.Waits.Retry)
++		}
++		return failed("the pull of the prime was refused: %s", err.Error())
++	}
++	if recordsStop != "" {
++		logger.Warn("actionengine: the prime's records did not follow the pull; the script needs only its code", "action", a.Waits.Slug, "cause", recordsStop)
++	}
++	return ending{}
++}
++
++// confirmStart reads, under both locks, whether the script may still start, and which commit and command it runs.
++func (a *attempt) confirmStart(context.Context) ending {
++	standing, err := a.Standing()
++	if err != nil {
++		return failed("read the board before the script: %s", err.Error())
++	}
++	if standing.Blocked != "" {
++		return notStarted(standing.Blocked)
++	}
++	script, configured, err := a.ScriptOf(standing.Script)
++	if err != nil {
++		return failed("read the script's settings: %s", err.Error())
++	}
++	if !configured {
++		return failed("%s", boardengine.ScriptGoneFailure(standing.Script))
++	}
++	a.script = script
++	if a.commit, err = a.Head(); err != nil {
++		return failed("read the prime's HEAD before the script: %s", err.Error())
++	}
++	if err := a.Run.update(func(record *RunRecord) error { record.Commit = a.commit; return nil }); err != nil {
++		return failed("record the commit the script runs at: %s", err.Error())
++	}
++	paused, err := a.Waits.PauseRequested()
++	if err != nil {
++		return failed("read the pause flag before the script: %s", err.Error())
++	}
++	if paused {
++		return notStarted(a.Waits.PausedReason("the script's start"))
++	}
++	return ending{}
++}
++
++// runScript runs the script and judges how it ended and whether it moved the prime's HEAD.
++func (a *attempt) runScript(ctx context.Context) ending {
++	logPath := a.Run.path(scriptLogName)
++	output, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
++	if err != nil {
++		return failed("open the script's log: %s", err.Error())
++	}
++	defer output.Close()
++
++	scriptCtx, cancel := context.WithTimeout(ctx, a.script.Timeout)
++	defer cancel()
++	logger.Info("actionengine: running an action's script", "action", a.Waits.Slug, "command", a.script.Command, "dir", a.PrimeDir, "commit", a.commit, "log", logPath)
++	exitCode, err := verifyrun.RunTied(scriptCtx, a.script.Command, a.PrimeDir, a.Env, output, func(tree proc.TreeRecord) {
++		if err := a.Run.update(func(record *RunRecord) error { record.Script = tree; return nil }); err != nil {
++			logger.Warn("actionengine: the script's process was not recorded, so nothing can end it once the runner is gone", "action", a.Waits.Slug, "pid", tree.PID, "error", err)
++		}
++	})
++	switch {
++	case ctx.Err() != nil:
++		return failed("the runner was ended while the script ran; its output is in %s", logPath)
++	case errors.Is(err, context.DeadlineExceeded):
++		return failed("the script ran past its timeout of %s and was ended; its output is in %s", a.script.Timeout, logPath)
++	case err != nil:
++		return failed("the script's shell did not start: %s", err.Error())
++	case exitCode != 0:
++		return failed("the script exited with code %d; its output is in %s", exitCode, logPath)
++	}
++	head, err := a.Head()
++	if err != nil {
++		return failed("read the prime's HEAD after the script: %s", err.Error())
++	}
++	if head != a.commit {
++		return failed("the script moved the prime's HEAD from %s to %s; its output is in %s", a.commit, head, logPath)
++	}
++	return ending{}
++}
+diff --git a/internal/actionengine/testmain_test.go b/internal/actionengine/testmain_test.go
+new file mode 100644
+index 000000000..2d02dca62
+--- /dev/null
++++ b/internal/actionengine/testmain_test.go
+@@ -0,0 +1,16 @@
++// testmain_test.go runs the package's tests under testmain.Main, so every temp file lives in the process run directory.
++
++package actionengine_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
++)
++
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(testmain.Main(m))
++}
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index a3eafda99..93ebd7890 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -13,28 +13,22 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+-	"strings"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/friction"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+-	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+-	"github.com/Knatte18/loomyard/internal/pushledger"
+-	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/shedtransient"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+@@ -55,7 +49,6 @@ func pauseRequested(location *lymcwd.Location, slug string) func() (bool, error)
+ // landDeps returns the Land row's seams over the prime location and the task worktree locator.
+ // The prime pull goes out under the context network returns at the call.
+ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd.Location, error), network func() context.Context) battenshed.LandDeps {
+-	landLockPath := LandLock(location)
+ 	return battenshed.LandDeps{
+ 		ChildLanded: func() (bool, error) {
+ 			taskLocation, err := locateTask()
+@@ -78,48 +71,9 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 			}
+ 			return origin.ParentBranch, nil
+ 		},
+-		PrimeBranch: func() (string, error) {
+-			fab, err := fabricengine.Open(location)
+-			if err != nil {
+-				return "", err
+-			}
+-			return fab.CurrentBranch()
+-		},
+-		// PrimeDirty keeps only the paths under the prime's code worktree:
+-		// the records side is pulled non-fatally by fabric's pull, and its run records change under every batten.
+-		PrimeDirty: func() ([]string, error) {
+-			fab, err := fabricengine.Open(location)
+-			if err != nil {
+-				return nil, err
+-			}
+-			paths, err := fab.DirtyPaths()
+-			if err != nil {
+-				return nil, err
+-			}
+-			codeRoot := location.WorktreePath() + string(filepath.Separator)
+-			var dirty []string
+-			for _, path := range paths {
+-				if strings.HasPrefix(path, codeRoot) {
+-					dirty = append(dirty, path)
+-				}
+-			}
+-			return dirty, nil
+-		},
+-		Pull: func(ctx context.Context) (string, error) {
+-			fab, err := fabricengine.Open(location)
+-			if err != nil {
+-				return "", err
+-			}
+-			options := fabricengine.EnvSyncOptions()
+-			options.Context = network()
+-			res, err := fab.Pull(options)
+-			logger.Info("battencli: land pull", "slug", slug, "mutations", res.Mutated())
+-			recordsStop, pullErr := pullStopOutcome(err)
+-			if shedtransient.Class(pullErr) == shedengine.TransientGitTransport {
+-				pullErr = shedengine.MarkTransient(shedengine.TransientGitTransport, pullErr)
+-			}
+-			return recordsStop, pullErr
+-		},
++		PrimeBranch: func() (string, error) { return PrimeBranch(location) },
++		PrimeDirty:  func() ([]string, error) { return PrimeDirty(location) },
++		Pull:        func(context.Context) (string, error) { return PullPrime(network(), location, slug) },
+ 		Landing: func() (battenshed.LandingSettings, error) {
+ 			cfg, err := landingshed.LoadConfig(fabricengine.ConfigDirs(location), "landing")
+ 			if err != nil {
+@@ -130,29 +84,8 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 		RunDeploy: func(ctx context.Context, command, logPath string, timeout time.Duration) (battenshed.DeployResult, error) {
+ 			return RunDeploy(ctx, location.WorktreePath(), command, logPath, timeout)
+ 		},
+-		// LandedOnOrigin reads held with git or pushes off, since nothing then pushes the tip.
+-		LandedOnOrigin: func(parent string) (bool, error) {
+-			if options := fabricengine.EnvSyncOptions(); options.SkipGit || options.SkipPush {
+-				return true, nil
+-			}
+-			fab, err := fabricengine.Open(location)
+-			if err != nil {
+-				return false, err
+-			}
+-			return fab.HeadOnOrigin(parent)
+-		},
+-		PushLanded: func() error {
+-			err := pushledger.Update(location.HubPath, pushledger.LandingKey, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+-				entry.PushNow = true
+-				return entry, true, nil
+-			})
+-			if err != nil {
+-				return fmt.Errorf("battencli: mark the push of the landed tip: %w", err)
+-			}
+-			target := runpusher.LandingTarget(location)
+-			runpusher.RestartPusher(func() (bool, error) { return runpusher.Start(target) }, location.WorktreePath()+" landing")
+-			return nil
+-		},
++		LandedOnOrigin: func(parent string) (bool, error) { return PrimeTipOnOrigin(location, parent) },
++		PushLanded:     func() error { return PushPrimeTip(location) },
+ 		PruneBoard: func() error {
+ 			board, err := boardengine.OpenHub(location.HubPath)
+ 			if err != nil {
+@@ -162,36 +95,13 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 			logger.Info("battencli: land board prune", "slug", slug, "removed", pruned.Removed, "raddle_stores", pruned.RaddleStores)
+ 			return err
+ 		},
+-		LandLock:        battenshed.PrimeLock{Path: landLockPath, Holder: holderNoteOf(landLockPath), Acquire: tryWriteLock(landLockPath)},
++		LandLock:        HubLock(LandLock(location)),
+ 		FrictionHandOff: frictionHandOff(location, slug, locateTask),
+ 		PauseRequested:  pauseRequested(location, slug),
+ 		Notices:         rowNotices(location, slug),
+ 	}
+ }
+ 
+-// holderNoteOf returns the closure that names the holder of the lock at lockPath.
+-func holderNoteOf(lockPath string) func() string {
+-	return func() string { return lock.HolderNote(lockPath) }
+-}
+-
+-// tryWriteLock returns the closure that takes the write lock at lockPath without blocking, creating its directory.
+-// It answers a nil release and false for a lock held elsewhere.
+-func tryWriteLock(lockPath string) func() (release func() error, ok bool, err error) {
+-	return func() (func() error, bool, error) {
+-		if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+-			return nil, false, err
+-		}
+-		fl, acquired, err := lock.TryAcquireWriteLock(lockPath)
+-		if err != nil {
+-			return nil, false, err
+-		}
+-		if !acquired {
+-			return nil, false, nil
+-		}
+-		return fl.Release, true, nil
+-	}
+-}
+-
+ // frictionHandOff returns the Land row's seams that hand the run's friction notes on to the hub friction directory.
+ // The notes are those of the task worktree's live friction directory, copied into the hub's subdirectory for slug.
+ // The hand-off is on when the task worktree's loom.friction.model is set.
+@@ -218,7 +128,7 @@ func frictionHandOff(location *lymcwd.Location, slug string, locateTask func() (
+ 			runDir := filepath.Join(hubFrictionDir, lymdirs.HubFrictionRunsDirName, slug)
+ 			return friction.CopyNotes(loomengine.LoomFrictionDir(taskLocation), runDir, skip, handed)
+ 		},
+-		Lock: battenshed.PrimeLock{Path: lockPath, Holder: holderNoteOf(lockPath), Acquire: tryWriteLock(lockPath)},
++		Lock: HubLock(lockPath),
+ 	}
+ }
+ 
+@@ -238,18 +148,6 @@ func childFinalized(taskLocation *lymcwd.Location) (bool, error) {
+ 	}), nil
+ }
+ 
+-// pullStopOutcome splits a pull's error into the Land row's two outcomes.
+-// An err that is exactly a records-side stop is a records side that did not pull:
+-// its message comes back as recordsStop with a nil pullErr, so the landing goes on.
+-// Any other error comes back as pullErr, so an unpulled prime is never deployed.
+-// That includes an error joining a code-side failure to a records-side stop.
+-func pullStopOutcome(err error) (recordsStop string, pullErr error) {
+-	if message, ok := fabricengine.RecordsStopMessage(err); ok {
+-		return message, nil
+-	}
+-	return "", err
+-}
+-
+ // RunDeploy runs command through the platform shell in primeDir with its output in the file logPath.
+ // It ends the command once timeout elapses.
+ // A command that outlives the timeout reports TimedOut;
+@@ -264,7 +162,7 @@ func RunDeploy(ctx context.Context, primeDir, command, logPath string, timeout t
+ 	runCtx, cancel := context.WithTimeout(ctx, timeout)
+ 	defer cancel()
+ 	logger.Info("battencli: deploy starting", "dir", primeDir, "command", command, "log", logPath, "timeout", timeout)
+-	exitCode, err := verifyrun.Run(runCtx, command, primeDir, commandEnv(os.Environ()), logFile)
++	exitCode, err := verifyrun.Run(runCtx, command, primeDir, CommandEnv(os.Environ()), logFile)
+ 	logger.Info("battencli: deploy ended", "dir", primeDir, "exitCode", exitCode, "error", err)
+ 	if err != nil {
+ 		if ctx.Err() == nil && errors.Is(runCtx.Err(), context.DeadlineExceeded) {
+@@ -292,7 +190,7 @@ func runRowCommand(ctx context.Context, dir, command, logPath string, timeout ti
+ 	runCtx, cancel := context.WithTimeout(ctx, timeout)
+ 	defer cancel()
+ 	logger.Info("battencli: row command starting", "dir", dir, "command", command, "log", logPath, "timeout", timeout)
+-	exitCode, err := verifyrun.Run(runCtx, command, dir, commandEnv(os.Environ()), logFile)
++	exitCode, err := verifyrun.Run(runCtx, command, dir, CommandEnv(os.Environ()), logFile)
+ 	logger.Info("battencli: row command ended", "dir", dir, "exitCode", exitCode, "error", err)
+ 	if err != nil {
+ 		if ctx.Err() == nil && errors.Is(runCtx.Err(), context.DeadlineExceeded) {
+@@ -302,11 +200,3 @@ func runRowCommand(ctx context.Context, dir, command, logPath string, timeout ti
+ 	}
+ 	return shedadapters.CommandResult{ExitCode: exitCode}, nil
+ }
+-
+-// commandEnv returns environ without the strand-name variable,
+-// so a command a batten row runs never reads as an agent's own, and a gate call inside it runs in-process.
+-func commandEnv(environ []string) []string {
+-	return slices.DeleteFunc(slices.Clone(environ), func(entry string) bool {
+-		return strings.HasPrefix(entry, agentname.StrandNameEnv+"=")
+-	})
+-}
+diff --git a/internal/battencli/paths.go b/internal/battencli/paths.go
+index 966ec68c3..3e0b8f89a 100644
+--- a/internal/battencli/paths.go
++++ b/internal/battencli/paths.go
+@@ -43,7 +43,7 @@ func PrimeRunLock(l *lymcwd.Location) string {
+ 	return shedrun.PrimeRunLock(l)
+ }
+ 
+-// LandLock returns the path to the hub-scoped advisory lock that one landing holds for its whole body.
++// LandLock returns the path to the hub's advisory lock that a landing or an action's script run holds throughout.
+ func LandLock(l *lymcwd.Location) string {
+ 	return shedrun.LandLock(l)
+ }
+diff --git a/internal/battencli/primeeffects.go b/internal/battencli/primeeffects.go
+new file mode 100644
+index 000000000..59451d9df
+--- /dev/null
++++ b/internal/battencli/primeeffects.go
+@@ -0,0 +1,151 @@
++// primeeffects.go holds the effects on the prime of a step that brings it level with origin and runs a command in it.
++// It reads the prime's branch, HEAD and uncommitted paths, and whether origin holds its tip.
++// It pulls the prime, asks for its push, takes the hub's locks and builds the command's environment.
++
++package battencli
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/runpusher"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedtransient"
++)
++
++// PrimeBranch returns the branch the prime is on.
++func PrimeBranch(prime *lymcwd.Location) (string, error) {
++	fab, err := fabricengine.Open(prime)
++	if err != nil {
++		return "", err
++	}
++	return fab.CurrentBranch()
++}
++
++// PrimeHead returns the full SHA of the prime's HEAD.
++func PrimeHead(prime *lymcwd.Location) (string, error) {
++	fab, err := fabricengine.Open(prime)
++	if err != nil {
++		return "", err
++	}
++	return fab.HeadSHA()
++}
++
++// PrimeDirty returns the uncommitted tracked paths under the prime's code worktree.
++// The records side is left out: its run records change under every batten, and a pull treats its stop as non-fatal.
++func PrimeDirty(prime *lymcwd.Location) ([]string, error) {
++	fab, err := fabricengine.Open(prime)
++	if err != nil {
++		return nil, err
++	}
++	paths, err := fab.DirtyPaths()
++	if err != nil {
++		return nil, err
++	}
++	codeRoot := prime.WorktreePath() + string(filepath.Separator)
++	return slices.DeleteFunc(paths, func(path string) bool { return !strings.HasPrefix(path, codeRoot) }), nil
++}
++
++// PullPrime pulls the prime for the entry slug, with its network calls under ctx.
++// A nil error with a non-empty recordsStop means only the records side did not pull.
++// An error of the git transport is marked transient.
++func PullPrime(ctx context.Context, prime *lymcwd.Location, slug string) (recordsStop string, err error) {
++	fab, err := fabricengine.Open(prime)
++	if err != nil {
++		return "", err
++	}
++	options := fabricengine.EnvSyncOptions()
++	options.Context = ctx
++	res, err := fab.Pull(options)
++	logger.Info("battencli: prime pull", "slug", slug, "mutations", res.Mutated())
++	recordsStop, pullErr := pullStopOutcome(err)
++	if shedtransient.Class(pullErr) == shedengine.TransientGitTransport {
++		pullErr = shedengine.MarkTransient(shedengine.TransientGitTransport, pullErr)
++	}
++	return recordsStop, pullErr
++}
++
++// PrimeTipOnOrigin reports whether origin's branch holds the prime's HEAD.
++// It reads held with git or pushes off, since nothing then pushes the tip.
++func PrimeTipOnOrigin(prime *lymcwd.Location, branch string) (bool, error) {
++	if options := fabricengine.EnvSyncOptions(); options.SkipGit || options.SkipPush {
++		return true, nil
++	}
++	fab, err := fabricengine.Open(prime)
++	if err != nil {
++		return false, err
++	}
++	return fab.HeadOnOrigin(branch)
++}
++
++// PushPrimeTip asks the pusher of the prime's landings to push at once, and starts it when none runs.
++func PushPrimeTip(prime *lymcwd.Location) error {
++	err := pushledger.Update(prime.HubPath, pushledger.LandingKey, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++		entry.PushNow = true
++		return entry, true, nil
++	})
++	if err != nil {
++		return fmt.Errorf("battencli: mark the push of the landed tip: %w", err)
++	}
++	target := runpusher.LandingTarget(prime)
++	runpusher.RestartPusher(func() (bool, error) { return runpusher.Start(target) }, prime.WorktreePath()+" landing")
++	return nil
++}
++
++// HubLock returns the advisory lock at lockPath, whose directory an attempt creates.
++func HubLock(lockPath string) battenshed.PrimeLock {
++	return battenshed.PrimeLock{Path: lockPath, Holder: holderNoteOf(lockPath), Acquire: tryWriteLock(lockPath)}
++}
++
++// holderNoteOf returns the closure that names the holder of the lock at lockPath.
++func holderNoteOf(lockPath string) func() string {
++	return func() string { return lock.HolderNote(lockPath) }
++}
++
++// tryWriteLock returns the closure that takes the write lock at lockPath without blocking, creating its directory.
++// It answers a nil release and false for a lock held elsewhere.
++func tryWriteLock(lockPath string) func() (release func() error, ok bool, err error) {
++	return func() (func() error, bool, error) {
++		if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++			return nil, false, err
++		}
++		fl, acquired, err := lock.TryAcquireWriteLock(lockPath)
++		if err != nil {
++			return nil, false, err
++		}
++		if !acquired {
++			return nil, false, nil
++		}
++		return fl.Release, true, nil
++	}
++}
++
++// pullStopOutcome splits a pull's error into its two outcomes.
++// An err that is exactly a records-side stop is a records side that did not pull:
++// its message comes back as recordsStop with a nil pullErr.
++// Any other error comes back as pullErr, one joining a code-side failure to a records-side stop included.
++func pullStopOutcome(err error) (recordsStop string, pullErr error) {
++	if message, ok := fabricengine.RecordsStopMessage(err); ok {
++		return message, nil
++	}
++	return "", err
++}
++
++// CommandEnv returns environ without the strand-name variable,
++// so a command run in the prime never reads as an agent's own, and a gate call inside it runs in-process.
++func CommandEnv(environ []string) []string {
++	return slices.DeleteFunc(slices.Clone(environ), func(entry string) bool {
++		return strings.HasPrefix(entry, agentname.StrandNameEnv+"=")
++	})
++}
+diff --git a/internal/battenshed/land.go b/internal/battenshed/land.go
+index 29c06caa9..39cb2c68b 100644
+--- a/internal/battenshed/land.go
++++ b/internal/battenshed/land.go
+@@ -12,7 +12,6 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+-	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -25,18 +24,6 @@ const (
+ 	deployLogFileSuffix = "-deploy.log"
+ 	// deployRetryLogFileSuffix is the suffix of the output file of a deploy run again after a failure.
+ 	deployRetryLogFileSuffix = "-retry" + deployLogFileSuffix
+-	// landLockPollBase is the first pause between two attempts on a contended land lock.
+-	landLockPollBase = time.Second
+-	// landLockPollCeiling is the longest pause between two attempts on a contended land lock.
+-	landLockPollCeiling = 30 * time.Second
+-	// primeDirtyWaitBound is how long the row waits for the prime's tracked files to be clean before it gives up with Stuck.
+-	primeDirtyWaitBound = 10 * time.Minute
+-	// primeDirtyPollInterval is the pause between two reads of the prime's uncommitted tracked paths.
+-	primeDirtyPollInterval = 5 * time.Second
+-	// landedPushWaitBound is how long the row waits for origin to hold the landed tip before it gives up with Stuck.
+-	landedPushWaitBound = 10 * time.Minute
+-	// landedPushPollInterval is the pause between two reads of whether origin holds the landed tip.
+-	landedPushPollInterval = 5 * time.Second
+ 	// DeployTimeout bounds how long one deploy command may run before it is ended.
+ 	DeployTimeout = 30 * time.Minute
+ 	// recordsStopMarkerLine is the row-notice marker line recording that the records-stop notice was posted.
+@@ -87,7 +74,7 @@ type LandDeps struct {
+ 	PushLanded func() error
+ 	// PruneBoard prunes the done tasks off the board.
+ 	PruneBoard func() error
+-	// LandLock is the hub-level lock one landing holds for its whole body, acquired without blocking.
++	// LandLock is the hub-level lock that a landing or an action's script run holds throughout, acquired without blocking.
+ 	LandLock PrimeLock
+ 	// FrictionHandOff carries the seams that hand the run's friction notes on before the landing.
+ 	// A nil FrictionHandOff.Copy hands nothing on.
+@@ -181,6 +168,27 @@ func (p *landProducer) pausedReason(what string) string {
+ 		PauseHonouredPrefix, what, p.name, p.slug, p.name, p.slug)
+ }
+ 
++// waits returns the row's waits, over its seams and in its wording.
++func (p *landProducer) waits() PrimeWaits {
++	return PrimeWaits{
++		Name: p.name, Slug: p.slug,
++		Dirty: p.deps.PrimeDirty, TipOnOrigin: p.deps.LandedOnOrigin, PushTip: p.deps.PushLanded,
++		PauseRequested: p.deps.PauseRequested, PausedReason: p.pausedReason,
++		Retry: fmt.Sprintf("run \"lym batten run %s\" from the prime", p.slug),
++		Sleep: p.deps.Sleep, Now: p.deps.Now,
++	}
++}
++
++// waitLandedOnOrigin waits until origin's branch parent holds the landed tip, for a deploy held until then.
++// paused tells a pause honoured in the wait from every other reason.
++func (p *landProducer) waitLandedOnOrigin(ctx context.Context, parent string) (reason string, paused bool, err error) {
++	reason, paused, err = p.waits().TipLanded(ctx, parent)
++	if reason != "" && !paused {
++		reason = "deploy held: " + reason
++	}
++	return reason, paused, err
++}
++
+ // Call implements shedengine.ShedProducer.
+ // It first hands the run's friction notes on, outside the land lock, whether or not the child landed code.
+ // It then runs, under the land lock, the prime check, the pull, the deploy, the board prune and the records-stop notice.
+@@ -201,7 +209,7 @@ func (p *landProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine
+ 		return p.pause(ctx, pauseReason)
+ 	}
+ 
+-	release, reason, paused, err := p.acquireLandLock(ctx)
++	release, reason, paused, err := p.waits().Lock(ctx, p.deps.LandLock, "land lock", 0)
+ 	if err != nil {
+ 		return "", shedengine.OutputPointer{}, err
+ 	}
+@@ -245,7 +253,7 @@ func (p *landProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine
+ 	if parent != primeBranch {
+ 		logger.Info("battenshed: parent branch is not the prime's branch; skipping pull and deploy", "producer", p.name, "slug", p.slug, "parent", parent, "prime", primeBranch)
+ 	} else {
+-		reason, paused, err := p.waitCleanPrime(ctx)
++		reason, paused, err := p.waits().CleanPrime(ctx)
+ 		if err != nil {
+ 			return "", shedengine.OutputPointer{}, err
+ 		}
+@@ -253,7 +261,7 @@ func (p *landProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine
+ 			return p.pause(ctx, reason)
+ 		}
+ 		if reason != "" {
+-			return p.stop(ctx, reason)
++			return p.stop(ctx, "prime check failed: "+reason)
+ 		}
+ 		reason, recordsStop, err = p.pull(ctx)
+ 		if err != nil {
+@@ -366,141 +374,6 @@ func (p *landProducer) deploy(ctx context.Context, parent string) (reason string
+ 	return "", false, nil
+ }
+ 
+-// waitLandedOnOrigin waits, for at most a fixed time bound, until origin's branch parent holds the landed tip.
+-// A tip origin lacks is first handed to the landing pusher, marked to push at once.
+-// A non-empty stuckReason is a pause honoured, a failed read or push request, or the bound spent.
+-// paused tells the pause from the failures.
+-// A non-nil err is the cancelled-during-run diagnosis.
+-func (p *landProducer) waitLandedOnOrigin(ctx context.Context, parent string) (stuckReason string, paused bool, err error) {
+-	var deadline time.Time
+-	for {
+-		held, readErr := p.deps.LandedOnOrigin(parent)
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return "", false, cerr
+-		}
+-		if readErr != nil {
+-			return fmt.Sprintf("deploy held: read whether origin's %s holds the landed tip: %s", parent, readErr.Error()), false, nil
+-		}
+-		if held {
+-			return "", false, nil
+-		}
+-		if deadline.IsZero() {
+-			if pushErr := p.deps.PushLanded(); pushErr != nil {
+-				return fmt.Sprintf("deploy held: ask for the push of the landed tip: %s", pushErr.Error()), false, nil
+-			}
+-			deadline = p.deps.Now().Add(landedPushWaitBound)
+-			logger.Info("battenshed: origin lacks the landed tip, so the row asked for its push and waits for it before the deploy", "producer", p.name, "slug", p.slug, "parent", parent)
+-		} else if !p.deps.Now().Before(deadline) {
+-			return fmt.Sprintf("deploy held: origin's %s still lacks the landed tip after %s; way forward: from the prime, run `lym loom pusher --worktree . --landing --push-now` and mend what keeps the push from landing, then run \"lym batten run %s\" from the prime", parent, landedPushWaitBound, p.slug), false, nil
+-		}
+-		pauseRequested, pauseErr := p.deps.PauseRequested()
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return "", false, cerr
+-		}
+-		if pauseErr != nil {
+-			return fmt.Sprintf("deploy held: read the pause flag: %s", pauseErr.Error()), false, nil
+-		}
+-		if pauseRequested {
+-			return p.pausedReason("origin to hold the landed tip"), true, nil
+-		}
+-		p.deps.Sleep(ctx, landedPushPollInterval)
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return "", false, cerr
+-		}
+-	}
+-}
+-
+-// acquireLandLock takes the land lock, polling a contended one with no time limit.
+-// Its results are those of acquirePolled.
+-func (p *landProducer) acquireLandLock(ctx context.Context) (release func() error, stuckReason string, paused bool, err error) {
+-	return p.acquirePolled(ctx, p.deps.LandLock, "land lock", 0)
+-}
+-
+-// acquirePolled takes lock, polling a contended one until bound is spent; a zero bound polls with no time limit.
+-// The poll interval starts at a base, doubles on each attempt, and stops growing at a ceiling.
+-// label names the lock in the log line and in every reason.
+-// A non-nil release means the lock is held and the caller must call it exactly once.
+-// A non-empty stuckReason is a pause honoured between two polls, a failed pause-flag read or acquire, or the bound spent.
+-// paused tells the pause from the failures.
+-// A non-nil err is the cancelled-during-run diagnosis.
+-func (p *landProducer) acquirePolled(ctx context.Context, lock PrimeLock, label string, bound time.Duration) (release func() error, stuckReason string, paused bool, err error) {
+-	poll := landLockPollBase
+-	var deadline time.Time
+-	if bound > 0 {
+-		deadline = p.deps.Now().Add(bound)
+-	}
+-	for attempt := 0; ; attempt++ {
+-		rel, ok, acquireErr := lock.Acquire()
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return nil, "", false, cerr
+-		}
+-		if acquireErr != nil {
+-			return nil, fmt.Sprintf("%s failed: acquire %q: %s", label, lock.Path, acquireErr.Error()), false, nil
+-		}
+-		if ok {
+-			return rel, "", false, nil
+-		}
+-		if attempt == 0 {
+-			logger.Info("battenshed: "+label+" contended, waiting", "producer", p.name, "path", lock.Path, "slug", p.slug)
+-		}
+-		if bound > 0 && !p.deps.Now().Before(deadline) {
+-			return nil, fmt.Sprintf("%s failed: %q still held after %s%s", label, lock.Path, bound, holderSuffix(lock)), false, nil
+-		}
+-		pauseRequested, pauseErr := p.deps.PauseRequested()
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return nil, "", false, cerr
+-		}
+-		if pauseErr != nil {
+-			return nil, fmt.Sprintf("%s failed: read the pause flag: %s", label, pauseErr.Error()), false, nil
+-		}
+-		if pauseRequested {
+-			return nil, p.pausedReason("the " + label), true, nil
+-		}
+-		p.deps.Sleep(ctx, poll)
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return nil, "", false, cerr
+-		}
+-		poll = min(poll*2, landLockPollCeiling)
+-	}
+-}
+-
+-// waitCleanPrime waits, for at most a fixed time bound, until the prime has no uncommitted tracked paths.
+-// A non-empty stuckReason is a pause honoured, a failed read, or the bound spent, naming the uncommitted paths.
+-// paused tells the pause from the failures.
+-// A non-nil err is the cancelled-during-run diagnosis.
+-func (p *landProducer) waitCleanPrime(ctx context.Context) (stuckReason string, paused bool, err error) {
+-	deadline := p.deps.Now().Add(primeDirtyWaitBound)
+-	for {
+-		dirty, readErr := p.deps.PrimeDirty()
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return "", false, cerr
+-		}
+-		if readErr != nil {
+-			return fmt.Sprintf("prime check failed: read the prime's uncommitted paths: %s", readErr.Error()), false, nil
+-		}
+-		if len(dirty) == 0 {
+-			return "", false, nil
+-		}
+-		if !p.deps.Now().Before(deadline) {
+-			return fmt.Sprintf("prime check failed: the prime still has uncommitted tracked paths after %s: %s; way forward: commit or discard them, then run \"lym batten run %s\" from the prime", primeDirtyWaitBound, strings.Join(dirty, ", "), p.slug), false, nil
+-		}
+-		pauseRequested, pauseErr := p.deps.PauseRequested()
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return "", false, cerr
+-		}
+-		if pauseErr != nil {
+-			return fmt.Sprintf("prime check failed: read the pause flag: %s", pauseErr.Error()), false, nil
+-		}
+-		if pauseRequested {
+-			return p.pausedReason("a clean prime"), true, nil
+-		}
+-		p.deps.Sleep(ctx, primeDirtyPollInterval)
+-		if cerr := cancelErr(ctx, p.name); cerr != nil {
+-			return "", false, cerr
+-		}
+-	}
+-}
+-
+ // recordsStopped posts the notice of a records side that did not pull in a landing, once per batten run.
+ // The notice names the landed slug and the stop of the prime's records side.
+ // It posts nothing when recordsStop is empty, since the landing then needs nothing from the orch.
+diff --git a/internal/battenshed/landfriction.go b/internal/battenshed/landfriction.go
+index dfa6825e6..690560329 100644
+--- a/internal/battenshed/landfriction.go
++++ b/internal/battenshed/landfriction.go
+@@ -53,7 +53,7 @@ func (p *landProducer) handOffFriction(ctx context.Context) (pauseReason string,
+ 	if !enabled {
+ 		return "", nil
+ 	}
+-	release, reason, paused, err := p.acquirePolled(ctx, handOff.Lock, "friction lock", frictionLockWaitBound)
++	release, reason, paused, err := p.waits().Lock(ctx, handOff.Lock, "friction lock", frictionLockWaitBound)
+ 	if err != nil {
+ 		return "", err
+ 	}
+diff --git a/internal/battenshed/landfriction_test.go b/internal/battenshed/landfriction_test.go
+index ba1cc5eaf..d0b7ebb54 100644
+--- a/internal/battenshed/landfriction_test.go
++++ b/internal/battenshed/landfriction_test.go
+@@ -132,7 +132,7 @@ func TestLand_HandsFrictionNotesOn(t *testing.T) {
+ 		for _, d := range land.slept {
+ 			waited += d
+ 		}
+-		if waited < frictionLockWaitBound || waited > frictionLockWaitBound+landLockPollCeiling {
++		if waited < frictionLockWaitBound || waited > frictionLockWaitBound+lockPollCeiling {
+ 			t.Errorf("friction lock wait = %s; want the bound %s, overshot by at most one poll", waited, frictionLockWaitBound)
+ 		}
+ 		if want := []time.Duration{time.Second, 2 * time.Second, 4 * time.Second}; !slices.Equal(land.slept[:3], want) {
+diff --git a/internal/battenshed/primewaits.go b/internal/battenshed/primewaits.go
+new file mode 100644
+index 000000000..5998ffe16
+--- /dev/null
++++ b/internal/battenshed/primewaits.go
+@@ -0,0 +1,162 @@
++// primewaits.go implements the waits of a step that brings the prime level with origin before a command runs in it:
++// for a contended lock, for a prime with no uncommitted tracked paths, and for origin to hold the prime's tip.
++
++package battenshed
++
++import (
++	"context"
++	"fmt"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++const (
++	// PrimeWaitBound is how long each single step that brings the prime level with origin may take before it gives up.
++	PrimeWaitBound = 10 * time.Minute
++	// lockPollBase is the first pause between two attempts on a contended lock.
++	lockPollBase = time.Second
++	// lockPollCeiling is the longest pause between two attempts on a contended lock.
++	lockPollCeiling = 30 * time.Second
++	// primePollInterval is the pause between two reads of the prime's uncommitted paths, or of whether origin holds its tip.
++	primePollInterval = 5 * time.Second
++)
++
++// PrimeWaits holds what the waits of one step read and how that step words its stops.
++// Each wait returns a reason when it ended without what it waited for, and an empty one otherwise.
++// Its paused result tells a pause honoured in the wait from every other reason.
++// Its error is only that of a context cancelled during the wait.
++type PrimeWaits struct {
++	// Name is the waiting step and Slug the entry it works for; both go into the log lines.
++	Name, Slug string
++	// Dirty returns the prime code worktree's uncommitted tracked paths.
++	Dirty func() ([]string, error)
++	// TipOnOrigin reports whether origin's branch holds the prime's HEAD.
++	TipOnOrigin func(branch string) (bool, error)
++	// PushTip asks for the push of the prime's HEAD.
++	PushTip func() error
++	// PauseRequested reports a pause the step honours.
++	PauseRequested func() (bool, error)
++	// PausedReason words the stop of a pause honoured while waiting for what.
++	PausedReason func(what string) string
++	// Retry says how to try the step again, and ends each way forward of a spent bound.
++	Retry string
++	// Sleep pauses between two polls and returns early when its context ends.
++	Sleep func(ctx context.Context, d time.Duration)
++	// Now is the clock the bounds are measured on.
++	Now func() time.Time
++}
++
++// Lock takes lock, waiting for a contended one until bound is spent; a zero bound waits with no time limit.
++// label names the lock in the log line and in every reason.
++// A non-nil release means the lock is held, and the caller must call it exactly once.
++func (w PrimeWaits) Lock(ctx context.Context, lock PrimeLock, label string, bound time.Duration) (release func() error, reason string, paused bool, err error) {
++	poll := lockPollBase
++	var deadline time.Time
++	if bound > 0 {
++		deadline = w.Now().Add(bound)
++	}
++	for attempt := 0; ; attempt++ {
++		rel, ok, acquireErr := lock.Acquire()
++		if cerr := cancelErr(ctx, w.Name); cerr != nil {
++			return nil, "", false, cerr
++		}
++		if acquireErr != nil {
++			return nil, fmt.Sprintf("%s failed: acquire %q: %s", label, lock.Path, acquireErr.Error()), false, nil
++		}
++		if ok {
++			return rel, "", false, nil
++		}
++		if attempt == 0 {
++			logger.Info("battenshed: "+label+" contended, waiting", "producer", w.Name, "path", lock.Path, "slug", w.Slug)
++		}
++		if bound > 0 && !w.Now().Before(deadline) {
++			return nil, fmt.Sprintf("%s failed: %q still held after %s%s", label, lock.Path, bound, holderSuffix(lock)), false, nil
++		}
++		reason, paused, err := w.pause(ctx, "the "+label, poll)
++		if err != nil {
++			return nil, "", false, err
++		}
++		if paused {
++			return nil, reason, true, nil
++		}
++		if reason != "" {
++			return nil, fmt.Sprintf("%s failed: %s", label, reason), false, nil
++		}
++		poll = min(poll*2, lockPollCeiling)
++	}
++}
++
++// CleanPrime waits, for at most PrimeWaitBound, until the prime has no uncommitted tracked paths.
++// The reason of a spent bound names the uncommitted paths.
++func (w PrimeWaits) CleanPrime(ctx context.Context) (reason string, paused bool, err error) {
++	deadline := w.Now().Add(PrimeWaitBound)
++	for {
++		dirty, readErr := w.Dirty()
++		if cerr := cancelErr(ctx, w.Name); cerr != nil {
++			return "", false, cerr
++		}
++		if readErr != nil {
++			return fmt.Sprintf("read the prime's uncommitted paths: %s", readErr.Error()), false, nil
++		}
++		if len(dirty) == 0 {
++			return "", false, nil
++		}
++		if !w.Now().Before(deadline) {
++			return fmt.Sprintf("the prime still has uncommitted tracked paths after %s: %s; way forward: commit or discard them, then %s",
++				PrimeWaitBound, strings.Join(dirty, ", "), w.Retry), false, nil
++		}
++		if reason, paused, err := w.pause(ctx, "a clean prime", primePollInterval); reason != "" || err != nil {
++			return reason, paused, err
++		}
++	}
++}
++
++// TipLanded waits, for at most PrimeWaitBound, until origin's branch holds the prime's HEAD.
++// It asks once for the push of a HEAD origin lacks.
++func (w PrimeWaits) TipLanded(ctx context.Context, branch string) (reason string, paused bool, err error) {
++	var deadline time.Time
++	for {
++		held, readErr := w.TipOnOrigin(branch)
++		if cerr := cancelErr(ctx, w.Name); cerr != nil {
++			return "", false, cerr
++		}
++		if readErr != nil {
++			return fmt.Sprintf("read whether origin's %s holds the landed tip: %s", branch, readErr.Error()), false, nil
++		}
++		if held {
++			return "", false, nil
++		}
++		if deadline.IsZero() {
++			if pushErr := w.PushTip(); pushErr != nil {
++				return fmt.Sprintf("ask for the push of the landed tip: %s", pushErr.Error()), false, nil
++			}
++			deadline = w.Now().Add(PrimeWaitBound)
++			logger.Info("battenshed: origin lacks the landed tip, so the step asked for its push and waits for it", "producer", w.Name, "slug", w.Slug, "parent", branch)
++		} else if !w.Now().Before(deadline) {
++			return fmt.Sprintf("origin's %s still lacks the landed tip after %s; way forward: from the prime, run `lym loom pusher --worktree . --landing --push-now` and mend what keeps the push from landing, then %s",
++				branch, PrimeWaitBound, w.Retry), false, nil
++		}
++		if reason, paused, err := w.pause(ctx, "origin to hold the landed tip", primePollInterval); reason != "" || err != nil {
++			return reason, paused, err
++		}
++	}
++}
++
++// pause sleeps for d between two polls of a wait for what, unless a pause is requested.
++// Its results are those of the wait: a non-empty reason ends it.
++func (w PrimeWaits) pause(ctx context.Context, what string, d time.Duration) (reason string, paused bool, err error) {
++	requested, readErr := w.PauseRequested()
++	if cerr := cancelErr(ctx, w.Name); cerr != nil {
++		return "", false, cerr
++	}
++	if readErr != nil {
++		return fmt.Sprintf("read the pause flag: %s", readErr.Error()), false, nil
++	}
++	if requested {
++		return w.PausedReason(what), true, nil
++	}
++	w.Sleep(ctx, d)
++	return "", false, cancelErr(ctx, w.Name)
++}
+diff --git a/internal/beamcli/dobbyactions.go b/internal/beamcli/dobbyactions.go
+new file mode 100644
+index 000000000..a9b3ed8e3
+--- /dev/null
++++ b/internal/beamcli/dobbyactions.go
+@@ -0,0 +1,14 @@
++// dobbyactions.go wires the action step of the prime's dobby.
++
++package beamcli
++
++import (
++	"github.com/Knatte18/loomyard/internal/actioncli"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// hubActions returns the seams the dobby of prime starts and settles the hub's actions through.
++func hubActions(prime *lymcwd.Location) dobbyengine.ActionDeps {
++	return actioncli.DobbyActions(prime)
++}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 8852f4737..3f7c69184 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -586,7 +586,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		}
+ 		deps.Tick = primeTick(prime, programs, carrier, startPusher)
+ 		deps.CheckBinary, deps.Reexec = holdReexec(carrier.HoldsReexec, deps.CheckBinary), holdReexec(carrier.HoldsReexec, deps.Reexec)
+-		deps.PushSummary, deps.FileRecurring = hubPushSummary(prime), hubFileRecurring(prime)
++		deps.PushSummary, deps.FileRecurring, deps.Actions = hubPushSummary(prime), hubFileRecurring(prime), hubActions(prime)
+ 		if intake, err := hubIntakeDeps(prime, boardDir); err != nil {
+ 			logger.Warn("beamcli: the intake agent's model or shuttle does not resolve; the dobby's intake is off", "error", err)
+ 		} else {
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 284e85464..2a0379066 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -347,7 +347,7 @@ Example:
+ 		Short:       "remove the done tasks, clearing finished work off the board",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Without --apply, prune is a read-only dry run: it prints the slugs it would remove and changes nothing.
+-With --apply it removes every task whose status is done, which a task's landing sets, strips the removed slugs from the remaining tasks' depends_on, and prints the removed slugs.
++With --apply it removes every task whose status is done, which a task's landing sets, strips the removed slugs from the remaining tasks' depends_on, and prints the removed slugs. A done action is kept for 7 days after it settled.
+ It also removes the raddle store of every Sketch whose own entry and filed entries are all off the board, and prints those Sketches as "raddle_stores".
+ Takes no payload. The output carries "applied": true or false.
+ 
+diff --git a/internal/boardengine/action_test.go b/internal/boardengine/action_test.go
+index 9bc56cc54..685d174f2 100644
+--- a/internal/boardengine/action_test.go
++++ b/internal/boardengine/action_test.go
+@@ -28,6 +28,8 @@ type actionRow struct {
+ 	refusal string
+ 	// status, stamp and script are what the action a holds after a write that passes.
+ 	status, stamp, script string
++	// run and commit are the facts of the action's last run after that write, and failure is text of its failure.
++	run, commit, failure string
+ }
+ 
+ // The sessions the rows write from beside the operator.
+@@ -41,6 +43,16 @@ func actionEntry(status, extra string) string {
+ 	return `{"id":1,"handle":"A1","slug":"a","title":"Ship it","kind":"action","labels":[],"issues":[],"script":"deploy","status":` + status + extra + `}`
+ }
+ 
++// otherActionEntry is the board.json entry of a second action, b, at status, with further members in extra.
++func otherActionEntry(status, extra string) string {
++	return strings.NewReplacer(`"id":1`, `"id":2`, `"A1"`, `"A2"`, `"slug":"a"`, `"slug":"b"`).Replace(actionEntry(status, extra))
++}
++
++// publishEntry is actionEntry for an action that names the script publish.
++func publishEntry(status, extra string) string {
++	return strings.Replace(actionEntry(status, extra), `"script":"deploy"`, `"script":"publish"`, 1)
++}
++
+ // entryID returns an id for the entry slug, apart from the action's and from those of the other slugs the rows use.
+ func entryID(slug string) string {
+ 	id := 0
+@@ -82,6 +94,7 @@ func actionVerbRows() []verbRow {
+ 	rows := append(actionPayloadRows(), actionStatusRows()...)
+ 	rows = append(rows, actionReleaseRows()...)
+ 	rows = append(rows, actionWaitRows()...)
++	rows = append(rows, actionRunRows()...)
+ 	verbs := make([]verbRow, 0, len(rows)+1)
+ 	for _, row := range rows {
+ 		verbs = append(verbs, verbRow{name: "action/" + row.name, facade: func(t *testing.T, _ *boardengine.Board, _ string) {
+@@ -105,6 +118,10 @@ func actionVerbRows() []verbRow {
+ 				t.Errorf("action = handle %s, status %q, stamp %q, script %q; want A1, %q, %q, %q",
+ 					got.Handle, status, got.OperatorRelease, got.Script, row.status, row.stamp, row.script)
+ 			}
++			if got.ActionRun != row.run || got.ActionCommit != row.commit || (got.ActionFailure == "") != (row.failure == "") || !strings.Contains(got.ActionFailure, row.failure) {
++				t.Errorf("last run = %q at %q, failure %q; want %q at %q, a failure holding %q",
++					got.ActionRun, got.ActionCommit, got.ActionFailure, row.run, row.commit, row.failure)
++			}
+ 		}})
+ 	}
+ 	return append(verbs, verbRow{name: "action/shows outside every project", facade: checkActionRender})
+@@ -199,14 +216,12 @@ func actionStatusRows() []actionRow {
+ // actionReleaseRows are the rows on the release of an action and the stamp of the operator's release.
+ func actionReleaseRows() []actionRow {
+ 	stamped := `,"operator_release":"deploy"`
+-	publish := func(status, extra string) string {
+-		return strings.Replace(actionEntry(status, extra), `"script":"deploy"`, `"script":"publish"`, 1)
+-	}
++	lastRun := `,"action_run":"r0","action_machine":"m","action_commit":"c0","action_failure":"exit code 1","action_settled":"2026-01-01T00:00:00Z"`
+ 	return []actionRow{
+ 		{name: "an orch's release of an operator script is refused", seed: []string{actionEntry(`"draft"`, "")}, strand: actionOrch, write: setActionStatus(nil), refusal: "outside any lym session"},
+ 		{name: "the operator's release stamps the script", seed: []string{actionEntry(`"draft"`, "")}, write: setActionStatus(nil), stamp: "deploy", script: "deploy"},
+-		{name: "a failed action is released again", seed: []string{actionEntry(`"failed"`, "")}, write: setActionStatus(nil), stamp: "deploy", script: "deploy"},
+-		{name: "an orch's release clears the operator's stamp", seed: []string{publish(`"draft"`, stamped)}, strand: actionOrch, write: setActionStatus(nil), script: "publish"},
++		{name: "a failed action is released again without the facts of its last run", seed: []string{actionEntry(`"failed"`, lastRun)}, write: setActionStatus(nil), stamp: "deploy", script: "deploy"},
++		{name: "an orch's release clears the operator's stamp", seed: []string{publishEntry(`"draft"`, stamped)}, strand: actionOrch, write: setActionStatus(nil), script: "publish"},
+ 		{name: "an orch's change of script voids the release", seed: []string{actionEntry("null", stamped)}, strand: actionOrch, write: actionUpsert(map[string]any{"script": "publish"}), status: "draft", script: "publish"},
+ 		{name: "an orch's change of the waits voids the release", seed: []string{actionEntry("null", stamped), taskEntry("t", "null", "")}, strand: actionOrch, write: actionUpsert(map[string]any{"depends_on": []string{"t"}}), status: "draft", script: "deploy"},
+ 		{name: "the operator's change of script moves the stamp", seed: []string{actionEntry("null", stamped)}, write: actionUpsert(map[string]any{"script": "publish"}), stamp: "publish", script: "publish"},
+@@ -244,6 +259,46 @@ func actionWaitRows() []actionRow {
+ 	}
+ }
+ 
++// actionRunRows are the rows on the writes of an action's own run, made from a session that may write no action.
++func actionRunRows() []actionRow {
++	stamped := `,"operator_release":"deploy"`
++	running := `,"action_run":"r1","action_machine":"m"`
++	start := func(b *boardengine.Board) error {
++		_, _, err := b.StartNextAction("r1", "m")
++		return err
++	}
++	settle := func(runID string, outcome boardengine.ActionOutcome) func(b *boardengine.Board) error {
++		return func(b *boardengine.Board) error {
++			_, err := b.SettleAction("a", runID, outcome)
++			return err
++		}
++	}
++	rows := []actionRow{
++		{name: "a ready action starts", seed: []string{publishEntry("null", "")}, write: start, status: "running", script: "publish", run: "r1"},
++		{name: "a stamped operator script starts and keeps its stamp", seed: []string{actionEntry("null", stamped)}, write: start, status: "running", stamp: "deploy", script: "deploy", run: "r1"},
++		{name: "an operator script with no stamp becomes a draft", seed: []string{actionEntry("null", "")}, write: start, status: "draft", script: "deploy"},
++		{name: "a script that left the config fails", seed: []string{strings.Replace(actionEntry("null", ""), `"deploy"`, `"gone"`, 1)}, write: start, status: "failed", script: "gone", failure: `no longer names the script "gone"`},
++		{name: "the action released first starts", seed: []string{
++			otherActionEntry("null", stamped+`,"released":"2026-01-02T00:00:00Z"`), actionEntry("null", stamped+`,"released":"2026-01-01T00:00:00Z"`),
++		}, write: start, status: "running", stamp: "deploy", script: "deploy", run: "r1"},
++		{name: "an open wait holds the start", seed: []string{publishEntry("null", `,"depends_on":["t"]`), taskEntry("t", "null", "")}, write: start, script: "publish"},
++		{name: "a park holds the start", seed: []string{publishEntry("null", `,"parked":"later"`)}, write: start, script: "publish"},
++		{name: "a running action holds the start", seed: []string{publishEntry("null", ""), otherActionEntry(`"running"`, "")}, write: start, script: "publish"},
++		{name: "a run settles done with its commit", seed: []string{actionEntry(`"running"`, stamped+running)},
++			write: settle("r1", boardengine.ActionOutcome{Status: "done", Commit: "c1"}), status: "done", stamp: "deploy", script: "deploy", run: "r1", commit: "c1"},
++		{name: "a run settles failed with its reason", seed: []string{actionEntry(`"running"`, stamped+running)},
++			write: settle("r1", boardengine.ActionOutcome{Status: "failed", Failure: "exit code 3"}), status: "failed", stamp: "deploy", script: "deploy", run: "r1", failure: "exit code 3"},
++		{name: "a run that never started its script leaves a parked action released", seed: []string{actionEntry(`"running"`, stamped+running+`,"parked":"later"`)},
++			write: settle("r1", boardengine.ActionOutcome{}), stamp: "deploy", script: "deploy"},
++		{name: "another run settles nothing", seed: []string{actionEntry(`"running"`, stamped+running)},
++			write: settle("r0", boardengine.ActionOutcome{Status: "done"}), status: "running", stamp: "deploy", script: "deploy", run: "r1"},
++	}
++	for i := range rows {
++		rows[i].strand = actionRunAgent
++	}
++	return rows
++}
++
+ // checkActionRender requires a released action in the Actions section of README.md and of the page's data.
+ // It also requires the layers of the action and of the task that waits on it.
+ func checkActionRender(t *testing.T, _ *boardengine.Board, _ string) {
+diff --git a/internal/boardengine/actionguard.go b/internal/boardengine/actionguard.go
+index 61dc923d8..3eb3db45f 100644
+--- a/internal/boardengine/actionguard.go
++++ b/internal/boardengine/actionguard.go
+@@ -29,7 +29,11 @@ type actionWrite struct {
+ // It sets an action whose stamp another session's write voids back to draft.
+ // ownRewrite marks a write in which the board itself moves the dependencies on one entry to others.
+ // renamedTo is the slug the write renamed an entry to, empty when it renamed none.
++// A write of an action's own run passes as it stands.
+ func (b *Board) settleActions(loaded, after []Task, ownRewrite bool, renamedTo string) error {
++	if b.actionRunWrite {
++		return nil
++	}
+ 	write := actionWrite{
+ 		strandName: b.strandName, loaded: tasksBySlug(loaded), after: tasksBySlug(after),
+ 		ownRewrite: ownRewrite, scripts: b.actionScripts,
+@@ -245,6 +249,7 @@ func (w actionWrite) checkAddedWaits(before []string, now Task) error {
+ 
+ // stamp gives the action now the stamp of the operator's release the write leaves it with.
+ // The operator's release stamps the script's name, and any other session's release clears the stamp.
++// A release also clears the facts of the last run.
+ // The operator's change of the script on a stamped action moves the stamp to the new name.
+ // Another session's change of the script or the dependencies voids the stamp and makes the action a draft.
+ func (w actionWrite) stamp(now *Task) {
+@@ -253,6 +258,7 @@ func (w actionWrite) stamp(now *Task) {
+ 	scriptChanged := existed && before.Script != now.Script
+ 	switch {
+ 	case releases(before, existed, *now):
++		clearActionRun(now)
+ 		now.OperatorRelease = ""
+ 		if w.strandName == "" {
+ 			now.OperatorRelease = now.Script
+diff --git a/internal/boardengine/actionrun.go b/internal/boardengine/actionrun.go
+new file mode 100644
+index 000000000..8f44e01a9
+--- /dev/null
++++ b/internal/boardengine/actionrun.go
+@@ -0,0 +1,167 @@
++// actionrun.go holds the writes lym itself makes for the run of an action's script: the start and the settling.
++// It also holds which action starts next and how a settled run shows on the board.
++
++package boardengine
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/actionconfig"
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// The board.json keys of the facts of an action's last run; an upsert payload carries none of them.
++const (
++	actionRunKey     = "action_run"
++	actionMachineKey = "action_machine"
++	actionCommitKey  = "action_commit"
++	actionFailureKey = "action_failure"
++	actionSettledKey = "action_settled"
++)
++
++// shownCommitLength is how many digits of a commit a row shows.
++const shownCommitLength = 10
++
++// ActionOutcome is how the run of an action's script ended.
++type ActionOutcome struct {
++	// Status is StatusDone or StatusFailed, or empty for a run that ended before its script started.
++	// An action whose run never started its script is released as it was before.
++	Status string
++	// Commit is the commit the script ran at, empty when the run recorded none.
++	Commit string
++	// Failure says which step of the run failed and how, empty for any other end.
++	Failure string
++}
++
++// NextAction returns the action of tasks to start now: the one released first among those nothing holds.
++// A park, a dependency that is not met and any running action each hold an action.
++func NextAction(tasks []Task, dependencies Dependencies) (Task, bool) {
++	if _, running := RunningAction(tasks); running {
++		return Task{}, false
++	}
++	parks := NewParks(tasks)
++	var ready []Task
++	for _, t := range tasks {
++		if _, parkedBy := parks.Of(t.Slug); t.Kind == KindAction && IsEmptyStatus(t.Status) && parkedBy == "" && len(dependencies.Pending(t)) == 0 {
++			ready = append(ready, t)
++		}
++	}
++	if len(ready) == 0 {
++		return Task{}, false
++	}
++	return slices.MinFunc(ready, compareQueued), true
++}
++
++// RunningAction returns the action of tasks whose script runs.
++func RunningAction(tasks []Task) (Task, bool) {
++	if i := slices.IndexFunc(tasks, isRunningAction); i >= 0 {
++		return tasks[i], true
++	}
++	return Task{}, false
++}
++
++// StartNextAction gives the action to start now the status running, with runID and machine as the run it starts.
++// It returns the action as the write leaves it, and false when none was ready and nothing was written.
++// An action whose script the hub's config no longer names comes back failed.
++// One whose script leaves the release to the operator, with no such release for that script, comes back as a draft.
++func (b *Board) StartNextAction(runID, machine string) (Task, bool, error) {
++	written := false
++	result, _, err := b.actionRunWriter().boardCriticalSection(func(store *Store) (any, error) {
++		next, found := NextAction(store.tasks, NewDependencies(store.tasks).WithForeign(store.foreign))
++		if !found {
++			return noWrite{result: Task{}}, nil
++		}
++		config, err := actionWrite{scripts: b.actionScripts}.readScripts(next.Slug)
++		if err != nil {
++			return nil, err
++		}
++		written = true
++		i, _ := store.index(next.Slug)
++		started := &store.tasks[i]
++		clearActionRun(started)
++		script, configured := config.Scripts[started.Script]
++		status := StatusRunning
++		switch {
++		case !configured:
++			status = StatusFailed
++			started.ActionFailure = ScriptGoneFailure(started.Script)
++			started.ActionSettled = entryTime(b.now())
++		case script.OperatorRelease && started.OperatorRelease != started.Script:
++			status = StatusDraft
++			started.OperatorRelease = ""
++		default:
++			started.ActionRun, started.ActionMachine = runID, machine
++		}
++		started.Status = &status
++		return *started, nil
++	}, nil)
++	if err != nil {
++		return Task{}, false, err
++	}
++	return result.(Task), written, nil
++}
++
++// ScriptGoneFailure is the failure of an action whose script the hub's config no longer names.
++func ScriptGoneFailure(script string) string {
++	return fmt.Sprintf("%s no longer names the script %q", configengine.KeyName(actionconfig.ModuleName, actionconfig.ScriptsKey), script)
++}
++
++// SettleAction writes outcome on the running action slug, and reports whether it did.
++// It writes nothing unless the action still runs the run runID.
++// The release and its stamps stay, so an action whose script never started keeps its place among the released ones.
++func (b *Board) SettleAction(slug, runID string, outcome ActionOutcome) (bool, error) {
++	settled := false
++	_, _, err := b.actionRunWriter().boardCriticalSection(func(store *Store) (any, error) {
++		i, found := store.index(slug)
++		if !found || !isRunningAction(store.tasks[i]) || store.tasks[i].ActionRun != runID {
++			return noWrite{}, nil
++		}
++		settled = true
++		action := &store.tasks[i]
++		if outcome.Status == "" {
++			clearActionRun(action)
++			action.Status = nil
++			return nil, nil
++		}
++		action.Status = &outcome.Status
++		action.ActionCommit, action.ActionFailure = outcome.Commit, outcome.Failure
++		action.ActionSettled = entryTime(b.now())
++		return nil, nil
++	}, nil)
++	return settled && err == nil, err
++}
++
++// actionRunWriter returns a copy of b that writes as lym itself, whatever session b writes for.
++// Its writes give an action the statuses of a run, and they count as no release.
++func (b *Board) actionRunWriter() *Board {
++	own := *b
++	own.actionRunWrite = true
++	own.strandName, own.intakeListing, own.triageListing = "", nil, nil
++	return &own
++}
++
++// clearActionRun clears the facts of the last run from the action t.
++func clearActionRun(t *Task) {
++	t.ActionRun, t.ActionMachine, t.ActionCommit, t.ActionFailure = "", "", "", ""
++	t.ActionSettled = time.Time{}
++}
++
++// actionSettledText is what a row shows of how the last run of t ended: its commit, its time and its failure.
++// It is empty for an action no run has settled since its last release, and for every other entry.
++func actionSettledText(t Task) string {
++	if t.ActionSettled.IsZero() {
++		return ""
++	}
++	var parts []string
++	if t.ActionCommit != "" {
++		parts = append(parts, "commit "+t.ActionCommit[:min(len(t.ActionCommit), shownCommitLength)])
++	}
++	parts = append(parts, "settled "+t.ActionSettled.UTC().Format("2006-01-02 15:04 UTC"))
++	if t.ActionFailure != "" {
++		parts = append(parts, t.ActionFailure)
++	}
++	return strings.Join(parts, " · ")
++}
+diff --git a/internal/boardengine/actionview.go b/internal/boardengine/actionview.go
+index 50c9f5533..f81a49d22 100644
+--- a/internal/boardengine/actionview.go
++++ b/internal/boardengine/actionview.go
+@@ -31,9 +31,13 @@ func (b boardView) actionsSection() []string {
+ 		// The Status column says what the entry cell's draft mark would.
+ 		unmarked := twl.Task
+ 		unmarked.Status = nil
++		status := cellText(ActionStatusText(twl.Status))
++		if settled := actionSettledText(twl.Task); settled != "" {
++			status += cellBreak + cellText(settled)
++		}
+ 		rows = append(rows, tableRow([]string{
+ 			cellText(twl.Handle), b.entryCell(unmarked), slugColumnCell(twl.Task, b.out.DesignPrefix), codeSpan(cellText(twl.Script)),
+-			b.afterCell(twl.Task), strings.Join(b.handlesOf(b.waitedOnBy(twl.Slug)), cellBreak), cellText(ActionStatusText(twl.Status)),
++			b.afterCell(twl.Task), strings.Join(b.handlesOf(b.waitedOnBy(twl.Slug)), cellBreak), status,
+ 		}))
+ 	}
+ 	if len(rows) == 0 {
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index a904e514e..2b1001f2a 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -66,6 +66,9 @@ type Board struct {
+ 	why string
+ 	// noEvent keeps the write section's writes out of the hub's event record, as a run's own status writes are.
+ 	noEvent bool
++	// actionRunWrite marks the writes lym makes for the run of an action's script.
++	// The rules on who writes an action, on its status and on its release judge the writes of others.
++	actionRunWrite bool
+ 	// recordReplaced is the slug of the entry whose stored decision record the write changes, empty for none.
+ 	recordReplaced string
+ }
+@@ -254,7 +257,9 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		return nil, "", err
+ 	}
+ 	applyDraftRule(loaded, store.tasks, released)
+-	stampReleases(loaded, store.tasks, now)
++	if !b.actionRunWrite {
++		stampReleases(loaded, store.tasks, now)
++	}
+ 	stampDates(loaded, store.tasks, now, promotedSlug)
+ 	stampFiledBy(b.strandName, b.hubShortname, loaded, store.tasks)
+ 	assignHandles(store.tasks, store.vocab)
+@@ -326,8 +331,10 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkMotifReasons(b.strandName, loaded, store.Tasks(), b.out.recipeOf); err != nil {
+ 		return nil, "", err
+ 	}
+-	if err := checkParkedReleases(loaded, store.Tasks()); err != nil {
+-		return nil, "", err
++	if !b.actionRunWrite {
++		if err := checkParkedReleases(loaded, store.Tasks()); err != nil {
++			return nil, "", err
++		}
+ 	}
+ 	if err := checkArrasReleases(loaded, store.Tasks(), b.out.recipeOf, b.recordStored); err != nil {
+ 		return nil, "", err
+@@ -862,6 +869,7 @@ type PruneResult struct {
+ }
+ 
+ // Prune removes every done entry under the write lock, except an abandoned entry and a project a kept entry names.
++// It also keeps an action for a week after it settled.
+ // It then removes the raddle store directory of every Sketch whose own entry and filed entries are all off the board.
+ // That store's done marker and slug guard then guard nothing.
+ // The render that follows drops the removed entries' design docs.
+@@ -873,7 +881,7 @@ type PruneResult struct {
+ func (b *Board) Prune(apply bool) (PruneResult, error) {
+ 	var result PruneResult
+ 	_, renderWarning, err := b.boardCriticalSection(func(store *Store) (any, error) {
+-		result.Removed = store.Prune()
++		result.Removed = store.Prune(b.now())
+ 		raddleStore, err := ReadRaddleStore(b.boardPath)
+ 		if err != nil {
+ 			logger.Warn("boardengine: prune keeps every raddle store, since the store cannot be read", "cause", err)
+diff --git a/internal/boardengine/board.html b/internal/boardengine/board.html
+index a64e72764..fe6090fef 100644
+--- a/internal/boardengine/board.html
++++ b/internal/boardengine/board.html
+@@ -440,6 +440,9 @@ input[type="search"] {
+     if (entry.script) {
+       headParts.push(h('span', { class: 'chip', title: 'script', text: 'script ' + entry.script }));
+     }
++    if (entry.settled) {
++      headParts.push(h('span', { class: 'account', title: 'last run', text: entry.settled }));
++    }
+     if (entry.account) {
+       headParts.push(h('span', { class: 'account', title: 'account', text: 'account ' + entry.account }));
+     }
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 7b8eff4e3..429632b59 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -105,7 +105,7 @@ type Config struct {
+ 	// The chaining rule reads them over the task's touches; nil, or none returned, leaves the touches.
+ 	RunPaths func(task Task) []string `yaml:"-"`
+ 	// ActionScripts reads the scripts the hub's config names for actions.
+-	// Only a write that gives an action a script, or releases one from a session, reads it;
++	// Only a write that gives an action a script, releases one from a session or starts one reads it;
+ 	// LoadConfig sets it, and nil reads no script.
+ 	ActionScripts func() (actionconfig.Config, error) `yaml:"-"`
+ }
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 1a0752195..d00c82cc1 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -96,6 +96,13 @@
+ // Its status is one plain word, or empty once it is released: draft, running, failed or done.
+ // A write by hand releases a draft or failed action, or makes a released one a draft again;
+ // running, failed and done belong to the run of the script.
++// StartNextAction and SettleAction are the writes of that run, and lym itself is their writer in every session.
++// NextAction names the action to start: released, under no park, with every dependency met and no other action running.
++// The one released first goes first, though an action has no place in the release queue.
++// A start stamps the run's id and the machine on the action, and a settling applies only while that id still stands.
++// A run that ended before its script started leaves the action released, with its release stamps as they were.
++// An ended run stamps the commit the script ran at, when it settled and, for a failed one, why.
++// The next release clears those facts, and a payload naming one is refused.
+ // The release of a failed action is its retry.
+ // A running action takes no status, no removal, no rename and no change of its script or depends_on.
+ // A done one takes no change of those two fields.
+@@ -104,6 +111,7 @@
+ //
+ // A script configured with `operator_release` leaves the release of its actions to the operator.
+ // Every other session's release of one is refused.
++// The start makes such an action a draft again unless the operator's stamp names its script.
+ // The operator's release stamps the script's name on the action as `operator_release`,
+ // and a release by any other session clears the stamp.
+ // The operator's own change of the script moves the stamp to the new name.
+@@ -236,11 +244,11 @@
+ // Every write renders README.md, one board file per project, board-data.js and board.html.
+ // Every project, open or done, renders to project-<slug>.md beside it, and the root to project-root.md.
+ // The open actions stand in a section of README.md of their own, Actions, and in no project's file.
+-// A row names the action's script, what it waits for, what waits for it and its status.
++// A row names the action's script, what it waits for, what waits for it, its status and how its last run ended.
+ // Neither README.md nor a project's file lists a done entry, a done project included.
+ // An open project under a done one stands under the root in README.md.
+ // board-data.js and board.html keep the done entries, under a Done section, until a prune removes them.
+-// A done action stays under Actions there.
++// A done action stays under Actions there, and a prune keeps it for a week after it settled.
+ // The split is rendering only: every entry stays in the one store, and handles stay numbered across the hub.
+ // A render rewrites each board file in place, so an open VS Code markdown preview shows the new content.
+ // The Account column of each entry table holds the account a running task runs on, from the render's BeamModes.Accounts.
+diff --git a/internal/boardengine/events.go b/internal/boardengine/events.go
+index acdc59f0e..8114b849e 100644
+--- a/internal/boardengine/events.go
++++ b/internal/boardengine/events.go
+@@ -15,10 +15,10 @@ import (
+ )
+ 
+ // eventUnstampedKeys are the entry keys a write stamps as a consequence of its change, which an event leaves out.
+-var eventUnstampedKeys = []string{"created", "revised"}
++var eventUnstampedKeys = []string{"created", "revised", actionRunKey, actionMachineKey, actionSettledKey}
+ 
+ // eventValuedKeys are the entry keys an event names with their values before and after, not by name alone.
+-var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project", scriptKey, operatorReleaseKey}
++var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project", scriptKey, operatorReleaseKey, actionCommitKey, actionFailureKey}
+ 
+ // The wording of a board write's event text: what separates its parts,
+ // and the words of the parts naming a rename and an entry a merge folded into another.
+@@ -176,8 +176,12 @@ func eventRecorder(boardPath string, skipGit, startPusher bool) hubevents.Record
+ }
+ 
+ // eventActor returns the actor of the board's events: the writing session's strand, or the operator when it has none.
++// It is lym itself for the writes of an action's run.
+ func (b *Board) eventActor() string {
+-	if b.strandName == "" {
++	switch {
++	case b.actionRunWrite:
++		return hubevents.ActorLym
++	case b.strandName == "":
+ 		return hubevents.ActorOperator
+ 	}
+ 	return b.strandName
+diff --git a/internal/boardengine/prune.go b/internal/boardengine/prune.go
+new file mode 100644
+index 000000000..cb87bd464
+--- /dev/null
++++ b/internal/boardengine/prune.go
+@@ -0,0 +1,64 @@
++// prune.go removes the done entries from the store.
++
++package boardengine
++
++import (
++	"slices"
++	"time"
++)
++
++// settledActionKept is how long a prune keeps a done action after it settled, so its row can still be read.
++const settledActionKept = 7 * 24 * time.Hour
++
++// Prune removes every done entry except the survivors described here, and returns the removed slugs in store order.
++// It strips the removed slugs from the depends_on, ahead_of and order of the surviving entries.
++// An abandoned entry survives, and so does a done project that a surviving entry names as its project.
++// A done action survives for a week after it settled, counted back from now.
++func (s *Store) Prune(now time.Time) []string {
++	gone := make(map[string]bool)
++	for _, t := range s.tasks {
++		if isDone(t) && !(t.Kind == KindAction && now.Before(t.ActionSettled.Add(settledActionKept))) {
++			gone[t.Slug] = true
++		}
++	}
++	// A done project stays while a surviving entry names it,
++	// and a kept project can in turn keep the done project it is a member of.
++	for changed := true; changed; {
++		changed = false
++		for _, t := range s.tasks {
++			if !gone[t.Slug] && t.Project != "" && gone[t.Project] {
++				delete(gone, t.Project)
++				changed = true
++			}
++		}
++	}
++
++	removed := []string{}
++	kept := make([]Task, 0, len(s.tasks))
++	for _, t := range s.tasks {
++		if gone[t.Slug] {
++			removed = append(removed, t.Slug)
++			continue
++		}
++		kept = append(kept, t)
++	}
++
++	for i := range kept {
++		deps := make([]string, 0, len(kept[i].DependsOn))
++		for _, dep := range kept[i].DependsOn {
++			if !gone[dep] {
++				deps = append(deps, dep)
++			}
++		}
++		kept[i].DependsOn = deps
++		if len(kept[i].Order) > 0 {
++			kept[i].Order = slices.DeleteFunc(slices.Clone(kept[i].Order), func(slug string) bool { return gone[slug] })
++		}
++		if len(kept[i].AheadOf) > 0 {
++			kept[i].AheadOf = slices.DeleteFunc(slices.Clone(kept[i].AheadOf), func(slug string) bool { return gone[slug] })
++		}
++	}
++
++	s.tasks = kept
++	return removed
++}
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 2b5e29f68..39add04fa 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -237,6 +237,11 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: recurFiledKey, Get: func(t Task) any { return t.RecurFiled }, Set: func(dst *Task, src Task) { dst.RecurFiled = src.RecurFiled }},
+ 		{Name: scriptKey, Get: func(t Task) any { return t.Script }, Set: func(dst *Task, src Task) { dst.Script = src.Script }},
+ 		{Name: operatorReleaseKey, Get: func(t Task) any { return t.OperatorRelease }, Set: func(dst *Task, src Task) { dst.OperatorRelease = src.OperatorRelease }},
++		{Name: actionRunKey, Get: func(t Task) any { return t.ActionRun }, Set: func(dst *Task, src Task) { dst.ActionRun = src.ActionRun }},
++		{Name: actionMachineKey, Get: func(t Task) any { return t.ActionMachine }, Set: func(dst *Task, src Task) { dst.ActionMachine = src.ActionMachine }},
++		{Name: actionCommitKey, Get: func(t Task) any { return t.ActionCommit }, Set: func(dst *Task, src Task) { dst.ActionCommit = src.ActionCommit }},
++		{Name: actionFailureKey, Get: func(t Task) any { return t.ActionFailure }, Set: func(dst *Task, src Task) { dst.ActionFailure = src.ActionFailure }},
++		{Name: actionSettledKey, Get: func(t Task) any { return t.ActionSettled }, Set: func(dst *Task, src Task) { dst.ActionSettled = src.ActionSettled }},
+ 		// The outsider mark is sticky: a side that set it wins, since no write clears it.
+ 		{Name: outsiderTextKey, Get: func(t Task) any { return t.OutsiderText }, Set: func(dst *Task, src Task) { dst.OutsiderText = dst.OutsiderText || src.OutsiderText }},
+ 	},
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index d61924dae..46768147b 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -227,7 +227,7 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // Front and OnLand are compared as Kind is: they never change after the filing,
+ // and a run-held entry takes no change to them.
+ // RunSettings, Profile, Account, Lane, OwnerMachine, Discussed and Touches are never compared.
+-// Nor are RecordBodySHA256, AheadOf, Parked, MotifReason and OperatorRelease.
++// Nor are RecordBodySHA256, AheadOf, Parked, MotifReason, OperatorRelease and the facts of an action's last run.
+ // A change to any of these fields is no scope change, so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 76e3f9a4b..351af62c8 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -414,6 +414,7 @@ type MergeStatusUpdate struct {
+ // "recur_filed" is output only as well: the write that files a recurring note's task stamps it.
+ // "script" is accepted on an action alone: the name of the script it runs.
+ // "operator_release" is output only as well: the operator's release of an action stamps it.
++// So are the "action_" keys, which hold the facts of an action's last run.
+ func UpsertPayloadKeys() (required, optional []string) {
+ 	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey, scriptKey}
+ }
+@@ -827,58 +828,6 @@ func (s *Store) promoteTo(idOrSlug any, recipe, account string, dependsOn []stri
+ 	return incoming, true, nil
+ }
+ 
+-// Prune removes every done entry except the survivors described here, and returns the removed slugs in store order.
+-// It strips the removed slugs from the depends_on, ahead_of and order of the surviving entries.
+-// An abandoned entry survives, and so does a done project that a surviving entry names as its project.
+-func (s *Store) Prune() []string {
+-	gone := make(map[string]bool)
+-	for _, t := range s.tasks {
+-		if isDone(t) {
+-			gone[t.Slug] = true
+-		}
+-	}
+-	// A done project stays while a surviving entry names it,
+-	// and a kept project can in turn keep the done project it is a member of.
+-	for changed := true; changed; {
+-		changed = false
+-		for _, t := range s.tasks {
+-			if !gone[t.Slug] && t.Project != "" && gone[t.Project] {
+-				delete(gone, t.Project)
+-				changed = true
+-			}
+-		}
+-	}
+-
+-	removed := []string{}
+-	kept := make([]Task, 0, len(s.tasks))
+-	for _, t := range s.tasks {
+-		if gone[t.Slug] {
+-			removed = append(removed, t.Slug)
+-			continue
+-		}
+-		kept = append(kept, t)
+-	}
+-
+-	for i := range kept {
+-		deps := make([]string, 0, len(kept[i].DependsOn))
+-		for _, dep := range kept[i].DependsOn {
+-			if !gone[dep] {
+-				deps = append(deps, dep)
+-			}
+-		}
+-		kept[i].DependsOn = deps
+-		if len(kept[i].Order) > 0 {
+-			kept[i].Order = slices.DeleteFunc(slices.Clone(kept[i].Order), func(slug string) bool { return gone[slug] })
+-		}
+-		if len(kept[i].AheadOf) > 0 {
+-			kept[i].AheadOf = slices.DeleteFunc(slices.Clone(kept[i].AheadOf), func(slug string) bool { return gone[slug] })
+-		}
+-	}
+-
+-	s.tasks = kept
+-	return removed
+-}
+-
+ // Find returns the BriefTask entries whose slug, title, brief or body contains text, case-insensitively.
+ // Done entries are included; only entries carrying every label in labels are kept, in store order.
+ func (s *Store) Find(text string, labels []string) []BriefTask {
+diff --git a/internal/boardengine/store_test.go b/internal/boardengine/store_test.go
+index eb2e482b6..efa376312 100644
+--- a/internal/boardengine/store_test.go
++++ b/internal/boardengine/store_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -1476,7 +1477,7 @@ func TestLoad(t *testing.T) {
+ 			name: "prune keeps kept keys",
+ 			body: keptBoardBody,
+ 			act: func(t *testing.T, store *boardengine.Store) {
+-				store.Prune()
++				store.Prune(time.Time{})
+ 			},
+ 			wantKeys: keptA,
+ 		},
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 749d96387..2d9714e74 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -135,6 +135,18 @@ type Task struct {
+ 	// OperatorRelease is the name of the script the operator released the action for, empty when no such release stands.
+ 	// Only the write critical section sets it, and a payload naming it is refused as an unknown field.
+ 	OperatorRelease string `json:"operator_release,omitempty"`
++	// ActionRun is the id of the last run of an action's script, empty when none started since its last release.
++	// This field and the other Action fields are written by StartNextAction and SettleAction alone.
++	// A release clears them, and a payload naming one is refused as an unknown field.
++	ActionRun string `json:"action_run,omitempty"`
++	// ActionMachine is the name of the machine that started that run.
++	ActionMachine string `json:"action_machine,omitempty"`
++	// ActionCommit is the commit the script ran at, empty until the run settles and when it recorded none.
++	ActionCommit string `json:"action_commit,omitempty"`
++	// ActionFailure says which step of the run failed and how, empty for an action that has not failed.
++	ActionFailure string `json:"action_failure,omitempty"`
++	// ActionSettled is when the action was marked done or failed, in whole UTC seconds.
++	ActionSettled time.Time `json:"action_settled,omitzero"`
+ 
+ 	// Unknown holds the decoded entry's keys this binary does not know, each with its raw JSON value, nil when there are none.
+ 	// Encoding writes them back after the known fields in key order, and no step decodes a value into a Go type.
+diff --git a/internal/boardengine/verbfamilies_test.go b/internal/boardengine/verbfamilies_test.go
+index 4ed855b0d..ca23cfa28 100644
+--- a/internal/boardengine/verbfamilies_test.go
++++ b/internal/boardengine/verbfamilies_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
+@@ -384,7 +385,7 @@ func TestPruneVerbs(t *testing.T) {
+ 				}
+ 			}
+ 
+-			if removed := s.Prune(); !slices.Equal(removed, []string{"d1", "d2"}) {
++			if removed := s.Prune(time.Time{}); !slices.Equal(removed, []string{"d1", "d2"}) {
+ 				t.Errorf("removed = %v; want [d1 d2]", removed)
+ 			}
+ 			if _, ok := s.GetTask("d1"); ok {
+@@ -399,7 +400,7 @@ func TestPruneVerbs(t *testing.T) {
+ 			if waiting, _ := s.GetTask("waiting"); !slices.Equal(waiting.DependsOn, []string{"live"}) {
+ 				t.Errorf("depends_on of note waiting = %v; want [live], the pruned d1 stripped", waiting.DependsOn)
+ 			}
+-			if again := s.Prune(); len(again) != 0 {
++			if again := s.Prune(time.Time{}); len(again) != 0 {
+ 				t.Errorf("second prune removed %v", again)
+ 			}
+ 		}},
+@@ -414,13 +415,25 @@ func TestPruneVerbs(t *testing.T) {
+ 				map[string]any{"slug": "outer", "status": "done"},
+ 				map[string]any{"slug": "inner", "status": "done"},
+ 			)
+-			if removed := s.Prune(); !slices.Equal(removed, []string{"done-member", "empty"}) {
++			if removed := s.Prune(time.Time{}); !slices.Equal(removed, []string{"done-member", "empty"}) {
+ 				t.Errorf("removed = %v; want [done-member empty], the done projects outer and inner staying for kept-member", removed)
+ 			}
+ 			if inner, _ := s.GetTask("inner"); !slices.Equal(inner.Order, []string{"kept-member"}) {
+ 				t.Errorf("order of inner = %v; want [kept-member]", inner.Order)
+ 			}
+ 		}},
++		{name: "prune/facade keeps a done action for a week after it settled", facade: func(t *testing.T, _ *boardengine.Board, _ string) {
++			b, boardPath := newTestBoard(t, func(cfg *boardengine.Config) {
++				cfg.Clock = func() time.Time { return time.Date(2026, 1, 10, 0, 0, 0, 0, time.UTC) }
++			})
++			seedBoardJSON(t, boardPath,
++				actionEntry(`"done"`, `,"action_settled":"2026-01-04T00:00:00Z"`),
++				otherActionEntry(`"done"`, `,"action_settled":"2026-01-02T00:00:00Z"`))
++			pruned, err := b.Prune(true)
++			if err != nil || !slices.Equal(pruned.Removed, []string{"b"}) {
++				t.Errorf("Prune = removed %v, error %v; want [b], the action that settled more than a week ago", pruned.Removed, err)
++			}
++		}},
+ 		{name: "prune/facade removes a done entry and its design doc and keeps an abandoned one", facade: func(t *testing.T, b *boardengine.Board, boardPath string) {
+ 			for _, slug := range []string{"finished", "dropped"} {
+ 				mustUpsertEntry(t, b, map[string]any{"slug": slug, "title": slug, "labels": bugLabels, "body": "design of " + slug})
+diff --git a/internal/boardengine/view.go b/internal/boardengine/view.go
+index be1a62c7e..1d38cdc5d 100644
+--- a/internal/boardengine/view.go
++++ b/internal/boardengine/view.go
+@@ -130,6 +130,9 @@ type ViewEntry struct {
+ 	Script string `json:"script"`
+ 	// WaitedOnBy lists the handles of the entries not done that depend on an action, none for every other entry.
+ 	WaitedOnBy []string `json:"waited_on_by"`
++	// Settled is how the last run of an action's script ended, in plain text: its commit, its time and its failure.
++	// It is empty for an action no run has settled since its last release, and for every other entry.
++	Settled string `json:"settled"`
+ }
+ 
+ // EntryRevision returns the revision of t: the lowercase hex SHA-256 of its JSON encoding.
+@@ -268,6 +271,7 @@ func (b boardView) viewEntry(twl TaskWithLayer, storedEntry Task) ViewEntry {
+ 		Front:      twl.Front,
+ 		Script:     twl.Script,
+ 		WaitedOnBy: []string{},
++		Settled:    actionSettledText(twl.Task),
+ 	}
+ 	if entry.Section == runningHeading && twl.Status != nil {
+ 		entry.At = atText(twl.Task)
+diff --git a/internal/dobbyengine/actions.go b/internal/dobbyengine/actions.go
+new file mode 100644
+index 000000000..881108a46
+--- /dev/null
++++ b/internal/dobbyengine/actions.go
+@@ -0,0 +1,65 @@
++// actions.go runs the two parts of the prime's dobby's action step:
++// the settling of the running action and the start of the next ready one.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"time"
++)
++
++// ActionDeps are the seams of the action step.
++// Each returns a line for the dobby's log, empty when it did nothing.
++type ActionDeps struct {
++	// SettleRunning settles the running action once its script's run has ended.
++	SettleRunning func(now time.Time) (string, error)
++	// StartNext starts the action to run next, unless none is ready or one runs.
++	// It also starts none while a front task is open in the prime or an adopt hold stands.
++	StartNext func(now time.Time) (string, error)
++}
++
++// settleActionStep settles the running action once its run has ended, and reports whether that did not fail.
++// The adopt hold and an anchor change, named by a non-empty moving, leave the action as it is and report true.
++func (d *daemon) settleActionStep(now time.Time, moving string) bool {
++	// Another machine owns the prime under the adopt hold, and the hub's paths move under an anchor change.
++	if d.adoptHolds || moving != "" || d.deps.Actions.SettleRunning == nil {
++		return true
++	}
++	line, err := d.deps.Actions.SettleRunning(now)
++	d.logActionLine(now, line)
++	stepFailed(&d.actionSettleFailures, d.geom.WorktreeName, "settle the board's running action", err)
++	return err == nil
++}
++
++// startActionStep starts the next ready action, unless the tick's settling failed, settled being false.
++// An owed catch-up, held passes and a pause of the hub hold the start too.
++func (d *daemon) startActionStep(now time.Time, settled bool) {
++	if settled {
++		stepFailed(&d.actionStartFailures, d.geom.WorktreeName, "start the board's next action", d.startAction(now))
++	}
++}
++
++// startAction starts the next ready action unless a hold stands.
++// An action takes no run place and no account, so no cap holds it.
++func (d *daemon) startAction(now time.Time) error {
++	if d.deps.Actions.SettleRunning == nil || d.catchUpOwed || d.passesHeld {
++		return nil
++	}
++	paused, err := d.deps.PauseCovers("")
++	if err != nil {
++		return fmt.Errorf("read the pause record: %w", err)
++	}
++	if paused {
++		return nil
++	}
++	line, err := d.deps.Actions.StartNext(now)
++	d.logActionLine(now, line)
++	return err
++}
++
++// logActionLine writes line to the dobby's log unless it is empty.
++func (d *daemon) logActionLine(now time.Time, line string) {
++	if line != "" {
++		d.logLine(now, line)
++	}
++}
+diff --git a/internal/dobbyengine/actions_test.go b/internal/dobbyengine/actions_test.go
+new file mode 100644
+index 000000000..269f7e94d
+--- /dev/null
++++ b/internal/dobbyengine/actions_test.go
+@@ -0,0 +1,46 @@
++// actions_test.go pins what holds the start of the board's next action, and which of those holds the settling too.
++
++package dobbyengine
++
++import (
++	"errors"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestActionStep_HoldsTheStartButSettles(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	unreadable := errors.New("unreadable")
++	tests := []struct {
++		name            string
++		hold            func(h *passHarness)
++		settleErr       error
++		settles, starts int
++	}{
++		{name: "NothingHoldsAScheduledTick", hold: func(*passHarness) {}, settles: 1, starts: 1},
++		{name: "AnAdoptHoldKeepsTheWholeStepBack", hold: func(h *passHarness) { h.d.adoptHolds = true }},
++		{name: "APauseOfTheHub", hold: func(h *passHarness) { h.fake.covers[""] = true }, settles: 1},
++		{name: "AReplacedBinary", hold: func(h *passHarness) { h.d.deps.BinaryReplaced = func() bool { return true } }, settles: 1},
++		{name: "AnOwedCatchUp", hold: func(h *passHarness) { h.d.catchUpOwed = true }, settles: 1},
++		{name: "AFailedSettling", hold: func(*passHarness) {}, settleErr: unreadable, settles: 1},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newPassHarness(t)
++			settles, starts := 0, 0
++			h.d.deps.Actions = ActionDeps{
++				SettleRunning: func(time.Time) (string, error) { settles++; return "", tt.settleErr },
++				StartNext:     func(time.Time) (string, error) { starts++; return "", nil },
++			}
++			tt.hold(h)
++			h.tick(true)
++			if settles != tt.settles || starts != tt.starts {
++				t.Errorf("settled %d times and started %d times; want %d and %d", settles, starts, tt.settles, tt.starts)
++			}
++		})
++	}
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 1789ccd1b..92429138e 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -849,6 +849,17 @@
+ //   - Only the dobby wired with Deps.FileRecurring, the prime's, runs it, before the start step of a scheduling tick.
+ //     At most once a minute, at every autonomy level, the board files each due note's task and logs it.
+ //
++// The action step:
++//
++//   - Only the dobby wired with Deps.Actions, the prime's, runs it.
++//     Each tick settles the running action once its script's run has ended, ahead of the passes,
++//     so an entry that waited on the action can start in the same tick.
++//     Only an adopt hold and an anchor change stop the settling.
++//   - A scheduling tick then starts the next ready action, one at a time in release order and at every autonomy level.
++//     A pause of the hub, a replaced binary, an owed catch-up, a standing adopt hold, an anchor change,
++//     an open front task of the prime and a failed settling each hold that start.
++//     No cap on runs or accounts does.
++//
+ // The triage:
+ //
+ //   - Every dobby runs it, through Deps.Triage, once at the end of each tick and only while no adopt hold stands.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 0b11d9aa9..a57c90070 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -314,6 +314,8 @@ type Deps struct {
+ 	// ArchiveTagExpiry expires the records store's archive tags on origin daily past the hub-wide retention.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil ArchiveTagExpiry.Expire runs no job.
+ 	ArchiveTagExpiry ArchiveTagExpiryDeps
++	// Actions settle and start the board's actions, on the prime's dobby alone; a nil SettleRunning does neither.
++	Actions ActionDeps
+ }
+ 
+ // reexecLockWait is how long a re-exec waits for the dobby lock, which the process it replaced releases as it execs.
+@@ -672,6 +674,8 @@ type daemon struct {
+ 	// lastRecurCheck is when the recurring filing last ran, and recurFailures guards that step.
+ 	lastRecurCheck time.Time
+ 	recurFailures  logger.Episode
++	// actionSettleFailures and actionStartFailures guard the two parts of the action step.
++	actionSettleFailures, actionStartFailures logger.Episode
+ 	// boltSquash delivers the outcome of the board squash in flight, nil when none is; boltSquashFailures guards its step.
+ 	boltSquash         <-chan boltSquashOutcome
+ 	boltSquashFailures logger.Episode
+@@ -861,7 +865,8 @@ func (d *daemon) standingMove() string {
+ // It holds none of the steps after it.
+ // The intake step runs on every tick but under the adopt hold, and its error is logged once per episode too.
+ // The autonomy module's timers run on every probe tick, its intake timer only on one that schedules.
+-// So is the recurring filing's, which runs right before the start step on a tick that schedules.
++// The recurring filing's timer runs right before the start step on a tick that schedules.
++// The action step settles on every tick bar under the adopt hold or an anchor change, and starts only as it schedules.
+ // So is the build cache trim's, which runs after the landing count on every tick whatever hold stands,
+ // and a tick an earlier step failed skips it.
+ // The triage step runs at every dobby as a deferred call, so the tick it read is recorded at the tick's end.
+@@ -915,6 +920,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	if !scheduling {
+ 		d.listingKept = false
+ 	}
++	settled := d.settleActionStep(now, moving)
+ 	if scheduling {
+ 		if err := d.drivePasses(ctx, now); err != nil {
+ 			return err
+@@ -940,6 +946,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 			return err
+ 		}
+ 		stepFailed(&d.recurFailures, d.geom.WorktreeName, "file the recurring tasks", d.fileRecurring(now))
++		d.startActionStep(now, settled)
+ 		if err := d.startReady(ctx, now); err != nil {
+ 			return err
+ 		}
+diff --git a/internal/fabriccli/anchor.go b/internal/fabriccli/anchor.go
+index e5c5f03ca..c2ac4db0b 100644
+--- a/internal/fabriccli/anchor.go
++++ b/internal/fabriccli/anchor.go
+@@ -149,6 +149,8 @@ type anchorDeps struct {
+ 	PassInFlight func(worktree string) (string, error)
+ 	// ViewActions describes each live hub view action registered under the owner of a named worktree's dobby.
+ 	ViewActions func(worktrees []string) ([]string, error)
++	// ActionRunners describes each live runner of an action's script under the owner of a named worktree's dobby.
++	ActionRunners func(worktrees []string) ([]string, error)
+ 	// Sleep waits d, and returns the context's error when it ends first.
+ 	Sleep func(ctx context.Context, d time.Duration) error
+ 	// Note tells the operator what the verb waits on.
+@@ -176,7 +178,7 @@ type anchorDeps struct {
+ // It is also refused when the worktree's reed state, run or dobby is live.
+ // For the prime, it is also refused when anything of the hub is held or live.
+ // The engine's own refusals follow, and a worktree already at the anchor is reported as such.
+-// Otherwise it waits out the passes in flight and the hub view's actions, and takes the parent lock.
++// Otherwise it waits out the passes in flight, the hub view's actions and the action runners, and takes the parent lock.
+ // It then ends the dobbies, moves the worktree and starts the dobby again.
+ // A failure before the record the engine wrote lands leaves nothing standing and restarts the dobbies;
+ // a failure with the record standing names the re-run of the same --set and starts none.
+@@ -448,8 +450,9 @@ func moveAnchor(ctx context.Context, deps anchorDeps, location *lymcwd.Location,
+ 		return result, failure
+ 	}
+ 
+-	// Ending the dobbies ends every process of their owners, which would cut a pass or a hub view action's write short.
+-	// Both are read until one reading finds neither, since either can start while the other is waited out.
++	// Ending the dobbies ends every process of their owners, which would cut a pass, a view action or a runner short.
++	// A runner is waited out and never spared, since its lock paths come from the anchor it started under.
++	// All are read until one reading finds none, since each can start while another is waited out.
+ 	for {
+ 		busy, err := passesInFlight(deps, dobbies)
+ 		if err != nil {
+@@ -459,9 +462,16 @@ func moveAnchor(ctx context.Context, deps anchorDeps, location *lymcwd.Location,
+ 		if err != nil {
+ 			return fail(err)
+ 		}
+-		if len(busy) == 0 && len(actions) == 0 {
++		runners, err := deps.ActionRunners(dobbies)
++		if err != nil {
++			return fail(err)
++		}
++		if len(busy) == 0 && len(actions) == 0 && len(runners) == 0 {
+ 			break
+ 		}
++		if len(runners) > 0 {
++			deps.Note("waiting for the runners of the board's actions " + strings.Join(runners, ", "))
++		}
+ 		if len(busy) > 0 {
+ 			deps.Note("waiting for " + strings.Join(busy, ", "))
+ 		}
+@@ -607,7 +617,7 @@ dobby, or every dobby of this machine for the prime, and starts it again afterwa
+ reporting a start that failed as dobby_start_error with the way forward
+ "lym beam start". The prime's move starts the Slack relay again too, which ending
+ the dobbies ends, reporting a failed start as relay_start_error.
+-It also waits for the hub view's actions of the owners whose dobbies it ends.
++It also waits for those owners' hub view actions and board-action runners.
+ 
+ Start no session, hand pass or "lym beam dobby" in the worktree while it runs, and for
+ the prime none in the hub: the verb holds no lock against them.
+diff --git a/internal/fabriccli/anchor_test.go b/internal/fabriccli/anchor_test.go
+index 01dc5c52e..dc0a2d8d1 100644
+--- a/internal/fabriccli/anchor_test.go
++++ b/internal/fabriccli/anchor_test.go
+@@ -49,7 +49,9 @@ type anchorFake struct {
+ 	passPolls int
+ 	// viewPolls is how many further readings report a hub view action of the acting worktree.
+ 	viewPolls int
+-	polls     int
++	// runnerPolls is how many readings after those report the runner of an action under the prime's owner.
++	runnerPolls int
++	polls       int
+ 
+ 	// passErr, lockErr and endErr each fail a step that comes before the move is applied.
+ 	passErr error
+@@ -155,6 +157,13 @@ func (f *anchorFake) deps() anchorDeps {
+ 			}
+ 			return nil, nil
+ 		},
++		ActionRunners: func(worktrees []string) ([]string, error) {
++			start := f.passPolls + f.viewPolls
++			if f.polls >= start && f.polls < start+f.runnerPolls && slices.Contains(worktrees, f.prime) {
++				return []string{"action run ship of hub"}, nil
++			}
++			return nil, nil
++		},
+ 		Sleep: func(ctx context.Context, d time.Duration) error {
+ 			f.polls++
+ 			f.log("wait")
+@@ -272,10 +281,10 @@ func TestChangeAnchor(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("A move waits out passes and view actions and takes the parent lock before it ends a dobby", func(t *testing.T) {
++	t.Run("A move waits out passes, view actions and action runners and takes the parent lock before it ends a dobby", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newAnchorFake()
+-		f.passPolls, f.viewPolls = 2, 1
++		f.passPolls, f.viewPolls, f.runnerPolls = 2, 1, 1
+ 
+ 		result, err := changeAnchor(context.Background(), f.deps(), anchorRequest{Slug: "prime", Set: "sub"})
+ 
+@@ -283,7 +292,7 @@ func TestChangeAnchor(t *testing.T) {
+ 			t.Fatalf("changeAnchor() = (%+v, %v); want the prime moved to sub", result, err)
+ 		}
+ 		want := []string{
+-			"begin sub", "wait", "wait", "wait", "parent-lock",
++			"begin sub", "wait", "wait", "wait", "wait", "parent-lock",
+ 			"end-dobbies prime,beam1,beam2 spare push,sync,orch",
+ 			"apply", "finish", "release-parent-lock", "close",
+ 			"ensure-dobbies prime,beam1,beam2", "start-relay",
+diff --git a/internal/fabriccli/anchordeps.go b/internal/fabriccli/anchordeps.go
+index 3456e4706..462db8cac 100644
+--- a/internal/fabriccli/anchordeps.go
++++ b/internal/fabriccli/anchordeps.go
+@@ -99,6 +99,23 @@ func hubAnchorDeps(acting *lymcwd.Location) (anchorDeps, error) {
+ 		}
+ 		return worktree
+ 	}
++	// ownedProcesses describes each live process of role registered under the owner of one of worktrees' dobbies.
++	ownedProcesses := func(worktrees []string, role string) ([]string, error) {
++		var described []string
++		for _, worktree := range worktrees {
++			owner := dobbyOwner(worktree)
++			records, err := runproc.List(runProcDir, owner)
++			if err != nil {
++				return nil, err
++			}
++			for _, record := range records {
++				if record.Role == role {
++					described = append(described, fmt.Sprintf("%s of %s (pid %d)", strings.Join(record.Argv[1:], " "), owner, record.PID))
++				}
++			}
++		}
++		return described, nil
++	}
+ 
+ 	return anchorDeps{
+ 		GOOS:   runtime.GOOS,
+@@ -245,20 +262,10 @@ func hubAnchorDeps(acting *lymcwd.Location) (anchorDeps, error) {
+ 			return dobbyPassInFlight(acting, primeName, runProcDir, dobbyOwner(worktree), worktree)
+ 		},
+ 		ViewActions: func(worktrees []string) ([]string, error) {
+-			var actions []string
+-			for _, worktree := range worktrees {
+-				owner := dobbyOwner(worktree)
+-				records, err := runproc.List(runProcDir, owner)
+-				if err != nil {
+-					return nil, err
+-				}
+-				for _, record := range records {
+-					if record.Role == runproc.RoleViewAction {
+-						actions = append(actions, fmt.Sprintf("%s of %s (pid %d)", strings.Join(record.Argv[1:], " "), owner, record.PID))
+-					}
+-				}
+-			}
+-			return actions, nil
++			return ownedProcesses(worktrees, runproc.RoleViewAction)
++		},
++		ActionRunners: func(worktrees []string) ([]string, error) {
++			return ownedProcesses(worktrees, runproc.RoleActionRunner)
+ 		},
+ 		Sleep: func(ctx context.Context, d time.Duration) error {
+ 			select {
+diff --git a/internal/fabriclayout/hubpaths.go b/internal/fabriclayout/hubpaths.go
+index f3f370412..5ad0d2d6c 100644
+--- a/internal/fabriclayout/hubpaths.go
++++ b/internal/fabriclayout/hubpaths.go
+@@ -129,6 +129,12 @@ func FrontTaskScratchDir(hub string) string {
+ 	return filepath.Join(HubScratchDir(hub), lymdirs.FrontTaskDirName)
+ }
+ 
++// ActionRunsDir returns the directory that holds the run records and logs of the board's actions.
++// It is `.lym/action` in the Bolt checkout.
++func ActionRunsDir(hub string) string {
++	return filepath.Join(HubScratchDir(hub), lymdirs.ActionRunsDirName)
++}
++
+ // ForeignWaitsFile returns the cache of this machine's reads of the other hubs' boards the hub's own entries wait on.
+ // It is `.lym/foreign-waits.json` in the Bolt checkout, which a fresh machine starts without.
+ func ForeignWaitsFile(hub string) string {
+diff --git a/internal/fabriclayout/hubpaths_test.go b/internal/fabriclayout/hubpaths_test.go
+index 12e3e8954..f1c75e4f7 100644
+--- a/internal/fabriclayout/hubpaths_test.go
++++ b/internal/fabriclayout/hubpaths_test.go
+@@ -36,6 +36,7 @@ func TestHubPaths(t *testing.T) {
+ 		{"AdoptScratchDir", AdoptScratchDir("/h"), slash(scratch + "/adopt")},
+ 		{"ClaudeAccountsDir", ClaudeAccountsDir("/h"), slash(scratch + "/claude")},
+ 		{"FrontTaskScratchDir", FrontTaskScratchDir("/h"), slash(scratch + "/fronttask")},
++		{"ActionRunsDir", ActionRunsDir("/h"), slash(scratch + "/action")},
+ 		{"HubLogsDir", HubLogsDir("/h"), slash(scratch + "/logs")},
+ 		{"LogArchiveDir", LogArchiveDir("/h"), slash(scratch + "/log-archive")},
+ 		{"RunProcDir", RunProcDir("/h"), slash(scratch + "/runproc")},
+diff --git a/internal/hibernatecli/deps.go b/internal/hibernatecli/deps.go
+index 3e9f45833..d60f6dd4b 100644
+--- a/internal/hibernatecli/deps.go
++++ b/internal/hibernatecli/deps.go
+@@ -177,10 +177,10 @@ func readRunStatus(prime *lymcwd.Location, slug string) (hibernateengine.RunStat
+ 	return hibernateengine.RunStatus{State: status.State, Producer: status.CurrentProducer}, true, nil
+ }
+ 
+-// landLockHeld reports whether a Land row holds the land lock at path.
++// landLockHeld reports whether one landing or one run of an action's script holds the land lock at path.
+ // A lock whose directory does not exist is not held.
+ // Otherwise the probe takes the lock once and releases it at once,
+-// so a landing that tries it in that instant polls again a second later, as a contended lock already makes it.
++// so a taker that tries it in that instant polls again a second later, as a contended lock already makes it.
+ func landLockHeld(path string) (bool, error) {
+ 	if _, err := os.Stat(filepath.Dir(path)); os.IsNotExist(err) {
+ 		return false, nil
+diff --git a/internal/hibernatecli/doc.go b/internal/hibernatecli/doc.go
+index ed88539da..31c5c30de 100644
+--- a/internal/hibernatecli/doc.go
++++ b/internal/hibernatecli/doc.go
+@@ -48,5 +48,5 @@
+ // # Bounds
+ //
+ // The land lock probe takes the lock once and releases it at once,
+-// so a landing that tries it in that instant polls again a second later, as a contended lock already makes it.
++// so a taker that tries it in that instant polls again a second later, as a contended lock already makes it.
+ package hibernatecli
+diff --git a/internal/hibernateengine/request.go b/internal/hibernateengine/request.go
+index 0348254fe..c7884af71 100644
+--- a/internal/hibernateengine/request.go
++++ b/internal/hibernateengine/request.go
+@@ -107,7 +107,7 @@ type Deps struct {
+ 	// RunStatus reads the batten status of slug; RunSlugs lists the slugs that have one.
+ 	RunStatus func(slug string) (RunStatus, bool, error)
+ 	RunSlugs  func() ([]string, error)
+-	// LandLockHeld reports whether a Land row holds the land lock.
++	// LandLockHeld reports whether one landing or one run of an action's script holds the land lock.
+ 	LandLockHeld func() (bool, error)
+ 	// Pause, TenderStatus and Lift are tender's engine.
+ 	Pause        func(tenderengine.PauseRequest) (tenderengine.PauseReport, error)
+diff --git a/internal/hubview/board_test.go b/internal/hubview/board_test.go
+index 7845916b6..9eb7dee81 100644
+--- a/internal/hubview/board_test.go
++++ b/internal/hubview/board_test.go
+@@ -22,7 +22,7 @@ import (
+ // boardTestHub returns a hub over a real board in a temp hub directory.
+ // The board holds an open project with a nested one, a held project and a done one.
+ // It also holds a running task and a task with a design file and a decision record.
+-// The rest are a draft, a parked task, a done task, a note and a released action that a task waits on.
++// The rest are a draft, a parked task, a done task, a note, a released action that a task waits on and a done action.
+ func boardTestHub(t *testing.T) Hub {
+ 	t.Helper()
+ 	hubPath := boardkit.HubWithBoardConfig(t)
+@@ -42,6 +42,8 @@ func boardTestHub(t *testing.T) Hub {
+ 		`{"id":11,"handle":"B1","slug":"bugnote","title":"Bug note","kind":"note","labels":["bug"],"priority":"high","brief":"A bug."}`,
+ 		`{"id":12,"handle":"T7","slug":"betatask","title":"Beta task","kind":"task","labels":["bug"],"project":"beta","depends_on":["ship"]}`,
+ 		`{"id":13,"handle":"A1","slug":"ship","title":"Ship it","kind":"action","labels":[],"script":"deploy","depends_on":["ready1"]}`,
++		`{"id":14,"handle":"A2","slug":"shipped","title":"Shipped","kind":"action","labels":[],"script":"deploy","status":"done",`+
++			`"action_commit":"1a2b3c4d5e6f","action_settled":"2029-12-30T10:20:00Z"}`,
+ 	)
+ 	files := map[string]string{
+ 		"design-ready1.md":   "# Ready body\n\n<script>alert(1)</script>\n",
+@@ -111,7 +113,8 @@ func TestBoardPanel(t *testing.T) {
+ 			previous = at
+ 		}
+ 		wantLacks(t, page, "P3</a> Gamma")
+-		wantHolds(t, page, "<td>gamma</td>", "parked: waits on review", "Alpha brief.", `<span class="tag">beam</span>`)
++		wantHolds(t, page, "<td>gamma</td>", "parked: waits on review", "Alpha brief.", `<span class="tag">beam</span>`,
++			`<td>done<div class="muted">commit 1a2b3c4d5e · settled 2029-12-30 10:20 UTC</div></td>`)
+ 	})
+ 
+ 	t.Run("EachSectionHasItsOwnColumns", func(t *testing.T) {
+diff --git a/internal/hubview/boardpanel.go b/internal/hubview/boardpanel.go
+index dc5914b3a..e29678063 100644
+--- a/internal/hubview/boardpanel.go
++++ b/internal/hubview/boardpanel.go
+@@ -487,8 +487,9 @@ func waitedOnByCell(_ boardContext, e boardengine.ViewEntry) boardCell {
+ 	return boardCell{Text: strings.Join(e.WaitedOnBy, ", ")}
+ }
+ 
++// actionStatusCell shows an action's status, and under it how its last run ended.
+ func actionStatusCell(_ boardContext, e boardengine.ViewEntry) boardCell {
+-	return boardCell{Text: boardengine.ActionStatusText(&e.Status)}
++	return boardCell{Text: boardengine.ActionStatusText(&e.Status), Note: e.Settled}
+ }
+ 
+ func labelsCell(_ boardContext, e boardengine.ViewEntry) boardCell {
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d65f5153d..1a45da34f 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -107,6 +107,10 @@ const ClaudeUsageDirName = "usage"
+ // It also holds the output of the actions it runs.
+ const FrontTaskDirName = "fronttask"
+ 
++// ActionRunsDirName is the directory under the hub's board-level `.lym` that holds the runs of the board's actions.
++// It holds one directory per action, and in it one per run with the run's record and logs.
++const ActionRunsDirName = "action"
++
+ // ForeignWaitsFileName is the cache, under the hub's board-level `.lym`, of this machine's reads of other hubs' boards.
+ // It holds which reads failed and whether the board files still owe a render.
+ const ForeignWaitsFileName = "foreign-waits.json"
+diff --git a/internal/runproc/doc.go b/internal/runproc/doc.go
+index 0eb50c4f7..c0f73536e 100644
+--- a/internal/runproc/doc.go
++++ b/internal/runproc/doc.go
+@@ -8,7 +8,7 @@
+ // The hub's own processes register under `HubOwner`.
+ // Their roles are `RoleSync` and `RoleSlackRelay`.
+ // `RoleBoardServer` is the role the board server of an older lym registered; a record of one is still ended and pruned.
+-// `RoleFarmListener` and `RoleFarmStarter` are theirs too.
++// `RoleFarmListener` and `RoleFarmStarter` are theirs too, and so is `RoleActionRunner`.
+ // `RoleViewAction` marks a `lym` verb the hub view runs as the operator's child.
+ // Its owner is that of the run the verb acts on, or `HubOwner` for a verb in the prime.
+ // A fixer strand role that `internal/gatefixer` declares is also valid; its `Registrar` registers it.
+@@ -73,6 +73,7 @@
+ // It leaves every teardown child alone.
+ // In the subject's own pass it also leaves alone what serves the whole hub:
+ // the board syncs, the detached pushes, the Slack relay and the farm listener.
++// The runner of an action's script is left alone there as well.
+ // QuitRecord sends SIGQUIT to one live record under an owner, that process alone.
+ // It waits up to `endGrace` for the process to exit.
+ // Once it has exited, QuitRecord runs the caller's exit hook and then ends the group and the processes below it.
+diff --git a/internal/runproc/end.go b/internal/runproc/end.go
+index a78ff6539..db3c21c06 100644
+--- a/internal/runproc/end.go
++++ b/internal/runproc/end.go
+@@ -124,6 +124,7 @@ func QuitRecord(dir, owner string, pid, callerPID int, onExit func()) ([]Ended,
+ // Only an operator's deliberate end may stop the remote steps of a teardown.
+ // The subject's pass also leaves alone the processes that serve the whole hub:
+ // the board syncs, the detached pushes, the Slack relay and the farm listener and starter.
++// It leaves alone the runner of an action's script too, since a script cut off half-way leaves its work half done.
+ // It goes on past a failed end and returns every process it ended, with the failures joined;
+ // errors.As still finds a *SurvivorsError among them.
+ func EndSubject(dir, subject string, runs []string, callerPID int, endDobby bool) ([]Ended, error) {
+@@ -134,9 +135,10 @@ var (
+ 	// runPassSpared lists the roles the pass over a subject's run leaves alone.
+ 	runPassSpared = []string{RoleTeardown}
+ 	// subjectPassSpared lists the roles the pass over the subject's own records leaves alone:
+-	// the dobby, which the last pass ends or leaves to its own hand-over, and the roles that serve the whole hub.
++	// the dobby, which the last pass ends or leaves to its own hand-over, the roles that serve the whole hub,
++	// and the runner of an action's script.
+ 	subjectPassSpared = []string{
+-		RoleDobby, RoleTeardown, RoleAdopt, RoleSync, RolePush, RoleSlackRelay, RoleFarmListener, RoleFarmStarter,
++		RoleDobby, RoleTeardown, RoleAdopt, RoleSync, RolePush, RoleSlackRelay, RoleFarmListener, RoleFarmStarter, RoleActionRunner,
+ 	}
+ )
+ 
+diff --git a/internal/runproc/end_test.go b/internal/runproc/end_test.go
+index 17636b3ea..9a5b375c2 100644
+--- a/internal/runproc/end_test.go
++++ b/internal/runproc/end_test.go
+@@ -695,6 +695,7 @@ func TestEndSubject_EndsTheRunsThenTheSubjectAndItsDobbyLast(t *testing.T) {
+ 			{PID: 84, StartTime: "840", Role: RoleOrch},
+ 			{PID: 85, StartTime: "850", Role: RoleDobby},
+ 			{PID: 86, StartTime: "860", Role: RoleBoardServer},
++			{PID: 87, StartTime: "870", Role: RoleActionRunner},
+ 		},
+ 	}
+ 	beamRuns := []string{"run-a", "run-b"}
+@@ -734,7 +735,7 @@ func TestEndSubject_EndsTheRunsThenTheSubjectAndItsDobbyLast(t *testing.T) {
+ 			wantEnded:   []Ended{{10, RoleDriver}, {20, RoleLoop}, {40, RoleOrch}},
+ 		},
+ 		{
+-			name:        "TheHubOwnerSubjectEndsTheBoardServerAndLeavesThePushesSlackRelayAndTeardownAlone",
++			name:        "TheHubOwnerSubjectEndsTheBoardServerAndLeavesThePushesSlackRelayTeardownAndActionRunnerAlone",
+ 			subject:     HubOwner,
+ 			endDobby:    true,
+ 			wantSignals: []string{"term pid 84", "term pid 86", "term pid 85"},
+diff --git a/internal/runproc/record.go b/internal/runproc/record.go
+index ca9926498..14c6746c3 100644
+--- a/internal/runproc/record.go
++++ b/internal/runproc/record.go
+@@ -71,6 +71,9 @@ const (
+ 	// RoleViewAction is a `lym` verb the hub view runs as the operator's child.
+ 	// It is registered under the owner of the run it acts on, or HubOwner for a verb in the prime.
+ 	RoleViewAction = "view-action"
++	// RoleActionRunner is the detached runner of an action's script, registered under HubOwner.
++	// Its script changes things outside the hub, so a subject's process end leaves it alone.
++	RoleActionRunner = "action-runner"
+ )
+ 
+ // Record is one registered process of a run.
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index 5c6e1661a..df2195092 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -625,7 +625,7 @@ func PrimeRunLock(l *lymcwd.Location) string {
+ 	return filepath.Join(l.AnchorPath(), lymdirs.DotLymDirName, shedDirName, "run.lock")
+ }
+ 
+-// LandLock returns the path to the hub-scoped ephemeral advisory lock one landing holds for its whole body:
++// LandLock returns the path to the hub's ephemeral advisory lock that a landing or an action's script run holds:
+ // the given *lymcwd.Location's AnchorPath() joined with lymdirs.DotLymDirName, shedDirName, and "land.lock".
+ func LandLock(l *lymcwd.Location) string {
+ 	return filepath.Join(l.AnchorPath(), lymdirs.DotLymDirName, shedDirName, "land.lock")
+diff --git a/pattern/PATTERN-action-scripts.md b/pattern/PATTERN-action-scripts.md
+new file mode 100644
+index 000000000..1b710f739
+--- /dev/null
++++ b/pattern/PATTERN-action-scripts.md
+@@ -0,0 +1,36 @@
++# PATTERN-action-scripts
++
++Running a script for a board action: only the detached runner of `internal/actionengine`, under the land lock, then the parent lock; it writes its own run record alone, and the prime's dobby settles the entry; only the operator writes the script config.
++
++## The runner and its locks
++
++Rule: An action's script runs only in the detached runner, which holds the land lock and then the parent lock of the prime's branch until its outcome is recorded.
++
++- The order is fixed: the land lock first.
++  No code takes the land lock while it holds a parent lock, so the two waits never block each other.
++- Under both locks no landing moves the prime, so the script runs at the commit the record names.
++  A script that moves HEAD itself is a failed one.
++- The prime lock is held for the pull alone.
++- The waits and the effects on the prime are those of batten's Land row:
++  `battenshed.PrimeWaits` and the exported effects in `internal/battencli/primeeffects.go`.
++  Neither side has a copy of its own.
++- The runner has a scope of its own and stands under the hub in the run-process registry.
++  An end of one subject's processes spares it, since a script cut off half-way leaves its work half done.
++
++## The run record
++
++Rule: The runner writes only its run record and logs; the prime's dobby writes the entry, and only while the entry still names that run.
++
++- A recorded outcome wins over a runner that is gone, so the dobby reads whether the runner lives before it reads the outcome.
++- What is left of a dead runner's script is ended before the action settles.
++- A run started on another machine settles as failed, since its record is not on this one.
++- Nothing starts a failed run again by itself: a script may have changed something outside the hub before it failed.
++  A run that ended before its script started changed nothing, so its action stays released.
++
++## The script config
++
++Rule: `action.scripts` is hub-wide and written by the operator alone.
++
++A script runs with the operator's rights.
++The board holds only a script's name, never a command.
++The runner reads the command under both locks, right before it runs.
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index abdbef9fe..ec2d35604 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -26,7 +26,7 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   and it doubles the timer from batten's probe interval to a minute while no run is in flight,
+ - the orch watcher's dobby check in `internal/orchengine/dobbywatch.go`:
+   it reads the dobby's lock once a minute and spawns nothing, bar the one start each absence of the dobby allows,
+-- batten's Land row land-lock wait in `internal/battenshed/land.go`:
++- the land-lock wait in `internal/battenshed/primewaits.go`, of batten's Land row and of the runner of an action's script:
+   it polls from one second and doubles to thirty seconds,
+ - the parent lock wait in `internal/parentlock/acquire.go`:
+   it polls from one second and doubles to thirty seconds;
+@@ -225,9 +225,10 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   and the loop spawns nothing;
+   `lym view open`'s wait in `internal/viewcli/open.go` for a server of the other mode to end checks once a second,
+   is bounded only by a keep-warm cap, and spawns nothing,
+-- the anchor move's wait in `internal/fabriccli/anchor.go` for the passes and the hub view actions
+-  of the owners whose dobbies it ends:
+-  it checks every two seconds for as long as a pass is in flight or such an owner holds a live view-action record,
++- the anchor move's wait in `internal/fabriccli/anchor.go` for the passes, the hub view actions
++  and the runners of the board's actions of the owners whose dobbies it ends:
++  it checks every two seconds for as long as a pass is in flight
++  or such an owner holds a live view-action or action-runner record,
+   and spawns nothing.
+ 
+ A bounded wait that ends within a minute is outside the rule.
+diff --git a/pattern/PATTERN-dobby-runs.md b/pattern/PATTERN-dobby-runs.md
+index 215357f1a..3659e403f 100644
+--- a/pattern/PATTERN-dobby-runs.md
++++ b/pattern/PATTERN-dobby-runs.md
+@@ -1,6 +1,6 @@
+ # PATTERN-dobby-runs
+ 
+-This cluster guards how a board task's run is started or held: only its parent's dobby, started with its orch bar `lym adopt --no-orch`; front tasks only via `fronttask`; an adopt holds the hub through Bolt's holds until an adopt's check is green.
++This cluster guards how a board task's run or an action is started or held: only its parent's dobby, started with its orch bar `lym adopt --no-orch`; front tasks only via `fronttask`; an adopt holds the hub through Bolt's holds until an adopt's check is green.
+ 
+ ## Dobby starts runs
+ 
+@@ -10,6 +10,16 @@ The dobby runs each pass inside its own process, on a goroutine of its own, so i
+ A pass's own children, its step loop, its agents and its gate calls, are processes as before.
+ A pass's panic or error ends that pass alone, and the dobby counts it as a failing pass of that run.
+ 
++## Dobby starts actions
++
++Rule: Starting an action: only the prime's dobby, on the machine that owns the prime, one action at a time in release order.
++
++An action belongs to no beam, so no beam's dobby starts one.
++It is no run: it takes no run place and no account, and no cap holds it.
++What holds the prime's own starts holds it too: a pause of the hub, an adopt hold, an owed catch-up,
++a replaced binary and an open front task of the prime.
++How its script runs is `PATTERN-action-scripts`.
++
+ ## Dobby and orch pair
+ 
+ Rule: Starting a worktree's dobby: only with its orch, through `orchcli.BeamUp`, or `orchcli.BeamUpWorktree` or a `lym beam start` child from a verb that needs the dobby live; never `dobbyengine.EnsureLive` or `SpawnDetached` alone.
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 139186df3..24bf1a155 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -34,6 +34,7 @@ The Rule names the exceptions, each in a bullet below.
+   the hub's session history of finished agent sessions,
+   the hub friction directory's copies of the friction notes runs handed on, each also in its run's records archive,
+   that directory's covered-notes record and reflection retry state,
++  the run records and logs of the board's actions under the Bolt checkout's `.lym/action/`,
+   and the dobby's friction reflection attempt directories under its worktree's `.lym/beam/`.
+ - An absent cache reads as empty and refuses nothing.
+   A lost sent-notice memory can repeat a notice or a revive once.
