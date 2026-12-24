@@ -1,35 +1,37 @@
-# Say whose step a raw git push in a way forward is
+# Say who can run the raw git push that a way forward names
 
-Several refusals and notices told their reader to run a raw `git push`.
-The shell guard refuses that command in every agent session but the orch's, so any other agent that followed the text was stopped.
+Agent sessions that carry the push guard are refused a raw `git push`,
+but several refusals and ways forward still told them to run one.
+The guard is unchanged, since a raw push passes no check for secret files.
+The texts change instead.
 
-Each of these texts now says, right after the command, that the push is the orch's or the operator's step, and that any other agent session asks the orch to run it.
-The commands themselves are the same, and the guard is not loosened.
+- Where a raw push has no `lym` verb that does the same step, the command is now followed by `fabriclayout.RawPushOwner`.
+  The clause says that the step is the orch's or the operator's, and that any other agent session asks the orch to run it.
+- After a failed or pending teardown, the way forward names the re-run first.
+  The hand push of the archive tag follows as a fallback for when origin still lacks the tag.
+- When a leftover task branch on origin blocks an add, the refusal now names `lym fabric cleanup --apply --remote` first.
+  It warns that the sweep covers all of the hub's leftover branches and names the dry run,
+  and it keeps the raw delete for a landed branch that the sweep keeps.
+- The orch role now excepts a `git push` that a `lym` refusal or notice names as the orch's step
+  from its ban on pushing from the prime worktree.
+- `PATTERN-refusal-way-forward` and the refusal spec record the raw push exception.
+  It is enforced by review only, since the scan does not reach every module that passes such a text on.
 
-The texts are:
+`contracts/orchrole/role-beams.md` still tells the orch to push a code tag by hand from the prime,
+and the new exception in the orch role does not cover that push, as no refusal or notice names it.
 
-- the push of the prime's code branch, after a failed push, a diverged branch or a held-back landing
-- the restore of commits that origin's rewind of a task branch dropped
-- the delete of refs that a clone's unanswered seed push may have left on origin
-- the hand push of an archive tag after a failed remote teardown
-- the archive and delete of a leftover records branch when a landing run re-makes its pair
-- the delete of a leftover branch that stops `lym fabric add`, and of an unlanded branch on origin
-- the move of plain archive tags that `lym fabric cleanup --remote` lists
+To check by hand:
 
-## Design decisions
-
-- No text swaps the raw push for a verb, since none was found that does the same step.
-  `lym fabric push` pushes only the records side in the prime, and holds back a branch that origin rewound.
-- Every text carries the clause, also those that mostly reach the orch.
-  The same text is stored in failed-push records and run statuses, which other sessions read.
-- The clause is one constant, `fabriclayout.RawPushOwner`.
-  `runpusher` now takes the prime's push step from `fabriccore.PushStep` instead of its own copy.
-- `pattern/PATTERN-refusal-way-forward.md` records the rule for fabric and batten.
-  It is held by review, since the scan for denied commands does not cover those modules.
-
-## Not covered by a test
-
-No test asserts the new clause in the texts of `internal/fabricengine` (`remoteleftover.go`, `cleanupremotewarp.go` and `destroy.go`), or the step `internal/runpusher/parentseams.go` passes on.
+- The archive tag way forward in `internal/fabriccore/teardownjob.go` should not send a reader to a raw push
+  before the re-run that pushes the same tag.
+  The fallback is kept for every job kind, because it is not established that every re-run reaches the tag,
+  such as a cleanup whose branch is already gone from origin.
+- The leftover task branch refusal in `internal/fabricengine/remoteleftover.go` should name the cleanup verb
+  and not only a raw delete.
+- The push exception in `contracts/orchrole/orch-role.md` should leave no conflict with the orch's ban
+  on pushing code from the prime worktree.
+- No test asserts the changed texts in `internal/fabricengine` or `internal/runpusher`, so read them in the diff.
+- The teardown step in `tools/sandbox/SANDBOX-FABRIC-SUITE.md` was edited for the new order and is worth running.
 
 ## Merge danger
 
