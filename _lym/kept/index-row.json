@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-pilot-2",
+  "handle": "T1",
+  "title": "Second rewrite pilot: four packages, parallel leads, and large files on Sonnet",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "1efd3d8875fd14aeed9241322b26231aa8772c73",
+  "landing_time": "2026-12-24T14:10:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
