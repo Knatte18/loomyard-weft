@@ -1,6 +1,6 @@
 # One join per machine: keep the approved role until the setup scripts have run
 
-`peer-join-once` · Task · bug, farm · starting · Seed-IDE
+`peer-join-once` · Task · bug, farm · starting · Open-IDE
 
 ## What was seen
 
