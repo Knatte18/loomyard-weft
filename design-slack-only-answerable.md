@@ -1,6 +1,6 @@
 # Send to Slack only what needs the operator and can be answered in text
 
-`slack-only-answerable` · Task · enhancement, slack, dobby, orch, stencil
+`slack-only-answerable` · Task · enhancement, slack, dobby, orch, stencil · starting · Worktree-Create
 
 ## What was seen
 
