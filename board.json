@@ -178,34 +178,6 @@
       "project": "peer-machines"
     },
     {
-      "id": 3318,
-      "handle": "T5",
-      "slug": "rewrite-check-layout",
-      "title": "A rewrite commits broken layout, and its leads copy every prompt out",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "tools"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/rewriteengine",
-        "internal/rewritecli",
-        "contracts/specs/rewrite-coordinator-spec.md",
-        "contracts/stencils/rewrite"
-      ],
-      "isolated": false,
-      "brief": "The check misses broken layout; leads copy whole prompts out, and the coordinator checks and corrects by itself",
-      "body": "## What was seen\n\nThe second pilot of the comment rewrite, `rewrite-pilot-2`, ran on 2026-12-24 over four packages.\n\n- `lym rewrite check` passed 7 files that gofmt then had to repair, 6 from Haiku and 1 from Sonnet.\n  Two had an edited code line, such as `seed :=func(`, one had a comment that lost its indentation,\n  and four had struct fields out of line after a comment was removed.\n- `CommentsOnly` in `internal/rewriteengine/comments.go` compares the tokens of a Go file, so a change of layout alone passes.\n- The leads were 62 % of the pilot's cost, $6.93 of $11.18.\n  Each lead writes the whole prompt of every worker and reviewer out again, and reads it back at each later step.\n\n- In `rewrite-part-1` the coordinator's own context passed 320,000 tokens after 18 minutes, before the `long` round had begun.\n  It read the leads' reports and the source, checked the readers' findings and made the corrections itself.\n\n## Workaround used\n\nThe pilot's coordinator ran gofmt on the changed files before the commit.\n\n## Expected\n\n- No file with broken layout is committed by a rewrite, and no lead or worker has to remember a step for it.\n  Removing a comment may change the alignment beside it, so a layout change that the language's formatter makes is right.\n- The same holds for the other languages `readerOf` reads, as far as the hub has a formatter for them.\n- A lead starts a worker or reviewer with a short prompt that names where the full one stands.\n  `check` still finds the agent by its opening line, and still fails a block whose agent did not read its full prompt.\n- The coordinator only organises (operator, 2026-12-24): the spec has it hand each finished area to a fresh subagent,\n  which checks the area, corrects it and answers in a few lines, with the details in a file.\n  The coordinator starts leads and checkers and commits; it reads source only for a point a checker could not settle.\n",
-      "status": "done",
-      "created": "2026-12-24T13:58:56Z",
-      "revised": "2026-12-24T14:29:56Z",
-      "released": "2026-12-24T14:22:07Z",
-      "profile": "solid"
-    },
-    {
       "id": 3320,
       "handle": "T7",
       "slug": "repo-rewrite-scribe",
@@ -222,7 +194,6 @@
         "rewrite-part-4",
         "rewrite-part-5",
         "rewrite-part-7",
-        "rewrite-check-layout",
         "slack-only-answerable"
       ],
       "touches": [
@@ -583,35 +554,6 @@
       },
       "account": "A",
       "project": "comment-rewrite"
-    },
-    {
-      "id": 3329,
-      "handle": "T13",
-      "slug": "draft-after-start",
-      "title": "Setting a task back to draft answers ok while its run has already started",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "board",
-        "dobby",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/boardengine",
-        "internal/boardcli",
-        "internal/battencli"
-      ],
-      "isolated": false,
-      "brief": "The dobby starts a run seconds before the board shows it, and a draft set in that gap is written over",
-      "body": "## What was seen\n\nOn 2026-12-24 four released tasks, `rewrite-part-5` to `rewrite-part-8`, were set back to `draft` with `lym board set-status`.\nThe dobby had started each run's first pass 14 to 25 seconds earlier.\nThe board had no run status on them yet, so each call answered `{\"ok\":true}` and the entries showed `[draft]`.\nThe runs went on, wrote their own status over the draft, and three of them reached their first agent.\nThe orch had told the operator that the four were held back.\n\n## Workaround used\n\n`lym tender pause \u003cslug\u003e --hold` on each run, once the status showed that they were running.\n\n## Expected\n\n- `set-status` to `draft` on an entry whose run has started, or is being started, refuses and names the way forward, such as the pause.\n- A start that has not yet made its worktree may instead give way to the draft. In no case does the call answer ok while the run goes on.\n",
-      "status": "done",
-      "created": "2026-12-24T14:49:11Z",
-      "revised": "2026-12-24T14:50:39Z",
-      "released": "2026-12-24T14:50:48Z",
-      "profile": "solid"
     },
     {
       "id": 3330,
