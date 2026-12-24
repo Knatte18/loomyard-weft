@@ -1,12 +1,12 @@
 {
   "current_producer": "Seed-Child",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "run \"rewrite-part-5\" cannot act: a pause covers the run; way forward: run `lym tender resume rewrite-part-5`, then run \"lym batten run rewrite-part-5\" again",
   "pause_requested": false,
   "activity": {
     "now": "Seed-Child",
     "last": "Worktree-Create → done",
-    "wait": ""
+    "wait": "run \"rewrite-part-5\" cannot act: a pause covers the run; way forward: run `lym tender resume rewrite-part-5`, then run \"lym batten run rewrite-part-5\" again"
   },
   "history": [
     {
@@ -18,6 +18,11 @@
       "machine": "neve"
     }
   ],
+  "cancel": {
+    "started_at": "2026-12-24T15:51:37+01:00",
+    "machine": "neve",
+    "remove": true
+  },
   "pause_intent": {
     "by": "ly:orch",
     "at": "2026-12-24T15:46:49+01:00"
