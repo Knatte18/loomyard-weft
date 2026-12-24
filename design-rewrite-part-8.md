@@ -2,6 +2,8 @@
 
 `rewrite-part-8` · Task · enhancement · draft
 
+Depends on: [`rewrite-part-6`](design-rewrite-part-6.md)
+
 ## Paths
 
 Give `divide` an `--include` for each of these, and nothing else:
