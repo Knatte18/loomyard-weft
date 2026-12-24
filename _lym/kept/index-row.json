@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-part-1",
+  "handle": "T8",
+  "title": "Rewrite the comments of eight packages, the first part of the repository",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "d7f5aa4d5b5c40aa2145683a1378e916d1020f87",
+  "landing_time": "2026-12-24T21:46:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
