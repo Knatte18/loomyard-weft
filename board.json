@@ -281,7 +281,7 @@
       "isolated": false,
       "brief": "A farm-user machine needs two joins, and its setup script overrides the WSL memory the operator chose",
       "body": "## What was seen\n\nOn 2026-12-24 Septim, a Windows machine with a farm user, moved from the old pairing to `lym peer join`.\n\n- `lym peer join --farm-for all` got its yes, wrote the two setup scripts and gave the machine no role.\n  It then asked for the same join again after the scripts (`internal/peercli/join.go`, \"this machine has no role yet\").\n- Until the second join, the window `lym farm - keep open` said that the farm is not running, without naming the join as the missing step.\n- `.wslconfig` held `memory=32GB`, which the operator had chosen.\n  `lym-farm-setup.cmd` raises such a value to the host's memory less 8 GB, 53 GB here, and restarts WSL.\n\n## Workaround used\n\n- The operator ran the same join a second time.\n- `.wslconfig` now holds `memory=34359738368`, the same 32 GB in bytes. The script cannot read that value and leaves it.\n\n## Expected\n\nThe operator approves a machine once, and everything after that happens by itself, as in a peer to peer network:\n\n- One join records the approved role at once.\n  The role takes effect, and the peer service starts, when the setup scripts have run; no second join is asked for.\n- The farm window names the step that is missing.\n- The setup script keeps a memory value the operator set, and says what the farm would like instead.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-24T13:33:05Z",
       "revised": "2026-12-24T13:33:47Z",
       "released": "2026-12-24T13:35:43Z",
