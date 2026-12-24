@@ -1,6 +1,6 @@
 # Setting a task back to draft answers ok while its run has already started
 
-`draft-after-start` · Note · bug, board, dobby
+`draft-after-start` · Task · bug, board, dobby, batten · draft
 
 ## What was seen
 
