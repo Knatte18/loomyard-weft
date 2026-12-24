@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## rewrite-trial-rest
 
+- 12-24 10:34 settle by ly:RELAY: handed question #11282 on to ly:orch, because the answerer escalated: Only the operator can answer: the sampler asks the operator to approve the short round with try 3 and two changed, untested reviewer prompt lines. The run's board entry says "The operator has not approved the `short` round" and "Run each round as the coordinator text's pilot does: show the operator the diff, and set right what they dislike until they approve the round", and its decision record holds no entry that grants this. The approval also leaves a design choice open (a reviewer per block, which the rewrite instructions do not have today). The diffs to show are short-try0.diff to short-try3.diff in .scratch of the rewrite-trial-rest worktree, with try 3 uncommitted in its tree; the operator works with the sampler in its pane.
 - 12-24 10:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 10:34 settle by ly:RELAY: started an answerer for question #11282 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
 - 12-23 20:13 run-start by ly:DOBBY: started the run's first pass
