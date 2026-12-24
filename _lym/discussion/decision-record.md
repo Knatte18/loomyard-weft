@@ -51,6 +51,12 @@ Decision: The short round runs as try 3: haiku[medium] writes each block, and on
 
 Rationale: The operator asked for the variant of two Haikus, one that does the work and one that reviews, and on 2026-12-24, asked to approve try 3, told the orch to pass that on. Try 3 is the only try that kept the program names and ended without a false claim.
 
+### Added after Discussion (parent, 2026-12-24): The long pilot also takes a full block and a large file
+
+Decision: Before the operator is asked to approve the long round and the settings, the long pilot runs on two more blocks: one ordinary block packed near the 75000 target, and one file that would take a single writer past 100k tokens of context. The large file is divided among two or more haiku[medium] writers in sequence, each given its own line range of the file's comments, so that every writer stays under 100k; one fresh haiku[medium] reviewer, or one per range where the file needs it, follows. No Haiku worker is planned past 100k tokens.
+
+Rationale: The long round has run on one small block only, and 389 files, 31 percent of the text, are too large for one writer. The settled limit of 100k tokens of context stands, a Haiku request above it costs five times as much, and a split by line range may keep the limit.
+
 ## Constraints
 
 ## Auto-mode assumptions
