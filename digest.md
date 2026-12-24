@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:43:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:44:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 14:44 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because The doc round comes after every part has landed
 - 12-24 14:43 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, brief, title, because The operator had the rest of the rewrite split into parts on 2026-12-24; this entry keeps the table and the doc round
 - 12-24 14:41 settle by ly:AUTONOMY: offered the draft offer of repo-rewrite-scribe in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-24 14:30 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator said on 2026-12-24 that the coordinator must delegate checking and corrections to subagents
