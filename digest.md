@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T08:59:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T09:00:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 raw-push-way-forward
@@ -666,6 +666,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 09:00 settle by ly:triage: the triage agent settled its line: tasks made: `raw-push-way-forward` (`raw-push-way-forward`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raw-push-way-forward`, because Made the bug note raw-push-way-forward a darn task (profile solid, as its change spans several packages) and released it, waiting on gate-no-go-package, action-runner and action-landing-holds.
 - 12-24 08:59 settle by ly:AUTONOMY: started the triage agent ly:triage over raw-push-way-forward, because the note-to-task row gives the module the line's notes
 - 12-24 08:58 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-24 08:57 board-write by operator: changed T7 action-runner: depends_on; removed T4 action-entry-kind
