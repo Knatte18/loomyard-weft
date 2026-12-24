@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T10:22:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T10:22:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-starts-own-server
+
+- 12-24 10:22 settle by ly:orch: decision add: Drop the unused remote forwarding setting and boot id from the peer setup script; The move's steps end with a check that the farm server uses no swap, because The arbiter of peer-carried-farm-runs left this out because it makes the operator run the root script again on each farm machine. The first deploy of the peer parts comes after this task, so changing the script here costs no extra run of it.; The tests of peer-carried-farm-runs use a stand-in swap table and cgroup directory, so only a check on a real machine shows it under the systemd unit, and the move is when a machine first serves that way.
+- 12-24 09:57 run-start by ly:DOBBY: started the run's first pass
+- 12-23 16:28 board-write by ly:orch: changed T29 farm-starts-own-server: depends_on, because Both change tools/deploy
 
 ## action-landing-holds
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 09:57 board-write by ly:orch: changed E4 slack-only-answerable: body, because the documentation check found no official field for a prompt source, only a variable for the connection
 - 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
 - 12-24 09:54 board-write by ly:orch: created E4 slack-only-answerable (note), because the operator asked for a parked enhancement note with the findings on what reaches Slack
-
-## farm-starts-own-server
-
-- 12-24 09:57 run-start by ly:DOBBY: started the run's first pass
-- 12-23 16:28 board-write by ly:orch: changed T29 farm-starts-own-server: depends_on, because Both change tools/deploy
 
 ## action-stop-and-report
 
