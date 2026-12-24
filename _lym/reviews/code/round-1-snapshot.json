@@ -11,5 +11,6 @@
       "title": "The move's steps end with a check that the farm server uses no swap",
       "digest": "d94ec148ebeb1b9fb7dffb09a2365fde67f6f1a285895454b917fd47fea8e2e9"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
