@@ -2,6 +2,8 @@
 
 `raw-push-way-forward` · Task · bug, fabric, batten, landing · draft
 
+Depends on: [`gate-no-go-package`](design-gate-no-go-package.md), [`action-runner`](design-action-runner.md), [`action-landing-holds`](design-action-landing-holds.md)
+
 ## What was seen
 
 `run-agents-push-through-lym` (`cba53f339`) added a `push` shell guard that refuses `git push` in every session lym launches without `AllowPush`.
