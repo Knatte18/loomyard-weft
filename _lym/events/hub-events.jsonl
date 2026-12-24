@@ -10249,3 +10249,4 @@
 {"time":"2026-12-24T14:42:38.191157531Z","id":"96d0a5b17e4497bc","machine":"neve","actor":"ly:orch","handle":"T10","slug":"rewrite-part-6","kind":"board-write","what":"created T10 rewrite-part-6 (task)","why":""}
 {"time":"2026-12-24T14:42:40.834573161Z","id":"e55d5a1520f00ebb","machine":"neve","actor":"ly:orch","handle":"T11","slug":"rewrite-part-7","kind":"board-write","what":"created T11 rewrite-part-7 (task)","why":""}
 {"time":"2026-12-24T14:42:43.209025651Z","id":"98dad090d236d2f6","machine":"neve","actor":"ly:orch","handle":"T12","slug":"rewrite-part-8","kind":"board-write","what":"created T12 rewrite-part-8 (task)","why":""}
+{"time":"2026-12-24T14:43:00.856630226Z","id":"7d61cbe705ed1e9d","machine":"neve","actor":"ly:orch","handle":"T1","slug":"rewrite-part-2","kind":"board-write","what":"changed T1 rewrite-part-2: body, brief, title, touches","why":"The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24"}

@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:42:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:43:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 rewrite-part-2
+
+- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
 
 ## T12 rewrite-part-8
 
@@ -26,10 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T2 rewrite-part-3
 
 - 12-24 14:42 board-write by ly:orch: created T2 rewrite-part-3 (task)
-
-## T1 rewrite-part-2
-
-- 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
 
 ## repo-rewrite-scribe
 
@@ -764,7 +765,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:43 board-write by operator: changed T7 repo-rewrite: status running · Raddle-File → done
 - 12-23 14:43 settle by ly:RELAY: relayed ly:orch's answer to question #11080 to ly:repo-rewrite:raddle, because the orch answered the forward of the question
-- 12-23 14:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
@@ -875,5 +875,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:43 board-write by operator: created T12 rewrite-divide (task); created T21 rewrite-settle (task); created T34 rewrite-worker-checks (task); created T35 rewrite-spot-checks (task); created T36 rewrite-file-finish (task)
-- 12-23 14:42 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T5 peer-join-and-roles: depends_on; removed T12 dobby-pass-wave-c21aa2-decisions
 
