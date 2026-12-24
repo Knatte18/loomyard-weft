@@ -1,44 +1,35 @@
-# Pass a gate tier with nothing to run in a repository with no code
+# Pass test tiers in a repository that holds no code yet
 
-On a repository with a `go.mod` and no Go file, a gate key of scope `all` ran `go vet ./...`,
-which exits 1 when no package matches, so a first change that holds only documents could not land.
-A tier whose command takes targets now runs no command and no shared build in such a repository.
-It passes with a line such as `gate test: the repository holds no go code (.go), so tier0 has nothing to run`.
+A new repository could not land a documentation change before it held code:
+with a `go.mod` and no Go file, `go vet ./...` exits 1 because no package matches, and `lym gate test` read that as a failure.
 
-The tiers still run, and fail where the runner does, in these cases:
-
-- The change removes the last code file:
-  the check reads the commit the change starts from as well as the working tree, untracked files included.
-- The call names explicit targets, or its key has scope `marked`.
-- The tier's command takes no targets, since it may test something other than the language's code.
-- The files or the starting commit cannot be read; a warning in the log then gives the cause.
+`lym gate test` now runs nothing for a tier whose command takes targets when the repository holds no code of the hub's language.
+The tier passes, runs no shared build, and prints a line saying it has nothing to run.
+This includes a tier with `carry: false`.
 
 ## Design decisions
 
-- **Every language, not only Go.**
-  The runners the Python, TypeScript and Rust presets call also fail when they find no test or source,
-  and those presets' `gate.inert_paths` hides that only for a change of documents.
-  The check therefore reads the hub's row in `internal/langtable/languages.yaml`.
-  The runners' behaviour is known from their documented exit codes, and none was run on an empty repository for this change.
-- **New row fact `runner_extensions`.**
-  It lists the other files a language's test runners run: `.js` and its variants for TypeScript, `.fs` and `.vb` for .NET.
-  Without it, a TypeScript hub that holds only JavaScript tests would pass with nothing run.
-- **No default `gate.inert_paths` for Go.**
-  Go has no preset to carry one, and Go tests often read or embed Markdown.
-  A repository with no code no longer needs it, and a hub can still set the key itself.
+- A code file is one with a source or runner extension of the language row, outside the row's fixture and tool directories.
+  The new `runner_extensions` row fact names the other files a test runner runs: JavaScript for `typescript`, F# and Visual Basic for `dotnet`.
+- Both the working tree, untracked files included, and the commit the change starts from must hold no code.
+  A change that removes the last package therefore still runs its tiers, and fails where the runner does.
+  The exception is a worktree with no parent branch and no `--base`, where the change starts at HEAD:
+  there an already committed removal is not seen, and the tiers pass without running.
+- Explicit targets, a `marked` scope, a `--card` scope that names packages and a command that takes no targets run as before.
+- The check is shared by the language rows that have source extensions, so no language preset needs its own fix.
+- The Go preset gets no documentation default for `gate.inert_paths`:
+  a Go repository's tests may read its Markdown, and the empty repository passes without it.
 
-## Limits
+The cases where a tier passes although its runner would have found tests, or still runs although it has none,
+are listed under "A repository with no code" in `internal/gatecli/doc.go`.
 
-- A repository whose only code files are ones its runner leaves out, such as Go files under `_examples`, still runs its tiers and fails.
-- In a worktree with no parent branch, the starting commit is HEAD, so a removal that is already committed is not seen.
-- A repository that holds code but no test behaves as before.
+## To check by hand
 
-## Tests
-
-The new cases are rows in `TestPlanTierRuns`, a step in `TestGateTest_ScopeFlows`
-and a check in `TestShipped_FilesFactsFeedTheSitesThatReadEveryRow`.
-The carry flow in `TestGateTest_LiveFlowsOverOneHub` now commits a Go file first,
-because its repository held none and its tier would have had nothing to run.
+- In a repository with no code under a language other than `go`, a `--card` call can pass
+  although the source its card names was never written (`withoutCode` in `internal/gatecli/nocode.go`).
+  A card scope names packages only under `go`, where the call still runs them.
+- How `pytest`, `vitest` and `cargo nextest` behave in an empty repository was not run.
+  The new check skips the command before any of them starts.
 
 ## Merge danger
 
