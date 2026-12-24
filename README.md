@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give each block of lym rewrite a fresh Haiku reviewer after its worker**<br>• The rewrite instructions know one worker per block; the pilot showed a second reader puts back lost facts | [`rewrite-block-reviewer`](design-rewrite-block-reviewer.md) | darn · solid | T2 |  |  | 8m<br>2m | stencil |
+| T1 | **Give each block of lym rewrite a fresh Haiku reviewer after its worker**<br>• The rewrite instructions know one worker per block; the pilot showed a second reader puts back lost facts | [`rewrite-block-reviewer`](design-rewrite-block-reviewer.md) | darn · solid | T2 |  |  | 8m<br>3m | stencil |
 
 ### Layer B (1)
 
