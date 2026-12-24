@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T08:57:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T08:58:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## action-runner
@@ -655,6 +655,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 08:58 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-24 08:57 board-write by operator: changed T7 action-runner: depends_on; removed T4 action-entry-kind
 - 12-24 08:36 board-write by operator: changed T1 fork-git-audit-by-result: depends_on; removed T10 run-agents-push-through-lym
 - 12-23 21:18 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T28 peer-carried-farm-runs: depends_on; changed T10 run-agents-push-through-lym: depends_on; changed T9 gate-no-go-package: depends_on; changed T4 action-entry-kind: depends_on; removed T5 peer-join-and-roles

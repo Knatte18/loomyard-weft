@@ -10032,3 +10032,4 @@
 {"time":"2026-12-24T08:36:46.295937271Z","id":"25848cfd7302c3b8","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 fork-git-audit-by-result: depends_on; removed T10 run-agents-push-through-lym","why":""}
 {"time":"2026-12-24T08:57:28.765654817Z","id":"cb6dc28f926af343","machine":"neve","actor":"ly:DOBBY","slug":"action-runner","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-24T08:57:35.683137674Z","id":"d7fd52b39f087a3a","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 action-runner: depends_on; removed T4 action-entry-kind","why":""}
+{"time":"2026-12-24T08:58:48.278066397Z","id":"a070d5b66f0b808e","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
