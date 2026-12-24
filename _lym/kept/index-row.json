@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-part-4",
+  "handle": "T3",
+  "title": "Rewrite the comments of the repository, part 4: fabric and the sheds",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "152abb97440aed8b0ada354fda6aaf64aaf5cff5",
+  "landing_time": "2026-12-24T22:21:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
