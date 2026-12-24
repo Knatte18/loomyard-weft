@@ -1,0 +1,43 @@
+# Give profile solid two Code-Review rounds on darn and sampler, and wide three
+
+`solid-review-rounds` · Task · enhancement, config, loom · draft
+
+Depends on: [`auto-mode-names`](design-auto-mode-names.md)
+
+## Operator decision (2026-12-25)
+
+Profile `solid` gives more review than `light` on every recipe, so a darn task under `solid` gets two Code-Review rounds.
+This replaces the one-round cap that `9f3c9b021` set on 2026-12-10 for darn and sampler.
+The operator knows the measurement behind that cap: over eight darn runs a second round found one high defect, which round one had raised and its fixer had deferred,
+and one low defect, at about a tenth of the review's cost.
+
+## Goal
+
+In `internal/runprofile/template.yaml`, the `darn` and `sampler` blocks climb with the profile again:
+
+| Profile | `loom.code.max_bounces` | `loom.code.hard_max_bounces` |
+| --- | --- | --- |
+| `speed` | 0 | 1 |
+| `light` | 1 | 2 |
+| `solid` | 2 | 3 |
+| `wide` | 3 | 4 |
+
+These are the values from before the cap. `speed` and `light` already hold them.
+
+## What stays
+
+- The `arras` and `tapestry` blocks keep one Code-Review round: there `solid` already gives more plan review than `light`.
+- `docs`, `research` and `driver` stay as they are.
+- `docs/research` stays as it is: its reports say what was decided then.
+
+## Work
+
+- Change the values, and the template header and `internal/runprofile/doc.go`, which state one round for every profile and why.
+- Search for other text that states the one-round cap, and correct it.
+- Bring the tests along that `9f3c9b021` changed for the cap: the profile-reconcile tests in `internal/configcli` and `internal/hubreconcile`,
+  and `internal/loomcli/riskbudget_integration_test.go`.
+- A hub's own `profiles.yaml` follows through the reconcile after an upgrade, where it still holds lym's earlier value. Add nothing for that.
+
+## Done when
+
+`lym board profiles` shows the table's values for darn and sampler, and the tests are green.
