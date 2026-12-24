@@ -120,9 +120,10 @@ Send any other question to the orch by creel mail, and go on with the areas it d
 
 - **Rounds:** `short`, then `long`. No `doc` round. Both are piloted and approved, so skip section 2.
 - **Model:** Sonnet for everything (2026-12-24). Give `divide` `--model 'sonnet[medium]' --target 120000 --rate 2.5` in both rounds.
-  Leads, reviewers, readers and checkers run on `sonnet[medium]` too.
-- **Not every fact has to be kept.** Set right by hand only false claims, and lost warnings with their reason.
-- **Leads:** six at once, from the first area on.
+  Leads, reviewers and checkers run on `sonnet[medium]` too.
+- **Not every fact has to be kept, and small errors in comments are accepted** (operator, 2026-12-24).
+  Each block keeps its reviewer. Correct a false claim or a lost warning only where a lead or a reviewer reports one.
+- **Leads:** at most three at once, since another part runs on the other account and agents at once are limited.
   Go down when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
 - **Focus:** these two lines, word for word, in every worker's and reviewer's prompt:
   - `Where a rule has you leave out how a function fails, leave the sentence out: never turn "refuses X" into "the caller must" or "never".`
@@ -134,13 +135,11 @@ Your own context stays small: the coordinator of the first part passed 320,000 t
 
 - You start leads and checkers, commit each area, keep the tally and mail the orch.
   Read no source file, diff or full report yourself, except for a point a checker could not settle.
-- When a lead ends, start one fresh checker for its area. In place of the spec's random sample, it has every changed comment read against the code:
-  it repairs with gofmt, starts the readers, checks their findings, makes the corrections,
+- When a lead ends, start one fresh checker for its area. No one reads the changed comments against the code again, and the spec's random sample goes too.
+  The checker repairs with gofmt, compares the files with the guard in `cmd/lym/filelength_test.go` and trims comments, never code, in a file over its limit,
   writes the details to `.scratch/rewrite/check/<area>.md` and answers in at most ten lines.
   Commit the area on that answer, while the other leads work.
-- When a subagent cannot start readers of its own, start them yourself, let each write its findings to a file and answer with the path,
-  and give the checker the paths.
-- Readers and checkers stay under 100,000 tokens of context each. Split a large area over more of them.
+- Checkers stay under 100,000 tokens of context each. Split a large area over more of them.
 
 The first part's scripts and briefs are in `loomyard/.scratch/rewrite-kit/` under the hub.
 Copy them to this worktree's `.scratch/rewrite/` and use them, after you have put this worktree's paths in place of `rewrite-part-1`.
@@ -156,10 +155,9 @@ Never go over to an API key. A block that passed its check is not run again.
 ## What to report
 
 Mail the orch when each round is committed, when the last lead has ended, and on anything that stops the leads. Put the same in the change description.
-Keep the mail short: the areas and blocks, the wall time, the failed checks, the comments read,
-the new false claims and lost warnings per 100 comments, limit errors, and the cost at list price by role.
+Keep the mail short: the areas and blocks, the wall time, the failed checks, limit errors, and the cost at list price by role.
 Write the lists of comments the code contradicts into one file, and mail the orch its path.
 
 The final gate asks for a lower recorded length in `cmd/lym/filelength_test.go` for each listed file that got shorter.
 Other parts change that file too, so take the parent in before the final gate.
-The task ends on the orch's word. Until then nothing lands.
+When the final gate is green, mail the orch the closing report and end the task without a further word (operator, 2026-12-24).
