@@ -79,3 +79,9 @@ None.
 - Review: D14 `docs/gate-farm.md` describes the opt-in for a tailnet machine, an SSH machine and a WSL farm,
   and names no removed verb or key.
 - Review: D2 no code, message or default names one of the operator's own machines.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-d157ab -->
+- Ruled by arbiter on 2026-12-24, on finding F2, at round 1 at Code-Bouncer of run farm-hub-one-switch: Keep the test as it is and accept the dropped assertion without a Loosened-Check trailer; D12 retires the hub's peer list, so a hub that does not name the peer no longer exists as a case.
+<!-- /lym:ruling arbiter-r1-d157ab -->
