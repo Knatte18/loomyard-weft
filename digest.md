@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:06:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:11:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## action-landing-holds
@@ -712,6 +712,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 11:11 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T11 action-landing-holds
 - 12-24 10:50 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-rewrite-short-round`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which is never a task, and it needs the operator's approval, so I set a triage_skip on it and made no task.
 - 12-24 10:50 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-rewrite-short-round, because the note-to-task row gives the module the line's notes
 - 12-24 10:22 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T29 farm-starts-own-server: depends_on; changed T9 gate-no-go-package: depends_on; changed T11 action-landing-holds: depends_on; removed T28 peer-carried-farm-runs; removed T8 action-stop-and-report
