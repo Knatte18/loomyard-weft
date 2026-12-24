@@ -2,7 +2,7 @@
 
 `repo-rewrite-scribe` · Task · enhancement, docs · draft
 
-Depends on: [`rewrite-part-3`](design-rewrite-part-3.md), [`rewrite-part-4`](design-rewrite-part-4.md), [`rewrite-part-5`](design-rewrite-part-5.md), [`rewrite-part-6`](design-rewrite-part-6.md), [`rewrite-part-7`](design-rewrite-part-7.md), [`rewrite-check-layout`](design-rewrite-check-layout.md)
+Depends on: [`rewrite-part-3`](design-rewrite-part-3.md), [`rewrite-part-4`](design-rewrite-part-4.md), [`rewrite-part-5`](design-rewrite-part-5.md), [`rewrite-part-7`](design-rewrite-part-7.md), [`rewrite-check-layout`](design-rewrite-check-layout.md)
 
 ## Operator decision (2026-12-24)
 

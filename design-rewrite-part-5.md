@@ -1,8 +1,8 @@
-# Rewrite the comments of the repository, part 5: plans, gate slots, git and the orch
+# Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l
 
 `rewrite-part-5` · Task · enhancement · draft
 
-Depends on: [`rewrite-part-3`](design-rewrite-part-3.md)
+Depends on: [`rewrite-part-4`](design-rewrite-part-4.md)
 
 ## Paths
 
@@ -21,6 +21,99 @@ Give `divide` an `--include` for each of these, and nothing else:
 - `internal/loomengine`
 - `internal/pairteardown`
 - `internal/sheddriver`
+- `internal/actioncli`
+- `internal/actionconfig`
+- `internal/actionengine`
+- `internal/adoptcli`
+- `internal/agentconfig`
+- `internal/agentname`
+- `internal/arbiterstop`
+- `internal/autonomyengine`
+- `internal/autorunfiles`
+- `internal/batcher`
+- `internal/battenrecipe`
+- `internal/beamsetting`
+- `internal/beneath`
+- `internal/buildcache`
+- `internal/buildinfo`
+- `internal/buildvcs`
+- `internal/burlercli`
+- `internal/cardverify`
+- `internal/claudecli`
+- `internal/claudeimports`
+- `internal/cleanupcli`
+- `internal/clihelp`
+- `internal/cliwire`
+- `internal/commentlint`
+- `internal/configcli`
+- `internal/configengine`
+- `internal/configreg`
+- `internal/configsync`
+- `internal/consoletitle`
+- `internal/creelconfig`
+- `internal/darnengine`
+- `internal/desktophook`
+- `internal/desktoplauncher`
+- `internal/dotgit`
+- `internal/dotnetimpact`
+- `internal/driftcli`
+- `internal/durfmt`
+- `internal/editdirective`
+- `internal/entrymerge`
+- `internal/envconfig`
+- `internal/envsource`
+- `internal/fabricvocab`
+- `internal/failuretrace`
+- `internal/farmlive`
+- `internal/friction`
+- `internal/frictionengine`
+- `internal/fronttask`
+- `internal/fslink`
+- `internal/fswatch`
+- `internal/fsx`
+- `internal/gatecore`
+- `internal/gatefixer`
+- `internal/gaterun`
+- `internal/gitexec`
+- `internal/githubclient`
+- `internal/gitkit`
+- `internal/gitmark`
+- `internal/gocmdenv`
+- `internal/gopanic`
+- `internal/haltnote`
+- `internal/hardencli`
+- `internal/hardenshed`
+- `internal/heddlecli`
+- `internal/heddleengine`
+- `internal/helpcli`
+- `internal/helplint`
+- `internal/hibernatecli`
+- `internal/hibernateconfig`
+- `internal/hibernateengine`
+- `internal/hostwait`
+- `internal/hubboard`
+- `internal/hubevents`
+- `internal/hubforge`
+- `internal/hubgeom`
+- `internal/hubissues`
+- `internal/hubreconcile`
+- `internal/hubregistry`
+- `internal/idecli`
+- `internal/ideconfig`
+- `internal/ideengine`
+- `internal/impactset`
+- `internal/importimpact`
+- `internal/intakeagent`
+- `internal/landingqueue`
+- `internal/landingwait`
+- `internal/langtable`
+- `internal/languageconfig`
+- `internal/lenses`
+- `internal/lensreport`
+- `internal/linemove`
+- `internal/lock`
+- `internal/logger`
+- `internal/loggerconfig`
 
 Exclude test fixtures and every `testdata` directory. Other runs work in other packages at the same time.
 
@@ -28,7 +121,7 @@ Exclude test fixtures and every `testdata` directory. Other runs work in other p
 
 Rewrite the comments and docstrings of these paths to the writing rules of the skills.
 It is one part of the rewrite of the whole repository; `repo-rewrite-scribe` holds the table of the parts.
-You are the coordinator: leads, workers, readers and checkers do the work.
+You are the coordinator: leads and workers do the work.
 
 Read `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else; the path starts at the hub, the directory this worktree lies in.
 It is your instruction, with the settings and exceptions below.
@@ -46,9 +139,10 @@ Send any other question to the orch by creel mail, and go on with the areas it d
   Leave a comment the code contradicts as it is.
 - **Leads:** at most three at once, since another part runs on the other account and agents at once are limited.
   Go down when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
-- **Focus:** these two lines, word for word, in every worker's prompt:
+- **Focus:** these three lines, word for word, in every worker's prompt:
   - `Where a rule has you leave out how a function fails, leave the sentence out: never turn "refuses X" into "the caller must" or "never".`
   - `Keep each qualifier that limits a claim to one case.`
+  - `Every code line stays on a line of its own, unchanged: never join a func line or a declaration to the text beside it, and never delete one.`
 
 ## You only organise
 
@@ -73,7 +167,7 @@ Never go over to an API key. A block that passed its check is not run again.
 
 ## What to report
 
-Mail the orch when each round is committed, when the last lead has ended, and on anything that stops the leads. Put the same in the change description.
+Mail the orch when each round is committed, when the last lead has ended, and on anything that stops the leads.
 Keep the mail short: the areas and blocks, the wall time, the failed checks, limit errors, and the cost at list price by role.
 Write the comments a worker reported that the code contradicts into one file, and mail the orch its path.
 
