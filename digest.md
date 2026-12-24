@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T09:57:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T09:57:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 slack-only-answerable
+
+- 12-24 09:57 board-write by ly:orch: changed E4 slack-only-answerable: body, because the documentation check found no official field for a prompt source, only a variable for the connection
+- 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
+- 12-24 09:54 board-write by ly:orch: created E4 slack-only-answerable (note), because the operator asked for a parked enhancement note with the findings on what reaches Slack
 
 ## farm-starts-own-server
 
 - 12-24 09:57 run-start by ly:DOBBY: started the run's first pass
 - 12-23 16:28 board-write by ly:orch: changed T29 farm-starts-own-server: depends_on, because Both change tools/deploy
-
-## E4 slack-only-answerable
-
-- 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
-- 12-24 09:54 board-write by ly:orch: created E4 slack-only-answerable (note), because the operator asked for a parked enhancement note with the findings on what reaches Slack
 
 ## action-stop-and-report
 
