@@ -55,8 +55,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Measure on a real laptop that a farm server under its unit uses no swap** | [`peer-carried-far-followup-6c2500`](design-peer-carried-far-followup-6c2500.md) |  | 5m<br>5m | farm |
-| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 5m<br>5m | farm |
+| E2 |  | **Measure on a real laptop that a farm server under its unit uses no swap** | [`peer-carried-far-followup-6c2500`](design-peer-carried-far-followup-6c2500.md) |  | 6m<br>6m | farm |
+| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 6m<br>6m | farm |
 
 ## [P2 Actions: board entries that run a script named in the hub config](project-board-actions.md) (2)
 
@@ -110,7 +110,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9<br>T11 |  |  | 50m<br>50m | fabric, batten, landing |
+| T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | T9<br>T11 |  |  | 51m<br>50m | fabric, batten, landing |
 
 ### Operator steps (1)
 
