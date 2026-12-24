@@ -12,10 +12,9 @@ Every comment, docstring and doc file of the repository follows the writing rule
 One run of this project goes at a time on each Claude account, so two in all.
 lym has no limit per project, so the parts wait on each other in two chains, one per account:
 
-- account B: `rewrite-part-1`, then `rewrite-part-4`, `rewrite-part-6` and `rewrite-part-8`;
-- account A: `rewrite-part-2`, then `rewrite-part-3`, `rewrite-part-5` and `rewrite-part-7`.
+- account B: `rewrite-part-1`, then `rewrite-part-4` and `rewrite-part-5`;
+- account A: `rewrite-part-2`, then `rewrite-part-3` and `rewrite-part-7`.
 
-`rewrite-part-2` started on account B.
-`rewrite-part-3` and `rewrite-part-4` had already started, so the orch's hold keeps them still until the part before them has landed.
-Parts 5 to 8 are parked.
-The orch lifts the park of one part and releases it when the part before it has landed and its account is free.
+The operator had the last four parts merged into two about equal ones, so parts 6 and 8 no longer exist:
+`rewrite-part-5` holds the paths of parts 5 and 6, and `rewrite-part-7` those of parts 7 and 8.
+Both are released, and each starts by itself when the part before it has landed.
