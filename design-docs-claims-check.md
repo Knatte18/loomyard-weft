@@ -2,7 +2,7 @@
 
 `docs-claims-check` · Task · enhancement, docs
 
-Depends on: [`auto-mode-names`](design-auto-mode-names.md)
+Depends on: [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md)
 
 ## Goal
 
