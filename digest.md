@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:00:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:04:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-docs-2
 
+- 12-24 23:04 settle by ly:orch: decision add: Remove the manual sandbox suites in this run, because The operator decided on 2026-12-25 to remove the suites here rather than in a task of its own: no trace of a run of them was found since lym is developed on its own repository, while tasks still keep them up to date and a test demands them.
 - 12-24 23:00 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 22:51 run-start by ly:DOBBY: started the run's first pass
 - 12-24 22:47 board-write by ly:orch: changed T5 rewrite-docs-2: body, brief, title, touches, because The operator approved on 2026-12-24 moving every doc file but docs/overview.md here, since this task starts before repo-rewrite-scribe.
