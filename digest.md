@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:58:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:58:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 rewrite-check-layout
+
+- 12-24 13:58 board-write by ly:orch: created T5 rewrite-check-layout (task), because Finding of rewrite-pilot-2 (mail #11345 and #11346): must be fixed before the whole rewrite
 
 ## rewrite-pilot-2
 
@@ -646,8 +650,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-23 15:05 settle by tackler: driver restep at blocked of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
 - 12-23 15:05 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
 
 ## T11 launcher-full-names
 
@@ -720,9 +722,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:15 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:12 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-23 14:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:58 settle by ly:RELAY: closed the user note step-dobby-pass-wave-c2-73038ac1, because the run moved on from where its agent asked for the operator's step
-- 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
 
 ## T7 peer-one-opt-in
 
@@ -752,11 +751,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 machine-start-fa-followup-a9db22
 
 - 12-23 14:01 board-write by ly:orch: removed T9 machine-start-fa-followup-a9db22, because The operator approved dropping it (2026-12-23): the first part of the peer-one-opt-in split replaces what it asks for, in the same files
-
-## dobby-pass-wave-followup-a0c69b
-
-- 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
 
 ## Events with no entry
 
