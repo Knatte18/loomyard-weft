@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-hub-one-switch
 
+- 12-24 13:21 settle by ly:RELAY: dropped the run-watch item of farm-hub-one-switch, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-24 13:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-24 13:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 13:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F2: the dropped assertion in TestJoinedMachinesLinkAndNoOtherDoes stands without a Loosened-Check trailer. D12 retires the hub's peer list, so no behaviour is left for it to hold. No fixer work, no open BLOCKING finding, live gate not red.
