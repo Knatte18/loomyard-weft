@@ -1,39 +1,50 @@
-# One switch per hub for farm runs
+# Make gate.farm.enabled a hub's one farm switch
 
-`gate.farm.enabled` alone now decides whether a hub's code may leave its machine for a farm.
-The keys `gate.farm.peers`, `gate.farm.ssh`, `gate.farm.transport` and `gate.farm.listen` leave the template, and nothing reads them.
-Three of them already decided nothing, and the peer list repeated what the machines' own roles say.
+`gate.farm.enabled` alone now decides whether a hub's code may leave the machine.
+When it is true, tier runs may go to every linked peer that runs tier runs for this machine, with no per-hub list to keep.
+A machine that did not join with `lym peer join --send` still sends no code.
 
-- **Retired keys.** A config file keeps the four keys, so a machine on an older `lym` still reads them.
-  A load warns of each one it finds and names the command that removes it from that layer.
-- **Placement.** A tier run weighs every linked machine that takes this machine's runs, and equal candidates go by machine name.
-  The hub's listener and the peer service name each hub with the farm on to every linked peer.
-  A machine that did not join with `--send` still sends no code.
-- **Notice.** Each hub with `gate.farm.enabled` true gets one mail that its code may now go to every such farm.
-  It changes no setting.
-- **Throttle.** `lym gate farm throttle` lists and takes a farm machine by its machine name, no longer by its SSH host and port.
-  The machine's state directory has that name too.
-  The next gate call moves a directory with the earlier name, so a throttle in force goes on.
-  The hub view shows the machine name with the recorded SSH address.
-- **Docs.** `docs/gate-farm.md` is one guide for a farm on the tailnet, one over SSH and one in WSL.
-  `docs/overview.md`, `docs/hub-view.md` and the config and farm patterns follow; the language guides named no removed key or verb.
-- **Names.** Help texts, comments and the orch template use neutral example machine names.
+## What changes
+
+- **Retired keys.** `gate.farm.peers`, `gate.farm.ssh`, `gate.farm.transport` and `gate.farm.listen` leave the template, and no loader reads them.
+  A load warns of each one a default, worktree or machine file still holds, and names the `--unset` that removes it.
+- **One-time notice.** A hub with `gate.farm.enabled` true gets a config reinterpretation that keeps the value
+  and tells the prime orch once that its code may now go to every farm that serves this machine.
+  A value that is no bool, such as an environment marker, is flagged too.
+- **Placement.** Every live peer is weighed, and peers of near-equal expected finish go by machine name.
+- **Machine names.** `lym gate farm throttle` and the hub view name a farm by its machine name, no longer by SSH host and port.
+- **What a link carries.** A machine now names every hub with the farm on to each of its peers, with the hub's origin and OS packages.
+  A machine without `--send` does so too.
+- **`lym peer list`** no longer reports a hub's listed but unlinked peers.
+- **Help text and examples** use neutral machine names.
+- **Docs.** `docs/gate-farm.md` is one guide for a tailnet machine, an SSH machine and a WSL farm,
+  and `docs/overview.md` matches it.
 
 ## Design decisions
 
-- The four keys stay in the files instead of being dropped, since hubs share tracked config with machines that may run an earlier build.
-- A hub that listed only some of its peers now reaches all that take its machine's runs.
-  To keep a machine out, change that machine's `--farm-for`, or block it with `lym peer block`.
-- Until the first gate call after the upgrade, `lym gate farm throttle status` lists a farm machine under its earlier name.
+- The retired keys get no drop entry, since a machine on an older build may still read a hub's file.
+  `configengine.Spec` gains `KeptRetiredKeys` for this.
+  When a file also holds another unknown key, the warning names an `--unset` for it instead of the reconcile,
+  which would remove the kept keys too.
+  An operator's own `lym config reconcile --apply` still prunes them from a default or worktree file.
+- The farm machine directory under `farm-machines/` is now named by machine name.
+  The next test call moves an earlier directory, so a throttle in force and the paired hubs carry over.
+  A directory whose throttle slot a run holds stays in place until a later call.
+  A run whose wait ends because the directory moved goes on without this machine's slot,
+  so two of this machine's runs can be on the throttled farm at once for that one lease.
 
-## Tests
+## To check by hand
 
-No test has been run on this change; the changed packages compile and vet.
-Existing tables cover the retired keys in both config files, the one notice per hub, placement by machine name and the moved throttle.
-`TestFlagFarmKeys` replaces `TestFlagFarmTierParallelPerTier` and covers both farm notices.
-Rows for peer lists, for the retired keys' values and for picking a throttle by SSH host are gone with what they tested.
+- These tests in `internal/gatecli` are added or edited and were not run:
+  `TestFarmLeaseFlowsOnOneLiveFarm`, `TestFarmListenerLifeCycle`, `TestFarmWorktreeFlowsOnOneLiveFarm` and `TestPeerLinkFlows`.
+  Run them with `lym gate test --tier 1 ./internal/gatecli -- -run '^(TestFarmLeaseFlowsOnOneLiveFarm|TestFarmListenerLifeCycle|TestFarmWorktreeFlowsOnOneLiveFarm|TestPeerLinkFlows)$'`.
+- `TestJoinedMachinesLinkAndNoOtherDoes` in `lymnet/peerservice/meeting_integration_test.go`
+  no longer asserts that a hub which does not name the peer gets no farm connection.
+  With the peer list gone, that case no longer exists.
+- Check that the example in the help of `lym creel post`, in `internal/creelcli/cli.go`,
+  names none of the operator's own machines.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** hubs
+**Blast radius:** farm
