@@ -55,11 +55,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`board-actions`](design-board-actions.md) · Age 12h · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light |  | 1 |  | 12h<br>12h | dobby, batten, board, process, pattern, docs |
+| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | starting · Worktree-Create | neve |  | 12h<br>12h | dobby, batten, board, process, pattern, docs |
 
 ### Layer A (1)
 
