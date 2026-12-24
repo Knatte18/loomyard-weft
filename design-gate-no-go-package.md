@@ -1,6 +1,6 @@
 # A repository with no Go package yet fails the finalize gate
 
-`gate-no-go-package` · Task · bug, gate, landing, profiles · running · Drift-Recheck
+`gate-no-go-package` · Task · bug, gate, landing, profiles · running · Describe
 
 Depends on: [`rust-preset-skills`](design-rust-preset-skills.md)
 
