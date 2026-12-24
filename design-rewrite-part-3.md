@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 3: shuttle and reed
 
-`rewrite-part-3` · Task · enhancement · starting · Seed-Child
+`rewrite-part-3` · Task · enhancement · starting · Open-Window
 
 ## Paths
 
