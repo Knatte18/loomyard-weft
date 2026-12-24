@@ -1,6 +1,6 @@
 # Rewrite the comments of eight packages, the first part of the repository
 
-`rewrite-part-1` · Task · enhancement · starting · Seed-Child
+`rewrite-part-1` · Task · enhancement · starting · Open-Window
 
 ## Goal
 
