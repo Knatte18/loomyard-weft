@@ -55,6 +55,10 @@ What a session of Claude Code 2.1.357 shows:
   The four messages known to come through Remote Control have `promptSource` `queued` and `queueSkipSlashCommands` true.
 - The hook input's `prompt_id` equals the transcript's `promptId`, so the hook can find its own message.
 
+Claude Code's documentation names no field for a prompt's source.
+It documents `CLAUDE_CODE_BRIDGE_SESSION_ID`, set in a hook's environment while Remote Control is connected.
+That tells of the connection and not of the message, so the hook can skip the lookup when it is unset.
+
 Proposed: the orch's prompt hook looks its message up in the transcript and leaves away on when it carries the Remote Control mark.
 
 To settle in the work:
