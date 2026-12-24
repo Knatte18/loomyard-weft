@@ -1,12 +1,12 @@
-# Rewrite the doc files, the last part of the repository rewrite
+# Rewrite the doc files, first half: docs and README, and the last four packages
 
 `repo-rewrite-scribe` · Task · enhancement, docs
 
-Depends on: [`rewrite-part-3`](design-rewrite-part-3.md), [`rewrite-part-5`](design-rewrite-part-5.md), [`rewrite-part-7`](design-rewrite-part-7.md), [`slack-only-answerable`](design-slack-only-answerable.md)
+Depends on: [`rewrite-part-7`](design-rewrite-part-7.md), [`slack-only-answerable`](design-slack-only-answerable.md)
 
 ## Operator decision (2026-12-24)
 
-This task is released and waits, through its `depends_on`, for every other part of the rewrite to land.
+The doc round is split in two, one part per account: this task on A after `rewrite-part-7`, and `rewrite-docs-2` on B after `rewrite-part-5`.
 
 ## What is rewritten
 
@@ -21,15 +21,17 @@ A part counts as done only once it has landed; everything not named here is left
 | `rewrite-part-1` | `internal/gatecli`, `internal/boardengine`, `internal/boardcli`, `internal/creelengine`, `internal/creelcli`, `internal/slackengine`, `internal/reportengine`, `internal/driftengine` | `short`, `long` | landed, `d7f5aa4d5` |
 | `rewrite-part-2` | `loomcli`, `dobbyengine`, `battencli` and `landingshed` under `internal` | `short`, `long` | landed |
 | `rewrite-part-3` | `shuttleengine`, `shuttlecli`, `reedengine` and `reedcli` under `internal` | `short`, `long` | released, not landed |
-| `rewrite-part-4` | the four fabric packages and six shed packages, listed in its body | `short`, `long` | released, not landed |
+| `rewrite-part-4` | the four fabric packages and six shed packages, listed in its body | `short`, `long` | landed, `152abb974` |
 | `rewrite-part-5` | thirteen packages from `planparser` to `sheddriver`, and the other packages under `internal` from `actioncli` to `loggerconfig`, listed in its body | `short`, `long` | released, not landed |
 | `rewrite-part-7` | the other packages under `internal` from `loomcore` to `weftname`, `lymnet`, `cmd`, `tools`, `sandbox`, `internal/peercli`, and the Go files of `contracts` | `short`, `long` | released, not landed |
 | Left out | `internal/rewriteengine` and `internal/rewritecli`, which `rewrite-check-layout` changes, and `internal/slackcli` and `internal/stopclass`, which `slack-only-answerable` changes | none | left for this task |
-| Doc files | none yet | `doc` | not started |
+| Doc files, this task | `README.md`, the files directly in `docs`, and `docs/design` | `doc` | released, not landed |
+| Doc files, `rewrite-docs-2` | `PATTERN.md`, `pattern`, `tools/sandbox`, `docs/reference`, `docs/shared-libs` and `internal/gatecli` | `doc` | released, not landed |
+| Doc files left out | `internal/heddleengine`, the text lym gives agents, and the records and instructions the doc round below names | none | left as they are |
 
 ## Goal
 
-Rewrite this repository's docstrings, comments and doc files as a whole, to the writing rules of its skills.
+Rewrite the comments of the last four packages and the first half of the doc files, to the writing rules of the skills.
 You are the coordinator: leads and workers do the rewriting.
 
 Read `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else; the path starts at the hub, the directory this worktree lies in.
@@ -63,12 +65,14 @@ Leave out of `short` and `long`:
 ## Exceptions to the spec
 
 - `short` and `long` are piloted and approved, so skip section 2 for them.
-  Divide each over the whole repository, and start six leads at once from the first area on.
-- Nothing else is to land while you work, so the parent needs taking in only when it has moved.
+  Give `divide` an `--include` for each of the four packages alone, and start six leads at once from the first area on.
+- Other runs land while you work: take the parent in before the final gate.
 
 ## The doc round
 
 It is not piloted, and it runs without a stop (operator, 2026-12-24): ask for no approval, and these lines replace section 2 of the spec.
+Give `divide doc` an `--include` for `README.md`, `docs/design` and each file directly in `docs`, and nothing else.
+`docs/overview.md` is too large for one worker: split it into spans of whole sections of about 60 KB, one worker per span, one after the other.
 Leave out `docs/research`, `docs/benchmarks` and `docs/quarry-holistic-fix-log.md`, which are records.
 Leave out `contracts/stencils`, `contracts/specs`, `contracts/orchrole` and `plugins` too: they instruct agents, so a change of wording can change behaviour.
 Once `long` is committed, rewrite a few files first and commit them.
@@ -88,6 +92,7 @@ Work already done stays: a block that passes its check is not run again.
 
 Mail the orch when the first hour is over, when each round is committed, and on anything that stops the leads.
 Give the areas done and left, any limit error, and the cost at list price.
+Leave these figures out of the change description.
 
 The final gate asks for a lower recorded length in `cmd/lym/filelength_test.go` for each listed file that got shorter.
 Write the leads' lists of comments the code contradicts into one file, and mail the orch its path before the task ends.
