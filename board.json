@@ -144,7 +144,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From the parts before it: gate.farm.listen, gate.farm.transport and gate.farm.ssh with no reader left, and gate.farm.peers read by placement alone.\nDelivers: D12: whole. The four keys leave the template with a load warning for each, placement weighs every farm that takes this machine's runs, equal candidates go by machine name, lym gate farm throttle names a farm by its machine name, and each hub with gate.farm.enabled true gets the one mail.\nThe docs on the split's work as a whole: docs/gate-farm.md as one guide for a tailnet machine, an SSH machine and a WSL farm, and the lines of docs/overview.md and the language guides that name a removed verb or key.\nExports: The config reinterpretation of gate.farm.enabled in internal/gateslot, registered by internal/configreg and run by the hub's reconcile.\n\nThe part changes these packages:\n\n- internal/gateslot (about 220 changed lines)\n- internal/configreg (about 30 changed lines)\n- internal/gatecli (about 150 changed lines)\n- internal/peercli (about 30 changed lines)\n- internal/hubview (about 20 changed lines)\n- internal/viewcli (about 20 changed lines)\n- internal/hubgeom (about 20 changed lines)\n- cmd/lym (about 30 changed lines)\n- lymnet/farmcore (about 60 changed lines)\n- docs (about 350 changed lines)\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-23T14:19:54Z",
       "revised": "2026-12-23T14:19:54Z",
       "released": "2026-12-23T14:19:54Z",
