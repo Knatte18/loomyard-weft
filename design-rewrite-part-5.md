@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 5: plans, gate slots, git and the orch
 
-`rewrite-part-5` · Task · enhancement · starting · Worktree-Create
+`rewrite-part-5` · Task · enhancement · starting · Seed-Child
 
 ## Paths
 
