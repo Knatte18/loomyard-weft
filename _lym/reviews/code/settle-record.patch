@@ -1,0 +1,988 @@
+diff --git a/cmd/lym/farmwatch.go b/cmd/lym/farmwatch.go
+index 45e90e8c3..23a3c26dc 100644
+--- a/cmd/lym/farmwatch.go
++++ b/cmd/lym/farmwatch.go
+@@ -1,5 +1,6 @@
+ // farmwatch.go runs `lym farm watch`, the terminal view of this machine's farm:
+ // whether it runs, which peers are connected and what it runs for them.
++// While the farm does not run the view also names the setup step this machine lacks.
+ 
+ package main
+ 
+@@ -11,15 +12,19 @@ import (
+ 	"syscall"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+ 	"github.com/Knatte18/loomyard/internal/netstate"
+ 	"github.com/Knatte18/loomyard/internal/statuspane"
+ 	"github.com/Knatte18/lymnet/farmserve"
++	"github.com/Knatte18/lymnet/peerengine"
++	"github.com/Knatte18/lymnet/peerservice"
+ )
+ 
+ // showCursor brings back the cursor the pane hides.
+ const showCursor = "\x1b[?25h"
+ 
+ // farmWatchCommand draws the farm server's status record until a signal ends it, and returns the exit code.
++// While the farm does not run the view also names the setup step this machine lacks.
+ // window says the view stands in the farm window, whose first line also says what closing it does.
+ func farmWatchCommand(window bool) int {
+ 	dirs, err := netstate.PeerDirs()
+@@ -31,9 +36,22 @@ func farmWatchCommand(window bool) int {
+ 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+ 	defer stop()
+ 	pane := statuspane.Pane{Out: os.Stdout, Size: statuspane.TerminalSize(os.Stdout), Resized: statuspane.NotifyResize(ctx)}
++	distro := os.Getenv(desktoplauncher.WSLDistroEnv)
++	if distro == "" && peerservice.InWSL() {
++		// An sshd login sets no name, and the view only prints the script's path, so a placeholder stands for it.
++		distro = "<distro>"
++	}
+ 	pane.Run(ctx, func() statuspane.Frame {
+ 		status, err := farmserve.ReadPeerStatus(statusDirs...)
+-		return statuspane.Frame{Lines: farmserve.WatchLines(status, err, window, time.Now())}
++		missing := ""
++		if !status.Serving {
++			var stepErr error
++			missing, stepErr = peerengine.MissingFarmStep(dirs, peerengine.HasFarmUser(), distro)
++			if stepErr != nil {
++				missing = "The step this machine lacks cannot be read: " + stepErr.Error()
++			}
++		}
++		return statuspane.Frame{Lines: farmserve.WatchLines(status, err, missing, window, time.Now())}
+ 	})
+ 	fmt.Println(showCursor)
+ 	return 0
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 4b815f9f4..bd1b6c709 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -47,13 +47,14 @@ The Windows script is `lym-farm-setup.cmd`, which the farm machine's Windows hos
+ Run it from Windows when `lym peer start` or `lym peer join` asks for it.
+ It has two forms.
+ On a machine that joins with `--send` alone it holds only the status feed, which Peers below describes,
+-and the step that points the discovery port at WSL, at once and at every logon.
++and the step that points the discovery port at WSL, at once and at every logon, and it ends with `lym peer start`.
+ It then creates no farm user and changes no memory, SSH port or window.
+ For a machine that runs tier runs it asks for administrator rights, and then:
+ 
+ - in `%UserProfile%\.wslconfig`, under `[wsl2]`, adds `networkingMode=nat`, `vmIdleTimeout=-1` and `swap=0` where the key is missing;
+-- raises `memory` there to the host's memory less 8 GB for Windows, and never under what the farm needs,
+-  where the present value is smaller, a missing key counting as WSL's default of half the host's memory, see RAM root size below;
++- where `memory` is missing there, sets it to the host's memory less 8 GB for Windows, and never under what the farm needs,
++  unless WSL's default of half the host's memory is as much, see RAM root size below;
++- keeps a `memory` that is set, and says what the farm would like when that is more or the value cannot be read;
+ - in `/etc/wsl.conf`, turns on systemd and adds `[automount] enabled=false` and `[interop] enabled=false` where the section is missing;
+ - restarts WSL when it changed either file;
+ - installs no package: the peer setup script installs them;
+@@ -79,7 +80,7 @@ For a machine that runs tier runs it asks for administrator rights, and then:
+ - turns hibernation off, which also turns fast startup off;
+ - closes the windows `lymfarm SSH` and `lymfarm watch` of an earlier setup, once the window that replaces both is open;
+ - records its revision and port in a root-owned file under `/var/lib/lymfarm-setup`, only when every step succeeded;
+-- runs `lym peer start` as the operator's user, as its last step, which takes up the farm user the script made and prints the peer setup script to run;
++- runs `lym peer start` as the operator's user, as its last step, which takes up the farm user the script made, starts the peer service and prints the peer setup script to run;
+   in a distribution that has not joined it refuses, and `lym peer join` there does the step.
+ 
+ It ends with `Ready` when every step succeeded, and otherwise with `Setup failed`, below the messages of the failed step.
+@@ -195,7 +196,12 @@ so no connection it accepts tells it who called: it serves a caller whose key it
+ and over the tailnet learns a peer only by dialling it.
+ A connection through a relay is learned on either side, on the relay's introduction.
+ While the feed is older than three minutes it dials no one and keeps the peers it knows.
+-On a new WSL machine `lym peer join` first writes the Windows script and stops; run the script, then the join again.
++On a new WSL machine `lym peer join` records the role on its yes, writes the Windows script and starts nothing.
++The role takes effect once the scripts it names have run: the Windows script starts the peer service, and no second join is needed.
++Such a join asks no machine who it is, since the distribution reads no tailnet status yet, so it pins no release key:
++on a machine that trusts none, `lym machine release trust` or a later join pins one.
++A `--farm-for` or `--trust-orch` that names a machine not linked yet cannot bind the name to a key there.
++That join records nothing and asks for the same join after the script; `--farm-for all` needs no such name.
+ To check the feed, run `lym peer list` in the distribution, which names a missing or stale one and the way forward.
+ An own-user WSL machine gets no Windows script: install `tailscale` in it, or link it with `--ssh`.
+ A distribution with its own `tailscale` needs no feed and behaves as any other machine.
+@@ -426,6 +432,7 @@ and its `farm` panel lists this machine's peers, see [hub-view.md](hub-view.md).
+ 
+ On a WSL farm machine the `lym farm logon` task opens one window at every logon, titled `lym farm - keep open`.
+ It holds WSL up and shows the same view, and its first line also says that closing the window stops the farm.
++While the farm does not run, the view names the step that is missing: the join, the farm role or the setup script to run.
+ When the view fails, the window shows the cause and tries again, and it holds WSL up all the while.
+ Ctrl-C in it only draws the view anew.
+ After the window was closed, `schtasks /run /tn "lym farm logon"` on the Windows host opens it again.
+@@ -592,9 +599,12 @@ A farm whose machines were linked before `lym peer join` existed moves in one ro
+ 
+ 1. Install the new `lym` there.
+ 2. Run `lym peer join` with the role wanted, `--send` or `--farm-for all`, from a shell outside any lym session.
+-   It forgets the peers of the earlier build, with their keys and key lines, and restarts a running peer service through its unit.
++   It forgets the peers of the earlier build, with their keys and key lines,
++   and restarts a running peer service through its unit.
+    For a service outside its unit it names the process to end.
++   A WSL machine that reads no tailnet status until its Windows script has run restarts nothing at the join.
+ 3. On a farm with a farm user, run the peer setup script the join prints.
++   On a WSL farm, first run the Windows script when the join names it, which ends with `lym peer start`.
+    It installs the new `lym` for the farm user, with the login the peer service uses.
+    The join and `lym peer list` name the script as lacking until it has run.
+ 
+@@ -611,10 +621,9 @@ cat "$cgroup/memory.swap.max" "$cgroup/memory.swap.current"
+ 
+ ## Settings the Windows script leaves alone
+ 
+-The Windows script adds a missing setting and never changes one that is present, bar a `memory` below its target,
+-which RAM root size below names.
+-A `memory` value it cannot read, such as one with a `G` unit or a decimal, stays as it is,
+-and the script prints the value with the memory the farm needs.
++The Windows script adds a missing setting and never changes one that is present.
++Beside a `memory` that is smaller than its target, or that it cannot read,
++such as one with a `G` unit, a decimal or plain bytes, it prints the target RAM root size below names.
+ The server's start probe names a wrong one, as the last section lists.
+ 
+ - `networkingMode=nat` is required.
+@@ -628,7 +637,8 @@ The server's start probe names a wrong one, as the last section lists.
+ - `[interop] enabled=false` keeps a run from starting Windows programs.
+   The server refuses to start while the file lacks the setting.
+ 
+-`memory` is the operator's own above that target: a larger value stays, and the RAM root grows with it.
++A `memory` that is set stays the operator's own, larger or smaller than the target.
++The RAM root follows it and never goes below its least size.
+ `guiApplications=false` stays the operator's own too; it leaves out the GUI layer a farm never uses.
+ 
+ Run `wsl --shutdown` from Windows after a change, so the next start reads the file,
+@@ -908,6 +918,7 @@ The slots are the machine's pool, or two per 16 hardware threads while none is s
+ In WSL the memory is what WSL has, which `memory` in `.wslconfig` sets.
+ The Windows script's target for it is the host's memory less 8 GB for Windows,
+ and never less than the farm needs: the least or set root size beside the slots' and the machine's own memory.
++It sets that target only where `memory` is missing, and keeps a value the operator set.
+ An own-user machine in WSL gets no Windows script:
+ WSL's memory, which `.wslconfig` `memory` sets and which defaults to half the host's, bounds the root,
+ and a larger memory there grows it.
+diff --git a/docs/overview.md b/docs/overview.md
+index a9456a96b..38dd2dc61 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -305,7 +305,7 @@ Records paths are computed on demand from geometry and do not require a registry
+ github.com/Knatte18/loomyard/
+ ├── cmd/lym/
+ │   ├── main.go                   entrypoint: routes the <module> argument to a module
+-│   └── farm.go                   hands lym's facts to the farm server's modes, which run ahead of the root, and serves `lym farm watch`, the terminal view of whether that machine's farm runs, which peers are connected and what it runs for them
++│   └── farm.go                   hands lym's facts to the farm server's modes, which run ahead of the root, and serves `lym farm watch`, the terminal view of whether that machine's farm runs, which peers are connected and what it runs for them, or the setup step it lacks while the farm does not run
+ ├── lymnet/                       the network module, `lymnet`, a Go module of its own that the root module requires: what machines that work together need, with the farm as its first consumer, standing apart from the CLI's own packages
+ │   ├── farmcaller/               the calling machine's half of provisioning a gate farm: its toolchains, the dependencies and lock files of a worktree, and the channel that sends a farm what a hub's runs need
+ │   ├── farmlisten/               the caller's farm listener: the farm it holds for each peer, the unix socket the machine's peer service hands it farm connections on, the unix socket it relays gate calls' runs over with that socket's lease client, its state record and its lock
+diff --git a/internal/peercli/cli.go b/internal/peercli/cli.go
+index b8291cbea..93b7a088e 100644
+--- a/internal/peercli/cli.go
++++ b/internal/peercli/cli.go
+@@ -217,9 +217,9 @@ machine that runs tier runs, the farm server; on a machine that runs none it sto
+ and disables the farm server's unit. The peer service starts the farm user's
+ server. A release whose farm server failed to start is tried once more. It prints
+ each root step the machine still lacks with its command. A WSL distribution with neither a farm user nor a recorded
+-mode records no mode and starts nothing: it prints the Windows script as the
+-missing root step. Run again, it changes nothing that holds, and it never changes
+-a recorded mode or role. It runs under a strand.
++mode records no mode, and names the Windows script as a missing root step while
++that script has not run. Run again, it changes nothing that holds, and it never
++changes a recorded mode or role. It runs under a strand.
+ 
+ Example:
+   lym peer start --ssh-port 2222`,
+@@ -327,12 +327,15 @@ name is shown, and the same yes pins it; with two different keys it pins none.
+ A machine name also links that machine, which lym peer list shows as found on
+ the local network. The join shows its host key for a yes and logs in there over
+ SSH as this user, or as the one named before an @. --ssh does the same for any
+-destination. The same yes records both machines, and releases, mail and tier
+-runs then pass both ways over sessions this machine opens.
++destination. The same yes records both machines.
+ 
+ The join shows the role, what it grants and what it drops, and asks for one yes
+ at a terminal. It then does all lym peer start does and restarts a running peer
+-service. The first join forgets the peers an earlier build recorded. It refuses
++service. While a WSL distribution still waits for its Windows script, its join asks
++no machine, records the role and starts nothing until the printed scripts run.
++A join that links no machine and names an unlinked one records nothing then; run
++it again after the script.
++The first join forgets the peers an earlier build recorded. It refuses
+ with no terminal and in a process whose environment names a lym strand: run it
+ from a shell outside any lym session.
+ 
+diff --git a/internal/peercli/doc.go b/internal/peercli/doc.go
+index 113cb782e..2a34beef8 100644
+--- a/internal/peercli/doc.go
++++ b/internal/peercli/doc.go
+@@ -25,7 +25,7 @@
+ // and each root step the machine still lacks with its command, or that there is nothing else to do.
+ // A WSL distribution with neither a farm user nor a recorded mode records no mode.
+ // Once joined it starts its processes as any machine does.
+-// A farm's Windows script ends by running `start`, which refuses there until the distribution has joined.
++// The Windows script ends by running `start`, which refuses there until the distribution has joined.
+ // Run again it changes nothing that holds, and it never changes a recorded mode or role.
+ // It runs under a strand.
+ // It also refuses in WSL when the session sets no distribution name, except on a machine in own-user mode.
+@@ -49,7 +49,7 @@
+ // `ram-root <MB>` records a size of the least size or more, and `ram-root auto` drops it.
+ // It refuses a size above the memory the run slots and the machine's own processes leave.
+ // The least size is never refused by that bound.
+-// That upper bound does not hold on a WSL machine outside own-user mode, whose Windows script raises WSL's memory.
++// That upper bound does not hold on a WSL machine outside own-user mode, whose Windows script may raise WSL's memory.
+ // That script fails instead at a set size above the memory WSL then has, the least size excepted.
+ // After a change its `note` names the root steps the machine lacks, such as a Windows script whose RAM root differs.
+ //
+@@ -102,8 +102,10 @@
+ // On the yes it records the join, does all `start` does and restarts a running peer service through its unit.
+ // For a service outside its unit it names `pkill -f 'lym farm peer-service'` and `start`.
+ // A WSL distribution with no tailscale of its own, which the `ownTailscale` seam answers, reads its host's status.
+-// Outside own-user mode, a join there records no role until a Windows script that feeds that status has run.
+-// Such a join writes the script, a farm's when `--farm-for` names anyone, and starts nothing.
++// Outside own-user mode it reads none until a Windows script that feeds that status has run.
++// A join before that asks no machine, records the role on the yes, writes the script and starts nothing.
++// The script then starts the peer service, so no second join is needed.
++// Only a list that names a machine not linked yet has the join record nothing and ask for the same join after the script.
+ // An own-user one gets no script, and the join names `--ssh` as its way to link.
+ // `list` says there when the feed is missing or stale, and how to get it back.
+ //
+@@ -115,6 +117,7 @@
+ // The machine behind the destination counts as found, and the list flags bind to the entry the link leaves.
+ // After the one yes the join sends what this machine says of itself, the far end records it and answers,
+ // and the join records the far machine with the confirmed host key.
++// Releases, mail and tier runs then pass both ways over sessions this machine opens.
+ // An answer of no records nothing on either side.
+ //
+ // `join <machine>` and `join <user>@<machine>` do the same for a machine found on the local network.
+diff --git a/internal/peercli/join.go b/internal/peercli/join.go
+index 6f8cd7c1d..70c41064a 100644
+--- a/internal/peercli/join.go
++++ b/internal/peercli/join.go
+@@ -87,8 +87,8 @@ type releasePin struct {
+ // On a machine that trusts no release key, it pins the one key they name.
+ // It refuses under a strand, with no terminal and for a slot count below 1.
+ // It also refuses a name that is neither linked nor among the machines that answered.
+-// A WSL distribution with no tailscale of its own, outside own-user mode, needs the Windows script's status feed.
+-// Until that script has run there the join writes it, records no role and names it as the step that comes first.
++// On a machine that awaits its Windows script the join records the role and names the script, and starts nothing.
++// It asks no machine there, so a list that names a machine not linked yet records nothing until the script has run.
+ // With an SSH destination it also links the machine behind it, which counts as found.
+ // So it does with a machine found on the local network, whose host key the operator confirms first.
+ func runJoin(ctx context.Context, out io.Writer, d deps, request joinRequest) int {
+@@ -117,15 +117,9 @@ func runJoin(ctx context.Context, out io.Writer, d deps, request joinRequest) in
+ 		Send: request.send, Relay: request.relay, FarmFor: request.farmFor, TrustOrch: request.trustOrch,
+ 		Slots: request.slots, OwnUser: request.ownUser, FarmUser: d.farmUser(),
+ 	}
+-	if _, inWSL := d.wsl(); inWSL && !d.ownTailscale() && record.Mode != peerengine.ModeOwnUser && !request.ownUser {
+-		setup, err := peerengine.ReadSetupRecords(dirs)
+-		if err != nil {
+-			return outputErr(out, "join", err.Error())
+-		}
+-		if !setup.FeedsStatus() {
+-			farm := request.farmFor != nil && (request.farmFor.All || len(request.farmFor.Machines) > 0)
+-			return runJoinAwaitingWindows(ctx, out, d, dirs, farm)
+-		}
++	awaiting, err := awaitsWindowsScript(d, dirs, record, request.ownUser)
++	if err != nil {
++		return outputErr(out, "join", err.Error())
+ 	}
+ 	machine, err := d.machine()
+ 	if err != nil {
+@@ -138,7 +132,11 @@ func runJoin(ctx context.Context, out io.Writer, d deps, request joinRequest) in
+ 		}
+ 		announced = request.found.name
+ 	}
+-	found, roundErr := d.askRound(ctx, dirs, machine)
++	var found []peerservice.Found
++	roundErr := errTailnetUnread
++	if !awaiting {
++		found, roundErr = d.askRound(ctx, dirs, machine)
++	}
+ 	_, trusting, err := lymrelease.Trusted(dirs.Release)
+ 	if err != nil {
+ 		return outputErr(out, "join", "read the release key this machine trusts: "+err.Error())
+@@ -151,10 +149,14 @@ func runJoin(ctx context.Context, out io.Writer, d deps, request joinRequest) in
+ 	if login.destination != "" {
+ 		return runJoinOverSSH(ctx, out, d, sshJoin{
+ 			dirs: dirs, record: record, change: change, machine: machine, login: login, announced: announced,
+-			found: found, roundErr: roundErr, trusting: trusting,
++			found: found, roundErr: roundErr, trusting: trusting, awaiting: awaiting,
+ 		})
+ 	}
+ 	if change.Found, err = namedFound(record, found, change); err != nil {
++		if awaiting {
++			farm := request.farmFor != nil && (request.farmFor.All || len(request.farmFor.Machines) > 0)
++			return runJoinNamingUnread(ctx, out, d, dirs, farm)
++		}
+ 		return outputErr(out, "join", err.Error())
+ 	}
+ 	var pin releasePin
+@@ -169,6 +171,9 @@ func runJoin(ctx context.Context, out io.Writer, d deps, request joinRequest) in
+ 	if !trusting {
+ 		text += releaseKeyText(found)
+ 	}
++	if awaiting {
++		text += awaitingText
++	}
+ 	yes, err := d.confirm(text + slackText(d, after, found))
+ 	if err != nil {
+ 		return outputErr(out, "join", "read the operator's answer: "+err.Error())
+@@ -176,7 +181,35 @@ func runJoin(ctx context.Context, out io.Writer, d deps, request joinRequest) in
+ 	if !yes {
+ 		return outputErr(out, "join", "the answer was not yes, so nothing changed; way forward: "+joinAgain+" to be asked again")
+ 	}
+-	return recordJoin(ctx, out, d, dirs, change, pin)
++	return recordJoin(ctx, out, d, dirs, change, pin, awaiting)
++}
++
++// errTailnetUnread is why a machine that awaits its Windows script asks no machine of the tailnet.
++var errTailnetUnread = errors.New("this machine reads the tailnet only once its Windows script has run")
++
++// awaitingText is what the join's question says on a machine that awaits its Windows script.
++const awaitingText = "The role takes effect once the setup scripts this join names have run.\n"
++
++// awaitsWindowsScript reports whether this machine reads the tailnet only once its Windows script has run.
++// That is a WSL distribution with no tailscale of its own, outside own-user mode, that no such script feeds yet.
++// ownUser says the join sets own-user mode.
++// In a session with no distribution name, which the script needs, it returns the refusal.
++func awaitsWindowsScript(d deps, dirs peerengine.Dirs, record peerengine.Record, ownUser bool) (bool, error) {
++	distro, inWSL := d.wsl()
++	if !inWSL || d.ownTailscale() || record.Mode == peerengine.ModeOwnUser || ownUser {
++		return false, nil
++	}
++	setup, err := peerengine.ReadSetupRecords(dirs)
++	if err != nil {
++		return false, err
++	}
++	if setup.FeedsStatus() {
++		return false, nil
++	}
++	if distro == "" {
++		return false, errUnnamedDistro
++	}
++	return true, nil
+ }
+ 
+ // namedFound returns, from found, the machines the lists of change name that no linked machine of record is called.
+@@ -338,14 +371,16 @@ func slackMachines() ([]string, error) {
+ 	return slices.Sorted(maps.Keys(peers.Machines)), nil
+ }
+ 
+-// runJoinAwaitingWindows writes the Windows script a WSL distribution needs before it can join, and starts nothing.
++// runJoinNamingUnread writes the Windows script of a machine whose join names a machine it cannot read yet.
++// It records and starts nothing, since the name binds to a key only once that machine answers.
+ // farm asks for the script of a farm. It returns the exit code.
+-func runJoinAwaitingWindows(ctx context.Context, out io.Writer, d deps, dirs peerengine.Dirs, farm bool) int {
++func runJoinNamingUnread(ctx context.Context, out io.Writer, d deps, dirs peerengine.Dirs, farm bool) int {
+ 	fields, err := readyMachine(ctx, d, dirs, readying{windowsFarm: farm, scriptsOnly: true})
+ 	if err != nil {
+ 		return outputErrWith(out, "join", err.Error(), fields)
+ 	}
+-	fields["next"] = fmt.Sprintf("%s; this machine has no role yet: after that step, %s", fields["next"], joinAgain)
++	fields["next"] = fmt.Sprintf("%s; this join is not recorded, since it names a machine that is not linked and %v: after that step, %s",
++		fields["next"], errTailnetUnread, joinAgain)
+ 	return output.Ok(out, map[string]any{peerEnvelopeKey: fields})
+ }
+ 
+@@ -364,6 +399,8 @@ type sshJoin struct {
+ 	roundErr error
+ 	// trusting says this machine trusts a release key.
+ 	trusting bool
++	// awaiting says this machine awaits its Windows script.
++	awaiting bool
+ }
+ 
+ // sshPlan is what a join over SSH records once the operator said yes.
+@@ -419,6 +456,10 @@ func planSSHJoin(d deps, join sshJoin, far peerengine.Offer) (sshPlan, string, e
+ 	all := append(others, peerservice.Found{Machine: far.Machine, PublicKey: far.PublicKey, ReleaseKey: far.ReleaseKey})
+ 	named, err := namedFound(join.record, all, join.change)
+ 	if err != nil {
++		if join.awaiting {
++			err = fmt.Errorf("the lists name a machine other than %s that is not linked, and %w; "+
++				"way forward: leave it out, and name it in a join once it is linked", far.Machine, errTailnetUnread)
++		}
+ 		return sshPlan{}, "", err
+ 	}
+ 	plan := sshPlan{base: join.change}
+@@ -464,6 +505,9 @@ func planSSHJoin(d deps, join sshJoin, far peerengine.Offer) (sshPlan, string, e
+ 	if far.ReleaseKey == "" && (join.trusting || plan.pin.key != "") {
+ 		text += far.Machine + " trusts no release key, so it pins the one this machine trusts.\n"
+ 	}
++	if join.awaiting {
++		text += awaitingText
++	}
+ 	return plan, text + rekey + slackText(d, after, all), nil
+ }
+ 
+@@ -541,12 +585,15 @@ func recordSSHJoin(ctx context.Context, out io.Writer, d deps, join sshJoin, pla
+ 	if err != nil {
+ 		return failed(err)
+ 	}
+-	return finishJoin(ctx, out, d, join.dirs, record, joined.Dropped)
++	return finishJoin(ctx, out, d, join.dirs, record, joined.Dropped, join.awaiting)
+ }
+ 
+ // recordJoin records the join of change and pins the key of pin.
+ // It then readies the machine, restarts a running peer service and returns the exit code.
+-func recordJoin(ctx context.Context, out io.Writer, d deps, dirs peerengine.Dirs, change peerengine.JoinRequest, pin releasePin) int {
++// On a machine that awaits its Windows script, as awaiting says, it starts and restarts nothing.
++func recordJoin(
++	ctx context.Context, out io.Writer, d deps, dirs peerengine.Dirs, change peerengine.JoinRequest, pin releasePin, awaiting bool,
++) int {
+ 	joined, err := peerengine.Join(dirs, change)
+ 	if err != nil {
+ 		return outputErr(out, "join", err.Error())
+@@ -558,23 +605,40 @@ func recordJoin(ctx context.Context, out io.Writer, d deps, dirs peerengine.Dirs
+ 				"; way forward: fix what it names, then "+joinAgain)
+ 		}
+ 	}
+-	return finishJoin(ctx, out, d, dirs, joined.Record, joined.Dropped)
++	return finishJoin(ctx, out, d, dirs, joined.Record, joined.Dropped, awaiting)
+ }
+ 
+ // finishJoin readies the machine of a recorded join, restarts a running peer service and returns the exit code.
+ // record is the record the join left, and dropped the peers it removed.
+-func finishJoin(ctx context.Context, out io.Writer, d deps, dirs peerengine.Dirs, record peerengine.Record, dropped []string) int {
++// On a machine that awaits its Windows script, as awaiting says, it writes the scripts and starts and restarts nothing.
++func finishJoin(
++	ctx context.Context, out io.Writer, d deps, dirs peerengine.Dirs, record peerengine.Record, dropped []string, awaiting bool,
++) int {
+ 	repair := "; way forward: fix what it names, then " + joinAgain
+-	fields, err := readyMachine(ctx, d, dirs, readying{})
++	fields, err := readyMachine(ctx, d, dirs, readying{scriptsOnly: awaiting})
+ 	if err != nil {
+ 		return outputErrWith(out, "join", "the join is recorded, and readying this machine failed: "+err.Error()+repair, fields)
+ 	}
+-	restarted, err := restartPeerService(ctx, d, dirs)
+-	if err != nil {
+-		return outputErrWith(out, "join", "the join is recorded, and the peer service did not restart: "+err.Error()+repair, fields)
+-	}
+-	if restarted != "" {
+-		fields["restart"] = restarted
++	if awaiting {
++		fields["next"] = fmt.Sprintf("%s; the role is recorded and takes effect once that is done: "+
++			"the Windows script starts the peer service and names any step that is left", fields["next"])
++		_, trusting, err := lymrelease.Trusted(dirs.Release)
++		if err != nil {
++			return outputErrWith(out, "join",
++				"the join is recorded, and reading the release key this machine trusts failed: "+err.Error()+repair, fields)
++		}
++		if !trusting {
++			fields["next"] = fmt.Sprintf("%s; this machine trusts no release key yet, "+
++				"and `lym machine release trust <machine> <public-key>` pins one", fields["next"])
++		}
++	} else {
++		restarted, err := restartPeerService(ctx, d, dirs)
++		if err != nil {
++			return outputErrWith(out, "join", "the join is recorded, and the peer service did not restart: "+err.Error()+repair, fields)
++		}
++		if restarted != "" {
++			fields["restart"] = restarted
++		}
+ 	}
+ 	fields["role"] = roleText(record)
+ 	fields["slots"] = record.Slots
+diff --git a/internal/peercli/join_test.go b/internal/peercli/join_test.go
+index 947f4156f..7f926b65f 100644
+--- a/internal/peercli/join_test.go
++++ b/internal/peercli/join_test.go
+@@ -566,49 +566,79 @@ func TestPeerJoin(t *testing.T) {
+ 				wantOwnKeys(t, "a rename to "+step.name, neve, septim)
+ 			}
+ 		}},
+-		{"a WSL distribution gets the feed script and no role until a script of that revision ran", false, func(t *testing.T, neve *harness) {
+-			neve.d.wsl = func() (string, bool) { return "Ubuntu-24.04", true }
+-			// record writes the setup record a Windows script of revision leaves.
+-			record := func(revision int) {
+-				if err := os.MkdirAll(neve.dirs.SetupRecordDir, 0o755); err != nil {
+-					t.Fatal(err)
+-				}
+-				content := fmt.Sprintf(`{"revision":%d,"port":"2222"}`, revision)
+-				path := filepath.Join(neve.dirs.SetupRecordDir, netdirs.WindowsSetupRecordName)
+-				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+-					t.Fatal(err)
++		{"one join in WSL records the role at once, and the setup scripts bring it into effect", false, func(t *testing.T, _ *harness) {
++			const distro = "Ubuntu-24.04"
++			for _, tt := range []struct {
++				args []string
++				farm bool
++				mode peerengine.Mode
++			}{
++				{[]string{"--send"}, false, ""},
++				{[]string{"--farm-for", "all"}, true, peerengine.ModeFarmUser},
++			} {
++				neve := newUnjoinedHarness(t, "neve", false)
++				neve.d.wsl = func() (string, bool) { return distro, true }
++				// ranWindows writes the setup record a Windows script of revision leaves.
++				ranWindows := func(revision int) {
++					if err := os.MkdirAll(neve.dirs.SetupRecordDir, 0o755); err != nil {
++						t.Fatal(err)
++					}
++					content := fmt.Sprintf(`{"revision":%d,"port":"2222","farm":%t}`, revision, tt.farm)
++					path := filepath.Join(neve.dirs.SetupRecordDir, netdirs.WindowsSetupRecordName)
++					if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++						t.Fatal(err)
++					}
+ 				}
+-			}
+-			// stopped fails the test unless a join with --send writes the script and records, asks and starts nothing.
+-			stopped := func(step string) {
+-				code, got := neve.join(t, "--send")
+-				if code != 0 || len(got.Peer.RootSteps) != 1 || !strings.HasPrefix(got.Peer.RootSteps[0], "Windows script") ||
+-					!strings.Contains(got.Peer.Next, "lym peer join") {
+-					t.Fatalf("%s: join = exit %d, %+v; want the Windows script and to join again", step, code, got)
++				// windowNames fails the test unless the farm window names a missing step that holds want.
++				windowNames := func(want string) {
++					t.Helper()
++					if step, err := peerengine.MissingFarmStep(neve.dirs, neve.d.farmUser(), distro); err != nil || !strings.Contains(step, want) {
++						t.Errorf("join %v: the farm window's missing step = %q, %v; want it to name %q", tt.args, step, err, want)
++					}
+ 				}
+-				if record := neve.record(t); record.Joined || record.Send || len(neve.asked) != 0 || len(neve.systemd.Calls) != 0 {
+-					t.Errorf("%s: record = %+v, questions %q, calls %q; want no role, question or start",
+-						step, record, neve.asked, neve.systemd.Calls)
++				windowNames("`lym peer join --farm-for all`")
++
++				// A name binds to the key its machine answers with, so it waits until this machine reads the tailnet.
++				code, got := neve.join(t, "--trust-orch", "septim")
++				if code != 0 || !strings.Contains(got.Peer.Next, "lym peer join") || neve.record(t).Joined || len(neve.asked) != 0 {
++					t.Errorf("join of an unread name = exit %d, %+v, questions %q; want no join and to join again", code, got, neve.asked)
+ 				}
+-			}
+ 
+-			stopped("a new machine")
+-			script, err := os.ReadFile(neve.dirs.WindowsSetupScriptPath())
+-			if err != nil || !strings.Contains(string(script), peerengine.TailnetFeedTask) || strings.Contains(string(script), "useradd") {
+-				t.Errorf("the Windows script = %q, %v; want the feed's alone", script, err)
+-			}
+-			record(peerengine.WindowsSetupRevision - 1)
+-			stopped("a script of an earlier revision")
++				// The script of an earlier revision feeds no tailnet status.
++				ranWindows(peerengine.WindowsSetupRevision - 1)
++				code, got = neve.join(t, tt.args...)
+ 
+-			record(peerengine.WindowsSetupRevision)
+-			code, got := neve.join(t, "--send")
++				joined := neve.record(t)
++				if code != 0 || len(neve.asked) != 1 || !joined.Joined || joined.Send == tt.farm || joined.FarmAll != tt.farm {
++					t.Fatalf("join %v = exit %d, error %q, questions %q, record %+v; want the role on one yes",
++						tt.args, code, got.Error, neve.asked, joined)
++				}
++				if len(got.Peer.RootSteps) != 1 || !strings.HasPrefix(got.Peer.RootSteps[0], "Windows script") ||
++					strings.Contains(got.Peer.Next, "lym peer join") || len(neve.systemd.Calls) != 0 {
++					t.Errorf("join %v = %+v, calls %q; want the Windows script alone, no second join and no start",
++						tt.args, got.Peer, neve.systemd.Calls)
++				}
++				script, err := os.ReadFile(neve.dirs.WindowsSetupScriptPath())
++				if err != nil || strings.Contains(string(script), "useradd") != tt.farm {
++					t.Errorf("join %v: the Windows script = %q, %v; want a farm's script = %v", tt.args, script, err, tt.farm)
++				}
++				if tt.farm {
++					windowNames("Windows script")
++				}
+ 
+-			joined := neve.record(t)
+-			if code != 0 || !joined.Joined || !joined.Send || joined.Mode != "" {
+-				t.Fatalf("join once the script ran = exit %d, error %q, record %+v; want a sender with no mode", code, got.Error, joined)
+-			}
+-			if starts := neve.callsHolding("--user start", netdirs.PeerServiceUnitName); len(starts) != 1 {
+-				t.Errorf("peer service starts = %q; want one", starts)
++				// The Windows script makes the farm user, and ends with the start step.
++				ranWindows(peerengine.WindowsSetupRevision)
++				neve.d.farmUser = func() bool { return tt.farm }
++				if code, got := neve.start(t); code != 0 || neve.record(t).Mode != tt.mode {
++					t.Errorf("join %v: start once the script ran = exit %d, error %q, mode %q; want 0 and mode %q",
++						tt.args, code, got.Error, neve.record(t).Mode, tt.mode)
++				}
++				if starts := neve.callsHolding("--user start", netdirs.PeerServiceUnitName); len(starts) != 1 {
++					t.Errorf("join %v: peer service starts = %q; want one", tt.args, starts)
++				}
++				if tt.farm {
++					windowNames("peer setup script")
++				}
+ 			}
+ 		}},
+ 	}
+diff --git a/internal/peercli/list.go b/internal/peercli/list.go
+index 8c8c01f8d..759235e6b 100644
+--- a/internal/peercli/list.go
++++ b/internal/peercli/list.go
+@@ -71,7 +71,7 @@ func runList(out io.Writer, d deps) int {
+ 	}
+ 	if _, inWSL := d.wsl(); inWSL && record.Joined && !d.ownTailscale() {
+ 		if _, err := tailnet.ReadFeed(dirs.TailnetFeedPath(), time.Now()); err != nil {
+-			result["status_feed"] = err.Error() + "; " + peerservice.FeedWayForward(record.Mode == peerengine.ModeOwnUser)
++			result["status_feed"] = err.Error() + "; " + feedWayForward(dirs, record.Mode)
+ 		}
+ 	}
+ 	meetings, err := peerservice.ReadMeetings(dirs)
+@@ -196,6 +196,17 @@ func addFarmReleases(result map[string]any, d deps, dirs peerengine.Dirs) {
+ 	}
+ }
+ 
++// feedWayForward returns how this distribution, which serves in mode, gets its missing tailnet status.
++// While no script feeds a distribution outside own-user mode, that is the step that writes the script.
++func feedWayForward(dirs peerengine.Dirs, mode peerengine.Mode) string {
++	if mode != peerengine.ModeOwnUser {
++		if setup, err := peerengine.ReadSetupRecords(dirs); err == nil && !setup.FeedsStatus() {
++			return startWayForward
++		}
++	}
++	return peerservice.FeedWayForward(mode == peerengine.ModeOwnUser)
++}
++
+ // causeText returns why no link stands with peer, with the way forward where the operator has one.
+ // self is this machine's name.
+ func causeText(cause, peer, self string) string {
+diff --git a/internal/peercli/ramroot.go b/internal/peercli/ramroot.go
+index 5c5a97900..dcf7b3faf 100644
+--- a/internal/peercli/ramroot.go
++++ b/internal/peercli/ramroot.go
+@@ -23,7 +23,7 @@ const (
+ // A changed size adds a note naming the root steps the machine then lacks.
+ // It refuses a size under the least RAM root size and one that is no whole number.
+ // It also refuses one above the memory the run slots and the machine's own processes leave, though never the least size.
+-// That upper bound does not hold on a WSL machine outside own-user mode, whose Windows script raises WSL's memory.
++// That upper bound does not hold on a WSL machine outside own-user mode, whose Windows script may raise WSL's memory.
+ func runRAMRoot(out io.Writer, d deps, size string) int {
+ 	dirs, err := d.dirs()
+ 	if err != nil {
+diff --git a/internal/peercli/start.go b/internal/peercli/start.go
+index 5ee56461e..d830062cc 100644
+--- a/internal/peercli/start.go
++++ b/internal/peercli/start.go
+@@ -31,6 +31,11 @@ const (
+ 	startAgainWayForward = "way forward: run `lym peer start` again from a login shell of the operator's user"
+ )
+ 
++// errUnnamedDistro refuses a verb that writes the Windows script in a session that does not name its distribution.
++var errUnnamedDistro = errors.New("this machine runs in WSL, but this session sets no " + desktoplauncher.WSLDistroEnv +
++	", which the Windows script and its path need; way forward: run it from the distribution's own terminal " +
++	"or through `wsl.exe -d <distro>`, each of which sets it")
++
+ // wslDistro reports whether this process runs in a WSL distribution, with the distribution's name.
+ // The name is empty in a login that sets no WSL_DISTRO_NAME, as an sshd login does.
+ // Such a login is told by the interop file, or by the kernel's release on a distribution with interop off.
+@@ -68,7 +73,11 @@ func lackingRootSteps(d deps, dirs peerengine.Dirs, record peerengine.Record, fa
+ 	if farmUserPending && record.Mode == "" && d.farmUser() {
+ 		record.Mode = peerengine.ModeFarmUser
+ 	}
+-	distro, _ := d.wsl()
++	distro, inWSL := d.wsl()
++	if inWSL && distro == "" {
++		// An sshd login sets no name, and the steps only print the script's path, so a placeholder stands for it.
++		distro = "<distro>"
++	}
+ 	return peerengine.LackingRootSteps(dirs, record, distro)
+ }
+ 
+@@ -137,9 +146,7 @@ func readyMachine(ctx context.Context, d deps, dirs peerengine.Dirs, ready ready
+ 			return nil, err
+ 		}
+ 		if record.Mode != peerengine.ModeOwnUser {
+-			return nil, errors.New("this machine runs in WSL, but this session sets no " + desktoplauncher.WSLDistroEnv +
+-				", which the Windows script and its path need; way forward: run it from the distribution's own terminal " +
+-				"or through `wsl.exe -d <distro>`, each of which sets it")
++			return nil, errUnnamedDistro
+ 		}
+ 	}
+ 	operator, err := d.operator()
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index 8b98be9f2..ac7569ec1 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -196,6 +196,7 @@ func ModeArgs(args []string) ([]string, bool) {
+ //
+ // `lym farm watch` shows in a terminal whether this machine's farm server runs and which peers are connected to it.
+ // It also shows what that server runs for them, one row per run.
++// While the farm does not run it also names the setup step this machine lacks.
+ // It reads the server's status record, in either serving mode, and runs until SIGINT or SIGTERM, when it exits 0.
+ // It redraws at most once a second, and less often while nothing runs.
+ // Its `-window` flag is for the window that holds WSL up: the first line then also says that closing it stops the farm.
+diff --git a/lymnet/farmserve/peerruns.go b/lymnet/farmserve/peerruns.go
+index b74e5a96c..268a1647e 100644
+--- a/lymnet/farmserve/peerruns.go
++++ b/lymnet/farmserve/peerruns.go
+@@ -159,8 +159,10 @@ func readPeerRuns(dir string) (record PeerRuns, live bool, err error) {
+ // The first line says whether the farm runs.
+ // Under it stand the connected peers, unless status does not tell, and one line per run under a head line.
+ // readErr is why a status record was not read, nil when each was; its text follows the first line.
++// missing names the step the machine lacks before its farm can run, empty for none.
++// It stands under the first line while the farm does not run.
+ // window says the view stands in the farm window, whose first line also says what closing it does.
+-func WatchLines(status PeerStatus, readErr error, window bool, now time.Time) []string {
++func WatchLines(status PeerStatus, readErr error, missing string, window bool, now time.Time) []string {
+ 	var state string
+ 	switch {
+ 	case status.Serving:
+@@ -178,8 +180,13 @@ func WatchLines(status PeerStatus, readErr error, window bool, now time.Time) []
+ 		lines = append(lines, strings.Split(readErr.Error(), "\n")...)
+ 	}
+ 	if !status.Serving {
+-		if window && readErr == nil {
+-			lines = append(lines, "Once this machine's setup steps have run, its peer service starts it.")
++		switch {
++		case readErr != nil:
++		case missing != "":
++			lines = append(lines, missing)
++		default:
++			lines = append(lines, "The join and the setup scripts are in place. Run `lym peer start`, which has the peer service start the farm; "+
++				"when the farm stays down, `lym peer list` and the farm server's log name the cause.")
+ 		}
+ 		return lines
+ 	}
+diff --git a/lymnet/farmserve/peerruns_test.go b/lymnet/farmserve/peerruns_test.go
+index 345cf112c..d84c49d09 100644
+--- a/lymnet/farmserve/peerruns_test.go
++++ b/lymnet/farmserve/peerruns_test.go
+@@ -64,7 +64,7 @@ func TestTheStatusRecordFollowsThePeersAndRunsAndRendersAsWatchLines(t *testing.
+ 			}
+ 		}
+ 	}
+-	lines := func(status PeerStatus) []string { return WatchLines(status, nil, false, started.Add(time.Minute)) }
++	lines := func(status PeerStatus) []string { return WatchLines(status, nil, "", false, started.Add(time.Minute)) }
+ 
+ 	idle := []string{"The farm is running.", "No machine is connected.", "Nothing runs for another machine now."}
+ 	if got := lines(recorded(0)); !slices.Equal(got, idle) {
+@@ -139,18 +139,19 @@ func TestTheFarmWindowSaysWhetherTheFarmRunsWhenItsServerIsGoneOrItsRecordIsBrok
+ 	if !reflect.DeepEqual(gone, PeerStatus{}) || goneErr != nil {
+ 		t.Errorf("ReadPeerStatus() of a dead server = %+v, %v; want the zero status", gone, goneErr)
+ 	}
++	const missing = "This machine has not joined."
+ 	want := []string{
+ 		"The farm is not running: no farm server runs on this machine. Keep this window open: closing it stops the farm.",
+-		"Once this machine's setup steps have run, its peer service starts it.",
++		missing,
+ 	}
+-	if got := WatchLines(gone, goneErr, true, time.Now()); !slices.Equal(got, want) {
++	if got := WatchLines(gone, goneErr, missing, true, time.Now()); !slices.Equal(got, want) {
+ 		t.Errorf("WatchLines() with no server = %q; want %q", got, want)
+ 	}
+ 	if !reflect.DeepEqual(unread, PeerStatus{}) || err == nil || !strings.Contains(err.Error(), broken) {
+ 		t.Fatalf("ReadPeerStatus() = %+v, %v; want the zero status and the cause of the broken record", unread, err)
+ 	}
+ 	want = []string{"The farm's state cannot be read. Keep this window open: closing it stops the farm.", err.Error()}
+-	if got := WatchLines(unread, err, true, time.Now()); !slices.Equal(got, want) {
++	if got := WatchLines(unread, err, missing, true, time.Now()); !slices.Equal(got, want) {
+ 		t.Errorf("WatchLines() of a broken record = %q; want %q", got, want)
+ 	}
+ }
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index 4fd0e421b..3acd3aaa9 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -99,16 +99,19 @@
+ // It registers the task TailnetFeedTask, which hands the distribution the host's tailnet status each minute.
+ // The task goes through the farm mode TailnetFeedMode, into the file TailnetFeedPath names.
+ // It registers the logon task too, which points the discovery port at WSL.
++// It ends by running the start step in the distribution, which starts the peer service of a machine that has joined.
+ // Without RootSteps.Farm it does nothing more.
+ // For a farm it also creates the farm user and its directories, and installs no package.
+-// It raises WSL's memory to the Windows host's memory less a reserve for Windows.
++// Where the operator set no memory for WSL, it raises that to the Windows host's memory less a reserve for Windows.
+ // That target is never under what the least RAM root, or the one the operator set, needs beside the slots.
++// A memory the operator set stays, and the script names the target beside a smaller one.
+ // It sizes the RAM root from WSL's memory as it runs, writes its line in /etc/fstab and mounts it again at that size.
+ // Its logon task then also opens the farm window and points the SSH port at WSL.
+-// It ends by taking up the farm user.
++// Its start step then takes up the farm user.
+ // The farm window runs a script of its own, which WriteRootSteps writes beside a farm's Windows script.
+ // That script holds WSL up for as long as the window is open, and draws the farm's state in it with the operator's lym.
+ // A failure to draw the state is tried again and never ends the hold.
++// MissingFarmStep words the step a machine whose farm does not run lacks: the join, the farm role or a root step.
+ // A script's last step writes its setup record under netdirs.FarmSetupRecordDir.
+ // The peer setup record holds the script's revision and the SSH port it set.
+ // It also holds the release key the script wrote into the farm user's login.
+diff --git a/lymnet/peerengine/farmwindow.go b/lymnet/peerengine/farmwindow.go
+index 429de0725..82bbebaba 100644
+--- a/lymnet/peerengine/farmwindow.go
++++ b/lymnet/peerengine/farmwindow.go
+@@ -1,9 +1,41 @@
+ // farmwindow.go renders the shell script the farm window of a WSL farm machine runs.
+ // The script holds WSL up for as long as the window is open, and shows the farm's state in it.
++// It also words the step a machine lacks before its farm can run.
+ 
+ package peerengine
+ 
+-import "strings"
++import (
++	"fmt"
++	"strings"
++)
++
++// joinAsFarm is how the operator opts a machine in as a farm.
++const joinAsFarm = "run `lym peer join --farm-for all` from a shell outside any lym session"
++
++// MissingFarmStep returns the first step this machine lacks before its farm can run, with how to take it.
++// It returns "" when no step is missing.
++// farmUser says the machine has the farm user, and distro names its WSL distribution, empty outside WSL.
++func MissingFarmStep(dirs Dirs, farmUser bool, distro string) (string, error) {
++	record, err := ReadRecord(dirs)
++	if err != nil {
++		return "", err
++	}
++	if !record.Joined {
++		return "This machine has not joined: " + joinAsFarm + ".", nil
++	}
++	if !record.Farms() {
++		return "This machine joined with no farm role: " + joinAsFarm + ".", nil
++	}
++	if record.Mode == "" && farmUser {
++		record.Mode = ModeFarmUser
++	}
++	lacking, err := LackingRootSteps(dirs, record, distro)
++	if err != nil || len(lacking) == 0 {
++		return "", err
++	}
++	step := lacking[0]
++	return fmt.Sprintf("The %s is missing, since %s: %s", step.Name, step.Reason, step.Command), nil
++}
+ 
+ // farmWindowScript is the shell script of the farm window.
+ // It shows the farm's state and never ends by itself, whatever becomes of the program that draws the state.
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index 1203943ac..a73a45eda 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -310,8 +310,10 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 			"Unregister-ScheduledTask", "lymfarm-setup.cmd", "lymfarm SSH", "-LogonType Interactive", "-RunLevel Highest",
+ 			// A RAM root of the least 16384 MB beside 4 slots of 2048 MB and 4096 MB for the distribution: 28 GB.
+ 			// Windows keeps 8192 MB of the host's memory.
+-			"$gb=[Math]::Max([int64]28,[int64][Math]::Floor(($hostmb-8192)/1024))", "elseif ($have -lt $gb*1024)",
+-			"'vmIdleTimeout=-1','swap=0'", "$keys+=('memory='+$gb+'GB')",
++			"$gb=[Math]::Max([int64]28,[int64][Math]::Floor(($hostmb-8192)/1024))", "'vmIdleTimeout=-1','swap=0'",
++			// A memory line the operator wrote stays, and only its absence sets one.
++			"if ($line.Success) { if (-not $m.Success -or $have -lt $gb*1024) { Write-Host ('Kept memory=' + $set + ' of .wslconfig; " +
++				"the farm would like memory=' + $gb + 'GB') } } elseif ($have -lt $gb*1024) { $keys+=('memory='+$gb+'GB') };",
+ 			"case $r in ''|*[!0-9]*) echo cannot read the size of /srv/lf >&2; exit 1;; esac;",
+ 			"s=0; [ $s -gt 0 ] || s=$(( $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) / 1024 - 12288 )); [ $s -ge 16384 ] || s=16384;",
+ 			"[ $s -le 16384 ] || [ $s -le $m ] || {",
+@@ -392,6 +394,10 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 				t.Errorf("the script of no farm holds %q; want no farm user, memory, SSH port or window step", unwanted)
+ 			}
+ 		}
++		wantLast := `wsl.exe -d ` + distro + ` -u ` + operator + ` -e "` + lym + `" peer start & pause`
++		if !strings.HasSuffix(windows, "\r\n"+wantLast+"\r\n") {
++			t.Errorf("the script of no farm = %q; want it to end with %q", windows, wantLast)
++		}
+ 		if _, err := os.Stat(feedDirs.FarmWindowScriptPath()); !errors.Is(err, os.ErrNotExist) {
+ 			t.Errorf("stat of the farm window's script = %v; want none written", err)
+ 		}
+diff --git a/lymnet/peerengine/windowssetup.go b/lymnet/peerengine/windowssetup.go
+index 6370b2feb..92c729492 100644
+--- a/lymnet/peerengine/windowssetup.go
++++ b/lymnet/peerengine/windowssetup.go
+@@ -125,7 +125,7 @@ const windowsSetupScript = farmScriptIntroduction + scriptElevation + farmPrepar
+ 	farmHostSteps + farmRecordStep + farmScriptEnding
+ 
+ // windowsFeedScript is the Windows batch script of a WSL distribution that is no farm.
+-// It hands the distribution the host's tailnet status and points the discovery port at it, and does nothing else.
++// It hands the distribution the host's tailnet status, points the discovery port at it and runs the start step there.
+ const windowsFeedScript = feedScriptIntroduction + scriptElevation + logonTaskSteps + feedTaskStep +
+ 	feedRecordStep + feedScriptEnding
+ 
+@@ -157,11 +157,11 @@ set failed=
+ // farmPreparationSteps sets up WSL and the farm user and removes what earlier setups left.
+ const farmPreparationSteps = `
+ rem Keep the WSL VM up when no console holds it, under NAT networking, with no swap and with memory for the farm.
+-rem    WSL is given the host's memory less {windowsreservemb} MB for Windows, and never under the {wslgb} GB the farm needs:
++rem    The farm would like the host's memory less {windowsreservemb} MB for Windows, and never under the {wslgb} GB it needs:
+ rem    a RAM root of {rootmb} MB or more beside the test processes of {slots} run slots.
+-rem    A memory setting under that target is raised to it, a missing one counting as WSL's default of half the host's.
+-rem    A larger setting stays, and so does one whose value cannot be read, which the script names.
+-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $nl=[Environment]::NewLine; $f=Join-Path $env:USERPROFILE '.wslconfig'; $t=''; if (Test-Path $f) { $t=[string](Get-Content $f -Raw) }; $added=@(); $hostmb=[int64]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1MB); $gb=[Math]::Max([int64]{wslgb},[int64][Math]::Floor(($hostmb-{windowsreservemb})/1024)); $re='(?mi)^[ \t]*memory[ \t]*=[ \t]*(\d+)[ \t]*(GB|MB)[ \t]*\r?$\n?'; $m=[regex]::Match($t,$re); $line=[regex]::Match($t,'(?mi)^[ \t]*memory[ \t]*=(.*?)\r?$'); $have=[int64]($hostmb/2); if ($m.Success) { $have=[int64]$m.Groups[1].Value; if ($m.Groups[2].Value -eq 'GB') { $have*=1024 } }; $keys=@('networkingMode=nat','vmIdleTimeout=-1','swap=0'); if ($line.Success -and -not $m.Success) { Write-Host ('Left the memory setting of .wslconfig as it is, since its value ' + $line.Groups[1].Value.Trim() + ' cannot be read; the farm needs memory=' + $gb + 'GB') } elseif ($have -lt $gb*1024) { $t=$t -replace $re,''; $keys+=('memory='+$gb+'GB') }; foreach ($kv in $keys) { $k=$kv.Split('=')[0];if ($t -notmatch ('(?m)^\s*'+$k+'\s*=')) { if ($t -notmatch '\[wsl2\]') { $t=$t.TrimEnd()+$nl+'[wsl2]'+$nl }; $t=$t -replace '\[wsl2\]',('[wsl2]'+$nl+$kv); $added+=$kv } }; if ($added) { Set-Content -Path $f -Value $t; Write-Host ('Set '+($added -join ', ')+' in .wslconfig; restarting WSL'); wsl --shutdown }"
++rem    With no memory setting WSL has half the host's memory, and the script sets the target when that is less.
++rem    A memory setting that is there stays, and the script names the target beside one that is less or cannot be read.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $nl=[Environment]::NewLine; $f=Join-Path $env:USERPROFILE '.wslconfig'; $t=''; if (Test-Path $f) { $t=[string](Get-Content $f -Raw) }; $added=@(); $hostmb=[int64]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1MB); $gb=[Math]::Max([int64]{wslgb},[int64][Math]::Floor(($hostmb-{windowsreservemb})/1024)); $line=[regex]::Match($t,'(?mi)^[ \t]*memory[ \t]*=(.*?)\r?$'); $set=$line.Groups[1].Value.Trim(); $m=[regex]::Match($set,'(?i)^(\d+)[ \t]*(GB|MB)$'); $have=[int64]($hostmb/2); if ($m.Success) { $have=[int64]$m.Groups[1].Value; if ($m.Groups[2].Value -eq 'GB') { $have*=1024 } }; $keys=@('networkingMode=nat','vmIdleTimeout=-1','swap=0'); if ($line.Success) { if (-not $m.Success -or $have -lt $gb*1024) { Write-Host ('Kept memory=' + $set + ' of .wslconfig; the farm would like memory=' + $gb + 'GB') } } elseif ($have -lt $gb*1024) { $keys+=('memory='+$gb+'GB') }; foreach ($kv in $keys) { $k=$kv.Split('=')[0];if ($t -notmatch ('(?m)^\s*'+$k+'\s*=')) { if ($t -notmatch '\[wsl2\]') { $t=$t.TrimEnd()+$nl+'[wsl2]'+$nl }; $t=$t -replace '\[wsl2\]',('[wsl2]'+$nl+$kv); $added+=$kv } }; if ($added) { Set-Content -Path $f -Value $t; Write-Host ('Set '+($added -join ', ')+' in .wslconfig; restarting WSL'); wsl --shutdown }"
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem Let systemd start sshd, and keep Windows drives and Windows programs out of the distribution.
+@@ -242,10 +242,12 @@ rem Take up the farm user this script made, as the operator's user, and print th
+ wsl.exe -d {distro} -u {user} -e "{lym}" peer start & pause
+ `
+ 
+-// feedScriptEnding says how the script of a distribution that is no farm went.
++// feedScriptEnding says how the script of a distribution that is no farm went and starts the peer service.
+ const feedScriptEnding = `
+-if defined failed (echo Setup failed; see the messages above.) else (echo Ready: WSL gets the tailnet status each minute. Run lym peer join in WSL again if it has not joined.)
+-pause
++if defined failed (echo Setup failed; see the messages above.) else (echo Ready: WSL gets the tailnet status each minute.)
++
++rem Start the peer service of a distribution that has joined, as the operator's user.
++wsl.exe -d {distro} -u {user} -e "{lym}" peer start & pause
+ `
+ 
+ // checkWindowsSteps refuses a call whose WSL fields no Windows script line can carry.
+@@ -298,7 +300,7 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 	earlierWindows := "-d " + steps.Distro + " -u " + steps.User + " -e " + earlierHoldCommand +
+ 		"|-d " + steps.Distro + " -u " + netdirs.FarmUserName + " -e " + earlierWatch
+ 	// The script sizes a RAM root that follows WSL's memory itself, after step 1 may have changed that memory.
+-	// Step 1 gives WSL the host's memory less Windows' reserve, and never under what the least such root needs.
++	// Where no memory is set, step 1 gives WSL the host's less Windows' reserve, never under what the least such root needs.
+ 	override := "the memory WSL has, less what the test processes and the distribution's own processes take"
+ 	if steps.RAMRootMB > 0 {
+ 		override = strconv.FormatInt(steps.RAMRootMB, 10) + " MB, as the operator set it"
+diff --git a/lymnet/peerservice/discovery.go b/lymnet/peerservice/discovery.go
+index 5f4d38aa4..b6639f30d 100644
+--- a/lymnet/peerservice/discovery.go
++++ b/lymnet/peerservice/discovery.go
+@@ -404,7 +404,7 @@ func FeedWayForward(ownUser bool) string {
+ 			"or installs tailscale in this distribution and runs `systemctl --user restart " + netdirs.PeerServiceUnitName + "`"
+ 	}
+ 	return "way forward: on the Windows host run `schtasks /run /tn \"" + peerengine.TailnetFeedTask + "\"`, " +
+-		"and when that does not help, run the Windows script once more, which `lym peer start` writes"
++		"and when that task is missing or does not help, run the Windows script, which `lym peer start` writes"
+ }
+ 
+ // bind closes the listeners on addresses that are no longer wanted and listens on each wanted address that has none.
+diff --git a/lymnet/peerservice/relay_integration_test.go b/lymnet/peerservice/relay_integration_test.go
+index 92cbb04cc..cbe22a4e9 100644
+--- a/lymnet/peerservice/relay_integration_test.go
++++ b/lymnet/peerservice/relay_integration_test.go
+@@ -199,7 +199,7 @@ func newTrio(t *testing.T, relays bool) *trio {
+ 	return m
+ }
+ 
+-// start runs the three services and returns once alpha and gamma are each linked with beta.
++// start runs the three services and returns once alpha, beta and gamma each hold their links through beta's side.
+ // With overSSH the machines have no tailnet, and alpha and gamma each hold a login to beta.
+ func (m *trio) start(t *testing.T, overSSH bool) {
+ 	t.Helper()
+@@ -234,10 +234,16 @@ func (m *trio) start(t *testing.T, overSSH bool) {
+ 	beta := service(m.beta, "beta", "127.0.0.3", betaStatus, m.betaAfter)
+ 	beta.Facts = m.betaFacts
+ 	peerservice.OnRelayedPiece(beta, m.tap.piece)
++	rounds := watchRounds(beta)
+ 	m.stopBeta = run(t, beta)
+ 	// Beta asks for its first timer once it listens, so the others start only then.
+ 	waiting := m.betaAfter.next(t)
+ 	m.betaAfter.requests <- waiting
++	// A late dial of beta's first round opens a second connection, which can replace a link at any later point.
++	// Over SSH alone beta has nothing to dial.
++	if !overSSH {
++		farmkit.OutcomeOf(t, rounds)
++	}
+ 
+ 	alpha := service(m.alpha, "alpha", "127.0.0.2", m.alphaStatus, m.alphaAfter)
+ 	alpha.Facts = hubsOf{{
+@@ -251,6 +257,9 @@ func (m *trio) start(t *testing.T, overSSH bool) {
+ 	run(t, gamma)
+ 	awaitLinked(t, "alpha reaches beta", m.alpha, "beta", true)
+ 	awaitLinked(t, "gamma reaches beta", m.gamma, "beta", true)
++	// A side records a link on its own, and a timer beta gets before it holds one sends nothing over that link.
++	awaitLinked(t, "beta holds alpha's link", m.beta, "alpha", true)
++	awaitLinked(t, "beta holds gamma's link", m.beta, "gamma", true)
+ }
+ 
+ // settle has beta name one more hub to both others and returns once each recorded it.
+diff --git a/pattern/PATTERN-peer-join.md b/pattern/PATTERN-peer-join.md
+index 07cd573e9..ff676baa2 100644
+--- a/pattern/PATTERN-peer-join.md
++++ b/pattern/PATTERN-peer-join.md
+@@ -92,12 +92,16 @@ and by `TestLearningAPeerFollowsItsProvenKey` in `lymnet/peerengine`.
+ Rule: Opting a machine in: only the operator's `lym peer join` at a terminal; no strand joins, and no exchange opts a machine in or widens its role. (test)
+ 
+ - A join takes one yes at a terminal and refuses with none.
++- That yes records the role also on a WSL machine whose setup scripts have not run; they bring it into effect with no second join.
++  A name that such a machine cannot bind to a key yet is never recorded for a later exchange to fill.
+ - The verb refuses a strand.
+ - A run needs `--farm-for` on the farm and `--send` on the sender.
+ - A change of the pool of run slots alone goes through `lym peer slots`, which changes no key and no hub.
+   It takes the yes at a terminal, or `--yes` in its place, and refuses a strand, `--yes` or not.
+ - Before its question a join asks the machines of the tailnet who they are.
+   The answering side records nothing but the key it made for the asker's name.
++  A join on a WSL machine that reads the tailnet only once its Windows script has run asks no one,
++  so it pins only a release key that a machine it links over SSH names.
+ - A machine a join's flag names that was only asked takes an entry that is not proven,
+   bound to the key and node it answered with, under the blocks and the cap of a learned one.
+ 
