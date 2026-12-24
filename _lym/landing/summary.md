@@ -1,71 +1,83 @@
-# Find joined machines on the local network and relay between peers
+# Find joined machines on the local network and relay between two peers
 
-Until now two machines linked only over one tailnet, or over an SSH login the operator spelled out with `--ssh`.
-This change lets joined machines find each other on a local network,
-and lets one machine connect two of its peers that cannot reach each other.
-A machine that may not join the tailnet can so use a farm there, through a machine that shares its local network.
+Two ways to link machines that the tailnet does not connect.
+Joined machines on one local network find each other, so the operator links them by name instead of by SSH destination.
+A machine that cannot join the tailnet reaches a farm there through a machine that both are linked with.
+The guide is `docs/gate-farm.md`.
 
-## On the local network
+## Finding on the local network
 
-- The peer service of a joined machine announces itself by multicast every minute,
-  on each interface with a private IPv4 address, and listens there.
-  The announcement holds a protocol label, the machine's name, its SSH port and its host key fingerprint, and nothing else.
-  A machine that has not joined neither announces nor listens.
-- `lym peer list` shows each machine heard within five minutes and not linked, with the join that links it.
-  It also says why this machine cannot announce itself or hear others.
-- `lym peer join <machine>`, or `<user>@<machine>`, links one over SSH after the operator confirmed its host key.
-  A key that differs from the announced fingerprint is refused before any login, and so is a name two host keys claim.
-- Later logins go to wherever that host key is announced now, so a changed address needs no new join.
+- A joined machine announces itself by multicast on each interface with a private IPv4 address, and listens there.
+  The announcement holds a protocol label, the machine name, the SSH port and the SSH host key fingerprint.
+- `lym peer list` shows the machines heard and not linked under `found`,
+  and under `local_network` why this machine cannot announce or listen.
+- `lym peer join <machine>` or `lym peer join <user>@<machine>` links one over SSH after the operator confirms its host key.
+  A host key other than the announced one is refused, and so is a name that two machines claim.
+- After that the peer is found at its new address with no new join,
+  and only the recorded host key and peer key count.
+- A WSL distribution behind its Windows host takes no part.
+  A machine with no SSH server hears others but is not announced.
+  `lym peer join --ssh <destination>` covers both, and networks that stop multicast.
 
-## Through a relay
+## Relaying between two peers
 
-- `lym peer join --relay` has a machine introduce its directly linked peers to each other and join their connections.
-  `--relay=false` ends it, and it is off by default.
-- The two ends prove their keys and encrypt end to end, so the relay can neither read nor change what passes.
-  Gate runs, releases and mail pass as over any link, and each end enforces its own role.
-- An introduction never replaces a recorded key or name, and a block holds whichever relay introduces the machine.
-  Blocking or forgetting a relay also drops the peers known through it alone.
-- The list shows such a peer as `via <relay>`.
-  When the relay is away, the list and a gate call that finds no farm name it.
-- A direct link takes over for the next run once one comes up, and an active run finishes where it is.
+- `lym peer join --relay` makes a machine introduce the peers it is linked with to each other,
+  and carry connections between those that have no link of their own.
+  It is off until the operator turns it on, and `--relay=false` turns it off.
+- The two ends prove their keys to each other and encrypt end to end,
+  so the relay sees who talks, when and how much, and can neither read nor change what passes.
+- Such a link carries gate runs, releases and mail.
+  Each end enforces its own role, and the relay runs nothing and lends no run slot.
+- `lym peer list` shows the peer as `via <relay>`.
+  A direct link takes over when one comes up, and a relayed farm connection moves once no gate call uses it.
+- Blocking or forgetting a relay also drops the peers known through it alone.
+  A blocked machine stays out whichever relay introduces it.
+- When the relay goes away, runs through it end with no verdict,
+  and `lym peer list` and the next gate call name the relay that is away.
 
-## Decisions to review
+## Design points for review
 
-- An announcement is taken as a hint and never as proof: it links nothing and writes nothing to the peer record.
-- A machine with several addresses under one host key counts as one machine, reached where it was heard last.
-- Of two introduced machines, the one whose name sorts first opens the connection.
-  Keys differ per pair of machines, so each end first tells the relay which key it uses toward the other.
-- A peer whose relay is away stays a live peer of the hub.
-  Dropping it would restart the hub's farm listener each time a relay came or went.
-- Both ends take the relay's word for who the other one is.
-  A farm that names its senders must name the introduced one too; one that farms for `all` takes it as it is.
-- Every WSL distribution neither announces nor listens, since its Windows host hides it; `--ssh` links it.
-
-The glossary gains `role` and `relay`, and its `run relay` line now tells the two relays apart.
-`docs/gate-farm.md` says what an announcement shows on a network and what a relay can and cannot see.
+- **Trust in a relay:** both ends take the relay's word for who the other one is.
+  An introduction never replaces a recorded name or key.
+  A farm with `--farm-for all` runs tier runs for every machine its relays introduce;
+  one that names its senders must name an introduced machine too.
+- **Forged announcements:** a forged one links nothing.
+  The list of heard machines is bounded in total and per source address,
+  but a sender that forges many, or copies a machine's announcement, can still hide that machine from a join by name.
+- **One relayed hop:** a relay introduces only peers it is linked with directly,
+  and each peer may hold a bounded number of relayed connections through it.
+- **Older builds:** introductions and relay frames go only to a peer whose link says it takes them.
+- **A restarting relay:** a peer service that restarts for a new `lym` does not wait for the runs it relays between other machines.
 
 ## To check by hand
 
-No test sends a multicast packet on a real network or logs in to a found machine through a real `ssh`.
+Not tried on real machines:
 
-- Join a laptop on the same local network as a farm's neighbour machine.
-  Each should list the other, and one `lym peer join <machine>` should link them.
-  Where multicast does not pass, `--ssh` should.
-- Move one of the two to another address, and see that they link again with no new join.
-- Turn `--relay` on at the middle machine, and run a gate call from the laptop on a farm that only the middle one reaches.
-  Take the middle machine off the network, and see that the next call names it as away.
-- Push a release, and see that it reaches the laptop through the relay.
+- Two machines on one LAN each list the other by name, and one `lym peer join <machine>` links them.
+  Whether multicast passes on the operator's networks is unknown; the integration tests use a stand-in network.
+- With one of them relaying, a gate call from a machine off the tailnet runs on a farm on the tailnet,
+  and with the relay off the LAN the next call names it as away.
+- A later release reaches every machine over the links, the one behind the relay included.
+- A second trial link, made the other way round from the machine already in the group, also works.
 
-## New tests
+To check in the code and docs:
 
-- `TestARelayConnectsTwoPeersThatReachOnlyIt`, in `lymnet/peerservice/relay_integration_test.go`:
-  three peer services of which the outer two reach only the middle one, which no test covered.
-- `TestMachinesOnALocalNetworkFindEachOtherAndLinkByOneJoin`, in `lymnet/peerservice/localnetwork_integration_test.go`:
-  announcements, what is found from them and the host key check, which no test covered.
-- The case `ABlockedOrForgottenRelayTakesThePeersKnownThroughItAlone`, in `lymnet/peerengine/pending_test.go`:
-  which peers leave the record with their relay.
+- With two relays reaching one machine, `openRelayed` in `lymnet/peerservice/relay.go` tries one at a time,
+  so that two links do not replace each other. No test covers two relays.
+- Forged announcements keep real machines out of the found list, or a peer's new address untried,
+  no further than the limit stated above (`hear` and `chooseAddresses` in `lymnet/peerservice/localnetwork.go`).
+  No test sends a flood of them.
+- The discovery rule in `pattern/PATTERN-peer-join.md` and the matching text in `docs/gate-farm.md`
+  agree with how a peer is learned through a relay.
+- The protocol description in `lymnet/farmwire/doc.go` covers the relay frames and relayed connections.
+
+One changed test was not run: `TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor` in `cmd/lym`.
+Run it with `lym gate test --tier 0 ./cmd/lym -- -run '^(TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor)$'`.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** peers
+
+The peer record gains fields for the relay role, the relays of a peer and the announced host key,
+and a revert leaves the entries that a join by name or a relay wrote.
