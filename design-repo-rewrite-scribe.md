@@ -52,7 +52,7 @@ Send any other question to the orch by creel mail, and go on with the areas it d
   When a lead ends, run `gofmt -w` on its Go files and compare them with the guard in `cmd/lym/filelength_test.go`, as one command, and commit the area.
   Only a file over its limit, or code gofmt cannot repair, gets one agent, which trims comments, never code.
   Read no source file, diff or full report yourself.
-- **Leads:** four at once. Go down when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
+- **Leads:** six at once, from the first area on (operator, 2026-12-24). Go down to three when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
 
 Leave out of `short` and `long`:
 
@@ -63,7 +63,7 @@ Leave out of `short` and `long`:
 ## Exceptions to the spec
 
 - `short` and `long` are piloted and approved, so skip section 2 for them.
-  Divide each over the whole repository, and start four leads at once from the first area on.
+  Divide each over the whole repository, and start six leads at once from the first area on.
 - Nothing else is to land while you work, so the parent needs taking in only when it has moved.
 
 ## The doc round
