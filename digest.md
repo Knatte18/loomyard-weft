@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:07:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:08:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: status none → draft, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
@@ -715,7 +716,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:33 board-write by ly:orch: changed T7 repo-rewrite: handle S1 → T7, kind note → task, recipe none → raddle, released, because the operator approved the release and answered that the tool is for text only (2026-12-23); the record is cut to that
 - 12-23 14:33 board-write by ly:orch: changed S1 repo-rewrite: body, brief, issues, labels, record_body_sha256; replaced the decision record of S1 repo-rewrite, because the operator said on 2026-12-23 that the tool is for text only and never for code; the lint findings and issue 536 move to their own entry
 - 12-23 14:13 board-write by ly:orch: changed S1 repo-rewrite: brief, title, because The operator said on 2026-12-23 that the title is wrong: the entry builds the tool and rewrites no repository
-- 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: body, because The operator approved the cut and the build of the tool (2026-12-23)
 
 ## dobby-pass-wave-c21aa2-decisions
 
