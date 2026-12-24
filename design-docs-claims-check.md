@@ -234,3 +234,5 @@ The work divides well by directory among a few subagents.
 - `pattern/PATTERN-cli-cobra.md`: lists `sshdest` under `peercli`, `selfexec` under `hardencli` and `pairteardown` under `adoptcli`, which do not import them.
 - `docs/getting-started.md`: on JSON output, leaves out the readable summary on a terminal.
 - `docs/shared-libs/stencil.md`: on what burler passes.
+- docs/overview.md, section `## Module dispatch`: says `main` is the only thing that imports a module; some CLI packages import other modules' CLI packages, such as `internal/beamcli` importing `internal/battencli` and `internal/configcli` importing `internal/fabriccli`.
+- docs/overview.md, entry **batten**: says the `Land` row also notifies every landing; the row's only notice is posted when the records side of the pull stopped (`internal/battenshed/land.go:106`).
