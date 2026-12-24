@@ -138,6 +138,14 @@ Rationale: `stopclass` also calls its rows actions; the glossary line covers the
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - empty-status-withdraws-release (class design, severity MEDIUM, open in rounds 1)
+  - replay-lock-refuses-own-wait-strip (class design, severity MEDIUM, open in rounds 1)
+  - run-agent-can-rename-action (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: the board accepts an action with a configured script, gives it handle `A1`, and refuses an unknown script, each field of another kind, a kind change either way, a type label that begins with `a`, and a creation or change by a run's agent. A `done` by hand is refused, and so is every status write on a running action. An entry whose script has left the config still takes other writes. Tier0, in the board's existing tables.
