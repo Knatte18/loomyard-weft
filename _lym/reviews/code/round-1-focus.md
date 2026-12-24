@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "internal/gatecli/nocode.go (lacksCode) and langtable.Row.IsCodeFile: the record states the condition as a scope that matches no package because the repository holds none, and the diff tests file extensions minus fixture and tool directories. Settle where the two differ for each language row (files the runner skips or includes, a tier with its own dir, nested modules, a language row whose runner reads other files), and whether any difference lets a tier that should run, or should fail, pass."
+  - "internal/gatecli/nocode.go (changeStart, lacksCode): the record says removing the last package must not pass silently. Trace which commit is compared in each way a gate is reached (a --base call, finalize and landing, a worktree after a merge from the parent, no parent branch, the prime worktree, unstaged or staged removals, a renamed or moved last file) and settle whether a removal can pass, including under the bounds doc.go declares."
+  - "internal/gatecli/tiers.go (planTierRuns, scopeInvocations): settle how noCode interacts with every other path, namely guard steps, shared build, scope forms explicit and marked, computed scopes with noTests or skip, carry, --tier and words after --, and farm runs. Check the doc comment's claims about which of these run as in any other repository against the code and the tests."
+  - "Readers of the empty pass: find what consumes the run record and verdict of a tier that ran nothing (carry, run ledger, card-verify, landing and finalize, the 'ran no test' gate line) and settle whether any treats it as evidence about code that later exists, or misreports it."
+  - "Scope against the Expected section of the record: named targets that match nothing stay red; the other languages' presets are checked (run each runner's empty-repository case against the diff's claim, the Python one included); and the suggestion of a Go inert_paths default is either made or its omission accounted for. Look for other gate-side call sites that run a whole-repository command on a repository with no code."
+  - "Tests: does the new step in scopes_integration_test.go and the cases in tiers_test.go and langtable_test.go check what their names say, including the removal case, the base-commit half of the condition and the untracked-file half; does the added package in test_integration_test.go leave that flow testing what it tested before."
+---
+
+Seed pass: no round has been reviewed yet. The entries point at where to look and pre-state no verdict.
+The decision record holds a Goal section only; its other sections are empty, so the `Expected` list is the answer key to measure scope against, and the run has no plan.
