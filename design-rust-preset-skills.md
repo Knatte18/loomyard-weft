@@ -2,8 +2,6 @@
 
 `rust-preset-skills` · Task · enhancement, profiles, docs · starting · Worktree-Create
 
-Depends on: [`farm-hub-one-switch`](design-farm-hub-one-switch.md)
-
 ## What was seen
 
 Scribe now ships `rust-code` and `rust-testing`.
