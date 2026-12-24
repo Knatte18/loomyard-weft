@@ -1,6 +1,6 @@
 # Find opted-in machines on the local network, and relay between two peers of one machine
 
-`peer-lan-and-relay` · Task · feature, farm, heddle, docs · landing · Finalize
+`peer-lan-and-relay` · Task · feature, farm, heddle, docs · done
 
 Decision record: [Sketch](decision-peer-lan-and-relay.md)
 
