@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## pilot-comment-contradictions
 
+- 12-24 21:48 settle by ly:RELAY: handed question #11449 on to ly:orch, because the answerer escalated: A 'No test seam' entry needs a reason confirmed in the run's diff, and there is no diff yet, so I am in doubt: in worktree pilot-comment-contradictions, HEAD equals the merge base with main (d7f5aa4d5) and git status is clean. The asker is still checking the listed comments. The board entry's Goal does point to a comment-only change: 'Check each against the code as it stands now, and correct those that are false' and 'Where the comment says what the code should do and the code is wrong, report the code as a bug and change neither.' The orch can record the decision on that basis, or have darn ask again once its comment edits are in the worktree.
 - 12-24 21:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:48 settle by ly:RELAY: started an answerer for question #11449 from ly:pilot-comment-contradictions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-24 21:46 run-start by ly:DOBBY: started the run's first pass
