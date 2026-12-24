@@ -1,6 +1,6 @@
 # Name the scribe Rust skills in the Rust preset
 
-`rust-preset-skills` · Task · enhancement, profiles, docs · running · Darn-Write
+`rust-preset-skills` · Task · enhancement, profiles, docs · running · Drift-Verify
 
 ## What was seen
 
