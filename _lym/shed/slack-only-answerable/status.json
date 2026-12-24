@@ -1,12 +1,12 @@
 {
   "current_producer": "Open-Window",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "run \"slack-only-answerable\" cannot act: a pause covers the run; way forward: run `lym tender resume slack-only-answerable`, then run \"lym batten run slack-only-answerable\" again",
   "pause_requested": false,
   "activity": {
     "now": "Open-Window",
     "last": "Seed-Child → done",
-    "wait": ""
+    "wait": "run \"slack-only-answerable\" cannot act: a pause covers the run; way forward: run `lym tender resume slack-only-answerable`, then run \"lym batten run slack-only-answerable\" again"
   },
   "history": [
     {
@@ -25,9 +25,5 @@
       "started_at": "2026-12-24T22:14:19Z",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "ly:orch",
-    "at": "2026-12-24T23:14:19+01:00"
-  }
+  ]
 }
