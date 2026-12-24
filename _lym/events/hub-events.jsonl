@@ -10065,3 +10065,4 @@
 {"time":"2026-12-24T09:57:28.694125868Z","id":"f790ed1e6226a956","machine":"neve","actor":"ly:orch","handle":"E4","slug":"slack-only-answerable","kind":"board-write","what":"changed E4 slack-only-answerable: body","why":"the documentation check found no official field for a prompt source, only a variable for the connection"}
 {"time":"2026-12-24T10:21:48.953502089Z","id":"a06dabb158c42c5d","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-24T10:21:49.11450487Z","id":"10b320bd91fb5ed4","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 1 batched events to the orch: 01dbc92699bff24f","why":""}
+{"time":"2026-12-24T10:22:02.512478847Z","id":"5418f9e12b6c4bff","machine":"neve","actor":"ly:DOBBY","slug":"action-landing-holds","kind":"run-start","what":"started the run's first pass","why":""}
