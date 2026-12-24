@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-part-7",
+  "handle": "T11",
+  "title": "Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "feedfd70ccaaa0543159e96c8425399b032c3885",
+  "landing_time": "2026-12-24T22:56:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
