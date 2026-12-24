@@ -34,6 +34,8 @@ Leave out of `short` and `long`:
 - `docs/research` and `docs/benchmarks`, which are records;
 - `internal/weaverengine`, `internal/kwinplace`, `internal/yamlengine` and `internal/discussionparser`,
   which the second pilot, `rewrite-pilot-2`, has rewritten in both rounds;
+- the eight packages the task `rewrite-part-1` takes: `internal/gatecli`, `internal/boardengine`, `internal/boardcli`, `internal/creelengine`,
+  `internal/creelcli`, `internal/slackengine`, `internal/reportengine` and `internal/driftengine`;
 - `internal/shuttleengine/send.go`, which the first pilot rewrote in both rounds.
 
 ## Exceptions to the spec
