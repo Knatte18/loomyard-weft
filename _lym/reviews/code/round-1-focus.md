@@ -1,0 +1,16 @@
+---
+round: 1
+focus:
+  - "lymnet/peerservice/relay.go introductionBar, and the exchange of a relayed connection: does every case D18 names hold (an introduction never replaces a recorded key or name, a block holds whichever relay introduces, a key counts as recorded only once proved), including a recorded name paired with another entry's recorded key, an introduction whose key is still empty, and a check repeated at the moment the key is proved rather than only when the frame arrives?"
+  - "lymnet/peerengine learn.go, record.go and block.go: which relay is recorded for a peer that several relays can carry or that also gets a direct link, and do block and forget of a relay drop exactly the peers known through it alone, with their key lines, host keys, open links and relayed legs?"
+  - "lymnet/peerservice/relay.go lifetimes: can a leg, pipe or goroutine outlive its link, a refusal, a timeout, draining, a leave or a --relay=false, is any blocking send or close made under relayMu, linkMu or frames, and what bounds how many relayed connections a peer can make this machine hold?"
+  - "D18 relay loss: trace a gate run, a release and mail over a relayed link through farmconn.go, farmkeep.go, farmlisten and gatecli. Do runs end with no verdict and go the way a failed farm attempt goes, do both `lym peer list` and the refusal name the absent relay, does a direct link that comes up take the next run while an active one finishes, and is the relay's address or source-hiding ever used where the far end's is meant?"
+  - "D18 authority: does each end enforce its own role on a relayed connection, including a farm whose --farm-for names machines, can any path make a route pass two relays or let an unintroduced pair be joined, and do the new frame types and fields stay away from a peer that does not understand them?"
+  - "lymnet/peerservice/localnetwork.go hear, heardCap and loginsTo: anyone on the network can send announcements, so what can forged or repeated ones do to the found list, to a real machine's changed address being learned, to the freshness of the recorded Heard times, and to the logins tried for a linked peer?"
+  - "D17 join by name (internal/peercli join.go and localnetwork.go, ReadHostKey, sshlink.go): is the confirmed host key the one every later SSH step is held to, are a fingerprint mismatch and a twice-claimed name refused as the record says (naming --ssh), and does a machine that has not joined, or has left, neither announce nor listen?"
+  - "Do the tests in localnetwork_integration_test.go, relay_integration_test.go and the peercli and farmlisten tests actually exercise the acceptance criteria they claim, and did any changed assertion, including the pinned wire field names of the last commit, get looser?"
+  - "Do docs/gate-farm.md, docs/overview.md, the glossary lines of D16, the three PATTERN files and the package comments say what the code does, with no machine called approved and nothing promised about the relay or announcement that the code does not keep?"
+---
+
+Seed focus only; nothing here is a finding.
+The weight is on the parts of the diff that take input from parties that prove nothing (announcements) or only part of the way (a relay's introductions), and on the state that has to be undone when a relay or peer goes.
