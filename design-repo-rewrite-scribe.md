@@ -1,6 +1,6 @@
 # Rewrite docs/overview.md and the comments of the last four packages
 
-`repo-rewrite-scribe` · Task · enhancement, docs · starting · Open-IDE
+`repo-rewrite-scribe` · Task · enhancement, docs · running · Preflight
 
 ## Operator decision (2026-12-24)
 
