@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:50:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:50:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-part-3
 
+- 12-24 14:50 settle by ly:orch: hold: Too many agents at once: agents meet a limit, because The operator reports agents stopping on a limit with three parts running beside part 1
 - 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
