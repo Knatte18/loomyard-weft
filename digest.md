@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:00:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:00:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## raw-push-way-forward
@@ -758,6 +758,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 14:00 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T32 rust-preset-skills; removed T9 gate-no-go-package
 - 12-24 13:51 board-write by ly:orch: changed P1 peer-machines: status none → none; changed T4 wsl-lan-announce: released, status draft → none, because Draft offer 83c2ce3a6c1d (mail #11342): the one draft member wsl-lan-announce holds no operator hold, no wait on a machine and no feature label; it already waits on peer-join-once, the only task it overlaps
 - 12-24 13:40 settle by ly:triage: the triage agent settled its line: tasks made: `wsl-lan-announce` (`wsl-lan-announce`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made wsl-lan-announce a draft darn task with profile solid (now T4), keeping its wait on peer-join-once. Left it a draft because it stays in project peer-machines, which the release rules of `lym beam triage-rules` leave to the draft offer.
 - 12-24 13:39 settle by ly:AUTONOMY: started the triage agent ly:triage over wsl-lan-announce, because the note-to-task row gives the module the line's notes
@@ -869,5 +870,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:19 board-write by operator: created T5 peer-join-and-roles (task); created T28 peer-carried-farm-runs (task); created T29 farm-starts-own-server (task); created T30 peer-lan-and-relay (task); created T31 farm-hub-one-switch (task)
 - 12-23 14:18 settle by ly:RELAY: dropped ly:peer-one-opt-in:raddle's reply #11062, because its forward has no entry in the relay record
 - 12-23 14:11 board-write by operator: changed T39 merge-in-landing-old-commit: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; removed T5 dobby-pass-wave-followup-a0c69b; removed U1 step-dobby-pass-wave-c2-73038ac1
-- 12-23 14:00 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 
