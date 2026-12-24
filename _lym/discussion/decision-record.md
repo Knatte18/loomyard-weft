@@ -144,6 +144,14 @@ None.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - down-reason-points-to-list-without-cause (class consistency, severity MEDIUM, open in rounds 1)
+  - failed-release-record-outlives-serving-farm (class design, severity MEDIUM, open in rounds 1)
+  - sole-parsers-names-deleted-lacking-notice (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D7: the release flow in `internal/farmlive` covers a farm that updates its own server and one whose stopped server is updated and started.
