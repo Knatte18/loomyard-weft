@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-24T23:42:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 rewrite-found-bugs
+## rewrite-found-bugs
 
+- 12-24 23:42 run-start by ly:DOBBY: started the run's first pass
 - 12-24 23:42 board-write by ly:orch: changed T1 rewrite-found-bugs: released, status draft → none, because Small confirmed fixes, nothing left to decide; overlaps no running task
 - 12-24 23:42 board-write by ly:orch: created T1 rewrite-found-bugs (task), because The orch told the operator it would gather the faults the comment rewrite found in one small task; each was confirmed in the code
 
