@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T10:22:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T10:22:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## action-landing-holds
@@ -695,6 +695,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 10:22 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T29 farm-starts-own-server: depends_on; changed T9 gate-no-go-package: depends_on; changed T11 action-landing-holds: depends_on; removed T28 peer-carried-farm-runs; removed T8 action-stop-and-report
 - 12-24 10:21 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 09:51 board-write by operator: changed T8 action-stop-and-report: depends_on; changed T3 raw-push-way-forward: depends_on; removed T7 action-runner
 - 12-24 09:45 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `peer-carried-far-followup-6c2500`, `peer-carried-far-followup-cff50d`; notes waiting: none; notes gone: none; tasks released: none, because I made no task and set a triage_skip on both notes: E2 is a measurement the operator takes on a real laptop, and E3 is a cleanup not for now, since it alone would make the operator rerun the root script on every farm machine.
