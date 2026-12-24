@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 22:30 UTC; every age below is as of then.
+Rendered 2026-12-24 22:31 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -44,14 +44,14 @@ Six comment parts and two doc parts; one run at a time on each account
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | Sampler-Session | neve | `B [2]` | 7h<br>13m |  |
-| T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | Sampler-Session | neve |  | 7h<br>13m |  |
+| T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | Sampler-Session | neve | `A [1]` | 7h<br>13m |  |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Rewrite the doc files, second half: PATTERN, sandbox suites and reference**<br>• Every doc file on Sonnet in one shot, on account B after rewrite-part-5<br>• `beam: land_notice on` | [`rewrite-docs-2`](design-rewrite-docs-2.md) | sampler | T9 |  |  | 1m<br>1m | docs |
-| T7 | **Rewrite the doc files, first half: docs and README, and the last four packages**<br>• Doc files and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T11<br>T1 |  |  | 8h<br>1m | docs |
+| T5 | **Rewrite the doc files, second half: PATTERN, sandbox suites and reference**<br>• Every doc file on Sonnet in one shot, on account B after rewrite-part-5<br>• `beam: land_notice on` | [`rewrite-docs-2`](design-rewrite-docs-2.md) | sampler | T9 |  |  | 2m<br>2m | docs |
+| T7 | **Rewrite the doc files, first half: docs and README, and the last four packages**<br>• Doc files and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T11<br>T1 |  |  | 8h<br>2m | docs |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -63,7 +63,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 [`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (5)
+## [P0 Root: entries under no project](project-root.md) (4)
 
 Owner `neve`
 
@@ -71,13 +71,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Send to Slack only what needs the operator and can be answered in text**<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) | darn · solid | Darn-Write | neve | `A [1]` | 12h<br>17m | slack, dobby, orch, stencil |
+| T1 | **Send to Slack only what needs the operator and can be answered in text**<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) | darn · solid | Darn-Write | neve | `A [1]` | 12h<br>18m | slack, dobby, orch, stencil |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | T7<br>T5 |  |  | 8m<br>1m | heddle, orch |
+| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | T7<br>T5 |  |  | 9m<br>2m | heddle, orch |
 
 ### Operator steps (1)
 
@@ -90,9 +90,3 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>1d | codex, shuttle |
-
-### Features (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Let a project cap how many of its tasks run at once**<br>• beam.max_runs counts a whole worktree; a heavy project needs a lower limit of its own | [`project-max-runs`](design-project-max-runs.md) |  | 7h<br>7h | board, dobby |
