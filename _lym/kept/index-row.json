@@ -1,0 +1,16 @@
+{
+  "slug": "draft-after-start",
+  "handle": "T13",
+  "title": "Setting a task back to draft answers ok while its run has already started",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fd59cdf9482f6e7457882aea2e0c733039796f44",
+  "landing_time": "2026-12-24T22:16:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
