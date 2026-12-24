@@ -1,0 +1,17 @@
+{
+  "slug": "run-agents-push-through-lym",
+  "handle": "T10",
+  "title": "Refuse plain git push by a run's agents, since lym pushes their commits with the secret check",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cba53f339cfa6449ec1f59f81c98260576b34791",
+  "landing_time": "2026-12-24T08:36:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
