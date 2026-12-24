@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T08:59:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T08:59:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 raw-push-way-forward
+
+- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note raw-push-way-forward: a bug note becomes a darn task (entry-types), solid as a wide change over four packages
+- 12-24 08:59 board-write by ly:orch: created B1 raw-push-way-forward (note), because board tidy 20261224T085734Z found it in the landing message of cba53f339, and the search on main confirms the texts
 
 ## F1 farm-skips-run-a62884-decisions
 
 - 12-24 08:59 board-write by ly:orch: removed F1 farm-skips-run-a62884-decisions, because Decided to leave lym gate report as it is: the study found no fault, and the local run cost about 1 s after the farm part, so a recorded duration would change nothing
-
-## B1 raw-push-way-forward
-
-- 12-24 08:59 board-write by ly:orch: created B1 raw-push-way-forward (note), because board tidy 20261224T085734Z found it in the landing message of cba53f339, and the search on main confirms the texts
 
 ## action-runner
 
