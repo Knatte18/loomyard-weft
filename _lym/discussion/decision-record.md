@@ -38,4 +38,12 @@ Do not loosen the guard: a raw push passes no check for secret files.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - archive-tag-raw-push-before-rerun (class scope, severity MEDIUM, open in rounds 1)
+  - leftover-task-branch-omits-cleanup-verb (class scope, severity MEDIUM, open in rounds 1)
+  - orch-role-forbids-prime-code-push (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
