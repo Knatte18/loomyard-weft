@@ -1,6 +1,6 @@
 # Rewrite the doc files outside docs/overview.md
 
-`rewrite-docs-2` · Task · enhancement, docs · running · Sampler-Session
+`rewrite-docs-2` · Task · enhancement, docs · running · Drift-Verify
 
 ## Paths
 
