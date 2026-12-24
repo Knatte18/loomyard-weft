@@ -114,39 +114,6 @@
       "triage_skip": "triage agent 2026-12-23: a user note, never a task; the memory test is a manual step on Septim that restarts the machine and may need BIOS changes"
     },
     {
-      "id": 3313,
-      "handle": "T1",
-      "slug": "slack-only-answerable",
-      "title": "Send to Slack only what needs the operator and can be answered in text",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "slack",
-        "dobby",
-        "orch",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/stopclass",
-        "internal/dobbyengine",
-        "internal/slackcli",
-        "internal/slackengine",
-        "contracts/orchrole",
-        "contracts/stencils/autonomy"
-      ],
-      "isolated": false,
-      "brief": "Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control",
-      "body": "## What was seen\n\nThe operator finds that most of what reaches Slack is something they cannot act on remotely, or something the orch settles without them.\nRemote Control on the orch's session serves them better than Slack for conversation; knock-offs on Slack are fine.\n\nThe hub's creel log shows nine posts to the Slack program from 2026-12-14 to 2026-12-24, at autonomy `full`:\n\n| Posts | What | Who can settle it |\n|---|---|---|\n| 4 | a run's third halt at one row (classes `landing`, `budget-escalation` and `unnamed` twice) | the orch |\n| 1 | an agent's question left unanswered past its second chase | the orch |\n| 2 | `split ready`, a raddle split waiting for approval | the orch at `full` |\n| 1 | a tenter approval | the operator, at a terminal on the machine |\n| 1 | a wait reminder for a run at `Sampler-Session` | the operator, in the run's own pane |\n\nWhere they come from:\n\n- `internal/stopclass/stopclass.go`: the settlement table gives most halt classes to the operator at the third halt at a row, at every autonomy level.\n- `internal/dobbyengine/knockoff.go`: posts those halts, and any stall that stands past its second chase.\n- `internal/dobbyengine/doc.go`, \"The wait reminders\": reminds of each wait and each open knock-off while the operator is away.\n- `contracts/orchrole/role-raddle-split.md` and `contracts/stencils/autonomy/autonomy-reach-board-and-slack.md`:\n  have the orch post splits, and every item put to the operator at `full`.\n- `internal/dobbyengine/actionreports.go`, added after the count above:\n  for an action whose script has `operator_release`, a failure and a draft whose waits are all met go to the operator as a knock-off.\n  The release itself is made in the hub view or a shell outside any lym session.\n\n## Design\n\nThe operator had this built on 2026-12-24.\n\nSlack gets only what needs the operator's decision and can be answered in text.\n\n- A third halt at a row goes to the orch, which posts it only when it cannot settle it.\n- An unanswered question or a standing stall keeps chasing the orch.\n  Slack gets one post when the orch does not answer at all, since the orch itself is then down.\n- A step that needs the operator at the machine is a user note on the board and part of the overview when they are back.\n  It gets no Slack post and no reminder.\n- The orch approves a split itself at `full`, and posts none.\n- A pull request ready to merge still goes to Slack,\n  as does a choice the autonomy table gives the operator, when a text reply can settle it.\n\n## Away and Remote Control\n\nA line typed in the orch's pane ends the operator's away, and a message sent through Remote Control counts as one.\nAn operator who is away and writes through Remote Control is therefore marked as back with each message.\nIt happened on 2026-12-24.\n\nA message sent through Remote Control must not end away (operator, 2026-12-24).\nA line typed at the machine still ends it.\n\nWhat a session of Claude Code 2.1.357 shows:\n\n- The `UserPromptSubmit` hook input names no source: a Remote Control message looks like a typed one there.\n- The transcript, whose path the hook input holds, marks each user message.\n  A line typed at the machine has `promptSource` `typed`, or `queued` with no `queueSkipSlashCommands` when typed during a turn.\n  The four messages known to come through Remote Control have `promptSource` `queued` and `queueSkipSlashCommands` true.\n- The hook input's `prompt_id` equals the transcript's `promptId`, so the hook can find its own message.\n\nClaude Code's documentation names no field for a prompt's source.\nIt documents `CLAUDE_CODE_BRIDGE_SESSION_ID`, set in a hook's environment while Remote Control is connected.\nThat tells of the connection and not of the message, so the hook can skip the lookup when it is unset.\n\nThe orch's prompt hook looks its message up in the transcript and leaves away on when it carries the Remote Control mark.\n\nTo settle in the work:\n\n- Whether the transcript holds the message when the hook runs; if not, decide at the turn's end instead.\n- Whether anything but Remote Control sets `queueSkipSlashCommands`.\n- The field is Claude Code's own and may change, so a contract test covers it.\n  When the mark cannot be read, the hook does as today.\n",
-      "status": "done",
-      "created": "2026-12-24T09:54:37Z",
-      "revised": "2026-12-24T22:13:23Z",
-      "released": "2026-12-24T22:13:25Z",
-      "profile": "solid"
-    },
-    {
       "id": 3317,
       "handle": "T4",
       "slug": "wsl-lan-announce",
@@ -242,10 +209,8 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "slack-only-answerable",
         "repo-rewrite-scribe",
-        "docs-claims-check",
-        "solid-review-rounds"
+        "docs-claims-check"
       ],
       "touches": [
         "internal/dobbyengine",
@@ -301,35 +266,6 @@
       "released": "2026-12-24T23:12:41Z",
       "profile": "light",
       "project": "comment-rewrite"
-    },
-    {
-      "id": 3335,
-      "handle": "T6",
-      "slug": "solid-review-rounds",
-      "title": "Give profile solid two Code-Review rounds on darn and sampler, and wide three",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "config",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/runprofile",
-        "internal/configcli",
-        "internal/hubreconcile",
-        "internal/loomcli/riskbudget_integration_test.go"
-      ],
-      "isolated": false,
-      "brief": "On darn and sampler, solid and wide review no more than light today; climb by one round per profile again",
-      "body": "## Operator decision (2026-12-25)\n\nProfile `solid` gives more review than `light` on every recipe, so a darn task under `solid` gets two Code-Review rounds.\nThis replaces the one-round cap that `9f3c9b021` set on 2026-12-10 for darn and sampler.\nThe operator knows the measurement behind that cap: over eight darn runs a second round found one high defect, which round one had raised and its fixer had deferred,\nand one low defect, at about a tenth of the review's cost.\n\n## Goal\n\nIn `internal/runprofile/template.yaml`, the `darn` and `sampler` blocks climb with the profile again:\n\n| Profile | `loom.code.max_bounces` | `loom.code.hard_max_bounces` |\n| --- | --- | --- |\n| `speed` | 0 | 1 |\n| `light` | 1 | 2 |\n| `solid` | 2 | 3 |\n| `wide` | 3 | 4 |\n\nThese are the values from before the cap. `speed` and `light` already hold them.\n\n## What stays\n\n- The `arras` and `tapestry` blocks keep one Code-Review round: there `solid` already gives more plan review than `light`.\n- `docs`, `research` and `driver` stay as they are.\n- `docs/research` stays as it is: its reports say what was decided then.\n\n## Work\n\n- Change the values, and the template header and `internal/runprofile/doc.go`, which state one round for every profile and why.\n- Search for other text that states the one-round cap, and correct it.\n- Bring the tests along that `9f3c9b021` changed for the cap: the profile-reconcile tests in `internal/configcli` and `internal/hubreconcile`,\n  and `internal/loomcli/riskbudget_integration_test.go`.\n- A hub's own `profiles.yaml` follows through the reconcile after an upgrade, where it still holds lym's earlier value. Add nothing for that.\n\n## Done when\n\n`lym board profiles` shows the table's values for darn and sampler, and the tests are green.\n",
-      "status": "done",
-      "created": "2026-12-24T23:17:39Z",
-      "revised": "2026-12-24T23:18:03Z",
-      "released": "2026-12-24T23:17:41Z",
-      "profile": "light"
     }
   ],
   "prime_owner": "neve",
