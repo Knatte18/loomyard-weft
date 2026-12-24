@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T10:34:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T10:34:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-trial-rest
 
+- 12-24 10:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 10:34 settle by ly:RELAY: started an answerer for question #11282 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
 - 12-23 20:13 run-start by ly:DOBBY: started the run's first pass
 - 12-23 19:48 board-write by ly:orch: changed T2 rewrite-trial-rest: released, status draft → none, because the operator: T2 starts once the deploy user note it waits on is closed, 2026-12-23
