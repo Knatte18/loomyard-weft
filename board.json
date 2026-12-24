@@ -194,12 +194,15 @@
         "slack-only-answerable"
       ],
       "touches": [
-        "cmd",
-        "internal",
-        "tools",
-        "lymnet",
-        "docs",
-        "pattern"
+        "internal/rewriteengine",
+        "internal/rewritecli",
+        "internal/slackcli",
+        "internal/stopclass",
+        "README.md",
+        "docs/overview.md",
+        "docs/gate-farm.md",
+        "docs/hub-view.md",
+        "docs/design"
       ],
       "isolated": false,
       "brief": "Doc files and four packages on Sonnet in one shot, on account A after rewrite-part-7",
