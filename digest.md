@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T09:44:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T09:44:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 peer-carried-far-followup-cff50d
+
+- 12-24 09:44 board-write by operator: created E3 peer-carried-far-followup-cff50d (note)
 
 ## E2 peer-carried-far-followup-6c2500
 
