@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | T8 |  |  | 51m<br>4m | farm |
+| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | T8 |  |  | 52m<br>5m | farm |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -51,14 +51,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `B [2]` | 21m<br>20m |  |
+| T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `B [2]` | 22m<br>21m |  |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **A rewrite commits broken layout, and its leads copy every prompt out**<br>• The check misses broken layout; leads copy whole prompts out, and the coordinator checks and corrects by itself | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid | T8 |  |  | 32m<br>1m | tools |
-| T6 | **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 32m<br>21m | weaver, desktop, parsers, fsutil |
+| T6 | **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 32m<br>22m | weaver, desktop, parsers, fsutil |
 
 ### Draft (1)
 

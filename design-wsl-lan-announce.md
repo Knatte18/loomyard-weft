@@ -2,7 +2,7 @@
 
 `wsl-lan-announce` · Task · enhancement, farm · draft
 
-Depends on: [`peer-join-once`](design-peer-join-once.md), [`rewrite-part-1`](design-rewrite-part-1.md)
+Depends on: [`rewrite-part-1`](design-rewrite-part-1.md)
 
 ## Operator decision (2026-12-24)
 

@@ -114,36 +114,6 @@
       "triage_skip": "triage agent 2026-12-23: a user note, never a task; the memory test is a manual step on Septim that restarts the machine and may need BIOS changes"
     },
     {
-      "id": 3310,
-      "handle": "T3",
-      "slug": "raw-push-way-forward",
-      "title": "Refusals still tell a session to run a git push the shell guard refuses",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "fabric",
-        "batten",
-        "landing"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/fabriccore",
-        "internal/fabricengine",
-        "internal/battencli",
-        "internal/runpusher"
-      ],
-      "isolated": false,
-      "brief": "Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run",
-      "body": "## What was seen\n\n`run-agents-push-through-lym` (`cba53f339`) added a `push` shell guard that refuses `git push` in every session lym launches without `AllowPush`.\nSeveral refusals and ways forward still name a raw `git push`, so an agent that follows one is refused by the guard.\nThe landing's own change description says they were left unchanged.\n\nFound with a search for `git push` and `push origin` in `internal/`:\n\n- `internal/fabriccore/failedpush.go`: the push step for a prime's code branch, and the way forward after a rewound branch\n- `internal/fabriccore/seedpush.go` and `internal/fabriccore/teardownjob.go`\n- `internal/battencli/readoptstop.go`\n- `internal/fabricengine/destroy.go`, `internal/fabricengine/remoteleftover.go` and `internal/fabricengine/cleanupremotewarp.go`\n- `internal/runpusher/parentseams.go`\n\n## Idea\n\nGo through each text and settle who can meet it.\n\n- Where an agent in a guarded session can meet it, name a `lym` verb that does the step.\n  Where no verb does it, say that the step is the orch's or the operator's.\n- Where only the orch or the operator meets it, the raw command may stay, since the guard exempts the orch\n  and does not touch the operator's own shell.\n\nDo not loosen the guard: a raw push passes no check for secret files.\n`pattern/PATTERN-refusal-way-forward.md` holds the rules for a way forward.\n",
-      "status": "done",
-      "created": "2026-12-24T08:59:12Z",
-      "revised": "2026-12-24T08:59:35Z",
-      "released": "2026-12-24T08:59:39Z",
-      "profile": "solid"
-    },
-    {
       "id": 3313,
       "handle": "E4",
       "slug": "slack-only-answerable",
@@ -166,35 +136,6 @@
       "parked": "the operator asked to park it (operator, 2026-12-24)"
     },
     {
-      "id": 3316,
-      "handle": "T2",
-      "slug": "peer-join-once",
-      "title": "One join per machine: keep the approved role until the setup scripts have run",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/peercli",
-        "lymnet/peerengine",
-        "lymnet/farmserve",
-        "docs/gate-farm.md"
-      ],
-      "isolated": false,
-      "brief": "A farm-user machine needs two joins, and its setup script overrides the WSL memory the operator chose",
-      "body": "## What was seen\n\nOn 2026-12-24 Septim, a Windows machine with a farm user, moved from the old pairing to `lym peer join`.\n\n- `lym peer join --farm-for all` got its yes, wrote the two setup scripts and gave the machine no role.\n  It then asked for the same join again after the scripts (`internal/peercli/join.go`, \"this machine has no role yet\").\n- Until the second join, the window `lym farm - keep open` said that the farm is not running, without naming the join as the missing step.\n- `.wslconfig` held `memory=32GB`, which the operator had chosen.\n  `lym-farm-setup.cmd` raises such a value to the host's memory less 8 GB, 53 GB here, and restarts WSL.\n\n## Workaround used\n\n- The operator ran the same join a second time.\n- `.wslconfig` now holds `memory=34359738368`, the same 32 GB in bytes. The script cannot read that value and leaves it.\n\n## Expected\n\nThe operator approves a machine once, and everything after that happens by itself, as in a peer to peer network:\n\n- One join records the approved role at once.\n  The role takes effect, and the peer service starts, when the setup scripts have run; no second join is asked for.\n- The farm window names the step that is missing.\n- The setup script keeps a memory value the operator set, and says what the farm would like instead.\n",
-      "status": "done",
-      "created": "2026-12-24T13:33:05Z",
-      "revised": "2026-12-24T13:33:47Z",
-      "released": "2026-12-24T13:35:43Z",
-      "profile": "solid",
-      "project": "peer-machines"
-    },
-    {
       "id": 3317,
       "handle": "T4",
       "slug": "wsl-lan-announce",
@@ -207,7 +148,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "peer-join-once",
         "rewrite-part-1"
       ],
       "touches": [
@@ -303,8 +243,7 @@
         "rewrite-part-1",
         "wsl-lan-announce",
         "rewrite-check-layout",
-        "pilot-comment-contradictions",
-        "raw-push-way-forward"
+        "pilot-comment-contradictions"
       ],
       "touches": [
         "cmd",
