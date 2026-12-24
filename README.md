@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 11:40 UTC; every age below is as of then.
+Rendered 2026-12-24 11:44 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **lym rewrite: a Haiku reviewer per block, and Sonnet alone for large files**<br>• A fresh reviewer puts back what the Haiku worker lost; a file past 100k tokens goes to one Sonnet without a reviewer | [`rewrite-block-reviewer`](design-rewrite-block-reviewer.md) | darn · solid | T2 |  |  | 22m<br>0m | stencil |
+| T1 | **lym rewrite: a Haiku reviewer per block, and Sonnet alone for large files**<br>• A fresh reviewer puts back what the Haiku worker lost; a file past 100k tokens goes to one Sonnet without a reviewer | [`rewrite-block-reviewer`](design-rewrite-block-reviewer.md) | darn · solid | T2 |  |  | 26m<br>0m | stencil |
 
 ### Layer B (1)
 
@@ -94,4 +94,4 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>17h | codex, shuttle |
-| E4 |  | `parked` **Send to Slack only what needs the operator and can be answered in text**<br>• **Parked**: the operator asked to park it (operator, 2026-12-24)<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) |  | 1h<br>27m | slack, dobby, orch, stencil |
+| E4 |  | `parked` **Send to Slack only what needs the operator and can be answered in text**<br>• **Parked**: the operator asked to park it (operator, 2026-12-24)<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) |  | 1h<br>31m | slack, dobby, orch, stencil |

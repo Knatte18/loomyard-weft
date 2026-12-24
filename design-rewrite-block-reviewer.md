@@ -18,6 +18,7 @@ and that this helps more than a longer prompt or a higher effort.
   That worker takes `short` and `long` in one pass, so the file is in one round's plan only.
 - `lym rewrite divide` picks the large files from the rate and puts both kinds of block in the same plan.
   It prints each block's model, and whether it takes a reviewer.
+  It has today no round that takes `short` and `long` together, and one model per plan.
 - The defaults for ordinary files, `short` and `long`: `haiku[medium]`, a target of 75000 tokens and a rate of 3.1 tokens per byte.
 - `lym rewrite check` runs on a reviewed block after the reviewer, so that it judges the final text.
 - The coordinator text starts the reviewer and counts its tokens beside the worker's.
@@ -28,15 +29,17 @@ Take the two prompts below as they stand, with the template's own placeholders.
 # The writer's prompt
 
 ```yaml
-model: haiku[medium]
-used for: the `short` round of the pilot, try 3, and the `long` round
+model: haiku[medium], and sonnet[medium] for a file that passes 100k tokens at the rate 3.1
+used for: the `short` round of the pilot, try 3, the `long` round, and the one pass over a large file
 placeholders: <block>, <skills>, <worktree>, <files>, <scope>
 ```
 
 One fresh agent per block gets the text below.
 `<files>` is one `- <path>` line per file.
 `<scope>` is "comment block and docstring of at most 5 lines" in `short`,
-and "comment block and docstring of more than 5 lines, and write every missing docstring," in `long`.
+"comment block and docstring of more than 5 lines, and write every missing docstring," in `long`,
+and "comment block and docstring, and write every missing docstring," in the one pass over a large file.
+The one pass has no reviewer.
 
 ````text
 Rewrite block <block>.
