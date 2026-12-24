@@ -1,6 +1,6 @@
 # Judge a review fork by what changed in the target, not by reading its shell commands
 
-`fork-git-audit-by-result` · Task · bug, burler, stencil · landing · Finalize
+`fork-git-audit-by-result` · Task · bug, burler, stencil · done
 
 ## Seen
 
