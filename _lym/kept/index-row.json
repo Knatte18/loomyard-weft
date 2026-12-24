@@ -1,0 +1,16 @@
+{
+  "slug": "gate-no-go-package",
+  "handle": "T9",
+  "title": "A repository with no Go package yet fails the finalize gate",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "04f1541fbef75c82a37103d1507689bafe85d2a4",
+  "landing_time": "2026-12-24T13:59:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
