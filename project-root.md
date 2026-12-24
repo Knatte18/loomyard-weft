@@ -27,12 +27,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T5 | **A rewrite commits broken layout, and its leads copy every prompt out**<br>• The check misses broken layout; leads copy whole prompts out, and the coordinator checks and corrects by itself | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid | T8 |  |  | 57m<br>26m | tools |
 | T6 | **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 57m<br>47m | weaver, desktop, parsers, fsutil |
 
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Rewrite the doc files, the last part of the repository rewrite**<br>• The doc round, and two small packages the parts leave out; its body holds the table of what is rewritten<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T8<br>T1<br>T2<br>T3<br>T9<br>T10<br>T11<br>T12<br>T5<br>T6 |  |  | 49m<br>12m | docs |
-
 ## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
