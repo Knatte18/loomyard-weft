@@ -1,6 +1,6 @@
 # Send to Slack only what needs the operator and can be answered in text
 
-`slack-only-answerable` · Task · enhancement, slack, dobby, orch, stencil · starting · Open-IDE
+`slack-only-answerable` · Task · enhancement, slack, dobby, orch, stencil · running · Preflight
 
 ## What was seen
 
