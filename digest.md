@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T21:41:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T21:42:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-part-1
+
+- 12-24 21:42 settle by ly:RELAY: started an answerer for question #11432 from ly:rewrite-part-1:sampler, because an answerer reads the run's records before its question reaches the orch
+- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:10 board-write by ly:orch: changed T8 rewrite-part-1: body, because The operator, 2026-12-24: up to six leads, and 50 minutes available now
+- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## T12 rewrite-part-8
 
@@ -142,16 +153,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
-
-## rewrite-part-1
-
-- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:10 board-write by ly:orch: changed T8 rewrite-part-1: body, because The operator, 2026-12-24: up to six leads, and 50 minutes available now
-- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## draft-after-start
 
