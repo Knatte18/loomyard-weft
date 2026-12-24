@@ -2,7 +2,7 @@
 
 `auto-mode-names` · Task · enhancement, heddle, orch
 
-Depends on: [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md), [`docs-claims-check`](design-docs-claims-check.md)
+Depends on: [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md), [`docs-claims-check`](design-docs-claims-check.md), [`rewrite-found-bugs`](design-rewrite-found-bugs.md)
 
 ## Aim
 
