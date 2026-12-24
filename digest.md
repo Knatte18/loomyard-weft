@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:12:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:12:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 22:12 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: T7 waits for every other rewrite part anyway and can be released
 - 12-24 22:12 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, run_settings, because The operator, 2026-12-24: T7 waits for every other rewrite part anyway and can be released
 - 12-24 22:11 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account; parts 1 and 2 have landed
 - 12-24 14:57 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because Parts 5 to 8 were stopped and parked by the operator on 2026-12-24, so the table says they have not started
