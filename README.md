@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 13:23 UTC; every age below is as of then.
+Rendered 2026-12-24 13:27 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -23,15 +23,9 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (1)
+## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (0)
 
 [`peer-machines`](design-peer-machines.md) · Age 8d · Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T31 | **One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide** | [`farm-hub-one-switch`](design-farm-hub-one-switch.md)<br>[Sketch](decision-farm-hub-one-switch.md) | darn · light | landing · Finalize | neve | `B [2]` | 23h<br>23h | gate, farm, config, cwd, docs |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -47,19 +41,19 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 Owner `neve`
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light |  | 1 |  | 23h<br>22h | profiles, docs |
+
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T31 |  |  | 23h<br>22h | profiles, docs |
+| T9 | **A repository with no Go package yet fails the finalize gate**<br>• go vet ./... exits 1 when no package exists, so a new Go repository cannot land its first docs task | [`gate-no-go-package`](design-gate-no-go-package.md) | darn · solid | T32 |  |  | 17h<br>16h | gate, landing, profiles |
 
 ### Layer B (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A repository with no Go package yet fails the finalize gate**<br>• go vet ./... exits 1 when no package exists, so a new Go repository cannot land its first docs task | [`gate-no-go-package`](design-gate-no-go-package.md) | darn · solid | T32<br>T31 |  |  | 17h<br>16h | gate, landing, profiles |
-
-### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,14 +63,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` `parked` **Second rewrite pilot: four packages, parallel leads, and large files on Sonnet**<br>• **Parked**: Parked by the operator on 2026-12-24. Starts only on their word, and needs a production lym that holds 37802ef94.<br>• Rewrite the comments of four packages with several leads at once before the whole repository is released<br>• `sampler: code_review false` | [`rewrite-pilot-2`](design-rewrite-pilot-2.md) | sampler |  |  |  | 21m<br>21m |  |
+| T1 | `draft` `parked` **Second rewrite pilot: four packages, parallel leads, and large files on Sonnet**<br>• **Parked**: Parked by the operator on 2026-12-24. Starts only on their word, and needs a production lym that holds 37802ef94.<br>• Rewrite the comments of four packages with several leads at once before the whole repository is released<br>• `sampler: code_review false` | [`rewrite-pilot-2`](design-rewrite-pilot-2.md) | sampler |  |  |  | 25m<br>24m |  |
 
 ### Operator steps (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 22h<br>19h | farm |
-| U2 |  | **Join Neve and Septim with lym peer join so the farm runs again**<br>• One join on Neve; new lym, a join and two setup scripts on Septim | [`farm-peer-join`](design-farm-peer-join.md) |  | 1m<br>1m | farm |
+| U2 |  | **Join Neve and Septim with lym peer join so the farm runs again**<br>• One join on Neve; new lym, a join and two setup scripts on Septim | [`farm-peer-join`](design-farm-peer-join.md) |  | 5m<br>5m | farm |
 
 ### Enhancements (2)
 
