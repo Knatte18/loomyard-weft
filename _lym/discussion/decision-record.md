@@ -79,6 +79,12 @@ The task ends on the orch's word. Until then nothing lands.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-24): No reader, reviewer or checker, and no run figures in the change description
+
+Decision: Small errors in comments are accepted: no block gets a reviewer, no area a checker or reader, and comments the code contradicts stay as they are. The change description says in one plain sentence that the changed comments were not read against the code afterwards and that some comments the code contradicts remain. It leaves out the run figures, such as areas, blocks, wall time and cost, without mentioning it.
+
+Rationale: The operator dropped these checks on 2026-12-24, and the orch has the figures by mail
+
 ## Constraints
 
 ## Auto-mode assumptions
