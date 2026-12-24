@@ -65,6 +65,25 @@ The task ends on the operator's word, which the orch passes on. Until then nothi
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-24): Changes to the brief during the rewrite, and the results the change description states
+
+Decision:
+
+The operator changed the brief during the rewrite, through the parent: a fresh checker per area started the readers, verified their findings and corrected the comments, from short area 14 on; long areas 07 to 09 carried a focus of two lines (leave a sentence about failure out and never turn it into a rule for the caller; keep each qualifier that limits a claim to one case); and the change lands once the gate is green and every false claim and lost warning the readers confirmed is corrected. Both hold.
+
+The brief asks that the change description state the results. The coordinator measured them:
+
+- 28 areas and 536 blocks over 551 files. Round short: 365 blocks, 19 leads, 26 minutes, at most 111 agents at once. Round long: 171 blocks, 10 leads, 26 minutes, at most 117 agents at once.
+- With comments and spacing stripped, all 551 files equal their state before the rewrite.
+- New false claims per 100 changed comments read, all corrected: short, Sonnet workers 1.6 (20 in 1225) and Haiku workers 3.2 (89 in 2753); long, Haiku workers 16.3 without the focus (50 in 306) and 14.4 with it (19 in 132). A long comment makes many claims, and each false one counts.
+- Also corrected: 110 false claims older than the rewrite, and 9 lost warnings.
+- Five long files had grown past the file length guard; their comments were shortened and read again, which found 1 new and 3 older false claims, corrected. The recorded lengths of cli.go and verify.go are lowered.
+- Three blocks failed their first check: one for a changed code line, put back, and two whose agent a usage limit cut off, finished afterwards. gofmt repaired 18 files, alignment and comment indentation only.
+- Cost at list price: 125.25 dollars, of which leads 33.37, workers 28.04, reviewers 3.15, readers and checkers 46.72, and the coordinator 13.97.
+- Left as they were: 323 comments that leads and workers say the code contradicts, which no reader confirmed.
+
+Rationale: The brief has the change description carry the report, and the description is written from this record and the diff alone.
+
 ## Constraints
 
 ## Auto-mode assumptions
