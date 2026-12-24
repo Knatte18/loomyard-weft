@@ -2,8 +2,6 @@
 
 `solid-review-rounds` · Task · enhancement, config, loom
 
-Depends on: [`auto-mode-names`](design-auto-mode-names.md)
-
 ## Operator decision (2026-12-25)
 
 Profile `solid` gives more review than `light` on every recipe, so a darn task under `solid` gets two Code-Review rounds.
