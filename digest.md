@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:09:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:09:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 rewrite-part-1
+
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## T7 repo-rewrite-scribe
 
@@ -34,11 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 13:39 board-write by ly:triage: changed T4 wsl-lan-announce: handle E2 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Lone note wsl-lan-announce: an enhancement becomes a darn task (entry-types); solid, as it changes the Windows setup script and what a machine announces on the network
 - 12-24 13:39 board-write by ly:orch: created E2 wsl-lan-announce (note), because The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does
-
-## T8 rewrite-part-1
-
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## raw-push-way-forward
 
