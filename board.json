@@ -143,7 +143,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `peer-one-opt-in`.\n\nTakes: From peer-join-and-roles: the join over SSH, the key proof and the rules for a known name. From peer-carried-farm-runs: the connection that carries gate runs, releases and mail. From farm-starts-own-server: releases that travel over the links alone.\nDelivers: D17: whole, with lym peer join \u003cmachine\u003e of D1, D5 and D14, and the found machines in lym peer list.\nD18: whole, with the flag --relay of D1, the relay shown in lym peer list, and what a block or a forget of a relay drops.\nD16: the lines role and relay.\nThe local network code lives in lymnet/peerservice, so no new package joins the module's layer list.\nExports: The announcement and the introduction in lymnet/peerservice, called by its own service loop.\nThe flag --relay and the form lym peer join \u003cmachine\u003e, called by the operator.\n\nThe part changes these packages:\n\n- lymnet/peerservice (about 1050 changed lines)\n- lymnet/peerengine (about 130 changed lines)\n- lymnet/farmwire (about 40 changed lines)\n- lymnet/farmcore (about 40 changed lines)\n- internal/peercli (about 230 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- docs (about 110 changed lines)\n",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-23T14:19:54Z",
       "revised": "2026-12-23T14:19:54Z",
       "released": "2026-12-23T14:19:54Z",
