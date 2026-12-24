@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:49:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:50:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 draft-after-start
@@ -758,41 +758,35 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P2 rewrite-tool
 
 - 12-23 15:00 board-write by ly:orch: removed P2 rewrite-tool, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-- 12-23 14:49 board-write by ly:orch: created P2 rewrite-tool (project), because The operator asked on 2026-12-23 for one common project for the tasks that build the rewrite tool
 
 ## T12 rewrite-divide
 
 - 12-23 15:00 board-write by ly:orch: removed T12 rewrite-divide, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
 - 12-23 14:53 board-write by ly:orch: changed T12 rewrite-divide: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
-- 12-23 14:50 board-write by ly:orch: changed T12 rewrite-divide: project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
 
 ## T21 rewrite-settle
 
 - 12-23 15:00 board-write by ly:orch: removed T21 rewrite-settle, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
 - 12-23 14:53 board-write by ly:orch: changed T21 rewrite-settle: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
-- 12-23 14:50 board-write by ly:orch: changed T21 rewrite-settle: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
 
 ## T34 rewrite-worker-checks
 
 - 12-23 14:59 board-write by ly:orch: removed T34 rewrite-worker-checks, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
 - 12-23 14:53 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
-- 12-23 14:50 board-write by ly:orch: changed T34 rewrite-worker-checks: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
 
 ## T35 rewrite-spot-checks
 
 - 12-23 14:59 board-write by ly:orch: removed T35 rewrite-spot-checks, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
 - 12-23 14:53 board-write by ly:orch: changed T35 rewrite-spot-checks: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
-- 12-23 14:50 board-write by ly:orch: changed T35 rewrite-spot-checks: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
 
 ## T36 rewrite-file-finish
 
 - 12-23 14:59 board-write by ly:orch: removed T36 rewrite-file-finish, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
 - 12-23 14:53 board-write by ly:orch: changed T36 rewrite-file-finish: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
-- 12-23 14:50 board-write by ly:orch: changed T36 rewrite-file-finish: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
-- 12-23 14:49 board-write by ly:orch: changed T36 rewrite-file-finish: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
 
 ## Events with no entry
 
+- 12-24 14:50 settle by ly:AUTONOMY: started the triage agent ly:triage over draft-after-start, because the note-to-task row gives the module the line's notes
 - 12-24 14:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-24 14:31 board-write by operator: changed T4 wsl-lan-announce: depends_on; changed T7 repo-rewrite-scribe: depends_on; removed T3 raw-push-way-forward; removed T2 peer-join-once
 - 12-24 14:22 board-write by operator: changed T6 pilot-comment-contradictions: depends_on; removed T1 rewrite-pilot-2
@@ -897,6 +891,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:24 board-write by operator: changed T5 peer-join-and-roles: depends_on; removed T13 session-windows-and-env; removed T9 farm-window-says-nothing
 - 12-23 15:18 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 15:09 board-write by operator: changed T32 rust-preset-skills: depends_on; removed T3 scribe-skill-switch
-- 12-23 14:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-23 14:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
