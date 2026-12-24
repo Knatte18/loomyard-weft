@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:36:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:37:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-no-go-package
@@ -791,6 +791,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 13:37 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-24 13:33 settle by ly:triage: the triage agent settled its line: tasks made: `peer-join-once` (`peer-join-once`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made peer-join-once a draft darn task with profile solid, a lone bug note with several fixes. Left it a draft with no depends_on set, since it stays in the open project peer-machines, whose draft offer releases it.
 - 12-24 13:33 settle by ly:AUTONOMY: started the triage agent ly:triage over peer-join-once, because the note-to-task row gives the module the line's notes
 - 12-24 13:27 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T9 gate-no-go-package: depends_on; removed T31 farm-hub-one-switch

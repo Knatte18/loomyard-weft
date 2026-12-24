@@ -10181,3 +10181,4 @@
 {"time":"2026-12-24T13:35:46.525697221Z","id":"d76938d216ec791c","machine":"neve","actor":"ly:DOBBY","slug":"peer-join-once","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-24T13:36:07.494230972Z","id":"5624d3730e25fa1c","machine":"neve","actor":"operator","handle":"U2","slug":"farm-peer-join","kind":"board-write","what":"removed U2 farm-peer-join","why":""}
 {"time":"2026-12-24T13:36:12.89885576Z","id":"bb62f94e3ab54c0d","machine":"neve","actor":"ly:DOBBY","slug":"gate-no-go-package","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-24T13:37:18.873572966Z","id":"fb226dc4ce8fa0a4","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
