@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:18:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:18:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 rewrite-block-reviewer
 
+- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: released, status draft → none, because triage release of the darn task made from note rewrite-block-reviewer; no feature label and no operator hold
 - 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note rewrite-block-reviewer: an enhancement becomes a darn task; solid as the change spans stencils, the coordinator spec and the rewrite engine
 - 12-24 11:17 board-write by ly:orch: created E2 rewrite-block-reviewer (note), because The operator approved the writer and reviewer pair for the short round, and the whole-repository rewrite needs it in lym rewrite
 
