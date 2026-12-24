@@ -704,8 +704,8 @@
           "code_review": false
         }
       },
-      "project": "comment-rewrite",
-      "parked": "the operator asked to stop and park it (operator, 2026-12-24)"
+      "account": "A",
+      "project": "comment-rewrite"
     },
     {
       "id": 3328,
