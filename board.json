@@ -445,7 +445,8 @@
         "sampler": {
           "code_review": false
         }
-      }
+      },
+      "parked": "the operator asked to stop and park it (operator, 2026-12-24)"
     },
     {
       "id": 3326,
