@@ -1,6 +1,6 @@
 # A rewrite commits broken layout, and its leads copy every prompt out
 
-`rewrite-check-layout` · Task · bug, tools · running · PR-Review
+`rewrite-check-layout` · Task · bug, tools · landing · Finalize
 
 ## What was seen
 
