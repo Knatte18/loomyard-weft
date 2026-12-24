@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:18:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:18:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 auto-mode-names
+
+- 12-24 23:18 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The rename runs alone last, after every task released before it; the operator put docs-claims-check first.
+- 12-24 22:28 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The operator, 2026-12-24: split the doc round in two, one part per account
+- 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
+- 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
+- 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
 
 ## T6 solid-review-rounds
 
@@ -133,13 +141,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 - 12-24 14:59 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator set one rewrite run at a time per account, with the orch lifting each park as an account frees up
 - 12-24 14:56 board-write by ly:orch: created P2 comment-rewrite (project), because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-
-## T3 auto-mode-names
-
-- 12-24 22:28 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
-- 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
-- 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
 
 ## rewrite-part-3
 
