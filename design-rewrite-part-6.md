@@ -120,12 +120,13 @@ Send any other question to the orch by creel mail, and go on with the areas it d
 
 - **Rounds:** `short`, then `long`. No `doc` round. Both are piloted and approved, so skip section 2.
 - **Model:** Sonnet for everything (2026-12-24). Give `divide` `--model 'sonnet[medium]' --target 120000 --rate 2.5` in both rounds.
-  Leads, reviewers and checkers run on `sonnet[medium]` too.
+  Leads run on `sonnet[medium]` too.
 - **Not every fact has to be kept, and small errors in comments are accepted** (operator, 2026-12-24).
-  Each block keeps its reviewer. Correct a false claim or a lost warning only where a lead or a reviewer reports one.
+  Sonnet rewrites in one shot: no block gets a reviewer, also where its `review` is not null, and nothing reads the comments afterwards.
+  Leave a comment the code contradicts as it is.
 - **Leads:** at most three at once, since another part runs on the other account and agents at once are limited.
   Go down when an agent meets a rate limit, or the machine has less than 4 GB of memory available.
-- **Focus:** these two lines, word for word, in every worker's and reviewer's prompt:
+- **Focus:** these two lines, word for word, in every worker's prompt:
   - `Where a rule has you leave out how a function fails, leave the sentence out: never turn "refuses X" into "the caller must" or "never".`
   - `Keep each qualifier that limits a claim to one case.`
 
@@ -133,19 +134,17 @@ Send any other question to the orch by creel mail, and go on with the areas it d
 
 Your own context stays small: the coordinator of the first part passed 320,000 tokens by checking and correcting itself.
 
-- You start leads and checkers, commit each area, keep the tally and mail the orch.
-  Read no source file, diff or full report yourself, except for a point a checker could not settle.
-- When a lead ends, start one fresh checker for its area. No one reads the changed comments against the code again, and the spec's random sample goes too.
-  The checker repairs with gofmt, compares the files with the guard in `cmd/lym/filelength_test.go` and trims comments, never code, in a file over its limit,
-  writes the details to `.scratch/rewrite/check/<area>.md` and answers in at most ten lines.
-  Commit the area on that answer, while the other leads work.
-- Checkers stay under 100,000 tokens of context each. Split a large area over more of them.
+- You start leads, commit each area, keep the tally and mail the orch.
+  Read no source file, diff or full report yourself.
+- The lead runs `lym rewrite check` as soon as a block's worker is done. Take the reviewer out of `lead-prompt.md`.
+- When a lead ends, run `gofmt -w` on its area's files and compare them with the guard in `cmd/lym/filelength_test.go`, as one command, and commit the area.
+  Only a file over its limit, or code gofmt cannot repair, gets one agent, which trims comments, never code.
 
 The first part's scripts and briefs are in `loomyard/.scratch/rewrite-kit/` under the hub.
 Copy them to this worktree's `.scratch/rewrite/` and use them, after you have put this worktree's paths in place of `rewrite-part-1`.
 `contradicted.sh` ends with one entry that belongs to the first part alone: take it out.
 
-`lym rewrite check` does not see broken layout, which is why the checker runs gofmt and reads what it changed for an edited code line.
+`lym rewrite check` does not see broken layout, which is why gofmt runs.
 
 ## Usage limits
 
@@ -156,7 +155,7 @@ Never go over to an API key. A block that passed its check is not run again.
 
 Mail the orch when each round is committed, when the last lead has ended, and on anything that stops the leads. Put the same in the change description.
 Keep the mail short: the areas and blocks, the wall time, the failed checks, limit errors, and the cost at list price by role.
-Write the lists of comments the code contradicts into one file, and mail the orch its path.
+Write the comments a worker reported that the code contradicts into one file, and mail the orch its path.
 
 The final gate asks for a lower recorded length in `cmd/lym/filelength_test.go` for each listed file that got shorter.
 Other parts change that file too, so take the parent in before the final gate.
