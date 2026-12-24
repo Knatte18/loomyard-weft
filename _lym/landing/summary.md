@@ -1,19 +1,18 @@
 # Name the scribe Rust skills in the Rust preset
 
-`lym config preset rust` now also sets `language.skills` to `scribe:rust-code` and `scribe:rust-testing`,
+`lym config preset rust` now sets `language.skills` to `scribe:rust-code` and `scribe:rust-testing`,
 as the Python and TypeScript presets do for their languages.
-The scribe plugin ships both skills, but the `rust` row of `internal/langtable/languages.yaml` named none,
-so the code-writing and reviewing roles of a Rust hub loaded no skill for their language.
+Scribe ships both skills, but the `rust` row of `internal/langtable/languages.yaml` named none,
+so a Rust hub's code roles loaded no skill for their language.
 
-`docs/rust-hub.md` says which skills the preset sets, in place of the statement that scribe ships no Rust skills.
-The Rust row of `TestApplyPreset` checks the two skills and that the preset writes the `language` module.
+The preset now also writes the hub's `language.yaml`, replacing any `language.skills` it held.
+A hub set up with the preset earlier gets the skills only when the preset is run again,
+which also replaces the values of the other keys the preset names.
 
-A preset is written only when asked, so a Rust hub set up earlier keeps its config.
-To pick the skills up, set `language.skills` there or run the preset again,
-which replaces the value of every key the preset names.
-A machine whose scribe plugin predates the Rust skills needs the plugin updated first.
+`docs/rust-hub.md` describes the setting in place of its statement that scribe ships no Rust skills,
+and `TestApplyPreset` covers the Rust row's skills and the extra config commit.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** langtable
+**Blast radius:** preset
