@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:51:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:51:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## rewrite-part-5
+## T9 rewrite-part-5
 
+- 12-24 14:51 board-write by operator: changed T9 rewrite-part-5: status starting · Seed-Child → draft
 - 12-24 14:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 14:51 board-write by ly:orch: changed T9 rewrite-part-5: parked, because The operator: stop them and park them, 2026-12-24
 - 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
