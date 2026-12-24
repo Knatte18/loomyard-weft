@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-action-stop-and-report.md)
 
-Depends on: [`action-runner`](design-action-runner.md)
-
 Filed from the Sketch `script-entries`.
 
 Takes: The runner, the run record and the settling decision of action-runner, and the board's reading of what waits on an action from action-entry-kind. The task away-for-auto-and-slack has landed: away is now a state of each orch, and the knock-offs of D8 follow it through the existing path with no rule of their own.

@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 09:50 UTC; every age below is as of then.
+Rendered 2026-12-24 09:51 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -66,7 +66,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light | Darn-Write | neve |  | 13h<br>13h | dobby, config, stencil, hibernate, docs |
+| T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light | Darn-Write | neve | `B [2]` | 13h<br>13h | dobby, config, stencil, hibernate, docs |
 
 ### Layer A (1)
 
@@ -116,7 +116,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 19h<br>15h | farm |
+| U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 19h<br>16h | farm |
 
 ### Enhancements (1)
 
