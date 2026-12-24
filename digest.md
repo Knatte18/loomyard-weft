@@ -3,6 +3,16 @@
 The important events of the 24 hours up to 2026-12-24T21:46:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## pilot-comment-contradictions
+
+- 12-24 21:46 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:22 board-write by ly:orch: changed T6 pilot-comment-contradictions: released, status draft → none, because Draft offer of the autonomy module, mail 11359: the body holds no operator hold, and depends_on keeps it waiting on rewrite-part-1 as the operator asked
+- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of pilot-comment-contradictions in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-24 14:09 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:08 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
+- 12-24 14:07 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
+- 12-24 13:59 board-write by ly:orch: created T6 pilot-comment-contradictions (task), because The list stands only in the scratch folder of rewrite-pilot-2 and is lost when its worktree goes (mail #11346)
+
 ## rewrite-check-layout
 
 - 12-24 21:46 run-start by ly:DOBBY: started the run's first pass
@@ -211,15 +221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 13:35 board-write by ly:orch: changed T2 peer-join-once: released, status draft → none, because The operator ordered the release in chat on 2026-12-24; no open task shares its paths
 - 12-24 13:33 board-write by ly:triage: changed T2 peer-join-once: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: note peer-join-once, a bug note alone in its group, becomes a darn task; profile solid for several fixes across the join, the setup script and the farm window
 - 12-24 13:33 board-write by ly:orch: created B1 peer-join-once (note), because Seen while joining Septim on 2026-12-24; the operator objected to linking by hand again
-
-## T6 pilot-comment-contradictions
-
-- 12-24 14:22 board-write by ly:orch: changed T6 pilot-comment-contradictions: released, status draft → none, because Draft offer of the autonomy module, mail 11359: the body holds no operator hold, and depends_on keeps it waiting on rewrite-part-1 as the operator asked
-- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of pilot-comment-contradictions in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:09 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:08 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
-- 12-24 14:07 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
-- 12-24 13:59 board-write by ly:orch: created T6 pilot-comment-contradictions (task), because The list stands only in the scratch folder of rewrite-pilot-2 and is lost when its worktree goes (mail #11346)
 
 ## raw-push-way-forward
 
