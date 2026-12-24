@@ -43,19 +43,19 @@ Six comment parts and two doc parts; one run at a time on each account
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | Sampler-Session | neve | `A [1]` | 8h<br>33m |  |
+| T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | Sampler-Session | neve | `A [1]` | 8h<br>34m |  |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Rewrite the doc files outside docs/overview.md**<br>• Every doc file but the overview on Sonnet in one shot, on account B after rewrite-part-5<br>• `beam: land_notice on` | [`rewrite-docs-2`](design-rewrite-docs-2.md) | sampler |  | 1 |  | 22m<br>3m | docs |
+| T5 | **Rewrite the doc files outside docs/overview.md**<br>• Every doc file but the overview on Sonnet in one shot, on account B after rewrite-part-5<br>• `beam: land_notice on` | [`rewrite-docs-2`](design-rewrite-docs-2.md) | sampler |  | 1 |  | 22m<br>4m | docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T11<br>T1 |  |  | 8h<br>3m | docs |
+| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T11<br>T1 |  |  | 8h<br>0m | docs |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 

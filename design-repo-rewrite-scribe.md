@@ -22,7 +22,7 @@ A part counts as done only once it has landed; everything not named here is left
 | `rewrite-part-2` | `loomcli`, `dobbyengine`, `battencli` and `landingshed` under `internal` | `short`, `long` | landed, `63847f4e8` |
 | `rewrite-part-3` | `shuttleengine`, `shuttlecli`, `reedengine` and `reedcli` under `internal` | `short`, `long` | landed, `224988666` |
 | `rewrite-part-4` | the four fabric packages and six shed packages, listed in its body | `short`, `long` | landed, `152abb974` |
-| `rewrite-part-5` | thirteen packages from `planparser` to `sheddriver`, and the other packages under `internal` from `actioncli` to `loggerconfig`, listed in its body | `short`, `long` | released, not landed |
+| `rewrite-part-5` | thirteen packages from `planparser` to `sheddriver`, and the other packages under `internal` from `actioncli` to `loggerconfig`, listed in its body | `short`, `long` | landed, `d7143edf0` |
 | `rewrite-part-7` | the other packages under `internal` from `loomcore` to `weftname`, `lymnet`, `cmd`, `tools`, `sandbox`, `internal/peercli`, and the Go files of `contracts` | `short`, `long` | released, not landed |
 | Left out | `internal/rewriteengine` and `internal/rewritecli`, which `rewrite-check-layout` changes, and `internal/slackcli` and `internal/stopclass`, which `slack-only-answerable` changes | none | left for this task |
 | Doc files, this task | `docs/overview.md` | `doc` | released, not landed |
