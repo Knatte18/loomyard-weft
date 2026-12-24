@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T21:42:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T21:43:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-part-1
+
+- 12-24 21:43 settle by ly:RELAY: dropped the orch's reply to the forward of question #11432, because the original is settled, moved to the orch or gone
+- 12-24 21:42 settle by ly:RELAY: handed question #11432 on to ly:orch, because the answerer escalated: I hand both questions on, because I am in doubt on each and one verdict covers both. Question 1: neither the board entry nor the decision record says anything about the gate host or about running a call with --host local while the hub's gate_host is farm, so allowing it would grant what they do not state. The `lym gate timed-host-rule` text covers timed calls that are compared, which this call is not. Line 30 of the decision record ("the work itself has no time limit, and no check is skipped to save time") means the 3 tier1 guard tests still have to run, but does not say on which host. Whether septim is back, or the run may go local, needs a view beyond this run's records. Question 2: the record does ask for the report in the change description (line 49, "Put the same in the change description", under "What to report"), but it does not say that the report is entered as a decision in the record, and the report is not a decision that follows from it. Whether to run `lym loom decision add --by parent` with /home/knatte/Code/loomyard-LYMHUB/rewrite-part-1/.scratch/rewrite/mail-closing.md is for the orch.
+- 12-24 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 21:42 settle by ly:RELAY: started an answerer for question #11432 from ly:rewrite-part-1:sampler, because an answerer reads the run's records before its question reaches the orch
+- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:10 board-write by ly:orch: changed T8 rewrite-part-1: body, because The operator, 2026-12-24: up to six leads, and 50 minutes available now
+- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## rewrite-part-4
 
@@ -18,20 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
-
-## rewrite-part-1
-
-- 12-24 21:42 settle by ly:RELAY: handed question #11432 on to ly:orch, because the answerer escalated: I hand both questions on, because I am in doubt on each and one verdict covers both. Question 1: neither the board entry nor the decision record says anything about the gate host or about running a call with --host local while the hub's gate_host is farm, so allowing it would grant what they do not state. The `lym gate timed-host-rule` text covers timed calls that are compared, which this call is not. Line 30 of the decision record ("the work itself has no time limit, and no check is skipped to save time") means the 3 tier1 guard tests still have to run, but does not say on which host. Whether septim is back, or the run may go local, needs a view beyond this run's records. Question 2: the record does ask for the report in the change description (line 49, "Put the same in the change description", under "What to report"), but it does not say that the report is entered as a decision in the record, and the report is not a decision that follows from it. Whether to run `lym loom decision add --by parent` with /home/knatte/Code/loomyard-LYMHUB/rewrite-part-1/.scratch/rewrite/mail-closing.md is for the orch.
-- 12-24 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 21:42 settle by ly:RELAY: started an answerer for question #11432 from ly:rewrite-part-1:sampler, because an answerer reads the run's records before its question reaches the orch
-- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:10 board-write by ly:orch: changed T8 rewrite-part-1: body, because The operator, 2026-12-24: up to six leads, and 50 minutes available now
-- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## T12 rewrite-part-8
 
