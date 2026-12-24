@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:43:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:43:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 rewrite-part-7
+
+- 12-24 14:43 board-write by ly:orch: changed T11 rewrite-part-7: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T11 rewrite-part-7: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T11 rewrite-part-7 (task)
 
 ## T10 rewrite-part-6
 
@@ -38,11 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-24 14:43 board-write by ly:orch: changed T12 rewrite-part-8: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T12 rewrite-part-8 (task)
-
-## T11 rewrite-part-7
-
-- 12-24 14:43 board-write by ly:orch: changed T11 rewrite-part-7: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T11 rewrite-part-7 (task)
 
 ## repo-rewrite-scribe
 
