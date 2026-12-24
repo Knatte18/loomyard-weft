@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:31:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:31:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 approve-rewrite-long
+
+- 12-24 11:31 board-write by ly:orch: created U2 approve-rewrite-long (note), because The pilot asks for an approval its entry leaves to the operator
 
 ## rewrite-trial-rest
 
