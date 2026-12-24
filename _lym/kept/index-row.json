@@ -1,0 +1,16 @@
+{
+  "slug": "fork-git-audit-by-result",
+  "handle": "T1",
+  "title": "Judge a review fork by what changed in the target, not by reading its shell commands",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f76f5019dbba2a368d643c8e1fd0094f786b0e76",
+  "landing_time": "2026-12-24T09:25:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
