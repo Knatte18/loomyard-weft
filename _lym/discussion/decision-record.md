@@ -63,6 +63,12 @@ Decision: A file whose reckoned context passes 100k tokens for a haiku[medium] w
 
 Rationale: The operator's decision in chat on 2026-12-24: when it is known that a file passes the 100k limit, use Sonnet alone, without a reviewer.
 
+### Added after Discussion (parent, 2026-12-24): The long round and the settings are approved, with one Sonnet pass for large files
+
+Decision: The operator approves long and the settings for the whole repository. Ordinary files, short and long: a haiku[medium] writer, then one fresh haiku[medium] reviewer per block, --target 75000 and --rate 3.1. Files that pass 100k tokens at that rate, about 25.8 KB: one sonnet[medium] worker alone, without a reviewer, that takes short and long in one pass over the file. The focus is the writer prompt as it stands. The sampler tries the one pass on one large file that no round has touched, and reports facts lost, peak context and cost beside the estimate for two rounds, before it posts the final settings.
+
+Rationale: The operator's choice in chat on 2026-12-24. One pass reads and rewrites a large file once in place of twice, and the Sonnet worker peaked at 60k tokens in long, so there is room for both.
+
 ## Constraints
 
 ## Auto-mode assumptions
