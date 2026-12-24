@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 14:10 UTC; every age below is as of then.
+Rendered 2026-12-24 14:11 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -58,7 +58,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Refusals still tell a session to run a git push the shell guard refuses**<br>• Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run | [`raw-push-way-forward`](design-raw-push-way-forward.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 5h<br>5h | fabric, batten, landing |
-| T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | starting · Open-IDE | neve |  | 1m<br>0m |  |
+| T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Preflight | neve |  | 1m<br>0m |  |
 
 ### Draft (3)
 
