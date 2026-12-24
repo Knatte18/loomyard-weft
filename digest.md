@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:29:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:29:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 comment-rewrite
+
+- 12-24 22:29 board-write by ly:orch: changed P2 comment-rewrite: body, brief, because The operator, 2026-12-24: split the doc round in two, one part per account
+- 12-24 22:11 board-write by ly:orch: changed P2 comment-rewrite: brief, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
+- 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
+- 12-24 14:59 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator set one rewrite run at a time per account, with the orch lifting each park as an account frees up
+- 12-24 14:56 board-write by ly:orch: created P2 comment-rewrite (project), because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
 
 ## T7 repo-rewrite-scribe
 
@@ -161,13 +169,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
-
-## P2 comment-rewrite
-
-- 12-24 22:11 board-write by ly:orch: changed P2 comment-rewrite: brief, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 14:59 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator set one rewrite run at a time per account, with the orch lifting each park as an account frees up
-- 12-24 14:56 board-write by ly:orch: created P2 comment-rewrite (project), because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
 
 ## T4 wsl-lan-announce
 
