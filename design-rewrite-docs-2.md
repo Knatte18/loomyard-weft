@@ -1,6 +1,6 @@
 # Rewrite the doc files outside docs/overview.md
 
-`rewrite-docs-2` · Task · enhancement, docs · running · Drift-Await
+`rewrite-docs-2` · Task · enhancement, docs · running · Drift-Expect
 
 ## Paths
 
