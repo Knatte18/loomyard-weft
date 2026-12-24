@@ -1,55 +1,63 @@
-# Post to Slack only what the operator can answer in text
+# Keep Slack to operator decisions, ready merges and a silent orch
 
-Slack used to get a post for every kind of wait, also those the orch settles itself and those that need the operator at the machine.
-Now a post means that a text reply settles something.
-The two exceptions are the merge-ready pull request, which is posted as before, and an orch that does not answer at all.
+Most of what reached Slack was something the operator could not act on from there, or something the orch settles on its own.
+Slack now carries what needs the operator's decision and can be answered in text, pull requests ready to merge,
+and word that the orch has stopped answering, which takes a step at the machine.
 
-What changes for each kind of wait:
+## What changes
 
-- **A run's third halt at one row** goes to the orch, which posts only when it cannot settle the halt.
-  Halts of an owner and steps at the machine still outrank it in the settlement table.
-- **An unanswered question of an agent, or a standing stall**, is chased to the orch.
-  Slack gets one post for each silence of the orch: its session is down, or it leaves its mail unread past the bound.
-- **A raddle split waiting for approval** is the orch's to approve.
-  The split-ready knock-off kind is removed.
-- **A step at the machine**, such as a tenter approval or the release of an operator's own action, becomes a user note on the board.
-  It gets no post and no reminder, also when the run stands still until the step is done.
-  A note about an action is closed when the action moves on.
-  The orch reads the open user notes to the operator when they are back.
-- **Reminders** cover only halts posted for a text reply and a pull request in review.
-- **A message sent through Remote Control** no longer ends the operator's away, since its sender is not at the machine.
-  A line typed at the machine still does.
+- **Repeating halts.**
+  A third or later halt at one row goes to the orch, which relays it only when it cannot settle it.
+  Owner halts and `operator-step` halts stay the operator's,
+  and the `pause` and `driver-not-parked` waits stay lym's.
+  On any other repeating halt, lym uses neither its own settle nor the landing re-run.
+- **Stalls and unanswered questions.**
+  They are chased to the orch for as long as they stand, and are no longer posted after the second chase.
+  Slack gets one post per silence of the orch: it has been down or has left mail unread
+  for `beam.halt_chase_min` awake minutes, and a stall has stood that long past its second chase.
+- **Steps at the machine** get a user note on the board, with no post and no reminder.
+  This covers `operator-step` halts, a run waiting at `Sampler-Session`,
+  and a failed action or forgotten draft of a script with `operator_release`.
+  The `Sampler-Session` and action notes close once the run or action moves on.
+- **Raddle splits.**
+  The orch approves them and posts nothing, and the `split ready` knock-off kind is removed.
+- **Remote Control.**
+  A message sent through it no longer ends the operator's away; a line typed at the machine still does.
 
-The role texts, stencils, glossary, overview and the two `PATTERN` files for the relay and the action scripts say the same.
+The orch role files and autonomy instructions state the same rules.
 
 ## Design decisions
 
-- An orch that reads its mail but settles nothing is chased and never posted for.
-  Only the orch can judge whether a text reply would settle such a stall, so it writes that post itself.
-- The silence reading uses a new creel verb, `unread-since`.
-  A creel daemon from before this change refuses the verb.
-  The reading then fails, and no silence is posted until that daemon is replaced.
-- Claude Code marks a Remote Control message in the session's transcript with `promptSource` "queued" and `queueSkipSlashCommands` true.
-  Both are needed: a line queued at the machine has the first alone, and a prompt Claude Code submits itself can have the second.
-- It is not known whether the transcript always holds the message when the prompt hook runs, so the hook works either way.
-  A prompt that is not there yet is remembered in the away record, and settled at the turn's end or at the next prompt.
-  When that ends the away at a turn's end, the orch is told by mail.
-- When the mark cannot be read, the prompt ends the away, as before.
-  The lookup is skipped when `CLAUDE_CODE_BRIDGE_SESSION_ID` is unset.
-
-## Tests
-
-- `promptorigin_test.go` with `TestPromptOrigin` covers which transcript entries mark a message as sent through Remote Control.
-  No test of `claudeengine` covered where a prompt came from.
-- `promptorigin_contract_test.go` with `TestPromptOrigin_Contract` checks the same mark against real transcripts.
-- `TestSettle_GivesARepeatingStopToTheOrch` replaces `TestSettle_ReadsOperatorThenLymThenOrch`, whose order no longer holds.
-- The expectations of the removed posts and reminders are rewritten to the user notes and to the single post for a silent orch.
+- **A silent orch is read from creel.**
+  The new `unread-since` verb answers when the oldest mail a strand has not read was sent.
+  An orch that reads its chases and leaves a stall standing is chased on, and nothing is posted.
+- **The dobby also takes up `operator-step` halts.**
+  `Relay.HoldOperatorStep` runs on each probe tick, so a hand-back that never reached the relay still holds the run
+  and files the note.
+- **A prompt's origin comes from the session's transcript**, since the hook input does not name it.
+  A `queued` entry with `queueSkipSlashCommands` true is Remote Control.
+  Both fields are Claude Code's own and undocumented; a prompt without the mark, or an unreadable transcript,
+  counts as typed at the machine.
+- **A prompt the transcript does not hold yet leaves away on** and is decided at the turn's end or the next prompt,
+  from the orch's pane alone.
+  A Slack message written meanwhile keeps the operator away.
 
 ## To check by hand
 
-`TestPromptOrigin_Contract` was not run, since it needs two messages sent by hand to a session with Remote Control connected.
-Send `origin contract: remote` from another device, type `origin contract: machine` at the machine, and then run the test.
-Run it again after an update of Claude Code, whose own fields the mark is.
+- The `halt_chase_min` comment in `internal/dobbyengine/template.yaml` tells the operator when a stall is posted.
+  Check it against `internal/dobbyengine/orchsilence.go`.
+- An `operator-step` halt whose hand-back never arrives still gets its hold and user note.
+  Check `knockOffRun` in `internal/dobbyengine/knockoff.go` and `HoldOperatorStep` in `internal/relayengine/held.go`.
+- A run waiting at `Sampler-Session` gets a user note in place of a reminder.
+  Check the note's filing and close in `internal/dobbyengine/rownote.go`.
+- A Slack message written while a prompt is still undecided keeps the operator away past the turn's end.
+  Check `WriteAway` in `internal/slackengine/away.go`
+  and `awayOnOperatorMessage` in `internal/slackengine/inbound.go`.
+- `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` in `cmd/lym` was not run.
+  Run that test in `./cmd/lym`.
+- `TestPromptOrigin_Contract` in `internal/shuttleengine/claudeengine` is run by hand only and was not run.
+  First send `origin contract: remote` from another device to a session with Remote Control connected,
+  and type `origin contract: machine` at the machine.
 
 ## Merge danger
 
