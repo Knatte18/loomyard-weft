@@ -42,4 +42,15 @@ A change that something else than a fork makes during the round, such as lym's o
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - any-scratch-path-counts-as-throwaway-repo (class design, severity MEDIUM, open in rounds 1)
+  - first-violation-hides-push-or-ref-change (class design, severity MEDIUM, open in rounds 1)
+  - heredoc-text-push-halts-round (class design, severity MEDIUM, open in rounds 1)
+  - one-failed-read-discards-whole-mark (class design, severity MEDIUM, open in rounds 1)
+  - push-behind-wrapper-or-shell-silent (class design, severity MEDIUM, open in rounds 1)
+  - ref-written-through-variable-or-mirror-only-warns (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
