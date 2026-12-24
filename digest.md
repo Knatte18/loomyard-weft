@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:13:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:13:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 board-actions
+
+- 12-24 11:13 board-write by ly:orch: removed P2 board-actions, because All four tasks of the project have landed: 62668cacc, a6ede8661, 0901d98a3 and 6c1d6be77; the project has no member left
 
 ## action-landing-holds
 
