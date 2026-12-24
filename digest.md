@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:21:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:21:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-machines
@@ -436,6 +436,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 22:21 board-write by operator: changed T7 repo-rewrite-scribe: depends_on; changed T9 rewrite-part-5: depends_on; removed T3 rewrite-part-4
 - 12-24 22:18 board-write by operator: changed T7 repo-rewrite-scribe: depends_on; removed T5 rewrite-check-layout; removed T13 draft-after-start
 - 12-24 22:13 settle by ly:triage: the triage agent settled its line: tasks made: `slack-only-answerable` (`slack-only-answerable`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `slack-only-answerable`, because slack-only-answerable (listed as E4) is no longer a note: it is already the released darn task T1, profile solid, so I made no write on it.
 - 12-24 22:13 settle by ly:AUTONOMY: started the triage agent ly:triage over slack-only-answerable, because the note-to-task row gives the module the line's notes
