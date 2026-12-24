@@ -1,40 +1,38 @@
-# Refuse a draft on an entry whose run has started
+# Refuse a draft on a board entry whose run has started
 
-Setting a task to `draft` with `lym board set-status` could answer `ok` while the task's run was being started.
-The start read the entry's status once, then spent seconds pulling the board, and wrote its run status over the draft.
-The run went on, although the caller had been told that the task was held back.
+Setting a task back to `draft` could answer `{"ok":true}` while its run was already starting.
+The board held no run status yet, and the run then wrote its own status over the draft and went on.
 
-Now one of two things happens:
+A batten start now claims its board entry with `starting · Worktree-Create` as it seeds the run's status,
+before it makes a worktree.
+A task set to `draft` before that claim stays a draft: the start gives way with no run status and no pair,
+and names the release and `lym batten run <slug>`.
 
-- **The draft comes first.**
-  A fresh start claims its board entry with `starting · Worktree-Create` as it seeds its status, before it makes a worktree.
-  The claim judges and writes the entry under one hold of the board's write lock.
-  When it finds a draft task it writes nothing, and the start gives way with a refusal that names the release.
-- **The claim comes first.**
-  The entry then has a run status, and the board refuses to set it to `draft`.
-  The refusal names `lym tender pause <slug> --hold "<reason>"` to hold the run and `lym batten cancel <slug>` to end it.
-  It covers `set-status`, an upsert, a merge's `set_status` and an empty status, which reads as a draft.
+After the claim, setting the entry to `draft` is refused, whether by `lym board set-status`, an upsert or a merge.
+The refusal is a `*boardengine.RunDraftError`, which matches `ErrRunLocked`,
+and names `lym tender pause <slug> --hold` and `lym batten cancel <slug>`.
+For a done entry whose run has not ended, it says to let the run finish instead.
 
 ## Design decisions
 
-- The refusal judges writes made for a user.
-  `Board.SetStatus` and `Board.SetRunStatus`, which the code calls itself, still write a draft over a run status, since a cancel and a teardown end a run that way.
-- The refusal covers every entry with a run status, a beam project included.
-  The claim gives way only to a draft task: a beam's cancel leaves its project a draft, and `lym beam create` starts it again from there.
-- A failed claim now refuses the start.
-  Before, a failed first status write only warned, and a run could go on with no status on the board.
-- A start that gives way leaves its seed, as other refusals at that point do.
-  The dobby reports it to the orch once, as it reports any refused start.
-- The claim judges the local board.
-  A draft that another machine sets while a run starts here is still settled by the replay between the two boards, which this change leaves alone.
-- The functions that seed a fresh start move from `internal/battencli/arm.go` to `seedstatus.go`, since `arm.go` is over the length cap and may only shrink.
+- A run status on the entry is not the only sign of a run.
+  Through the new `Config.RunUnfinished` seam, `internal/hubboard` also reads the run's status file in the prime worktree,
+  so a cleared or replaced status does not lift the refusal.
+  A status file that does not read counts as a run.
+- That file is read without the status lock: a run holds that lock while it takes the board's write lock.
+- `Board.SetStatus` and the run-status writes are exempt, so a cancel can still leave its entry a draft.
+  A new caller that writes a status for a user must use another board method.
+- The claim at start, `Board.ClaimRunStart`, writes the local board only.
+  The Worktree-Create row claims again after pulling the board, and refuses the row if the pulled entry is a draft.
+  A status write at that row, such as a halt, also leaves a draft task a draft.
 
-## Not run by hand
+## Not run
 
-The race was not replayed against a live dobby.
-The tests drive each side of it on its own: the start's hooks over a stubbed claim, and the board's claim and refusal over a real board file.
+`TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` in `cmd/lym`, whose ratchet entry for
+`internal/battencli/arm.go` this change lowers, has not been run.
+Run it with `go test ./cmd/lym -run '^TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet$'`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** starts
+**Blast radius:** board
