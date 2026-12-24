@@ -1,6 +1,6 @@
 # Join Neve and Septim with lym peer join so the farm runs again
 
-`farm-peer-join` · Note · user, farm
+`farm-peer-join` · Note · user, farm · done
 
 ## Why
 
