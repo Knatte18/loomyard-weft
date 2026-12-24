@@ -124,6 +124,15 @@ None.
 
 - Whether multicast passes on the operator's own networks was not tried; `--ssh` is the way when it does not.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - discovery-rule-text-contradicts-relay-learning (class consistency, severity MEDIUM, open in rounds 1)
+  - farmwire-doc-omits-relay-frames (class consistency, severity MEDIUM, open in rounds 1)
+  - forged-announcements-crowd-out-real-machines (class design, severity MEDIUM, open in rounds 1)
+  - two-relays-replace-each-others-links (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D17: the same flow finds the other service by its announcement, lists it as not linked, and links only after the join by name.
