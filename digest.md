@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:22:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:22:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 pilot-comment-contradictions
@@ -746,6 +746,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 14:22 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 14:21 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-24 14:00 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T32 rust-preset-skills; removed T9 gate-no-go-package
 - 12-24 13:51 board-write by ly:orch: changed P1 peer-machines: status none → none; changed T4 wsl-lan-announce: released, status draft → none, because Draft offer 83c2ce3a6c1d (mail #11342): the one draft member wsl-lan-announce holds no operator hold, no wait on a machine and no feature label; it already waits on peer-join-once, the only task it overlaps
