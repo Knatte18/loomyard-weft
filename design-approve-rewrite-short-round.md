@@ -1,6 +1,6 @@
 # Approve the short round of the comment rewrite pilot
 
-`approve-rewrite-short-round` · Note · user, stencil
+`approve-rewrite-short-round` · Note · user, stencil · done
 
 The `rewrite-trial-rest` pilot has run its three tries of the `short` round and starts `long` only once you approve `short`.
 
