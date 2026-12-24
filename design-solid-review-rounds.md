@@ -1,6 +1,6 @@
 # Give profile solid two Code-Review rounds on darn and sampler, and wide three
 
-`solid-review-rounds` · Task · enhancement, config, loom · starting · Worktree-Create
+`solid-review-rounds` · Task · enhancement, config, loom · starting · Seed-Child
 
 ## Operator decision (2026-12-25)
 
