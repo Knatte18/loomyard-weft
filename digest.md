@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:22:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:22:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T1 rewrite-block-reviewer
-
-- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: released, status draft → none, because triage release of the darn task made from note rewrite-block-reviewer; no feature label and no operator hold
-- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note rewrite-block-reviewer: an enhancement becomes a darn task; solid as the change spans stencils, the coordinator spec and the rewrite engine
-- 12-24 11:17 board-write by ly:orch: created E2 rewrite-block-reviewer (note), because The operator approved the writer and reviewer pair for the short round, and the whole-repository rewrite needs it in lym rewrite
 
 ## rewrite-trial-rest
 
+- 12-24 11:22 settle by ly:RELAY: started an answerer for question #11294 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
 - 12-24 11:17 settle by ly:RELAY: relayed ly:orch's answer to question #11282 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
 - 12-24 11:17 settle by ly:orch: decision add: The short round is approved with try 3, because The operator asked for the variant of two Haikus, one that does the work and one that reviews, and on 2026-12-24, asked to approve try 3, told the orch to pass that on. Try 3 is the only try that kept the program names and ended without a false claim.
 - 12-24 11:05 knock-off by ly:DOBBY: knock-off rewrite-trial-rest question-11282: the question #11282 from ly:rewrite-trial-rest:sampler is unanswered for 31 minutes; nothing settled it since its chase fell due at 2026-12-24T10:44:29Z; way forward: reply here with how to settle it
@@ -23,6 +18,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
 - 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
+
+## T1 rewrite-block-reviewer
+
+- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: released, status draft → none, because triage release of the darn task made from note rewrite-block-reviewer; no feature label and no operator hold
+- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note rewrite-block-reviewer: an enhancement becomes a darn task; solid as the change spans stencils, the coordinator spec and the rewrite engine
+- 12-24 11:17 board-write by ly:orch: created E2 rewrite-block-reviewer (note), because The operator approved the writer and reviewer pair for the short round, and the whole-repository rewrite needs it in lym rewrite
 
 ## U2 approve-rewrite-short-round
 
