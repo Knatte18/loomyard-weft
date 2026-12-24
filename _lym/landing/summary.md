@@ -1,40 +1,38 @@
-# Refuse git push in the sessions of a run
+# Refuse raw git push by default in lym's agent sessions
 
-lym's own push paths refuse a code commit that adds a secret file, but an agent's raw `git push` passed no such check, and both edit directives allowed it.
-The shell guard now refuses `git push` in the sessions lym launches, and the edit directives tell an agent to commit and leave the push to lym.
+lym's own push paths refuse a code commit that adds a secret file, but a raw `git push` passes no such check.
+The edit directives of both engines allowed agents to run it, so in a public repository a secret could be out before any review.
+
+The edit directives now tell agents to commit and never push, since lym pushes the commits of a run.
+A new `push` shell guard row in `internal/shellguard` refuses the command on both the `claude` and `codex` engines,
+in every session lym launches bar the exempt ones below.
+No git hook is installed, and the operator's own shell is unaffected.
 
 ## Design decisions
 
-- A new `push` row in `internal/shellguard` (`push.go`) refuses the command on both engines.
-  Its text says that lym pushes the commits by itself, after it checks them for secret files.
-- The refusal is on by default, so a new run role cannot forget it.
-  A launch spec opts out with the new `AllowPush` field.
-  Only two set it: the orchestrator, which pushes its own branch by hand, and `lym shuttle run`,
-  whose hand-written prompt may run in a worktree lym never pushes.
-- The operator's own shell is untouched, and no git hook is installed.
-- The push reading moved out of the `publish` row, which now covers `gh` alone.
-  Sessions with that row get the `push` row too, so they still cannot push.
-  The new row also reads a quoted value after `-c` or `-C`, as in `git -c "user.name=a b" push`, which the old reading missed.
-- The row reads the command text and cannot tell where a push goes, so it also refuses a push between two throwaway repositories.
-  The review forks' instructions now point to `git fetch` instead.
-- It is a guardrail, not a barrier: a script file, a git alias or `eval` still passes.
-- One role had a raw push of its own: the driver guide deleted a stranded remote code branch with `git push --delete`.
-  It now uses `lym fabric cleanup --remote`, with `--apply` only when the report would delete that branch and nothing else.
-  Otherwise the driver escalates, so some cases it used to repair now reach the operator.
-  No other role needed a push, so no new lym verb is added.
-- `git push` with any flags is now a denied form in the scan that keeps refusals, stencils and specs from offering denied commands.
-  It replaces the two forced forms, so `git push --force-with-lease` is caught as well.
+- The guard is on by default, and a launch spec leaves it out with `Spec.AllowPush`.
+  The orch sets it, and `lym shuttle run` sets it only when the operator's own shell or an orch starts the run, as decided by `callerMayPush`.
+- The row covers every launch without `AllowPush`, including interactive sessions and ones outside a run.
+  A commit made outside a run may stay unpushed, so agents are told to name it to the operator.
+- The guard refuses a push to any destination, so review forks now use `git fetch` between throwaway repositories.
+- The `push` row takes over the push refusal from the publish row, which now covers only `gh`.
+- The driver guide no longer deletes a remote branch with raw git.
+  It uses `lym fabric cleanup --remote`, and a hand delete on a remote goes to the operator.
+- The closed list of denied forms now holds `git push` with any flags, `--force-with-lease` included.
+- The push row is a guardrail, not a barrier: a script file, a git alias, `eval` or `git send-pack` passes it.
 
-## Tests
+## To check by hand
 
-No new top-level test function or test file.
-New rows cover the push pattern in `rows_integration_test.go`, and the `AllowPush` exemption in both engines' `manifest_test.go` and in the Codex engine's `guards_test.go` and `prepare_test.go`.
-`start_test.go` asserts the orchestrator's exemption.
-
-To check by hand: `git push` is refused in a run's live session and works in the orchestrator's.
-Neither was tried in a live session.
+- Not run in a live session: a commit with a heredoc message followed by `git push` on a later line is refused
+  (`internal/shellguard/push.go`).
+- Check that `callerMayPush` (`internal/shuttlecli/run.go`), which goes by the calling strand's name,
+  exempts only the callers you want.
+- Some refusals and ways forward still name a raw `git push`, which a session with the push row is refused.
+  They are not changed here.
+  Examples are in `internal/fabriccore/failedpush.go` (`PushStep` for a prime's code branch, `RewoundWayForward`)
+  and `internal/battencli/readoptstop.go`; search `internal/` for the rest.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** hub
+**Blast radius:** shellguard
