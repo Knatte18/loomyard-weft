@@ -369,26 +369,34 @@
     },
     {
       "id": 3315,
-      "handle": "E2",
+      "handle": "T1",
       "slug": "rewrite-block-reviewer",
       "title": "Give each block of lym rewrite a fresh Haiku reviewer after its worker",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "stencil"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "rewrite-trial-rest"
       ],
       "touches": [
-        "contracts/stencils/rewrite"
+        "contracts/stencils/rewrite",
+        "contracts/stencils/stencils.go",
+        "contracts/specs/rewrite-coordinator-spec.md",
+        "internal/rewriteengine",
+        "internal/rewritecli",
+        "docs/overview.md"
       ],
       "isolated": false,
       "brief": "The rewrite instructions know one worker per block; the pilot showed a second reader puts back lost facts",
       "body": "The rewrite instructions of `lym rewrite` know one worker per block.\nThe pilot `rewrite-trial-rest` showed that a second, fresh reader per block puts back facts the worker lost,\nand that this helps more than a longer prompt or a higher effort.\n\n## What to change\n\n- After a worker finishes a block, a fresh `haiku[medium]` reviewer reads the block's diff and files and puts back lost facts.\n  It changes nothing else.\n- The worker stays `haiku[medium]`.\n- `lym rewrite check` runs on the block after the reviewer, so that it judges the final text.\n- The coordinator text starts the reviewer and counts its tokens beside the worker's.\n\n## Where the prompts come from\n\nTake the worker's and the reviewer's prompts as the pilot last used them, from its committed records or its report.\nThe reviewer's prompt holds two rules the pilot added after its `short` round:\n\n- A vague name counts as a loss only for outside programs, commands and the standard library.\n- A fact is lost also when another function states it.\n\nThe worker's template is `contracts/stencils/rewrite/rewrite-template-worker.md`.\n",
+      "status": "draft",
       "created": "2026-12-24T11:17:58Z",
-      "revised": "2026-12-24T11:17:58Z"
+      "revised": "2026-12-24T11:18:30Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",

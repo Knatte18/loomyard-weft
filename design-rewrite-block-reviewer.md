@@ -1,6 +1,6 @@
 # Give each block of lym rewrite a fresh Haiku reviewer after its worker
 
-`rewrite-block-reviewer` · Note · enhancement, stencil
+`rewrite-block-reviewer` · Task · enhancement, stencil · draft
 
 Depends on: [`rewrite-trial-rest`](design-rewrite-trial-rest.md)
 
