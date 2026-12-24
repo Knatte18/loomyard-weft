@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:33:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:35:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 peer-join-once
 
+- 12-24 13:35 board-write by ly:orch: changed T2 peer-join-once: released, status draft → none, because The operator ordered the release in chat on 2026-12-24; no open task shares its paths
 - 12-24 13:33 board-write by ly:triage: changed T2 peer-join-once: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: note peer-join-once, a bug note alone in its group, becomes a darn task; profile solid for several fixes across the join, the setup script and the farm window
 - 12-24 13:33 board-write by ly:orch: created B1 peer-join-once (note), because Seen while joining Septim on 2026-12-24; the operator objected to linking by hand again
 
