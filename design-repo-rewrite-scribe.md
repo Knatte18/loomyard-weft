@@ -1,6 +1,6 @@
 # Rewrite docs/overview.md and the comments of the last four packages
 
-`repo-rewrite-scribe` · Task · enhancement, docs · running · Record-Write
+`repo-rewrite-scribe` · Task · enhancement, docs · running · Drift-Baseline
 
 ## Operator decision (2026-12-24)
 
