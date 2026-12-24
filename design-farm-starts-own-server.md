@@ -1,6 +1,6 @@
 # A farm starts and updates its own farm server, and senders stop deploying to it
 
-`farm-starts-own-server` · Task · feature, farm, gate, deploy, docs, pattern · running · Drift-Baseline
+`farm-starts-own-server` · Task · feature, farm, gate, deploy, docs, pattern · running · Drift-Await
 
 Decision record: [Sketch](decision-farm-starts-own-server.md)
 
