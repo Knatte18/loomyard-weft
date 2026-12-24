@@ -1,6 +1,6 @@
 # Fix four small faults the comment rewrite turned up
 
-`rewrite-found-bugs` · Task · bug, dobby, config, arbiter · running · Drift-Baseline
+`rewrite-found-bugs` · Task · bug, dobby, config, arbiter · running · Drift-Await
 
 ## Goal
 
