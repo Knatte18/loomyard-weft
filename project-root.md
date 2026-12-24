@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-24 14:42 UTC; every age below is as of then.
+Rendered 2026-12-24 14:43 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -28,7 +28,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` **Rewrite the comments of the repository, part 2: loom, dobby, batten and landing**<br>• Every comment on Sonnet, each changed one read against the code; part 2 of 8<br>• `sampler: code_review false` | [`rewrite-part-2`](design-rewrite-part-2.md) | sampler |  |  |  | 0m<br>0m |  |
-| T2 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`rewrite-part-3`](design-rewrite-part-3.md) | sampler |  |  |  | 0m<br>0m |  |
+| T2 | `draft` **Rewrite the comments of the repository, part 3: shuttle and reed**<br>• Every comment on Sonnet, each changed one read against the code; part 3 of 8<br>• `sampler: code_review false` | [`rewrite-part-3`](design-rewrite-part-3.md) | sampler |  |  |  | 0m<br>0m |  |
 | T3 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`rewrite-part-4`](design-rewrite-part-4.md) | sampler |  |  |  | 0m<br>0m |  |
 | T7 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T8<br>T4<br>T5<br>T6 |  |  | 36m<br>13m | docs |
 | T9 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler |  |  |  | 0m<br>0m |  |
