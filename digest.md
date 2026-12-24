@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:19:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:19:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 rewrite-block-reviewer
@@ -725,6 +725,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 11:19 settle by ly:triage: the triage agent settled its line: tasks made: `rewrite-block-reviewer` (`rewrite-block-reviewer`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `rewrite-block-reviewer`, because Made rewrite-block-reviewer (T1) a darn task of profile solid and released it, waiting on the running rewrite-trial-rest; solid because the change spans stencils, the coordinator spec and the rewrite engine.
 - 12-24 11:19 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11292, because its forward has no entry in the relay record
 - 12-24 11:18 settle by ly:AUTONOMY: started the triage agent ly:triage over rewrite-block-reviewer, because the note-to-task row gives the module the line's notes
 - 12-24 11:13 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
