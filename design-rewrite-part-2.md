@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 2: loom, dobby, batten and landing
 
-`rewrite-part-2` · Task · enhancement · running · Record-Write
+`rewrite-part-2` · Task · enhancement · running · Drift-Baseline
 
 ## Paths
 
