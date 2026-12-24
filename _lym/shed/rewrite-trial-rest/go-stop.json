@@ -1,0 +1,15 @@
+{
+  "stop": {
+    "id": "20261224T120509.011285289Z-1",
+    "stop_key": {
+      "current_producer": "Finalize",
+      "history_length": 12,
+      "state": "blocked"
+    },
+    "history_index": 11,
+    "class": "landing",
+    "facts": {}
+  },
+  "open": false,
+  "opened": 1
+}
