@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:44:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:44:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 rewrite-part-6
+
+- 12-24 14:44 board-write by ly:orch: changed T10 rewrite-part-6: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
+- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T10 rewrite-part-6 (task)
 
 ## T9 rewrite-part-5
 
@@ -41,13 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
-
-## rewrite-part-6
-
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T10 rewrite-part-6 (task)
 
 ## T4 wsl-lan-announce
 
@@ -779,10 +780,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:53 board-write by ly:orch: changed T36 rewrite-file-finish: parked, because The operator said on 2026-12-23 that the tool became far too large and its tests overblown
 - 12-23 14:50 board-write by ly:orch: changed T36 rewrite-file-finish: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
 - 12-23 14:49 board-write by ly:orch: changed T36 rewrite-file-finish: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
-
-## T7 repo-rewrite
-
-- 12-23 14:44 board-write by operator: removed T7 repo-rewrite
 
 ## Events with no entry
 
