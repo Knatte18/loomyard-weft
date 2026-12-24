@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 20h<br>17h | farm |
-| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 1m<br>1m | stencil |
+| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 2m<br>2m | stencil |
 
 ## Enhancements (2)
 

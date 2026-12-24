@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T29 | **A farm starts and updates its own farm server, and senders stop deploying to it** | [`farm-starts-own-server`](design-farm-starts-own-server.md)<br>[Sketch](decision-farm-starts-own-server.md) | darn · light | Code-Bouncer | neve | `A [1]` | 20h<br>18h | farm, gate, deploy, docs, pattern |
+| T29 | **A farm starts and updates its own farm server, and senders stop deploying to it** | [`farm-starts-own-server`](design-farm-starts-own-server.md)<br>[Sketch](decision-farm-starts-own-server.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 20h<br>18h | farm, gate, deploy, docs, pattern |
 
 ### Layer A (1)
 
@@ -98,7 +98,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 20h<br>17h | farm |
-| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 1m<br>1m | stencil |
+| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 2m<br>2m | stencil |
 
 ### Enhancements (2)
 
