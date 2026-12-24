@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:14:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:19:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## rewrite-pilot-2
+## T1 rewrite-pilot-2
 
+- 12-24 13:19 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator wrote in chat on 2026-12-24: T1: Parker
 - 12-24 13:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-24 13:02 board-write by ly:orch: changed T1 rewrite-pilot-2: body, brief, title, touches, because The operator asked on 2026-12-24 for a larger second pilot, big enough to need Sonnet and to run parallel workers, before the whole rewrite
 - 12-24 13:02 board-write by ly:orch: created T1 rewrite-pilot-2 (task)
