@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:43:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:43:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 rewrite-part-4
+
+- 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
 
 ## T2 rewrite-part-3
 
@@ -35,11 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
-
-## T3 rewrite-part-4
-
-- 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
 
 ## repo-rewrite-scribe
 
@@ -770,8 +771,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T7 repo-rewrite
 
 - 12-23 14:44 board-write by operator: removed T7 repo-rewrite
-- 12-23 14:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:43 board-write by operator: changed T7 repo-rewrite: status running · Raddle-File → done
 
 ## Events with no entry
 
