@@ -1,0 +1,8 @@
+---
+round: 2
+focus:
+  - "internal/shellguard/push.go (pushCommandPattern) and internal/shellguard/llmcredit.go (afterClosedHeredocsPattern, commitCommandPattern): which ordinary forms of a git push does the push row refuse or let through, including a push on a line after a closed heredoc, and do the push rows of TestRows_PatternsDenyAndAllow in internal/shellguard/rows_integration_test.go prove it, a heredoc body that only mentions the command included?"
+  - "internal/shuttlecli/run.go and internal/shuttlecli/cli.go (the AllowPush set by lym shuttle run): which callers get a session that may push raw, set against the board entry's exemption of the orch and the operator's own shell, and do the verb's Long help, pattern/PATTERN-fabric-boundary.md, the AllowPush comment in internal/shuttleengine/spec.go and the tests in internal/shuttlecli/cli_test.go say and check the same rule?"
+  - "contracts/stencils/shed/shed-template-driver-guide.md (the stranded remote code branch step, lym fabric cleanup --remote) and internal/fabricengine/destroy.go (checkUnlandedRemoteTip's kept reason, which names a git push --delete): can the driver follow both without running a command its guard refuses?"
+  - "internal/shellguard/push.go (steerPushDeny), contracts/stencils/engine/claude/edit-directive.md and contracts/stencils/engine/codex/edit-directive.md: is what they say about lym pushing commits true for every session that reads it, an operator's agent committing on the prime's code branch included (internal/operatoragent/spec.go, internal/fabriccore/failedpush.go, internal/runpusher/doc.go)?"
+---

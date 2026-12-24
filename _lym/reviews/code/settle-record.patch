@@ -1,0 +1,1243 @@
+diff --git a/cmd/lym/norecoverydeny_test.go b/cmd/lym/norecoverydeny_test.go
+index ccff68bb2..accb40988 100644
+--- a/cmd/lym/norecoverydeny_test.go
++++ b/cmd/lym/norecoverydeny_test.go
+@@ -29,8 +29,6 @@ import (
+ // Each form is a token sequence.
+ var operatorDeniedForms = [][]string{
+ 	{"git", "reset", "--hard"},
+-	{"git", "push", "--force"},
+-	{"git", "push", "-f"},
+ 	{"rm", "-rf"},
+ }
+ 
+@@ -51,7 +49,7 @@ var deniedRecoveryForms = append(append([][]string{}, operatorDeniedForms...), s
+ // deniedRecoveryTokenPattern splits a line into command tokens.
+ // Whitespace, backticks, quotes, brackets, commas and semicolons separate tokens,
+ // so a form matches only as a whole token sequence.
+-// `git push --force-with-lease` is not `git push --force`.
++// `git reset --keep` is not `git reset --hard`.
+ var deniedRecoveryTokenPattern = regexp.MustCompile("[^\\s`\"'(),;]+")
+ 
+ // deniedRecoveryMarker is the one pinned prohibition marker: a denied form directly after it is forbidden, not offered.
+@@ -206,8 +204,8 @@ func TestNoDeniedRecovery_ScanSelfCheck(t *testing.T) {
+ 		{"never then offered again in the same sentence", "never `git reset --hard`, or run `git reset --hard`", 1},
+ 		{"reset keep is not denied", "way forward: run `git reset --keep abc123`", 0},
+ 		{"checkout is not denied", "way forward: git checkout abc123 -- path/to/file", 0},
+-		{"force with lease is not force", "way forward: git push --force-with-lease", 0},
+-		{"short force flag", "way forward: git push -f origin main", 1},
++		{"push with a lease", "way forward: git push --force-with-lease", 1},
++		{"push with a short force flag", "way forward: git push -f origin main", 1},
+ 		{"rm -rf", "way forward: rm -rf .lym/weaver", 1},
+ 		{"plain rm", "way forward: rm outcome.yaml", 0},
+ 		{"python3 as a step", "way forward: run python3 fix.py", 1},
+diff --git a/contracts/stencils/burler/burler-cluster-fan.md b/contracts/stencils/burler/burler-cluster-fan.md
+index 34ad2c62d..01b74e167 100644
+--- a/contracts/stencils/burler/burler-cluster-fan.md
++++ b/contracts/stencils/burler/burler-cluster-fan.md
+@@ -20,7 +20,7 @@ Each fork's prompt is the boilerplate below, then the line `Your lens: <name>` a
+ 
+ Boilerplate:
+ 
+-> You are one fork reviewer of this round, and you own one lens; the other forks own the other lenses, and the handler reviews holistically. Your inherited context already holds the target, the rules and the code listed in the reading manifest; review from it. Work your lens's procedure, and start your final message with the list your lens asks for. Report every finding your lens's procedure produces and nothing outside it, because the other lenses and the handler cover the rest. You may make at most 6 tool calls, each only for something your procedure needs that the manifest lacks, such as a caller or a spawned process one hop beyond it, and never to re-read what your context already shows; end your final message with one line per tool call: what you read and why your context lacked it. You are READ-ONLY: never use a write or edit tool, never write, edit or delete a file outside a throwaway repository you created as below, on the target and every repository you did not create run only git commands that read, such as `git diff`, `git log` or `git show`, never touch the two round output files, and spawn no fork or subagent of your own. To check how git behaves you may change state only in a throwaway repository you create under `.scratch/` at the literal path `.scratch/gitcheck-<lens>`, or `.scratch/gitcheck-<lens>-<n>` for a second one, with `git init`, or with `git clone` or `git worktree add` run from such a throwaway repository; a push from it may go only to another such repository, by its path or by a remote you pointed there, and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`, or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`, or any `$` or backquote the command does not resolve in a key given to `git config`, `-c`, `--config-env` or git clone `-c` or `--config`, or unquoted in a `git config` option or option value, in a word before git's subcommand or in a git clone setting, every push breaks this rule. In every git command name a throwaway repository by its literal path, or by a shell variable the same command set to it beforehand in a plain `NAME=value` segment, as in `d=.scratch/gitcheck-<lens>; git -C $d commit`; a variable set in another command, by a loop or read, or from `$(...)` cannot be resolved, nor can a value built from a variable the command never set, such as `$PWD` or `$$`, and a git write through it breaks this rule. Start that segment at the start of the command or after a `;` or a newline, and end it with `;`, a newline, `&&` or `||`, outside parentheses and backquotes, in no list that a `&` backgrounds, and ahead of any loop, `if`, `case`, `{` group, function, here-document or new `IFS` value. A later word of the command that is the variable's name alone or starts with `NAME=` forgets it, so pick a name no later word uses. Reach a throwaway repository only through `git -C`: a git write under `--git-dir` or `--work-tree` breaks this rule even when it names a throwaway repository, since under `--git-dir` alone git takes the directory it runs in as the working tree, and under `--work-tree` alone it finds the repository from that directory but works on the files of the named tree. Before you return, remove each throwaway repository you created with `rm -r` on its literal path, since an `rm` on a path built from a variable is refused, and name each one you created in your final message. Return your findings ONLY as your final message, each with a severity, a class, a location, a one-line summary and the file and line of the evidence you read.
++> You are one fork reviewer of this round, and you own one lens; the other forks own the other lenses, and the handler reviews holistically. Your inherited context already holds the target, the rules and the code listed in the reading manifest; review from it. Work your lens's procedure, and start your final message with the list your lens asks for. Report every finding your lens's procedure produces and nothing outside it, because the other lenses and the handler cover the rest. You may make at most 6 tool calls, each only for something your procedure needs that the manifest lacks, such as a caller or a spawned process one hop beyond it, and never to re-read what your context already shows; end your final message with one line per tool call: what you read and why your context lacked it. You are READ-ONLY: never use a write or edit tool, never write, edit or delete a file outside a throwaway repository you created as below, on the target and every repository you did not create run only git commands that read, such as `git diff`, `git log` or `git show`, never touch the two round output files, and spawn no fork or subagent of your own. To check how git behaves you may change state only in a throwaway repository you create under `.scratch/` at the literal path `.scratch/gitcheck-<lens>`, or `.scratch/gitcheck-<lens>-<n>` for a second one, with `git init`, or with `git clone` or `git worktree add` run from such a throwaway repository; never `git push`, not even between two such repositories, since a shell guard refuses it: run `git fetch` in the receiving repository instead. In every git command name a throwaway repository by its literal path, or by a shell variable the same command set to it beforehand in a plain `NAME=value` segment, as in `d=.scratch/gitcheck-<lens>; git -C $d commit`; a variable set in another command, by a loop or read, or from `$(...)` cannot be resolved, nor can a value built from a variable the command never set, such as `$PWD` or `$$`, and a git write through it breaks this rule. Start that segment at the start of the command or after a `;` or a newline, and end it with `;`, a newline, `&&` or `||`, outside parentheses and backquotes, in no list that a `&` backgrounds, and ahead of any loop, `if`, `case`, `{` group, function, here-document or new `IFS` value. A later word of the command that is the variable's name alone or starts with `NAME=` forgets it, so pick a name no later word uses. Reach a throwaway repository only through `git -C`: a git write under `--git-dir` or `--work-tree` breaks this rule even when it names a throwaway repository, since under `--git-dir` alone git takes the directory it runs in as the working tree, and under `--work-tree` alone it finds the repository from that directory but works on the files of the named tree. Before you return, remove each throwaway repository you created with `rm -r` on its literal path, since an `rm` on a path built from a variable is refused, and name each one you created in your final message. Return your findings ONLY as your final message, each with a severity, a class, a location, a one-line summary and the file and line of the evidence you read.
+ 
+ While the forks run, YOU (the handler) do your own HOLISTIC review: what no lens owns, such as the target against its fasit and its board entry, the rubric's leanness and relocation rules, architecture and PATTERN-fit, reading further only where your review needs it.
+ Then prepare the ground truths and the severity rubric you will judge every finding against.
+diff --git a/contracts/stencils/burler/burler-fix-self-check.md b/contracts/stencils/burler/burler-fix-self-check.md
+index 3c10bb4c1..5d6e6d9ac 100644
+--- a/contracts/stencils/burler/burler-fix-self-check.md
++++ b/contracts/stencils/burler/burler-fix-self-check.md
+@@ -48,12 +48,8 @@ Copy these lines verbatim into every fork's prompt, ahead of its lens text.
+ - You are read-only: never use a write or edit tool, never write, edit or delete a file outside a throwaway repository you created as below, on the target and every repository you did not create run only git commands that read, such as `git diff`, `git log` or `git show`, and spawn no fork or subagent of your own.
+   To check how git behaves you may change state only in a throwaway repository you create under `.scratch/` at the literal path `.scratch/gitcheck-<lens>`, or `.scratch/gitcheck-<lens>-<n>` for a second one,
+   with `git init`, or with `git clone` or `git worktree add` run from such a throwaway repository;
+-  a push from it may go only to another such repository, by its path or by a remote you pointed there,
+-  and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`,
+-  or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`,
+-  or any `$` or backquote the command does not resolve in a key given to `git config`, `-c`, `--config-env`
+-  or git clone `-c` or `--config`, or unquoted in a `git config` option or option value,
+-  in a word before git's subcommand or in a git clone setting, every push breaks this rule.
++  never `git push`, not even between two such repositories, since a shell guard refuses it:
++  run `git fetch` in the receiving repository instead.
+   In every git command name a throwaway repository by its literal path,
+   or by a shell variable the same command set to it beforehand in a plain `NAME=value` segment,
+   as in `d=.scratch/gitcheck-<lens>; git -C $d commit`;
+diff --git a/contracts/stencils/engine/claude/edit-directive.md b/contracts/stencils/engine/claude/edit-directive.md
+index 9c0c770f6..c04cb84b4 100644
+--- a/contracts/stencils/engine/claude/edit-directive.md
++++ b/contracts/stencils/engine/claude/edit-directive.md
+@@ -20,9 +20,9 @@ start it with the Bash tool's `run_in_background`, never with `&`, `nohup` or `s
+ Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
+ `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
+ A scratch file with a source extension such as `.md`, `.yaml` or `.sh` is written with Write, not by a redirect.
+-Work only in your own worktree: never edit, commit or push in another, and never create one, unless your parent or the operator says so for that case.
+-You may push your own worktree's commits.
+-A failed push needs no action from you, since lym pushes your commits later.
++Work only in your own worktree: never edit or commit in another, and never create one, unless your parent or the operator says so for that case.
++Commit, and never `git push`: lym pushes the commits of a run by itself, and a shell guard refuses the command.
++A commit made outside a run may stay unpushed, so name it to the operator.
+ When work belongs in another worktree, say so to your parent instead.
+ 
+ ### Output files
+diff --git a/contracts/stencils/engine/codex/edit-directive.md b/contracts/stencils/engine/codex/edit-directive.md
+index bed502eeb..20a3fb8e0 100644
+--- a/contracts/stencils/engine/codex/edit-directive.md
++++ b/contracts/stencils/engine/codex/edit-directive.md
+@@ -20,9 +20,9 @@ start it as a call of its own through your shell tool, never with `&`, `nohup` o
+ Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
+ `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
+ A scratch file with a source extension such as `.md`, `.yaml` or `.sh` is written with `apply_patch`, not by a redirect.
+-Work only in your own worktree: never edit, commit or push in another, and never create one, unless your parent or the operator says so for that case.
+-Pushing your own worktree's commits is allowed.
+-If such a push fails, leave it: lym pushes your commits later, so a failed push asks nothing of you.
++Work only in your own worktree: never edit or commit in another, and never create one, unless your parent or the operator says so for that case.
++Commit, and never `git push`: lym pushes the commits of a run by itself, and a shell guard refuses the command.
++A commit made outside a run may stay unpushed, so name it to the operator.
+ When work belongs in another worktree, say so to your parent instead.
+ 
+ ### Output files
+diff --git a/contracts/stencils/landing/landing-template-ahead-align.md b/contracts/stencils/landing/landing-template-ahead-align.md
+index db8b10fa5..5eb47816e 100644
+--- a/contracts/stencils/landing/landing-template-ahead-align.md
++++ b/contracts/stencils/landing/landing-template-ahead-align.md
+@@ -57,7 +57,7 @@ and over the cap no entry is recorded and the run stops for its parent.
+ ## Rules
+ 
+ - Change no file but the report: never edit a plan card, the decision record or any code, and commit nothing.
+-- Never push, whatever the editing passage above permits.
++- Never push.
+ 
+ ## The report — your terminal act
+ 
+diff --git a/contracts/stencils/landing/landing-template-fixer.md b/contracts/stencils/landing/landing-template-fixer.md
+index 43e0690e2..c7a9dd613 100644
+--- a/contracts/stencils/landing/landing-template-fixer.md
++++ b/contracts/stencils/landing/landing-template-fixer.md
+@@ -40,7 +40,7 @@ When the landing failure record holds `build: true`, the gate failed in its buil
+ ## Rules
+ 
+ - Fix and commit on the task branch `{{.task_branch}}`, one commit per fix.
+-- Never push, whatever the editing passage above permits: lym pushes the task branch's commits for you.
++- Never push: lym pushes the task branch's commits for you.
+ - Leave the working tree clean when you end your turn.
+ 
+ {{template "loom-fragment-test-economy"}}
+diff --git a/contracts/stencils/shed/shed-template-driver-guide.md b/contracts/stencils/shed/shed-template-driver-guide.md
+index e98f40955..47805584a 100644
+--- a/contracts/stencils/shed/shed-template-driver-guide.md
++++ b/contracts/stencils/shed/shed-template-driver-guide.md
+@@ -24,10 +24,14 @@ Repairs act through `lym`'s own verbs, plus read-only git for diagnosis:
+ - Partial `lym fabric add` (worktrees created, a later step failed): `lym fabric remove [--force] [--remote] <slug>` removes the pair; a code branch it leaves behind falls under the stranded-branch exception.
+ - Partial `lym fabric remove`: re-run `lym fabric remove [--force] <slug>`, or `lym fabric prune --apply [--force]` for an orphaned half-pair.
+ - Stranded remote records branch: `lym fabric cleanup --apply [--force] --remote`.
+-- Stranded remote code branch the failed step created and pushed: the stranded-branch exception.
++- Stranded remote code branch the failed step created and pushed: delete the local branch under the stranded-branch exception, then run `lym fabric cleanup --remote`.
++  The verb sweeps the whole hub, so add `--apply` only when that report would delete this branch and nothing else; otherwise escalate.
+ - Drifted or broken records side of a pair: `lym fabric reconcile`.
+ - `lym reed ...` only for strands the trace names as the failed step's own.
+ 
++A delete by hand on a remote that a verb's report names for a kept branch is the operator's step:
++put it in the escalation and do not run it.
++
+ Never: `lym shed pause` as a repair, hand-edit a status file or `seed.json`, re-seed, force-push, or delete a branch or worktree the trace does not name as created by the failed step.
+ A crash window outside this list, or one no `lym` verb can repair, escalates by design.
+ 
+@@ -39,19 +43,16 @@ Traces can be swept before a later read, so each repair record copies the trace
+ 
+ ## Stranded-branch exception
+ 
+-The one raw-git mutation: deleting a code branch the failed step's trace proves it created.
+-Code branches only; a stranded records branch goes through `lym fabric cleanup`.
++The one raw-git mutation: deleting a local code branch the failed step's trace proves it created.
++Local code branches only; a stranded records branch and a branch on a remote go through `lym fabric cleanup`.
+ 
+-- Local delete: a `branch_created` entry for exactly that branch in the failed step's trace or a child trace sharing its id, and no later `branch_deleted` entry for it.
++- The proof is a `branch_created` entry for exactly that branch in the failed step's trace or a child trace sharing its id, and no later `branch_deleted` entry for it.
+   Run `git -C <repo> branch -D <branch>`.
+-- Remote delete: a `branch_created` entry and a `branch_pushed` entry for exactly that branch, and no later `remote_branch_deleted` entry for it.
+-  Run `git -C <repo> push <remote> --delete <branch>`.
+-- `<repo>` and `<remote>` come from the entry's `detail` (`side=code repo=<abs> [remote=<name>]`).
+-  A missing `detail`, any other `side`, a missing `remote=` for a remote delete, or a repository path that no longer exists fails the rule, and you escalate.
+-- A `branch_pushed` entry alone never qualifies: it is recorded whenever an existing branch is pushed forward.
++- `<repo>` comes from the entry's `detail` (`side=code repo=<abs>`).
++  A missing `detail`, any other `side`, or a repository path that no longer exists fails the rule, and you escalate.
+ - Never delete a branch carrying commits the trace does not attribute to the failed step.
+ 
+-These raw `git` calls are allowed repairs; you make no commits.
++This raw `git` call is an allowed repair; you make no commits.
+ Each deletion is a repair record like any other.
+ 
+ ## Repair cap
+diff --git a/docs/overview.md b/docs/overview.md
+index df3281ad8..5ca51f2e7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -919,7 +919,7 @@ User-facing modules each get one `lym <module>` namespace:
+   the engine is picked from the registry by the `shuttle.engine` key, or per run by a model-spec naming it.
+   The registered engines are `claude` and `codex`.
+   `codex` drives the Codex CLI's TUI under one shared lym Codex home (`codex.home`, linked to the operator's own login and sessions, its folder trust rendered by lym), with `-a never -s` and the mode `codex.sandbox_mode` settles (`auto`, the template's, probes Codex's sandbox at each launch and runs `workspace-write` when it starts, `danger-full-access` with a warning when it refuses to start, as on a machine whose bubblewrap cannot create a user namespace, and refuses the launch when the probe itself cannot run; an explicit `workspace-write` refuses the launch there, naming the cause; a machine key the hub's machine override may pin) and, under `workspace-write`, as writable roots, the records checkout it is told through its config dirs (none outside a hub), the checkout's git dir and the common git dir it links to, so a session in a linked worktree can commit, and the folders of `codex.writable_roots` that exist (template: the host's Go build cache);
+-  it loads skills as SKILL.md files the model reads by absolute path under `codex.skill_roots`, and installs the shell guard rows of the `shellguard` table as `PreToolUse` hooks matching `Bash` with Codex's own steer and notice texts (`apply_patch` in place of Read, Edit and Write), the python row in every launch, asking the hidden `lym shuttle hook-python-allowed` on a match, with its notice following `shuttle.deny_python` at launch, the publish row following its switch, the refuse-raw row a non-empty `gate.refuse_raw` list and the `lym-dir-outside-anchor` row an anchor that is a subdirectory of the worktree root, while the `foreign-script` row is installed and announced in every launch that is not interactive when the hub's gate config names a language row that lists source extensions;
++  it loads skills as SKILL.md files the model reads by absolute path under `codex.skill_roots`, and installs the shell guard rows of the `shellguard` table as `PreToolUse` hooks matching `Bash` with Codex's own steer and notice texts (`apply_patch` in place of Read, Edit and Write), the python row in every launch, asking the hidden `lym shuttle hook-python-allowed` on a match, with its notice following `shuttle.deny_python` at launch, the publish and push rows following their switches, the refuse-raw row a non-empty `gate.refuse_raw` list and the `lym-dir-outside-anchor` row an anchor that is a subdirectory of the worktree root, while the `foreign-script` row is installed and announced in every launch that is not interactive when the hub's gate config names a language row that lists source extensions;
+   an autonomous Codex launch also denies `request_user_input` and `request_user_input_async` through a `*`-matcher `PreToolUse` entry,
+   and while the `codex.batching_nudge` block is on, a `*`-matcher `PostToolUse` hook runs `lym shuttle hook-batching codex`,
+   which judges the thread's exec cells by Claude's rules, keys its counts by the payload's `transcript_path` and hands the line over as additional context, never a block;
+diff --git a/internal/editdirective/doc.go b/internal/editdirective/doc.go
+index 8e41a994e..4c1f4ea48 100644
+--- a/internal/editdirective/doc.go
++++ b/internal/editdirective/doc.go
+@@ -16,7 +16,9 @@
+ // Nothing is built, restored or compiled under `.scratch`, `.lym` or `_lym`.
+ // No git worktree, clone or checkout is created there.
+ // It also keeps a role in its own worktree:
+-// no edit, commit, push or new worktree elsewhere unless its parent or the operator says so for that case.
++// no edit, commit or new worktree elsewhere unless its parent or the operator says so for that case.
++// It tells a role to commit and never to push, since lym pushes the commits of a run.
++// A commit made outside a run may stay unpushed, so the role names it to the operator.
+ // It names the tools a role edits with and the worktree it edits in, never what the role may write.
+ // It also says where an output file's path comes from:
+ // the role asks `lym loom output-paths` right before it writes, and copies no output path into a handoff or note.
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index c22e83fb9..e54bdc12a 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -59,7 +59,7 @@ or once its owed work reaches its max age; the board and the landing target push
+ It retries an owed push, a rescued one too, once per interval in force, quietly;
+ a network failure waits out the machine's wait on the host instead of a longer interval.
+ With --round-window, which every start of a detached pusher passes, each push waits a few seconds at its repository's push round
+-for the round's other pushes: one git push carries many of its repository's queued branches.
++for the round's other pushes: one push carries many of its repository's queued branches.
+ It stops on a refused push, a hand-over, a Bolt hold of its run or another machine's ownership of it,
+ and once its lym binary is replaced on disk, so the next start runs the new build.
+ A pause of the hub or of its run stops it not; only the board's pusher yields to a pause of the hub.
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 9ad5d0b18..69c027f6d 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -203,8 +203,7 @@ func (s runnerSessionStarter) StartSession(spec shuttleengine.Spec) (startedSess
+ // orchSpec builds the orchestrator run's spec as an interactive, focused run that awaits the operator.
+ // It names the Claude engine and its prompt engine explicitly, so a Codex default engine never takes the orch role.
+ // Its one output file is a sentinel that is never written, so the run never finishes on its own.
+-// It carries the configured permission mode verbatim and authorizes forks,
+-// so the hosted hub can spawn forks beside typed subagents.
++// It carries the configured permission mode verbatim, authorizes forks and lets the orch push its own branch by hand.
+ // Its skills come from the orch role in agents.yaml, which shuttle loads before the prompt pointer of a fresh launch.
+ // Its turn hook keeps the orch's away state in step with its prompts and forwards its answers to Slack.
+ // A non-empty remoteControlName starts the session with remote control on under that name.
+@@ -218,6 +217,7 @@ func (c *orchCLI) orchSpec(prompt string, now time.Time, remoteControlName strin
+ 		Interactive:    true,
+ 		PermissionMode: c.cfg.PermissionMode,
+ 		ForkSubagents:  true,
++		AllowPush:      true,
+ 		Role:           orchStrandName,
+ 		NameOverride:   orchStrandName,
+ 		Segment:        segmentcolor.Coordinator,
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index 5053ddf10..6252716a0 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -334,8 +334,8 @@ func TestStart_NoStrandLaunchesAndSpawnsWatcher(t *testing.T) {
+ 	if spec.PermissionMode != "bypass" {
+ 		t.Errorf("PermissionMode = %q; want bypass", spec.PermissionMode)
+ 	}
+-	if !spec.ForkSubagents {
+-		t.Errorf("ForkSubagents = false; want true")
++	if !spec.ForkSubagents || !spec.AllowPush {
++		t.Errorf("ForkSubagents, AllowPush = %v, %v; want both true", spec.ForkSubagents, spec.AllowPush)
+ 	}
+ 	if spec.ModelChoice.Engine != "claude" || spec.PromptEngine != "claude" {
+ 		t.Errorf("engine/PromptEngine = %q/%q; want claude/claude, whatever shuttle's default engine is", spec.ModelChoice.Engine, spec.PromptEngine)
+diff --git a/internal/shellguard/amend.go b/internal/shellguard/amend.go
+index 69683b974..9ec8bded4 100644
+--- a/internal/shellguard/amend.go
++++ b/internal/shellguard/amend.go
+@@ -1,5 +1,5 @@
+ // amend.go holds the steer, notice and pattern of the amend deny, which refuses git commit --amend in every run session.
+-// It also holds the pattern matching a git commit command.
++// It also holds the patterns matching a git subcommand and a git commit command.
+ 
+ package shellguard
+ 
+@@ -11,15 +11,22 @@ const steerAmendDeny = "git commit --amend is refused in every lym session: amen
+ const noticeAmendDeny = steerAmendDeny + "."
+ 
+ // gitCommitCommandIn returns a grep -E pattern matching git, any flag words and then commit in the scope.
++// The match ends at the letters of commit, so what follows must rule out a longer word.
++func gitCommitCommandIn(scope shellScope) string {
++	return gitSubcommandIn(scope, "commit")
++}
++
++// gitSubcommandIn returns a grep -E pattern matching git, any flag words and then subcommand in the scope.
+ // A -C flag takes its directory word and a -c flag its value word, each of which may be quoted.
+ // So may the value of --git-dir, --work-tree, --namespace, --config-env and --attr-source, after a space or an =.
+ // Inside a double-quoted shell -c script only a single-quoted value is read.
+-// The match ends at the letters of commit, so what follows must rule out a longer word.
+-func gitCommitCommandIn(scope shellScope) string {
++// The match ends at the letters of subcommand, so what follows must rule out a longer word.
++// subcommand must hold only letters and dashes.
++func gitSubcommandIn(scope shellScope, subcommand string) string {
+ 	argument := scope.argument()
+ 	flag := `(-C[[:space:]=]+` + argument + `|-c[[:space:]]+` + argument +
+ 		`|--(git-dir|work-tree|namespace|config-env|attr-source)[[:space:]=]+` + argument + `|-` + scope.word() + `)`
+-	return `git([[:space:]]+` + flag + `)*[[:space:]]+commit`
++	return `git([[:space:]]+` + flag + `)*[[:space:]]+` + subcommand
+ }
+ 
+ // amendCommandPattern is the grep -E pattern the amend deny matches against the raw PreToolUse payload JSON.
+diff --git a/internal/shellguard/doc.go b/internal/shellguard/doc.go
+index a274494a6..e31ea7ed3 100644
+--- a/internal/shellguard/doc.go
++++ b/internal/shellguard/doc.go
+@@ -92,9 +92,13 @@
+ // A SwitchNone row is installed for every run, and so is a SwitchDenyPython row.
+ // Its hook asks the hub's current shuttle config on each matching call, and its notice follows the config at launch.
+ // SwitchDenyPublish, which the publish row hangs on, is turned on only by a launch spec.
+-// Only the session that sets it cannot run git push or a gh call outside what the row's table lets through:
++// Only the session that sets it cannot run a gh call outside what the row's table lets through:
+ // reads, comments, and title and body edits.
+ // A generated pattern matches any word but the listed ones, so a new gh subcommand is refused until listed.
++// SwitchDenyPush, which the push row hangs on, is on for every run whose launch spec does not set `AllowPush`.
++// The row refuses git push whatever the destination, since a raw push passes no check for secret files.
++// Its way forward is a plain commit:
++// lym pushes the commits of a run after that check, and one made outside a run may stay unpushed.
+ // SwitchReadOnly, which the three read-only rows hang on, is turned on only by a launch spec.
+ // The session that sets it may only read and write its one output file.
+ // The read-only lym row refuses every lym verb but the listed reads, and lym config unless it carries --resolved.
+diff --git a/internal/shellguard/publish.go b/internal/shellguard/publish.go
+index b315bdb61..f371af4ee 100644
+--- a/internal/shellguard/publish.go
++++ b/internal/shellguard/publish.go
+@@ -1,5 +1,5 @@
+ // publish.go holds the publish row's steer and pattern.
+-// They name the gh calls the row lets through and read a gh or git push command.
++// They name the gh calls the row lets through and read a gh command.
+ 
+ package shellguard
+ 
+@@ -31,7 +31,7 @@ func steerPublishDeny() string {
+ 			calls[i] += " " + joinWords(subcommands, "or")
+ 		}
+ 	}
+-	return "git push is refused in this session, and gh runs only its reads and comments: " + joinWords(calls, "and") +
++	return "gh runs only its reads and comments in this session: " + joinWords(calls, "and") +
+ 		"; gh api takes no writing method, no --input and no GraphQL mutation, gh pr review no approval or change request, and gh pr edit no new base." +
+ 		" lym pushes the task branch after it gates your commits, and only lym opens, merges or closes the pull request; commit your change and tell the operator"
+ }
+@@ -95,7 +95,6 @@ func notWordPattern(scope shellScope, words []string) string {
+ 
+ // publishCommandPattern returns the grep -E pattern the publish deny matches against the raw PreToolUse payload JSON.
+ // Each command it matches stands in command position, optionally path-prefixed.
+-// It matches git followed by any flag words, with -C taking its directory word, and then push as a whole word.
+ // It matches a gh command, or a subcommand of a command githubAllowed limits, that githubAllowed does not list.
+ // It matches gh pr review with an approve or request-changes flag, alone or in a cluster of short flags.
+ // It matches gh pr edit with a base flag, any value attached to the short one included.
+@@ -114,9 +113,7 @@ func publishCommandIn(scope shellScope) string {
+ 		return quotableWord(command) + ghRepoFlagsPattern(scope) + `[[:space:]]+` + sub
+ 	}
+ 	arguments := ghArgumentsPattern(scope)
+-	word := scope.word()
+ 	alternatives := []string{
+-		`git([[:space:]]+(-C[[:space:]=]+` + word + `|-` + word + `))*[[:space:]]+push` + wordEndPattern,
+ 		gh + notWordPattern(scope, slices.Sorted(maps.Keys(githubAllowed))),
+ 		gh + subcommand("pr", quotableWord("review")) + arguments + `(-[A-Za-z]*[ar][A-Za-z]*|--approve|--request-changes)` + wordEndPattern,
+ 		gh + subcommand("pr", quotableWord("edit")) + arguments + `(-B|--base` + wordEndPattern + `)`,
+diff --git a/internal/shellguard/push.go b/internal/shellguard/push.go
+new file mode 100644
+index 000000000..9d8ce7130
+--- /dev/null
++++ b/internal/shellguard/push.go
+@@ -0,0 +1,37 @@
++// push.go declares the row that refuses git push, with its steer, notice and pattern.
++
++package shellguard
++
++// steerPushDeny refuses a Bash git push and names a plain commit as the way forward.
++// It must contain no single/double quote or backslash (checked at init).
++const steerPushDeny = "git push is refused in this session: lym pushes the commits of a run by itself, after it checks them for secret files, so commit and leave the push to lym; a commit made outside a run may stay unpushed, so name it to the operator"
++
++// noticePushDeny announces the push deny in the same wording as its steer.
++const noticePushDeny = steerPushDeny + "."
++
++// pushRow returns the row that refuses git push.
++func pushRow() Row {
++	return Row{
++		// Installed for every run whose launch spec does not set AllowPush, interactive sessions included.
++		// A static pattern cannot tell where a push goes, so one between two throwaway repositories is refused too.
++		// A guardrail, not a barrier.
++		// A script file, a git alias, eval, a variable-spelled word and git send-pack pass.
++		// So does a push behind an environment assignment or a wrapper the command-position prefix does not list.
++		// A matching spelling after a separator inside a quote commandPositionPattern misreads is falsely denied.
++		Name:     "push",
++		Patterns: []string{pushCommandPattern},
++		Steer:    steerPushDeny,
++		Notice:   noticePushDeny,
++		Switch:   SwitchDenyPush,
++		Forms:    [][]string{{"git", "push"}},
++	}
++}
++
++// pushCommandPattern is the grep -E pattern the push deny matches against the raw PreToolUse payload JSON.
++// It matches git in command position, optionally path-prefixed, any flag words and then push as a whole word.
++// A subcommand before the word, as in git stash push, ends the match.
++// It also matches a push at the top level after closed heredocs.
++// An example is a command that commits with a heredoc message and then pushes.
++var pushCommandPattern = commandRowPattern(func(scope shellScope) string {
++	return gitSubcommandIn(scope, "push") + wordEndPattern
++}) + `|(` + afterClosedHeredocsPattern() + commandWordPrefixPattern + gitSubcommandIn(shellScopes[0], "push") + wordEndPattern + `)`
+diff --git a/internal/shellguard/rows.go b/internal/shellguard/rows.go
+index 83b4dd567..a7c9c7ed0 100644
+--- a/internal/shellguard/rows.go
++++ b/internal/shellguard/rows.go
+@@ -23,8 +23,12 @@ const (
+ 	// Its hook asks the hub's current shuttle.deny_python on each matching call.
+ 	// Its notice follows shuttle.deny_python at launch.
+ 	SwitchDenyPython Switch = "deny_python"
+-	// SwitchDenyPublish marks the row a launch spec turns on to keep a session from publishing: git push and the gh calls beyond reads, comments and title and body edits.
++	// SwitchDenyPublish marks the row a launch spec turns on.
++	// It refuses gh calls beyond reads, comments and title and body edits.
+ 	SwitchDenyPublish Switch = "deny_publish"
++	// SwitchDenyPush marks a row installed and announced for every run whose launch spec does not exempt itself.
++	// A spec exempts itself when its session pushes by hand.
++	SwitchDenyPush Switch = "deny_push"
+ 	// SwitchDenyRawTmux marks a row installed and announced for every run whose launch spec does not exempt itself.
+ 	// A spec exempts itself when its session's task is to start tmux servers of its own.
+ 	SwitchDenyRawTmux Switch = "deny_raw_tmux"
+@@ -910,11 +914,12 @@ func rowsAfterRawGo() []Row {
+ 			Forms:    [][]string{{"git", "commit", "--amend"}},
+ 		},
+ 		llmCreditRow(),
++		pushRow(),
+ 		{
+ 			// Installed only for a launch spec that sets DenyPublish, such as the PR-Review session's.
+ 			// That session reads the pull request, comments on it and edits its title and body through gh.
+ 			// A guardrail, not a barrier.
+-			// A script file, env forms the pattern does not list, a git alias or hub pass.
++			// A script file, env forms the pattern does not list or hub pass.
+ 			// So does a flag word between gh and its command.
+ 			// So does a gh api call that writes by an implied POST with field flags.
+ 			// So does a GraphQL mutation read from a file.
+diff --git a/internal/shellguard/rows_integration_test.go b/internal/shellguard/rows_integration_test.go
+index 575605a19..f95a13480 100644
+--- a/internal/shellguard/rows_integration_test.go
++++ b/internal/shellguard/rows_integration_test.go
+@@ -474,8 +474,19 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"hub-tmux-server", "plain_tmux", "tmux ls", false},
+ 		{"hub-tmux-server", "flag_of_a_later_command", "tmux ls && grep -L lym-x f", false},
+ 
+-		{"publish", "git_push", "git push", true},
+-		{"publish", "git_push_after_dash_c", "git -C x push origin b", true},
++		{"push", "git_push", "git push", true},
++		{"push", "git_push_after_dash_c", "git -C x push origin b", true},
++		{"push", "git_push_after_a_config_value", `git -c "user.name=a b" push`, true},
++		{"push", "git_push_after_a_commit", "git commit -m x && git push -u origin HEAD", true},
++		{"push", "git_push_in_a_shell_script", "bash -c 'git push'", true},
++		{"push", "git_push_after_a_closed_heredoc", "git commit -F - <<'EOF'\nFix x\nEOF\ngit push", true},
++		{"push", "git_push_line_inside_a_heredoc_body", "cat > .scratch/m <<'EOF'\ngit push\nEOF", false},
++		{"push", "git_status", "git status", false},
++		{"push", "git_stash_push", "git stash push -m x", false},
++		{"push", "push_in_a_grep_flag", "git log --grep=push", false},
++		{"push", "commit_message_naming_a_push", `git commit -m "Refuse git push"`, false},
++		{"push", "lym_fabric_push", "lym fabric push", false},
++
+ 		{"publish", "gh_pr_merge", "gh pr merge 3", true},
+ 		{"publish", "gh_pr_close", "gh pr close 3", true},
+ 		{"publish", "gh_pr_create", "gh pr create --fill", true},
+@@ -516,9 +527,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"publish", "gh_search", "gh search prs --repo o/r x", true},
+ 		{"publish", "gh_status", "gh status", true},
+ 		{"publish", "gh_pr_status", "gh pr status", true},
+-		{"publish", "git_status", "git status", false},
+ 		{"publish", "gh_as_an_argument", "echo gh", false},
+-		{"publish", "push_in_a_grep_flag", "git log --grep=push", false},
+ 		{"publish", "longer_word_than_gh", "ghost", false},
+ 		{"publish", "gh_version", "gh --version", false},
+ 		{"publish", "gh_pr_view", "gh pr view 3 --json body,comments", false},
+@@ -539,7 +548,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"publish", "quoted_read_method", `gh api -X "GET" search/issues -f q=x`, false},
+ 		{"publish", "gh_pr_review_comment_with_a_short_flag_cluster", `gh pr review 3 -cb "a nit"`, false},
+ 		{"publish", "gh_api_then_mutation_word_on_the_next_command_line", "gh api repos/o/r/pulls/3\ngrep mutation f", false},
+-		{"publish", "git_push_in_a_shell_script", "bash -c 'git push'", true},
++		{"publish", "gh_pr_merge_in_a_shell_script", "bash -c 'gh pr merge 3'", true},
+ 		{"publish", "gh_pr_view_in_a_shell_script", "bash -c 'gh pr view 3'", false},
+ 		{"publish", "gh_pr_view_ending_a_shell_script", "bash -c 'gh pr view'", false},
+ 		{"publish", "mutation_word_of_a_later_command_after_a_shell_script", "bash -c 'gh api repos/o/r' && echo 'a mutation'", false},
+@@ -745,6 +754,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"tmux-script", "x; tmux attach -t a"},
+ 		{"session-bus", "x; systemd-run --user true"},
+ 		{"hub-tmux-server", "x; tmux -L lym-hub-1a2b3c4d ls"},
++		{"push", "x; git push"},
+ 		{"publish", "x; gh pr merge 3"},
+ 		{"read-only-lym", "x; lym creel send a b"},
+ 		{"read-only-git", "x; git push"},
+diff --git a/internal/shuttlecli/cli_test.go b/internal/shuttlecli/cli_test.go
+index 668db0d89..7d966a37d 100644
+--- a/internal/shuttlecli/cli_test.go
++++ b/internal/shuttlecli/cli_test.go
+@@ -520,6 +520,8 @@ var errSpecCaptured = errors.New("specCapturingEngine: spec captured")
+ func startupPending(string) shuttleengine.StartupState { return shuttleengine.StartupPending }
+ 
+ // TestRunCmd_FlagsReachSpec proves --focus and --skill land in the shuttleengine.Spec run builds.
++// It also pins which calling strand's run may push.
++// It is not parallel: it sets the strand-name environment variable.
+ // It drives runCmd()'s RunE over a real *shuttleengine.Runner, a spec-capturing Engine fake and an inert reed fake.
+ // It reads the Spec the engine's Prepare was called with, so no live tmux/claude session runs.
+ // --focus=false leaves a viewer on another agent's window where they are, and the default takes focus.
+@@ -529,7 +531,6 @@ func startupPending(string) shuttleengine.StartupState { return shuttleengine.St
+ // That failure happens before any strand exists, so the error envelope must carry none of the run-identity fields (guid, sessionId, runDir) rather than three empty strings.
+ func TestRunCmd_FlagsReachSpec(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	t.Parallel()
+ 	promptFile := filepath.Join(t.TempDir(), "task.md")
+ 	if err := os.WriteFile(promptFile, []byte("do the thing"), 0o644); err != nil {
+ 		t.Fatalf("write prompt file: %v", err)
+@@ -540,12 +541,35 @@ func TestRunCmd_FlagsReachSpec(t *testing.T) {
+ 		wantFocus      bool
+ 		wantKeepViewer bool
+ 		wantSkills     []string
++		// callerStrand is the calling session's strand name; empty is a caller outside every strand.
++		callerStrand string
++		wantNoPush   bool
+ 	}{
+ 		{
+ 			name:      "FocusFlagOmitted",
+ 			args:      []string{"--prompt", "do the thing", "--output-file", "out.md"},
+ 			wantFocus: true,
+ 		},
++		{
++			name:         "TaskSessionCallerMayNotPush",
++			args:         []string{"--prompt", "do the thing", "--output-file", "out.md"},
++			callerStrand: "sh:slug:implementer",
++			wantFocus:    true,
++			wantNoPush:   true,
++		},
++		{
++			name:         "PrimeSessionCallerMayNotPush",
++			args:         []string{"--prompt", "do the thing", "--output-file", "out.md"},
++			callerStrand: "sh:agent",
++			wantFocus:    true,
++			wantNoPush:   true,
++		},
++		{
++			name:         "TaskOrchCallerMayPush",
++			args:         []string{"--prompt", "do the thing", "--output-file", "out.md"},
++			callerStrand: "sh:slug:orch",
++			wantFocus:    true,
++		},
+ 		{
+ 			name:      "PromptFile",
+ 			args:      []string{"--prompt-file", promptFile, "--output-file", "out.md"},
+@@ -566,7 +590,7 @@ func TestRunCmd_FlagsReachSpec(t *testing.T) {
+ 
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
++			t.Setenv(agentname.StrandNameEnv, tt.callerStrand)
+ 			engine := &shuttlefake.Engine{PrepareErr: errSpecCaptured, StartupFn: startupPending}
+ 			// Distinct, but in the geometric relation NewRunner validates: the
+ 			// anchor is always the worktree root or a subdirectory of it.
+@@ -596,6 +620,9 @@ func TestRunCmd_FlagsReachSpec(t *testing.T) {
+ 			if !engine.LastSpec.HandWrittenPrompt {
+ 				t.Error("Spec.HandWrittenPrompt = false; want true for a prompt the operator wrote")
+ 			}
++			if got := engine.LastSpec.AllowPush; got == tt.wantNoPush {
++				t.Errorf("Spec.AllowPush = %v for caller %q; want %v", got, tt.callerStrand, !tt.wantNoPush)
++			}
+ 			if display := engine.LastSpec.Display; display.Focus != tt.wantFocus || display.KeepViewer != tt.wantKeepViewer {
+ 				t.Errorf("Spec.Display = %+v; want Focus %v and KeepViewer %v", display, tt.wantFocus, tt.wantKeepViewer)
+ 			}
+diff --git a/internal/shuttlecli/run.go b/internal/shuttlecli/run.go
+index 79ffd8815..e73a6935b 100644
+--- a/internal/shuttlecli/run.go
++++ b/internal/shuttlecli/run.go
+@@ -7,6 +7,7 @@
+ // any skill still unloaded, unknown to the provider, or not confirmed in time is skipped with a logged warning.
+ // An engine that cannot load skills refuses the run.
+ // A --anchor hidden run is refused because reed starts no command for a hidden strand.
++// A session that died stalled on an API error ends with outcome died and deathCause api-error.
+ 
+ package shuttlecli
+ 
+@@ -15,6 +16,7 @@ import (
+ 	"os"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/reedengine/render"
+@@ -36,6 +38,16 @@ func identityFields(result shuttleengine.Result) map[string]any {
+ 	}
+ }
+ 
++// callerMayPush reports whether a session started by the caller of strand name strand may run git push.
++// It may for an orchestrator and for a caller with an empty name, which stands outside every strand.
++func callerMayPush(strand string) bool {
++	if strand == "" {
++		return true
++	}
++	name, err := agentname.Parse(strand)
++	return err == nil && name.Role == agentname.RoleOrch
++}
++
+ // runCmd builds the `run` subcommand, validating flags and blocking on runner.Run
+ // until a terminal outcome is reached. All outcomes (done/died/timeout) report
+ // success; only mechanism failures (flag errors, read errors, engine errors) report errors.
+@@ -68,6 +80,9 @@ A run's output files ARE its return value: "done" means every
+ A turn end without them holds the run: it waits until the outputs exist,
+ the pane dies or the deadline passes; an interactive run is answered in
+ its pane.
++The session may git push, which checks no secrets, only when your own
++shell or an orch starts it.
++
+ A run's strand opens in a detached window of its own; --focus=false keeps
+ the viewer where it is, unless they stand on the paused window, or on the
+ shell window having typed nothing there.
+@@ -92,7 +107,6 @@ alias's default effort. Without --model the run gets the engine of
+ ` + engineName() + ` and the provider's default model and effort.
+ A model the provider reports unknown, on an engine that reads that report,
+ ends the run at once with outcome api-error and the error in apiError.
+-A session that died stalled on an API error ends died, deathCause api-error.
+ 
+ --advisor names the model this run alone consults through Claude Code's
+ advisor tool; codex refuses it.`,
+@@ -159,9 +173,12 @@ advisor tool; codex refuses it.`,
+ 			}
+ 
+ 			// The text is the operator's own, rendered for no engine, so it is marked hand-written in place of a prompt engine.
++			// The worktree may be one whose commits lym never pushes, so the session may push.
++			// A caller that is refused the push itself starts a session that gets none either.
+ 			spec := shuttleengine.Spec{
+ 				Prompt:            promptText,
+ 				HandWrittenPrompt: true,
++				AllowPush:         callerMayPush(os.Getenv(agentname.StrandNameEnv)),
+ 				OutputFiles:       outputFiles,
+ 				ModelChoice:       choice,
+ 				Advisor:           advisor,
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index 01441747b..227f8ab5f 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -312,7 +312,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	scope := c.sessionScopeFor(claude.SessionScope, spec.Skills, spec.Role, launched.ConfigDir)
+ 	scope.Env = promptCacheTTLEnv(promptCacheTTL)
+ 	maps.Copy(scope.Env, subagentEffortEnv(cfg.Agents, spec.ConfigRole))
+-	settingsJSON, err := buildSettings(eventsPathForHook, spec.Interactive, cfg, claude, spec.DenyPublish, spec.ReadOnly, spec.AllowRawTmux, spec.ContextAfterCompaction, spec.TurnHookCommand, creelFlagDirForHook, spec.Advisor, spec.ContextCap, lymPath, scope)
++	settingsJSON, err := buildSettings(eventsPathForHook, spec.Interactive, cfg, claude, guardSwitchesOf(spec), spec.ContextAfterCompaction, spec.TurnHookCommand, creelFlagDirForHook, spec.Advisor, spec.ContextCap, lymPath, scope)
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("build settings: %w", err)
+ 	}
+@@ -361,7 +361,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("resolve append system prompt path: %w", err)
+ 	}
+-	notice := buildDenyNotice(spec.Interactive, cfg, claude, spec.DenyPublish, spec.ReadOnly, spec.AllowRawTmux)
++	notice := buildDenyNotice(spec.Interactive, cfg, claude, guardSwitchesOf(spec))
+ 	// The told Board dir is the hub's Bolt checkout, empty outside a hub.
+ 	standing := shuttleengine.StandingPassages(c.dirs.Board, c.dirs.Anchor, "claude", spec.Role)
+ 	var passages []string
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 4fac76c02..7a3820047 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -544,6 +544,7 @@
+ // Prepare adds it to the finished settings document, since it is rendered over the run's own files.
+ // The manifest lists it as the guard `read-only-edit-deny`, keyed to this engine and never compared.
+ // The tmux and script row is installed in every run whose spec does not set `AllowRawTmux`, interactive runs included.
++// The push row is installed likewise in every run whose spec does not set `AllowPush`.
+ // The refuse-raw row denies a Bash command starting with a prefix the hub lists in `gate.refuse_raw`,
+ // so every test run in an agent session goes through `lym gate test`.
+ // Prepare reads `gate.refuse_raw` and the row `gate.scoper` names over the engine's dirs.
+diff --git a/internal/shuttleengine/claudeengine/editrecord_test.go b/internal/shuttleengine/claudeengine/editrecord_test.go
+index cf5afb3fd..94f056781 100644
+--- a/internal/shuttleengine/claudeengine/editrecord_test.go
++++ b/internal/shuttleengine/claudeengine/editrecord_test.go
+@@ -143,7 +143,7 @@ func TestBuildSettings_EditHook(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			cfg := shuttleengine.Config{EditLoopEdits: tt.edits, EditLoopWindowS: 300}
+-			data, err := buildSettings(eventsPath, tt.interactive, cfg, templateConfig(t), false, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
++			data, err := buildSettings(eventsPath, tt.interactive, cfg, templateConfig(t), guardSwitches{}, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+index a7c2a82ba..fef749990 100644
+--- a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
++++ b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+@@ -37,7 +37,7 @@ func recordingHookCommands(t *testing.T, eventsPath string) map[string]string {
+ 	t.Helper()
+ 	commands := map[string]string{}
+ 	for _, interactive := range []bool{false, true} {
+-		data, err := buildSettings(eventsPath, interactive, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
++		data, err := buildSettings(eventsPath, interactive, shuttleengine.Config{}, Config{}, guardSwitches{}, "", "", "", "", 0, testLymPath, sessionScope{})
+ 		if err != nil {
+ 			t.Fatalf("buildSettings() error: %v", err)
+ 		}
+@@ -224,7 +224,7 @@ func (fx turnHookFixture) commands(t *testing.T, inHub bool) (prompt, stop strin
+ 	if inHub {
+ 		flagDir = fx.flagDir
+ 	}
+-	data, err := buildSettings(fx.eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", fx.turnHookCommand, flagDir, "", 0, testLymPath, sessionScope{})
++	data, err := buildSettings(fx.eventsPath, false, shuttleengine.Config{}, Config{}, guardSwitches{}, "", fx.turnHookCommand, flagDir, "", 0, testLymPath, sessionScope{})
+ 	if err != nil {
+ 		t.Fatalf("buildSettings() error: %v", err)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/manifest_test.go b/internal/shuttleengine/claudeengine/manifest_test.go
+index bf5de4ba1..5f4b87c0a 100644
+--- a/internal/shuttleengine/claudeengine/manifest_test.go
++++ b/internal/shuttleengine/claudeengine/manifest_test.go
+@@ -135,7 +135,7 @@ func TestPrepare_WritesTheManifest(t *testing.T) {
+ 	}{
+ 		{
+ 			name: "AutonomousSpecWithSkills", spec: base,
+-			want: append(guards(slices.Concat(shellRowNames(shellguard.SwitchNone), shellRowNames(shellguard.SwitchDenyPython), shellRowNames(shellguard.SwitchDenyRawTmux))),
++			want: append(guards(slices.Concat(shellRowNames(shellguard.SwitchNone), shellRowNames(shellguard.SwitchDenyPython), shellRowNames(shellguard.SwitchDenyRawTmux), shellRowNames(shellguard.SwitchDenyPush))),
+ 				item(shuttleengine.ChannelPromptEngine, "prompt-engine", shuttleengine.DeliveryDelivered),
+ 				guard("question-deny"),
+ 				shuttleengine.ManifestItem{Channel: shuttleengine.ChannelGuard, Key: agentWorktreeDenyKey, Engine: engineName, Delivery: shuttleengine.DeliveryDelivered},
+@@ -179,6 +179,15 @@ func TestPrepare_WritesTheManifest(t *testing.T) {
+ 			}(),
+ 			wantAbsent: guards(shellRowNames(shellguard.SwitchDenyRawTmux)),
+ 		},
++		{
++			name: "AllowPushSpecHoldsNoPushRow", spec: func() shuttleengine.Spec {
++				spec := base
++				spec.AllowPush = true
++				return spec
++			}(),
++			want:       guards(shellRowNames(shellguard.SwitchDenyRawTmux)),
++			wantAbsent: guards(shellRowNames(shellguard.SwitchDenyPush)),
++		},
+ 		{
+ 			name: "SwitchedGuardRows", spec: func() shuttleengine.Spec {
+ 				spec := base
+diff --git a/internal/shuttleengine/claudeengine/prepare_test.go b/internal/shuttleengine/claudeengine/prepare_test.go
+index 3e4be2efe..03674ee06 100644
+--- a/internal/shuttleengine/claudeengine/prepare_test.go
++++ b/internal/shuttleengine/claudeengine/prepare_test.go
+@@ -438,7 +438,7 @@ func TestPrepare_AppendSystemPromptMatchesDenyNotice(t *testing.T) {
+ 					claude.DenyAskUserQuestion = denyAsk
+ 					cfg := shuttleengine.Config{DenyPython: denyPython}
+ 					spec := shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName, Interactive: interactive, ForkSubagents: fork}
+-					notice := buildDenyNotice(interactive, cfg, claude, false, false, false)
++					notice := buildDenyNotice(interactive, cfg, claude, guardSwitches{})
+ 
+ 					runDir := t.TempDir()
+ 					launch, err := engineWith(t, claude).Prepare(runDir, spec, cfg)
+@@ -671,7 +671,7 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 			runDir := t.TempDir()
+ 			claude := templateConfig(t)
+ 			spec := shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName, Role: tt.role}
+-			notice := buildDenyNotice(spec.Interactive, shuttleengine.Config{}, claude, false, false, false)
++			notice := buildDenyNotice(spec.Interactive, shuttleengine.Config{}, claude, guardSwitches{})
+ 			if _, err := engine.Prepare(runDir, spec, shuttleengine.Config{}); err != nil {
+ 				t.Fatalf("Prepare() error: %v; want nil", err)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/readonly_test.go b/internal/shuttleengine/claudeengine/readonly_test.go
+index 4f539cc49..2bb4a7929 100644
+--- a/internal/shuttleengine/claudeengine/readonly_test.go
++++ b/internal/shuttleengine/claudeengine/readonly_test.go
+@@ -33,7 +33,7 @@ func TestReadOnly_InstallsTheShellRowsTheEditDenyAndTheNotice(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			settings, err := buildSettings("/c/run/events.jsonl", false, shuttleengine.Config{}, Config{}, false, true, false, "", "", "", "", 0, testLymPath, sessionScope{})
++			settings, err := buildSettings("/c/run/events.jsonl", false, shuttleengine.Config{}, Config{}, guardSwitches{readOnly: true}, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -63,7 +63,7 @@ func TestReadOnly_InstallsTheShellRowsTheEditDenyAndTheNotice(t *testing.T) {
+ 				t.Errorf("settings after the edit deny hold no Stop hook; want every other key kept")
+ 			}
+ 
+-			notice := buildDenyNotice(false, shuttleengine.Config{}, Config{}, false, true, false)
++			notice := buildDenyNotice(false, shuttleengine.Config{}, Config{}, guardSwitches{readOnly: true})
+ 			if !strings.HasSuffix(notice, " "+noticeReadOnlyEditDeny) {
+ 				t.Errorf("notice = %q; want it to end with %q", notice, noticeReadOnlyEditDeny)
+ 			}
+@@ -77,7 +77,7 @@ func TestReadOnly_InstallsTheShellRowsTheEditDenyAndTheNotice(t *testing.T) {
+ 
+ 	t.Run("NotReadOnlyHoldsNone", func(t *testing.T) {
+ 		t.Parallel()
+-		settings, err := buildSettings("/c/run/events.jsonl", false, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
++		settings, err := buildSettings("/c/run/events.jsonl", false, shuttleengine.Config{}, Config{}, guardSwitches{}, "", "", "", "", 0, testLymPath, sessionScope{})
+ 		if err != nil {
+ 			t.Fatalf("buildSettings() error: %v", err)
+ 		}
+@@ -85,7 +85,7 @@ func TestReadOnly_InstallsTheShellRowsTheEditDenyAndTheNotice(t *testing.T) {
+ 		if commands := matcherCommands(doc, "Edit|Write|MultiEdit|NotebookEdit"); len(commands) != 0 {
+ 			t.Errorf("PreToolUse entries on the writing tools = %q; want none", commands)
+ 		}
+-		notice := buildDenyNotice(false, shuttleengine.Config{}, Config{}, false, false, false)
++		notice := buildDenyNotice(false, shuttleengine.Config{}, Config{}, guardSwitches{})
+ 		for _, name := range []string{"read-only-lym", "read-only-git", "read-only-write"} {
+ 			if strings.Contains(notice, shellRow(t, name).Notice) || strings.Contains(strings.Join(matcherCommands(doc, "Bash"), "\n"), shellRow(t, name).Steer) {
+ 				t.Errorf("a launch that is not read-only holds the %s row", name)
+diff --git a/internal/shuttleengine/claudeengine/scope_test.go b/internal/shuttleengine/claudeengine/scope_test.go
+index d233283be..cfaa11ff8 100644
+--- a/internal/shuttleengine/claudeengine/scope_test.go
++++ b/internal/shuttleengine/claudeengine/scope_test.go
+@@ -126,7 +126,7 @@ func TestSessionScope_WrittenSettingsPerRole(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			scope := resolveSessionScope(tt.cfg, installed, tt.preloaded, tt.orch)
+-			data, err := buildSettings("/c/run/events.jsonl", tt.orch, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", 0, testLymPath, scope)
++			data, err := buildSettings("/c/run/events.jsonl", tt.orch, shuttleengine.Config{}, Config{}, guardSwitches{}, "", "", "", "", 0, testLymPath, scope)
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/settings.go b/internal/shuttleengine/claudeengine/settings.go
+index e71c0b1fc..142ae3da3 100644
+--- a/internal/shuttleengine/claudeengine/settings.go
++++ b/internal/shuttleengine/claudeengine/settings.go
+@@ -321,12 +321,28 @@ func denyJSON(steer string) string {
+ 
+ // denyInputs are the run inputs that decide which standing denies a run installs and announces.
+ type denyInputs struct {
+-	interactive  bool
+-	cfg          shuttleengine.Config
+-	claude       Config
+-	denyPublish  bool
+-	readOnly     bool
++	interactive bool
++	cfg         shuttleengine.Config
++	claude      Config
++	guardSwitches
++}
++
++// guardSwitches are the fields of a launch spec that turn a guard on or off for one run.
++// The zero value is a run whose spec sets none of them.
++type guardSwitches struct {
++	// denyPublish adds the deny of gh calls beyond reads, comments, and title and body edits.
++	denyPublish bool
++	// readOnly adds the shell guard rows that refuse every lym verb but the reads, every git write and a shell write.
++	readOnly bool
++	// allowRawTmux leaves out the deny of a raw tmux or script command, which every other run carries.
+ 	allowRawTmux bool
++	// allowPush leaves out the deny of git push, which every other run carries.
++	allowPush bool
++}
++
++// guardSwitchesOf returns the guard switches spec sets.
++func guardSwitchesOf(spec shuttleengine.Spec) guardSwitches {
++	return guardSwitches{denyPublish: spec.DenyPublish, readOnly: spec.ReadOnly, allowRawTmux: spec.AllowRawTmux, allowPush: spec.AllowPush}
+ }
+ 
+ // standingDeny is one PreToolUse deny lym installs, with the system-prompt sentence announcing it.
+@@ -400,6 +416,7 @@ var shellSwitchInstalled = map[shellguard.Switch]func(denyInputs) bool{
+ 	shellguard.SwitchNone:               func(denyInputs) bool { return true },
+ 	shellguard.SwitchDenyPython:         func(denyInputs) bool { return true },
+ 	shellguard.SwitchDenyPublish:        func(in denyInputs) bool { return in.denyPublish },
++	shellguard.SwitchDenyPush:           func(in denyInputs) bool { return !in.allowPush },
+ 	shellguard.SwitchReadOnly:           func(in denyInputs) bool { return in.readOnly },
+ 	shellguard.SwitchDenyRawTmux:        func(in denyInputs) bool { return !in.allowRawTmux },
+ 	shellguard.SwitchDenyForeignScripts: func(in denyInputs) bool { return !in.interactive },
+@@ -412,6 +429,7 @@ var shellSwitchAnnounced = map[shellguard.Switch]func(denyInputs) bool{
+ 	shellguard.SwitchNone:               func(denyInputs) bool { return true },
+ 	shellguard.SwitchDenyPython:         func(in denyInputs) bool { return in.cfg.DenyPython },
+ 	shellguard.SwitchDenyPublish:        func(in denyInputs) bool { return in.denyPublish },
++	shellguard.SwitchDenyPush:           func(in denyInputs) bool { return !in.allowPush },
+ 	shellguard.SwitchReadOnly:           func(in denyInputs) bool { return in.readOnly },
+ 	shellguard.SwitchDenyRawTmux:        func(in denyInputs) bool { return !in.allowRawTmux },
+ 	shellguard.SwitchDenyForeignScripts: func(in denyInputs) bool { return !in.interactive },
+@@ -482,9 +500,9 @@ func renderShellGuard(row shellguard.Row, lymPath string) standingDeny {
+ 
+ // buildDenyNotice returns the one-line system-prompt notice that announces each deny the given inputs announce.
+ // The notice is "" when they announce none.
+-// readOnly adds the sentence announcing the read-only edit deny after the shell guard rows' sentences.
+-func buildDenyNotice(interactive bool, cfg shuttleengine.Config, claude Config, denyPublish, readOnly, allowRawTmux bool) string {
+-	in := denyInputs{interactive: interactive, cfg: cfg, claude: claude, denyPublish: denyPublish, readOnly: readOnly, allowRawTmux: allowRawTmux}
++// A read-only run's notice ends with the sentence announcing the read-only edit deny.
++func buildDenyNotice(interactive bool, cfg shuttleengine.Config, claude Config, switches guardSwitches) string {
++	in := denyInputs{interactive: interactive, cfg: cfg, claude: claude, guardSwitches: switches}
+ 	var sentences []string
+ 	// The notice reads no command, so the denies are rendered over no lym path.
+ 	for _, deny := range standingDeniesFor(cfg.RefuseRaw, cfg.StrayLymDirs, langtable.Shipped(), cfg.Language, "") {
+@@ -496,7 +514,7 @@ func buildDenyNotice(interactive bool, cfg shuttleengine.Config, claude Config,
+ 			sentences = append(sentences, deny.notice)
+ 		}
+ 	}
+-	if readOnly {
++	if switches.readOnly {
+ 		sentences = append(sentences, noticeReadOnlyEditDeny)
+ 	}
+ 	return strings.Join(sentences, " ")
+@@ -523,14 +541,11 @@ func activityStampHook(eventsPathPosix string) []hookEntry {
+ // buildSettings marshals settings.json:
+ // a Stop hook and the other recording hooks append their events to eventsPathPosix.
+ // That path must be a git-bash POSIX path, and it is shell-quoted, so an apostrophe in it cannot break the command.
+-// The PreToolUse guardrails follow from interactive, cfg and claude.
++// The PreToolUse guardrails follow from interactive, cfg, claude and switches.
+ // PreToolUse ends with the web hook, bar the edit deny addReadOnlyEditDeny appends after it for a read-only run.
+ // The web hook logs each web search and page fetch in the background.
+-// denyPublish adds a deny of git push and of gh calls beyond reads, comments, and title and body edits.
+-// readOnly adds the shell guard rows that refuse every lym verb but the reads, every git write and a shell write.
+-// The edit deny of its output files is added to the finished document by addReadOnlyEditDeny.
++// The edit deny of a read-only run's output files is added to the finished document by addReadOnlyEditDeny.
+ // That function needs the run's files.
+-// allowRawTmux leaves out the deny of a raw tmux or script command, which every other run carries.
+ // Every SessionStart source is recorded exactly once.
+ // A non-empty contextAfterCompaction splits the SessionStart hook in two:
+ // one entry records every source but compaction,
+@@ -559,7 +574,7 @@ func activityStampHook(eventsPathPosix string) []hookEntry {
+ // A contextCap above zero is written as `autoCompactWindow`; zero leaves the key out.
+ // lymPath is the lym binary the python row's live check runs, shell-quoted into its command.
+ // scope is the session's scope, carried as the document's last keys; the zero scope adds none.
+-func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.Config, claude Config, denyPublish, readOnly, allowRawTmux bool, contextAfterCompaction, turnHookCommand, creelFlagDirPosix, advisorModel string, contextCap int, lymPath string, scope sessionScope) ([]byte, error) {
++func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.Config, claude Config, switches guardSwitches, contextAfterCompaction, turnHookCommand, creelFlagDirPosix, advisorModel string, contextCap int, lymPath string, scope sessionScope) ([]byte, error) {
+ 	quotedEventsPath := shQuote(eventsPathPosix)
+ 	recordingHook := func(hookEventName string, alwaysSucceeds bool) []hookEntry {
+ 		command := recordingCommand(hookEventName, quotedEventsPath)
+@@ -605,7 +620,7 @@ func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.C
+ 		}
+ 	}
+ 
+-	in := denyInputs{interactive: interactive, cfg: cfg, claude: claude, denyPublish: denyPublish, readOnly: readOnly, allowRawTmux: allowRawTmux}
++	in := denyInputs{interactive: interactive, cfg: cfg, claude: claude, guardSwitches: switches}
+ 	for _, deny := range standingDeniesFor(cfg.RefuseRaw, cfg.StrayLymDirs, langtable.Shipped(), cfg.Language, lymPath) {
+ 		if deny.installed(in) {
+ 			doc.Hooks.PreToolUse = append(doc.Hooks.PreToolUse, hookEntry{
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index b81202318..d96a7920e 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -69,7 +69,7 @@ func TestBuildSettings_LeavesWorktreeSettingsOut(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, shuttleengine.Config{}, Config{}, false, false, false, "", "", tt.flagDir, "", 0, testLymPath, sessionScope{})
++			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, shuttleengine.Config{}, Config{}, guardSwitches{}, "", "", tt.flagDir, "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -118,7 +118,7 @@ func TestBuildSettings_RecordingHooks(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			data, err := buildSettings(tt.eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
++			data, err := buildSettings(tt.eventsPath, false, shuttleengine.Config{}, Config{}, guardSwitches{}, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -191,7 +191,7 @@ func TestBuildSettings_SessionStartHook(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			data, err := buildSettings("/c/run/events.jsonl", false, shuttleengine.Config{}, Config{}, false, false, false, tt.command, "", "", "", 0, testLymPath, sessionScope{})
++			data, err := buildSettings("/c/run/events.jsonl", false, shuttleengine.Config{}, Config{}, guardSwitches{}, tt.command, "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -293,7 +293,7 @@ func TestBuildSettings_CreelMailHook(t *testing.T) {
+ 		{"Standalone", "", []string{"touch '/c/run/activity-stamp'; true"}, []stopHook{{command: recordingCommand(hookEventStop, quotedEventsPath)}}},
+ 	}
+ 	for _, tt := range tests {
+-		data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "", tt.flagDir, "", 0, testLymPath, sessionScope{})
++		data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, guardSwitches{}, "", "", tt.flagDir, "", 0, testLymPath, sessionScope{})
+ 		if err != nil {
+ 			t.Fatalf("buildSettings(%s) error: %v", tt.name, err)
+ 		}
+@@ -386,7 +386,7 @@ func TestBuildSettings_TurnHookCommand(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, false, false, false, "", "lym slack hook", tt.flagDir, "", 0, testLymPath, sessionScope{})
++			data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, guardSwitches{}, "", "lym slack hook", tt.flagDir, "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -426,7 +426,7 @@ func TestBuildSettings_DenyToggleMatrix(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			cfg := shuttleengine.Config{}
+ 			claude := Config{DenyAskUserQuestion: tt.askUserDeny}
+-			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, cfg, claude, tt.denyPublish, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
++			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, cfg, claude, guardSwitches{denyPublish: tt.denyPublish}, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -516,8 +516,8 @@ func TestBuildSettings_DenyToggleMatrix(t *testing.T) {
+ 			if publishInstalled != tt.denyPublish {
+ 				t.Errorf("publish Bash PreToolUse entry present = %v; want %v (preToolUse: %v)", publishInstalled, tt.denyPublish, preToolUse)
+ 			}
+-			if !tt.wantAskUserEntry && !tt.denyPublish && len(preToolUse) != 15 {
+-				t.Errorf("PreToolUse = %v with no denies/marker configured; want only the Agent worktree, python, raw go, shell-edit, computed-rm, sleep, headless claude, adopt takeover, peer grant, tmux and script, session bus, hub tmux server, amend and LLM credit denies and the web hook", preToolUse)
++			if !tt.wantAskUserEntry && !tt.denyPublish && len(preToolUse) != 16 {
++				t.Errorf("PreToolUse = %v with no denies/marker configured; want only the Agent worktree, python, raw go, shell-edit, computed-rm, sleep, headless claude, adopt takeover, peer grant, tmux and script, session bus, hub tmux server, amend, LLM credit and push denies and the web hook", preToolUse)
+ 			}
+ 		})
+ 	}
+@@ -620,7 +620,7 @@ func TestBuildSettings_AgentWorktreeGuard(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, shuttleengine.Config{}, tt.claude, false, false, tt.allowRawTmux, "", "", "", "", 0, testLymPath, sessionScope{})
++			data, err := buildSettings("/c/run/events.jsonl", tt.interactive, shuttleengine.Config{}, tt.claude, guardSwitches{allowRawTmux: tt.allowRawTmux}, "", "", "", "", 0, testLymPath, sessionScope{})
+ 			if err != nil {
+ 				t.Fatalf("buildSettings() error: %v", err)
+ 			}
+@@ -631,14 +631,16 @@ func TestBuildSettings_AgentWorktreeGuard(t *testing.T) {
+ 			}
+ 
+ 			// Every input installs the python, raw go, shell-edit, computed-rm, sleep and headless claude denies.
+-			// It also installs the adopt takeover, session bus and hub tmux server denies,
++			// It also installs the adopt takeover, session bus, hub tmux server and push denies,
+ 			// and every input but one that sets the exemption the tmux and script deny.
+ 			// No Bash entry is left beyond these.
+-			var bashCommands, pythonCommands, rawGoCommands, shellEditCommands, computedRmCommands, sleepCommands, headlessClaudeCommands, adoptTakeHoldCommands, peerGrantCommands, tmuxScriptCommands, sessionBusCommands, hubTmuxServerCommands, amendCommands, llmCreditCommands []string
++			var bashCommands, pythonCommands, rawGoCommands, shellEditCommands, computedRmCommands, sleepCommands, headlessClaudeCommands, adoptTakeHoldCommands, peerGrantCommands, tmuxScriptCommands, sessionBusCommands, hubTmuxServerCommands, amendCommands, llmCreditCommands, pushCommands []string
+ 			for _, command := range matcherCommands(doc, "Bash") {
+ 				switch {
+ 				case strings.Contains(command, shellRow(t, "llm-credit").Steer):
+ 					llmCreditCommands = append(llmCreditCommands, command)
++				case strings.Contains(command, shellRow(t, "push").Steer):
++					pushCommands = append(pushCommands, command)
+ 				case strings.Contains(command, shellRow(t, "amend").Steer):
+ 					amendCommands = append(amendCommands, command)
+ 				case strings.Contains(command, shellRow(t, "tmux-script").Steer):
+@@ -707,6 +709,9 @@ func TestBuildSettings_AgentWorktreeGuard(t *testing.T) {
+ 			if len(llmCreditCommands) != 1 {
+ 				t.Errorf("LLM credit Bash PreToolUse entries = %q; want exactly one (data: %s)", llmCreditCommands, data)
+ 			}
++			if len(pushCommands) != 1 {
++				t.Errorf("push Bash PreToolUse entries = %q; want exactly one (data: %s)", pushCommands, data)
++			}
+ 			if len(hubTmuxServerCommands) != 1 {
+ 				t.Errorf("hub tmux server Bash PreToolUse entries = %q; want exactly one (data: %s)", hubTmuxServerCommands, data)
+ 			}
+@@ -715,7 +720,7 @@ func TestBuildSettings_AgentWorktreeGuard(t *testing.T) {
+ 			}
+ 
+ 			askCommands := matcherCommands(doc, "AskUserQuestion")
+-			notice := buildDenyNotice(tt.interactive, shuttleengine.Config{}, tt.claude, false, false, tt.allowRawTmux)
++			notice := buildDenyNotice(tt.interactive, shuttleengine.Config{}, tt.claude, guardSwitches{allowRawTmux: tt.allowRawTmux})
+ 			if got, want := strings.Contains(notice, shellRow(t, "tmux-script").Notice), !tt.allowRawTmux; got != want {
+ 				t.Errorf("notice announces the tmux and script deny = %v; want %v (notice: %q)", got, want, notice)
+ 			}
+@@ -1049,7 +1054,7 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("read append-system-prompt.txt: %v", err)
+ 	}
+-	if want := buildDenyNotice(false, shuttleengine.Config{}, claude, false, false, false) + " " + shuttleengine.CreelTrustSentence + "\n\n" + subagentEffortText(agents.Agents, spec.ConfigRole, spec.Skills) + " " + subagentShellDirectoryBrief() + " " + subagentGateRule; string(appendPromptBytes) != want {
++	if want := buildDenyNotice(false, shuttleengine.Config{}, claude, guardSwitches{}) + " " + shuttleengine.CreelTrustSentence + "\n\n" + subagentEffortText(agents.Agents, spec.ConfigRole, spec.Skills) + " " + subagentShellDirectoryBrief() + " " + subagentGateRule; string(appendPromptBytes) != want {
+ 		t.Errorf("append-system-prompt.txt = %q; want the deny notice, the trust sentence and the subagent passage %q", appendPromptBytes, want)
+ 	}
+ 
+@@ -1115,9 +1120,9 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 		wantRefused bool
+ 		wantErr     bool
+ 	}{
+-		{"SeededRefuseRawReachesSettingsAndNotice", "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\n", 15, true, false},
+-		{"ScopelessGateKeyStillLaunchesWithRefuseRaw", "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\ngates:\n  harden-live-copies:\n    tiers: [1]\n", 15, true, false},
+-		{"AbsentGateConfigRendersNoRefuseRawRow", "", 13, false, false},
++		{"SeededRefuseRawReachesSettingsAndNotice", "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\n", 16, true, false},
++		{"ScopelessGateKeyStillLaunchesWithRefuseRaw", "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\ngates:\n  harden-live-copies:\n    tiers: [1]\n", 16, true, false},
++		{"AbsentGateConfigRendersNoRefuseRawRow", "", 14, false, false},
+ 		{"UnparsableGateConfigRefusesBeforeArtifacts", "slots: [\n", 0, false, true},
+ 		{"InvalidRefuseRawBesideAScopelessGateKeyRefusesBeforeArtifacts", "slots: 2\nrefuse_raw: [\"go  test\"]\ngates:\n  harden-live-copies:\n    tiers: [1]\n", 0, false, true}}
+ 	for _, tt := range gateTests {
+@@ -1192,7 +1197,7 @@ func TestBuildDenyNotice_MatchesInstalledDenies(t *testing.T) {
+ 			for _, interactive := range []bool{false, true} {
+ 				cfg := shuttleengine.Config{DenyPython: pythonDeny, RefuseRaw: sampleRefuseRaw, Language: goLanguage}
+ 				claude := Config{DenyAskUserQuestion: askUserDeny}
+-				data, err := buildSettings("/c/run/events.jsonl", interactive, cfg, claude, false, false, false, "", "", "", "", 0, testLymPath, sessionScope{})
++				data, err := buildSettings("/c/run/events.jsonl", interactive, cfg, claude, guardSwitches{}, "", "", "", "", 0, testLymPath, sessionScope{})
+ 				if err != nil {
+ 					t.Fatalf("buildSettings() error: %v", err)
+ 				}
+@@ -1212,7 +1217,7 @@ func TestBuildDenyNotice_MatchesInstalledDenies(t *testing.T) {
+ 					t.Errorf("interactive=%v: foreign-script installed = %v; want %v", interactive, installed, !interactive)
+ 				}
+ 				want := strings.Join(wantSentences, " ")
+-				notice := buildDenyNotice(interactive, cfg, claude, false, false, false)
++				notice := buildDenyNotice(interactive, cfg, claude, guardSwitches{})
+ 				if notice != want {
+ 					t.Errorf("ask=%v python=%v interactive=%v: notice = %q; want the sentences of the installed denies %q", askUserDeny, pythonDeny, interactive, notice, want)
+ 				}
+diff --git a/internal/shuttleengine/codexengine/codexengine.go b/internal/shuttleengine/codexengine/codexengine.go
+index 7b247782e..a81c6768b 100644
+--- a/internal/shuttleengine/codexengine/codexengine.go
++++ b/internal/shuttleengine/codexengine/codexengine.go
+@@ -189,7 +189,7 @@ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengin
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("codexengine: resolve the lym binary the python guard hook runs: %w", err)
+ 	}
+-	guardIn := guardInputs{denyPython: cfg.DenyPython, denyPublish: spec.DenyPublish, readOnly: spec.ReadOnly, allowRawTmux: spec.AllowRawTmux, strayLymDirs: cfg.StrayLymDirs,
++	guardIn := guardInputs{denyPython: cfg.DenyPython, denyPublish: spec.DenyPublish, readOnly: spec.ReadOnly, allowRawTmux: spec.AllowRawTmux, allowPush: spec.AllowPush, strayLymDirs: cfg.StrayLymDirs,
+ 		interactive: spec.Interactive, language: launchGuards.Language, languages: langtable.Shipped()}
+ 	tools := toolHooks{
+ 		guards:       installedGuards(refuseRaw, guardIn),
+diff --git a/internal/shuttleengine/codexengine/guards.go b/internal/shuttleengine/codexengine/guards.go
+index c373fc1d8..57c06d010 100644
+--- a/internal/shuttleengine/codexengine/guards.go
++++ b/internal/shuttleengine/codexengine/guards.go
+@@ -37,6 +37,8 @@ type guardInputs struct {
+ 	readOnly bool
+ 	// allowRawTmux follows the `AllowRawTmux` field of the launch spec; it leaves out the tmux and script row.
+ 	allowRawTmux bool
++	// allowPush follows the `AllowPush` field of the launch spec; it leaves out the push row.
++	allowPush bool
+ 	// strayLymDirs follows the `StrayLymDirs` field of the shuttle config; a root it names adds the lym directory row.
+ 	strayLymDirs shellguard.StrayLymDirs
+ 	// interactive follows the `Interactive` field of the launch spec; it leaves out the foreign-script row.
+@@ -65,6 +67,7 @@ var switchInstalled = map[shellguard.Switch]func(guardInputs) bool{
+ 	shellguard.SwitchNone:               func(guardInputs) bool { return true },
+ 	shellguard.SwitchDenyPython:         func(guardInputs) bool { return true },
+ 	shellguard.SwitchDenyPublish:        func(in guardInputs) bool { return in.denyPublish },
++	shellguard.SwitchDenyPush:           func(in guardInputs) bool { return !in.allowPush },
+ 	shellguard.SwitchReadOnly:           func(in guardInputs) bool { return in.readOnly },
+ 	shellguard.SwitchDenyRawTmux:        func(in guardInputs) bool { return !in.allowRawTmux },
+ 	shellguard.SwitchDenyForeignScripts: func(in guardInputs) bool { return !in.interactive },
+@@ -77,6 +80,7 @@ var switchAnnounced = map[shellguard.Switch]func(guardInputs) bool{
+ 	shellguard.SwitchNone:               func(guardInputs) bool { return true },
+ 	shellguard.SwitchDenyPython:         func(in guardInputs) bool { return in.denyPython },
+ 	shellguard.SwitchDenyPublish:        func(in guardInputs) bool { return in.denyPublish },
++	shellguard.SwitchDenyPush:           func(in guardInputs) bool { return !in.allowPush },
+ 	shellguard.SwitchReadOnly:           func(in guardInputs) bool { return in.readOnly },
+ 	shellguard.SwitchDenyRawTmux:        func(in guardInputs) bool { return !in.allowRawTmux },
+ 	shellguard.SwitchDenyForeignScripts: func(in guardInputs) bool { return !in.interactive },
+diff --git a/internal/shuttleengine/codexengine/guards_test.go b/internal/shuttleengine/codexengine/guards_test.go
+index c2b50ff2a..fdbf25a9a 100644
+--- a/internal/shuttleengine/codexengine/guards_test.go
++++ b/internal/shuttleengine/codexengine/guards_test.go
+@@ -17,7 +17,7 @@ import (
+ // The refuse-raw row is included for a non-empty refuse list.
+ // The python row is installed under every input.
+ // The publish row and the read-only rows each follow their own switch.
+-// The tmux-script row is installed unless the launch exempts itself.
++// The tmux-script row and the push row are each installed unless the launch exempts itself.
+ // The foreign-script row, added for a language row with source extensions, is left out of an interactive launch.
+ //
+ //testtiming:keep pins the literal installed row names per input, which TestPrepare_InstallsGuardsFromItsInputs derives from installedGuards itself
+@@ -44,6 +44,7 @@ func TestInstalledGuards_CoverEveryRow(t *testing.T) {
+ 		{"SwitchesOff", sampleRefuseRaw, guardInputs{}, slices.DeleteFunc(slices.Clone(every), func(name string) bool { return slices.Contains(switchedRows, name) })},
+ 		{"ReadOnlyAlone", sampleRefuseRaw, guardInputs{readOnly: true}, slices.DeleteFunc(slices.Clone(every), func(name string) bool { return name == "publish" })},
+ 		{"RawTmuxAllowed", sampleRefuseRaw, guardInputs{denyPython: true, denyPublish: true, readOnly: true, allowRawTmux: true}, slices.DeleteFunc(slices.Clone(every), func(name string) bool { return name == "tmux-script" })},
++		{"PushAllowed", sampleRefuseRaw, guardInputs{denyPython: true, denyPublish: true, readOnly: true, allowPush: true}, slices.DeleteFunc(slices.Clone(every), func(name string) bool { return name == "push" })},
+ 		{"NoRefuseList", nil, guardInputs{denyPython: true, denyPublish: true, readOnly: true}, slices.DeleteFunc(slices.Clone(every), func(name string) bool { return name == "refuse-raw" })},
+ 		{"AutonomousInAGoHub", sampleRefuseRaw, autonomous, everyGo},
+ 		{"InteractiveInAGoHub", sampleRefuseRaw, interactive, slices.DeleteFunc(slices.Clone(everyGo), func(name string) bool { return name == "foreign-script" })},
+diff --git a/internal/shuttleengine/codexengine/hookcmd_test.go b/internal/shuttleengine/codexengine/hookcmd_test.go
+index a656e181c..cb3ae43dc 100644
+--- a/internal/shuttleengine/codexengine/hookcmd_test.go
++++ b/internal/shuttleengine/codexengine/hookcmd_test.go
+@@ -89,7 +89,7 @@ func guardCases(t *testing.T, guards map[string]shellguard.Row) []hookCase {
+ 		row("computed-rm", "rm $DIR/f", true),
+ 		row("computed-rm", "rm .scratch/a", false),
+ 		row("refuse-raw", "go test ./internal/x", true),
+-		row("publish", "git push origin main", true),
++		row("push", "git push origin main", true),
+ 		row("llm-credit", "git commit -m x -m 'Co-Authored-By: Claude <x@y>'", true),
+ 		row("llm-credit", "git commit -m x -m 'Co-Authored-By: Ann <x@y>'", false),
+ 	}
+diff --git a/internal/shuttleengine/codexengine/manifest_test.go b/internal/shuttleengine/codexengine/manifest_test.go
+index db7ea6468..1d13eeb51 100644
+--- a/internal/shuttleengine/codexengine/manifest_test.go
++++ b/internal/shuttleengine/codexengine/manifest_test.go
+@@ -77,7 +77,7 @@ func TestPrepare_WritesTheManifest(t *testing.T) {
+ 	}{
+ 		{
+ 			name: "AutonomousSpecWithSkills", spec: base,
+-			want: append(guards(slices.Concat(shellRowNames(shellguard.SwitchNone), shellRowNames(shellguard.SwitchDenyPython), shellRowNames(shellguard.SwitchDenyRawTmux))),
++			want: append(guards(slices.Concat(shellRowNames(shellguard.SwitchNone), shellRowNames(shellguard.SwitchDenyPython), shellRowNames(shellguard.SwitchDenyRawTmux), shellRowNames(shellguard.SwitchDenyPush))),
+ 				delivered(shuttleengine.ChannelPromptEngine, "prompt-engine"),
+ 				delivered(shuttleengine.ChannelGuard, "question-deny"),
+ 				delivered(shuttleengine.ChannelSkillLoad, "scribe:prose"),
+diff --git a/internal/shuttleengine/codexengine/prepare_test.go b/internal/shuttleengine/codexengine/prepare_test.go
+index 67806b640..c4b588b9b 100644
+--- a/internal/shuttleengine/codexengine/prepare_test.go
++++ b/internal/shuttleengine/codexengine/prepare_test.go
+@@ -391,14 +391,17 @@ func TestPrepare_InstallsGuardsFromItsInputs(t *testing.T) {
+ 		readOnly    bool
+ 		// allowRawTmux is the spec's exemption from the tmux and script row.
+ 		allowRawTmux bool
+-		wantRefuse   []string
+-		wantInputs   guardInputs
+-		wantErr      bool
++		// allowPush is the spec's exemption from the push row.
++		allowPush  bool
++		wantRefuse []string
++		wantInputs guardInputs
++		wantErr    bool
+ 	}{
+ 		{name: "PythonSwitchAlone", denyPython: true, wantInputs: guardInputs{denyPython: true}},
+ 		{name: "PublishGuardAlone", denyPublish: true, wantInputs: guardInputs{denyPublish: true}},
+ 		{name: "ReadOnlyGuardsAlone", readOnly: true, wantInputs: guardInputs{readOnly: true}},
+ 		{name: "RawTmuxExemption", allowRawTmux: true, wantInputs: guardInputs{allowRawTmux: true}},
++		{name: "PushExemption", allowPush: true, wantInputs: guardInputs{allowPush: true}},
+ 		{name: "SeededRefuseRaw", gate: "slots: 2\nscoper: go\nrefuse_raw: [\"go test\", \"dotnet test\"]\n", wantRefuse: []string{"go test", "dotnet test"}, wantInputs: guardInputs{language: goLanguage, languages: langtable.Shipped()}},
+ 		{name: "ScopelessGateKeyStillLaunches", gate: "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\ngates:\n  harden-live-copies:\n    tiers: [1]\n", wantRefuse: []string{"go test"}, wantInputs: guardInputs{language: goLanguage, languages: langtable.Shipped()}},
+ 		{name: "GateConfigThatDoesNotParse", gate: "slots: [\n", wantErr: true},
+@@ -416,7 +419,7 @@ func TestPrepare_InstallsGuardsFromItsInputs(t *testing.T) {
+ 			engine, _ := newEngine(anchor)
+ 			runDir := t.TempDir()
+ 
+-			launch, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "p", PromptEngine: engineName, DenyPublish: tt.denyPublish, ReadOnly: tt.readOnly, AllowRawTmux: tt.allowRawTmux}, shuttleengine.Config{DenyPython: tt.denyPython})
++			launch, err := engine.Prepare(runDir, shuttleengine.Spec{Prompt: "p", PromptEngine: engineName, DenyPublish: tt.denyPublish, ReadOnly: tt.readOnly, AllowRawTmux: tt.allowRawTmux, AllowPush: tt.allowPush}, shuttleengine.Config{DenyPython: tt.denyPython})
+ 			promptPath := filepath.Join(runDir, "prompt.md")
+ 			if tt.wantErr {
+ 				if err == nil || !strings.HasPrefix(err.Error(), "codexengine:") {
+diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
+index ad5e80419..72af54c28 100644
+--- a/internal/shuttleengine/spec.go
++++ b/internal/shuttleengine/spec.go
+@@ -65,8 +65,12 @@ type Spec struct {
+ 	// It also decides a gate entry's Forked closure.
+ 	ForkSubagents bool
+ 	// DenyPublish, when true, makes the engine install a shell guard for this one run and announce it.
+-	// The guard refuses git push and gh calls beyond reads, comments, and title and body edits.
++	// The guard refuses gh calls beyond reads, comments, and title and body edits.
+ 	DenyPublish bool
++	// AllowPush, when true, exempts this one run from the shell guard that refuses git push.
++	// Only a session that pushes by hand sets it.
++	// Examples are the orchestrator's and one started on a hand-written prompt from the operator's own shell.
++	AllowPush bool
+ 	// ReadOnly, when true, makes the engine install the read-only guard for this one run and announce it.
+ 	// The shell guard refuses every lym verb but the reads, every git write, and a shell write to a file.
+ 	// The run's edit tools refuse a path other than OutputFiles.
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index 6fa28213f..9123c2936 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -49,7 +49,7 @@ The entry binds lym's own code only.
+   Code that writes into `_lym` through the junction never commits it, and code that commits to warp never commits weft.
+ - Code outside the `lym` binary is not bound.
+   Its one raw-git mutation is the stranded-branch exception:
+-  deleting a warp branch a failed step's trace proves was created (and, remotely, pushed).
++  deleting a local warp branch a failed step's trace proves was created.
+   That makes no commit, so the commit clause above does not reach it.
+ 
+ ### Weft commits
+@@ -65,7 +65,10 @@ The entry binds lym's own code only.
+   A rescue branch, an owner archive tag and a hand-over's owed tip are checked too.
+   So are the archive tags that a discard of a task branch pushes, and the ones an earlier teardown left unpushed:
+   a tip that would publish such a file stays under its local tag.
+-  An agent's own `git push` is not.
++  A raw `git push` passes no such check, so the shell guard's push row refuses it in every session lym launches,
++  bar one whose launch spec sets `AllowPush`: the orch's,
++  and a `lym shuttle run`'s when the operator's own shell or an orch starts it.
++  A role that needs a push gets a lym verb that runs the check, never the exemption.
+ 
+ ### Excludes
+ 
+diff --git a/pattern/PATTERN-refusal-way-forward.md b/pattern/PATTERN-refusal-way-forward.md
+index bc7b3ffe2..eb09d04c7 100644
+--- a/pattern/PATTERN-refusal-way-forward.md
++++ b/pattern/PATTERN-refusal-way-forward.md
+@@ -20,7 +20,7 @@ When a recovery needs a denied step, lym performs it behind a guarded verb and t
+ An example is `lym weaver reset`.
+ 
+ - The closed list of denied forms:
+-  `git reset --hard`, `git push --force`, `git push -f`, `rm -rf`, `python` and `python3`;
++  `git reset --hard`, `git push` with any flags, `rm -rf`, `python` and `python3`;
+   `systemctl sleep`, `systemctl hibernate` and `systemctl suspend`;
+   `systemctl hybrid-sleep` and `systemctl suspend-then-hibernate`.
+   `internal/shellguard`'s table owns lym's own denies, and the operator's permission set owns the rest;
+@@ -32,7 +32,7 @@ An example is `lym weaver reset`.
+   so no refusal, stencil or spec may spell one.
+ - The computed-path `rm` deny, the `systemctl` sleep verbs behind flag words and the `tmux` and `script` deny are pattern-shaped.
+   They stay outside the closed list and its token scan.
+-- A form matches only as a whole command token sequence, so `git push --force-with-lease` is not `git push --force`.
++- A form matches only as a whole command token sequence, so `git reset --keep` is not `git reset --hard`.
+ - The scanned surface covers `contracts/specs/`, `contracts/stencils/` and `plugins/ly/skills/`.
+   It also covers the string literals of the non-test Go files of the bound modules.
+   `pattern/` itself is unscanned, because these background files name the denied forms to explain the rule.
