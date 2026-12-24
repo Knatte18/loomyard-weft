@@ -53,12 +53,13 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `A [1]` | 34m<br>33m |  |
 
-### Ready (2)
+### Ready (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Rewrite the comments of the repository, part 2: loom, dobby, batten and landing**<br>• Every comment on Sonnet, each changed one read against the code; part 2 of 8<br>• `sampler: code_review false` | [`rewrite-part-2`](design-rewrite-part-2.md) | sampler |  | 1 |  | 1m<br>0m |  |
 | T2 | **Rewrite the comments of the repository, part 3: shuttle and reed**<br>• Every comment on Sonnet, each changed one read against the code; part 3 of 8<br>• `sampler: code_review false` | [`rewrite-part-3`](design-rewrite-part-3.md) | sampler |  | 2 |  | 1m<br>0m |  |
+| T3 | **Rewrite the comments of the repository, part 4: fabric and the sheds**<br>• Every comment on Sonnet, each changed one read against the code; part 4 of 8<br>• `sampler: code_review false` | [`rewrite-part-4`](design-rewrite-part-4.md) | sampler |  | 3 |  | 1m<br>0m |  |
 
 ### Layer A (2)
 
@@ -67,11 +68,10 @@ Owner `neve`
 | T5 | **A rewrite commits broken layout, and its leads copy every prompt out**<br>• The check misses broken layout; leads copy whole prompts out, and the coordinator checks and corrects by itself | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid | T8 |  |  | 44m<br>13m | tools |
 | T6 | **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 44m<br>33m | weaver, desktop, parsers, fsutil |
 
-### Draft (6)
+### Draft (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Rewrite the comments of the repository, part 4: fabric and the sheds**<br>• Every comment on Sonnet, each changed one read against the code; part 4 of 8<br>• `sampler: code_review false` | [`rewrite-part-4`](design-rewrite-part-4.md) | sampler |  |  |  | 1m<br>0m |  |
 | T7 | `draft` **Rewrite the repository's comments and docs**<br>• Rewrite docstrings, comments and doc files with the operator, by many agents<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T8<br>T4<br>T5<br>T6 |  |  | 36m<br>13m | docs |
 | T9 | `draft` **Rewrite the comments of the repository, part 5: plans, gate slots, git and the orch**<br>• Every comment on Sonnet, each changed one read against the code; part 5 of 8<br>• `sampler: code_review false` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler |  |  |  | 0m<br>0m |  |
 | T10 | `draft` **Rewrite the comments of the repository, part 6: the other internal packages, a to l**<br>• Every comment on Sonnet, each changed one read against the code; part 6 of 8<br>• `sampler: code_review false` | [`rewrite-part-6`](design-rewrite-part-6.md) | sampler |  |  |  | 0m<br>0m |  |
