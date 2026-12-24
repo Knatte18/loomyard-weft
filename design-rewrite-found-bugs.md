@@ -1,6 +1,6 @@
 # Fix four small faults the comment rewrite turned up
 
-`rewrite-found-bugs` · Task · bug, dobby, config, arbiter · starting · Worktree-Create
+`rewrite-found-bugs` · Task · bug, dobby, config, arbiter · starting · Seed-Child
 
 ## Goal
 
