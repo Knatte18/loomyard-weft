@@ -1,6 +1,6 @@
 # Setting a task back to draft answers ok while its run has already started
 
-`draft-after-start` · Task · bug, board, dobby, batten · starting · Open-IDE
+`draft-after-start` · Task · bug, board, dobby, batten · running · Preflight
 
 ## What was seen
 
