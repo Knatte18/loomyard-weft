@@ -1,6 +1,6 @@
 # Rewrite the comments of eight packages, the first part of the repository
 
-`rewrite-part-1` · Task · enhancement · running · Drift-Expect
+`rewrite-part-1` · Task · enhancement · running · Sampler-Session
 
 ## Goal
 
