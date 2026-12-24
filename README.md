@@ -39,11 +39,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Six comment parts and two doc parts; one run at a time on each account
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler |  | 1 |  | 9h<br>0m | docs |
+| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | starting · Worktree-Create | neve |  | 9h<br>0m | docs |
 
 ### Layer A (1)
 

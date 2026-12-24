@@ -1,6 +1,6 @@
 # Rewrite docs/overview.md and the comments of the last four packages
 
-`repo-rewrite-scribe` · Task · enhancement, docs
+`repo-rewrite-scribe` · Task · enhancement, docs · starting · Worktree-Create
 
 ## Operator decision (2026-12-24)
 
