@@ -17,5 +17,9 @@
       "started_at": "2026-12-24T22:14:08Z",
       "machine": "neve"
     }
-  ]
+  ],
+  "pause_intent": {
+    "by": "ly:orch",
+    "at": "2026-12-24T23:14:19+01:00"
+  }
 }
