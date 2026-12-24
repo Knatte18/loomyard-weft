@@ -1,6 +1,6 @@
 # Find a Windows farm machine by name on the local network
 
-`wsl-lan-announce` · Note · enhancement, farm
+`wsl-lan-announce` · Task · enhancement, farm · draft
 
 Depends on: [`peer-join-once`](design-peer-join-once.md)
 
