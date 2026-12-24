@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:52:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:52:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 rewrite-part-7
+## rewrite-part-7
 
+- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
 - 12-24 14:52 board-write by operator: changed T11 rewrite-part-7: status running · Sampler-Session → draft
 - 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 14:51 board-write by ly:orch: changed T11 rewrite-part-7: parked, because The operator: stop them and park them, 2026-12-24
