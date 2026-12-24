@@ -355,3 +355,4 @@
 {"time":"2026-12-24T09:56:27.145606611Z","id":"2b53c15b9999dc4d","machine":"neve","actor":"ly:orch","kind":"web-fetch","what":"https://code.claude.com/docs/en/remote-control","why":"","session":"031e203a-0dc9-4ced-b320-9336b5b94a31"}
 {"time":"2026-12-24T09:56:27.620798192Z","id":"0fe799eeacc86cdb","machine":"neve","actor":"ly:orch","kind":"web-fetch","what":"https://code.claude.com/docs/en/changelog","why":"","session":"031e203a-0dc9-4ced-b320-9336b5b94a31"}
 {"time":"2026-12-24T09:56:52.694010402Z","id":"4766f66fdfb062f0","machine":"neve","actor":"ly:orch","kind":"web-fetch","what":"https://code.claude.com/docs/en/hooks","why":"","session":"031e203a-0dc9-4ced-b320-9336b5b94a31"}
+{"time":"2026-12-24T09:56:53.209683982Z","id":"6e433ccc1487e45a","machine":"neve","actor":"ly:orch","kind":"web-fetch","what":"https://code.claude.com/docs/en/hooks","why":"","session":"031e203a-0dc9-4ced-b320-9336b5b94a31"}
