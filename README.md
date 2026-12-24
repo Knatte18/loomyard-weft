@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T30 | **Find opted-in machines on the local network, and relay between two peers of one machine** | [`peer-lan-and-relay`](design-peer-lan-and-relay.md)<br>[Sketch](decision-peer-lan-and-relay.md) | darn · light | Darn-Write | neve |  | 21h<br>21h | farm, heddle, docs |
+| T30 | **Find opted-in machines on the local network, and relay between two peers of one machine** | [`peer-lan-and-relay`](design-peer-lan-and-relay.md)<br>[Sketch](decision-peer-lan-and-relay.md) | darn · light | Darn-Write | neve | `A [1]` | 21h<br>21h | farm, heddle, docs |
 
 ### Layer A (1)
 
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give each block of lym rewrite a fresh Haiku reviewer after its worker**<br>• The rewrite instructions know one worker per block; the pilot showed a second reader puts back lost facts | [`rewrite-block-reviewer`](design-rewrite-block-reviewer.md) | darn · solid | T2 |  |  | 9m<br>3m | stencil |
+| T1 | **lym rewrite: a Haiku reviewer per block, and Sonnet alone for large files**<br>• A fresh reviewer puts back what the Haiku worker lost; a file past 100k tokens goes to one Sonnet without a reviewer | [`rewrite-block-reviewer`](design-rewrite-block-reviewer.md) | darn · solid | T2 |  |  | 9m<br>0m | stencil |
 
 ### Layer B (1)
 

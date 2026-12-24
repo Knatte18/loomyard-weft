@@ -1,4 +1,4 @@
-# Give each block of lym rewrite a fresh Haiku reviewer after its worker
+# lym rewrite: a Haiku reviewer per block, and Sonnet alone for large files
 
 `rewrite-block-reviewer` · Task · enhancement, stencil
 
@@ -13,7 +13,10 @@ and that this helps more than a longer prompt or a higher effort.
 - After a worker finishes a block, a fresh `haiku[medium]` reviewer reads the block's diff and files and puts back lost facts.
   It changes nothing else.
 - The worker stays `haiku[medium]`.
-- `lym rewrite check` runs on the block after the reviewer, so that it judges the final text.
+- A file whose reckoned context passes 100k tokens for a `haiku[medium]` worker goes to one `sonnet[medium]` worker alone,
+  in a block of its own and with no reviewer, in `short` and in `long`.
+  `lym rewrite divide` picks this from the rate and prints each block's model, and whether it takes a reviewer.
+- `lym rewrite check` runs on a reviewed block after the reviewer, so that it judges the final text.
 - The coordinator text starts the reviewer and counts its tokens beside the worker's.
 
 The worker's template is `contracts/stencils/rewrite/rewrite-template-worker.md`.
