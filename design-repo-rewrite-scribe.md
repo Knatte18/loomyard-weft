@@ -26,7 +26,7 @@ A part counts as done only once it has landed; everything not named here is left
 | `rewrite-part-7` | the other packages under `internal` from `loomcore` to `weftname`, `lymnet`, `cmd`, `tools`, `sandbox`, `internal/peercli`, and the Go files of `contracts` | `short`, `long` | landed, `feedfd70c` |
 | Left out | `internal/rewriteengine` and `internal/rewritecli`, which `rewrite-check-layout` changes, and `internal/slackcli` and `internal/stopclass`, which `slack-only-answerable` changes | none | left for this task |
 | Doc files, this task | `docs/overview.md` | `doc` | released, not landed |
-| Doc files, `rewrite-docs-2` | every other doc file outside the rows below, listed in its body | `doc` | released, not landed |
+| Doc files, `rewrite-docs-2` | every other doc file outside the rows below, listed in its body | `doc` | landed, `d87bab4c9` |
 | Doc files left out | `internal/heddleengine`, the text lym gives agents, and the records and instructions the doc round below names | none | left as they are |
 
 ## Goal
@@ -75,7 +75,6 @@ Give `divide doc` an `--include` for `docs/overview.md`, and nothing else.
 It is too large for one worker: split it into spans of whole sections of about 60 KB, one worker per span, one after the other.
 The other doc files are `rewrite-docs-2`'s, or stay as they are.
 Start it at once, beside `short` and `long`: they share no file. Commit each round's files apart.
-Leave the section `Sandbox Hub` and its two links in the list of other docs as they are: `rewrite-docs-2` removes them.
 Rewrite the first span and commit it.
 Check in their diff that every link, code block, table and command is whole and no section is lost.
 Put what went wrong right in the prompt for the rest, mail the orch the commit and your findings, and go on at once without an answer.
