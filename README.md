@@ -23,7 +23,7 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (4)
+## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (3)
 
 [`peer-machines`](design-peer-machines.md) · Age 8d · Owner `neve`
 
@@ -44,12 +44,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T31 | **One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide** | [`farm-hub-one-switch`](design-farm-hub-one-switch.md)<br>[Sketch](decision-farm-hub-one-switch.md) | darn · light | T30 |  |  | 20h<br>20h | gate, farm, config, cwd, docs |
-
-### Enhancements (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Drop the unused remote forwarding setting and boot id from the peer setup script** | [`peer-carried-far-followup-cff50d`](design-peer-carried-far-followup-cff50d.md) |  | 38m<br>38m | farm |
 
 ## [P2 Actions: board entries that run a script named in the hub config](project-board-actions.md) (1)
 

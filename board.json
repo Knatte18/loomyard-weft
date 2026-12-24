@@ -391,26 +391,6 @@
       "profile": "solid"
     },
     {
-      "id": 3312,
-      "handle": "E3",
-      "slug": "peer-carried-far-followup-cff50d",
-      "title": "Drop the unused remote forwarding setting and boot id from the peer setup script",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "In lymnet/peerengine/setup.go, set `AllowTcpForwarding no` in the sshd drop-in, and drop the `boot=` line and the `boot` value of the setup record.\nDrop `netdirs.BootIDFile`, update the record lymnet/peerengine/start_test.go writes, and raise `PeerSetupRevision`.\nThe operator then runs the root script again on each farm machine, so it is best done with another change of that script.\nThe setting stands above the `Match` block, so it also stops the operator's own `ssh -R` through that sshd.\nThe ruling leaves it because it needs that root step and lies outside the packages the task lists.\n\nThe arbiter of run peer-carried-farm-runs left this work outside the run when it ruled finding F10 of round 1 at Code-Bouncer: Keep `AllowTcpForwarding remote` and the recorded boot id in the root setup script; `restrict` on each peer's key line already refuses a forward.\n",
-      "created": "2026-12-24T09:44:16Z",
-      "revised": "2026-12-24T09:44:16Z",
-      "project": "peer-machines",
-      "triage_skip": "triage agent 2026-12-24: not for now; raising PeerSetupRevision makes the operator rerun the root script on every farm machine, and the note asks to do it with another change of that script"
-    },
-    {
       "id": 3313,
       "handle": "E4",
       "slug": "slack-only-answerable",
