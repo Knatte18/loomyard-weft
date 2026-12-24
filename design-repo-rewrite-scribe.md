@@ -2,8 +2,6 @@
 
 `repo-rewrite-scribe` · Task · enhancement, docs
 
-Depends on: [`slack-only-answerable`](design-slack-only-answerable.md)
-
 ## Operator decision (2026-12-24)
 
 The doc round is split in two, one part per account: this task on A after `rewrite-part-7` takes `docs/overview.md` alone, and `rewrite-docs-2` on B after `rewrite-part-5` takes the other doc files.
