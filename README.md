@@ -43,7 +43,7 @@ Six comment parts and two doc parts; one run at a time on each account
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T1 |  |  | 9h<br>2m | docs |
+| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T1 |  |  | 9h<br>3m | docs |
 
 ### Layer C (1)
 
@@ -77,11 +77,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | T7 |  |  | 55m<br>48m | heddle, orch |
 
-### Draft (1)
+### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | `draft` **Give profile solid two Code-Review rounds on darn and sampler, and wide three**<br>• On darn and sampler, solid and wide review no more than light today; climb by one round per profile again | [`solid-review-rounds`](design-solid-review-rounds.md) | darn · light | T3 |  |  | 0m<br>0m | config, loom |
+| T6 | **Give profile solid two Code-Review rounds on darn and sampler, and wide three**<br>• On darn and sampler, solid and wide review no more than light today; climb by one round per profile again | [`solid-review-rounds`](design-solid-review-rounds.md) | darn · light | T3 |  |  | 0m<br>0m | config, loom |
 
 ### Operator steps (1)
 

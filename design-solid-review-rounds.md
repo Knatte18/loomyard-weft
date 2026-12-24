@@ -1,6 +1,6 @@
 # Give profile solid two Code-Review rounds on darn and sampler, and wide three
 
-`solid-review-rounds` · Task · enhancement, config, loom · draft
+`solid-review-rounds` · Task · enhancement, config, loom
 
 Depends on: [`auto-mode-names`](design-auto-mode-names.md)
 
