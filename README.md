@@ -43,19 +43,19 @@ Six parts for the source comments, then the doc files; one run at a time on each
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | starting · Seed-IDE | neve |  | 7h<br>5m |  |
+| T9 | **Rewrite the comments of the repository: plans, gate slots, git, the orch and internal packages a to l**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | starting · Open-IDE | neve |  | 7h<br>5m |  |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | T2 |  |  | 7h<br>4m |  |
+| T11 | **Rewrite the comments of the repository: internal packages l to z, lymnet, commands and tools**<br>• Every comment on Sonnet in one shot, with no reader or reviewer afterwards<br>• `beam: land_notice on` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | T2 |  |  | 7h<br>5m |  |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Rewrite the doc files, the last part of the repository rewrite**<br>• The doc round, and two small packages the parts leave out; its body holds the table of what is rewritten<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T2<br>T9<br>T11<br>T1 |  |  | 8h<br>4m | docs |
+| T7 | **Rewrite the doc files, the last part of the repository rewrite**<br>• The doc round, and two small packages the parts leave out; its body holds the table of what is rewritten<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T2<br>T9<br>T11<br>T1 |  |  | 8h<br>5m | docs |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
