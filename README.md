@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 08:37 UTC; every age below is as of then.
+Rendered 2026-12-24 08:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 6d 11h left, until Dec 30 19:48 UTC; `B [2]` 4d 1h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 6d 11h left, until Dec 30 19:48 UTC; `B [2]` 4d left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -59,7 +59,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 12h<br>12h | board, config, heddle, docs |
+| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 12h<br>12h | board, config, heddle, docs |
 
 ### Layer A (1)
 
