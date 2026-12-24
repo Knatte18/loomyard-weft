@@ -3,23 +3,9 @@
 The important events of the 24 hours up to 2026-12-24T11:40:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 rewrite-block-reviewer
-
-- 12-24 11:40 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The operator approved the settings on 2026-12-24, with one Sonnet pass for large files
-- 12-24 11:27 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, brief, title, because The operator decided on 2026-12-24 that files known to pass 100k run on Sonnet alone
-- 12-24 11:23 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The pilot cannot commit its two prompts, so the task that needs them holds them
-- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: released, status draft → none, because triage release of the darn task made from note rewrite-block-reviewer; no feature label and no operator hold
-- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note rewrite-block-reviewer: an enhancement becomes a darn task; solid as the change spans stencils, the coordinator spec and the rewrite engine
-- 12-24 11:17 board-write by ly:orch: created E2 rewrite-block-reviewer (note), because The operator approved the writer and reviewer pair for the short round, and the whole-repository rewrite needs it in lym rewrite
-
-## U2 approve-rewrite-long
-
-- 12-24 11:40 board-write by ly:orch: changed U2 approve-rewrite-long: status none → done, because The operator chose option 1 in chat on 2026-12-24
-- 12-24 11:31 board-write by ly:triage: changed U2 approve-rewrite-long: triage_skip, because approve-rewrite-long is type user, which lym board entry-types never makes a task; it needs the operator's approval
-- 12-24 11:31 board-write by ly:orch: created U2 approve-rewrite-long (note), because The pilot asks for an approval its entry leaves to the operator
-
 ## rewrite-trial-rest
 
+- 12-24 11:40 settle by ly:RELAY: relayed ly:orch's answer to question #11303 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
 - 12-24 11:40 settle by ly:orch: decision add: The long round and the settings are approved, with one Sonnet pass for large files, because The operator's choice in chat on 2026-12-24. One pass reads and rewrites a large file once in place of twice, and the Sonnet worker peaked at 60k tokens in long, so there is room for both.
 - 12-24 11:31 settle by ly:RELAY: handed question #11303 on to ly:orch, because the answerer escalated: The question asks the operator to approve the long round and the settings, and no record states that approval. The run's board brief reads "Run each round as the coordinator text's pilot does: show the operator the diff, and set right what they dislike until they approve the round", and of the settings "Give them to the operator, and post the ones they approve to the parent orch"; its title says "with the operator". The decision record approves only the short round ("The short round is approved with try 3"), and requires the two further long blocks "Before the operator is asked to approve the long round and the settings". The sampler reports those blocks as run, so the approval is now the operator's to give or refuse. This is a choice the record leaves open, and the operator's own to make. The sampler's report with its tables, its cost estimate and its proposal (set right the four small losses and the docstring of Down, commit, post the final settings) is in the question and needs to reach the operator.
 - 12-24 11:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -42,6 +28,21 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:20 board-write by ly:orch: changed T2 rewrite-trial-rest: parked, because The operator said on 2026-12-23 to park it, so that no more draft offers come
 - 12-23 19:17 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:06 board-write by ly:orch: created T2 rewrite-trial-rest (task), because The rewrite-trial run posted on 2026-12-23 that the operator asks for a follow-up; it stays a draft until the installed lym holds 4c5459cd0
+
+## T1 rewrite-block-reviewer
+
+- 12-24 11:40 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The operator approved the settings on 2026-12-24, with one Sonnet pass for large files
+- 12-24 11:27 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, brief, title, because The operator decided on 2026-12-24 that files known to pass 100k run on Sonnet alone
+- 12-24 11:23 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The pilot cannot commit its two prompts, so the task that needs them holds them
+- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: released, status draft → none, because triage release of the darn task made from note rewrite-block-reviewer; no feature label and no operator hold
+- 12-24 11:18 board-write by ly:triage: changed T1 rewrite-block-reviewer: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note rewrite-block-reviewer: an enhancement becomes a darn task; solid as the change spans stencils, the coordinator spec and the rewrite engine
+- 12-24 11:17 board-write by ly:orch: created E2 rewrite-block-reviewer (note), because The operator approved the writer and reviewer pair for the short round, and the whole-repository rewrite needs it in lym rewrite
+
+## U2 approve-rewrite-long
+
+- 12-24 11:40 board-write by ly:orch: changed U2 approve-rewrite-long: status none → done, because The operator chose option 1 in chat on 2026-12-24
+- 12-24 11:31 board-write by ly:triage: changed U2 approve-rewrite-long: triage_skip, because approve-rewrite-long is type user, which lym board entry-types never makes a task; it needs the operator's approval
+- 12-24 11:31 board-write by ly:orch: created U2 approve-rewrite-long (note), because The pilot asks for an approval its entry leaves to the operator
 
 ## peer-lan-and-relay
 
