@@ -2,8 +2,6 @@
 
 `rewrite-check-layout` · Task · bug, tools · running · Code-Burler-Fix
 
-Depends on: [`rewrite-part-1`](design-rewrite-part-1.md)
-
 ## What was seen
 
 The second pilot of the comment rewrite, `rewrite-pilot-2`, ran on 2026-12-24 over four packages.
