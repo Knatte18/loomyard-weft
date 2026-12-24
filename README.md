@@ -67,7 +67,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 [`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (5)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
@@ -77,6 +77,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Send to Slack only what needs the operator and can be answered in text**<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) | darn · solid | Darn-Write | neve | `A [1]` | 12h<br>8m | slack, dobby, orch, stencil |
 | T2 | **Rewrite the comments of the repository, part 3: shuttle and reed**<br>• Every comment on Sonnet, each changed one read against the code; part 3 of 8<br>• `sampler: code_review false` | [`rewrite-part-3`](design-rewrite-part-3.md) | sampler | Sampler-Session | neve | `A [1]` | 7h<br>7h |  |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Call the autonomy modes auto off, auto on and full auto**<br>• Full auto means auto on while the operator is away; names in texts and messages only | [`auto-mode-names`](design-auto-mode-names.md) | darn · light | T7 |  |  | 0m<br>0m | heddle, orch |
 
 ### Operator steps (1)
 

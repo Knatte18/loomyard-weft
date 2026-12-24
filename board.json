@@ -551,6 +551,36 @@
       "body": "## What was seen\n\nOn 2026-12-24 the operator wanted the rewrite of the repository's comments in a project of its own with at most two runs at once.\nA project has no such limit: `beam.max_runs` counts all runs of a worktree, and `lane` only orders starts.\nEight parts of the rewrite were released together and started together, and the account's limit on agents at once stopped many of their agents.\n\n## Workaround used\n\nThe parts wait on each other through `depends_on` in two chains, and two that had started are held with `lym tender pause --hold`.\nA chain also makes a part wait for the one before it when a slot is free elsewhere, and it reads as a dependency that is not real.\n\n## Idea\n\nA project's board entry carries the most runs its tasks may have going at once.\nThe dobby starts no further task of the project while that many are in flight, whatever slots `beam.max_runs` leaves,\nand `lym beam status` names the limit as what a waiting task waits on.\nA run held or parked before its agents work counts as `beam.max_runs` counts it today.\n",
       "created": "2026-12-24T14:56:53Z",
       "revised": "2026-12-24T14:56:53Z"
+    },
+    {
+      "id": 3332,
+      "handle": "T3",
+      "slug": "auto-mode-names",
+      "title": "Call the autonomy modes auto off, auto on and full auto",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "heddle",
+        "orch"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "repo-rewrite-scribe"
+      ],
+      "touches": [
+        "internal/heddleengine",
+        "contracts/orchrole",
+        "docs/overview.md",
+        "internal/beamcli"
+      ],
+      "isolated": false,
+      "brief": "Full auto means auto on while the operator is away; names in texts and messages only",
+      "body": "## Aim\n\nThe names the operator reads for the autonomy modes say what each mode is.\n\n## Operator decision (2026-12-24)\n\n| Name | What it is |\n|---|---|\n| auto off | the auto button is off: `beam.autonomy` is `halts` |\n| auto on | the auto button is on: `beam.autonomy` is `full` |\n| full auto | auto on and the operator is away: the most automatic mode there is |\n\n\"Full auto\" for the `full` level alone is misleading, since the orch still asks the operator while they are present.\nThere is no third level any more; the old `off` is gone.\n\n## What to change\n\n- lym's glossary, both the full one and the core list: the entries `autonomy`, `halts` and `full autonomy` take these names,\n  and \"full auto\" and \"auto full\" are no longer given as names of the `full` level.\n  `halts` no longer refuses \"off\" as a word for it.\n- Every text that uses \"full auto\" or \"full autonomy\" for the `full` level: the orch role's files, `docs/overview.md`, help texts and messages.\n  Say \"auto on\" where the level is meant, and \"full auto\" only where the operator is also away.\n- Text the operator reads about the auto button says \"auto on\" and \"auto off\".\n\n## What stays\n\n- The config key `beam.autonomy`, its values `halts` and `full`, the `lym` verbs, the Go names and the PATTERN ids.\n- What each mode does.\n- The two buttons on the status bar, auto and away.\n",
+      "status": "draft",
+      "created": "2026-12-24T22:21:58Z",
+      "revised": "2026-12-24T22:21:58Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
