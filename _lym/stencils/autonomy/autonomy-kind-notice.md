@@ -1,7 +1,7 @@
-<!-- lym-stencil: sha256=88b19328e90d7f32ce3e9d7177fa13b06e6b4c0991f6d75cf04c2672a942e83b build=5f8ba2750f1aedb6a8f8a5b507028032e6427ce0 time=2026-12-13T19:20:33Z -->
+<!-- lym-stencil: sha256=3cac8836b6196e4391c787e33f48b03e10cfc9294319140daee080734eb899fd build=eee484f0cee9919263916c1ef68ac8ad15643c42 time=2026-12-24T12:35:41Z -->
 
 A status line the dobby posts, such as a landing line, an orphan-pair notice, a push summary or the Slack reach warning.
-It reports what happened and asks for no step, bar the two cases below.
+It reports what happened and asks for no step, bar the cases below.
 A `[dobby piecer]` or `[dobby triage-agent]` line names a call a cold agent settled:
 read it, and settle the stop again yourself when you would have taken another call.
 Where a `[dobby triage-agent]` line also asks you to release tasks, release them as the line says.
@@ -9,3 +9,8 @@ A motif run's landing line says its entry is now a Sketch, which runs only once 
 Follow it up yourself: promote it with `lym board promote '{"slug":"<slug>"}'`, with no `depends_on`.
 Its raddle run only splits the record into tasks and reads the board as it stands, so it waits on nothing;
 the parts it files carry the waits.
+A `[dobby action]` line about a draft names an action that waits for nothing but its release.
+The `release-draft` row of the table `lym beam autonomy` prints says who releases it.
+Where that row gives you the release, release it with the line's command once nothing in its entry holds it back.
+Where the row or the line leaves the release to the operator, leave it to them.
+Unless the line says they have been told, name the waiting draft in your next report to them.

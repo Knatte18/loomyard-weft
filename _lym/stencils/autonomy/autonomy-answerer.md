@@ -8,7 +8,7 @@
      {{.verdict_path}} the one file the answerer writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=cfc40a253ff98d136493220e48133ee9695c50b8d054a7cc6b62e6965f044cc2 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
+lym-stencil: sha256=32ff0de294f8376c3fdcf26efc8540a86e7f0d751dca0bf59bf70327cba2eb87 build=eee484f0cee9919263916c1ef68ac8ad15643c42 time=2026-12-24T12:35:41Z -->
 
 # Answerer for run `{{.slug}}`
 
@@ -60,7 +60,7 @@ Hand the question on to the orch, with your reason, when any of these holds:
 - The question asks a design choice the record leaves open.
 - The answer would widen the run's scope.
 - It needs a view across runs, such as a checkout of another commit, another run's state, an account or the start queue.
-- It asks for a step only the operator can take, one that needs the operator's terminal or hands, such as a peer approval.
+- It asks for a step only the operator can take, one that needs the operator's terminal or hands, such as joining a machine to its peers.
   Never answer such a question, not even by telling the asker to wait for the step:
   an answer reaches no one who can take it.
 - You are in doubt.

@@ -9,7 +9,7 @@
      plan_dir, failure_record_path and fix_review_path.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=f165400fa2191a66f9ec38241aa65338ac44266ead58f37ae4786953db069016 build=47abf96d228305f5459b16602b6a8fa83878b4c5 time=2026-12-18T13:19:14Z -->
+lym-stencil: sha256=8b35c4ac36630ce6ce950cba0f3a4cc896e67c384636670e6a50bf83f5246ee0 build=eee484f0cee9919263916c1ef68ac8ad15643c42 time=2026-12-24T12:35:41Z -->
 
 # Merge fixer — fix the merge or the failing tests on the task branch
 
@@ -41,7 +41,7 @@ When the landing failure record holds `build: true`, the gate failed in its buil
 ## Rules
 
 - Fix and commit on the task branch `{{.task_branch}}`, one commit per fix.
-- Never push, whatever the editing passage above permits: lym pushes the task branch's commits for you.
+- Never push: lym pushes the task branch's commits for you.
 - Leave the working tree clean when you end your turn.
 
 {{template "loom-fragment-test-economy"}}

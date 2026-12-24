@@ -8,7 +8,7 @@
      stencil.FillWith requires each to be non-empty except the table's Optional value plan_dir.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=924957fbb363c45955a053f4638005f62303d9eac2d62f7b2b7db99bb2f38252 build=5df6f3e422ddde01cc2a37247ecfdf70df1a6b99 time=2026-11-30T17:15:53Z -->
+lym-stencil: sha256=1eed984c5deba0d7dab835871c6e8b72c081383803360921315518d858d2ec80 build=eee484f0cee9919263916c1ef68ac8ad15643c42 time=2026-12-24T12:35:41Z -->
 
 # Ahead-align fixer — propose the decision entries that re-align a plan written ahead of its dependencies
 
@@ -58,7 +58,7 @@ and over the cap no entry is recorded and the run stops for its parent.
 ## Rules
 
 - Change no file but the report: never edit a plan card, the decision record or any code, and commit nothing.
-- Never push, whatever the editing passage above permits.
+- Never push.
 
 ## The report — your terminal act
 
