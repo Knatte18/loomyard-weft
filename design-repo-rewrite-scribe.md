@@ -19,14 +19,12 @@ A part counts as done only once it has landed; everything not named here is left
 | First pilot | `internal/shuttleengine/send.go` | `short`, `long` | landed, `37802ef94` |
 | First pilot, one round only, so taken again | `internal/termwindow`, `internal/friction`, `internal/state`, and single files of `internal/hubevents`, `internal/mergeresolve` and `internal/reedengine` | one | landed, `37802ef94` |
 | `rewrite-pilot-2` | `internal/weaverengine`, `internal/kwinplace`, `internal/yamlengine`, `internal/discussionparser` | `short`, `long` | landed, `1efd3d887` |
-| `rewrite-part-1` | `internal/gatecli`, `internal/boardengine`, `internal/boardcli`, `internal/creelengine`, `internal/creelcli`, `internal/slackengine`, `internal/reportengine`, `internal/driftengine` | `short`, `long` | released, not landed |
-| `rewrite-part-2` | `loomcli`, `dobbyengine`, `battencli` and `landingshed` under `internal` | `short`, `long` | released, not landed |
+| `rewrite-part-1` | `internal/gatecli`, `internal/boardengine`, `internal/boardcli`, `internal/creelengine`, `internal/creelcli`, `internal/slackengine`, `internal/reportengine`, `internal/driftengine` | `short`, `long` | landed, `d7f5aa4d5` |
+| `rewrite-part-2` | `loomcli`, `dobbyengine`, `battencli` and `landingshed` under `internal` | `short`, `long` | landed |
 | `rewrite-part-3` | `shuttleengine`, `shuttlecli`, `reedengine` and `reedcli` under `internal` | `short`, `long` | released, not landed |
 | `rewrite-part-4` | the four fabric packages and six shed packages, listed in its body | `short`, `long` | released, not landed |
-| `rewrite-part-5` | thirteen packages from `planparser` to `sheddriver`, listed in its body | `short`, `long` | not started |
-| `rewrite-part-6` | the other packages under `internal`, `actioncli` to `loggerconfig` | `short`, `long` | not started |
-| `rewrite-part-7` | the other packages under `internal`, `loomcore` to `weftname` | `short`, `long` | not started |
-| `rewrite-part-8` | `lymnet`, `cmd`, `tools`, `sandbox`, `internal/peercli`, and the Go files of `contracts` | `short`, `long` | not started |
+| `rewrite-part-5` | thirteen packages from `planparser` to `sheddriver`, and the other packages under `internal` from `actioncli` to `loggerconfig`, listed in its body | `short`, `long` | released, not landed |
+| `rewrite-part-7` | the other packages under `internal` from `loomcore` to `weftname`, `lymnet`, `cmd`, `tools`, `sandbox`, `internal/peercli`, and the Go files of `contracts` | `short`, `long` | released, not landed |
 | Left out | `internal/rewriteengine` and `internal/rewritecli`, which `rewrite-check-layout` changes | none | left for this task |
 | Doc files | none yet | `doc` | not started |
 
