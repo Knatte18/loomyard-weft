@@ -69,7 +69,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Send to Slack only what needs the operator and can be answered in text**<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 13h<br>1h | slack, dobby, orch, stencil |
+| T1 | **Send to Slack only what needs the operator and can be answered in text**<br>• Third halts, stalls and splits go to the orch, steps at the machine stay on the board, and away survives Remote Control | [`slack-only-answerable`](design-slack-only-answerable.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 13h<br>1h | slack, dobby, orch, stencil |
 | T6 | **Give profile solid two Code-Review rounds on darn and sampler, and wide three**<br>• On darn and sampler, solid and wide review no more than light today; climb by one round per profile again | [`solid-review-rounds`](design-solid-review-rounds.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 5m<br>5m | config, loom |
 
 ### Layer B (1)
