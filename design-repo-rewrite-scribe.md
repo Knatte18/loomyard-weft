@@ -1,4 +1,4 @@
-# Rewrite the repository's comments and docs
+# Rewrite the doc files, the last part of the repository rewrite
 
 `repo-rewrite-scribe` · Task · enhancement, docs · draft
 
@@ -20,6 +20,14 @@ A part counts as done only once it has landed; everything not named here is left
 | First pilot, one round only, so taken again | `internal/termwindow`, `internal/friction`, `internal/state`, and single files of `internal/hubevents`, `internal/mergeresolve` and `internal/reedengine` | one | landed, `37802ef94` |
 | `rewrite-pilot-2` | `internal/weaverengine`, `internal/kwinplace`, `internal/yamlengine`, `internal/discussionparser` | `short`, `long` | landed, `1efd3d887` |
 | `rewrite-part-1` | `internal/gatecli`, `internal/boardengine`, `internal/boardcli`, `internal/creelengine`, `internal/creelcli`, `internal/slackengine`, `internal/reportengine`, `internal/driftengine` | `short`, `long` | released, not landed |
+| `rewrite-part-2` | `loomcli`, `dobbyengine`, `battencli` and `landingshed` under `internal` | `short`, `long` | released, not landed |
+| `rewrite-part-3` | `shuttleengine`, `shuttlecli`, `reedengine` and `reedcli` under `internal` | `short`, `long` | released, not landed |
+| `rewrite-part-4` | the four fabric packages and six shed packages, listed in its body | `short`, `long` | released, not landed |
+| `rewrite-part-5` | thirteen packages from `planparser` to `sheddriver`, listed in its body | `short`, `long` | released, not landed |
+| `rewrite-part-6` | the other packages under `internal`, `actioncli` to `loggerconfig` | `short`, `long` | released, not landed |
+| `rewrite-part-7` | the other packages under `internal`, `loomcore` to `weftname` | `short`, `long` | released, not landed |
+| `rewrite-part-8` | `lymnet`, `cmd`, `tools`, `sandbox`, `internal/peercli`, and the Go files of `contracts` | `short`, `long` | released, not landed |
+| Left out | `internal/rewriteengine` and `internal/rewritecli`, which `rewrite-check-layout` changes | none | left for this task |
 | Doc files | none yet | `doc` | not started |
 
 ## Goal
@@ -35,8 +43,9 @@ It is your instruction for the rewrite, with the settings and exceptions below.
 These settle the spec's section 1. Ask about none of them again.
 Send any other question to the orch by creel mail, and go on with the areas it does not hold.
 
-- **Rounds:** `short`, then `long`, then `doc`.
-- **Models:** the defaults, with no `--model`, `--target` or `--rate`.
+- **Rounds:** `short`, then `long`, for the two packages the table leaves out; then `doc` for the doc files.
+- **Model:** Sonnet for everything (2026-12-24). Give `divide` `--model 'sonnet[medium]' --target 120000 --rate 2.5` for `short` and `long`,
+  and the defaults for `doc`.
 - **Focus:** none beyond the skills.
 - **Not every fact has to be kept.** Set right by hand only false claims, and lost warnings with their reason.
 - **Your own context:** you only organise. Start leads and checkers, commit each area, keep the tally and mail the orch.
