@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:56:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:56:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 project-max-runs
+
+- 12-24 14:56 board-write by ly:orch: created F1 project-max-runs (note), because The operator wished for a project with at most two runs on 2026-12-24, and lym has no such limit
 
 ## T12 rewrite-part-8
 
