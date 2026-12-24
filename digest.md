@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:16:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:16:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 slack-decision
+
+- 12-24 22:16 board-write by ly:orch: removed E2 slack-decision, because The decision now stands in the run record of slack-only-answerable
+- 12-24 22:15 board-write by ly:orch: created E2 slack-decision (note), because The operator agreed to the whole list in chat on 2026-12-24
 
 ## slack-only-answerable
 
@@ -29,10 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T2 rewrite-part-3 (task)
-
-## E2 slack-decision
-
-- 12-24 22:15 board-write by ly:orch: created E2 slack-decision (note), because The operator agreed to the whole list in chat on 2026-12-24
 
 ## rewrite-part-4
 
