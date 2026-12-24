@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:59:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T15:05:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 rewrite-part-5
+
+- 12-24 15:05 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
+- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
+- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
+- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
+- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
+- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
+- 12-24 14:51 board-write by operator: changed T9 rewrite-part-5: status starting · Seed-Child → draft
+- 12-24 14:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:51 board-write by ly:orch: changed T9 rewrite-part-5: parked, because The operator: stop them and park them, 2026-12-24
+- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-24 14:44 board-write by ly:orch: changed T9 rewrite-part-5: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
+- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## P2 comment-rewrite
 
@@ -65,24 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
 - 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
 - 12-24 14:42 board-write by ly:orch: created T10 rewrite-part-6 (task)
-
-## T9 rewrite-part-5
-
-- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
-- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
-- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
-- 12-24 14:51 board-write by operator: changed T9 rewrite-part-5: status starting · Seed-Child → draft
-- 12-24 14:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:51 board-write by ly:orch: changed T9 rewrite-part-5: parked, because The operator: stop them and park them, 2026-12-24
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:44 board-write by ly:orch: changed T9 rewrite-part-5: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## T7 repo-rewrite-scribe
 
@@ -738,11 +739,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## rewrite-command
 
 - 12-23 16:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 15:03 settle by ly:orch: decision add: Agents sort out a crashed or failed block, without a procedure, because The operator said on 2026-12-23 that this happened in the last rewrite and went fine: the agents find out quickly what a crashed agent did, and the whole rewrite is orchestrated by an agent, not by lym.
-- 12-23 15:00 board-write by ly:orch: changed T7 rewrite-command: released, because The operator said on 2026-12-23 that the rewrite tool is to be written at once
-- 12-23 14:59 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:59 board-write by ly:orch: changed T7 rewrite-command: released, status draft → none, because The operator said on 2026-12-23 that the tool is to be written at once and approved this plan
-- 12-23 14:59 board-write by ly:orch: created T7 rewrite-command (task), because The operator approved on 2026-12-23 one small darn in place of the five tasks of the earlier split
 
 ## cut-fabriccli-flows
 
@@ -810,40 +806,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 15:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 15:12 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: keep OperatorLaunch as it is. The switch replaces scribe's LYM_STRAND_NAME check, which never silenced the operator's own session, and that session gets no skill list from lym. The fixer only names lym claude run and lym claude login as left out in the third section of _lym/landing/summary.md; no code change. The round also re-reviews the fix to F1.
-
-## heddle-launch-la-followup-a3d1c9
-
-- 12-23 15:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 15:05 settle by tackler: driver restep at blocked of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
-- 12-23 15:05 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-
-## T11 launcher-full-names
-
-- 12-23 15:05 board-write by operator: removed T11 launcher-full-names
-
-## P2 rewrite-tool
-
-- 12-23 15:00 board-write by ly:orch: removed P2 rewrite-tool, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-
-## T12 rewrite-divide
-
-- 12-23 15:00 board-write by ly:orch: removed T12 rewrite-divide, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-
-## T21 rewrite-settle
-
-- 12-23 15:00 board-write by ly:orch: removed T21 rewrite-settle, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-
-## T34 rewrite-worker-checks
-
-- 12-23 14:59 board-write by ly:orch: removed T34 rewrite-worker-checks, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-
-## T35 rewrite-spot-checks
-
-- 12-23 14:59 board-write by ly:orch: removed T35 rewrite-spot-checks, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
-
-## T36 rewrite-file-finish
-
-- 12-23 14:59 board-write by ly:orch: removed T36 rewrite-file-finish, because Replaced by rewrite-command: the operator approved on 2026-12-23 one small darn in place of this split
 
 ## Events with no entry
 
