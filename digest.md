@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:10:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:10:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 comment-rewrite
+
+- 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
+- 12-24 14:59 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator set one rewrite run at a time per account, with the orch lifting each park as an account frees up
+- 12-24 14:56 board-write by ly:orch: created P2 comment-rewrite (project), because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
 
 ## T9 rewrite-part-5
 
@@ -182,11 +188,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
 - 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
 - 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
-
-## P2 comment-rewrite
-
-- 12-24 14:59 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator set one rewrite run at a time per account, with the orch lifting each park as an account frees up
-- 12-24 14:56 board-write by ly:orch: created P2 comment-rewrite (project), because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
 
 ## T7 repo-rewrite-scribe
 
