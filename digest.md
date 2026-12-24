@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T22:51:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T22:51:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-docs-2
@@ -463,6 +463,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 22:51 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-24 22:51 board-write by operator: changed T11 rewrite-part-7: depends_on; changed T5 rewrite-docs-2: depends_on; removed T2 rewrite-part-3; removed T9 rewrite-part-5
 - 12-24 22:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 22:23 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
