@@ -69,6 +69,18 @@ Decision: The operator approves long and the settings for the whole repository. 
 
 Rationale: The operator's choice in chat on 2026-12-24. One pass reads and rewrites a large file once in place of twice, and the Sonnet worker peaked at 60k tokens in long, so there is room for both.
 
+### Added after Discussion (parent, 2026-12-24): This run puts the approved settings into lym rewrite
+
+Decision: The run also changes lym rewrite itself, in place of the follow-up task rewrite-block-reviewer. (1) The writer and reviewer prompts of _lym/rewrite become the stencils of lym rewrite. (2) lym rewrite divide sends a file whose reckoned context passes 100k tokens on haiku[medium] to one sonnet[medium] worker alone, in a block of its own, with no reviewer, and that worker takes short and long in one pass, so no other round plans the file again. Large and ordinary blocks stand in the same plan, and divide prints each block's model and whether it takes a reviewer. (3) The defaults of short and long for ordinary files are haiku[medium], a target of 75000 tokens and a rate of 3.1 tokens per byte. (4) The coordinator and lead texts start one fresh haiku[medium] reviewer per ordinary block after its worker, and lym rewrite check judges the text after the reviewer. (5) The tests and docs that name the changed behaviour follow. One fresh subagent reviews the code change before the run ends, since the run's code review is off.
+
+Rationale: The operator asked on 2026-12-24 whether the sampler can do the tuning directly. It has the prompts and the measurements at hand, and the code is small, so a separate task would only read them again.
+
+### Added after Discussion (parent, 2026-12-24): The rewrite sets right only false claims and lost warnings
+
+Decision: In a rewrite, the coordinator sets right by hand only a claim the code does not bear out and a lost warning about what must not be done, with its reason. Other small lost facts are left as they are, neither searched for nor counted as errors that make an area run again. The coordinator text says so. The writer and reviewer prompts keep their rules on facts.
+
+Rationale: The operator said on 2026-12-24 that not every fact has to be kept, and approved this rule. A small fact can be read from the code or found in git; a false claim or a lost warning can lead someone wrong.
+
 ## Constraints
 
 ## Auto-mode assumptions
