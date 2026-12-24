@@ -1,0 +1,40 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated on two decision findings, F5 and F10, with no BLOCKING finding open and no refusal named.\nThe record does not settle either one, both rulings keep the diff as it stands, and neither leaves the fixer work, so the round is accepted.\nF5: the record's constraints bar this run from changing a serve setting on a real machine, so the measurement cannot come from it.\nThe unit sets `MemorySwapMax=0`, and a server whose cgroup lacks the limit refuses to start while swap is on.\nF10: the packages the board entry lists do not include lymnet/peerengine, and the change would need a new root step on each farm machine.\nThe row NoPortForwardIsGranted of TestAPeersLoginIsHeldToItsForcedCommand shows a real sshd refusing a peer's forward.\nThe judge asked for a fresh review of the F1 fix, and this accept runs none.\nI read the code fixes of F1, F7, F8 and F9 and found no defect.\nAt ab3cd0f2a, lymnet/peerservice, lymnet/farmserve and lymnet/farmwire passed tier 0 and tier 1,\nand lymnet/peerengine, internal/proc and cmd/lym passed tier 0.\nTwo paths stay without a test, as the fixer reports: two hubs of one origin when the farm side dials, and a unit that needs a daemon-reload.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym gate test ./lymnet/peerservice ./lymnet/farmserve ./lymnet/farmwire ./lymnet/peerengine ./internal/proc ./cmd/lym",
+    "lym gate test --tier tier1 ./lymnet/peerservice ./lymnet/farmserve ./lymnet/farmwire",
+    "lym loom circling accept peer-carried-farm-runs --why 'Ruled F5: keep the code and accept the laptop swap measurement as a gap, since the record bars this run from changing a serve setting on a real machine. Ruled F10: keep the root setup script as it is, since each peer key line refuses forwards. Neither leaves fixer work, no BLOCKING finding is open and the gate is green.'"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/peer-carried-farm-runs/_lym/shed/peer-carried-farm-runs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/peer-carried-farm-runs/_lym/shed/peer-carried-farm-runs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step peer-carried-farm-runs --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Keep the code and accept the D13 laptop criterion as an unproven gap at landing; the operator measures it at the first laptop deploy.",
+      "follow_up": {
+        "title": "Measure on a real laptop that a farm server under its unit uses no swap",
+        "body": "The operator serves one run on a laptop through the systemd user unit while `/proc/swaps` lists its swap file.\nRecord `/proc/swaps`, and the server cgroup's `memory.swap.max`, which should read 0, and its `memory.swap.current` after the run, which should read 0.\nThe tests use a stand-in swap table and cgroup directory, so none shows this under a real unit.\nThe ruling leaves it because a run's session may change no serve setting on a real machine.",
+        "labels": [
+          "farm"
+        ]
+      }
+    },
+    {
+      "finding": "F10",
+      "call": "Keep `AllowTcpForwarding remote` and the recorded boot id in the root setup script; `restrict` on each peer's key line already refuses a forward.",
+      "follow_up": {
+        "title": "Drop the unused remote forwarding setting and boot id from the peer setup script",
+        "body": "In lymnet/peerengine/setup.go, set `AllowTcpForwarding no` in the sshd drop-in, and drop the `boot=` line and the `boot` value of the setup record.\nDrop `netdirs.BootIDFile`, update the record lymnet/peerengine/start_test.go writes, and raise `PeerSetupRevision`.\nThe operator then runs the root script again on each farm machine, so it is best done with another change of that script.\nThe setting stands above the `Match` block, so it also stops the operator's own `ssh -R` through that sshd.\nThe ruling leaves it because it needs that root step and lies outside the packages the task lists.",
+        "labels": [
+          "farm"
+        ]
+      }
+    }
+  ]
+}
