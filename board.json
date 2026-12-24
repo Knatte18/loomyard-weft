@@ -137,7 +137,7 @@
       "isolated": false,
       "brief": "Name a lym verb, or the orch or operator, where a way forward names a raw git push an agent cannot run",
       "body": "## What was seen\n\n`run-agents-push-through-lym` (`cba53f339`) added a `push` shell guard that refuses `git push` in every session lym launches without `AllowPush`.\nSeveral refusals and ways forward still name a raw `git push`, so an agent that follows one is refused by the guard.\nThe landing's own change description says they were left unchanged.\n\nFound with a search for `git push` and `push origin` in `internal/`:\n\n- `internal/fabriccore/failedpush.go`: the push step for a prime's code branch, and the way forward after a rewound branch\n- `internal/fabriccore/seedpush.go` and `internal/fabriccore/teardownjob.go`\n- `internal/battencli/readoptstop.go`\n- `internal/fabricengine/destroy.go`, `internal/fabricengine/remoteleftover.go` and `internal/fabricengine/cleanupremotewarp.go`\n- `internal/runpusher/parentseams.go`\n\n## Idea\n\nGo through each text and settle who can meet it.\n\n- Where an agent in a guarded session can meet it, name a `lym` verb that does the step.\n  Where no verb does it, say that the step is the orch's or the operator's.\n- Where only the orch or the operator meets it, the raw command may stay, since the guard exempts the orch\n  and does not touch the operator's own shell.\n\nDo not loosen the guard: a raw push passes no check for secret files.\n`pattern/PATTERN-refusal-way-forward.md` holds the rules for a way forward.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-24T08:59:12Z",
       "revised": "2026-12-24T08:59:35Z",
       "released": "2026-12-24T08:59:39Z",
