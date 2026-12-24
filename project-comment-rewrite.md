@@ -1,9 +1,9 @@
 # P2 Rewrite the comments and docs of the repository, two runs at a time
 
-Rendered 2026-12-24 14:56 UTC; every age below is as of then.
+Rendered 2026-12-24 14:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`comment-rewrite`](design-comment-rewrite.md) · Age 0m · Owner `neve`
+[`comment-rewrite`](design-comment-rewrite.md) · Age 1m · Owner `neve`
 
 Eight parts for the source comments, then the doc files
 
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Rewrite the doc files, the last part of the repository rewrite**<br>• The doc round, and two small packages the parts leave out; its body holds the table of what is rewritten<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T8<br>T1<br>T2<br>T3<br>T9<br>T10<br>T11<br>T12<br>T5<br>T6 |  |  | 49m<br>0m | docs |
+| T7 | `draft` **Rewrite the doc files, the last part of the repository rewrite**<br>• The doc round, and two small packages the parts leave out; its body holds the table of what is rewritten<br>• `sampler: code_review false` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | T8<br>T1<br>T2<br>T3<br>T9<br>T10<br>T11<br>T12<br>T5<br>T6 |  |  | 50m<br>0m | docs |
 | T9 | `draft` `parked` **Rewrite the comments of the repository, part 5: plans, gate slots, git and the orch**<br>• **Parked**: the operator asked to stop and park it (operator, 2026-12-24)<br>• Every comment on Sonnet, each changed one read against the code; part 5 of 8<br>• `sampler: code_review false` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler | T2 |  |  | 14m<br>0m |  |
 | T10 | `draft` `parked` **Rewrite the comments of the repository, part 6: the other internal packages, a to l**<br>• **Parked**: the operator asked to stop and park it (operator, 2026-12-24)<br>• Every comment on Sonnet, each changed one read against the code; part 6 of 8<br>• `sampler: code_review false` | [`rewrite-part-6`](design-rewrite-part-6.md) | sampler | T3 |  |  | 14m<br>0m |  |
 | T11 | `draft` `parked` **Rewrite the comments of the repository, part 7: the other internal packages, l to z**<br>• **Parked**: the operator asked to stop and park it (operator, 2026-12-24)<br>• Every comment on Sonnet, each changed one read against the code; part 7 of 8<br>• `sampler: code_review false` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler | T9 |  |  | 14m<br>0m |  |
