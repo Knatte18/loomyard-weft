@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:26:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:26:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## solid-review-rounds
 
+- 12-24 23:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 23:26 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap. The operator decision of 2026-12-25 in the board entry keeps docs/research as it is, so the outcome of arras-code-perch-yield.md stays as the record of what was decided on 2026-12-10. No BLOCKING finding, no refusal, no fixer work left.
 - 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
 - 12-24 23:18 board-write by ly:orch: changed T6 solid-review-rounds: depends_on, because It shares no path with the open tasks but the rename, which waits for it.
