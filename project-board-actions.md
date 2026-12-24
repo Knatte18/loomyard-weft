@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | PR-Review | neve | `B [2]` | 13h<br>13h | dobby, batten, board, process, pattern, docs |
+| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | landing · Finalize | neve | `B [2]` | 13h<br>13h | dobby, batten, board, process, pattern, docs |
 
 ## Layer A (1)
 
