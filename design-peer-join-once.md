@@ -1,6 +1,6 @@
 # One join per machine: keep the approved role until the setup scripts have run
 
-`peer-join-once` · Task · bug, farm · running · Code-Burler-Fix
+`peer-join-once` · Task · bug, farm · running · Code-Bouncer
 
 ## What was seen
 
