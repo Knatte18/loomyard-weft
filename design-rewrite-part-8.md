@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 8: lymnet, commands and tools
 
-`rewrite-part-8` · Task · enhancement · running · Drift-Await
+`rewrite-part-8` · Task · enhancement · running · Drift-Expect
 
 ## Paths
 
