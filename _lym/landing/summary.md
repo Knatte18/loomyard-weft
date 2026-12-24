@@ -1,33 +1,44 @@
-# Record a WSL machine's role on its one join
+# Record a WSL machine's role on its one `lym peer join`
 
-On a WSL machine whose Windows script had not run, `peer join` wrote the script, recorded nothing and asked for the same join again.
-One join is now enough:
+On a new WSL machine with no tailscale of its own, outside own-user mode, `lym peer join` wrote the setup scripts, recorded no role and had to be run again after them.
+Meanwhile the farm window did not say what was missing,
+and the Windows script raised a `memory` value the operator had set in `.wslconfig`.
 
-- The join records the role on its yes, writes the scripts and starts nothing.
-- Both forms of the Windows script end with `peer start`, which starts the peer service.
-  Before, only a farm's script did.
-- While the farm does not run, the farm window names the first missing step:
-  the join, the farm role, or the setup script with its command.
-- The Windows script keeps a `memory` value already set in `.wslconfig`.
-  It prints what the farm would like when that value is smaller or cannot be read.
-  It sets a value only where the key is missing.
+## What changes
+
+- **One join.** Where the distribution cannot read the tailnet until the Windows script has run,
+  the join now records the role on its yes, writes the scripts and starts nothing.
+  The Windows script ends by running `lym peer start`, on a machine with or without a farm role,
+  so no second join is needed.
+- **The farm view.** While the farm does not run, `lym farm watch` and the farm window name the missing step:
+  the join, the farm role or a setup step.
+- **Memory.** The Windows script keeps any `memory` that is set in `.wslconfig`.
+  It prints what the farm would like when the value is smaller than that or cannot be read.
+  It still sets `memory` where none is set and WSL's default is too small.
+- **`lym peer list`.** While no Windows script feeds the tailnet status, it points to `lym peer start`, which writes the script.
+- A relay integration test in `lymnet/peerservice` had two races in its setup, which are fixed with no assertion changed.
 
 ## Design decisions
 
-- **Named machines still need a second join.**
-  `--farm-for` or `--trust-orch` naming a machine that is not linked cannot bind the name to a key before the tailnet is readable.
-  Recording the name for a later connection to fill would let an exchange widen a role, so that join records nothing and says why.
-  `--farm-for all` is not affected, and neither is the machine that an `--ssh` join links.
-- **No release key is pinned by such a join**, since it can ask no machine for one.
-  A machine that trusts no key pins one with `machine release trust` or a later join.
-- **`WindowsSetupRevision` stays at 4**, so machines already set up are not asked to run the script again.
-- **A small `memory` value gives a smaller RAM root**, which keeps its least size of 16 GB.
-  A root size set with `peer ram-root` above the memory WSL has still fails the script, with the way to fix it.
+- A join before the Windows script asks no machine who it is.
+  On a machine that trusts no release key it therefore pins none unless a machine it links over SSH names one,
+  and the result says how to pin one.
+- Such a join never records a bare machine name for a later exchange to fill, since no exchange may widen a role.
+  A join over SSH that names a further unlinked machine is refused and says to leave that name out.
+  `--farm-for all` needs no name and is recorded at once.
 
-## Not run
+## To check by hand
 
-The changed PowerShell and batch lines were not run on a Windows host; the tests check only the script's text.
-To check by hand: run the farm script once with `memory=32GB` set and once with the key missing.
+- The changed PowerShell and batch lines in `lymnet/peerengine/windowssetup.go` have not been run.
+  Run the generated script on a Windows host, with `memory` unset, set below the target and set in bytes,
+  and check that `lym peer start` runs at its end, also from the script of a machine with no farm role.
+- `internal/peercli/join.go`: a join awaiting the Windows script, with no SSH destination,
+  whose `--farm-for` or `--trust-orch` names a machine that is not linked, records nothing,
+  not even `--send` or `--slots`, and asks for the same join after the script.
+- `pattern/PATTERN-peer-join.md`: check that the new exception to "a join asks the tailnet before its question"
+  matches what `runJoin` does.
+- `docs/gate-farm.md`, "Settings the Windows script leaves alone": check that it matches the script,
+  which no longer raises a `memory` that is set.
 
 ## Merge danger
 
