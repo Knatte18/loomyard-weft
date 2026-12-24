@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:26:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:26:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 wsl-lan-announce
 
+- 12-24 14:26 board-write by ly:orch: changed T4 wsl-lan-announce: body, because Records the operator hold of 2026-12-24, so that no draft offer releases the task
 - 12-24 14:26 board-write by ly:orch: changed T4 wsl-lan-announce: status none → draft, because The operator asked on 2026-12-24 to make it a draft so that it does not start
 - 12-24 14:09 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
 - 12-24 14:08 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
