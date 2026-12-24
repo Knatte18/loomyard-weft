@@ -531,10 +531,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "Six parts for the source comments, then the doc files; one run at a time on each account",
-      "body": "## Aim\n\nEvery comment, docstring and doc file of the repository follows the writing rules of its skills.\n`repo-rewrite-scribe` holds the table of what is rewritten.\n\n## Operator decision (2026-12-24)\n\nOne run of this project goes at a time on each Claude account, so two in all.\nlym has no limit per project, so the parts wait on each other in two chains, one per account:\n\n- account B: `rewrite-part-1`, then `rewrite-part-4` and `rewrite-part-5`;\n- account A: `rewrite-part-2`, then `rewrite-part-3` and `rewrite-part-7`.\n\nThe operator had the last four parts merged into two about equal ones, so parts 6 and 8 no longer exist:\n`rewrite-part-5` holds the paths of parts 5 and 6, and `rewrite-part-7` those of parts 7 and 8.\nBoth are released, and each starts by itself when the part before it has landed.\n",
+      "brief": "Six comment parts and two doc parts; one run at a time on each account",
+      "body": "## Aim\n\nEvery comment, docstring and doc file of the repository follows the writing rules of its skills.\n`repo-rewrite-scribe` holds the table of what is rewritten.\n\n## Operator decision (2026-12-24)\n\nOne run of this project goes at a time on each Claude account, so two in all.\nlym has no limit per project, so the parts wait on each other in two chains, one per account:\n\n- account B: `rewrite-part-1`, then `rewrite-part-4`, `rewrite-part-5` and `rewrite-docs-2`;\n- account A: `rewrite-part-2`, then `rewrite-part-3`, `rewrite-part-7` and `repo-rewrite-scribe`.\n\nThe operator had the last four parts merged into two about equal ones, so parts 6 and 8 no longer exist:\n`rewrite-part-5` holds the paths of parts 5 and 6, and `rewrite-part-7` those of parts 7 and 8.\nThe doc round is split in two the same way. All are released, and each starts by itself when the part before it has landed.\n",
       "created": "2026-12-24T14:56:27Z",
-      "revised": "2026-12-24T22:11:10Z"
+      "revised": "2026-12-24T22:29:03Z"
     },
     {
       "id": 3331,
