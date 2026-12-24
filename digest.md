@@ -1,33 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T23:34:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T23:40:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T5 rewrite-docs-2
-
-- 12-24 23:31 board-write by operator: removed T5 rewrite-docs-2
-- 12-24 23:14 landing by ly:DOBBY: rewrite-docs-2: landed as d87bab4c99e1
-- 12-24 23:11 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:04 settle by ly:orch: decision add: Remove the manual sandbox suites in this run, because The operator decided on 2026-12-25 to remove the suites here rather than in a task of its own: no trace of a run of them was found since lym is developed on its own repository, while tasks still keep them up to date and a test demands them.
-- 12-24 23:00 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:51 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:47 board-write by ly:orch: changed T5 rewrite-docs-2: body, brief, title, touches, because The operator approved on 2026-12-24 moving every doc file but docs/overview.md here, since this task starts before repo-rewrite-scribe.
-- 12-24 22:28 board-write by ly:orch: changed T5 rewrite-docs-2: released, status draft → none, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:28 board-write by ly:orch: created T5 rewrite-docs-2 (task), because The operator, 2026-12-24: split the doc round in two, one part per account
-
-## solid-review-rounds
-
-- 12-24 23:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-24 23:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-24 23:26 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap. The operator decision of 2026-12-25 in the board entry keeps docs/research as it is, so the outcome of arras-code-perch-yield.md stays as the record of what was decided on 2026-12-10. No BLOCKING finding, no refusal, no fixer work left.
-- 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
-- 12-24 23:18 board-write by ly:orch: changed T6 solid-review-rounds: depends_on, because It shares no path with the open tasks but the rename, which waits for it.
-- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
-- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## repo-rewrite-scribe
 
+- 12-24 23:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 23:22 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
 - 12-24 23:18 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because It starts now; its body says how it handles what slack-only-answerable changes.
@@ -62,6 +40,29 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
+
+## T5 rewrite-docs-2
+
+- 12-24 23:31 board-write by operator: removed T5 rewrite-docs-2
+- 12-24 23:14 landing by ly:DOBBY: rewrite-docs-2: landed as d87bab4c99e1
+- 12-24 23:11 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 23:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 23:04 settle by ly:orch: decision add: Remove the manual sandbox suites in this run, because The operator decided on 2026-12-25 to remove the suites here rather than in a task of its own: no trace of a run of them was found since lym is developed on its own repository, while tasks still keep them up to date and a test demands them.
+- 12-24 23:00 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 22:51 run-start by ly:DOBBY: started the run's first pass
+- 12-24 22:47 board-write by ly:orch: changed T5 rewrite-docs-2: body, brief, title, touches, because The operator approved on 2026-12-24 moving every doc file but docs/overview.md here, since this task starts before repo-rewrite-scribe.
+- 12-24 22:28 board-write by ly:orch: changed T5 rewrite-docs-2: released, status draft → none, because The operator, 2026-12-24: split the doc round in two, one part per account
+- 12-24 22:28 board-write by ly:orch: created T5 rewrite-docs-2 (task), because The operator, 2026-12-24: split the doc round in two, one part per account
+
+## solid-review-rounds
+
+- 12-24 23:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-24 23:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-24 23:26 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap. The operator decision of 2026-12-25 in the board entry keeps docs/research as it is, so the outcome of arras-code-perch-yield.md stays as the record of what was decided on 2026-12-10. No BLOCKING finding, no refusal, no fixer work left.
+- 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
+- 12-24 23:18 board-write by ly:orch: changed T6 solid-review-rounds: depends_on, because It shares no path with the open tasks but the rename, which waits for it.
+- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
+- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
 
 ## T3 auto-mode-names
 
