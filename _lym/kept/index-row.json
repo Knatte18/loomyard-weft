@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-part-2",
+  "handle": "T1",
+  "title": "Rewrite the comments of the repository, part 2: loom, dobby, batten and landing",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "63847f4e80d36727269e69eab87ec127de06f76d",
+  "landing_time": "2026-12-24T22:06:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
