@@ -1,6 +1,6 @@
 # A rewrite commits broken layout, and its leads copy every prompt out
 
-`rewrite-check-layout` · Task · bug, tools
+`rewrite-check-layout` · Task · bug, tools · starting · Worktree-Create
 
 Depends on: [`rewrite-part-1`](design-rewrite-part-1.md)
 
