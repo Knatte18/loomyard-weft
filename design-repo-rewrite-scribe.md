@@ -2,7 +2,7 @@
 
 `repo-rewrite-scribe` · Task · enhancement, docs
 
-Depends on: [`rewrite-part-3`](design-rewrite-part-3.md), [`rewrite-part-4`](design-rewrite-part-4.md), [`rewrite-part-5`](design-rewrite-part-5.md), [`rewrite-part-7`](design-rewrite-part-7.md), [`rewrite-check-layout`](design-rewrite-check-layout.md)
+Depends on: [`rewrite-part-3`](design-rewrite-part-3.md), [`rewrite-part-4`](design-rewrite-part-4.md), [`rewrite-part-5`](design-rewrite-part-5.md), [`rewrite-part-7`](design-rewrite-part-7.md), [`rewrite-check-layout`](design-rewrite-check-layout.md), [`slack-only-answerable`](design-slack-only-answerable.md)
 
 ## Operator decision (2026-12-24)
 
@@ -24,7 +24,7 @@ A part counts as done only once it has landed; everything not named here is left
 | `rewrite-part-4` | the four fabric packages and six shed packages, listed in its body | `short`, `long` | released, not landed |
 | `rewrite-part-5` | thirteen packages from `planparser` to `sheddriver`, and the other packages under `internal` from `actioncli` to `loggerconfig`, listed in its body | `short`, `long` | released, not landed |
 | `rewrite-part-7` | the other packages under `internal` from `loomcore` to `weftname`, `lymnet`, `cmd`, `tools`, `sandbox`, `internal/peercli`, and the Go files of `contracts` | `short`, `long` | released, not landed |
-| Left out | `internal/rewriteengine` and `internal/rewritecli`, which `rewrite-check-layout` changes | none | left for this task |
+| Left out | `internal/rewriteengine` and `internal/rewritecli`, which `rewrite-check-layout` changes, and `internal/slackcli` and `internal/stopclass`, which `slack-only-answerable` changes | none | left for this task |
 | Doc files | none yet | `doc` | not started |
 
 ## Goal
@@ -40,7 +40,7 @@ It is your instruction for the rewrite, with the settings and exceptions below.
 These settle the spec's section 1. Ask about none of them again.
 Send any other question to the orch by creel mail, and go on with the areas it does not hold.
 
-- **Rounds:** `short`, then `long`, for the two packages the table leaves out; then `doc` for the doc files.
+- **Rounds:** `short`, then `long`, for the four packages the table leaves out; then `doc` for the doc files.
 - **Model:** Sonnet for everything (2026-12-24). Give `divide` `--model 'sonnet[medium]' --target 120000 --rate 2.5` for `short` and `long`,
   and the defaults for `doc`.
 - **Focus:** none beyond the skills.
