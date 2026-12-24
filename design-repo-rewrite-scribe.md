@@ -4,6 +4,11 @@
 
 Depends on: [`rewrite-pilot-2`](design-rewrite-pilot-2.md), [`peer-join-once`](design-peer-join-once.md), [`raw-push-way-forward`](design-raw-push-way-forward.md), [`wsl-lan-announce`](design-wsl-lan-announce.md), [`rewrite-check-layout`](design-rewrite-check-layout.md), [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md)
 
+## Operator decision (2026-12-24)
+
+This task stays a draft until the operator says when it starts.
+No offer or empty queue releases it.
+
 ## Goal
 
 Rewrite this repository's docstrings, comments and doc files as a whole, to the writing rules of its skills.
@@ -15,7 +20,7 @@ It is your instruction for the rewrite, with the settings and exceptions below.
 ## Settled with the operator
 
 These settle the spec's section 1. Ask about none of them again.
-The operator is away, so send a question to the orch by creel mail and go on with the areas it does not hold.
+Send any other question to the orch by creel mail, and go on with the areas it does not hold.
 
 - **Rounds:** `short`, then `long`, then `doc`.
 - **Models:** the defaults, with no `--model`, `--target` or `--rate`.
