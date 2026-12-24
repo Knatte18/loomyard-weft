@@ -33,17 +33,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 9h<br>1h | farm |
 
-## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (3)
+## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (2)
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 8h · Owner `neve`
 
 Six comment parts and two doc parts; one run at a time on each account
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Rewrite the doc files outside docs/overview.md**<br>• Every doc file but the overview on Sonnet in one shot, on account B after rewrite-part-5<br>• `beam: land_notice on` | [`rewrite-docs-2`](design-rewrite-docs-2.md) | sampler | landing · Finalize | neve | `B [2]` | 45m<br>27m | docs |
 
 ### Layer A (1)
 
@@ -81,7 +75,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | T7<br>T5 |  |  | 52m<br>45m | heddle, orch |
+| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | T7 |  |  | 52m<br>45m | heddle, orch |
 
 ### Operator steps (1)
 
