@@ -4,6 +4,11 @@
 
 Depends on: [`peer-join-once`](design-peer-join-once.md), [`rewrite-part-1`](design-rewrite-part-1.md)
 
+## Operator decision (2026-12-24)
+
+This task stays a draft until the operator says when it starts.
+No offer or empty queue releases it.
+
 ## What is missing
 
 A joined machine announces its name by multicast on the local network, and `lym peer join <machine>` then links it by name.
