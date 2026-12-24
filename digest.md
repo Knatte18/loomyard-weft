@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:22:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:23:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rewrite-trial-rest
 
+- 12-24 11:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 11:22 settle by ly:RELAY: started an answerer for question #11294 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
 - 12-24 11:17 settle by ly:RELAY: relayed ly:orch's answer to question #11282 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
 - 12-24 11:17 settle by ly:orch: decision add: The short round is approved with try 3, because The operator asked for the variant of two Haikus, one that does the work and one that reviews, and on 2026-12-24, asked to approve try 3, told the orch to pass that on. Try 3 is the only try that kept the program names and ended without a false claim.
