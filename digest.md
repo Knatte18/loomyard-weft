@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:31:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:38:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-part-1
+
+- 12-24 14:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 14:10 board-write by ly:orch: changed T8 rewrite-part-1: body, because The operator, 2026-12-24: up to six leads, and 50 minutes available now
+- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## T7 repo-rewrite-scribe
 
@@ -58,14 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 13:59 board-write by ly:orch: created T6 pilot-comment-contradictions (task), because The list stands only in the scratch folder of rewrite-pilot-2 and is lost when its worktree goes (mail #11346)
 
-## T8 rewrite-part-1
-
-- 12-24 14:10 board-write by ly:orch: changed T8 rewrite-part-1: body, because The operator, 2026-12-24: up to six leads, and 50 minutes available now
-- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
-
 ## raw-push-way-forward
 
 - 12-24 14:00 run-start by ly:DOBBY: started the run's first pass
@@ -109,9 +110,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## rust-preset-skills
 
 - 12-24 13:27 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: released, status draft → none, because triage release: no feature label and no operator hold
-- 12-23 14:34 board-write by ly:triage: changed T32 rust-preset-skills: depends_on, because triage release of rust-preset-skills: its note depends_on and the waits its triage item named
-- 12-23 14:33 board-write by ly:triage: changed T32 rust-preset-skills: handle E2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note rust-preset-skills: an enhancement becomes a darn task; a small change, so light
 
 ## farm-hub-one-switch
 
@@ -568,11 +566,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 16:39 board-write by ly:orch: removed T33 lint-comment-length-and-names, because The operator said on 2026-12-23 that lym rewrite does the same work, so the task is redundant
 - 12-23 14:54 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-23 14:43 board-write by ly:orch: changed T33 lint-comment-length-and-names: status none → draft, because Released at 14:34:18 UTC against its own body: the operator said on 2026-12-23 that scribe is not finished and that they say when it is, so this stays a draft until that word.
-- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: released, status draft → none, because triage release of lint-comment-length-and-names: no waits, no feature label and no operator hold
-- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, because operator decision 2026-12-23: the operator says when scribe is finished, and this stays a draft until then
-- 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
-- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
-- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
 
 ## remove-webster
 
@@ -743,9 +736,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:43 settle by ly:RELAY: relayed ly:orch's answer to question #11080 to ly:repo-rewrite:raddle, because the orch answered the forward of the question
 - 12-23 14:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 14:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-23 14:33 board-write by ly:orch: changed T7 repo-rewrite: handle S1 → T7, kind note → task, recipe none → raddle, released, because the operator approved the release and answered that the tool is for text only (2026-12-23); the record is cut to that
-- 12-23 14:33 board-write by ly:orch: changed S1 repo-rewrite: body, brief, issues, labels, record_body_sha256; replaced the decision record of S1 repo-rewrite, because the operator said on 2026-12-23 that the tool is for text only and never for code; the lint findings and issue 536 move to their own entry
 
 ## Events with no entry
 
@@ -857,7 +847,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 14:43 board-write by operator: created T12 rewrite-divide (task); created T21 rewrite-settle (task); created T34 rewrite-worker-checks (task); created T35 rewrite-spot-checks (task); created T36 rewrite-file-finish (task)
 - 12-23 14:42 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T5 peer-join-and-roles: depends_on; removed T12 dobby-pass-wave-c21aa2-decisions
 - 12-23 14:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-23 14:35 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; removed T21 weaver-takes-added-cards
-- 12-23 14:34 settle by ly:triage: the triage agent settled its line: tasks made: `rust-preset-skills` (`rust-preset-skills`), `lint-comment-length-and-names` (`lint-comment-length-and-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `rust-preset-skills`, `lint-comment-length-and-names`, because Made each note its own darn task, since they touch different packages (rust-preset-skills light, lint-comment-length-and-names solid), and released both. rust-preset-skills waits on scribe-skill-switch and the five peer-machines tasks its line item named; peer-join-and-roles, peer-carried-farm-runs, farm-starts-own-server, peer-lan-and-relay and farm-hub-one-switch record no touches, so the orch should fill them. lint-comment-length-and-names has no wait, but its docs/code-comment-conventions.md is also in the touches of scribe-skill-switch, which was still landing.
-- 12-23 14:33 settle by ly:AUTONOMY: started the triage agent ly:triage over rust-preset-skills, lint-comment-length-and-names, because the note-to-task row gives the module the line's notes
 
