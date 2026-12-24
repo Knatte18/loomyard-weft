@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-farm-hub-one-switch.md)
 
-Depends on: [`peer-lan-and-relay`](design-peer-lan-and-relay.md)
-
 Filed from the Sketch `peer-one-opt-in`.
 
 Takes: From the parts before it: gate.farm.listen, gate.farm.transport and gate.farm.ssh with no reader left, and gate.farm.peers read by placement alone.
