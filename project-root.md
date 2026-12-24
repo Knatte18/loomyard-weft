@@ -10,7 +10,7 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (4)
+## Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T2 | **Rewrite the comments of the repository, part 3: shuttle and reed**<br>• Every comment on Sonnet, each changed one read against the code; part 3 of 8<br>• `sampler: code_review false` | [`rewrite-part-3`](design-rewrite-part-3.md) | sampler | starting · Worktree-Create | neve |  | 2m<br>2m |  |
 | T3 | **Rewrite the comments of the repository, part 4: fabric and the sheds**<br>• Every comment on Sonnet, each changed one read against the code; part 4 of 8<br>• `sampler: code_review false` | [`rewrite-part-4`](design-rewrite-part-4.md) | sampler | starting · Worktree-Create | neve |  | 2m<br>2m |  |
 | T8 | **Rewrite the comments of eight packages, the first part of the repository**<br>• Gate, board, creel, Slack, report and drift packages; every changed comment is read against the code<br>• `sampler: code_review false` | [`rewrite-part-1`](design-rewrite-part-1.md) | sampler | Sampler-Session | neve | `A [1]` | 35m<br>35m |  |
+| T12 | **Rewrite the comments of the repository, part 8: lymnet, commands and tools**<br>• Every comment on Sonnet, each changed one read against the code; part 8 of 8<br>• `sampler: code_review false` | [`rewrite-part-8`](design-rewrite-part-8.md) | sampler | starting · Worktree-Create | neve |  | 2m<br>1m |  |
 
 ## Layer A (2)
 
@@ -26,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T5 | **A rewrite commits broken layout, and its leads copy every prompt out**<br>• The check misses broken layout; leads copy whole prompts out, and the coordinator checks and corrects by itself | [`rewrite-check-layout`](design-rewrite-check-layout.md) | darn · solid | T8 |  |  | 46m<br>15m | tools |
 | T6 | **Check the comments the second rewrite pilot found the code may contradict**<br>• About 50 comments in four packages, most unverified; correct the false ones | [`pilot-comment-contradictions`](design-pilot-comment-contradictions.md) | darn · light | T8 |  |  | 46m<br>35m | weaver, desktop, parsers, fsutil |
 
-## Draft (5)
+## Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,7 +35,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T9 | `draft` **Rewrite the comments of the repository, part 5: plans, gate slots, git and the orch**<br>• Every comment on Sonnet, each changed one read against the code; part 5 of 8<br>• `sampler: code_review false` | [`rewrite-part-5`](design-rewrite-part-5.md) | sampler |  |  |  | 2m<br>2m |  |
 | T10 | `draft` **Rewrite the comments of the repository, part 6: the other internal packages, a to l**<br>• Every comment on Sonnet, each changed one read against the code; part 6 of 8<br>• `sampler: code_review false` | [`rewrite-part-6`](design-rewrite-part-6.md) | sampler |  |  |  | 2m<br>2m |  |
 | T11 | `draft` **Rewrite the comments of the repository, part 7: the other internal packages, l to z**<br>• Every comment on Sonnet, each changed one read against the code; part 7 of 8<br>• `sampler: code_review false` | [`rewrite-part-7`](design-rewrite-part-7.md) | sampler |  |  |  | 2m<br>2m |  |
-| T12 | `draft` **Rewrite the comments of the repository, part 8: lymnet, commands and tools**<br>• Every comment on Sonnet, each changed one read against the code; part 8 of 8<br>• `sampler: code_review false` | [`rewrite-part-8`](design-rewrite-part-8.md) | sampler |  |  |  | 2m<br>1m |  |
 
 ## Operator steps (1)
 
