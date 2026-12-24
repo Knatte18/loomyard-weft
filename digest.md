@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:21:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:22:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 rewrite-check-layout
+
+- 12-24 14:22 board-write by ly:orch: changed T5 rewrite-check-layout: released, status draft → none, because Draft offer of the autonomy module, mail 11359: the body holds no operator hold, and depends_on keeps it waiting on rewrite-part-1 as the operator asked
+- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of rewrite-check-layout in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-24 14:09 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:08 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
+- 12-24 14:07 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
+- 12-24 13:58 board-write by ly:orch: created T5 rewrite-check-layout (task), because Finding of rewrite-pilot-2 (mail #11345 and #11346): must be fixed before the whole rewrite
 
 ## repo-rewrite-scribe
 
@@ -23,14 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:08 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
 - 12-24 14:07 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 13:59 board-write by ly:orch: created T6 pilot-comment-contradictions (task), because The list stands only in the scratch folder of rewrite-pilot-2 and is lost when its worktree goes (mail #11346)
-
-## rewrite-check-layout
-
-- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of rewrite-check-layout in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:09 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:08 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
-- 12-24 14:07 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
-- 12-24 13:58 board-write by ly:orch: created T5 rewrite-check-layout (task), because Finding of rewrite-pilot-2 (mail #11345 and #11346): must be fixed before the whole rewrite
 
 ## T8 rewrite-part-1
 
