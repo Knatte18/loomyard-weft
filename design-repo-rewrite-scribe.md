@@ -39,6 +39,11 @@ Send any other question to the orch by creel mail, and go on with the areas it d
 - **Models:** the defaults, with no `--model`, `--target` or `--rate`.
 - **Focus:** none beyond the skills.
 - **Not every fact has to be kept.** Set right by hand only false claims, and lost warnings with their reason.
+- **Your own context:** you only organise. Start leads and checkers, commit each area, keep the tally and mail the orch.
+  When a lead ends, a fresh checker on `sonnet[medium]`, one per area, does everything between the lead's report and your commit:
+  gofmt and its diff, the readers, checking their findings against the code, and the corrections.
+  It writes the details to a file under `.scratch/rewrite/` and answers you in at most ten lines.
+  Read no source file, diff or full report yourself, except for a point a checker could not settle.
 - **Leads:** four at once. Go up to six when the first hour shows no usage-limit or rate-limit error and the machine has memory to spare.
 
 Leave out of `short` and `long`:
