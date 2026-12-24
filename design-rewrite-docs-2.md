@@ -1,6 +1,6 @@
 # Rewrite the doc files outside docs/overview.md
 
-`rewrite-docs-2` · Task · enhancement, docs · starting · Worktree-Create
+`rewrite-docs-2` · Task · enhancement, docs · starting · Seed-Child
 
 ## Paths
 
