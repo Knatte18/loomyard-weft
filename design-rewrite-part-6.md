@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 6: the other internal packages, a to l
 
-`rewrite-part-6` · Task · enhancement · running · Drift-Await
+`rewrite-part-6` · Task · enhancement · running · Drift-Expect
 
 ## Paths
 
