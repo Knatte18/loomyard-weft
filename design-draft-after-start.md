@@ -1,6 +1,6 @@
 # Setting a task back to draft answers ok while its run has already started
 
-`draft-after-start` · Task · bug, board, dobby, batten · running · Code-Bouncer
+`draft-after-start` · Task · bug, board, dobby, batten · halted · Code-Bouncer
 
 ## What was seen
 
