@@ -1,0 +1,16 @@
+{
+  "slug": "pilot-comment-contradictions",
+  "handle": "T6",
+  "title": "Check the comments the second rewrite pilot found the code may contradict",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9131518d57db4087c381621b9010487737295566",
+  "landing_time": "2026-12-24T22:06:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
