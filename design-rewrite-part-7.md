@@ -1,6 +1,6 @@
 # Rewrite the comments of the repository, part 7: the other internal packages, l to z
 
-`rewrite-part-7` · Task · enhancement · starting · Seed-IDE
+`rewrite-part-7` · Task · enhancement · starting · Open-IDE
 
 ## Paths
 
