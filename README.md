@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 11:05 UTC; every age below is as of then.
+Rendered 2026-12-24 11:06 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -53,7 +53,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **An action holds named tasks before they land, and the docs of actions as a whole** | [`action-landing-holds`](design-action-landing-holds.md)<br>[Sketch](decision-action-landing-holds.md) | darn · light | Code-Bouncer | neve | `B [2]` | 14h<br>14h | landing, board, batten, loom, config, testkit, pattern, docs |
+| T11 | **An action holds named tasks before they land, and the docs of actions as a whole** | [`action-landing-holds`](design-action-landing-holds.md)<br>[Sketch](decision-action-landing-holds.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 14h<br>14h | landing, board, batten, loom, config, testkit, pattern, docs |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -98,7 +98,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 20h<br>17h | farm |
-| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 15m<br>15m | stencil |
+| U2 |  | **Approve the short round of the comment rewrite pilot**<br>• Say whether short runs with try 3: Haiku medium writes and a fresh Haiku medium reviews; long starts after the yes | [`approve-rewrite-short-round`](design-approve-rewrite-short-round.md) |  | 16m<br>16m | stencil |
 
 ### Enhancements (2)
 
