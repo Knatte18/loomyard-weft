@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T13:22:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:22:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 farm-peer-join
@@ -776,6 +776,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 13:22 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-peer-join, because the note-to-task row gives the module the line's notes
 - 12-24 12:36 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T31 farm-hub-one-switch: depends_on; removed T30 peer-lan-and-relay
 - 12-24 12:22 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 12:08 board-write by operator: removed T2 rewrite-trial-rest; removed U2 approve-rewrite-long
