@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T11:31:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T11:31:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 approve-rewrite-long
@@ -744,6 +744,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 11:31 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-rewrite-long, because the note-to-task row gives the module the line's notes
 - 12-24 11:26 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T30 peer-lan-and-relay: depends_on; changed T9 gate-no-go-package: depends_on; removed T29 farm-starts-own-server; removed U2 approve-rewrite-short-round
 - 12-24 11:24 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11299, because its forward has no entry in the relay record
 - 12-24 11:22 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
