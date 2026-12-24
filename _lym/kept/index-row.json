@@ -1,0 +1,16 @@
+{
+  "slug": "farm-hub-one-switch",
+  "handle": "T31",
+  "title": "One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "73fff8854536fff7380d7ded9d5f3b37357fe145",
+  "landing_time": "2026-12-24T13:27:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
