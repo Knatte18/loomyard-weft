@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T09:44:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T09:45:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 peer-carried-far-followup-cff50d
@@ -680,6 +680,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-24 09:45 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `peer-carried-far-followup-6c2500`, `peer-carried-far-followup-cff50d`; notes waiting: none; notes gone: none; tasks released: none, because I made no task and set a triage_skip on both notes: E2 is a measurement the operator takes on a real laptop, and E3 is a cleanup not for now, since it alone would make the operator rerun the root script on every farm machine.
 - 12-24 09:44 settle by ly:AUTONOMY: started the triage agent ly:triage over peer-carried-far-followup-6c2500, peer-carried-far-followup-cff50d, because the note-to-task row gives the module the line's notes
 - 12-24 09:21 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 09:00 settle by ly:triage: the triage agent settled its line: tasks made: `raw-push-way-forward` (`raw-push-way-forward`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raw-push-way-forward`, because Made the bug note raw-push-way-forward a darn task (profile solid, as its change spans several packages) and released it, waiting on gate-no-go-package, action-runner and action-landing-holds.
