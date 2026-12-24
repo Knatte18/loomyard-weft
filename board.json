@@ -202,35 +202,6 @@
       "triage_skip": "triage agent 2026-12-23: a user note, never a task; the memory test is a manual step on Septim that restarts the machine and may need BIOS changes"
     },
     {
-      "id": 3300,
-      "handle": "T2",
-      "slug": "rewrite-trial-rest",
-      "title": "Finish the comment rewrite pilot: short again with the new points, then long",
-      "kind": "task",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "recipe": "sampler",
-      "depends_on": [],
-      "touches": [
-        "internal/termwindow",
-        "internal/friction"
-      ],
-      "isolated": false,
-      "brief": "The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository",
-      "body": "## Goal\n\nFinish the pilot of `lym rewrite` with the operator, and end with the settings they approve for the rewrite of the whole repository.\nYou are the coordinator: the operator works with you in this pane.\n\nRead `_bolt/_lym/specs/rewrite/rewrite-coordinator-spec.md` in full before anything else;\nthe path starts at the hub, the directory this worktree lies in.\nIt is your whole instruction for the rewrite, but for the scope and the settled points below.\n\n## Settled with the operator in the first pilot, `rewrite-trial`\n\n- The rounds are `short` and `long`, with no `doc` round, and test files are included.\n- The focus: cut text that says how the code works, who calls it, how it can fail or what other packages do,\n  and keep every fact a caller needs.\n  The worker prompt now says this in its six points.\n- The models: `haiku[medium]` for `short`, `sonnet[medium]` for `long`.\n- The added cost of Haiku is fine as long as its peaks stay under 100k tokens of context.\n\nThe operator has not approved the `short` round, and `long` has never been run.\nThe first pilot restored `internal/termwindow` and `internal/friction`, so this one starts from the original text.\n\n## Scope\n\nRun each round as the coordinator text's pilot does: show the operator the diff,\nand set right what they dislike until they approve the round.\n\n1. **`short`** on `internal/termwindow`, `internal/friction` and one package none of the six points was written from.\n   This is the first trial of point 6, on keeping a fact when a sentence that breaks a rule is cut.\n   Look for the facts the first pilot lost:\n   - `windowsTerminalArguments` is for WSL (`wsl.exe`);\n   - `EnsureDir` only logs a failure;\n   - `copyTempSuffix` keeps no note extension because a scan of notes passes over it.\n2. **`long`** on `internal/termwindow`.\n   Its model, effort, `--rate` and the six points are all untried there.\n3. **The settings** for the whole repository: the focus, the model and effort of each round, and the `--rate`.\n   Give them to the operator, and post the ones they approve to the parent orch.\n\nThe rewrite of the whole repository is a later task, which waits for this one and runs with no other run in flight.\n",
-      "status": "done",
-      "created": "2026-12-23T19:06:54Z",
-      "revised": "2026-12-23T19:48:31Z",
-      "released": "2026-12-23T19:48:37Z",
-      "run_settings": {
-        "sampler": {
-          "code_review": false
-        }
-      }
-    },
-    {
       "id": 3303,
       "handle": "T9",
       "slug": "gate-no-go-package",
@@ -314,26 +285,6 @@
       "created": "2026-12-24T09:54:37Z",
       "revised": "2026-12-24T11:13:09Z",
       "parked": "the operator asked to park it (operator, 2026-12-24)"
-    },
-    {
-      "id": 3316,
-      "handle": "U2",
-      "slug": "approve-rewrite-long",
-      "title": "Approve the long round and the settings of the comment rewrite",
-      "kind": "note",
-      "labels": [
-        "user",
-        "stencil"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Say whether long runs over the whole repository, with Haiku and a reviewer for ordinary files and Sonnet alone for large ones",
-      "body": "The `rewrite-trial-rest` pilot has run `long` on three blocks and asks you to approve `long` and the settings for the whole repository.\n\n## The step\n\nTell the orch, or the sampler in its pane, whether you approve:\n\n- `long` as a round of the rewrite;\n- ordinary files: a `haiku[medium]` writer, then a fresh `haiku[medium]` reviewer per block, `--target 75000 --rate 3.1`;\n- files over about 25.8 KB: one `sonnet[medium]` alone, without a reviewer;\n- the writer prompt as it stands;\n- the orch's proposal that the Sonnet worker takes `short` and `long` in one pass over a large file, tried on one file first.\n\n## What to look at\n\nThe `long` diffs stand uncommitted in the `rewrite-trial-rest` worktree.\n",
-      "status": "done",
-      "created": "2026-12-24T11:31:21Z",
-      "revised": "2026-12-24T11:31:21Z",
-      "triage_skip": "triage agent 2026-12-24: a user step only the operator can take, approving the long round and the settings of the comment rewrite"
     }
   ],
   "prime_owner": "neve",
