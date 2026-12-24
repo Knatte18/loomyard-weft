@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:09:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:09:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## rewrite-part-1
-
-- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## T7 repo-rewrite-scribe
 
+- 12-24 14:09 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-part-1 takes these eight packages, so the rest leaves them out
 - 12-24 14:09 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
 - 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because Record in the body that only the operator starts the rewrite (operator, 2026-12-24)
 - 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
@@ -19,6 +13,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
+
+## rewrite-part-1
+
+- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
+- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
 
 ## T6 pilot-comment-contradictions
 
