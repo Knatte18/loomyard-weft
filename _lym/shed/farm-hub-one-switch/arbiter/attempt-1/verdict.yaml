@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  The stop's one open question is F2: whether a dropped assertion in TestJoinedMachinesLinkAndNoOtherDoes stands without a Loosened-Check trailer.
+  The assertion held that a hub that does not name the peer gets no farm connection.
+  D12 retires gate.farm.peers and says the code may go to every farm that takes this machine's runs, so that behaviour is gone by decision and no test can hold it.
+  The subtest now asserts that a hub with no farm token gets no connection, which sendsTo in lymnet/peerservice/farmconn.go still enforces.
+  The trailers of commit ea04b59f8 already give the same cause, that no key lists peers, for the other tests it loosened.
+  The ruling leaves no fixer work. The round has no open BLOCKING finding, the brief names no refusal and reads live_red false, and the fixer reports the other seven findings fixed, F6 differently from the proposal.
+  I ran no tests.
+verbs:
+  - |-
+    lym loom circling accept farm-hub-one-switch --why "Ruling on F2: the dropped assertion in TestJoinedMachinesLinkAndNoOtherDoes stands without a Loosened-Check trailer. D12 retires the hub's peer list, so no behaviour is left for it to hold. No fixer work, no open BLOCKING finding, live gate not red."
+rulings:
+  - finding: F2
+    call: |-
+      Keep the test as it is and accept the dropped assertion without a Loosened-Check trailer; D12 retires the hub's peer list, so a hub that does not name the peer no longer exists as a case.
