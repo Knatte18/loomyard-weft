@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:09:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:09:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 rewrite-part-1
+## rewrite-part-1
 
+- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
 - 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
 - 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
 - 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
