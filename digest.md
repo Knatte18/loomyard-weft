@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T14:50:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T14:51:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rewrite-part-2
+
+- 12-24 14:51 settle by ly:RELAY: started an answerer for question #11386 from ly:rewrite-part-2:sampler, because an answerer reads the run's records before its question reaches the orch
+- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
+- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
+- 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
 
 ## rewrite-part-1
 
@@ -106,13 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:07 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 13:39 board-write by ly:triage: changed T4 wsl-lan-announce: handle E2 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Lone note wsl-lan-announce: an enhancement becomes a darn task (entry-types); solid, as it changes the Windows setup script and what a machine announces on the network
 - 12-24 13:39 board-write by ly:orch: created E2 wsl-lan-announce (note), because The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does
-
-## rewrite-part-2
-
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
 
 ## peer-machines
 
