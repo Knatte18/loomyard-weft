@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## rewrite-pilot-2
 
 - 12-24 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-24 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 13:28 run-start by ly:DOBBY: started the run's first pass
 - 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: released, status draft → none, because The operator said yes to starting the pilot on 2026-12-24; production lym eee484f0c holds 37802ef94, and no open task shares its paths
 - 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator lifted the park and said yes to starting the pilot on 2026-12-24
