@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-24T12:36:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-24T13:02:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 rewrite-pilot-2
+
+- 12-24 13:02 board-write by ly:orch: created T1 rewrite-pilot-2 (task)
 
 ## farm-hub-one-switch
 
