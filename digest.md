@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-join-once
 
+- 12-24 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-24 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 14:27 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F2: accept the gap and keep the code. A join on a WSL machine awaiting its Windows script that names an unlinked machine records nothing and asks no yes, so the operator still approves once, after the script; the rule that no exchange widens a role forbids recording the bare name. No fixer work is left, no BLOCKING finding is open and the gate is green.
 - 12-24 14:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
