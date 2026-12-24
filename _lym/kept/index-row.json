@@ -1,0 +1,17 @@
+{
+  "slug": "slack-only-answerable",
+  "handle": "T1",
+  "title": "Send to Slack only what needs the operator and can be answered in text",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1087ffa434dfb1e33c701c850aaccc5b6fe2d2b4",
+  "landing_time": "2026-12-24T23:34:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
