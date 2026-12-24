@@ -3,18 +3,9 @@
 The important events of the 24 hours up to 2026-12-24T21:49:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## draft-after-start
-
-- 12-24 21:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-24 21:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-24 21:49 settle by arbiter: circling continue: Code-Bouncer round 1, because F5 is already asked for by the board entry: "In no case does the call answer ok while the run goes on", and a start that has not yet made its worktree may give way to the draft. The second claim at Worktree-Create runs before the worktree exists, so build the second choice of F5: the owner write with a Claim leaves a draft task unwritten and reports it, claimBoardEntry refuses the row naming the release as way forward, and the halted transition at Worktree-Create leaves that draft standing. A draft beam project is still claimed as before.
-- 12-24 14:50 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: released, status draft → none, because triage release of draft-after-start: a bug task with no feature label and no operator hold
-- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: handle B1 → T13, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note draft-after-start: a lone bug note becomes a darn task, solid since it is a race between a board write and a run start
-- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
-
 ## pilot-comment-contradictions
 
+- 12-24 21:49 settle by ly:RELAY: relayed ly:orch's answer to question #11449 to ly:pilot-comment-contradictions:darn, because the orch answered the forward of the question
 - 12-24 21:48 settle by ly:orch: decision add: No test seam: the task corrects comments only, because The board entry has the run correct false comments and change no code, so there is no behaviour to test
 - 12-24 21:48 settle by ly:RELAY: handed question #11449 on to ly:orch, because the answerer escalated: A 'No test seam' entry needs a reason confirmed in the run's diff, and there is no diff yet, so I am in doubt: in worktree pilot-comment-contradictions, HEAD equals the merge base with main (d7f5aa4d5) and git status is clean. The asker is still checking the listed comments. The board entry's Goal does point to a comment-only change: 'Check each against the code as it stands now, and correct those that are false' and 'Where the comment says what the code should do and the code is wrong, report the code as a bug and change neither.' The orch can record the decision on that basis, or have darn ask again once its comment edits are in the worktree.
 - 12-24 21:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -26,6 +17,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 14:08 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
 - 12-24 14:07 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
 - 12-24 13:59 board-write by ly:orch: created T6 pilot-comment-contradictions (task), because The list stands only in the scratch folder of rewrite-pilot-2 and is lost when its worktree goes (mail #11346)
+
+## draft-after-start
+
+- 12-24 21:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-24 21:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-24 21:49 settle by arbiter: circling continue: Code-Bouncer round 1, because F5 is already asked for by the board entry: "In no case does the call answer ok while the run goes on", and a start that has not yet made its worktree may give way to the draft. The second claim at Worktree-Create runs before the worktree exists, so build the second choice of F5: the owner write with a Claim leaves a draft task unwritten and reports it, claimBoardEntry refuses the row naming the release as way forward, and the halted transition at Worktree-Create leaves that draft standing. A draft beam project is still claimed as before.
+- 12-24 14:50 run-start by ly:DOBBY: started the run's first pass
+- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: released, status draft → none, because triage release of draft-after-start: a bug task with no feature label and no operator hold
+- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: handle B1 → T13, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note draft-after-start: a lone bug note becomes a darn task, solid since it is a race between a board write and a run start
+- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
 
 ## rewrite-check-layout
 
