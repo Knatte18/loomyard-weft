@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:26:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:31:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-pair-watch-limit-decisions
+
+- 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: body, brief, handle F1 → T2, kind note → task, labels, profile none → light, status none → draft, title, touches, because The operator said yes on 2026-12-25 to both changes and to keeping two run slots on Septim
 
 ## hubview-port-test-flake
 
@@ -486,15 +490,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:40 settle by ly:orch: decision add: The long round and the settings are approved, with one Sonnet pass for large files, because The operator's choice in chat on 2026-12-24. One pass reads and rewrites a large file once in place of twice, and the Sonnet worker peaked at 60k tokens in long, so there is room for both.
 - 12-24 11:31 settle by ly:RELAY: handed question #11303 on to ly:orch, because the answerer escalated: The question asks the operator to approve the long round and the settings, and no record states that approval. The run's board brief reads "Run each round as the coordinator text's pilot does: show the operator the diff, and set right what they dislike until they approve the round", and of the settings "Give them to the operator, and post the ones they approve to the parent orch"; its title says "with the operator". The decision record approves only the short round ("The short round is approved with try 3"), and requires the two further long blocks "Before the operator is asked to approve the long round and the settings". The sampler reports those blocks as run, so the approval is now the operator's to give or refuse. This is a choice the record leaves open, and the operator's own to make. The sampler's report with its tables, its cost estimate and its proposal (set right the four small losses and the docstring of Down, commit, post the final settings) is in the question and needs to reach the operator.
 - 12-24 11:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 11:30 settle by ly:RELAY: started an answerer for question #11303 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
-- 12-24 11:27 settle by ly:orch: decision add: Files known to pass 100k go to one Sonnet, without a reviewer, because The operator's decision in chat on 2026-12-24: when it is known that a file passes the 100k limit, use Sonnet alone, without a reviewer.
 
 ## T1 rewrite-block-reviewer
 
 - 12-24 11:47 board-write by ly:orch: removed T1 rewrite-block-reviewer, because Its whole scope moved into the running rewrite-trial-rest as a parent decision, on the operator wish of 2026-12-24
 - 12-24 11:44 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The pilot posted its final settings and changed the writer prompt header and scope
 - 12-24 11:40 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The operator approved the settings on 2026-12-24, with one Sonnet pass for large files
-- 12-24 11:27 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, brief, title, because The operator decided on 2026-12-24 that files known to pass 100k run on Sonnet alone
 
 ## U2 approve-rewrite-long
 
@@ -568,5 +569,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:40 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11308, because its forward has no entry in the relay record
 - 12-24 11:32 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-rewrite-long`; notes waiting: none; notes gone: none; tasks released: none, because approve-rewrite-long is a user note, which is never a task and waits on the operator's approval, so I set a triage_skip on it and made no task.
 - 12-24 11:31 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-rewrite-long, because the note-to-task row gives the module the line's notes
-- 12-24 11:26 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T30 peer-lan-and-relay: depends_on; changed T9 gate-no-go-package: depends_on; removed T29 farm-starts-own-server; removed U2 approve-rewrite-short-round
 
