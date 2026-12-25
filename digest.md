@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-25T18:02:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## csharp-runs
+
+- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
+
 ## unattended-nights
 
 - 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
@@ -58,10 +63,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P6 hub-view-daily-use
 
 - 12-25 17:51 board-write by ly:orch: created P6 hub-view-daily-use (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## P5 csharp-runs
-
-- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## farm-gaming-mode
 
