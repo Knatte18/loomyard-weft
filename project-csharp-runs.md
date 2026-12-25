@@ -3,7 +3,7 @@
 Rendered 2026-12-25 18:27 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`csharp-runs`](design-csharp-runs.md) · Age 35m · Owner `neve`
+[`csharp-runs`](design-csharp-runs.md) · Age 36m · Owner `neve`
 
 Real tasks in the sandbox hub cs, then a fix for each fault they show
 
@@ -23,4 +23,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 35m<br>5m | dotnet |
+| T6 | **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 36m<br>6m | dotnet |
