@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1d<br>19m | farm |
+| T4 | **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1d<br>20m | farm |
 
 ### Operator steps (1)
 
@@ -49,7 +49,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Study what goal-driven agent work needs, and what lym lacks for it**<br>• What it takes to run agents by themselves to a goal, what lym has and what is missing | [`goal-driven-research`](design-goal-driven-research.md) | darn · research | starting · Seed-Child | neve |  | 0m<br>0m | orch, workspaces |
+| T7 | **Study what goal-driven agent work needs, and what lym lacks for it**<br>• What it takes to run agents by themselves to a goal, what lym has and what is missing | [`goal-driven-research`](design-goal-driven-research.md) | darn · research | starting · Open-Window | neve |  | 0m<br>0m | orch, workspaces |
 
 ### Draft (1)
 
@@ -115,7 +115,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Changed-stencils mail to the orch lists every stencil name and wastes context** | [`stencil-mail-lists-all-names`](design-stencil-mail-lists-all-names.md) | darn · light | Darn-Write | neve | `A [1]` | 18m<br>16m | loom, stencil |
+| T8 | **Changed-stencils mail to the orch lists every stencil name and wastes context** | [`stencil-mail-lists-all-names`](design-stencil-mail-lists-all-names.md) | darn · light | Darn-Write | neve | `A [1]` | 19m<br>16m | loom, stencil |
 
 ### Layer A (1)
 
