@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:21:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:21:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 wsl-lan-announce
+
+- 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: released, status draft → none, because operator 2026-12-25: do the rest, what needs no manual step of theirs
+- 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
+- 12-25 17:51 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
+- 12-24 22:10 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 
 ## csharp-run-trial
 
@@ -10,12 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:21 board-write by ly:orch: changed T6 csharp-run-trial: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 17:51 board-write by ly:orch: changed T6 csharp-run-trial: touches, because name the report file, so it does not overlap other studies
 - 12-25 17:51 board-write by ly:orch: created T6 csharp-run-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## T4 wsl-lan-announce
-
-- 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
-- 12-25 17:51 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-- 12-24 22:10 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 
 ## T2 farm-gaming-mode
 
