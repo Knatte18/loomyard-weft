@@ -1,9 +1,9 @@
 # P6 Make the hub view a page the operator uses daily
 
-Rendered 2026-12-25 18:04 UTC; every age below is as of then.
+Rendered 2026-12-25 18:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 13m · Owner `neve`
+[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 16m · Owner `neve`
 
 The operator clicks through it once; the orch turns the list into a few tasks
 
@@ -29,4 +29,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 13m<br>13m | report |
+| U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 15m<br>15m | report |
