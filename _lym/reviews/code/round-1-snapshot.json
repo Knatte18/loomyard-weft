@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "759642fbd127cd7078f0931429c1fd4d04dc649f",
+  "added_decisions": [
+    {
+      "title": "One repeat of the after call for gatecli",
+      "digest": "634f704b7434dfe3485e071249fea22c429f920dc3cf4db8cefe76223cf998b2"
+    }
+  ]
+}
