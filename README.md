@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 06:51 UTC; every age below is as of then.
+Rendered 2026-12-25 06:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ Six comment parts and two doc parts; one run at a time on each account
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light | Darn-Write | neve | `A [1]` | 7h<br>7h | docs |
+| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light | Drift-Verify | neve | `A [1]` | 7h<br>7h | docs |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 7h<br>7h | dobby, config, arbiter |
+| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 7h<br>7h | dobby, config, arbiter |
 
 ### Layer A (1)
 
