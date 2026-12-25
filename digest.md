@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:36:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:36:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 project-goal
@@ -451,6 +451,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 18:36 board-write by operator: changed T3 run-fault-trial: depends_on; changed T8 stencil-mail-lists-all-names: depends_on; removed T7 burler-fix-halt-no-cause
 - 12-25 18:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 18:25 settle by ly:triage: the triage agent settled its line: tasks made: `edit-trailing-space` (`edit-trailing-space`), `burler-fix-halt-no-cause` (`burler-fix-halt-no-cause`), `farm-refusal-hides-guard-step` (`farm-refusal-hides-guard-step`, `sleep-seconds-noise-fails-gate`, `card-gate-skips-file-length`, `farm-build-mismatch-fails-gate`, `cold-fixer-edits-unreported`, `farm-compiler-panic-fails-gate`), `stencil-mail-lists-all-names` (`stencil-mail-lists-all-names`), `weave-batch-gate-parent-merge` (`weave-batch-gate-parent-merge`, `weave-verify-stop-no-cause`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `edit-trailing-space`, `burler-fix-halt-no-cause`, `farm-refusal-hides-guard-step`, `stencil-mail-lists-all-names`, `weave-batch-gate-parent-merge`, because Made and released five darn tasks from the eleven notes: three lone notes as light tasks, and two solid bundles by shared packages (six gate notes, two weaver notes); the gate bundle waits on wsl-lan-announce and the weaver bundle on the gate bundle, with the reverse waits dropped to avoid a cycle. The gate bundle keeps the brief of its kept note, which covers only one of its six faults, since a create write may not change a brief.
 - 12-25 18:23 settle by ly:AUTONOMY: started the triage agent ly:triage over edit-trailing-space, burler-fix-halt-no-cause, farm-refusal-hides-guard-step, sleep-seconds-noise-fails-gate, stencil-mail-lists-all-names, weave-batch-gate-parent-merge, weave-verify-stop-no-cause, card-gate-skips-file-length, farm-build-mismatch-fails-gate, cold-fixer-edits-unreported, farm-compiler-panic-fails-gate, because the note-to-task row gives the module the line's notes
