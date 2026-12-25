@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:31:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:34:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-watch-limit-decisions
 
+- 12-25 11:34 settle by ly:RELAY: started an answerer for question #11601 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 11:31 run-start by ly:DOBBY: started the run's first pass
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: released, status draft → none, because The operator said yes to both changes on 2026-12-25
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: body, brief, handle F1 → T2, kind note → task, labels, profile none → light, status none → draft, title, touches, because The operator said yes on 2026-12-25 to both changes and to keeping two run slots on Septim
@@ -500,8 +501,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 approve-rewrite-long
 
 - 12-24 11:40 board-write by ly:orch: changed U2 approve-rewrite-long: status none → done, because The operator chose option 1 in chat on 2026-12-24
-- 12-24 11:31 board-write by ly:triage: changed U2 approve-rewrite-long: triage_skip, because approve-rewrite-long is type user, which lym board entry-types never makes a task; it needs the operator's approval
-- 12-24 11:31 board-write by ly:orch: created U2 approve-rewrite-long (note), because The pilot asks for an approval its entry leaves to the operator
 
 ## Events with no entry
 
@@ -567,6 +566,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 12:22 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 12:08 board-write by operator: removed T2 rewrite-trial-rest; removed U2 approve-rewrite-long
 - 12-24 11:40 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11308, because its forward has no entry in the relay record
-- 12-24 11:32 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-rewrite-long`; notes waiting: none; notes gone: none; tasks released: none, because approve-rewrite-long is a user note, which is never a task and waits on the operator's approval, so I set a triage_skip on it and made no task.
-- 12-24 11:31 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-rewrite-long, because the note-to-task row gives the module the line's notes
 
