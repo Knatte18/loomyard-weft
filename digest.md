@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:38:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:39:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-watch-limit-decisions
 
+- 12-25 11:39 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 11:38 settle by ly:RELAY: started an answerer for question #11603 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 11:34 settle by ly:RELAY: relayed the answerer's answer to question #11601 to ly:farm-pair-watch-limit-decisions:darn, because the answerer answered within the run's records
 - 12-25 11:34 settle by ly:RELAY: started an answerer for question #11601 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
