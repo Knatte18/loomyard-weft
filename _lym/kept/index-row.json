@@ -1,0 +1,17 @@
+{
+  "slug": "auto-mode-names",
+  "handle": "T3",
+  "title": "Rename the autonomy levels to off and on in code and config, with full auto for on while away",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cbcec9270771baa72944c029d69326e2f28cdd9d",
+  "landing_time": "2026-12-25T08:00:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
