@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 08:20 UTC; every age below is as of then.
+Rendered 2026-12-25 08:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,17 +33,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 18h<br>10h | farm |
 
-## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (1)
+## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (0)
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 17h · Owner `neve`
 
 Six comment parts and two doc parts; one run at a time on each account
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>50m | pattern |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
