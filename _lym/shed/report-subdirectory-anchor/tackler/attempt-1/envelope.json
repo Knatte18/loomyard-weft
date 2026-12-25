@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The blocked stop at Code-Burler-Fix round 1 is named and settled by no rerun or fixer, per the envelope (.lym/shed/report-subdirectory-anchor/steps/aa3e33db5681bc6d.json, reason field) and the step trace (.lym/shed/report-subdirectory-anchor/steps/aa3e33db5681bc6d.trace.log lines 33 and 63): the tier1 gate for github.com/Knatte18/loomyard/internal/fabricengine rose past its cost baseline (CPU seconds 25.1 against 23.8 allowed, baseline 15.2), and the re-run measured the same rise again. The change edits no test or fixture file of that package, so a plain resume cannot clear it. Clearing it needs a choice the run's parent owns: whether the CPU rise is expected from the change (raise the baseline with a reason) or whether the tests must be cut (a scope change to test files). The accepted review is kept, so the finished fix is not lost either way.",
+  "question": "The fabricengine tier1 gate rose past its CPU cost baseline (25.1s measured, 23.8s allowed, baseline 15.2s), and no fixer can mend it. Which way forward? Options: (1) Recommended first: if the rise is expected from the change's production code, state it with `lym gate baseline raise github.com/Knatte18/loomyard/internal/fabricengine --reason \u003cwhy\u003e`, then `lym loom resume`; this keeps the change's scope and the accepted review intact. (2) Cut the package's tests to a few broad ones under PATTERN-test-speed, then resume; this widens scope into test files the change did not touch. (3) Rework the change so the production code does not add the CPU cost, then resume. Answer with one of the three.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/report-subdirectory-anchor/_lym/shed/report-subdirectory-anchor/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/report-subdirectory-anchor/_lym/shed/report-subdirectory-anchor/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
