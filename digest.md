@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:08:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:08:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F4 hub-several-languages
 
+- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: depends_on, because The study comes first
 - 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: parked, because Parked on the operator's order
 - 12-25 20:07 board-write by ly:orch: created F4 hub-several-languages (note), because The operator said yes in chat on 2026-12-25 to a note of its own that sandbox-repos-merge waits on
 
