@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:39:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:40:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-watch-limit-decisions
@@ -497,21 +497,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:47 settle by ly:orch: decision add: This run puts the approved settings into lym rewrite; The rewrite sets right only false claims and lost warnings, because The operator asked on 2026-12-24 whether the sampler can do the tuning directly. It has the prompts and the measurements at hand, and the code is small, so a separate task would only read them again.; The operator said on 2026-12-24 that not every fact has to be kept, and approved this rule. A small fact can be read from the code or found in git; a false claim or a lost warning can lead someone wrong.
 - 12-24 11:46 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 11:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 11:40 settle by ly:RELAY: relayed ly:orch's answer to question #11303 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
-- 12-24 11:40 settle by ly:orch: decision add: The long round and the settings are approved, with one Sonnet pass for large files, because The operator's choice in chat on 2026-12-24. One pass reads and rewrites a large file once in place of twice, and the Sonnet worker peaked at 60k tokens in long, so there is room for both.
 
 ## T1 rewrite-block-reviewer
 
 - 12-24 11:47 board-write by ly:orch: removed T1 rewrite-block-reviewer, because Its whole scope moved into the running rewrite-trial-rest as a parent decision, on the operator wish of 2026-12-24
 - 12-24 11:44 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The pilot posted its final settings and changed the writer prompt header and scope
-- 12-24 11:40 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The operator approved the settings on 2026-12-24, with one Sonnet pass for large files
-
-## U2 approve-rewrite-long
-
-- 12-24 11:40 board-write by ly:orch: changed U2 approve-rewrite-long: status none → done, because The operator chose option 1 in chat on 2026-12-24
 
 ## Events with no entry
 
+- 12-25 11:40 settle by ly:RELAY: dropped ly:farm-pair-watch-limit-decisions:darn's reply #11611, because its forward has no entry in the relay record
 - 12-25 11:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-25 11:26 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 11:26 board-write by operator: changed F1 farm-pair-watch-limit-decisions: depends_on; removed T2 farm-32-threads-gate-times; removed T3 farm-pair-watch-limit
