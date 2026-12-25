@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:16:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:17:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 run-note-default-project
+
+- 12-25 20:17 board-write by operator: removed T4 run-note-default-project
+- 12-25 20:07 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
+- 12-25 20:07 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-25 19:27 board-write by ly:orch: changed T4 run-note-default-project: released, status draft → none, because Draft offer 1ad6a3858331: its body records no operator hold and no open task shares its paths
+- 12-25 19:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-25 19:15 board-write by ly:orch: created T4 run-note-default-project (task), because the operator decided on 2026-12-25 that findings go to the right project at once, in all projects
 
 ## T1 report-subdirectory-anchor
 
@@ -63,14 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:07 board-write by ly:orch: changed F2 sandbox-repos-merge: body, because The question of several languages is its own note now
 - 12-25 20:07 board-write by ly:orch: changed F2 sandbox-repos-merge: depends_on, because One sandbox hub for several languages needs a hub that supports them; agreed by the operator on 2026-12-25
 - 12-25 19:59 board-write by ly:orch: created F2 sandbox-repos-merge (note), because The operator asked for the note and for it to be parked
-
-## run-note-default-project
-
-- 12-25 20:07 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-25 20:07 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-25 19:27 board-write by ly:orch: changed T4 run-note-default-project: released, status draft → none, because Draft offer 1ad6a3858331: its body records no operator hold and no open task shares its paths
-- 12-25 19:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 19:15 board-write by ly:orch: created T4 run-note-default-project (task), because the operator decided on 2026-12-25 that findings go to the right project at once, in all projects
 
 ## csharp-farm-trial
 
