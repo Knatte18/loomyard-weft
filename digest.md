@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-new-cpu-gate-times
 
+- 12-25 10:55 settle by ly:RELAY: batched the held-turn notice #11588 of ly:farm-new-cpu-gate-times:darn, because its last question was answered at 2026-12-25T10:55:27Z and it has posted nothing since
 - 12-25 10:55 settle by ly:RELAY: relayed ly:orch's answer to question #11585 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
 - 12-25 10:54 settle by ly:RELAY: handed question #11585 on to ly:orch, because the answerer escalated: The records do not say whether the 16-thread limit on Septim has been raised, and they leave that to the parent's word (decision record, "Septim gives WSL 16 of its 32 threads": "Only if the parent says it has, run the same calls once more as the 32-thread round"; "Run the 16-thread pair again, together": "the 32-thread round still waits for the parent's word that the limit is raised"). Answering needs a view outside the run (the farm machine's state, and the operator's decision to raise the limit). If the parent answers yes, the recorded terms apply: the same calls, at most 10 plus 2 repeats, with the pair started together from one foreground command. Otherwise the report goes out with the 16-thread round alone and the limit as the first next step.
 - 12-25 10:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
