@@ -1,6 +1,6 @@
 # Work a project towards a goal, driven by its beam's orch
 
-`project-goal` · Note · feature · draft
+`project-goal` · Note · feature
 
 Depends on: [`goal-driven-research`](design-goal-driven-research.md)
 
