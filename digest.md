@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T08:23:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:27:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pattern-code-mismatch
@@ -207,9 +207,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: released, status draft → none, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
 - 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: handle E4 → T1, kind note → task, recipe none → darn, status none → draft, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
 - 12-24 22:13 board-write by ly:orch: changed E4 slack-only-answerable: body, parked, profile none → solid, touches, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 09:57 board-write by ly:orch: changed E4 slack-only-answerable: body, because the documentation check found no official field for a prompt source, only a variable for the connection
-- 12-24 09:56 board-write by ly:orch: changed E4 slack-only-answerable: body, because the operator said Remote Control must not end away, and the transcript shows how a hook can tell such a message
-- 12-24 09:54 board-write by ly:orch: created E4 slack-only-answerable (note), because the operator asked for a parked enhancement note with the findings on what reaches Slack
 
 ## rewrite-part-4
 
@@ -371,10 +368,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## raw-push-way-forward
 
 - 12-24 14:00 run-start by ly:DOBBY: started the run's first pass
-- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: released, status draft → none, because triage of note raw-push-way-forward: a triaged darn task with its waits set, no feature label and no operator hold
-- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: depends_on, because triage of note raw-push-way-forward: the waits its listing item names
-- 12-24 08:59 board-write by ly:triage: changed T3 raw-push-way-forward: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note raw-push-way-forward: a bug note becomes a darn task (entry-types), solid as a wide change over four packages
-- 12-24 08:59 board-write by ly:orch: created B1 raw-push-way-forward (note), because board tidy 20261224T085734Z found it in the landing message of cba53f339, and the search on main confirms the texts
 
 ## rewrite-pilot-2
 
@@ -474,48 +467,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-24 11:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 11:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F4: keep the refusal of a script change to a script without holds_landings while the action still holds a task. D7's 'Slugs already on the list are not checked again' reads as being about the held slugs, which the code does not judge again; D2's key governs which script may hold a landing. No fixer work is left, no BLOCKING finding is open, the round's fixer fixed every other finding, and tier0 of the changed packages is green.
-- 12-24 10:22 run-start by ly:DOBBY: started the run's first pass
-
-## E3 peer-carried-far-followup-cff50d
-
-- 12-24 10:22 board-write by ly:orch: removed E3 peer-carried-far-followup-cff50d, because recorded as a parent decision on the running task farm-starts-own-server, 2026-12-24
-- 12-24 09:44 board-write by ly:triage: changed E3 peer-carried-far-followup-cff50d: triage_skip, because E3: not for now on its own, since its cleanup alone costs a root step on each farm machine (triage rules, triage_skip)
-- 12-24 09:44 board-write by operator: created E3 peer-carried-far-followup-cff50d (note)
-
-## E2 peer-carried-far-followup-6c2500
-
-- 12-24 10:22 board-write by ly:orch: removed E2 peer-carried-far-followup-6c2500, because recorded as a parent decision on the running task farm-starts-own-server, 2026-12-24
-- 12-24 09:44 board-write by ly:triage: changed E2 peer-carried-far-followup-6c2500: triage_skip, because E2: needs the operator on a real machine, outside what agents on this machine can do (triage rules, triage_skip)
-- 12-24 09:44 board-write by operator: created E2 peer-carried-far-followup-6c2500 (note)
-
-## T29 farm-starts-own-server
-
-- 12-24 10:22 board-write by operator: replaced the decision record of T29 farm-starts-own-server
-- 12-24 10:22 settle by ly:orch: decision add: Drop the unused remote forwarding setting and boot id from the peer setup script; The move's steps end with a check that the farm server uses no swap, because The arbiter of peer-carried-farm-runs left this out because it makes the operator run the root script again on each farm machine. The first deploy of the peer parts comes after this task, so changing the script here costs no extra run of it.; The tests of peer-carried-farm-runs use a stand-in swap table and cgroup directory, so only a check on a real machine shows it under the systemd unit, and the move is when a machine first serves that way.
-- 12-24 09:57 run-start by ly:DOBBY: started the run's first pass
-
-## action-stop-and-report
-
-- 12-24 09:50 run-start by ly:DOBBY: started the run's first pass
-
-## peer-carried-farm-runs
-
-- 12-24 09:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-24 09:44 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-24 09:43 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruled F5: keep the code and accept the laptop swap measurement as a gap, since the record bars this run from changing a serve setting on a real machine. Ruled F10: keep the root setup script as it is, since each peer key line refuses forwards. Neither leaves fixer work, no BLOCKING finding is open and the gate is green.
-
-## T1 fork-git-audit-by-result
-
-- 12-24 09:26 board-write by operator: removed T1 fork-git-audit-by-result
-- 12-24 08:36 run-start by ly:DOBBY: started the run's first pass
-
-## F1 farm-skips-run-a62884-decisions
-
-- 12-24 08:59 board-write by ly:orch: removed F1 farm-skips-run-a62884-decisions, because Decided to leave lym gate report as it is: the study found no fault, and the local run cost about 1 s after the farm part, so a recorded duration would change nothing
-
-## action-runner
-
-- 12-24 08:57 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
@@ -579,15 +530,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:11 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T11 action-landing-holds
 - 12-24 10:50 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-rewrite-short-round`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which is never a task, and it needs the operator's approval, so I set a triage_skip on it and made no task.
 - 12-24 10:50 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-rewrite-short-round, because the note-to-task row gives the module the line's notes
-- 12-24 10:22 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T29 farm-starts-own-server: depends_on; changed T9 gate-no-go-package: depends_on; changed T11 action-landing-holds: depends_on; removed T28 peer-carried-farm-runs; removed T8 action-stop-and-report
-- 12-24 10:21 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-24 09:51 board-write by operator: changed T8 action-stop-and-report: depends_on; changed T3 raw-push-way-forward: depends_on; removed T7 action-runner
-- 12-24 09:45 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `peer-carried-far-followup-6c2500`, `peer-carried-far-followup-cff50d`; notes waiting: none; notes gone: none; tasks released: none, because I made no task and set a triage_skip on both notes: E2 is a measurement the operator takes on a real laptop, and E3 is a cleanup not for now, since it alone would make the operator rerun the root script on every farm machine.
-- 12-24 09:44 settle by ly:AUTONOMY: started the triage agent ly:triage over peer-carried-far-followup-6c2500, peer-carried-far-followup-cff50d, because the note-to-task row gives the module the line's notes
-- 12-24 09:21 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-24 09:00 settle by ly:triage: the triage agent settled its line: tasks made: `raw-push-way-forward` (`raw-push-way-forward`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raw-push-way-forward`, because Made the bug note raw-push-way-forward a darn task (profile solid, as its change spans several packages) and released it, waiting on gate-no-go-package, action-runner and action-landing-holds.
-- 12-24 08:59 settle by ly:AUTONOMY: started the triage agent ly:triage over raw-push-way-forward, because the note-to-task row gives the module the line's notes
-- 12-24 08:58 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-24 08:57 board-write by operator: changed T7 action-runner: depends_on; removed T4 action-entry-kind
-- 12-24 08:36 board-write by operator: changed T1 fork-git-audit-by-result: depends_on; removed T10 run-agents-push-through-lym
 
