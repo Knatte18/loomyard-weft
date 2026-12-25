@@ -31,19 +31,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **A gate call naming several .NET test projects runs them all, and a failed tier shows its error line**<br>• dotnet test takes one project, so a gate call naming two fails, and the failure report hides the MSBuild error | [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md) | darn · light | T10 |  |  | 53m<br>53m | dotnet, gate |
 
-## Draft (1)
+## Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` **A landing gate that rewrites packages.lock.json halts the run**<br>• The batch gate's restore changes tracked lock files, so the worktree cannot go back on its branch | [`batch-gate-lock-file-halt`](design-batch-gate-lock-file-halt.md) | darn · light |  |  |  | 0m<br>0m | landing, dotnet |
+| T2 | `draft` **Each NuGet restore on the farm spends about 6 s on an audit it cannot make**<br>• The vulnerability audit asks nuget.org, which a farm run cannot reach, and leaves NU1900 warnings | [`farm-nuget-audit-offline`](design-farm-nuget-audit-offline.md) | darn · light |  |  |  | 0m<br>0m | farm, dotnet |
 
-## Bugs (4)
+## Bugs (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B2 |  | **A gate pinned to the farm runs locally when a .NET project is not restored**<br>• --host farm and beam.gate_host farm fall back to this machine, exit 0, for want of a dotnet restore | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) |  | 0m<br>0m | gate, farm, dotnet |
 | B3 |  | **Local .NET gates leave on the workload check tied to the CLR crash**<br>• dotnet test aborted with 0x80131506 in a gate on Neve; the farm turns the check off, a local gate does not | [`dotnet-workload-check-local-gate`](design-dotnet-workload-check-local-gate.md) |  | 0m<br>0m | gate, dotnet, process |
-| B4 |  | **Each NuGet restore on the farm spends about 6 s on an audit it cannot make**<br>• The vulnerability audit asks nuget.org, which a farm run cannot reach, and leaves NU1900 warnings | [`farm-nuget-audit-offline`](design-farm-nuget-audit-offline.md) |  | 0m<br>0m | farm, dotnet |
 | B5 |  | **A failed build on the farm reports only its last error**<br>• Three NU1008 errors in three projects, and the failure report named one per tier | [`farm-build-errors-last-only`](design-farm-build-errors-last-only.md) |  | 0m<br>0m | gate, farm, dotnet |
 
 ## Features (1)

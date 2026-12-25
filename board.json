@@ -544,22 +544,28 @@
     },
     {
       "id": 3367,
-      "handle": "B4",
+      "handle": "T2",
       "slug": "farm-nuget-audit-offline",
       "title": "Each NuGet restore on the farm spends about 6 s on an audit it cannot make",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "farm",
         "dotnet"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/langtable"
+      ],
       "isolated": false,
       "brief": "The vulnerability audit asks nuget.org, which a farm run cannot reach, and leaves NU1900 warnings",
       "body": "## What was seen\n\nIn the C# farm trial (`docs/research/csharp-farm-trial.md`, fault 4) every restore on Septim took 5.7 to 6.9 s for a project with packages, against 0.2 to 0.4 s on Neve, and gave two `NU1900` warnings per such project.\nThe audit is the likely cause; no run was made with it off.\nA solution that treats warnings as errors would probably fail on the farm for this alone.\n\n- The farm's .NET settings do not turn it off (`run_settings` of the dotnet row in `internal/langtable/languages.yaml`).\n\n## Idea\n\nSet `NuGetAudit=false` among those settings, since MSBuild reads an environment variable as a property. A project that sets the property itself still wins. Measure one restore before and after.\n",
+      "status": "draft",
       "created": "2026-12-25T20:20:23Z",
-      "revised": "2026-12-25T20:20:23Z",
+      "revised": "2026-12-25T20:21:21Z",
+      "profile": "light",
       "project": "csharp-runs",
       "filed_by": "csharp-farm-trial"
     },

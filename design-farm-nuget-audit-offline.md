@@ -1,6 +1,6 @@
 # Each NuGet restore on the farm spends about 6 s on an audit it cannot make
 
-`farm-nuget-audit-offline` · Note · bug, farm, dotnet
+`farm-nuget-audit-offline` · Task · bug, farm, dotnet · draft
 
 ## What was seen
 
