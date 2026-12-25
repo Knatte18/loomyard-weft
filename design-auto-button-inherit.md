@@ -4,6 +4,10 @@
 
 ## Operator decision (2026-12-25)
 
+This task waits until the operator has planned the project further; release it only on their word.
+
+## Operator decision (2026-12-25)
+
 The `auto` button stands on the bar of every orch, and in a beam it has three values: off, on and inherit.
 Inherit means the value of the parent, up to the prime, whose value is the hub's default.
 
