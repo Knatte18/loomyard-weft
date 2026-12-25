@@ -1,0 +1,17 @@
+{
+  "slug": "burler-fix-halt-no-cause",
+  "handle": "T7",
+  "title": "Code-Burler-Fix gate halt reason does not name the failure that stopped it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ef0b80b14accebe1420d5cf7da3a6bf6684fa83d",
+  "landing_time": "2026-12-25T18:34:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
