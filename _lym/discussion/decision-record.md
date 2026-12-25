@@ -31,3 +31,9 @@ and `internal/reportengine` (`runs.go`, `cost.go`) reads them as paths relative 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-52495d -->
+- Ruled by parent on 2026-12-25: keep the fabricengine change and its tests as they are: the tier1 CPU finding of round 1's gate is host noise, since a Windows rule holds the farm to 16 of its 32 CPUs
+<!-- /lym:ruling parent-52495d -->
