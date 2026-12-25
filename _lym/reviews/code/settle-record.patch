@@ -1,0 +1,224 @@
+diff --git a/docs/shared-libs/configengine.md b/docs/shared-libs/configengine.md
+index 5a3baddc4..2deee6a26 100644
+--- a/docs/shared-libs/configengine.md
++++ b/docs/shared-libs/configengine.md
+@@ -102,10 +102,13 @@ only its *absence* degrades.
+ 
+ A module that moves a key lists it in its `Spec.MovedKeys` table, the old name mapped to the new dotted path.
+ A layer holding an old name is refused on load as `key <module>.<old> was moved to <module>.<new>`,
+-with the way forward naming that layer's reconcile command,
+ and `Set` refuses to write one.
+-Every reconcile moves such a key in the file, or drops it when it is null or its new path is set,
++In every layer but the machine layer, the load refusal's way forward names that layer's reconcile command,
++every reconcile moves such a key in the file, or drops it when it is null or its new path is set,
+ and `lym config <module> --unset <key>` removes it.
++No reconcile touches a machine file.
++The refusal there names `lym config <module> --layer machine --unset <old>` and then a `--set` of the new path,
++in the machine layer when the new path is a machine key and in the hub's default layer otherwise.
+ [PATTERN-config-layers](../../pattern/PATTERN-config-layers.md) holds the rule for the move.
+ 
+ ## Key names
+diff --git a/internal/configengine/layers.go b/internal/configengine/layers.go
+index 0baab7fe2..35c884fe1 100644
+--- a/internal/configengine/layers.go
++++ b/internal/configengine/layers.go
+@@ -471,7 +471,19 @@ func ValidateWorktree(spec Spec, doc []byte) error {
+ // machineRemoval is the way forward of a refusal whose key belongs in no machine override.
+ const machineRemoval = "; way forward: remove it from the machine override"
+ 
++// machineMoveWayForward returns the way forward for a machine override holding oldKey, which moved to newPath.
++// The new name goes to the machine layer when newPath is a machine key, and to the hub's default layer otherwise.
++func machineMoveWayForward(spec Spec, oldKey, newPath string) string {
++	setNew := defaultLayerWayForward(spec.Name, newPath)
++	if category, _ := CoveringCategory(spec, newPath); category == CategoryMachine {
++		setNew = fmt.Sprintf(`set it with "lym config %s --layer machine --set %s=<value>" there%s`, spec.Name, newPath, boardDirWayForwardClause)
++	}
++	return fmt.Sprintf(`remove it with "lym config %s --layer machine --unset %s" from the hub's prime worktree, then %s`,
++		spec.Name, oldKey, setNew)
++}
++
+ // ValidateMachine checks a machine override document against the spec.
++// An old key name of the spec's MovedKeys is refused first, naming its new path.
+ // A unit a retired key covers is admitted only when that key's category is CategoryMachine;
+ // its value shape is never checked.
+ // Every other unit path must exist in the template and match its shape.
+@@ -489,6 +501,13 @@ func ValidateMachine(spec Spec, doc []byte) error {
+ 	if len(paths) == 0 {
+ 		return nil
+ 	}
++	oldKey, newPath, moved, err := MovedKeyIn(spec, doc)
++	if err != nil {
++		return MarkInvalid(fmt.Errorf("%w%s", err, machineRemoval))
++	}
++	if moved {
++		return MarkInvalid(movedKeyError(spec.Name, oldKey, newPath, machineMoveWayForward(spec, oldKey, newPath)))
++	}
+ 	var docNode, templateNode yaml.Node
+ 	if err := yaml.Unmarshal(doc, &docNode); err != nil {
+ 		return MarkInvalid(fmt.Errorf("%w%s", err, machineRemoval))
+diff --git a/internal/configengine/layers_test.go b/internal/configengine/layers_test.go
+index fe1b748d0..449d5809f 100644
+--- a/internal/configengine/layers_test.go
++++ b/internal/configengine/layers_test.go
+@@ -668,6 +668,12 @@ func TestValidateLocal(t *testing.T) {
+ 
+ 	moved := configengine.Spec{Name: "mod", Template: []byte(areaTemplate), MovedKeys: areaMoves()}
+ 
++	machineMoved := moved
++	machineMoved.Categories = map[string]configengine.Category{
++		"area.key":   configengine.CategoryMachine,
++		"area.model": configengine.CategoryGuard,
++	}
++
+ 	sourced := layerSpec()
+ 	sourced.Categories["port"] = configengine.CategorySourcedFile
+ 
+@@ -702,6 +708,8 @@ func TestValidateLocal(t *testing.T) {
+ 		{name: "machine refuses an unparseable document", spec: machine, validator: "machine", doc: "port: [unclosed\n", wantErr: "parse", wantMore: []string{removal}},
+ 		{name: "machine admits a retired machine key", spec: machine, validator: "machine", doc: "gone_machine: 1\n"},
+ 		{name: "machine refuses a retired guard key", spec: machine, validator: "machine", doc: "gone_guard: 1\n", wantErr: "retired", wantMore: []string{removal}},
++		{name: "machine refuses a moved key and points at its new machine key", spec: machineMoved, validator: "machine", doc: "old_key: 2\n", wantErr: "mod.old_key was moved to mod.area.key", wantMore: []string{`"lym config mod --layer machine --unset old_key"`, `"lym config mod --layer machine --set area.key=<value>"`}},
++		{name: "machine refuses a key moved to no machine key and points at the hub file", spec: machineMoved, validator: "machine", doc: "area: x\n", wantErr: "mod.area was moved to mod.area.model", wantMore: []string{`"lym config mod --layer machine --unset area"`, `"lym config mod --layer default --set area.model=<value>"`}},
+ 		{name: "local still refuses a machine key", spec: machine, doc: "port: 8\n", wantErr: "port"},
+ 		{name: "worktree refuses an executable key", spec: sourced, validator: "worktree", doc: "run: evil\n", wantErr: `"mod.run" is executable`, wantMore: []string{`"lym config mod --layer worktree --unset run"`, `"lym config mod --layer default --set run=<value>"`}},
+ 		{name: "worktree refuses a sourced-file key", spec: sourced, validator: "worktree", doc: "port: 1\n", wantErr: `"mod.port" is sourced-file`},
+diff --git a/internal/dobbyengine/autonomyfold.go b/internal/dobbyengine/autonomyfold.go
+index 1e47ab717..f78c12bfb 100644
+--- a/internal/dobbyengine/autonomyfold.go
++++ b/internal/dobbyengine/autonomyfold.go
+@@ -93,7 +93,7 @@ func planCellFold(entries map[string]any) cellFold {
+ 			}
+ 			fold.lines = append(fold.lines, fmt.Sprintf("%s: %s goes, since its row is gone", name, value))
+ 		default:
+-			result[name] = value
++			result[name] = stricterVerdict(result[name], value)
+ 		}
+ 	}
+ 	for _, name := range slices.Sorted(maps.Keys(result)) {
+@@ -126,11 +126,14 @@ func closedCellWayForward(cell stopclass.Cell) string {
+ 
+ // stricterVerdict returns the stricter of two verdicts, the operator over the orch over the module;
+ // an empty one yields to the other.
+-// Both verdicts must be the operator, the orch, the module or empty.
++// A verdict that is none of these wins over one that is, so an unknown entry stays as the file wrote it.
+ func stricterVerdict(a, b string) string {
+ 	if a == "" {
+ 		return b
+ 	}
++	if b == "" {
++		return a
++	}
+ 	if slices.Index(verdictStrictness, stopclass.Verdict(b)) < slices.Index(verdictStrictness, stopclass.Verdict(a)) {
+ 		return b
+ 	}
+diff --git a/internal/dobbyengine/autonomyfold_test.go b/internal/dobbyengine/autonomyfold_test.go
+index 52998eb12..e9d006827 100644
+--- a/internal/dobbyengine/autonomyfold_test.go
++++ b/internal/dobbyengine/autonomyfold_test.go
+@@ -43,6 +43,13 @@ func TestReinterpretAutonomyTwoLevels(t *testing.T) {
+ 				{"task-from-note@full: operator moves to note-to-task@full"},
+ 			},
+ 		},
++		{
++			name:         "a stricter folded cell wins over a note-to-task entry whose name sorts after it",
++			existing:     "autonomy: full\nautonomy_cells:\n  darn-from-note@full: operator\n  note-to-task@full: orch\n",
++			wantAutonomy: "full",
++			wantCells:    map[string]string{"note-to-task@full": "operator"},
++			wantRewrote:  [][]string{{"darn-from-note@full: operator moves to note-to-task@full"}},
++		},
+ 		{
+ 			name:         "a folded note cell whose verdict no cell takes goes and leaves the others' fold alone",
+ 			existing:     "autonomy: full\nautonomy_cells:\n  darn-from-triage@full: lym\n  task-from-note@full: operator\n",
+diff --git a/internal/dobbyengine/intake.go b/internal/dobbyengine/intake.go
+index 69e561107..7a6512652 100644
+--- a/internal/dobbyengine/intake.go
++++ b/internal/dobbyengine/intake.go
+@@ -4,6 +4,7 @@ package dobbyengine
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"maps"
+ 	"slices"
+@@ -44,20 +45,18 @@ type IntakeDeps struct {
+ }
+ 
+ // intakeStep runs one tick of the prime's dobby's intake: it concludes an intake agent the record names, at every level.
+-// A conclusion at a level that was read owes the triage a line.
++// A conclusion owes the triage a line, also when the level could not be read and counts as halts.
+ func (d *daemon) intakeStep(ctx context.Context, now time.Time) error {
+ 	level, levelErr := d.deps.Intake.Level()
+ 	if levelErr != nil {
+ 		level = AutonomyHalts
++		levelErr = fmt.Errorf("read the prime's %s: %w", keyName(AutonomyKey), levelErr)
+ 	}
+-	owesLine := d.concludeIntake(ctx, now, level)
+-	if levelErr != nil {
+-		return fmt.Errorf("read the prime's %s: %w", keyName(AutonomyKey), levelErr)
+-	}
+-	if !owesLine {
+-		return nil
++	if !d.concludeIntake(ctx, now, level) {
++		return levelErr
+ 	}
+-	return UpdateState(d.geom.StatePath, func(s *State) error { s.Triage.LineOwed = true; return nil })
++	oweErr := UpdateState(d.geom.StatePath, func(s *State) error { s.Triage.LineOwed = true; return nil })
++	return errors.Join(levelErr, oweErr)
+ }
+ 
+ // concludeIntake concludes the intake agent the record names, and reports whether it concluded one.
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+index 0c861f875..f1b6b4ba9 100644
+--- a/internal/dobbyengine/intake_test.go
++++ b/internal/dobbyengine/intake_test.go
+@@ -7,6 +7,7 @@ package dobbyengine
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"reflect"
+@@ -492,6 +493,28 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		if lines := noNote.postsWith(triageLinePrefix); len(lines) != 0 {
+ 			t.Errorf("triage lines = %+v; want none before the batch minutes", lines)
+ 		}
++
++		unreadLevel := started(t, AutonomyHalts)
++		unreadLevel.startAgent(minute(0))
++		unreadLevel.writeReport("#5 closed noise\ndone\n")
++		unreadLevel.notes = []NoteView{halted}
++		errLevel := errors.New("the level is unreadable")
++		readLevel := unreadLevel.d.deps.Intake.Level
++		unreadLevel.d.deps.Intake.Level = func() (AutonomyLevel, error) { return "", errLevel }
++		if err := unreadLevel.d.intakeStep(context.Background(), minute(1)); !errors.Is(err, errLevel) {
++			t.Errorf("intakeStep() = %v; want the level error", err)
++		}
++		if len(unreadLevel.postsWith(intakeLinePrefix)) != 1 || !unreadLevel.state().Triage.LineOwed {
++			t.Errorf("posts %+v, line owed %t; want the intake line and a line owed",
++				unreadLevel.posts, unreadLevel.state().Triage.LineOwed)
++		}
++
++		unreadLevel.d.deps.Intake.Level = readLevel
++		unreadLevel.tick(minute(1), false)
++
++		if lines := unreadLevel.postsWith(triageLinePrefix); len(lines) != 1 || !lists(lines[0], "fresh") {
++			t.Errorf("triage lines = %+v; want the owed line, listing fresh", lines)
++		}
+ 	})
+ 
+ 	t.Run("AtFullTheSkipFlagAndTheFeatureLabelLeaveANoteOutAndEnhancementNotesComeIn", func(t *testing.T) {
+diff --git a/internal/loomcli/arbiterprompt.go b/internal/loomcli/arbiterprompt.go
+index 13cd21cbe..2904ae341 100644
+--- a/internal/loomcli/arbiterprompt.go
++++ b/internal/loomcli/arbiterprompt.go
+@@ -41,7 +41,7 @@ func arbiterRecipeDescription(recipe, implementerNote string) string {
+ 	}
+ 	// Keep this case above the no-Finalize one, which this kind of recipe would otherwise match.
+ 	if recipeHasEngine(recipe, raddleFileEngine) {
+-		return "This is a " + recipeLabel(recipe) + " run that splits a Sketch's stored decision record into board entries it files once approved; the run lands no code." + arbiterRepairVerbs
++		return "This is a " + recipeLabel(recipe) + " run that splits a Sketch's stored decision record into board entries it files once approved; the run lands no code. " + arbiterRepairVerbs
+ 	}
+ 	if !recipeHasEngine(recipe, shedrecipe.LoomFinalizeEngine) {
+ 		return "This is a " + recipeLabel(recipe) + " run, a task's Discussion: its decision record is written, reviewed and stored on the board entry, and the run lands no code. " + arbiterRepairVerbs
