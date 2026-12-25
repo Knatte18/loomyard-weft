@@ -420,6 +420,27 @@
       "body": "Imported from [issue #546](https://github.com/Knatte18/loomyard/issues/546).\n\n## What was seen\n\nAfter lym was updated while a long-lived beam run was in flight, the `\u003cshortname\u003e:LOOM` strand mailed the orch one line that names every stencil changed since the run started, more than 50 names in this case.\nThe line ends with \"changed since the run started, so its later rows render prompts that differ from its earlier ones; inspect each with `lym stencil diff \u003cname\u003e`\".\n\nThe mail asks for nothing and does not affect the run's work.\nThe full list still goes into the orch's context and into the operator's pane, where it reads as noise.\nA beam that runs for weeks gets it with nearly every stencil named, since any lym update changes many of them.\n\n## Expected\n\n- The mail never lists all the names. One short line is enough: the run, the number of changed stencils and one command that prints the list on demand.\n- Consider sending no mail at all when the changes come from a lym update alone, and only recording them on the run.\n\n## Workaround\n\nNone; the orch ignores the mail.\n",
       "created": "2026-12-25T18:22:44Z",
       "revised": "2026-12-25T18:22:44Z"
+    },
+    {
+      "id": 3349,
+      "handle": "E4",
+      "slug": "weave-batch-gate-parent-merge",
+      "title": "Weave halts for a manual parent merge when the branch lacks a cost baseline's commit",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "weaver",
+        "gate"
+      ],
+      "issues": [
+        545
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #545](https://github.com/Knatte18/loomyard/issues/545).\n\n**What happened.** A run halted `blocked` at Weave because its branch lacked the commit on the parent branch that set a package's test cost baseline. The stop asked for a parent merge by hand, and a second attempt stopped on the same thing:\n\n\u003e batch [name] stopped: run `lym fabric merge-in main` in the [task] worktree (HEAD still lacks [commit], which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card [card]`\n\u003e way forward: fix what the stop names, then re-step the Weave row\n\n**Why it is abnormal.** The gate judges a card against a baseline set by a commit the branch does not have, and the run waits on an operator for a step lym can name exactly. The landing gate already merges the parent branch itself.\n\n**What to do.** Either merge the parent branch in Weave when a budget finding says the branch lacks the baseline's landing (escalating only on a conflict), or judge the card against the baseline of the branch's own history.\n\nProvenance: test-cut-shed/loom-halt.md, test-cut-shed/loom-halt-2.md\n",
+      "created": "2026-12-25T18:22:48Z",
+      "revised": "2026-12-25T18:22:48Z"
     }
   ],
   "prime_owner": "neve",
