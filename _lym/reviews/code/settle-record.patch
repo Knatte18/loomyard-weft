@@ -1,0 +1,45 @@
+diff --git a/contracts/stencils/engine/claude/edit-directive.md b/contracts/stencils/engine/claude/edit-directive.md
+index c04cb84b4..5cc8680e4 100644
+--- a/contracts/stencils/engine/claude/edit-directive.md
++++ b/contracts/stencils/engine/claude/edit-directive.md
+@@ -9,6 +9,7 @@ Change files with Edit or Write, never by shell.
+ In lym sessions this directive overrides any harness text that permits changing files with `sed`, heredocs or short scripts instead of Edit and Write.
+ Read a file you will change with Read, whole or a span through offset and limit, then change it with Edit, all of that file's edits in one message;
+ Write creates a file or replaces one whole.
++Never end an Edit's `old_string` or `new_string` on a space: Edit can drop it and still report success, so end both on the token that follows.
+ A rename across many files is one Edit with `replace_all` per file, every file's Edit in one message.
+ Move a declaration or a span of lines to another file, or within one, with `lym quarry move <source> <destination>`, never by retyping it;
+ `lym quarry move --help` names the forms of both arguments.
+diff --git a/internal/editdirective/doc.go b/internal/editdirective/doc.go
+index f5fc9f6bd..1c29957bc 100644
+--- a/internal/editdirective/doc.go
++++ b/internal/editdirective/doc.go
+@@ -28,6 +28,7 @@
+ //
+ // Each engine states the directive in its own engine block, in its own tool wording,
+ // and each copy carries every rule above.
++// A rule that works around a fault of one engine's own edit tool stands in that engine's copy alone.
+ // No shared copy exists: a prompt carries the copy of the engine it launches on.
+ //
+ // # Rendering it
+diff --git a/pattern/PATTERN-stencil-ownership.md b/pattern/PATTERN-stencil-ownership.md
+index dd7e5c058..1317b6e02 100644
+--- a/pattern/PATTERN-stencil-ownership.md
++++ b/pattern/PATTERN-stencil-ownership.md
+@@ -58,7 +58,7 @@ Go text is chosen per engine or worded for any engine. (test)
+ - A fragment is another stencil included with the bare `{{template "<name>"}}`.
+   It may include engine blocks and one more fragment, which includes engine blocks alone;
+   `internal/stencilstore` refuses a fragment nested deeper.
+-- A Codex copy says what the Claude copy says in Codex's terms:
++- Apart from the exception under "Edit directive", a Codex copy says what the Claude copy says in Codex's terms:
+   a fresh subagent is `spawn_agent` with `fork_turns: "none"`,
+   a fork is `spawn_agent` with `fork_turns: "all"`,
+   waiting is `wait_agent`,
+@@ -103,6 +103,7 @@ in the copy of the engine its launch resolves to.
+ 
+ - The engine copies, `engine/<engine>/edit-directive`, are the directive's only statement;
+   each carries every rule in its engine's tool wording, and no shared copy exists.
++  A rule that works around a fault of one engine's own edit tool stands in that engine's copy alone.
+ - The directive also states the output-path rule, so each spawned role carries it:
+   the agent takes an output file's path from `lym loom output-paths` right before it writes,
+   and copies no output path into a handoff or note.
