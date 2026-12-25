@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T16:42:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T16:43:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-explicit-start
@@ -322,6 +322,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-explicit-star-2dd49603, because the note-to-task row gives the module the line's notes
 - 12-25 16:33 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 16:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 16:04 board-write by operator: removed T2 farm-pair-watch-limit-decisions; removed U2 septim-start-farm
