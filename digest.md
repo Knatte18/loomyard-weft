@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:31:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:32:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-explicit-start
 
+- 12-25 17:32 landing by ly:DOBBY: farm-explicit-start: landed as b1dd2acffeda
 - 12-25 17:28 settle by ly:RELAY: dropped the run-watch item of farm-explicit-start, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-25 17:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-25 17:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
