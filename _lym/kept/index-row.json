@@ -1,0 +1,16 @@
+{
+  "slug": "intake-start-cut-off",
+  "handle": "T1",
+  "title": "An intake start cut off midway leaves an idle agent nobody notices",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8024c95304173463f747dc69857fc7e22a189ed3",
+  "landing_time": "2026-12-25T19:23:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
