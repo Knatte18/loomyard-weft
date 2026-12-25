@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:26:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:26:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 auto-button-inherit
+## auto-button-inherit
 
+- 12-25 19:26 run-start by ly:DOBBY: started the run's first pass
 - 12-25 19:26 board-write by ly:orch: changed T2 auto-button-inherit: released, status draft → none, because The operator released it in chat on 2026-12-25
 - 12-25 19:26 board-write by ly:orch: changed T2 auto-button-inherit: body, because The operator released the task on 2026-12-25, so its hold no longer applies
 - 12-25 19:15 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator chose brackets over a lighter colour
