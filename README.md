@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 19:28 UTC; every age below is as of then.
+Rendered 2026-12-25 19:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P2 A project works by itself towards a goal](project-goal-driven-projects.md) (3)
 
-[`goal-driven-projects`](design-goal-driven-projects.md) · Age 47m · Owner `neve`
+[`goal-driven-projects`](design-goal-driven-projects.md) · Age 48m · Owner `neve`
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
@@ -81,7 +81,7 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Reports read the runs of a hub anchored in a subdirectory**<br>• Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root | [`report-subdirectory-anchor`](design-report-subdirectory-anchor.md) | darn · light | starting · Worktree-Create | neve |  | 1m<br>1m | report, shed |
+| T1 | **Reports read the runs of a hub anchored in a subdirectory**<br>• Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root | [`report-subdirectory-anchor`](design-report-subdirectory-anchor.md) | darn · light | starting · Seed-Child | neve |  | 1m<br>1m | report, shed |
 
 ### Layer A (1)
 
