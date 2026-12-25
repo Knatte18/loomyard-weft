@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:28:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:28:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## weave-batch-gate-parent-merge
@@ -505,6 +505,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 19:28 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-25 19:28 board-write by operator: changed T3 run-fault-trial: depends_on; changed T10 weave-batch-gate-parent-merge: depends_on; removed T9 farm-refusal-hides-guard-step
 - 12-25 19:26 board-write by operator: changed T3 run-fault-trial: depends_on; removed T1 intake-start-cut-off
 - 12-25 18:59 board-write by operator: changed F2 csharp-run-trial-decisions: depends_on; removed T6 csharp-run-trial; removed T8 stencil-mail-lists-all-names
