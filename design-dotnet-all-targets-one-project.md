@@ -1,6 +1,6 @@
 # A whole run of a .NET tier whose all_targets names two projects fails with MSB1008
 
-`dotnet-all-targets-one-project` · Task · bug, dotnet, gate · draft
+`dotnet-all-targets-one-project` · Task · bug, dotnet, gate
 
 Depends on: [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md), [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md)
 

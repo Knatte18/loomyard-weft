@@ -92,11 +92,11 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit**<br>• Restore before placing a pinned gate, turn off the workload check and the offline NuGet audit, and list every build error | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) | darn · solid | T6 |  |  | 20m<br>0m | gate, farm, dotnet, process |
 
-### Draft (1)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | T6<br>T4 |  |  | 11m<br>0m | dotnet, gate |
+| T7 | **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | T6<br>T4 |  |  | 11m<br>0m | dotnet, gate |
 
 ### Features (1)
 
