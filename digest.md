@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T07:19:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T07:29:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 pattern-code-mismatch
 
+- 12-25 07:29 board-write by ly:orch: changed T1 pattern-code-mismatch: project none → comment-rewrite, because The operator puts it in P2 (2026-12-25)
 - 12-25 07:19 board-write by ly:orch: changed T1 pattern-code-mismatch: released, status draft → none, because The operator approved it on 2026-12-25
 - 12-25 07:19 board-write by ly:orch: created T1 pattern-code-mismatch (task), because The operator chose one small task for the 18 places on 2026-12-25; it waits for the rename, as every task made before a rename lands does
 
