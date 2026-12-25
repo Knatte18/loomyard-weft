@@ -1,18 +1,19 @@
-# Tell agents never to end an Edit string on a space
+# Warn Claude agents that Edit can drop a trailing space
 
-Claude's Edit tool can drop a trailing space of `new_string`, such as in `for ` or `:= range `.
-The text is then joined to the next token, and the edit still reports success.
-The Claude copy of the file-editing directive now tells every spawned role to end `old_string` and `new_string` on the token that follows, never on a space.
+An agent reported that the Claude harness's Edit tool dropped the trailing space of a `new_string`,
+joining it to the next token, while the edit still reported success.
+The file then held text the agent did not send, and agents here are required to change files with Edit or Write.
+
+The Claude copy of the edit directive now tells agents never to end an Edit's `old_string` or `new_string` on a space,
+and to end both on the token that follows.
+This works around the fault in the prompt; the Edit tool is not part of this repository.
+
+The Codex copy does not get the rule, because the fault is in the Claude engine's own tool.
+The package doc of `internal/editdirective` and `pattern/PATTERN-stencil-ownership.md` now allow this:
+a rule that works around a fault of one engine's edit tool stands in that engine's copy alone,
+as an exception to every copy carrying every rule.
 
 Closes #554
-
-## Design decisions
-
-- The line stands in the Claude copy alone.
-  The fault was reported for Claude's Edit tool, and the Codex copy tells its agents to edit with `apply_patch`.
-- The package doc of `internal/editdirective` and `pattern/PATTERN-stencil-ownership.md` said that each engine's copy carries every rule.
-  Both now say that a rule working around a fault of one engine's own edit tool stands in that engine's copy alone.
-- No test is added: the change is instruction text, and its wording is judged by reading it.
 
 ## Merge danger
 
