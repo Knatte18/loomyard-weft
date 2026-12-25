@@ -1,0 +1,16 @@
+{
+  "slug": "edit-trailing-space",
+  "handle": "T2",
+  "title": "Edit drops a trailing space of new_string: note it in the file-editing directive",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0b7a5fca58d1540309499956443dffe2ae2c5f7f",
+  "landing_time": "2026-12-25T18:34:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
