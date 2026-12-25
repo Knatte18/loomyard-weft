@@ -1,31 +1,56 @@
-# Farm placement refusal names tier0, not its guard or vet step
+# Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic
 
-`farm-refusal-hides-guard-step` · Note · bug, gate, farm
+`farm-refusal-hides-guard-step` · Task · bug, gate, farm · draft
 
-Imported from [issue #549](https://github.com/Knatte18/loomyard/issues/549).
+Six gate faults, all in `lym gate test` and its farm placement.
 
-While no farm was connected to the farm listener, the `darn-write` verify gate of `Darn-Write` counted the placement failure as a failed verify attempt.
-It re-prompted, ran a cold fixer that had nothing to fix, and used all three attempts within minutes.
+Commit 2952f3fa8 ("Treat farm faults as infrastructure faults") landed part of several of them.
+Read it first and build only what is left.
+It also stopped a farm-placed call from falling back to the hub's machine, so no fix here brings that fallback back;
+a retry on another host means another connected peer, or the hub's machine only where that commit's rules allow it.
 
-The verify output:
+## Farm placement refusal names tier0, not its guard or vet step (issue #549)
 
-> gate test: tier0 waits for a listed peer that can take it: a start of the farm's server over SSH began at <time>, and no farm has dialled since: a farm is expected to dial the listener soon
-> gate test: the call's host is farm, and no listed peer can take tier0: the peer <peer>: no farm is connected to the farm listener
+The attempts spent on a no-peer refusal are fixed by 2952f3fa8.
+Left: a placement refusal names the tier alone, so a guard or vet step of a covered `tier0` reads as `tier0` itself needing a peer.
+The same output says `tier0 is covered by tier1 and not run separately` and `tier1 is carried, so it ran no test`,
+yet the call fails on placing `tier0`.
+If the part that needs a host is the vet or guard run of `tier0`, the message says so;
+if nothing of `tier0` is left to run, the call needs no peer.
 
-The fixer's reply:
+## Sampled sleep seconds fail a package on an unchanged tree (issue #548)
 
-> Nothing fixed: the report lists no code, test or lint failure, and I changed and committed no file.
+The gate failed `internal/pairteardown` for 4 sampled sleep seconds against 3 allowed, with all tests passing;
+the same tree later measured 2 and 0 as well as 4.
+The way past it, `lym gate baseline raise`, records a rise that may not exist and loosens the budget.
+Make the sleep-seconds finding tolerate the sampling spread,
+for example with a wider allowance near small baselines, or by failing only when repeated measurements all exceed it.
 
-The gate then logged `loomshed: verify gate failed` with `attempt=3 exitCode=1 runnerCrash=false memoryPressure=false`.
+## Card gate passes a production file over the file-length cap (issue #542)
 
-This is abnormal because an infrastructure fault is no finding about the change:
-no fixer can mend it, and it spends the gate's attempt budget.
+A card gate passed a new production file of 1080 lines, since `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`
+is left out of the `card` key.
+Run that test in the card gate when the card adds or edits a production file,
+or at least name it in the card gate's output as a test the call did not run.
 
-The same output also says `tier0 is covered by tier1 and not run separately` and `tier1 is carried, so it ran no test`, yet the call fails on placing `tier0`.
-If the part that needs a host is the vet or guard run of `tier0`, the message should say so;
-if nothing of `tier0` is left to run, the call should need no peer.
+## Farm build mismatch or listener drain fails the gate (issue #540)
 
-What to do: classify "no listed peer can take the tier" as an infrastructure fault that spends no gate attempt and starts no fixer,
-and wait for or retry the farm while its start is still in progress.
+Card gates placed on the farm failed with no test failure, because the peer's lym build differed from the hub's,
+and once because the farm listener drained mid-run for a binary replacement.
+Each agent had to find `--host local` itself.
+Wanted: on a build mismatch or a listener drain, go to another eligible host within the same call and say so in the report,
+and let a draining listener finish the runs it accepted.
 
-Provenance: heddle-launch-la-followup-a3d1c9/loom-halt-2.md
+## Gate report does not list the files a cold fixer changed (issue #539)
+
+The cold fixer started on a farm refusal is fixed by 2952f3fa8.
+Left: the report names only fixer edits that conflict with card work,
+so other edits show only in the fixer reply, which can say nothing changed.
+Report the files a cold fixer changed from the tree itself, not from its reply.
+
+## Go compiler panic on a farm peer reads as a failure of the change (issue #538)
+
+A verify gate on a farm peer failed only on a compiler panic in `go vet`, at a file the change did not touch;
+the same gate passed with `--host local`, and a gate fixer was started on the failure.
+Class a compiler panic on a farm peer as a host failure: retry that tier on another host before any fixer runs,
+and name the peer and its toolchain in the report.

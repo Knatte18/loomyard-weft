@@ -387,44 +387,40 @@
     },
     {
       "id": 3346,
-      "handle": "B3",
+      "handle": "T9",
       "slug": "farm-refusal-hides-guard-step",
-      "title": "Farm placement refusal names tier0, not its guard or vet step",
-      "kind": "note",
+      "title": "Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
         "farm"
       ],
       "issues": [
-        549
+        549,
+        548,
+        542,
+        540,
+        539,
+        538
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/gatecli",
+        "internal/gateslot",
+        "internal/testcost",
+        "cmd/lym",
+        "lymnet/farmserve",
+        "lymnet/farmlisten"
+      ],
       "isolated": false,
       "brief": "The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer.",
-      "body": "Imported from [issue #549](https://github.com/Knatte18/loomyard/issues/549).\n\nWhile no farm was connected to the farm listener, the `darn-write` verify gate of `Darn-Write` counted the placement failure as a failed verify attempt.\nIt re-prompted, ran a cold fixer that had nothing to fix, and used all three attempts within minutes.\n\nThe verify output:\n\n\u003e gate test: tier0 waits for a listed peer that can take it: a start of the farm's server over SSH began at \u003ctime\u003e, and no farm has dialled since: a farm is expected to dial the listener soon\n\u003e gate test: the call's host is farm, and no listed peer can take tier0: the peer \u003cpeer\u003e: no farm is connected to the farm listener\n\nThe fixer's reply:\n\n\u003e Nothing fixed: the report lists no code, test or lint failure, and I changed and committed no file.\n\nThe gate then logged `loomshed: verify gate failed` with `attempt=3 exitCode=1 runnerCrash=false memoryPressure=false`.\n\nThis is abnormal because an infrastructure fault is no finding about the change:\nno fixer can mend it, and it spends the gate's attempt budget.\n\nThe same output also says `tier0 is covered by tier1 and not run separately` and `tier1 is carried, so it ran no test`, yet the call fails on placing `tier0`.\nIf the part that needs a host is the vet or guard run of `tier0`, the message should say so;\nif nothing of `tier0` is left to run, the call should need no peer.\n\nWhat to do: classify \"no listed peer can take the tier\" as an infrastructure fault that spends no gate attempt and starts no fixer,\nand wait for or retry the farm while its start is still in progress.\n\nProvenance: heddle-launch-la-followup-a3d1c9/loom-halt-2.md\n",
+      "body": "Six gate faults, all in `lym gate test` and its farm placement.\n\nCommit 2952f3fa8 (\"Treat farm faults as infrastructure faults\") landed part of several of them.\nRead it first and build only what is left.\nIt also stopped a farm-placed call from falling back to the hub's machine, so no fix here brings that fallback back;\na retry on another host means another connected peer, or the hub's machine only where that commit's rules allow it.\n\n## Farm placement refusal names tier0, not its guard or vet step (issue #549)\n\nThe attempts spent on a no-peer refusal are fixed by 2952f3fa8.\nLeft: a placement refusal names the tier alone, so a guard or vet step of a covered `tier0` reads as `tier0` itself needing a peer.\nThe same output says `tier0 is covered by tier1 and not run separately` and `tier1 is carried, so it ran no test`,\nyet the call fails on placing `tier0`.\nIf the part that needs a host is the vet or guard run of `tier0`, the message says so;\nif nothing of `tier0` is left to run, the call needs no peer.\n\n## Sampled sleep seconds fail a package on an unchanged tree (issue #548)\n\nThe gate failed `internal/pairteardown` for 4 sampled sleep seconds against 3 allowed, with all tests passing;\nthe same tree later measured 2 and 0 as well as 4.\nThe way past it, `lym gate baseline raise`, records a rise that may not exist and loosens the budget.\nMake the sleep-seconds finding tolerate the sampling spread,\nfor example with a wider allowance near small baselines, or by failing only when repeated measurements all exceed it.\n\n## Card gate passes a production file over the file-length cap (issue #542)\n\nA card gate passed a new production file of 1080 lines, since `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`\nis left out of the `card` key.\nRun that test in the card gate when the card adds or edits a production file,\nor at least name it in the card gate's output as a test the call did not run.\n\n## Farm build mismatch or listener drain fails the gate (issue #540)\n\nCard gates placed on the farm failed with no test failure, because the peer's lym build differed from the hub's,\nand once because the farm listener drained mid-run for a binary replacement.\nEach agent had to find `--host local` itself.\nWanted: on a build mismatch or a listener drain, go to another eligible host within the same call and say so in the report,\nand let a draining listener finish the runs it accepted.\n\n## Gate report does not list the files a cold fixer changed (issue #539)\n\nThe cold fixer started on a farm refusal is fixed by 2952f3fa8.\nLeft: the report names only fixer edits that conflict with card work,\nso other edits show only in the fixer reply, which can say nothing changed.\nReport the files a cold fixer changed from the tree itself, not from its reply.\n\n## Go compiler panic on a farm peer reads as a failure of the change (issue #538)\n\nA verify gate on a farm peer failed only on a compiler panic in `go vet`, at a file the change did not touch;\nthe same gate passed with `--host local`, and a gate fixer was started on the failure.\nClass a compiler panic on a farm peer as a host failure: retry that tier on another host before any fixer runs,\nand name the peer and its toolchain in the report.\n",
+      "status": "draft",
       "created": "2026-12-25T18:22:35Z",
-      "revised": "2026-12-25T18:22:35Z"
-    },
-    {
-      "id": 3347,
-      "handle": "B4",
-      "slug": "sleep-seconds-noise-fails-gate",
-      "title": "Gate fails a package on sampled sleep seconds that vary run to run on the same tree",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate"
-      ],
-      "issues": [
-        548
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #548](https://github.com/Knatte18/loomyard/issues/548).\n\nThe gate failed a package on its sampled sleep seconds although every test passed, and the same tree measures on both sides of the allowance.\n\nFrom the friction note:\n\n\u003e The gate failed on `internal/pairteardown` for 4 sampled sleep seconds against 3 allowed, with all tests passing.\n\u003e The same tree later measured 2 and 0 as well as 4, so the figure sits on the allowance and varies between runs.\n\u003e I raised the package's cost baseline to get past it, which I now think was a reaction to sampling noise more than to a real rise.\n\nThis is abnormal because a verdict on an unchanged tree depends on sampling noise,\nand the way past it, `lym gate baseline raise`, records a rise that may not exist and loosens the budget for later changes.\n\nWhat to do: make the sleep-seconds finding tolerate the sampling spread,\nfor example with a wider allowance near small baselines, or by failing only when repeated measurements all exceed it.\n\nProvenance: cut-teardown-tests/burler-code-r1.md\n",
-      "created": "2026-12-25T18:22:40Z",
-      "revised": "2026-12-25T18:22:40Z"
+      "revised": "2026-12-25T18:24:58Z",
+      "profile": "solid"
     },
     {
       "id": 3348,
@@ -493,88 +489,6 @@
       "body": "Imported from [issue #543](https://github.com/Knatte18/loomyard/issues/543).\n\n**What happened.** A run halted `blocked` at Weave twice with a plan-level verify stop that names no failure: first after 2 verify fixers, later after 3.\n\n\u003e the plan-level verify stopped: every verify fixer is spent (3 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test.\n\u003e way forward: fix what the stop names, then re-step the Weave row\n\n**Why it is abnormal.** The verify fails, yet the stop gives no cause, only a log path, and its way forward says to fix what the stop names when it names nothing. Fixers were spent on a failure with no named target.\n\n**What to do.** When the verify exits non-zero with no failing test, extract the failing step (budget finding, vet, lint, build, host refusal) or the log tail into the stop reason. Start no fixer for a failure that no source edit can fix.\n\nProvenance: test-cut-landing-fabric/loom-halt.md, test-cut-landing-fabric/loom-halt-2.md\n",
       "created": "2026-12-25T18:22:52Z",
       "revised": "2026-12-25T18:22:52Z"
-    },
-    {
-      "id": 3351,
-      "handle": "B1",
-      "slug": "card-gate-skips-file-length",
-      "title": "Card gate passes a production file over the file-length cap",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate"
-      ],
-      "issues": [
-        542
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #542](https://github.com/Knatte18/loomyard/issues/542).\n\n**What happened.** A card gate passed a change that added a production file over the file-length cap.\n\n\u003e The card gate also passed a new production file of 1080 lines, since the file-length test is left out of the `card` key.\n\u003e I saw it by `wc -l` after the commit and fixed it in a `(fix)` commit.\n\n**Why it is abnormal.** The card is committed as gated while it breaks a repository rule that a later gate enforces, so the failure surfaces after the card that caused it.\n\n**What to do.** Run the file-length test (`TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`) in the card gate when the card adds or edits a production file, or at least name it in the card gate's output as a test the call did not run.\n\nProvenance: test-cut-landing-fabric/weaver-06-landingcore-prreview-choices-a1.md\n",
-      "created": "2026-12-25T18:22:56Z",
-      "revised": "2026-12-25T18:22:56Z"
-    },
-    {
-      "id": 3352,
-      "handle": "B6",
-      "slug": "farm-build-mismatch-fails-gate",
-      "title": "Farm build mismatch or listener drain fails the gate instead of falling back to another host",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "farm",
-        "gate"
-      ],
-      "issues": [
-        540
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #540](https://github.com/Knatte18/loomyard/issues/540).\n\n**What happened.** Card gates whose host was the farm failed, with no test failure, because the peer's lym build differed from the hub's. In one run the farm listener also drained in the middle of a run.\n\n\u003e The card gate refused to run: the call's host was the farm, and the farm on [peer] runs another lym build than this hub, with no verified release here.\n\u003e `--host local` got the gate through.\n\n\u003e The first card gate ran on the farm, was not done for two calls, and then failed with no test failure:\n\u003e the farm listener drained mid-run for a binary replacement and the next run was refused for a build mismatch.\n\u003e Every gate after that ran with `--host local`.\n\nA third note reports the same build mismatch refusal on another card.\n\n**Why it is abnormal.** A peer replacing its binary or lagging a build fails the gate of a change that has nothing wrong. Each agent has to find `--host local` itself, and after that stops using the farm.\n\n**What to do.** On a build mismatch or a listener drain, fall back to another eligible host, or the local one, within the same call, and say so in the report. Let a draining listener finish the runs it accepted.\n\nProvenance: test-cut-landing-fabric/weaver-06-landingcore-prreview-choices-a1.md, test-cut-landing-fabric/weaver-08-landingshed-rig-flow-a1.md, test-cut-shed/weaver-24-loomshed-rig-a1.md\n",
-      "created": "2026-12-25T18:23:00Z",
-      "revised": "2026-12-25T18:23:00Z"
-    },
-    {
-      "id": 3353,
-      "handle": "B7",
-      "slug": "cold-fixer-edits-unreported",
-      "title": "Gate report does not list the files a cold fixer changed",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate"
-      ],
-      "issues": [
-        539
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The cold fixer started on a farm refusal is fixed by 2952f3fa8. Left: the report names only fixer edits that conflict with card work, so other edits show only in the fixer reply, which can say nothing changed.",
-      "body": "Imported from [issue #539](https://github.com/Knatte18/loomyard/issues/539).\n\n**What happened.** A card gate was refused by the farm (the peer ran another lym build than the hub), and the gate's cold fixer was started on that refusal although no code had failed. It edited files anyway.\n\n\u003e The card gate refused to run: the call's host was the farm, and the farm on [peer] runs another lym build than this hub, with no verified release here.\n\u003e Its cold fixer started on that refusal although no code had failed, and on an earlier attempt of the same call it reworded comments.\n\nIn a second run:\n\n\u003e The first card 8 gate spent over ten minutes in its `fixing` phase.\n\u003e The cold fixer replied that the cause was a farm refusal (lym build mismatch with [peer]), not a code failure, and that it changed nothing.\n\nYet a test file of the card differed from what the card's agent had written: its header was re-wrapped and a test helper had gained a field. The agent kept both changes.\n\n**Why it is abnormal.** An infrastructure refusal starts a fixer, which costs minutes, and the fixer edits the worktree under the agent that owns it, while its reply says it changed nothing.\n\n**What to do.** Start no cold fixer on a farm refusal or any other failure in which no test, vet or lint ran. Report the files a cold fixer changed from the tree itself, not from its reply.\n\nProvenance: test-cut-landing-fabric/weaver-06-landingcore-prreview-choices-a1.md, test-cut-landing-fabric/weaver-08-landingshed-rig-flow-a1.md\n",
-      "created": "2026-12-25T18:23:04Z",
-      "revised": "2026-12-25T18:23:04Z"
-    },
-    {
-      "id": 3354,
-      "handle": "B8",
-      "slug": "farm-compiler-panic-fails-gate",
-      "title": "Farm gate reports a Go compiler panic on a peer as a failure of the change",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "farm",
-        "gate"
-      ],
-      "issues": [
-        538
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #538](https://github.com/Knatte18/loomyard/issues/538).\n\n**What happened.** A verify gate run on a farm peer failed with its only failure a Go compiler panic in `go vet`, reported at `internal/tenting/sockets.go:49:6`, a file the change under test did not touch. The same gate passed with `--host local`. A gate fixer was started on the failure. The agent's note:\n\n\u003e The same gate passes with `--host local`, so there was no source to fix, and a rerun on the farm costs several minutes of slot wait to reach the same panic.\n\n**Why it is abnormal.** A toolchain crash on one peer is reported as a failure of the change. No source edit can fix it, and a rerun on the farm waits for a slot and hits it again.\n\n**What to do.** Class a compiler panic on a farm peer as a host failure: retry that tier on another host (local or a second peer) before any fixer runs, and name the peer and its toolchain in the report.\n\nProvenance: farm-gate-drops-update-files/gate-fixer-darn-write.md\n",
-      "created": "2026-12-25T18:23:08Z",
-      "revised": "2026-12-25T18:23:08Z"
     }
   ],
   "prime_owner": "neve",
