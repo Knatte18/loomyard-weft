@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:24:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:24:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## weave-batch-gate-parent-merge
+
+- 12-25 20:24 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-25 19:28 run-start by ly:DOBBY: started the run's first pass
+- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: released, status draft → none, because triage release of the weaver bundle
+- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: depends_on, because the listed waits of weave-batch-gate-parent-merge on the tasks from the gate notes, now one bundle
+- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: body, handle E4 → T10, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B5 weave-verify-stop-no-cause into weave-batch-gate-parent-merge, because triage bundle of the two weaver notes, whose fixes share weaverengine: darn solid
 
 ## dotnet-gate-several-projects
 
@@ -128,13 +136,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
-## weave-batch-gate-parent-merge
-
-- 12-25 19:28 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: released, status draft → none, because triage release of the weaver bundle
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: depends_on, because the listed waits of weave-batch-gate-parent-merge on the tasks from the gate notes, now one bundle
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: body, handle E4 → T10, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B5 weave-verify-stop-no-cause into weave-batch-gate-parent-merge, because triage bundle of the two weaver notes, whose fixes share weaverengine: darn solid
 
 ## F2 csharp-run-trial-decisions
 
