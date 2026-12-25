@@ -1,57 +1,65 @@
-# Correct docs the code contradicts and delete the logging inventory
+# Correct the docs where they describe the code wrongly
 
-The README, the guides under `docs/` and the rule backgrounds under `pattern/` said things the code does not do.
-Each of 209 reported contradictions was compared with the code, and all of them describe a real difference.
-162 are corrected, most by a changed sentence, some by cutting a list that goes out of date
-or pointing to the test or function that holds it.
-The other 47 are left as they are:
-
-- 18 are places where the hub view differs from `docs/design/gui/spec.md`, which states a design and not what is built.
-- 26 concern rule text the code seems to break, or a rule and a test that disagree; they are named below.
-- 3 needed no edit: a decision log whose opening now says how the built code differs,
-  the retry timing of the board squash, and the web log hook, which an engine may lack by design.
+A list of 209 claims that docs disagree with the code was checked, and the docs are corrected where they were wrong.
+The fixes cover `README.md`, `docs/` and `pattern/`.
+Some lists that go out of date are replaced by where to look them up.
+No rule in `pattern/` is meant to change in force or reach.
 
 `docs/logging-inventory.md`, a count of one day's trace logs, is deleted,
-with its link in `docs/overview.md` and its row in `vocabScanAllowlist` in `internal/lymcwd/enforcement_test.go`.
-That row is the only change outside the docs.
+with its link in `docs/overview.md` and its row in `internal/lymcwd/enforcement_test.go`.
 
-## Design decisions
+169 of the claims led to a doc change.
+Of the other 40, 13 concern design text in `docs/design/gui/spec.md`,
+and the rest were left because the code seems to break a rule, or the point was minor or not confirmed.
 
-A rule under `pattern/` keeps its force and reach: only sentences that describe the code changed.
-Where the code seems to break a rule, both stand as they were.
+## Where the code seems to break a rule
 
-Rules the code seems to break:
+Both the rule and the code are left as they are.
 
-- `PATTERN-action-scripts`: a run that never started frees both locks before its outcome is recorded (`internal/actionengine/runner.go`),
-  and a done action first seen over an hour after it settled is never told (`internal/dobbyengine/actionreports.go`).
-- `PATTERN-child-processes`: the action runner removes its own process record (`internal/actioncli/cli.go`).
-- `PATTERN-config-layers`: `internal/modelspec` and others read layers through `StackLayers`,
-  and the `assist_reviewer_fan` keys are open to the local layer.
-- `PATTERN-cwd-resolution`: the test allows raw `os.Getwd` in `cmd/lym/main.go`, `scankit` and research probes;
-  `loomengine`, `fabricengine` and `ideengine` import `lymcwd`;
-  and `internal/reportcli/cli.go` and `internal/fabriccli/clone.go` build `Geometry` structs.
-- `PATTERN-dobby-runs`: the adopt's hold check also starts a dobby without its orch (`internal/adoptcli/holdcheck.go`).
-- `PATTERN-fabric-boundary`: some teardowns do not tag the weft tip first (`internal/fabriccore/removal.go`),
-  and `destructiveGuardAllowlist` admits more files than the rule names.
-  The rule also gives `configsync` a carve-out that `internal/fabricvocab` and the scan do not have.
-- `PATTERN-fabric-core`: `internal/fabricengine` holds narrow tests, such as `config_test.go`.
-- `PATTERN-gate-farm`: the farm's start probe dials a closed loopback TCP port (`lymnet/farmserve/probe.go`).
-- `PATTERN-language-table`: the literal scan exempts `internal/hubview/server.go`.
-- `PATTERN-lym-files`: the link call allowlist holds two whole directories of research trials.
-- `PATTERN-reed-panes`: `internal/orchcli/start.go` types the orch's start prompt without creel.
-- `PATTERN-single-repo-hub`: `internal/hardencli/cli.go` spells `refs/lym/` in help text,
-  and the cleanup branches on `facts.OneRepository` (`internal/fabriccore/cleanup.go`).
-- `PATTERN-sole-parsers`: `CheckReviewRound` reads the review frontmatter itself (`internal/burlerengine/roundcheck.go`).
-- `PATTERN-test-isolation`: `farmstart` runs `newuidmap`, `newgidmap` and `sshd`,
-  and `fabrickit` and `stencilkit` assert beyond their own setup.
-- `PATTERN-test-only-code`: the allowlist also admits a temporary entry (`cmd/lym/testonlycode_linux_test.go`).
-- `PATTERN-test-speed`: `TestFarmRunRoute` and `TestNetworkModule_ImportsKeepTheModuleAndItsLayersApart`
-  carry `//lym:guard` with neither `//lym:watch` nor `//lym:only`.
-- `PATTERN-tolerant-records`: `ParseArbiterAttemptDir` ignores unknown keys in `verdict.yaml` (`internal/loomengine/arbiter.go`).
+- `PATTERN-child-processes`, no process removes its own record: `internal/actioncli/cli.go` does.
+- `PATTERN-config-layers`, callers load through `Load` or `LoadOrTemplate`:
+  `internal/modelspec`, `reviewbudget`, `dobbyengine` and `batcher` also call `configengine.StackLayers`.
+- `PATTERN-config-layers`, one reviewer fan key is open to the local layer:
+  the `assist_reviewer_fan` keys appear to be open too.
+- `PATTERN-cwd-resolution`, an engine never imports `internal/lymcwd`:
+  `loomengine`, `fabricengine` and `ideengine` do.
+- `PATTERN-cwd-resolution`, only `hubgeom` and `standalonegeom` build `Geometry` structs:
+  `reportcli` and `fabriccli/clone.go` build them too.
+- `PATTERN-dobby-runs`, `lym adopt --no-orch` has one step that starts a dobby alone:
+  its hold check in `internal/adoptcli/holdcheck.go` does so too.
+- `PATTERN-fabric-boundary`, only `destroy.go` in `fabricengine` uses destructive primitives, with two exceptions:
+  other files there appear to remove their own temporary files and markers.
+- `PATTERN-fabric-core`, the engine holds no narrow test:
+  `internal/fabricengine` has `config_test.go` and `reinterpret_test.go`.
+- `PATTERN-gate-farm`, the farm server opens no TCP port:
+  `probeClosedPort` in `lymnet/farmserve/probe.go` binds a loopback port.
+- `PATTERN-language-table`, the literal scan's exempt files hold a registry entry or implement a kind:
+  `internal/hubview/server.go` is exempt and may do neither.
+- `PATTERN-reed-panes`, the orch pane is typed into only via creel: `BeamUp` types its start lines there too.
+- `PATTERN-single-repo-hub`, no other package spells `refs/lym/`: `internal/hardencli/cli.go` does, in help text.
+- `PATTERN-single-repo-hub`, a one-repository hub adds no lifecycle branch:
+  `fabricengine/cleanup.go` sets `OneRepository`, and `PrimaryWeftBranch` in `fabriccore/cleanup.go` branches on it.
+- `PATTERN-sole-parsers`, `ParseReview` alone parses the review frontmatter: `CheckReviewRound` unmarshals it too.
+- `PATTERN-test-isolation`, `farmstart`'s process exemption:
+  its doc comment says it also runs `newuidmap`, `newgidmap` and `sshd`, which the exemption's wording does not cover.
+- `PATTERN-test-isolation`, a kit asserts only on its own setup, with two exceptions:
+  `fabrickit`'s `RequireWorktreeSeamWarning` and `stencilkit`'s edit-directive check assert more.
+- `PATTERN-test-speed`, a whole-repository guard with no `//lym:watch` names its `//lym:only` keys:
+  `TestFarmRunRoute` and `TestNetworkModule_ImportsKeepTheModuleAndItsLayersApart` carry neither marker.
+- `PATTERN-tolerant-records`, agent-written contract files stay strict:
+  `ParseArbiterAttemptDir` reads `verdict.yaml` ignoring unknown keys.
 
-A comment on what switches PR-Review off is wrong in four recipes under `contracts/recipes/`
-(`hardener`, `sampler`, `arras` and `darn`) and in `internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml`.
-It is unchanged, since those files are not docs.
+## Stale comments not changed
+
+- The comments on `configStrictnessDegradingSet` and `configStrictnessStrictSet`
+  in `cmd/lym/configstrictness_test.go` give a narrower membership rule than `PATTERN-config-layers` now states.
+- `internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml` still says PR-Review's off switch
+  reads the parent's anchor and a board field.
+
+## To check by hand
+
+- `docs/overview.md`, section Cwd Resolution Invariant:
+  that its statements about `lymcwd` agree with `docs/shared-libs/lymcwd.md` and `PATTERN-cwd-resolution`.
 
 ## Merge danger
 
