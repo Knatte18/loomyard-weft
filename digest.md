@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:33:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:34:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-new-cpu-gate-times
@@ -441,7 +441,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:05 knock-off by ly:DOBBY: knock-off rewrite-trial-rest question-11282: the question #11282 from ly:rewrite-trial-rest:sampler is unanswered for 31 minutes; nothing settled it since its chase fell due at 2026-12-24T10:44:29Z; way forward: reply here with how to settle it
 - 12-24 10:34 settle by ly:RELAY: handed question #11282 on to ly:orch, because the answerer escalated: Only the operator can answer: the sampler asks the operator to approve the short round with try 3 and two changed, untested reviewer prompt lines. The run's board entry says "The operator has not approved the `short` round" and "Run each round as the coordinator text's pilot does: show the operator the diff, and set right what they dislike until they approve the round", and its decision record holds no entry that grants this. The approval also leaves a design choice open (a reviewer per block, which the rewrite instructions do not have today). The diffs to show are short-try0.diff to short-try3.diff in .scratch of the rewrite-trial-rest worktree, with try 3 uncommitted in its tree; the operator works with the sampler in its pane.
 - 12-24 10:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 10:34 settle by ly:RELAY: started an answerer for question #11282 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
 
 ## T1 rewrite-block-reviewer
 
