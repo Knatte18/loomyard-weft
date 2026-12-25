@@ -13,11 +13,12 @@ The operator gives one goal, and a project works towards it by itself until an i
 
 ## Plan
 
-- `goal-driven-research` finds out what such work typically takes, what lym has and what is missing.
+- `docs/research/goal-driven-research.md` holds the study of what such work takes, what lym has and what is missing.
+  `goal-driven-research-decisions` lists the decisions it asks for.
 - `project-goal` holds the design so far: what the operator has decided and what is proposed.
 - `auto-button-inherit` lets auto be on for one beam alone, or follow its parent.
 
-The operator plans the rest with the orch once the study is in.
+The operator plans the rest with the orch.
 More entries are expected.
 
 Tasks are grouped by dependency layer and notes by type.
@@ -27,11 +28,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid | Darn-Write | neve | `A [1]` | 50m<br>1m | reed, workspaces |
+| T2 | **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid | Darn-Write | neve | `A [1]` | 50m<br>2m | reed, workspaces |
 
 ## Features (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 56m<br>0m |  |
+| F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 56m<br>1m |  |
 | F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 39m<br>39m | orch, workspaces |
