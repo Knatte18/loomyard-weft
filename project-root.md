@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-25 15:50 UTC; every age below is as of then.
+Rendered 2026-12-25 16:04 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -9,12 +9,6 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
-
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light | landing · Finalize | neve | `A [1]` | 4h<br>4h | gate, testkit |
 
 ## Operator steps (1)
 
