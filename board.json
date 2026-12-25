@@ -234,6 +234,26 @@
       "released": "2026-12-25T10:57:47Z",
       "profile": "research",
       "project": "unattended-nights"
+    },
+    {
+      "id": 3335,
+      "handle": "F2",
+      "slug": "farm-32-threads-632a75-decisions",
+      "title": "Decide what follows the gate times at 32 threads",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Two gates at once failed on Septim at 32 threads, probably on the file watch limit; also the slot count and internal/gatecli",
+      "body": "The report is `docs/research/farm-new-cpu-gate-times.md`, which now holds the round at 32 threads.\n\nThese findings ask for a decision:\n\n- **Two gates at once fail on Septim at 32 threads.**\n  Both gates of the one pair failed `tier2`, seven tests each, on commits whose pair passed at 16 threads.\n  The likely cause, not proven, is Septim's limit on file watches, `fs.inotify.max_user_instances`.\n  Decide whether to read and raise it and run a pair again, and whether Septim keeps two run slots at `-p=32` until a pair passes.\n- **More than two run slots.**\n  A lone gate's tests use about 11 of 32 threads, so there is room, but the figures do not speak for a third slot before a pair passes.\n- **`internal/gatecli`, 38 s of a 52 to 54 s gate.**\n  It gained under a second from 16 to 32 threads, so it bounds a lone gate.\n  Decide whether to look into what it waits for.\n- **`TestRun/DevServeKeepsItsOwnPortAndTheDevMarks` in `internal/hubview`** failed once in a lone gate, probably because another process took the port it frees and binds again.\n  Decide whether to fix the test.\n\n`farm-new-cpu-ga-cab072-decisions` asks about `internal/gatecli` and the slot count from the round at 16 threads; this note has the newer figures for both.\n",
+      "created": "2026-12-25T11:12:50Z",
+      "revised": "2026-12-25T11:12:50Z",
+      "filed_by": "farm-32-threads-gate-times"
     }
   ],
   "prime_owner": "neve",
