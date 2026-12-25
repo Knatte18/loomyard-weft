@@ -1,6 +1,6 @@
 # Weave stops: merge the parent for a missing cost baseline, and name the failed verify step
 
-`weave-batch-gate-parent-merge` · Task · enhancement, bug, weaver, gate · running · Describe
+`weave-batch-gate-parent-merge` · Task · enhancement, bug, weaver, gate · running · PR-Review
 
 Two faults in how Weave stops on a failed gate or verify.
 
