@@ -1,44 +1,41 @@
-# Merge the parent in Weaver's batch gate; name a verify's failing step
+# weaver: merge the parent for a missing baseline, name the failed step
 
-Weaver's batch attempts no longer stop for a hand-made parent merge when their branch only lacks a cost baseline's landing.
-A plan-level verify that names no failing test now says in its stop reason what failed.
+Weave stopped for a person in two cases where it could act or say more.
 
-**Batch gate**
+A branch can lack the parent commit that set a test package's cost baseline, and the run waited for someone to merge it.
+The batch gate now merges the parent itself when its only failures are budget findings,
+some of them against such baselines, and runs again on the merged tree.
+The plan-level verify already did this.
 
-- When a run's only failures are budget findings, some judged against cost baselines the branch lacks,
-  the gate merges the parent branch once and runs again on the merged tree, as the plan-level verify already did.
-- A merge that conflicts, is refused or leaves the tree unchanged ends the attempt, with the reason in its findings.
-- If the attempt already reported `NEEDS_PARENT` or `FAILED` and the merged tree passes,
-  the session is asked once to rewrite its report.
-  A report left unchanged still decides how the attempt ends.
-- The batch prompt tells the session neither to make that merge nor to hand it over.
+- The batch prompt tells the session to leave that merge to Weaver and to treat such a call as passed when nothing else fails.
+- A report that is not `OK` over a gate that passes after the merge gets a re-prompt to finish and rewrite it.
+- When the merge conflicts or is refused, or the rerun still lacks a baseline and nothing else fails,
+  the run stops for the parent instead of starting another attempt on the next model.
 
-**Plan-level verify**
+A plan-level verify that failed without a failing test gave a stop reason that named no cause, after spending its verify fixers.
 
-- With no failing test in the log, the stop reason names the failed runs, such as a vet, lint or build step,
-  with the start of their findings, or the end of the log when the log names no run.
-  The fixer's findings and the failure record name the step too.
-- No fixer starts when the rerun was refused before any run failed, when its shell could not start,
-  or when every failed run hit a resource shortage.
-  The row stops and names that cause.
+- The stop reason now names the failed runs with the start of their findings, or the error the gate call ended on.
+  When neither can be read, it quotes the end of the log.
+- No verify fixer starts for a rerun that no source edit can fix:
+  a shell that cannot start, a gate call refused before any run failed (other than a refused scope),
+  or runs that failed only on a machine resource shortage with no failing test named.
+
+`internal/landingshed` and `internal/weaverengine` now share `verifytree.FindEndedCall` to read a call that ended on its own error.
 
 Closes #545
 Closes #543
 
-**Design decisions**
+## To check by hand
 
-- A call that could not derive its scope still goes to a fixer, since the tree's own code can cause that.
-  So does a NuGet restore failure, since a wrong package reference can cause it.
-- The rule that tells a refused call from a failed run moved from `landingshed` to `verifytree.FindEndedCall`,
-  and both callers use it.
-  Landing behaves as before.
-- The new cases are rows and steps of `TestRun` and `TestRunVerify_MergesTheParentForItsCostBaselines`.
-  No test covers a batch gate that merges under an `OK` report:
-  a break there costs one extra prompt, and each merge over a real pair starts many git processes.
-
-**To check by hand**
-
-- The new wording in `weaver-template-batch.md` has not been tried with a live batch session.
+- The `head_sha` of a report rewritten after the merge, in `reportAfterMerge` (`internal/weaverengine/strand.go`).
+  The session is told to keep it when it committed nothing since writing the report, so that it is not the merge commit.
+  A commit it makes on top of the merge still counts the parent's changes as the batch's own.
+- A verify whose log names a failing test and also carries a resource shortage label goes to a fixer,
+  in `unfixableCause` (`internal/weaverengine/failedstep.go`).
+  No test covers that case.
+- A batch gate merge that moves the tree and stays short of a baseline stops for the parent,
+  in `batchGateClosure` and `classifyAttempt` (`internal/weaverengine/strand.go`).
+  No test covers that case for the batch gate.
 
 ## Merge danger
 
