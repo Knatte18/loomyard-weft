@@ -48,6 +48,12 @@ Propose at most three next steps, in the report only.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-25): Septim gives WSL 16 of its 32 threads
+
+Decision: Run the planned calls now, with WSL on Septim limited to 16 threads by processors=16 in the operator's .wslconfig, and report them as the 16-thread round. The 9800X3D also gave 16 threads, so this round compares the CPUs at the same thread count. When the round is done, report its figures to the parent and ask whether the limit has been raised. Only if the parent says it has, run the same calls once more as the 32-thread round, with the same cap of 10 calls plus 2 repeats, and compare all three. Otherwise write the report with the 16-thread round alone and name the limit as the first next step. The call refused at 11:31:49 counts as no call.
+
+Rationale: The orch read .wslconfig on Septim on 2026-12-25: 32 hardware threads, 16 given to WSL. Raising it is the operator's decision and restarts WSL.
+
 ## Constraints
 
 ## Auto-mode assumptions
