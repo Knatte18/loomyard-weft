@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T06:43:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T06:49:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## docs-claims-check
+
+- 12-25 06:49 run-start by ly:DOBBY: started the run's first pass
+- 12-24 23:40 board-write by ly:orch: changed T2 docs-claims-check: body, because The rewrite of docs/overview.md reported two claims the code contradicts; the operator asked for these reports to be checked
+- 12-24 23:18 board-write by ly:orch: changed T2 docs-claims-check: depends_on, because The operator said on 2026-12-25 that it goes before the rename; it waits for the overview rewrite, whose claims it also takes.
+- 12-24 23:12 board-write by ly:orch: changed T2 docs-claims-check: released, status draft → none, because The operator asked on 2026-12-25 for the claims to be checked; it starts by itself after the rename.
+- 12-24 23:12 board-write by ly:orch: created T2 docs-claims-check (task), because The operator said on 2026-12-25 that the claims are worth checking once the doc rewrite has landed; it waits for the rename, which changes the same docs.
 
 ## repo-rewrite-scribe
 
@@ -57,13 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
 - 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
 - 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
-
-## T2 docs-claims-check
-
-- 12-24 23:40 board-write by ly:orch: changed T2 docs-claims-check: body, because The rewrite of docs/overview.md reported two claims the code contradicts; the operator asked for these reports to be checked
-- 12-24 23:18 board-write by ly:orch: changed T2 docs-claims-check: depends_on, because The operator said on 2026-12-25 that it goes before the rename; it waits for the overview rewrite, whose claims it also takes.
-- 12-24 23:12 board-write by ly:orch: changed T2 docs-claims-check: released, status draft → none, because The operator asked on 2026-12-25 for the claims to be checked; it starts by itself after the rename.
-- 12-24 23:12 board-write by ly:orch: created T2 docs-claims-check (task), because The operator said on 2026-12-25 that the claims are worth checking once the doc rewrite has landed; it waits for the rename, which changes the same docs.
 
 ## T5 rewrite-docs-2
 
