@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:59:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:12:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-32-threads-gate-times
@@ -475,7 +475,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:22 settle by ly:RELAY: started an answerer for question #11294 from ly:rewrite-trial-rest:sampler, because an answerer reads the run's records before its question reaches the orch
 - 12-24 11:17 settle by ly:RELAY: relayed ly:orch's answer to question #11282 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
 - 12-24 11:17 settle by ly:orch: decision add: The short round is approved with try 3, because The operator asked for the variant of two Haikus, one that does the work and one that reviews, and on 2026-12-24, asked to approve try 3, told the orch to pass that on. Try 3 is the only try that kept the program names and ended without a false claim.
-- 12-24 11:05 knock-off by ly:DOBBY: knock-off rewrite-trial-rest question-11282: the question #11282 from ly:rewrite-trial-rest:sampler is unanswered for 31 minutes; nothing settled it since its chase fell due at 2026-12-24T10:44:29Z; way forward: reply here with how to settle it
 
 ## T1 rewrite-block-reviewer
 
@@ -505,13 +504,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P2 board-actions
 
 - 12-24 11:13 board-write by ly:orch: removed P2 board-actions, because All four tasks of the project have landed: 62668cacc, a6ede8661, 0901d98a3 and 6c1d6be77; the project has no member left
-
-## action-landing-holds
-
-- 12-24 11:06 settle by ly:RELAY: dropped the run-watch item of action-landing-holds, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-24 11:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-24 11:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-24 11:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F4: keep the refusal of a script change to a script without holds_landings while the action still holds a task. D7's 'Slugs already on the list are not checked again' reads as being about the held slugs, which the code does not judge again; D2's key governs which script may hold a landing. No fixer work is left, no BLOCKING finding is open, the round's fixer fixed every other finding, and tier0 of the changed packages is green.
 
 ## Events with no entry
 
@@ -580,5 +572,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:19 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11292, because its forward has no entry in the relay record
 - 12-24 11:18 settle by ly:AUTONOMY: started the triage agent ly:triage over rewrite-block-reviewer, because the note-to-task row gives the module the line's notes
 - 12-24 11:13 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-24 11:11 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T11 action-landing-holds
 
