@@ -1,16 +1,46 @@
-# A gate pinned to the farm runs locally when a .NET project is not restored
+# Fix .NET gate faults: farm pin lost unrestored, local workload check, one farm build error
 
-`farm-gate-unrestored-local` · Note · bug, gate, farm, dotnet
+`farm-gate-unrestored-local` · Task · bug, gate, farm, dotnet, process · draft
 
-## What was seen
+Three faults in how `lym gate test` runs a .NET hub, from the C# farm trial (`docs/research/csharp-farm-trial.md`).
 
-In the C# farm trial (`docs/research/csharp-farm-trial.md`, fault 2) a direct call with `--host farm` and the first gate of two of four runs under `beam.gate_host: farm` ran on Neve.
-Each had a project with no lock file and no restore result as new as its project file. A fresh worktree is always so, and so is one whose writer built only some projects.
+## A gate pinned to the farm runs locally when a .NET project is not restored (fault 2)
+
+A direct call with `--host farm` and the first gate of two of four runs under `beam.gate_host: farm` ran on Neve.
+Each had a project with no lock file and no restore result as new as its project file.
+A fresh worktree is always so, and so is one whose writer built only some projects.
 The gate prints the reason and exits 0, while a package missing from this machine's folder refuses the call.
 
 - `worktreePackages` returns the error (`lymnet/farmcaller/dependencies.go`).
-- `placeTier` turns it into a local placement without asking whether the call is pinned to the farm (`internal/gatecli/farmchoice.go`).
+- `placeTier` turns it into a local placement without asking whether the call is pinned to the farm
+  (`internal/gatecli/farmchoice.go`).
 
-## Idea
+Idea: run `dotnet restore` in the worktree before the placement when a project lacks a current restore result.
+That also fetches a package this machine lacks.
+If the restore fails, a pinned call refuses instead of running here.
 
-Run `dotnet restore` in the worktree before the placement when a project lacks a current restore result. That also fetches a package this machine lacks. If the restore fails, a pinned call refuses instead of running here.
+## Local .NET gates leave on the workload check tied to the CLR crash (fault 3)
+
+`dotnet test --no-build` in a gate on Neve ended with `Internal CLR error. (0x80131506)`, exit 134.
+The gate's one rerun passed.
+`docs/research/dotnet-clr-crash-cause.md` names the SDK's background workload update check as the likely cause.
+
+- The farm's .NET row sets `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true` (`internal/langtable/languages.yaml`).
+- A gate on the hub's machine gets only the switches of `BuildServerOffEnv` (`internal/proc/buildserver.go`).
+
+That the check caused this crash is not shown: a gate on Neve writes no crash report.
+
+Idea: set the same switch for every .NET build and tier a gate runs on the hub's machine.
+
+## A failed build on the farm reports only its last error (fault 5)
+
+A landing gate failed on three `NU1008` errors, one per project.
+The failure report named one for tier0 and another for tier1; the third stood only in the log.
+
+- `tierFailedRun` keeps `lastErrorLine` alone for a farm run that read no test (`internal/gatecli/failurereport.go`).
+- On the hub's machine the shared build is a step of its own, whose report keeps its last lines.
+
+The task `dotnet-gate-several-projects` changes the same function,
+so that a tier that fails before any test shows its error line on every machine.
+
+Idea: list the distinct error lines of such a run up to a cap, not the last one.
