@@ -531,6 +531,27 @@
       "released": "2026-12-25T18:41:12Z",
       "profile": "research",
       "project": "goal-driven-projects"
+    },
+    {
+      "id": 3354,
+      "handle": "F2",
+      "slug": "csharp-run-trial-decisions",
+      "title": "Decide what to fix after the five C# runs",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "dotnet",
+        "report",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "No report reads a run of a hub anchored in a subdirectory, and a gate call over two .NET test projects fails",
+      "body": "Report: `docs/research/csharp-run-trial.md`.\n\nDecisions asked for:\n\n- Fix the cost, timing and landed-runs reports, which read no run of a hub anchored in a subdirectory (fault 1).\n- Fix a gate call naming two .NET test projects, which fails with no error line (fault 2).\n- Whether to set `gate.farm.peers` on the sandbox hub `cs`, whose gates all ran locally; that this is the cause was not tested.",
+      "created": "2026-12-25T18:45:52Z",
+      "revised": "2026-12-25T18:45:52Z",
+      "filed_by": "csharp-run-trial"
     }
   ],
   "prime_owner": "neve",
