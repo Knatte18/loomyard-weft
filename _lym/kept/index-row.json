@@ -1,0 +1,18 @@
+{
+  "slug": "auto-button-inherit",
+  "handle": "T2",
+  "title": "Give the auto button of a beam a third value, inherit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2b7c69969ee76daf186d078a7c17df644d97ccb8",
+  "landing_time": "2026-12-25T20:20:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
