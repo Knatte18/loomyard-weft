@@ -1,21 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:41:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:41:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 project-goal
+
+- 12-25 18:41 board-write by ly:orch: changed F1 project-goal: status draft → none, because the operator ordered the study released now, and a note carries no draft status
+- 12-25 18:41 board-write by ly:orch: changed F1 project-goal: body, handle T11 → F1, kind task → note, labels, project none → goal-driven-projects, because the operator wants this as a feature note in the project, to be planned later
+- 12-25 18:41 board-write by ly:orch: changed T11 project-goal: depends_on, because the design is planned from the study
+- 12-25 18:38 board-write by ly:orch: changed T11 project-goal: depends_on, because a goal project needs auto set for its own beam
+- 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
+- 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
 
 ## goal-driven-research
 
 - 12-25 18:41 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:41 board-write by ly:orch: changed T7 goal-driven-research: released, status draft → none, because the operator ordered the study released now, and a note carries no draft status
 - 12-25 18:41 board-write by ly:orch: created T7 goal-driven-research (task), because the operator ordered this study on 2026-12-25
-
-## F1 project-goal
-
-- 12-25 18:41 board-write by ly:orch: changed F1 project-goal: body, handle T11 → F1, kind task → note, labels, project none → goal-driven-projects, because the operator wants this as a feature note in the project, to be planned later
-- 12-25 18:41 board-write by ly:orch: changed T11 project-goal: depends_on, because the design is planned from the study
-- 12-25 18:38 board-write by ly:orch: changed T11 project-goal: depends_on, because a goal project needs auto set for its own beam
-- 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
-- 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
 
 ## T2 auto-button-inherit
 
