@@ -298,7 +298,7 @@
       "isolated": false,
       "brief": "The session opens before its task is sent, so a killed start leaves it live with nothing to do",
       "body": "## What was seen (2026-12-25)\n\n`lym board intake start` was killed about a minute before its end, when the operator stopped the orch's tool call.\nBy then it had opened the strand `ly:intake`, and the session had loaded its skills and answered `ok`.\nIts task was never sent, and no intake record was written.\n\n- The session stood live and idle for half an hour, with no issue taken in.\n- Nothing named it: no notice, no report and no `failed` line.\n- The operator found it by looking at the window.\n\nThe transcript ends at the `ok`:\n`/home/knatte/.claude-account1/projects/-home-knatte-Code-loomyard-LYMHUB-loomyard/076e346b-90ac-42b0-987e-e0cda624f488.jsonl`\n\nWorkaround: `lym reed remove \u003cguid\u003e`, then `lym board intake start` again.\n\n## Expected\n\nA start that is cut off between the opened session and the sent task leaves nothing behind that looks like an agent at work:\neither the start finishes without its caller, or the dobby finds the session without a task, ends it and says so.\n\n## Check\n\nOther starts that open a session first and send its task after may share the fault, such as the triage and tidy agents.\nFix it in the shared start where they do.\n",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-25T18:22:09Z",
       "revised": "2026-12-25T18:22:54Z",
       "released": "2026-12-25T18:52:21Z",
