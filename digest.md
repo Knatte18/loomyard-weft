@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:28:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:28:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U4 septim-gaming-mode-setup
+
+- 12-25 19:28 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because The landed wsl-lan-announce lists hand checks no note asked for; board tidy 20261225T192651Z
+- 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
+- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
 
 ## P2 goal-driven-projects
 
@@ -113,11 +119,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:25 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:25 board-write by ly:triage: changed T2 edit-trailing-space: released, status draft → none, because triage release of the darn task from edit-trailing-space: no waits
 - 12-25 18:24 board-write by ly:triage: changed T2 edit-trailing-space: handle E2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of edit-trailing-space: a lone enhancement note becomes a darn light task
-
-## U4 septim-gaming-mode-setup
-
-- 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
-- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
 
 ## wsl-lan-announce
 
