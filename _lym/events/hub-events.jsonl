@@ -10169,3 +10169,4 @@
 {"time":"2026-12-25T20:01:54.18492465Z","id":"2c7e2c9ce05e7f3a","machine":"neve","actor":"ly:orch","slug":"auto-button-inherit","kind":"settle","what":"goto Finalize","why":"The budget findings are farm noise; the rise is stated"}
 {"time":"2026-12-25T20:01:54.370402436Z","id":"2e72a9dbf9b8630a","machine":"neve","actor":"ly:RELAY","slug":"auto-button-inherit","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-25T20:01:59.147099869Z","id":"02c88cd8d63ac845","machine":"neve","actor":"go-rule","slug":"auto-button-inherit","kind":"settle","what":"driver opened at paused of Finalize: a stop an earlier driver left unrecorded","why":""}
+{"time":"2026-12-25T20:01:59.489650903Z","id":"18ae69109da6309a","machine":"neve","actor":"ly:orch","slug":"auto-button-inherit","kind":"settle","what":"resume","why":"Budget findings settled as farm noise"}
