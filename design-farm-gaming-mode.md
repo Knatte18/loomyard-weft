@@ -1,6 +1,6 @@
 # Give a farm machine a gaming mode with its own list of programs
 
-`farm-gaming-mode` · Task · feature, farm · starting · Seed-Child
+`farm-gaming-mode` · Task · feature, farm · starting · Open-Window
 
 Depends on: [`farm-explicit-start`](design-farm-explicit-start.md)
 
