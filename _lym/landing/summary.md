@@ -1,26 +1,21 @@
-# Name the failure in the Code-Burler-Fix gate halt reason
+# Name the stopping failure in the Code-Burler-Fix halt reason
 
-When the fixer's gate stops on a failure that no fix or review round mends, the run halts at the fix row.
-If the gate had first merged the parent branch, the halt reason held only the note about that merge and a log path.
-The log goes with the worktree, so nothing that outlives it said what had failed.
+When `Code-Burler-Fix` halted on a terminal gate failure after the gate had merged the parent branch,
+the halt reason held only the note about that merge and the log path.
+It asked the reader to settle a failure it never named, and the log is deleted with the worktree.
 
-The reason now carries everything the gate says ahead of its log path:
-the merge note when there is one, then the failure, the packages or runs at fault, and the way forward.
-The quoted log after the path is still left out.
+`terminalGateStop` kept only the first paragraph of the gate's reason.
+It now keeps every paragraph ahead of the `Full log:` line, on one line, so the failure and its way forward follow the merge note.
+The same text goes into the reason the fixer report is archived under.
+
+A budget stop behind a merge note is also recognized as a budget stop again:
+when the fixer report passes its check, the round is kept and a resume hands the finished fix to judgment,
+where before it archived the report and ran the fixer again.
+
+The failure lines and log tail that follow the `Full log:` line stay out of the halt reason.
 
 Closes #550
 Closes #551
-
-## Design decisions
-
-- `terminalGateStop` in `internal/shedadapters` cuts the gate's text at its `Full log:` line instead of at the first blank line.
-  A note the gate puts ahead of the failure can then no longer hide it.
-- The same cut also corrects what a resume does.
-  A stop on test packages over budget is recognised by its wording, which the merge note used to hide.
-  The fixer's report was then archived and the fixer ran again.
-  Such a stop now keeps the finished round when its fixer report passes the check, and a resume hands it to judgment,
-  as already happened without a merge.
-- The case is a new row in the existing table test of the fix row's gate failures.
 
 ## Merge danger
 
