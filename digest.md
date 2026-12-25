@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:51:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:51:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 wsl-lan-announce
@@ -387,6 +387,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 17:51 settle by ly:AUTONOMY: started the triage agent ly:triage over hub-view-walkthrough, because the note-to-task row gives the module the line's notes
 - 12-25 17:45 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11652, because its forward has no entry in the relay record
 - 12-25 17:37 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11643, because its forward has no entry in the relay record
 - 12-25 17:32 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
