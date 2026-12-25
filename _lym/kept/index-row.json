@@ -1,0 +1,16 @@
+{
+  "slug": "farm-refusal-hides-guard-step",
+  "handle": "T9",
+  "title": "Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "120dc8ecba38addad96cd1c18f7b45e06ffb9bf1",
+  "landing_time": "2026-12-25T19:23:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
