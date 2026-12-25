@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T15:33:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T15:33:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 septim-start-farm
 
+- 12-25 15:33 board-write by ly:triage: changed U2 septim-start-farm: triage_skip, because septim-start-farm is type user, which lym board entry-types never makes a task, and its work waits on another machine
 - 12-25 15:33 board-write by ly:orch: created U2 septim-start-farm (note), because Only the operator can turn Septim on, and a landing waits for it
 
 ## farm-pair-watch-limit-decisions
