@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:38:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:38:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 project-goal
+
+- 12-25 18:38 board-write by ly:orch: changed T11 project-goal: depends_on, because a goal project needs auto set for its own beam
+- 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
+- 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
 
 ## T2 auto-button-inherit
 
@@ -13,11 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:25 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: released, status draft → none, because triage release of the darn task from stencil-mail-lists-all-names
 - 12-25 18:25 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: depends_on, because the listed waits of stencil-mail-lists-all-names on the tasks from edit-trailing-space and burler-fix-halt-no-cause
 - 12-25 18:24 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of stencil-mail-lists-all-names: a lone enhancement note becomes a darn light task
-
-## T11 project-goal
-
-- 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
-- 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
 
 ## T3 run-fault-trial
 
