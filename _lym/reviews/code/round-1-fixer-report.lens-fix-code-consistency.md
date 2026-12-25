@@ -3,11 +3,18 @@ lens: fix-code-consistency
 outcome: reported
 ```
 
-Task: fix-code-consistency check of the F1/F2 change set.
+Task: fix-code-consistency check of the F1 and F2 changes in `435f95906`.
 
-Unchecked finding sets: none.
+Findings whose set I left unchecked: none.
 
 no findings
 
-Calls made:
-- One Bash call: grepped the `_test.go` files in `internal/gatecli` for comments about sending a toolchain or `ownToolchains`, and listed the branch's commit trailers. My context lacked the rest of the F2 comment set and the trailers of the whole range after the new commit.
+- **F1:** `435f95906` carries the `Root-Cause:` trailer in its last paragraph, and its body names the test and `29c62d0c1`.
+  The other commit the review names, `f6558123f`, only fills the shared toolchain directory in advance, so it needs no trailer of its own.
+- **F2:** I reran the search over `ownToolchains` and toolchain-sending comments.
+  The field comment, the `sharedFarmFlags` doc at `internal/gatecli/farmrun_integration_linux_test.go:123` and the comment in `TestFarmWorktreeFlowsOnOneLiveFarm` agree, and no other comment in the matches makes the old claim.
+
+No throwaway repositories created.
+
+Tool calls:
+- One `grep` over `internal` Go files for `ownToolchains` and toolchain-sending wording; my context held only a slice of the sites.
