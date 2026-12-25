@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 10:34 UTC; every age below is as of then.
+Rendered 2026-12-25 10:54 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 5d 9h left, until Dec 30 19:48 UTC; `B [2]` 2d 23h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 5d 8h left, until Dec 30 19:48 UTC; `B [2]` 2d 22h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 20h<br>12h | farm |
+| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 21h<br>12h | farm |
 
 ## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (0)
 
@@ -49,13 +49,13 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research | Darn-Write | neve | `B [2]` | 6m<br>6m | farm, gate |
+| T1 | **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research | Darn-Write | neve | `B [2]` | 25m<br>25m | farm, gate |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
 [`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (3)
+## [P0 Root: entries under no project](project-root.md) (4)
 
 Owner `neve`
 
@@ -64,10 +64,16 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 1d<br>1d | farm |
-| U2 |  | **Operator step for farm-new-cpu-gate-times, asked in question #11566** | [`step-farm-new-cpu-gate-45e14ae7`](design-step-farm-new-cpu-gate-45e14ae7.md) |  | 0m<br>0m |  |
+| U2 |  | **Operator step for farm-new-cpu-gate-times, asked in question #11566** | [`step-farm-new-cpu-gate-45e14ae7`](design-step-farm-new-cpu-gate-45e14ae7.md) |  | 19m<br>19m |  |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>1d | codex, shuttle |
+
+### Features (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide what follows the gate times on the new CPU**<br>• Gates are 22 and 35 % faster at 16 threads; the thread limit, gatecli and the slot count need a decision | [`farm-new-cpu-ga-cab072-decisions`](design-farm-new-cpu-ga-cab072-decisions.md) |  | 0m<br>0m | farm, gate |
