@@ -64,7 +64,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | `draft` `parked` **Break runs on purpose in lyt and see what recovers by itself**<br>• **Parked**: details are planned with the operator first (operator, 2026-12-25)<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | U1<br>T10 |  |  | 2h<br>1h | dobby, farm |
 | T5 | `draft` `parked` **Measure three and six whole gates at once on Septim**<br>• **Parked**: details are planned with the operator first (operator, 2026-12-25)<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 2h<br>2h | farm, gate |
-| T8 | `draft` **A farm held to fewer CPUs stops runs on false CPU cost findings**<br>• CPU seconds on a farm depend on how many CPUs it gets, yet the cost baseline judges them as if they were the change's | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid |  |  |  | 4m<br>4m | gate, farm |
+| T8 | `draft` **A farm held to fewer CPUs stops runs on false CPU cost findings**<br>• CPU seconds on a farm depend on how many CPUs it gets, yet the cost baseline judges them as if they were the change's | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid |  |  |  | 5m<br>4m | gate, farm |
 
 ### Operator steps (1)
 
@@ -82,14 +82,14 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Reports read the runs of a hub anchored in a subdirectory**<br>• Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root | [`report-subdirectory-anchor`](design-report-subdirectory-anchor.md) | darn · light | landing · Finalize | neve | `A [1]` | 39m<br>39m | report, shed |
+| T1 | **Reports read the runs of a hub anchored in a subdirectory**<br>• Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root | [`report-subdirectory-anchor`](design-report-subdirectory-anchor.md) | darn · light | landing · Finalize | neve | `A [1]` | 40m<br>40m | report, shed |
 | T7 | **Run C# gates on the farm, with NuGet packages a run adds**<br>• Real C# runs in cs with every gate on Septim, adding ordinary, native and code-generating packages | [`csharp-farm-trial`](design-csharp-farm-trial.md) | darn · research | Darn-Write | neve | `A [1]` | 12m<br>12m | dotnet, farm |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **A gate call naming several .NET test projects runs them all, and a failed tier shows its error line**<br>• dotnet test takes one project, so a gate call naming two fails, and the failure report hides the MSBuild error | [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md) | darn · light | T10 |  |  | 39m<br>39m | dotnet, gate |
+| T6 | **A gate call naming several .NET test projects runs them all, and a failed tier shows its error line**<br>• dotnet test takes one project, so a gate call naming two fails, and the failure report hides the MSBuild error | [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md) | darn · light | T10 |  |  | 40m<br>40m | dotnet, gate |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
@@ -103,7 +103,7 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 2h<br>2h | report |
 
-## [P0 Root: entries under no project](project-root.md) (5)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
@@ -111,7 +111,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Give a note from a run the project of its task**<br>• A finding a run files with no project goes into the project of its task, not the root | [`run-note-default-project`](design-run-note-default-project.md) | darn · light | landing · Finalize | neve | `A [1]` | 51m<br>51m | board |
+| T4 | **Give a note from a run the project of its task**<br>• A finding a run files with no project goes into the project of its task, not the root | [`run-note-default-project`](design-run-note-default-project.md) | darn · light | landing · Finalize | neve | `A [1]` | 52m<br>52m | board |
 | T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | weaver, gate |
 
 ### Operator steps (1)
@@ -126,8 +126,9 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>2d | codex, shuttle |
 
-### Features (1)
+### Features (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F2 |  | `parked` **Clean up the sandbox repositories, best as one**<br>• **Parked**: not now (operator, 2026-12-25)<br>• Several sandbox hubs hold trials today; clean them up and merge them into one where that works | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) |  | 8m<br>8m | testkit |
+| F4 |  | **One hub supports several languages**<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  | 0m<br>0m | gate, config, farm |
