@@ -1,6 +1,6 @@
 # Operator step for farm-explicit-start, asked in question #11624
 
-`step-farm-explicit-star-2dd49603` · Note · user
+`step-farm-explicit-star-2dd49603` · Note · user · done
 
 Agent `ly:farm-explicit-start:darn` of run `farm-explicit-start` asked, in its question #11624, for a step only the operator can take.
 

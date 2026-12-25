@@ -49,22 +49,21 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Start the farm on Windows only when the operator starts it**<br>• The Windows setup script registers a logon task and a tailnet feed that both start WSL, and with it the farm, unasked | [`farm-explicit-start`](design-farm-explicit-start.md) | darn | Code-Bouncer | neve | `A [1]` | 54m<br>49m | farm |
+| T1 | **Start the farm on Windows only when the operator starts it**<br>• The Windows setup script registers a logon task and a tailnet feed that both start WSL, and with it the farm, unasked | [`farm-explicit-start`](design-farm-explicit-start.md) | darn | Code-Bouncer | neve | `A [1]` | 55m<br>49m | farm |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
 [`test-cut`](design-test-cut.md) · Age 6d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (3)
+## [P0 Root: entries under no project](project-root.md) (2)
 
 Owner `neve`
 
-### Operator steps (2)
+### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>5h | farm |
-| U2 |  | **Operator step for farm-explicit-start, asked in question #11624** | [`step-farm-explicit-star-2dd49603`](design-step-farm-explicit-star-2dd49603.md) |  | 28m<br>28m |  |
 
 ### Enhancements (1)
 
