@@ -92,6 +92,28 @@
       "routed_to": "Run-Shed",
       "reason": "child blocked → running at Finalize",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Finalize",
+      "at": "2026-12-25T20:10:10Z",
+      "started_at": "2026-12-25T20:10:10Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Finalize",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Finalize",
+      "at": "2026-12-25T20:10:53Z",
+      "started_at": "2026-12-25T20:10:53Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Finalize",
+      "machine": "neve"
     }
   ]
 }
