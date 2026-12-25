@@ -1,0 +1,17 @@
+{
+  "slug": "wsl-lan-announce",
+  "handle": "T4",
+  "title": "Find a Windows farm machine by name on the local network",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d10c34f6e3992cde1c8fd72467bb1fb161ed2b0a",
+  "landing_time": "2026-12-25T18:48:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
