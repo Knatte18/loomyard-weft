@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:38:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:39:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 project-goal
@@ -457,6 +457,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 18:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-25 18:38 board-write by operator: changed T8 stencil-mail-lists-all-names: depends_on; removed T2 edit-trailing-space
 - 12-25 18:36 board-write by operator: changed T3 run-fault-trial: depends_on; changed T8 stencil-mail-lists-all-names: depends_on; removed T7 burler-fix-halt-no-cause
 - 12-25 18:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
