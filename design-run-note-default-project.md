@@ -1,6 +1,6 @@
 # Give a note from a run the project of its task
 
-`run-note-default-project` · Task · enhancement, board · running · Drift-Verify
+`run-note-default-project` · Task · enhancement, board · running · Code-Bouncer
 
 ## Operator decision (2026-12-25)
 
