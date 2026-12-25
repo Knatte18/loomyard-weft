@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:40:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:47:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## batch-gate-lock-file-halt
+
+- 12-25 20:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-25 20:40 run-start by ly:DOBBY: started the run's first pass
+- 12-25 20:40 board-write by ly:orch: changed T1 batch-gate-lock-file-halt: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
+- 12-25 20:21 board-write by ly:triage: changed T1 batch-gate-lock-file-halt: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note batch-gate-lock-file-halt alone in internal/landingshed; bug type gives darn
 
 ## T7 dotnet-all-targets-one-project
 
@@ -14,12 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: body, brief, depends_on, title, touches; merged T2 farm-nuget-audit-offline into farm-gate-unrestored-local, because Draft offer 59d736028901: the audit fix is one setting in the same area, too small for a run of its own
 - 12-25 20:21 board-write by ly:triage: changed T4 farm-gate-unrestored-local: body, handle B2 → T4, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 dotnet-workload-check-local-gate into farm-gate-unrestored-local; merged B5 farm-build-errors-last-only into farm-gate-unrestored-local, because notes farm-gate-unrestored-local, dotnet-workload-check-local-gate and farm-build-errors-last-only bundled: their fixes share internal/gatecli (bundling rule); bug type gives darn
-
-## batch-gate-lock-file-halt
-
-- 12-25 20:40 run-start by ly:DOBBY: started the run's first pass
-- 12-25 20:40 board-write by ly:orch: changed T1 batch-gate-lock-file-halt: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
-- 12-25 20:21 board-write by ly:triage: changed T1 batch-gate-lock-file-halt: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note batch-gate-lock-file-halt alone in internal/landingshed; bug type gives darn
 
 ## csharp-runs
 
