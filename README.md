@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 07:15 UTC; every age below is as of then.
+Rendered 2026-12-25 07:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,7 +49,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 [`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (3)
+## [P0 Root: entries under no project](project-root.md) (4)
 
 Owner `neve`
 
@@ -57,7 +57,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | Darn-Write | neve |  | 8h<br>7h | heddle, orch |
+| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | Darn-Write | neve | `A [1]` | 8h<br>7h | heddle, orch |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | T3 |  |  | 0m<br>0m | pattern |
 
 ### Operator steps (1)
 
