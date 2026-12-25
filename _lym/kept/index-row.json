@@ -1,0 +1,16 @@
+{
+  "slug": "report-subdirectory-anchor",
+  "handle": "T1",
+  "title": "Reports read the runs of a hub anchored in a subdirectory",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f83775ec5fc6ac4ee3de060601a8675ab9158db5",
+  "landing_time": "2026-12-25T20:10:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
