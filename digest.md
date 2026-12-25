@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:25:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:26:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## unattended-nights
+
+- 12-25 11:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## T1 hubview-port-test-flake
 
