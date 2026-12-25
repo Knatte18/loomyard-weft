@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:36:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:44:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-new-cpu-gate-times
@@ -490,6 +490,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 10:44 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 10:35 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-new-cpu-gate-45e14ae7`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which is never a task, and its step on Septim only the operator can take, so I set a triage_skip on it and made no task.
 - 12-25 10:34 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-new-cpu-gate-45e14ae7, because the note-to-task row gives the module the line's notes
 - 12-25 10:31 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
