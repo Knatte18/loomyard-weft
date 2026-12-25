@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:27:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:27:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 csharp-run-trial-decisions
+
+- 12-25 19:27 board-write by ly:orch: removed F2 csharp-run-trial-decisions, because Its two faults are the tasks report-subdirectory-anchor and dotnet-gate-several-projects; gate.farm.peers is retired on main, so its third question falls away with the next deploy
 
 ## T4 run-note-default-project
 
