@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:57:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:57:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## csharp-farm-trial
+
+- 12-25 19:57 settle by ly:RELAY: started an answerer for question #11671 from ly:csharp-farm-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-25 19:54 run-start by ly:DOBBY: started the run's first pass
+- 12-25 19:54 board-write by ly:orch: changed T7 csharp-farm-trial: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
+- 12-25 19:54 board-write by ly:orch: created T7 csharp-farm-trial (task), because The operator asked for C# to be tested on the farm, preferably with NuGet packages (2026-12-25)
 
 ## auto-button-inherit
 
@@ -14,12 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:14 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator decided how an inherited level looks
 - 12-25 18:41 board-write by ly:orch: changed T2 auto-button-inherit: body, project none → goal-driven-projects, because the operator lets all but the study stand until tomorrow
 - 12-25 18:38 board-write by ly:orch: created T2 auto-button-inherit (task), because the operator decided on 2026-12-25 that every orch has the auto button with off, on and inherit
-
-## csharp-farm-trial
-
-- 12-25 19:54 run-start by ly:DOBBY: started the run's first pass
-- 12-25 19:54 board-write by ly:orch: changed T7 csharp-farm-trial: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
-- 12-25 19:54 board-write by ly:orch: created T7 csharp-farm-trial (task), because The operator asked for C# to be tested on the farm, preferably with NuGet packages (2026-12-25)
 
 ## U4 septim-gaming-mode-setup
 
