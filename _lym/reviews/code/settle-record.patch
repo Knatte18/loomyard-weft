@@ -1,0 +1,205 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 8c33a08ae..1fa7700f4 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -299,7 +299,7 @@ and leaves the rest of the report as it was.
+ - [peer-machines-live-trial](peer-machines-live-trial.md) — the peer link on Neve and Septim under WSL2: start, approval both ways and one tier 1 run on Septim, which passed 47 of 47 once Septim's approval named the hub, and a call after a revoke, refused for a release deploy instead.
+   Outcome: open; the own-user probe's failure on native Linux, on a WSL-only interop check and a swap check whose way forward is WSL-only, is filed (`farm-probe-wsl-only-on-wsl`); the silent hub-less re-approve and the missing version verb are not acted on.
+ - [farm-new-cpu-gate-times](farm-new-cpu-gate-times.md) — a landing gate's `tier2` on Septim's Ryzen 9 9950X3D against the 9800X3D on the same two commits, at 16 and at 32 threads: 28 and 39 % less wall time at 32, of which the step from 16 gave 6 to 9 %, two gates at once, whose failures at 32 came from a limit on file watches, and what `internal/gatecli`, the longest package, waits for.
+-  Outcome: open; WSL on Septim now has all 32 threads and a file-watch limit of 512, up from 128, and nothing has yet acted on the figures measured there.
++  Outcome: open; the hub view's two restart tests now hold their port across a restart (step 5); WSL on Septim now has all 32 threads and a file-watch limit of 512, up from 128, and nothing has yet acted on the other next steps.
+ - [farm-skips-run-b-followup-0332a0](farm-skips-run-b-followup-0332a0.md) — the first two landing gates that start the tests Septim's farm skips beside the farm run: the local tests started 84 s before the farm part ended in the second, and each gate started 48 of them against 154 before.
+   Outcome: open; nothing has yet acted on the study.
+ 
+diff --git a/docs/research/farm-new-cpu-gate-times.md b/docs/research/farm-new-cpu-gate-times.md
+index baa9331c8..923915331 100644
+--- a/docs/research/farm-new-cpu-gate-times.md
++++ b/docs/research/farm-new-cpu-gate-times.md
+@@ -6,8 +6,9 @@ commit: 4efd326e5
+ by: farm-new-cpu-gate-times, farm-32-threads-gate-times and farm-pair-watch-limit, darn writers on claude-opus-5-6
+ status: open
+ outcome: >-
+-  open; WSL on Septim now has all 32 threads and a file-watch limit of 512, up from 128,
+-  and nothing has yet acted on the figures measured there.
++  open; the hub view's two restart tests now hold their port across a restart (step 5);
++  WSL on Septim now has all 32 threads and a file-watch limit of 512, up from 128,
++  and nothing has yet acted on the other next steps.
+ ```
+ 
+ At 32 threads a lone landing gate's `tier2` is 6 to 9 % faster than at 16, and 28 to 39 % faster than on the old CPU.
+diff --git a/internal/hubview/run.go b/internal/hubview/run.go
+index a22b2c996..7fa3a67bd 100644
+--- a/internal/hubview/run.go
++++ b/internal/hubview/run.go
+@@ -80,6 +80,9 @@ type Options struct {
+ 	// Setenv sets a variable of the environment the replacement starts with;
+ 	// nil is os.Setenv.
+ 	Setenv func(key, value string) error
++	// Listen opens the server's listener, whose address is a *net.TCPAddr;
++	// nil is net.Listen.
++	Listen func(network, address string) (net.Listener, error)
+ 	// Log receives the server's log lines.
+ 	Log io.Writer
+ 	// Now is the clock the idle exit and the request stamp read.
+@@ -102,6 +105,9 @@ func Run(ctx context.Context, opts Options) error {
+ 	if opts.Setenv == nil {
+ 		opts.Setenv = os.Setenv
+ 	}
++	if opts.Listen == nil {
++		opts.Listen = net.Listen
++	}
+ 	if err := os.MkdirAll(opts.Paths.Dir, stateDirPerm); err != nil {
+ 		return fmt.Errorf("create the hub view state directory: %w", err)
+ 	}
+@@ -253,7 +259,7 @@ func listenForMode(opts Options, previous State, starting *State) (net.Listener,
+ 			wanted = previous.DevPort
+ 		}
+ 	}
+-	listener, err := listenLoopback(wanted, excluded)
++	listener, err := listenLoopback(opts.Listen, wanted, excluded)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -269,11 +275,13 @@ func listenForMode(opts Options, previous State, starting *State) (net.Listener,
+ 	return listener, nil
+ }
+ 
+-// listenLoopback listens on the loopback port previous when it is free and not excluded.
+-// Otherwise it listens on a free port that is not excluded.
+-func listenLoopback(previous int, excluded []int) (net.Listener, error) {
++// listenLoopback returns a listener that listen opened on the loopback port previous when it is free and not excluded.
++// Otherwise the listener is on a free port that is not excluded.
++func listenLoopback(
++	listen func(network, address string) (net.Listener, error), previous int, excluded []int,
++) (net.Listener, error) {
+ 	if previous != 0 && !slices.Contains(excluded, previous) {
+-		if listener, err := net.Listen("tcp", net.JoinHostPort(loopbackHost, strconv.Itoa(previous))); err == nil {
++		if listener, err := listen("tcp", net.JoinHostPort(loopbackHost, strconv.Itoa(previous))); err == nil {
+ 			return listener, nil
+ 		}
+ 	}
+@@ -285,7 +293,7 @@ func listenLoopback(previous int, excluded []int) (net.Listener, error) {
+ 		}
+ 	}()
+ 	for {
+-		listener, err := net.Listen("tcp", net.JoinHostPort(loopbackHost, "0"))
++		listener, err := listen("tcp", net.JoinHostPort(loopbackHost, "0"))
+ 		if err != nil {
+ 			return nil, fmt.Errorf("listen on the loopback address: %w", err)
+ 		}
+diff --git a/internal/hubview/run_test.go b/internal/hubview/run_test.go
+index d2aa33361..a747f9b61 100644
+--- a/internal/hubview/run_test.go
++++ b/internal/hubview/run_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"strconv"
+ 	"strings"
+ 	"sync"
++	"sync/atomic"
+ 	"testing"
+ 	"time"
+ 
+@@ -86,6 +87,69 @@ func (c *fakeClock) wake(timer fakeTimer, d time.Duration) {
+ 	timer.fire <- now
+ }
+ 
++// heldPorts opens loopback listeners whose ports stay bound until the test ends,
++// so that no other process can take one between two servers.
++// A port is free to the servers again once the listener on it is closed.
++// It serves one server at a time.
++type heldPorts struct {
++	listeners map[string]*heldListener
++}
++
++// newHeldPorts returns a heldPorts with no port bound, which lets go of its ports after the servers t starts later end.
++func newHeldPorts(t *testing.T) *heldPorts {
++	t.Helper()
++	ports := &heldPorts{listeners: map[string]*heldListener{}}
++	t.Cleanup(func() {
++		for _, listener := range ports.listeners {
++			_ = listener.TCPListener.Close()
++		}
++	})
++	return ports
++}
++
++// Listen opens a listener as net.Listen does, and takes a port it holds as free once its last listener is closed.
++func (p *heldPorts) Listen(network, address string) (net.Listener, error) {
++	if last, held := p.listeners[address]; held {
++		if !last.closed.Load() {
++			return nil, fmt.Errorf("listen on %s: a server still listens there", address)
++		}
++		if err := last.SetDeadline(time.Time{}); err != nil {
++			return nil, err
++		}
++		next := &heldListener{TCPListener: last.TCPListener}
++		p.listeners[address] = next
++		return next, nil
++	}
++	bound, err := net.Listen(network, address)
++	if err != nil {
++		return nil, err
++	}
++	listener := &heldListener{TCPListener: bound.(*net.TCPListener)}
++	p.listeners[bound.Addr().String()] = listener
++	return listener, nil
++}
++
++// heldListener is a listener whose Close ends its Accept calls and leaves the port bound.
++type heldListener struct {
++	*net.TCPListener
++	closed atomic.Bool
++}
++
++// Accept implements net.Listener.
++func (l *heldListener) Accept() (net.Conn, error) {
++	conn, err := l.TCPListener.Accept()
++	if err != nil && l.closed.Load() {
++		return nil, net.ErrClosed
++	}
++	return conn, err
++}
++
++// Close implements net.Listener.
++func (l *heldListener) Close() error {
++	l.closed.Store(true)
++	return l.SetDeadline(time.Unix(1, 0))
++}
++
+ // runOptions returns the options of a server over a temporary state directory that accepts every hub.
+ func runOptions(t *testing.T, clock *fakeClock) hubview.Options {
+ 	t.Helper()
+@@ -291,6 +355,7 @@ func TestRun(t *testing.T) {
+ 		clock := newFakeClock()
+ 		opts := runOptions(t, clock)
+ 		opts.DevDir = t.TempDir()
++		opts.Listen = newHeldPorts(t).Listen
+ 		paths := opts.Paths
+ 
+ 		free, err := net.Listen("tcp", "127.0.0.1:0")
+@@ -340,7 +405,7 @@ func TestRun(t *testing.T) {
+ 		}
+ 
+ 		again := runOptionsOver(t, clock, paths)
+-		again.DevDir, again.KeepIdentity = opts.DevDir, true
++		again.DevDir, again.KeepIdentity, again.Listen = opts.DevDir, true, opts.Listen
+ 		startRun(t, again)
+ 		clock.next(t)
+ 		got := readState(t, paths)
+@@ -354,6 +419,7 @@ func TestRun(t *testing.T) {
+ 		clock := newFakeClock()
+ 		opts := runOptions(t, clock)
+ 		paths := opts.Paths
++		opts.Listen = newHeldPorts(t).Listen
+ 		var environment []string
+ 		opts.Setenv = func(key, value string) error {
+ 			environment = append(environment, key+"="+value)
+@@ -396,7 +462,7 @@ func TestRun(t *testing.T) {
+ 		}
+ 
+ 		again := runOptionsOver(t, clock, paths)
+-		again.KeepIdentity = true
++		again.KeepIdentity, again.Listen = true, opts.Listen
+ 		again.ListHubs = func([]string) []hubview.Hub {
+ 			return []hubview.Hub{{Shortname: "aa", Path: "/hubs/aa", ReadRuns: func() ([]hubview.HubRun, error) {
+ 				return []hubview.HubRun{{Slug: "alpha", State: runfsm.Halted, Row: "Plan", Halt: &hubview.Halt{
