@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:59:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:59:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## F2 sandbox-repos-merge
-
-- 12-25 19:59 board-write by ly:orch: created F2 sandbox-repos-merge (note), because The operator asked for the note and for it to be parked
 
 ## csharp-farm-trial
 
+- 12-25 19:59 settle by ly:RELAY: relayed ly:orch's answer to question #11671 to ly:csharp-farm-trial:darn, because the orch answered the forward of the question
 - 12-25 19:58 settle by ly:RELAY: handed question #11671 on to ly:orch, because the answerer escalated: The question asks the orch to run a verb that changes a hub, which the answerer may not run and no record entry can answer in words (cases: a view across runs, and doubt). Please run, from /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp/dotnet: lym fabric add farm-trial-scratch, then tell ly:csharp-farm-trial:darn when it is there. The run's record grants the worktree: under "## The trial", the writer "may write that hub's config and board, release tasks there and make a throwaway worktree there with `lym fabric add`." The asker reports that the verb refuses a task session there and names the orch as the one to run it. The hub /home/knatte/Code/lym-csharp-LYMHUB holds no farm-trial-scratch worktree when this was written. The asker says it will change files there, never commit, and ask for removal when the trial is done, and that it releases the four package tasks in cs meanwhile.
 - 12-25 19:58 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 19:57 settle by ly:RELAY: started an answerer for question #11671 from ly:csharp-farm-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 19:54 run-start by ly:DOBBY: started the run's first pass
 - 12-25 19:54 board-write by ly:orch: changed T7 csharp-farm-trial: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
 - 12-25 19:54 board-write by ly:orch: created T7 csharp-farm-trial (task), because The operator asked for C# to be tested on the farm, preferably with NuGet packages (2026-12-25)
+
+## F2 sandbox-repos-merge
+
+- 12-25 19:59 board-write by ly:orch: created F2 sandbox-repos-merge (note), because The operator asked for the note and for it to be parked
 
 ## auto-button-inherit
 
