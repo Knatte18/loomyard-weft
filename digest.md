@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:21:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:21:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 csharp-run-trial
+## csharp-run-trial
 
+- 12-25 18:21 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:21 board-write by ly:orch: changed T6 csharp-run-trial: released, status draft → none, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 18:21 board-write by ly:orch: changed T6 csharp-run-trial: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 17:51 board-write by ly:orch: changed T6 csharp-run-trial: touches, because name the report file, so it does not overlap other studies
