@@ -1,0 +1,16 @@
+{
+  "slug": "pattern-code-mismatch",
+  "handle": "T1",
+  "title": "Settle the 18 places where the code seems to break a pattern rule",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4efd326e5cb579dc2f7dcda526f035492a9c8fab",
+  "landing_time": "2026-12-25T08:22:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
