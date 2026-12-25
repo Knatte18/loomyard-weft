@@ -22,11 +22,13 @@ The case: a laptop outside the tailnet, on one local network with the farm machi
 - On the laptop, `lym peer join <user>@<machine>` links to the Windows machine by name, as it does to a Linux machine.
 - After that one join the two find each other by themselves on any shared network, also at a new address.
 - `lym peer list` on the Windows machine shows the machines heard on its local network.
+- Nothing starts WSL or the farm unasked: the operator turns the farm on and off by hand (2026-12-25).
 
 ## Idea
 
 Let the Windows side announce and listen for WSL.
-The Windows setup script already registers `lym tailnet feed`, a task that hands WSL the tailnet status each minute, and points the SSH port at WSL.
+On a farm machine the setup script makes `farm.ps1`, whose feed hands WSL the tailnet status each minute while the farm window is open, and points the SSH port at WSL.
+On a machine that only sends, the task `lym tailnet feed` hands it over while the distribution runs.
 The announcement must carry the port and the host key that a login through that port meets.
 It must show nothing beyond what `lymnet/peerservice/multicast.go` announces today, and hearing one must still link nothing.
 
