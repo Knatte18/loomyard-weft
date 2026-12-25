@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-24 23:43 UTC; every age below is as of then.
+Rendered 2026-12-25 06:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -14,11 +14,11 @@ As read on `neve`.
 | Hub setting | Value |
 | --- | --- |
 | Gate slots | `2` |
-| Farm | **farm** |
+| Farm | **off** |
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 5d 20h left, until Dec 30 19:48 UTC; `B [2]` 3d 9h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 5d 13h left, until Dec 30 19:48 UTC; `B [2]` 3d 2h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -31,11 +31,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 10h<br>1h | farm |
+| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 17h<br>8h | farm |
 
 ## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (2)
 
-[`comment-rewrite`](design-comment-rewrite.md) · Age 8h · Owner `neve`
+[`comment-rewrite`](design-comment-rewrite.md) · Age 15h · Owner `neve`
 
 Six comment parts and two doc parts; one run at a time on each account
 
@@ -43,13 +43,13 @@ Six comment parts and two doc parts; one run at a time on each account
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | landing · Finalize | neve | `A [1]` | 9h<br>25m | docs |
+| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | landing · Finalize | neve | `A [1]` | 16h<br>7h | docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light | T7 |  |  | 30m<br>2m | docs |
+| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light | T7 |  |  | 7h<br>7h | docs |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -69,13 +69,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | Darn-Write | neve |  | 0m<br>0m | dobby, config, arbiter |
+| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | Drift-Verify | neve | `A [1]` | 7h<br>7h | dobby, config, arbiter |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | T7<br>T2<br>T1 |  |  | 1h<br>0m | heddle, orch |
+| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | T7<br>T2<br>T1 |  |  | 8h<br>7h | heddle, orch |
 
 ### Operator steps (1)
 
