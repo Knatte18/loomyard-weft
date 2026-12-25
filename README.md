@@ -69,7 +69,7 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver | Preflight | neve |  | 32m<br>2m | dotnet |
+| T6 | **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver | Record-Write | neve |  | 32m<br>2m | dotnet |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
@@ -104,7 +104,7 @@ Owner `neve`
 | B5 |  | **Weave plan-level verify stop names no failing test and no other cause** | [`weave-verify-stop-no-cause`](design-weave-verify-stop-no-cause.md) |  | 1m<br>1m | weaver |
 | B6 |  | **Farm build mismatch or listener drain fails the gate instead of falling back to another host** | [`farm-build-mismatch-fails-gate`](design-farm-build-mismatch-fails-gate.md) |  | 1m<br>1m | farm, gate |
 | B7 |  | **Gate report does not list the files a cold fixer changed**<br>• The cold fixer started on a farm refusal is fixed by 2952f3fa8. Left: the report names only fixer edits that conflict with card work, so other edits show only in the fixer reply, which can say nothing changed. | [`cold-fixer-edits-unreported`](design-cold-fixer-edits-unreported.md) |  | 1m<br>1m | gate |
-| B8 |  | **Farm gate reports a Go compiler panic on a peer as a failure of the change** | [`farm-compiler-panic-fails-gate`](design-farm-compiler-panic-fails-gate.md) |  | 0m<br>0m | farm, gate |
+| B8 |  | **Farm gate reports a Go compiler panic on a peer as a failure of the change** | [`farm-compiler-panic-fails-gate`](design-farm-compiler-panic-fails-gate.md) |  | 1m<br>1m | farm, gate |
 
 ### Enhancements (4)
 
