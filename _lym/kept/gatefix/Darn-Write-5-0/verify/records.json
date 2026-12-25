@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "0462e8ab484995ce0f0e9f73e1a79697",
+    "sessionId": "aaeb6d7d-dfc6-437d-86bb-94b9ea90d533",
+    "engine": "claude",
+    "spawnedAt": "2026-12-25T18:28:27Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/burler-fix-halt-no-cause/.lym/shuttle/f3bc59c0047d29978604f7b75dea564a",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/burler-fix-halt-no-cause/.lym/shuttle/f3bc59c0047d29978604f7b75dea564a/events.jsonl",
+    "eventsOffset": 2212,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/burler-fix-halt-no-cause/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/burler-fix-halt-no-cause/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-25T18:29:32Z",
+    "verdict": "passed"
+  }
+]
