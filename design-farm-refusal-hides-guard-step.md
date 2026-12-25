@@ -1,6 +1,6 @@
 # Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic
 
-`farm-refusal-hides-guard-step` · Task · bug, gate, farm · starting · Seed-IDE
+`farm-refusal-hides-guard-step` · Task · bug, gate, farm · starting · Open-IDE
 
 Six gate faults, all in `lym gate test` and its farm placement.
 
