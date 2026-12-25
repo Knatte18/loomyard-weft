@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:06:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:06:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-explicit-start
+
+- 12-25 17:06 settle by ly:RELAY: relayed ly:orch's answer to question #11624 to ly:farm-explicit-start:darn, because the orch answered the forward of the question
+- 12-25 16:42 settle by ly:RELAY: handed question #11624 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: turning the farm on at Septim by hand. The board entry farm-explicit-start states, under "Operator decision (2026-12-25)", that "The operator turns the farm on a Windows machine on by hand." The records name no other way to give the verify run a gate host, so settling the gate host another way is a choice for the orch or the operator. The asker waits for a reply once lym gate status shows a farm that takes runs, then hands off. The asker reports the change committed as 3461c36, lints clean and the change description valid, and only the verify run lacks a verdict.
+- 12-25 16:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-25 16:42 settle by ly:RELAY: filed the user note step-farm-explicit-star-2dd49603 for farm-explicit-start, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-25 16:42 settle by ly:RELAY: started an answerer for question #11624 from ly:farm-explicit-start:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-25 16:33 run-start by ly:DOBBY: started the run's first pass
+- 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: released, status draft → none, because Draft offer of unattended-nights: read the entry, no operator hold, and the operator chose the design on 2026-12-25
+- 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: touches, because Name the paths of the Windows setup script and its doc before the release
+- 12-25 16:21 board-write by ly:orch: changed T1 farm-explicit-start: body, because The operator chose one script that turns WSL and the farm on and off, now in place on Septim by hand
+- 12-25 16:16 board-write by ly:orch: created T1 farm-explicit-start (task), because The operator wants to start the farm on Septim by hand only
 
 ## U3 septim-farm-on-for-t1
 
@@ -12,18 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 step-farm-explicit-star-2dd49603
 
 - 12-25 16:43 board-write by ly:triage: changed U2 step-farm-explicit-star-2dd49603: triage_skip, because note step-farm-explicit-star-2dd49603 is type user, which lym board entry-types never makes a task, and it waits on a manual operator step
-
-## farm-explicit-start
-
-- 12-25 16:42 settle by ly:RELAY: handed question #11624 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: turning the farm on at Septim by hand. The board entry farm-explicit-start states, under "Operator decision (2026-12-25)", that "The operator turns the farm on a Windows machine on by hand." The records name no other way to give the verify run a gate host, so settling the gate host another way is a choice for the orch or the operator. The asker waits for a reply once lym gate status shows a farm that takes runs, then hands off. The asker reports the change committed as 3461c36, lints clean and the change description valid, and only the verify run lacks a verdict.
-- 12-25 16:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 16:42 settle by ly:RELAY: filed the user note step-farm-explicit-star-2dd49603 for farm-explicit-start, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-25 16:42 settle by ly:RELAY: started an answerer for question #11624 from ly:farm-explicit-start:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 16:33 run-start by ly:DOBBY: started the run's first pass
-- 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: released, status draft → none, because Draft offer of unattended-nights: read the entry, no operator hold, and the operator chose the design on 2026-12-25
-- 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: touches, because Name the paths of the Windows setup script and its doc before the release
-- 12-25 16:21 board-write by ly:orch: changed T1 farm-explicit-start: body, because The operator chose one script that turns WSL and the farm on and off, now in place on Septim by hand
-- 12-25 16:16 board-write by ly:orch: created T1 farm-explicit-start (task), because The operator wants to start the farm on Septim by hand only
 
 ## unattended-nights
 
