@@ -2,8 +2,6 @@
 
 `project-goal` · Note · feature
 
-Depends on: [`goal-driven-research`](design-goal-driven-research.md)
-
 ## Operator decision (2026-12-25)
 
 This is a note: the operator plans it with the orch once the study is in, and much is still to be found out.

@@ -2,8 +2,6 @@
 
 `goal-driven-research-decisions` · Note · feature, orch, workspaces
 
-Depends on: [`goal-driven-research`](design-goal-driven-research.md)
-
 The study is in `docs/research/goal-driven-research.md`.
 It finds that lym has the middle of goal-driven work, and lacks a goal with checks, a judge of the whole project, a way to try the built program and a total limit.
 
