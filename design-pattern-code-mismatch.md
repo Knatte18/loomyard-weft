@@ -1,6 +1,6 @@
 # Settle the 18 places where the code seems to break a pattern rule
 
-`pattern-code-mismatch` · Task · enhancement, pattern · running · Code-Burler-Fix
+`pattern-code-mismatch` · Task · enhancement, pattern · running · Code-Bouncer
 
 Depends on: [`auto-mode-names`](design-auto-mode-names.md)
 
