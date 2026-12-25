@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:27:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:28:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## weave-batch-gate-parent-merge
+
+- 12-25 19:28 run-start by ly:DOBBY: started the run's first pass
+- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: released, status draft → none, because triage release of the weaver bundle
+- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: depends_on, because the listed waits of weave-batch-gate-parent-merge on the tasks from the gate notes, now one bundle
+- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: body, handle E4 → T10, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B5 weave-verify-stop-no-cause into weave-batch-gate-parent-merge, because triage bundle of the two weaver notes, whose fixes share weaverengine: darn solid
 
 ## F2 csharp-run-trial-decisions
 
@@ -94,12 +101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:25 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: released, status draft → none, because triage release of the darn task from stencil-mail-lists-all-names
 - 12-25 18:25 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: depends_on, because the listed waits of stencil-mail-lists-all-names on the tasks from edit-trailing-space and burler-fix-halt-no-cause
 - 12-25 18:24 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of stencil-mail-lists-all-names: a lone enhancement note becomes a darn light task
-
-## T10 weave-batch-gate-parent-merge
-
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: released, status draft → none, because triage release of the weaver bundle
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: depends_on, because the listed waits of weave-batch-gate-parent-merge on the tasks from the gate notes, now one bundle
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: body, handle E4 → T10, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B5 weave-verify-stop-no-cause into weave-batch-gate-parent-merge, because triage bundle of the two weaver notes, whose fixes share weaverengine: darn solid
 
 ## T7 burler-fix-halt-no-cause
 
