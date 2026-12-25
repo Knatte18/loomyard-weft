@@ -1,35 +1,26 @@
-# Send a count, not every name, when a run's stencils changed
+# Send stencil change counts, not every name, to the parent orch
 
-After an update of lym during a long run, the run's parent orch got a mail that named every stencil changed since the run started, often more than 50.
-The mail asked for nothing, and the list filled the orch's context and the operator's pane.
+A start or resume that puts a driver to work compares the run's stencil pins with the installed board copies.
+The notice this sent to the parent orch named every changed stencil, more than 50 names after a lym update.
 
-The mail is now one short line that names no stencil:
-
-```
-loom <slug>: stencils changed since the run started: 12, by hand: 1; list them with "lym stencil changed <slug>"
-```
-
-It is sent only when at least one of the stencils was edited or removed by hand.
-Changes that come from a lym update alone send no mail.
-
-The new command `lym stencil changed <slug>` prints the list on demand, from any worktree of the hub.
-Each entry has `by_hand`, which is false for a copy lym wrote itself.
+- The notice is now one line with the run's slug, the number of changed stencils, how many were changed by hand,
+  and the command that lists them.
+- No notice is sent when none was changed by hand, as after a lym update alone.
+  The change is logged at Info, and the `start` or `resume` envelope still lists the names under `stencils_changed`.
+- New verb `lym stencil changed <slug>` lists the stencils changed since that worktree's run started,
+  each with a `by_hand` flag.
+  It fails when the worktree is not on this machine or the run recorded no stencils at its start.
 
 Closes #546
 
-## Design
+## Design notes
 
-- A changed copy counts as written by lym when its body matches the hash in its own stamp.
-  `stencilstore.ChangedPins` now returns this beside each name.
-- The command compares the hashes the run recorded at its start with the installed copies, so a run already in flight can be listed too.
-  Nothing new is written to the run's records.
-- The `stencils_changed` field that `lym loom start` and `lym loom resume` print is unchanged.
-  It still lists every name, also after an update that sends no mail.
+A copy counts as changed by hand when it is missing, or when its body no longer matches its own stamp.
+Every copy the stencil store writes matches its stamp, so a `lym stencil sync` does not count as a hand change,
+and neither does an edit back to the shipped default.
 
-## Tests
-
-There is no new test function or test file.
-The existing tables for the notice and for `ChangedPins` have new rows, and the stencil command's hub scenario now also runs `changed`.
+`ChangedPins` in `internal/stencilstore` now returns `ChangedPin` values that carry this flag.
+`stencilcli` now imports `internal/shedrun` to read the run's pins, and `pattern/PATTERN-cli-cobra.md` records that.
 
 ## Merge danger
 
