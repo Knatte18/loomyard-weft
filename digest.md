@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:22:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:22:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 intake-start-cut-off
+
+- 12-25 18:22 board-write by ly:orch: created B1 intake-start-cut-off (note), because found when the operator stopped the call; worked around by hand
 
 ## wsl-lan-announce
 
