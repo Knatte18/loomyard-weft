@@ -61,6 +61,12 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 Real tasks in the sandbox hub cs, then a fix for each fault they show
 
+## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (0)
+
+[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 0m · Owner `neve`
+
+The operator clicks through it once; the orch turns the list into a few tasks
+
 ## [P0 Root: entries under no project](project-root.md) (2)
 
 Owner `neve`

@@ -1,0 +1,26 @@
+# P6 Make the hub view a page the operator uses daily
+
+Rendered 2026-12-25 17:51 UTC; every age below is as of then.
+Under: [Board](README.md).
+
+[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 0m · Owner `neve`
+
+The operator clicks through it once; the orch turns the list into a few tasks
+
+## Aim
+
+The hub view, `lym view open`, becomes a page the operator uses daily.
+`docs/hub-view.md` describes it as built.
+
+## State (2026-12-25)
+
+- The operator has hardly used it.
+- The Board and Costs layouts have never been opened in a browser, and opening the Runs layout in one stands as a check to do by hand.
+
+## Plan
+
+`hub-view-walkthrough` gives the operator's own list of what is wrong or missing.
+The orch gathers that list in a few tasks of this project.
+
+Tasks are grouped by dependency layer and notes by type.
+An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
