@@ -1,0 +1,624 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 30426443d..db5c03877 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -13,7 +13,7 @@
+ 
+ ## Paths and geometry
+ 
+-- `PATTERN-cwd-resolution` — Resolving a cwd, worktree root or anchor: only `lymcwd`, from the weft-root `.lym-anchor` only `fabricengine` writes or git-reads; engines take absolute paths; hub containers and workspace files hub-reachable only. (test) — [background](pattern/PATTERN-cwd-resolution.md)
++- `PATTERN-cwd-resolution` — Resolving a cwd, worktree root or anchor: only `lymcwd`, from the weft-root `.lym-anchor` only `fabricengine` writes or git-reads; engines take absolute paths, bar the three the background names; hub containers and workspace files hub-reachable only. (test) — [background](pattern/PATTERN-cwd-resolution.md)
+ - `PATTERN-lym-files` — Placing a file, temp dir, lock or link: tracked in `_lym`, cache in `.lym`, machine-wide or session-unreachable state in the user state dir; names only in `lymdirs`; temp, locks, links via `lymtemp`, `lock`, `fslink`. (test) — [background](pattern/PATTERN-lym-files.md)
+ - `PATTERN-leaf-packages` — Importing into a leaf package: only closed import set; `fabriccore` and `fabriclayout` run no git and do no I/O. — [background](pattern/PATTERN-leaf-packages.md)
+ 
+diff --git a/cmd/lym/configstrictness_test.go b/cmd/lym/configstrictness_test.go
+index dd052ec0f..dd6801a31 100644
+--- a/cmd/lym/configstrictness_test.go
++++ b/cmd/lym/configstrictness_test.go
+@@ -20,6 +20,7 @@ import (
+ // an absent _lym/ directory or absent config file resolves the caller's embedded template instead of erroring.
+ // See `PATTERN-config-layers` for the membership rule:
+ // a module belongs here when it has, or is slated to have, a standalone entry point.
++// It also belongs here when a hub with no base file for it must still load.
+ var configStrictnessDegradingSet = map[string]bool{
+ 	"internal/shuttleengine":              true,
+ 	"internal/shuttleengine/claudeengine": true,
+@@ -50,7 +51,9 @@ var configStrictnessDegradingSet = map[string]bool{
+ // That is the strict loading policy:
+ // an absent _lym/ directory or absent config file is an error.
+ // See `PATTERN-config-layers`:
+-// a module stays here when it only ever runs inside a hub, where an absent config means the hub is broken.
++// a module belongs here when no reason to degrade holds for it, since an absent config then means the hub is broken.
++// Two packages load strictly for one purpose each:
++// configcli validates a hub-wide module's file before committing it, and configreg answers a recipe row's setting.
+ var configStrictnessStrictSet = map[string]bool{
+ 	"internal/fabricengine":  true,
+ 	"internal/boardengine":   true,
+diff --git a/cmd/lym/destructiveguard_test.go b/cmd/lym/destructiveguard_test.go
+index f0ffe81e1..bd3546ad9 100644
+--- a/cmd/lym/destructiveguard_test.go
++++ b/cmd/lym/destructiveguard_test.go
+@@ -1,5 +1,5 @@
+ // destructiveguard_test.go guards internal/fabricengine against destructive primitive calls outside destroy.go.
+-// destroy.go is the one file the Fabric Destruction Chokepoint Invariant permits to perform one.
++// The Fabric Destruction Chokepoint Invariant permits one there alone, bar the audited calls of the exempted files.
+ // It enforces `PATTERN-fabric-boundary`.
+ //
+ // The guard scans the module-relative packages it lists for raw-substring banned tokens.
+diff --git a/cmd/lym/farmroute_enforcement_test.go b/cmd/lym/farmroute_enforcement_test.go
+index 83208ab26..9e623a33b 100644
+--- a/cmd/lym/farmroute_enforcement_test.go
++++ b/cmd/lym/farmroute_enforcement_test.go
+@@ -24,6 +24,7 @@ import (
+ // It holds the protocol's spellings of the JUnit results format and the gate process variable to lym's own.
+ //
+ //lym:guard
++//lym:only darn-guards finalize
+ func TestFarmRunRoute(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/cmd/lym/networkmodule_test.go b/cmd/lym/networkmodule_test.go
+index 6e273d430..405c9528b 100644
+--- a/cmd/lym/networkmodule_test.go
++++ b/cmd/lym/networkmodule_test.go
+@@ -138,6 +138,7 @@ func staleLayerFailures(holdsGo map[string]bool) []string {
+ }
+ 
+ //lym:guard
++//lym:watch lymnet/*.go lymnet/*/*.go lymnet/*/*/*.go lymnet/*/*/*/*.go lymnet/*/*/*/*/*.go internal/testkit/scankit/*.go
+ func TestNetworkModule_ImportsKeepTheModuleAndItsLayersApart(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/contracts/recipes/arras-recipe.yaml b/contracts/recipes/arras-recipe.yaml
+index 28f803eb4..4b8378700 100644
+--- a/contracts/recipes/arras-recipe.yaml
++++ b/contracts/recipes/arras-recipe.yaml
+@@ -35,8 +35,8 @@
+ # These PRODUCER rows also carry no on_stuck -- Record-Seed, Ahead-Check, Ahead-Await, Drift-Baseline, Parts-Write, Parts-Plan-Write,
+ # Plan-Write, Dependency-Await, Drift-Await, Drift-Expect, Weave, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
+ # as a gate's does.
+-# PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+-# board field and the origin, which the row decides in its own call.
++# PR-Review carries no entry_gate either: whether it opens a pull request follows beam.pull_request,
++# GitHub's rules for the parent branch and the origin, which the row reads in its own call.
+ # A gated writer row's exhausted gate halts the run for a human rather than bouncing to a fresh
+ # writer, deliberately: after three in-session re-prompts with the findings already in hand,
+ # a cold respawn that knows nothing about the complaint is strictly worse than stopping and telling
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 0ac234f3d..ef557c09b 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -27,8 +27,8 @@
+ # halts the run with the fix route and the parent's amendment in its reason.
+ # No compare sees a Finalize merge and its fixer.
+ # PR-Review carries no on_stuck because its Stuck halts the run, and no on_reroute, since its session fixes findings in place.
+-# PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+-# board field and the origin, which the row decides in its own call.
++# PR-Review carries no entry_gate either: whether it opens a pull request follows beam.pull_request,
++# GitHub's rules for the parent branch and the origin, which the row reads in its own call.
+ #
+ # Code-Bouncer, Code-Burler-Review and Code-Burler-Fix are the Code-Review perch, the same perch
+ # loom's recipe runs, with the same row names, segment, run_subdir, role_prefix, rubric and
+diff --git a/contracts/recipes/hardener-recipe.yaml b/contracts/recipes/hardener-recipe.yaml
+index 3187c3c92..f317205c0 100644
+--- a/contracts/recipes/hardener-recipe.yaml
++++ b/contracts/recipes/hardener-recipe.yaml
+@@ -25,7 +25,8 @@
+ # so a human is the only thing that can fix them.
+ # Record-Write and Describe carry none either, and a Stuck of one halts the run for the parent.
+ # PR-Review carries no on_stuck because its Stuck halts the run, and no entry_gate:
+-# whether it opens a pull request reads the parent's anchor, a board field and the origin, which the row decides in its own call.
++# whether it opens a pull request follows beam.pull_request, GitHub's rules for the parent branch and the origin,
++# which the row reads in its own call.
+ # Finalize declares no on_reroute: it settles a fixer change in place and never sends the run back to the ring.
+ 
+ version: 1
+diff --git a/contracts/recipes/sampler-recipe.yaml b/contracts/recipes/sampler-recipe.yaml
+index 7d6d22d7a..40747bd34 100644
+--- a/contracts/recipes/sampler-recipe.yaml
++++ b/contracts/recipes/sampler-recipe.yaml
+@@ -45,8 +45,8 @@
+ # with the ways forward in its reason.
+ # PR-Review carries no on_stuck because its Stuck halts the run, and no on_reroute, since its session fixes findings in place.
+ # Code-Bouncer keeps its sampler.code_review entry gate, so with the review off the verb answers fix-here.
+-# PR-Review's entry_gate is sampler.land alone: whether it opens a pull request reads the parent's anchor, a
+-# board field and the origin, which the row decides in its own call.
++# PR-Review's entry_gate is sampler.land alone: whether it opens a pull request follows beam.pull_request,
++# GitHub's rules for the parent branch and the origin, which the row reads in its own call.
+ #
+ # Finalize declares no on_reroute: it settles a fixer change in place, through its own fix review
+ # and the fixer, and never sends the run back to the perch.
+diff --git a/internal/actioncli/cli.go b/internal/actioncli/cli.go
+index 6777d7af0..79a424c6e 100644
+--- a/internal/actioncli/cli.go
++++ b/internal/actioncli/cli.go
+@@ -11,7 +11,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+-	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+@@ -84,15 +83,10 @@ func runRunner(ctx context.Context, out io.Writer, slug, runID string) int {
+ 	if err != nil {
+ 		return output.Err(out, err.Error()+runnerWayForward)
+ 	}
+-	processes, record := fabriclayout.RunProcDir(prime.HubPath), runproc.SelfRecord(runproc.RoleActionRunner)
+-	if err := runproc.Register(processes, runproc.HubOwner, record); err != nil {
++	record := runproc.SelfRecord(runproc.RoleActionRunner)
++	if err := runproc.Register(fabriclayout.RunProcDir(prime.HubPath), runproc.HubOwner, record); err != nil {
+ 		return output.Err(out, err.Error()+runnerWayForward)
+ 	}
+-	defer func() {
+-		if err := runproc.Remove(processes, runproc.HubOwner, record); err != nil {
+-			logger.Warn("actioncli: the runner's process record was not removed", "action", slug, "error", err)
+-		}
+-	}()
+ 	leaveStarterScope(slug)
+ 	if err := hubRunner(prime, slug, runID).Execute(ctx); err != nil {
+ 		return output.Err(out, err.Error()+runnerWayForward)
+diff --git a/internal/burlerengine/doc.go b/internal/burlerengine/doc.go
+index 7f528a876..094fffa44 100644
+--- a/internal/burlerengine/doc.go
++++ b/internal/burlerengine/doc.go
+@@ -9,7 +9,7 @@
+ // Told-geometry tier: burlerengine is a producer.
+ // It is told the absolute paths it operates on through its Geometry struct (WorktreeRoot, AnchorPath).
+ // It derives none of its own and requires none of the three resolution tiers, so it runs outside a git repository.
+-// internal/hubgeom (hub mode) and internal/standalonegeom (told mode) are Geometry's only constructors.
++// A run's Geometry is built only by internal/hubgeom (hub mode) and internal/standalonegeom (told mode).
+ // It must not import internal/lymcwd, since it derives no path of its own;
+ // this is a review obligation, not machine-enforced.
+ // See PATTERN-cwd-resolution.
+diff --git a/internal/burlerengine/roundcheck.go b/internal/burlerengine/roundcheck.go
+index 852b0c3a1..ee0921995 100644
+--- a/internal/burlerengine/roundcheck.go
++++ b/internal/burlerengine/roundcheck.go
+@@ -11,8 +11,6 @@ import (
+ 	"slices"
+ 	"strings"
+ 
+-	"gopkg.in/yaml.v3"
+-
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+@@ -107,20 +105,12 @@ func roundRefusal(problem, rewrite string) error {
+ // A new `origin: parent` finding is exempt from the BLOCKING and changed-file rules.
+ // It is exempt only when its parent_ids are all ids of the round's parent report.
+ func CheckReviewRound(content []byte, ctx *RoundContext) error {
+-	_, findings, err := ParseReview(content)
++	parsed, err := parseReviewHeader(content)
+ 	if err != nil {
+ 		return err
+ 	}
+-	header, _, err := splitFrontmatter(content)
+-	if err != nil {
+-		return err
+-	}
+-	var parsed reviewHeader
+-	if err := yaml.Unmarshal([]byte(header), &parsed); err != nil {
+-		return fmt.Errorf("burler: review file frontmatter is not valid YAML: %w", err)
+-	}
+ 	if ctx == nil {
+-		return checkNoRoundContext(parsed.Prior, findings)
++		return checkNoRoundContext(parsed.Prior, parsed.Findings)
+ 	}
+ 
+ 	check := roundCheck{ctx: ctx, earlier: make(map[string]PriorFinding, len(ctx.Prior))}
+@@ -130,10 +120,10 @@ func CheckReviewRound(content []byte, ctx *RoundContext) error {
+ 	if err := check.priorEntries(parsed.Prior); err != nil {
+ 		return err
+ 	}
+-	if err := check.carries(findings); err != nil {
++	if err := check.carries(parsed.Findings); err != nil {
+ 		return err
+ 	}
+-	return check.newFindings(findings)
++	return check.newFindings(parsed.Findings)
+ }
+ 
+ // checkNoRoundContext refuses a review that answers earlier findings in a round that has none.
+diff --git a/internal/burlerengine/verdict.go b/internal/burlerengine/verdict.go
+index 6335785c1..aa11df59e 100644
+--- a/internal/burlerengine/verdict.go
++++ b/internal/burlerengine/verdict.go
+@@ -104,23 +104,33 @@ type reviewHeader struct {
+ // A BLOCKING verdict carries at least one BLOCKING-severity finding, and an APPROVED verdict carries none.
+ // A self-contradictory or malformed file must never silently pass.
+ func ParseReview(content []byte) (Verdict, []Finding, error) {
+-	header, _, err := splitFrontmatter(content)
++	parsed, err := parseReviewHeader(content)
+ 	if err != nil {
+ 		return "", nil, err
+ 	}
++	return Verdict(parsed.Verdict), parsed.Findings, nil
++}
++
++// parseReviewHeader returns the frontmatter of the review file in content, held to every rule of a valid review file.
++// The entries of its prior list are returned unchecked.
++func parseReviewHeader(content []byte) (reviewHeader, error) {
++	header, _, err := splitFrontmatter(content)
++	if err != nil {
++		return reviewHeader{}, err
++	}
+ 
+ 	var parsed reviewHeader
+ 	if err := yaml.Unmarshal([]byte(header), &parsed); err != nil {
+-		return "", nil, fmt.Errorf("burler: review file frontmatter is not valid YAML: %w%s", err, quotingHint(header, err))
++		return reviewHeader{}, fmt.Errorf("burler: review file frontmatter is not valid YAML: %w%s", err, quotingHint(header, err))
+ 	}
+ 
+ 	verdict, err := parseVerdict(parsed.Verdict)
+ 	if err != nil {
+-		return "", nil, err
++		return reviewHeader{}, err
+ 	}
+ 
+ 	if err := validateFindings(parsed.Findings); err != nil {
+-		return "", nil, err
++		return reviewHeader{}, err
+ 	}
+ 
+ 	// A self-contradictory file (BLOCKING with nothing blocking it, or APPROVED despite a blocking finding)
+@@ -132,13 +142,13 @@ func ParseReview(content []byte) (Verdict, []Finding, error) {
+ 		}
+ 	}
+ 	if verdict == VerdictBlocking && blockingCount == 0 {
+-		return "", nil, fmt.Errorf("burler: review file verdict is BLOCKING but carries zero BLOCKING-severity findings")
++		return reviewHeader{}, fmt.Errorf("burler: review file verdict is BLOCKING but carries zero BLOCKING-severity findings")
+ 	}
+ 	if verdict == VerdictApproved && blockingCount > 0 {
+-		return "", nil, fmt.Errorf("burler: review file verdict is APPROVED but carries %d BLOCKING-severity finding(s) — a self-contradictory review file must never look approved", blockingCount)
++		return reviewHeader{}, fmt.Errorf("burler: review file verdict is APPROVED but carries %d BLOCKING-severity finding(s) — a self-contradictory review file must never look approved", blockingCount)
+ 	}
+ 
+-	return verdict, parsed.Findings, nil
++	return parsed, nil
+ }
+ 
+ // proseFindingHeading matches the heading line of a finding's prose block.
+diff --git a/internal/cliwire/doc.go b/internal/cliwire/doc.go
+index af5967844..d561f1194 100644
+--- a/internal/cliwire/doc.go
++++ b/internal/cliwire/doc.go
+@@ -22,7 +22,7 @@
+ //
+ // cliwire constructs no Geometry struct of its own.
+ // It returns told strings;
+-// internal/hubgeom and internal/standalonegeom remain the only Geometry-struct constructors.
++// internal/standalonegeom builds the Geometry of a standalone run from them.
+ //
+ // The directories a standalone run is told pass an installable guard before anything under them is read.
+ // The guard is installed by the program, since what it refuses is outside this package's imports.
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index 9e1c7a5a1..2ad2e4f5b 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -571,8 +571,8 @@ func ConfigOpenMaps() []string {
+ // A budget of 0 is the per-run off switch and no guard; the auto-accept keys are guards.
+ // The discussion area lives in motif.yaml, and its keys are barred there on the same terms.
+ // A key a discussion area held in loom.yaml is refused naming its new name in motif.yaml.
+-// loom.code.reviewer_fan is the one reviewer fan key open to the local layer.
+-// It is open because its value names only a fan the guarded lenses.yaml defines, or "" for a solo round.
++// loom.code.reviewer_fan and loom.code.assist_reviewer_fan are open to the local layer.
++// Their values name only fans the guarded lenses.yaml defines, or "" for a solo round.
+ // The perch's round count, rubric and whole-diff read stay barred.
+ // loom.raddle.auto_approve is the one approval key open to the local layer.
+ // A run profile's raddle block sets it, and batten writes that block into the pair's local config.
+diff --git a/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml b/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
+index 3daa6c9f6..3b7130f2e 100644
+--- a/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
++++ b/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
+@@ -28,8 +28,8 @@
+ # These PRODUCER rows also carry no on_stuck -- Discussion-Write, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write,
+ # Drift-Await, Drift-Expect, Weave, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
+ # as a gate's does.
+-# PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+-# board field and the origin, which the row decides in its own call.
++# PR-Review carries no entry_gate either: whether it opens a pull request follows beam.pull_request,
++# GitHub's rules for the parent branch and the origin, which the row reads in its own call.
+ # A gated writer row's exhausted gate halts the run for a human rather than bouncing to a fresh
+ # writer, deliberately: after three in-session re-prompts with the findings already in hand,
+ # a cold respawn that knows nothing about the complaint is strictly worse than stopping and telling
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 3fd480e0d..2ae5f6970 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -8,7 +8,8 @@ a per-task setting is read only via `dobbyengine`'s lookup up the project chain.
+ ## Layers
+ 
+ Rule: Loading config: only `configengine` reads, stacks, locates and judges layers against the template;
+-callers use `Load` or `LoadOrTemplate`, bar `runprofile` and the per-task lookup;
++callers take their config from `Load` or `LoadOrTemplate`,
++bar `runprofile`, `modelspec`, the per-task lookup and the account letter reads;
+ only `hubreconcile.Ensure` reconciles on a binary change;
+ no step removes an unknown base-layer key but the operator's `lym config reconcile`
+ or `lym config <module> --unset <key>`,
+@@ -45,9 +46,11 @@ A standalone worktree's file is its base and takes no such check.
+   A key that only adds an ask to the run's parent, and the timeout bounding that added wait, is no Guard key:
+   unset or expired, it leaves the run's own gates exactly as they are without it.
+   It also includes the prose or lens set a reviewer is given.
+-  `loom.code.reviewer_fan` is the one reviewer fan key open to the local layer:
++  `loom.code.reviewer_fan` is the one fan key of a perch's own reviewer open to the local layer:
+   its value names only a fan the guarded `lenses.yaml` defines, or `""` for a solo round,
+   and the perch's rounds, rubric and whole-diff read are unchanged.
++  The review assistant's fan keys, `loom.code.assist_reviewer_fan`, `motif.discussion.assist_reviewer_fan`
++  and `arras.plan.assist_reviewer_fan`, are open on the same ground.
+   `arras.plan.lenses`, the plan writer's own lens fan, is open to the local layer on the same ground:
+   its value names only a fan the guarded `lenses.yaml` defines, or `""` for a plan written with no lens forks.
+   `motif.discussion.lenses` stays closed.
+@@ -137,7 +140,7 @@ and the newer binary's next walk adds the key back, since the older one wrote it
+ ### Strictness
+ 
+ `internal/configengine` offers `Load` (strict) and `LoadOrTemplate` (degrades to the embedded template);
+-a caller adopts exactly one, except `runprofile` and the per-task lookup.
++a caller adopts exactly one, except `runprofile`, `modelspec`, the per-task lookup and the account letter reads.
+ 
+ - `cmd/lym/configstrictness_test.go` pins which packages call which:
+   a module degrades when it has, or is slated to have, a standalone entry point,
+@@ -149,9 +152,18 @@ a caller adopts exactly one, except `runprofile` and the per-task lookup.
+   It reads the stacked layers through `configengine.StackLayers` with no template fill.
+   It reads the template only when no layer file exists.
+   A removed starting profile must stay removed, which a template fill would undo.
++- `modelspec` reads the stacked layers through `StackLayers` too, and checks each layer strictly.
++  It lays the merged entries over its built-in registry, each replacing a whole built-in entry.
++- A caller may also read `StackLayers` for which layer holds a value, never for the value it runs with.
++  `batcher`, `dobbyengine` and `reviewbudget` do so, to name the file or the command of a way forward
++  or to check what each layer holds.
+ - The per-task lookup is a further stance.
+   It reads each place's own file layers through `configengine.TopLevelValue` with no template fill.
+   It reads the template only when no file sets the key.
++- The account letter reads go through `configengine.TopLevelValue` too.
++  `hubreconcile` reads the hub's `claude.account_letters` from the default layer alone,
++  to judge a rename of an older build's account number.
++  `hubgeom` reads each place's own `beam.account`, to refuse a letter list that lacks a named letter.
+ - Strictness applies to the base layer: the repo default or hub file when a board dir is told, else the worktree file.
+   The layers above it are sparse, and an absent upper file adds nothing under either policy.
+ - A template list is a default, not a minimum length.
+diff --git a/pattern/PATTERN-cwd-resolution.md b/pattern/PATTERN-cwd-resolution.md
+index 28d81f76e..d3b0ef913 100644
+--- a/pattern/PATTERN-cwd-resolution.md
++++ b/pattern/PATTERN-cwd-resolution.md
+@@ -32,6 +32,13 @@
+ 
+ An engine is handed the absolute paths it operates on and derives none of its own,
+ so it never imports `internal/lymcwd` directly.
++Three engines take a `*lymcwd.Location` instead:
++
++- `fabricengine`, which owns the pair's paths and the anchor marker.
++  It alone of the three also calls `lymcwd.Resolve`:
++  in `Unwire` on the cwd its verb hands it, and in the clone's read of the prime it just made.
++- `loomengine`, whose path constructors and seat tables join their paths onto the `Location` they are handed.
++- `ideengine`, which opens and seeds the windows of a hub's worktrees and names them through `NamedWorktree`.
+ 
+ ### Tiers
+ 
+@@ -42,7 +49,18 @@ so it never imports `internal/lymcwd` directly.
+ 
+ ### Constructors
+ 
+-`internal/hubgeom` and `internal/standalonegeom` are the only `Geometry`-struct constructors.
++`internal/hubgeom` and `internal/standalonegeom` are the only constructors of an engine's `Geometry` struct,
++with these exceptions in production code:
++
++- `reportcli`'s `PrimeGeometry` builds `reportengine`'s, which no other caller needs.
++- `reedengine`'s `EndSessionByName` builds its own with the socket key alone,
++  since the worktree it ends a session for is gone.
++- `fabriccli`'s clone builds `hubreconcile`'s for the hub it just made.
++- `loomcli` builds `seatengine`'s from the geometry `hubgeom` told it.
++- `tendercli` and `creelcli` copy the record path of `hubgeom`'s pause geometry into one with no slug,
++  and `creelcli` builds a `creelengine` one that only names a hub for its hub directory.
++- `burlerengine` and `weaverengine` hand part of their own told geometry to the package below them.
++- `shuttleparity` builds those of the launches it compares.
+ 
+ ### Bound packages
+ 
+diff --git a/pattern/PATTERN-dobby-runs.md b/pattern/PATTERN-dobby-runs.md
+index a2c9cbcf2..734d533b4 100644
+--- a/pattern/PATTERN-dobby-runs.md
++++ b/pattern/PATTERN-dobby-runs.md
+@@ -32,8 +32,8 @@ Rule: Starting a worktree's dobby: only with its orch, through `orchcli.BeamUp`,
+ or `orchcli.BeamUpWorktree` or a `lym beam start` child from a verb that needs the dobby live;
+ never `dobbyengine.EnsureLive` or `SpawnDetached` alone.
+ 
+-The one exception is the adopt's last step under `--no-orch`, the `beam` step,
+-which starts the dobby alone through `orchcli.BeamUp` with `SkipOrch`.
++The one exception is an adopt under `--no-orch`, which starts the dobby alone through `orchcli.BeamUp` with `SkipOrch`,
++in its last step, the `beam` step, and at the end of its hold check.
+ 
+ ## Front task
+ 
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index 2c090d037..7bc5e3655 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -129,11 +129,20 @@ The entry binds lym's own code only.
+ ### Destruction chokepoint
+ 
+ `internal/fabricengine/destroy.go` is the only file in `package fabricengine` permitted a destructive primitive.
+-There are two exceptions.
++There are three exceptions.
+ The allowlisted leased push of `boltsquash.go` rewrites the board branch's history.
+ The leased delete of the records store's archive tags on origin in `housekeeping.go`
+ passes the destructive guard through a token-scoped exemption,
+ which admits that one call and no other banned token.
++A file may itself remove what holds no work of the operator or an agent, which is one of these:
++
++- a temporary file or throwaway directory the same call made;
++- a record, marker, flag or cache that fabric alone writes;
++- a directory the same call just emptied by moving its entries, through a removal that refuses a non-empty one;
++- a beam's workspace file that carries fabric's own mark, through the hub's `os.Root`.
++
++`destructiveGuardAllowlist` in `cmd/lym/destructiveguard_test.go` names each such file with its reason,
++bar `hubworkspace_write.go`, whose `os.Root` removal matches no banned token.
+ 
+ - The gate binds the deletion of a path or a branch:
+   a worktree, a pair's directory, link or leftover, and a branch, locally or on a remote.
+diff --git a/pattern/PATTERN-fabric-core.md b/pattern/PATTERN-fabric-core.md
+index 9bfcd0b7b..5effda125 100644
+--- a/pattern/PATTERN-fabric-core.md
++++ b/pattern/PATTERN-fabric-core.md
+@@ -91,6 +91,15 @@ Rule: A rule is tested in the core, and the engine has broad flow tests only.
+   each driving the exported API through one action kind family or flow shape, a guard or a lock interleaving.
+ - The engine holds no narrow test of one rule, helper or corner, whether or not a core row covers it.
+   A rule's corner is a core row; a new git effect extends the broad test of its family.
++  The exceptions are:
++  - `fabric.yaml`'s own values, since the engine loads config and no core row reaches that code:
++    `config_test.go` and `reinterpret_test.go` hold one `tier0` table each,
++    over the reading of a value and over the rewrite of a hub's file.
++  - `snapshotread_reftable_test.go`, which holds the snapshot reader's ref reads
++    over a repository whose refs are not files, since the core runs no git.
++  - `spawn_test.go`, which holds that a test binary forks no detached pusher, since the core starts no process.
++  - `remoterefslock_test.go` and `builderbudget_test.go`, guards that scan source files:
++    one for a fetch outside the remote-refs lock, one for the builder call cap below.
+ - The test files of `internal/fabricengine` together stay under a cap
+   on their `internal/hubforge` and `internal/gitkit` calls.
+   `TestEngineTests_StayWithinTheBuilderCallCap` holds it.
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index 4c02f25c2..e70963e28 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -45,7 +45,9 @@ forced-command logins; home masked; own-user: subuids. (test)
+   what needs root is a step of one of them,
+   such as installing OS packages, creating the farm user, mounting its RAM root and writing sshd's settings.
+   The operator runs that script on the farm machine; held by review alone.
+-- Carried by the two peer services: the listener and the server open no TCP port and dial no address.
++- Carried by the two peer services: the listener and the server serve no TCP port and dial no other machine.
++  The server's start probe alone touches TCP:
++  it binds a free loopback port, closes it at once and checks that a connect to it is refused.
+   Each takes farm connections on a unix socket from its machine's peer service,
+   and the server closes one of any other user than that service's.
+   The services prove both machines' keys on every farm connection and encrypt what follows,
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index dbc768204..80d7f4bf9 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -68,7 +68,8 @@ Rule: A row's file-name facts are spelled only in the table and in the code behi
+ - It matches whole literals only, and it scans no row name.
+ - Its exempt set, each entry listed by path in the test, is each file that holds a registry entry or implements a kind,
+   the packages that implement a scope kind, `internal/testkit/`,
+-  and lym's own Go tooling that runs only on lym's own repository;
++  lym's own Go tooling that runs only on lym's own repository,
++  and `internal/hubview/server.go`, whose `.js` keys the content type of a static file and chooses nothing by language;
+   `internal/langtable` spells its facts only in its YAML file, so it needs no entry.
+ - A site outside the set reads the rows instead, or moves behind a kind a row names.
+ 
+diff --git a/pattern/PATTERN-reed-panes.md b/pattern/PATTERN-reed-panes.md
+index e5ab837de..fd4512f24 100644
+--- a/pattern/PATTERN-reed-panes.md
++++ b/pattern/PATTERN-reed-panes.md
+@@ -36,7 +36,7 @@ The reason is economic: interactive sessions keep subscription coverage, while h
+ Rule: Typing into an agent pane:
+ reed's guarded paste-submit;
+ an interrupt key only via shuttle's guards, the guarded picker close and dismissal included;
+-a covered session held; the orch pane and creel journal only via creel. (test)
++a covered session held; the orch pane, past its launch's own start lines, and creel journal only via creel. (test)
+ 
+ Text lym types into an agent pane never merges with, submits or wipes an operator's draft.
+ Its picker dismissal holds while an operator was active in the pane within `reed.operator_quiet_s`,
+@@ -185,8 +185,10 @@ Shuttle runs the load again until a load turn ends, and only then types the prom
+ 
+ ### The orch pane
+ 
+-Only creel types into the orch session from Go, through its `Delivery` seam.
++Only creel types into a started orch session from Go, through its `Delivery` seam.
+ 
++- The launch behind `BeamUp` types its own start lines, the skill load and the prompt line,
++  through shuttle's verified send.
+ - The orch watcher keeps only a hub pause's guarded interrupt.
+ - Reed's `/rename` repair keeps its own guard.
+ - Every other module posts a notice or injects text through creel.
+diff --git a/pattern/PATTERN-single-repo-hub.md b/pattern/PATTERN-single-repo-hub.md
+index ea0745206..3915649bb 100644
+--- a/pattern/PATTERN-single-repo-hub.md
++++ b/pattern/PATTERN-single-repo-hub.md
+@@ -38,7 +38,8 @@ Rule: The records store's fetch refspec is the layout;
+   from its `origin` fetch refspecs, and caches it.
+   A code store keeps git's default refspecs and reads as the identity namespace of a two-repository hub.
+   Helpers that serve both stores read at their own directory and take no side parameter.
+-- No other package reads the refspecs, spells `refs/lym/`, or branches on the layout.
++- No other package reads the refspecs, builds a ref from a spelled `refs/lym/`, or branches on the layout.
++  Help text may name the namespace to the operator, as that of `lym harden sandbox new` does.
+ 
+ ## The namespace reaches every remote operation
+ 
+@@ -70,7 +71,16 @@ and `PushCloneBoard` then seeds the namespace by a leased, ordered push.
+ ## The pair lifecycle runs the two-repository paths
+ 
+ Rule: Add, push, pull, hand-over, remove, cleanup, reconcile and the owner archives run the same code in both layouts,
+-differing only by the namespace they are handed.
+-
+-- A one-repository hub adds no lifecycle branch:
++differing only by the namespace they are handed and by the branches listed here.
++
++- `PrimaryWeftBranch` in `internal/fabriccore` names the records branch no cleanup may take.
++  It reads the `lym.primeRecordsBranch` key there, since the board's fixed branch does not name the prime's code branch,
++  and the Bolt checkout's branch in a two-repository hub.
++- The push of the board refuses a board with no upstream in a one-repository records store,
++  since such a push would seed origin with no lease.
++  `refuseUnseededBoard` in `internal/fabricengine` reads the facts,
++  and `UnseededBoardRefusal` in `internal/fabriccore` refuses.
++- Cleanup lists the archive tags a one-repository hub's origin still holds under its plain `refs/tags/`,
++  through `PlainArchiveTagsOnOrigin` in `internal/fabricengine`.
++- Everything else is shared:
+   a pair's records branch, its archive tag and its origin delete go through the namespaced operations above.
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index 9f6fa8c26..be5d11015 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -251,6 +251,8 @@ The kits that hold one, such as `shedfake`, predate it and last until a sweep re
+   - `lymnet/testkit/farmstart` alone is exempt from the `os/exec` and `lymnet/spawn` bans.
+     The exemption covers running an installed copy of the test binary, or a program that starts one,
+     ended at cleanup or at a timeout, and running a job's shell commands.
++    It also covers the container of a real sshd, ended at cleanup:
++    `newuidmap` and `newgidmap`, which map its ids, and the `sshd` its init starts.
+ - No non-test file of either module's test support imports `lymnet/testkit/farmstart`,
+   so no kit hands another a process start.
+ 
+@@ -258,11 +260,24 @@ The kits that hold one, such as `shedfake`, predate it and last until a sweep re
+ 
+ `internal/testkit/enforcement_test.go` enforces the import rules.
+ Review discipline covers the rest: a kit starts no process, tmux server or agent beyond what its imports allow.
+-A kit asserts nothing beyond `t.Fatalf` on its own setup, with two exceptions:
+-the `shedfake` `CallOK` and `RequireOutcome` outcome check,
+-and the `envelope` `RequireOK` and `RequireErr` shape check.
++A kit asserts nothing beyond `t.Fatalf` on its own setup, with these exceptions:
++
++- the `shedfake` `CallOK` and `RequireOutcome` outcome check;
++- the `envelope` `RequireOK` and `RequireErr` shape check;
++- the `fabrickit` `RequireOneWorktreeEvent`, `RequireCloneMadeWorktreeEvent` and `RequireWorktreeSeamWarning` checks
++  of what the worktree seam reported;
++- the `stencilkit` `RequireEditDirectiveOf` check of the edit directive a rendered prompt carries;
++- the `formkit` `Find` failure when the page under test holds no matching form;
++- the `testmain` `KillPushersOnCleanup` failure when a pusher outlives its kill;
++- the `testmain` `Main` failure when the package's run leaves a tmux socket or a process behind;
++- the `lymbin` and `farmstart` failure when a farm process they started does not exit at cleanup;
++- the `farmkit` failures when the listener's `Run` ends with an error,
++  and when a wait passes its bound, such as `Receive`, `OutcomeOf` or `WaitState`;
++- a stand-in's failure on a call it holds no answer for, as `tmuxrec` and `farmkit` report,
++  and `tmuxrec`'s failure when no call reached the replay.
++
+ `scankit` additionally asserts scan results.
+-`plankit` and `stencilkit` assert nothing beyond `t.Fatalf` on their own setup.
++`plankit` asserts nothing beyond `t.Fatalf` on its own setup.
+ `shedcheckkit` asserts nothing: it returns its findings to the test.
+ 
+ ## Hub fixtures
+diff --git a/pattern/PATTERN-tolerant-records.md b/pattern/PATTERN-tolerant-records.md
+index de67f857d..a594c2968 100644
+--- a/pattern/PATTERN-tolerant-records.md
++++ b/pattern/PATTERN-tolerant-records.md
+@@ -8,8 +8,10 @@ A long-lived process on an older binary then neither halts on, nor drops, a key
+   A type that keeps them itself is the other way, as `board.json`'s `storeFile` and `Task` do.
+ - A read-only decode outside `internal/state`, such as batten cleanup's judge of committed bytes, is allowed.
+   It rewrites nothing.
+-- Agent-written contract files stay strict, since no binary rewrites them:
++- Agent-written contract files stay strict where a run acts on them, since no binary rewrites them:
+   a batch attempt's `report.yaml`, the arbiter's `verdict.yaml`, plan and recipe files.
++  The one tolerant read is `loomengine.ParseArbiterAttemptDir`, which reads a `verdict.yaml` from a finished run's commit:
++  it serves a report over runs that other builds wrote, and nothing acts on the verdict.
+ - The scan covers only `encoding/json`'s `DisallowUnknownFields`;
+   `yaml.v3`'s `KnownFields` is outside it.
+   An agent-written JSON contract that needs strictness validates its keys some other way.
