@@ -34,7 +34,8 @@ Today the orch asks the operator for the next task when a project runs dry.
 - Auto is already set per beam: `hubgeom.Autonomy` reads the beam's own `beam.autonomy` first, then the beams above it, then the prime's.
   A self-driven beam has its own dobby, orch and autonomy module, and the module reads the level of its own worktree.
 - `beam.autonomy_cells` in the beam's own `beam.yaml` overrides single rows for that beam alone.
-- `contracts/specs/loom-run-calls-spec.md` tells a run's agents to file other work as a note in the task's project.
+- A note a run's agent files with no `project` key goes into the project of the run's entry, in code (`fcbd9f267`).
+  It stays in the root when that entry has no project, or its project is done, off the board or held by a run.
 
 ## What is missing
 
@@ -42,8 +43,6 @@ Today the orch asks the operator for the next task when a project runs dry.
 - The evaluating agent, and its start when the project runs dry.
 - The report on the board, and the next round made from it.
 - The stop rules.
-- Filing in the project is an instruction only, and `contracts/stencils/sampler/sampler-template-agent.md` does not name the project.
-  Proposed: a note a run's agent files with no project gets the project of the run's task, in code.
 
 ## Proposed, for the Discussion to settle
 
