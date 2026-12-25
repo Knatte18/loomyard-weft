@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:40:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:40:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 batch-gate-lock-file-halt
+## batch-gate-lock-file-halt
 
+- 12-25 20:40 run-start by ly:DOBBY: started the run's first pass
 - 12-25 20:40 board-write by ly:orch: changed T1 batch-gate-lock-file-halt: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
 - 12-25 20:21 board-write by ly:triage: changed T1 batch-gate-lock-file-halt: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note batch-gate-lock-file-halt alone in internal/landingshed; bug type gives darn
 
