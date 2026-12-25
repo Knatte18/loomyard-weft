@@ -1,0 +1,16 @@
+{
+  "slug": "goal-driven-research",
+  "handle": "T7",
+  "title": "Study what goal-driven agent work needs, and what lym lacks for it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6789d5892649139620e781b9d522eaf55233f900",
+  "landing_time": "2026-12-25T18:50:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
