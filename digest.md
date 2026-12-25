@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:21:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:21:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 land-pull-in-flight-landing
+
+- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## T1 batch-gate-lock-file-halt
 
