@@ -9841,3 +9841,4 @@
 {"time":"2026-12-25T08:02:36.194488137Z","id":"0f82a8af73eb4314","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-25T08:23:46.282100244Z","id":"337c0a96cbed809d","machine":"neve","actor":"operator","kind":"board-write","what":"removed T3 auto-mode-names; removed T1 pattern-code-mismatch","why":""}
 {"time":"2026-12-25T10:27:41.022196961Z","id":"b38375261a66484a","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.gate_host auto → farm in the default layer","why":"Septim is back with its new CPU (operator, 2026-12-25)"}
+{"time":"2026-12-25T10:27:50.062470045Z","id":"54272a34f78ec667","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.enabled false → true in the default layer","why":"Septim is back with its new CPU (operator, 2026-12-25)"}
