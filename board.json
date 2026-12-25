@@ -513,6 +513,26 @@
       "body": "Imported from [issue #540](https://github.com/Knatte18/loomyard/issues/540).\n\n**What happened.** Card gates whose host was the farm failed, with no test failure, because the peer's lym build differed from the hub's. In one run the farm listener also drained in the middle of a run.\n\n\u003e The card gate refused to run: the call's host was the farm, and the farm on [peer] runs another lym build than this hub, with no verified release here.\n\u003e `--host local` got the gate through.\n\n\u003e The first card gate ran on the farm, was not done for two calls, and then failed with no test failure:\n\u003e the farm listener drained mid-run for a binary replacement and the next run was refused for a build mismatch.\n\u003e Every gate after that ran with `--host local`.\n\nA third note reports the same build mismatch refusal on another card.\n\n**Why it is abnormal.** A peer replacing its binary or lagging a build fails the gate of a change that has nothing wrong. Each agent has to find `--host local` itself, and after that stops using the farm.\n\n**What to do.** On a build mismatch or a listener drain, fall back to another eligible host, or the local one, within the same call, and say so in the report. Let a draining listener finish the runs it accepted.\n\nProvenance: test-cut-landing-fabric/weaver-06-landingcore-prreview-choices-a1.md, test-cut-landing-fabric/weaver-08-landingshed-rig-flow-a1.md, test-cut-shed/weaver-24-loomshed-rig-a1.md\n",
       "created": "2026-12-25T18:23:00Z",
       "revised": "2026-12-25T18:23:00Z"
+    },
+    {
+      "id": 3353,
+      "handle": "B7",
+      "slug": "cold-fixer-edits-unreported",
+      "title": "Gate report does not list the files a cold fixer changed",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [
+        539
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The cold fixer started on a farm refusal is fixed by 2952f3fa8. Left: the report names only fixer edits that conflict with card work, so other edits show only in the fixer reply, which can say nothing changed.",
+      "body": "Imported from [issue #539](https://github.com/Knatte18/loomyard/issues/539).\n\n**What happened.** A card gate was refused by the farm (the peer ran another lym build than the hub), and the gate's cold fixer was started on that refusal although no code had failed. It edited files anyway.\n\n\u003e The card gate refused to run: the call's host was the farm, and the farm on [peer] runs another lym build than this hub, with no verified release here.\n\u003e Its cold fixer started on that refusal although no code had failed, and on an earlier attempt of the same call it reworded comments.\n\nIn a second run:\n\n\u003e The first card 8 gate spent over ten minutes in its `fixing` phase.\n\u003e The cold fixer replied that the cause was a farm refusal (lym build mismatch with [peer]), not a code failure, and that it changed nothing.\n\nYet a test file of the card differed from what the card's agent had written: its header was re-wrapped and a test helper had gained a field. The agent kept both changes.\n\n**Why it is abnormal.** An infrastructure refusal starts a fixer, which costs minutes, and the fixer edits the worktree under the agent that owns it, while its reply says it changed nothing.\n\n**What to do.** Start no cold fixer on a farm refusal or any other failure in which no test, vet or lint ran. Report the files a cold fixer changed from the tree itself, not from its reply.\n\nProvenance: test-cut-landing-fabric/weaver-06-landingcore-prreview-choices-a1.md, test-cut-landing-fabric/weaver-08-landingshed-rig-flow-a1.md\n",
+      "created": "2026-12-25T18:23:04Z",
+      "revised": "2026-12-25T18:23:04Z"
     }
   ],
   "prime_owner": "neve",
