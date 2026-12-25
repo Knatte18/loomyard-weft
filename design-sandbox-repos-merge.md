@@ -2,6 +2,8 @@
 
 `sandbox-repos-merge` · Note · feature, testkit
 
+Depends on: [`hub-several-languages`](design-hub-several-languages.md)
+
 ## Operator decision (2026-12-25)
 
 Clean up the sandbox repositories, and preferably merge them into one.
