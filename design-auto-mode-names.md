@@ -2,8 +2,6 @@
 
 `auto-mode-names` · Task · enhancement, heddle, orch · starting · Worktree-Create
 
-Depends on: [`docs-claims-check`](design-docs-claims-check.md)
-
 ## Aim
 
 The autonomy modes have one set of names, the same in code, config, messages and docs.
