@@ -2,6 +2,8 @@
 
 `farm-refusal-hides-guard-step` · Task · bug, gate, farm · draft
 
+Depends on: [`wsl-lan-announce`](design-wsl-lan-announce.md)
+
 Six gate faults, all in `lym gate test` and its farm placement.
 
 Commit 2952f3fa8 ("Treat farm faults as infrastructure faults") landed part of several of them.

@@ -405,7 +405,9 @@
         538
       ],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "wsl-lan-announce"
+      ],
       "touches": [
         "internal/gatecli",
         "internal/gateslot",
@@ -419,7 +421,7 @@
       "body": "Six gate faults, all in `lym gate test` and its farm placement.\n\nCommit 2952f3fa8 (\"Treat farm faults as infrastructure faults\") landed part of several of them.\nRead it first and build only what is left.\nIt also stopped a farm-placed call from falling back to the hub's machine, so no fix here brings that fallback back;\na retry on another host means another connected peer, or the hub's machine only where that commit's rules allow it.\n\n## Farm placement refusal names tier0, not its guard or vet step (issue #549)\n\nThe attempts spent on a no-peer refusal are fixed by 2952f3fa8.\nLeft: a placement refusal names the tier alone, so a guard or vet step of a covered `tier0` reads as `tier0` itself needing a peer.\nThe same output says `tier0 is covered by tier1 and not run separately` and `tier1 is carried, so it ran no test`,\nyet the call fails on placing `tier0`.\nIf the part that needs a host is the vet or guard run of `tier0`, the message says so;\nif nothing of `tier0` is left to run, the call needs no peer.\n\n## Sampled sleep seconds fail a package on an unchanged tree (issue #548)\n\nThe gate failed `internal/pairteardown` for 4 sampled sleep seconds against 3 allowed, with all tests passing;\nthe same tree later measured 2 and 0 as well as 4.\nThe way past it, `lym gate baseline raise`, records a rise that may not exist and loosens the budget.\nMake the sleep-seconds finding tolerate the sampling spread,\nfor example with a wider allowance near small baselines, or by failing only when repeated measurements all exceed it.\n\n## Card gate passes a production file over the file-length cap (issue #542)\n\nA card gate passed a new production file of 1080 lines, since `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`\nis left out of the `card` key.\nRun that test in the card gate when the card adds or edits a production file,\nor at least name it in the card gate's output as a test the call did not run.\n\n## Farm build mismatch or listener drain fails the gate (issue #540)\n\nCard gates placed on the farm failed with no test failure, because the peer's lym build differed from the hub's,\nand once because the farm listener drained mid-run for a binary replacement.\nEach agent had to find `--host local` itself.\nWanted: on a build mismatch or a listener drain, go to another eligible host within the same call and say so in the report,\nand let a draining listener finish the runs it accepted.\n\n## Gate report does not list the files a cold fixer changed (issue #539)\n\nThe cold fixer started on a farm refusal is fixed by 2952f3fa8.\nLeft: the report names only fixer edits that conflict with card work,\nso other edits show only in the fixer reply, which can say nothing changed.\nReport the files a cold fixer changed from the tree itself, not from its reply.\n\n## Go compiler panic on a farm peer reads as a failure of the change (issue #538)\n\nA verify gate on a farm peer failed only on a compiler panic in `go vet`, at a file the change did not touch;\nthe same gate passed with `--host local`, and a gate fixer was started on the failure.\nClass a compiler panic on a farm peer as a host failure: retry that tier on another host before any fixer runs,\nand name the peer and its toolchain in the report.\n",
       "status": "draft",
       "created": "2026-12-25T18:22:35Z",
-      "revised": "2026-12-25T18:24:58Z",
+      "revised": "2026-12-25T18:25:19Z",
       "profile": "solid"
     },
     {
