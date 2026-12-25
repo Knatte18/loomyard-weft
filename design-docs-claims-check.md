@@ -1,6 +1,6 @@
 # Check the doc claims the code contradicts, and correct the docs
 
-`docs-claims-check` · Task · enhancement, docs · running · Drift-Verify
+`docs-claims-check` · Task · enhancement, docs · running · Code-Bouncer
 
 ## Goal
 
