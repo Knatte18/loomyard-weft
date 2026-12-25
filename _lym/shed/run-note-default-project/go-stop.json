@@ -1,15 +1,15 @@
 {
   "stop": {
-    "id": "20261225T193501.677594045Z-1",
+    "id": "20261225T200701.136512856Z-2",
     "stop_key": {
-      "current_producer": "Darn-Write",
-      "history_length": 6,
+      "current_producer": "Finalize",
+      "history_length": 16,
       "state": "blocked"
     },
-    "history_index": 5,
-    "class": "gate-attempts",
+    "history_index": 15,
+    "class": "landing",
     "facts": {}
   },
   "open": false,
-  "opened": 1
+  "opened": 2
 }
