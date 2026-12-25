@@ -1,6 +1,6 @@
 # Run C# gates on the farm, with NuGet packages a run adds
 
-`csharp-farm-trial` · Task · research, dotnet, farm · running · Describe
+`csharp-farm-trial` · Task · research, dotnet, farm · running · PR-Review
 
 ## Operator decision (2026-12-25)
 
