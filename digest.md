@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:50:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:58:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 farm-cpu-baseline-noise
+
+- 12-25 20:58 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, brief, title, because The bench of 2026-12-25 shows the cause and that a limit in Linux removes it
+- 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
+- 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
+- 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
 
 ## farm-gate-unrestored-local
 
@@ -107,12 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:59 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-25 19:27 board-write by ly:orch: changed T1 report-subdirectory-anchor: released, status draft → none, because Plain fault from the C# run trial, released under the operator's order to work on alone
 - 12-25 19:27 board-write by ly:orch: created T1 report-subdirectory-anchor (task), because Fault 1 of the C# run trial
-
-## T8 farm-cpu-baseline-noise
-
-- 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
-- 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
-- 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
 
 ## several-languages-research
 
