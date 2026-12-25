@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:27:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:27:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 report-subdirectory-anchor
+
+- 12-25 19:27 board-write by ly:orch: created T1 report-subdirectory-anchor (task), because Fault 1 of the C# run trial
 
 ## run-note-default-project
 
