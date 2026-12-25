@@ -54,6 +54,12 @@ Decision: Run the planned calls now, with WSL on Septim limited to 16 threads by
 
 Rationale: The orch read .wslconfig on Septim on 2026-12-25: 32 hardware threads, 16 given to WSL. Raising it is the operator's decision and restarts WSL.
 
+### Added after Discussion (parent, 2026-12-25): Run the 16-thread pair again, together
+
+Decision: The 16-thread pair is run once more, 2 calls beyond the 10, one per commit, both started from one foreground command that waits for both, with --host farm. The two calls that ran one after the other count as solo runs. The 32-thread round, if the parent opens it, starts its pair the same way. The commit or tree field of the two baseline records 20261224T233133Z-tier2-1726654.json and 20261224T233409Z-tier2-1745004.json may be read, read only. The report on the 16-thread round is written meanwhile, and the 32-thread round still waits for the parent's word that the limit is raised.
+
+Rationale: The entry asks what two slots at once give, and the first pair ran in sequence, so that figure is missing. The entry also asks to confirm the trees from the records, and no lym verb reports the field.
+
 ## Constraints
 
 ## Auto-mode assumptions
