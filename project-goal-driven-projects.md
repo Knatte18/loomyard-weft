@@ -1,9 +1,9 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-25 19:38 UTC; every age below is as of then.
+Rendered 2026-12-25 19:39 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`goal-driven-projects`](design-goal-driven-projects.md) · Age 57m · Owner `neve`
+[`goal-driven-projects`](design-goal-driven-projects.md) · Age 58m · Owner `neve`
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
@@ -35,4 +35,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 1h<br>11m |  |
-| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 49m<br>49m | orch, workspaces |
+| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 50m<br>50m | orch, workspaces |
