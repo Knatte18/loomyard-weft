@@ -1,0 +1,524 @@
+diff --git a/contracts/stencils/loom/loom-fragment-run-limits.md b/contracts/stencils/loom/loom-fragment-run-limits.md
+index f7b652100..da38f3a24 100644
+--- a/contracts/stencils/loom/loom-fragment-run-limits.md
++++ b/contracts/stencils/loom/loom-fragment-run-limits.md
+@@ -21,6 +21,9 @@ A step, decision, card or fix that crosses one is refused, and the one who acts
+   A follow-up goes on the board as a note, never as a task, and a run promotes no note:
+   only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one,
+   except on the board of a hub its own hub lists in `creel.sandbox_hubs`.
++  A note written with no `project` goes into the project of the run's task, or into the beam on the beam's own run.
++  It stays in the root on another hub's board, when there is no such project, or when that project is done or held by a run.
++  When the finding is about something else, name its project in `project`, or give an empty one to leave the note in the root.
+   A note that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.
+ - **A hub-wide config write.**
+   A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
+diff --git a/contracts/stencils/sampler/sampler-template-agent.md b/contracts/stencils/sampler/sampler-template-agent.md
+index 3b71e920a..7d9b69894 100644
+--- a/contracts/stencils/sampler/sampler-template-agent.md
++++ b/contracts/stencils/sampler/sampler-template-agent.md
+@@ -36,10 +36,10 @@ Do not ask the operator first unless the brief leaves open which step comes firs
+   a stall, a dead session or a reboot then loses at most one step.
+ - After each committed step, show the operator what you committed and go on to the next step.
+   Stop only for a choice the brief leaves open, or when the operator stops you.
+-- Write any board result with `lym board` as a note, within `## What a run is refused` below.
++- Write any board result with `lym board` as a note, in the project and within the limits `## What a run is refused` below gives.
+ - Record each thing the operator settles that changes the task's scope with `lym loom decision add --by operator`.
+   Once a Code-Review round has run on this task, the record takes no such call:
+-  file it as a board note for a new task with `lym board upsert` and kind note.
++  file it as such a note, for a new task, with `lym board upsert` and kind note.
+ 
+ ## Trying a build of lym
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 18d9b6c77..efff00445 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2947,6 +2947,9 @@ decide when a beam's dobby sends its orch the notes it triages:
+ - `beam.triage_batch_count` is the count of fresh covered notes that sends a `batch` line at once; 0 sets none.
+ 
+ The board stamps a note that an agent of one of the hub's own runs files with the run's slug, as `filed_by`.
++When the write names no `project`, the note goes into the project of the run's task, or into the beam on the beam's own run,
++so the dobby that starts that project's tasks triages it.
++It stays in the root when there is no such project, or when that project is done or held by a run.
+ Under every cadence but `off`, such a note of a driver run, one whose task takes run profile `driver`,
+ waits until that run lands, halts, pauses or is cancelled.
+ A note of any other run, and a note the operator or an orch files, follows its cadence alone.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index ad2f3ba1a..a97b7700c 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -54,7 +54,9 @@ and leaves the rest of the report as it was.
+   and a run with no API-error re-sends re-sends a standing stall once and ends when that does not clear it (`step-loop-idle-stalled-unbounded`);
+   such a run waits out a stall on the usage limit and sends the turn once more at the reset.
+ - [goal-driven-research](goal-driven-research.md) — what it takes for agents to work for hours towards one stated goal, from published experiments, papers and Claude Code's own features, what lym has of it, each gap with options and a size, and the smallest trial worth running.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; gap 9 is acted on (`run-note-default-project`):
++  a run agent's note that names no project now goes into the project of the run's entry,
++  and the sampler's prompt follows that rule; the study's other gaps stand as written.
+ 
+ ## board — the rendered board and the policy for keeping it
+ 
+diff --git a/docs/research/goal-driven-research.md b/docs/research/goal-driven-research.md
+index a660a050b..2a9764052 100644
+--- a/docs/research/goal-driven-research.md
++++ b/docs/research/goal-driven-research.md
+@@ -6,7 +6,9 @@ commit: 0b7a5fca5
+ by: goal-driven-research, darn writer on claude-opus-5-6
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; gap 9 is acted on (`run-note-default-project`):
++  a run agent's note that names no project now goes into the project of the run's entry,
++  and the sampler's prompt follows that rule; the study's other gaps stand as written.
+ ```
+ 
+ What does it take for a set of agents to work by itself, for hours, from one prompt to a stated goal such as a small game?
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 364fc4eb3..278175526 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -699,7 +699,7 @@ Example:
+ 					return outputError(out, err.Error())
+ 				}
+ 				return outputOkWithNoticeAndWarning(out, map[string]any{"task": result.Task},
+-					joinNotices(notice, siblingNotice(result.Siblings)), joinNotices(result.RecordWarning, result.StepsWarning, result.RenderWarning))
++					joinNotices(notice, result.ProjectNotice, siblingNotice(result.Siblings)), joinNotices(result.RecordWarning, result.StepsWarning, result.RenderWarning))
+ 			})(cmd, args)
+ 		},
+ 	}
+@@ -715,7 +715,7 @@ Example:
+ 		Long: `Create or update multiple tasks in one atomic write.
+ An absent or empty "tasks" array is an error. Each task element uses the same fields as
+ "lym board upsert" ("slug" required per element).
+-The "notice" names siblings sharing a new depends_on and paths, or labels where touches are missing; a "warning" names, per task, steps left to the operator or orch.
++The "notice" names the project chosen for a run agent's new note, and siblings sharing a new depends_on and paths, or labels where touches are missing; a "warning" names, per task, steps left to the operator or orch.
+ 
+ Required wrapper field:
+   "tasks" array — one or more task objects (each with "slug" required)
+@@ -775,7 +775,7 @@ Example:
+ 				return outputError(out, err.Error())
+ 			}
+ 			return outputOkWithNoticeAndWarning(out, map[string]any{"count": len(tasks)},
+-				joinNotices(append(notices, siblingNotice(report.Siblings))...), joinNotices(report.StepsWarning, report.RenderWarning))
++				joinNotices(append(notices, report.ProjectNotice, siblingNotice(report.Siblings))...), joinNotices(report.StepsWarning, report.RenderWarning))
+ 		}),
+ 	}
+ 
+@@ -1060,7 +1060,7 @@ Examples:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Remove tasks, upsert a task, and optionally set status in one atomic write.
+ The inner "set_status" object takes what the standalone "set-status" command takes.
+-The "notice" names siblings sharing a new depends_on and paths, or labels where touches are missing; a "warning" names steps left to the operator or orch.
++The "notice" names the project chosen for a run agent's new note, and siblings sharing a new depends_on and paths, or labels where touches are missing; a "warning" names steps left to the operator or orch.
+ 
+ Fields:
+   "remove_slugs" array  — slug strings to remove (optional; omit to skip)
+@@ -1170,7 +1170,7 @@ Example:
+ 					return outputError(out, err.Error())
+ 				}
+ 				return outputOkWithNoticeAndWarning(out, map[string]any{"task": task},
+-					joinNotices(notice, siblingNotice(report.Siblings)), joinNotices(report.StepsWarning, report.RenderWarning))
++					joinNotices(notice, report.ProjectNotice, siblingNotice(report.Siblings)), joinNotices(report.StepsWarning, report.RenderWarning))
+ 			})(cmd, args)
+ 		},
+ 	}
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index bedce1802..e80afdf01 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -51,6 +51,8 @@
+ // `set-status` and `prune` never change scope.
+ // A run agent's session does not create or promote tasks through `upsert`, `upsert-batch`, `merge` or `promote`,
+ // except the triage agent's, and one of another hub that lists this board's hub in `creel.sandbox_hubs`.
++// A note it adds through `upsert`, `upsert-batch` or `merge` with no `project` key goes into the project of its run,
++// and the `notice` names that project and how to choose another.
+ // The guards stop a mistaken write, not a determined one.
+ //
+ // Only the intake verbs need the hub's GitHub repository; every other verb works offline.
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index 616132f1f..f6efdeca1 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -166,7 +166,11 @@ func stepRaddle(t *testing.T, f *cliFixture) {
+ }
+ 
+ // stepTaskSessionFilesNotesOnly pins that the verbs carry the caller's strand name to the board: a run agent's new task is refused and its note is accepted.
++// It also pins that each verb that adds a note answers with the project the board chose for it.
+ func stepTaskSessionFilesNotesOnly(t *testing.T, f *cliFixture) {
++	mustUpsertBatch(t,
++		`{"slug":"home","title":"H","kind":"project","labels":["enhancement"]}`,
++		`{"slug":"task-a","title":"A","kind":"task","labels":["bug"],"project":"home"}`)
+ 	t.Setenv(agentname.StrandNameEnv, "ly:task-a:loom")
+ 	// The session's shortname is the hub's own, so the note it files is stamped with its run's slug.
+ 	boltDir := fabriclayout.BoltDir(filepath.Dir(f.cwd))
+@@ -186,9 +190,20 @@ func stepTaskSessionFilesNotesOnly(t *testing.T, f *cliFixture) {
+ 	if message, _ := result["error"].(string); !strings.Contains(message, "ly:task-a:loom") || !strings.Contains(message, `"kind":"note"`) {
+ 		t.Errorf("error %q does not name the session and the note way forward", message)
+ 	}
+-	runJSON(t, 0, "upsert", `{"slug":"follow-up","title":"F","kind":"note","labels":["bug"]}`)
+-	if note, _ := runJSON(t, 0, "get", `{"slug":"follow-up"}`)["task"].(map[string]any); note["filed_by"] != "task-a" {
+-		t.Errorf("stored note = %v; want filed_by task-a", note)
++	for _, write := range []struct{ verb, slug, payload string }{
++		{"upsert", "follow-up", `{"slug":"follow-up","title":"F","kind":"note","labels":["bug"]}`},
++		{"upsert-batch", "batched", `{"tasks":[{"slug":"batched","title":"B","labels":["bug"]}]}`},
++		{"merge", "merged", `{"upsert":{"slug":"merged","title":"M","labels":["bug"]}}`},
++	} {
++		notice, _ := runJSON(t, 0, write.verb, write.payload)["notice"].(string)
++		for _, want := range []string{`"home"`, `{"slug":"` + write.slug + `","project":"<project>"}`} {
++			if !strings.Contains(notice, want) {
++				t.Errorf("%s notice %q lacks %q", write.verb, notice, want)
++			}
++		}
++	}
++	if note, _ := runJSON(t, 0, "get", `{"slug":"follow-up"}`)["task"].(map[string]any); note["filed_by"] != "task-a" || note["project"] != "home" {
++		t.Errorf("stored note = %v; want filed_by task-a and project home", note)
+ 	}
+ }
+ 
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 590a3189d..5e4834a53 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -609,7 +609,8 @@ func RemoveCommand(slug string) string {
+ // A status update that targets a missing task fails the entire merge.
+ // A merge that would leave a decision id of a removed raddle part in no part's record is refused.
+ // It also returns the merge's report: the siblings it created and the steps warning of the task it upserted.
+-// The report also carries the warning of a render that failed after the save.
++// The report also carries the warning of a render that failed after the save,
++// and the project the board chose for a run agent's new note that neither names one nor takes a removed entry's.
+ func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatus *MergeStatusUpdate) (Task, WriteReport, error) {
+ 	result, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		if kept, ok := upsert["slug"].(string); ok {
+@@ -619,7 +620,7 @@ func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatu
+ 		}
+ 		task, err := store.MergeTasks(removeSlugs, upsert, setStatus)
+ 		return mergeResult{task: task}, err
+-	})
++	}, upsert)
+ 	if err != nil {
+ 		return Task{}, WriteReport{}, err
+ 	}
+@@ -641,11 +642,12 @@ func (b *Board) SetDeps(selector any, dependsOn []string) (WriteReport, error) {
+ 
+ // UpsertTasksBatch upserts every task in tasks in one write under the write lock.
+ // It returns the write's report: the siblings it created and the steps warning of each task it left warning.
+-// The report also carries the warning of a render that failed after the save.
++// The report also carries the warning of a render that failed after the save,
++// and the project the board chose for each new note of a run's agent that names none.
+ func (b *Board) UpsertTasksBatch(tasks []map[string]any) (WriteReport, error) {
+ 	_, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		return nil, store.UpsertTasksBatch(tasks)
+-	})
++	}, tasks...)
+ 	return report, err
+ }
+ 
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index de554832c..caa7bdb2d 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -69,6 +69,7 @@ type Config struct {
+ 	StrandName string `yaml:"-"`
+ 	// HubShortname is the shortname of the board's hub, "" for none.
+ 	// A note a run agent adds carries filed_by only when StrandName carries this shortname.
++	// Its run's project is its default only then too.
+ 	HubShortname string `yaml:"-"`
+ 	// SandboxOwnerRun reports whether the session is a run of another hub that owns this board's hub as a sandbox.
+ 	// Such a run may create and promote tasks; nil reports false.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 2cb86a4d9..2ad2355a2 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -513,6 +513,14 @@
+ // Only the write that adds the note stamps it, and no write changes it.
+ // A payload naming it is refused as an unknown field, and the replay carries it with the added note.
+ //
++// Such a note whose payload has no `project` key goes into the project of the run's entry:
++// the project a task names, or the entry itself when it is a project, as a beam is.
++// The upsert, the batch upsert and the merge do so, and their report names the project and how to choose another.
++// A payload that names a project keeps it, and an empty one leaves the note in the root;
++// a merge still gives the note the project of the first entry it removes.
++// The note stays in the root when the run's entry has no project.
++// It also does when that project is done, off the board or held by a run, since it then takes no new member.
++//
+ // # The intake strand
+ //
+ // The intake agent's strand writes the board only within the four outcomes of its listing.
+diff --git a/internal/boardengine/noteproject.go b/internal/boardengine/noteproject.go
+new file mode 100644
+index 000000000..6dcfc7ceb
+--- /dev/null
++++ b/internal/boardengine/noteproject.go
+@@ -0,0 +1,59 @@
++// noteproject.go places a note that a run's agent files with no project in the project of the run's entry.
++
++package boardengine
++
++import (
++	"fmt"
++	"strings"
++)
++
++// placeRunNotes gives each note the write added the project of the writing session's run.
++// It changes only notes in no project whose payload names no project, and only for a run of the board's own hub.
++// loaded holds the entries before the write, store the entries it left, and payloads the entries as the caller gave them.
++// It returns one line per note it placed, naming the project and how to choose another, and "" when it placed none.
++func (b *Board) placeRunNotes(loaded []Task, store *Store, payloads []map[string]any) string {
++	run := hubRunSlug(b.strandName, b.hubShortname)
++	if run == "" {
++		return ""
++	}
++	project := openProjectOfRun(tasksBySlug(store.tasks), run)
++	if project == "" {
++		return ""
++	}
++	namesProject := make(map[string]bool, len(payloads))
++	for _, fields := range payloads {
++		slug, _ := fields["slug"].(string)
++		if _, named := fields["project"]; named {
++			namesProject[slug] = true
++		}
++	}
++	existed := tasksBySlug(loaded)
++	var lines []string
++	for i := range store.tasks {
++		note := &store.tasks[i]
++		if _, held := existed[note.Slug]; held || note.Kind != KindNote || note.Project != "" || namesProject[note.Slug] {
++			continue
++		}
++		note.Project = project
++		lines = append(lines, fmt.Sprintf("note %q names no project, so it is filed in %q, the project of this run's entry %q: "+
++			"choose another with `lym board upsert '{\"slug\":\"%s\",\"project\":\"<project>\"}'`, or none with \"project\":\"\"",
++			note.Slug, project, run, note.Slug))
++	}
++	return strings.Join(lines, "\n")
++}
++
++// openProjectOfRun returns the slug of the project that the run of the entry run works in.
++// That is the entry itself when it is a project, and otherwise the project it names.
++// It is "" when there is none.
++// It is also "" when that project is done, off the board or held by a run, since it then takes no new member.
++func openProjectOfRun(entries map[string]Task, run string) string {
++	slug := entries[run].Project
++	if entries[run].Kind == KindProject {
++		slug = run
++	}
++	project, found := entries[slug]
++	if !found || project.Kind != KindProject || isDone(project) || RunHolds(project) {
++		return ""
++	}
++	return slug
++}
+diff --git a/internal/boardengine/siblings.go b/internal/boardengine/siblings.go
+index fa6588b57..3cebff3e3 100644
+--- a/internal/boardengine/siblings.go
++++ b/internal/boardengine/siblings.go
+@@ -124,6 +124,9 @@ type WriteReport struct {
+ 	// A gate-call line gives two ways forward: name the package or the one test that is the proof,
+ 	// or move the call into the steps the operator or the hub orchestrator takes.
+ 	StepsWarning string
++	// ProjectNotice has one line per new note of a run's agent that named no project and got the run's.
++	// The line names that project and how to choose another.
++	ProjectNotice string
+ 	// RenderWarning is set when the write is saved but writing the board files failed;
+ 	// it names the cause and `lym board rerender`.
+ 	RenderWarning string
+@@ -138,7 +141,9 @@ func (b *Board) report(before, after []Task) WriteReport {
+ // It returns fn's result with the write's report, which describes the board the write saves.
+ // The report also carries the warning of a render that failed after the save.
+ // A refused write returns its error and an empty report; no warning in a report refuses a write.
+-func (b *Board) writeReporting(fn func(store *Store) (any, error)) (any, WriteReport, error) {
++// payloads are the entries fn upserts, as the caller gave them.
++// A run agent's new note among them that names no project is placed in the run's project.
++func (b *Board) writeReporting(fn func(store *Store) (any, error), payloads ...map[string]any) (any, WriteReport, error) {
+ 	var report WriteReport
+ 	result, renderWarning, err := b.boardCriticalSectionRollingBack(func(store *Store) (any, error) {
+ 		loaded := cloneTasks(store.Tasks())
+@@ -146,7 +151,9 @@ func (b *Board) writeReporting(fn func(store *Store) (any, error)) (any, WriteRe
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		projectNotice := b.placeRunNotes(loaded, store, payloads)
+ 		report = b.report(loaded, store.Tasks())
++		report.ProjectNotice = projectNotice
+ 		return result, nil
+ 	}, nil, nil)
+ 	if err != nil {
+@@ -172,6 +179,9 @@ type UpsertResult struct {
+ 	// The task must be new, have a changed body or not have warned of that kind before.
+ 	// It names the ways forward for each.
+ 	StepsWarning string
++	// ProjectNotice is set when the board chose the project of a run agent's new note that named none;
++	// it names that project and how to choose another.
++	ProjectNotice string
+ 	// RenderWarning is set when the write is saved but writing the board files failed;
+ 	// it names the cause and `lym board rerender`.
+ 	RenderWarning string
+@@ -187,6 +197,7 @@ type UpsertResult struct {
+ // and the task is new, its body changed or it did not warn before.
+ // Such a step, cloning a hub for one, belongs among the steps taken before the run starts.
+ // Its RenderWarning is set when the write is saved but writing the board files failed.
++// A new note from a run's agent that names no project goes into the run's project, and its ProjectNotice says so.
+ // No warning refuses the write.
+ func (b *Board) UpsertTaskReporting(fields map[string]any) (UpsertResult, error) {
+ 	var warning string
+@@ -200,12 +211,12 @@ func (b *Board) UpsertTaskReporting(fields map[string]any) (UpsertResult, error)
+ 			warning = b.bodyEditRecordWarning(before, task)
+ 		}
+ 		return task, nil
+-	})
++	}, fields)
+ 	if err != nil {
+ 		return UpsertResult{}, err
+ 	}
+ 	return UpsertResult{
+-		Task: result.(Task), Siblings: report.Siblings,
++		Task: result.(Task), Siblings: report.Siblings, ProjectNotice: report.ProjectNotice,
+ 		RecordWarning: warning, StepsWarning: report.StepsWarning, RenderWarning: report.RenderWarning,
+ 	}, nil
+ }
+diff --git a/internal/boardengine/taskguard.go b/internal/boardengine/taskguard.go
+index 95b57b929..0fce6ed13 100644
+--- a/internal/boardengine/taskguard.go
++++ b/internal/boardengine/taskguard.go
+@@ -114,12 +114,21 @@ func IsRunAgentSession(strandName string) bool {
+ 	return err == nil && name.Slug != "" && !agentname.MatchesRole(name.Role, agentname.RoleOrch)
+ }
+ 
++// hubRunSlug returns the slug of the run whose agent strandName names, when it is a run of the hub hubShortname names.
++// It is "" for every other session, a run of another hub included, since that run's slug names no entry of this board.
++func hubRunSlug(strandName, hubShortname string) string {
++	name, err := agentname.Parse(strandName)
++	if err != nil || name.Shortname != hubShortname || !IsRunAgentSession(strandName) {
++		return ""
++	}
++	return name.Slug
++}
++
+ // stampFiledBy stamps the notes a write adds when strandName names a session of a run of the hub hubShortname names.
+ // Each note of after whose slug loaded lacks gets the slug strandName carries as its FiledBy.
+-// A run of another hub is stamped nothing, since its slug names no entry of this board.
+ func stampFiledBy(strandName, hubShortname string, loaded, after []Task) {
+-	name, err := agentname.Parse(strandName)
+-	if err != nil || name.Shortname != hubShortname || !IsRunAgentSession(strandName) {
++	run := hubRunSlug(strandName, hubShortname)
++	if run == "" {
+ 		return
+ 	}
+ 	existed := make(map[string]bool, len(loaded))
+@@ -128,7 +137,7 @@ func stampFiledBy(strandName, hubShortname string, loaded, after []Task) {
+ 	}
+ 	for i := range after {
+ 		if after[i].Kind == KindNote && !existed[after[i].Slug] {
+-			after[i].FiledBy = agentname.TaskSlug(strandName)
++			after[i].FiledBy = run
+ 		}
+ 	}
+ }
+diff --git a/internal/boardengine/taskguard_test.go b/internal/boardengine/taskguard_test.go
+index 66a10228e..059cf43e1 100644
+--- a/internal/boardengine/taskguard_test.go
++++ b/internal/boardengine/taskguard_test.go
+@@ -2,6 +2,7 @@
+ // The refusals live in `taskguard.go`.
+ // A run agent may not create or promote a task, unless its hub owns the board's hub as a sandbox.
+ // A run relay or the autonomy module may not write beyond its one write.
++// It also pins the project a run agent's new note goes into.
+ 
+ package boardengine_test
+ 
+@@ -22,9 +23,20 @@ func TestTaskCreationGuard(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const runAgent = "ly:some-task:weaver"
+-	existingTask := map[string]any{"slug": "existing", "title": "Existing", "kind": "task", "labels": []string{"bug"}}
+-	existingNote := map[string]any{"slug": "idea", "title": "Idea", "kind": "note", "labels": []string{"bug"}}
+-	waiterOnNote := map[string]any{"slug": "waiter", "title": "Waiter", "kind": "task", "labels": []string{"bug"}, "depends_on": []string{"idea"}}
++	seeds := []map[string]any{
++		{"slug": "existing", "title": "Existing", "kind": "task", "labels": []string{"bug"}},
++		{"slug": "idea", "title": "Idea", "kind": "note", "labels": []string{"bug"}},
++		{"slug": "waiter", "title": "Waiter", "kind": "task", "labels": []string{"bug"}, "depends_on": []string{"idea"}},
++		{"slug": "home", "title": "Home", "kind": "project", "labels": []string{"bug"}},
++		{"slug": "other", "title": "Other", "kind": "project", "labels": []string{"bug"}},
++		{"slug": "closed", "title": "Closed", "kind": "project", "labels": []string{"bug"}},
++		{"slug": "home-task", "title": "Home task", "kind": "task", "labels": []string{"bug"}, "project": "home"},
++		{"slug": "closed-task", "title": "Closed task", "kind": "task", "labels": []string{"bug"}, "project": "closed"},
++	}
++	upsertFinding := func(b *boardengine.Board) error {
++		_, err := b.UpsertTask(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}})
++		return err
++	}
+ 	newTask := map[string]any{"slug": "follow-up", "title": "Follow-up", "kind": "task", "labels": []string{"bug"}}
+ 	upsertNewTask := func(b *boardengine.Board) error {
+ 		_, err := b.UpsertTask(newTask)
+@@ -43,6 +55,8 @@ func TestTaskCreationGuard(t *testing.T) {
+ 		moduleRefusal bool
+ 		// filedBy maps the slug of each entry a passed write leaves to the filed_by it must carry.
+ 		filedBy map[string]string
++		// projects maps the slug of each entry a passed write leaves to the project it must name, "" for the root.
++		projects map[string]string
+ 	}{
+ 		{name: "a run of a hub that does not own this hub upserts a new task", strandName: runAgent, refused: "follow-up",
+ 			sandboxOwnerRun: func() (bool, error) { return false, nil }, act: upsertNewTask},
+@@ -78,18 +92,27 @@ func TestTaskCreationGuard(t *testing.T) {
+ 			_, err := b.UpsertTask(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}})
+ 			return err
+ 		}},
+-		{name: "a run of another hub files a note", strandName: "ab:some-task:weaver", filedBy: map[string]string{"finding": ""}, act: func(b *boardengine.Board) error {
+-			_, err := b.UpsertTask(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}})
+-			return err
+-		}},
++		{name: "a run of another hub files a note", strandName: "ab:home-task:weaver",
++			filedBy: map[string]string{"finding": ""}, projects: map[string]string{"finding": ""}, act: upsertFinding},
+ 		{name: "a run agent edits an existing note", strandName: runAgent, filedBy: map[string]string{"idea": ""}, act: func(b *boardengine.Board) error {
+ 			_, err := b.UpsertTask(map[string]any{"slug": "idea", "body": "new"})
+ 			return err
+ 		}},
+-		{name: "an orch thread files a note", strandName: "ly:some-task:orch", filedBy: map[string]string{"finding": ""}, act: func(b *boardengine.Board) error {
+-			_, err := b.UpsertTask(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}})
+-			return err
+-		}},
++		{name: "an orch thread files a note", strandName: "ly:home-task:orch",
++			filedBy: map[string]string{"finding": ""}, projects: map[string]string{"finding": ""}, act: upsertFinding},
++		{name: "a run of a task in a project batches notes with, without and with an empty project", strandName: "ly:home-task:weaver",
++			projects: map[string]string{"unnamed": "home", "named": "other", "emptied": "", "idea": ""},
++			act: func(b *boardengine.Board) error {
++				_, err := b.UpsertTasksBatch([]map[string]any{
++					{"slug": "unnamed", "title": "Unnamed", "labels": []string{"bug"}},
++					{"slug": "named", "title": "Named", "labels": []string{"bug"}, "project": "other"},
++					{"slug": "emptied", "title": "Emptied", "labels": []string{"bug"}, "project": ""},
++					{"slug": "idea", "body": "new"},
++				})
++				return err
++			}},
++		{name: "a run on a project's own entry files a note", strandName: "ly:home:weaver", projects: map[string]string{"finding": "home"}, act: upsertFinding},
++		{name: "a run of a task in a done project files a note", strandName: "ly:closed-task:weaver", projects: map[string]string{"finding": ""}, act: upsertFinding},
+ 		{name: "a run agent edits an existing task", strandName: runAgent, act: func(b *boardengine.Board) error {
+ 			_, err := b.UpsertTask(map[string]any{"slug": "existing", "body": "new"})
+ 			return err
+@@ -181,9 +204,12 @@ func TestTaskCreationGuard(t *testing.T) {
+ 			types := append(slices.Clone(testTypes), boardengine.Label{Name: boardengine.UserType})
+ 			config := boardengine.Config{Path: boardPath, Readme: "Home.md", DesignPrefix: "proposal-", Types: types, Labels: testLabels, SkipGit: true}
+ 			seeder := boardengine.New(config)
+-			for _, seed := range []map[string]any{existingTask, existingNote, waiterOnNote} {
+-				if _, err := seeder.UpsertTask(seed); err != nil {
+-					t.Fatalf("seed %v: %v", seed["slug"], err)
++			if _, err := seeder.UpsertTasksBatch(seeds); err != nil {
++				t.Fatalf("seed the board: %v", err)
++			}
++			if tt.projects != nil {
++				if _, err := seeder.UpsertTask(map[string]any{"slug": "closed", "status": "done"}); err != nil {
++					t.Fatalf("close the project: %v", err)
+ 				}
+ 			}
+ 			before, err := os.ReadFile(filepath.Join(boardPath, "board.json"))
+@@ -207,6 +233,9 @@ func TestTaskCreationGuard(t *testing.T) {
+ 					if want, checked := tt.filedBy[task.Slug]; checked && task.FiledBy != want {
+ 						t.Errorf("%s filed_by = %q; want %q", task.Slug, task.FiledBy, want)
+ 					}
++					if want, checked := tt.projects[task.Slug]; checked && task.Project != want {
++						t.Errorf("%s project = %q; want %q", task.Slug, task.Project, want)
++					}
+ 				}
+ 				return
+ 			}
