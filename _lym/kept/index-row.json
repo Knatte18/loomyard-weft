@@ -1,0 +1,16 @@
+{
+  "slug": "csharp-run-trial",
+  "handle": "T6",
+  "title": "Run five real C# tasks in cs from start to landing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6fec5e463f758cc498f8824c130f0adfbb9aa888",
+  "landing_time": "2026-12-25T18:56:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
