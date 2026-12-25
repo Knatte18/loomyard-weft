@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:51:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:51:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 hub-view-walkthrough
+
+- 12-25 17:51 board-write by ly:orch: created U2 hub-view-walkthrough (note), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T6 csharp-run-trial
 
