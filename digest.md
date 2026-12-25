@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## run-note-default-project
 
+- 12-25 20:07 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-25 20:07 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-25 19:27 board-write by ly:orch: changed T4 run-note-default-project: released, status draft → none, because Draft offer 1ad6a3858331: its body records no operator hold and no open task shares its paths
 - 12-25 19:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
