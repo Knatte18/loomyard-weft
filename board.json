@@ -301,38 +301,6 @@
       "project": "goal-driven-projects"
     },
     {
-      "id": 3351,
-      "handle": "T2",
-      "slug": "auto-button-inherit",
-      "title": "Give the auto button of a beam a third value, inherit",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "reed",
-        "workspaces"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/reedengine",
-        "internal/reedcli",
-        "internal/beamcli",
-        "internal/hubgeom",
-        "internal/dobbyengine",
-        "docs/overview.md"
-      ],
-      "isolated": false,
-      "brief": "The auto button of a beam goes through off, on and inherit, where inherit follows the parent",
-      "body": "## Operator decision (2026-12-25)\n\nThe `auto` button stands on the bar of every orch, and in a beam it has three values: off, on and inherit.\nInherit means the value of the parent, up to the prime, whose value is the hub's default.\n\n## What was seen\n\n- The button is drawn in the prime's and in every beam's session, and a click writes `beam.autonomy` in that worktree's own config.\n- A beam that sets no `beam.autonomy` already follows the nearest beam above it that sets one, and else the prime.\n- A click only switches between off and on.\n  Once clicked, the beam holds a value of its own, and only `lym config beam --unset autonomy` takes it back to the parent's.\n- The button does not show whether the value is the beam's own or its parent's.\n\n## What to change\n\n- A click in a beam goes through off, on and inherit, in that order.\n  Inherit removes the beam's own value, so later changes above reach the beam; it never copies the parent's value.\n- An inherited level looks as the same level does today, off or on, with brackets around the name: `[auto]` (operator, 2026-12-25).\n  The colour tells which level is in force, and the brackets that it is inherited.\n- The message after a click to inherit names the level in force and the worktree it comes from.\n- The prime has no parent, so its button keeps off and on.\n- `lym beam autonomy` says whether the level is the worktree's own or inherited, and from where.\n- A new beam starts at inherit.\n  Check this for a beam made under another beam: its `beam.yaml` may be forked from the parent's records with the parent's value in it,\n  which would hold that value after the parent changes.\n- Only the operator sets the level, as today.\n\nThe switch in the hub view shows the prime's level alone and stays as it is.\n",
-      "status": "done",
-      "created": "2026-12-25T18:38:28Z",
-      "revised": "2026-12-25T19:26:52Z",
-      "released": "2026-12-25T19:26:57Z",
-      "profile": "solid",
-      "project": "goal-driven-projects"
-    },
-    {
       "id": 3352,
       "handle": "P2",
       "slug": "goal-driven-projects",
@@ -490,9 +458,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "several-languages-research"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/gateslot",
         "internal/gatecli",
@@ -504,33 +470,6 @@
       "created": "2026-12-25T20:07:27Z",
       "revised": "2026-12-25T20:16:20Z",
       "parked": "the study comes first, then it is planned with the operator (operator, 2026-12-25)"
-    },
-    {
-      "id": 3363,
-      "handle": "T9",
-      "slug": "several-languages-research",
-      "title": "Study how one hub can support several languages",
-      "kind": "task",
-      "labels": [
-        "research",
-        "gate",
-        "config",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "docs/research/hub-several-languages.md"
-      ],
-      "isolated": false,
-      "brief": "Find every place that takes a hub to have one language, compare designs and recommend one",
-      "body": "## Operator decision (2026-12-25)\n\nA hub should support several languages.\nStudy how to get there before any of it becomes a task that builds.\n\n## Question\n\nWhat does it take for one hub to hold several languages, with each change running only the tests it reaches in each language?\n\n## What is known\n\n- Each tier in `gate.tiers` has its own command, `dir`, counter and filter.\n- `gate.scoper` names one language for the whole hub, and `gate.build` is one command for the whole hub.\n- `language.skills`, `language.rename_tools` and `language.rename_checks` are lists.\n- `gate.farm.toolchains` sends the farm the toolchains of further languages; a python entry sends no wheels.\n- The note `hub-several-languages` proposes that a tier may name its own scoper and build, and else takes the hub's.\n  Judge that proposal against others; it is not decided.\n\n## What to do\n\n1. Find every place that reads `gate.scoper`, or otherwise takes a hub to have one language, and say what each would need.\n   Look at least at scope computing, tier choice at each gate key, `gate.build` and shared builds, test counters, test-first checks,\n   the refusal of raw test commands and the shell guard, the farm's toolchains and packages, cost baselines,\n   the drift records, the code index, unused imports, and what the writers and reviewers are told of the hub's language.\n2. Say what a hub of two languages gets today, place by place: works, works with hand-set targets, runs whole, or fails.\n   Try it with at most two throwaway repositories under the test helpers' own fixtures or in the sandbox hub `lyt`:\n   one of Go and Python, one of C# and Python, with at most three gate calls each.\n   Leave `lyt` as it was.\n3. Look at how at most three known tools for repositories of several languages choose the tests a change reaches,\n   such as Bazel, Nx and Pants, and take only what fits lym.\n4. Cover these cases: languages in separate folders, languages mixed in one folder,\n   a file two languages share, such as a schema or a test data file, and a change that touches both languages.\n5. Compare two or three designs, with what each costs a hub of one language, and recommend one.\n\n## Limits\n\n- Build nothing and change no code of lym.\n- The operator has such a hub on OSL46. Never read or log in to that machine, and never read NORCE's code or data.\n  List instead the questions to ask the operator about it.\n\n## Report\n\n`docs/research/hub-several-languages.md`: the places found, what works today, the designs compared, the recommendation,\nthe tasks it would take in order with a size for each, the questions for the operator, and what could not be found out.\n\nPut the decisions the study asks for into the body of the note `hub-several-languages`; file no note of its own for them.\n",
-      "status": "done",
-      "created": "2026-12-25T20:07:57Z",
-      "revised": "2026-12-25T20:07:57Z",
-      "released": "2026-12-25T20:07:59Z",
-      "profile": "research"
     },
     {
       "id": 3364,
