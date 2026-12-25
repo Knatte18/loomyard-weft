@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:25:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:25:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 farm-refusal-hides-guard-step
+
+- 12-25 18:25 board-write by ly:triage: changed T9 farm-refusal-hides-guard-step: depends_on, because the listed wait of the farm notes on wsl-lan-announce; waits on the weaver bundle would close a cycle
+- 12-25 18:24 board-write by ly:triage: changed T9 farm-refusal-hides-guard-step: body, handle B3 → T9, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B4 sleep-seconds-noise-fails-gate into farm-refusal-hides-guard-step; merged B1 card-gate-skips-file-length into farm-refusal-hides-guard-step; merged B6 farm-build-mismatch-fails-gate into farm-refusal-hides-guard-step; merged B7 cold-fixer-edits-unreported into farm-refusal-hides-guard-step; merged B8 farm-compiler-panic-fails-gate into farm-refusal-hides-guard-step, because triage bundle of the six gate notes, whose fixes share the gate packages: darn solid
 
 ## T8 stencil-mail-lists-all-names
 
@@ -23,10 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 weave-batch-gate-parent-merge
 
 - 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: body, handle E4 → T10, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B5 weave-verify-stop-no-cause into weave-batch-gate-parent-merge, because triage bundle of the two weaver notes, whose fixes share weaverengine: darn solid
-
-## T9 farm-refusal-hides-guard-step
-
-- 12-25 18:24 board-write by ly:triage: changed T9 farm-refusal-hides-guard-step: body, handle B3 → T9, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B4 sleep-seconds-noise-fails-gate into farm-refusal-hides-guard-step; merged B1 card-gate-skips-file-length into farm-refusal-hides-guard-step; merged B6 farm-build-mismatch-fails-gate into farm-refusal-hides-guard-step; merged B7 cold-fixer-edits-unreported into farm-refusal-hides-guard-step; merged B8 farm-compiler-panic-fails-gate into farm-refusal-hides-guard-step, because triage bundle of the six gate notes, whose fixes share the gate packages: darn solid
 
 ## T1 intake-start-cut-off
 
