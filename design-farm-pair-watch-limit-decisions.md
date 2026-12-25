@@ -1,6 +1,6 @@
 # Make the gatecli farm tests faster and fix a race in the shedverbs test
 
-`farm-pair-watch-limit-decisions` · Task · enhancement, gate, testkit · running · Drift-Recheck
+`farm-pair-watch-limit-decisions` · Task · enhancement, gate, testkit · running · Describe
 
 Two changes to tests, both from `docs/research/farm-new-cpu-gate-times.md`.
 
