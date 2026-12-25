@@ -1,6 +1,6 @@
 # Check the doc claims the code contradicts, and correct the docs
 
-`docs-claims-check` · Task · enhancement, docs · starting · Seed-IDE
+`docs-claims-check` · Task · enhancement, docs · starting · Open-IDE
 
 ## Goal
 
