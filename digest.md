@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:36:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:37:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gaming-mode
@@ -351,6 +351,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 17:37 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11643, because its forward has no entry in the relay record
 - 12-25 17:32 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 17:31 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 17:31 board-write by operator: removed U2 step-farm-explicit-star-2dd49603; removed U3 septim-farm-on-for-t1
