@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:57:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:57:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-32-threads-gate-times
+
+- 12-25 10:57 board-write by ly:orch: changed T2 farm-32-threads-gate-times: released, status draft → none, because The operator chose 32 threads and was told a new measurement follows
+- 12-25 10:57 board-write by ly:orch: created T2 farm-32-threads-gate-times (task), because The operator chose 32 threads for WSL on Septim on 2026-12-25 and wants to know what they give
 
 ## F1 farm-new-cpu-ga-cab072-decisions
 
 - 12-25 10:57 board-write by ly:orch: changed F1 farm-new-cpu-ga-cab072-decisions: body, brief, depends_on, because The thread limit is decided; the other two wait for the 32-thread figures
-
-## T2 farm-32-threads-gate-times
-
-- 12-25 10:57 board-write by ly:orch: created T2 farm-32-threads-gate-times (task), because The operator chose 32 threads for WSL on Septim on 2026-12-25 and wants to know what they give
 
 ## farm-new-cpu-gate-times
 
