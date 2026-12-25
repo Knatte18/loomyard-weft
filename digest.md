@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:51:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:51:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 comment-rewrite
+
+- 12-25 17:51 board-write by ly:orch: removed P2 comment-rewrite, because operator 2026-12-25: remove finished projects; no member is open and every planned part has landed
+- 12-24 22:29 board-write by ly:orch: changed P2 comment-rewrite: body, brief, because The operator, 2026-12-24: split the doc round in two, one part per account
+- 12-24 22:11 board-write by ly:orch: changed P2 comment-rewrite: brief, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
+- 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 
 ## T4 wsl-lan-announce
 
@@ -292,12 +299,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 project-max-runs
 
 - 12-24 22:31 board-write by ly:orch: removed F1 project-max-runs, because The operator approved the removal on 2026-12-24: a project that needs its own limit gets a beam of its own, whose beam.max_runs is that limit.
-
-## P2 comment-rewrite
-
-- 12-24 22:29 board-write by ly:orch: changed P2 comment-rewrite: body, brief, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:11 board-write by ly:orch: changed P2 comment-rewrite: brief, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 
 ## rewrite-part-3
 
