@@ -1,0 +1,1989 @@
+diff --git a/README.md b/README.md
+index 763c7a4fc..c1f89a0fe 100644
+--- a/README.md
++++ b/README.md
+@@ -76,8 +76,7 @@ After a set number of failed attempts the run halts.
+ 
+ A halt goes to the orch, which settles what it can and brings you the rest.
+ The `beam.autonomy` setting says how far it goes without you.
+-At `off`, the default, it brings you every halt it is not allowed to settle.
+-At `halts` it settles halts and run-level calls itself, and at `full` lym also turns notes into tasks.
++At `halts`, the default, it settles halts and run-level calls itself, and at `full` lym also turns notes into tasks.
+ What a level does not hand over, such as a run that keeps stopping at the same step, still comes to you.
+ `lym beam autonomy` prints what each level allows, and `beam.autonomy_cells` overrides single entries.
+ 
+@@ -122,7 +121,7 @@ for the beam's own landing and for the tasks started after that.
+ | `darn` | A change one writer can make, test and commit; it replaces discussion, plan and implementation with one writer. |
+ | `arras` | A task whose decision record is already approved: the steps of `tapestry` after the discussion. |
+ | `motif` | Settling a design in a decision record, with no code. The entry is then a **Sketch**. |
+-| `raddle` | Splitting a Sketch into tasks, which are released to run. You approve the proposed split, or the orch does at `halts` and `full`. |
++| `raddle` | Splitting a Sketch into tasks, which are released to run. The run's parent approves the proposed split, unless `loom.raddle.auto_approve` is on. |
+ | `sampler` | A change you work out live with an agent, or a review of someone else's branch. |
+ | `hardener` | Running a module against throwaway hubs, or a project's own live tests or test command, round after round and fixing what breaks. |
+ 
+@@ -153,13 +152,13 @@ You can ask the orch for most things, and these are the commands for doing them
+ | `lym report` | Report on landed runs, such as their `cost`, `timing` and gate `fixers`. |
+ 
+ [`docs/getting-started.md`](docs/getting-started.md) walks through the first task,
+-and `lym help index` lists every command meant for you.
++and `lym help index` lists the operator commands;
++`--audience role` lists those you share with agents, such as `lym loom pr-continue`.
+ 
+ ## Beyond the run
+ 
+ - **Mechanical gates.** Tests run in tiers the project declares, and a pool of slots limits how many run at once.
+-  With `gate.scoper` set, most test runs cover only the code a change reaches,
+-  in Go, .NET, Python and TypeScript projects.
++  With `gate.scoper` set, most test runs cover only the code a change reaches.
+   A [gate farm](docs/gate-farm.md) can run tiers on a second machine over SSH.
+   A project can add a regression check: a baseline is captured before the change,
+   an agent writes down which values the task may change, and the result is checked against both.
+diff --git a/docs/code-comment-conventions.md b/docs/code-comment-conventions.md
+index 964b48364..99ddde113 100644
+--- a/docs/code-comment-conventions.md
++++ b/docs/code-comment-conventions.md
+@@ -45,5 +45,5 @@ Enforcement has two tiers:
+    The check is mechanical because the rule has no "except when load-bearing" carve-out:
+    a hit is always a violation.
+ 
+-Loading the skills does not depend on model discretion, and no stencil asks an agent to load a skill.
++Loading the skills does not depend on model discretion.
+ The spawning module names the skills on the launch spec, and lym delivers them.
+diff --git a/docs/design/gui/spec.md b/docs/design/gui/spec.md
+index 5ab9c897f..e905015b5 100644
+--- a/docs/design/gui/spec.md
++++ b/docs/design/gui/spec.md
+@@ -198,6 +198,11 @@ Where the built view differs from the sketch:
+ 
+ - One form is open at a time; opening another closes the first.
+ - `Release` covers a draft and an entry whose status was set by hand.
++- A click on the handle, not the title, expands and folds an entry, and the title is not bold.
++- The `⋯` menu also holds `Queue before…`,
++  and its `Type…`, `Project…` and `Priority…` each open a form of their own,
++  so priority is no field of the edit form.
++- A queue move redraws the whole panel.
+ 
+ ## Cost
+ 
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index b2479fe4b..64ad3a953 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -19,7 +19,7 @@ A tier whose command holds `{targets}` then runs once per selected test project.
+ The project is `{targets}` and the selected classes are `{filter}`.
+ A change the derivation cannot reason about runs whole, naming the reason on stderr:
+ 
+-- a `.csproj`, `.props`, `.targets`, `.sln`, `global.json`, `nuget.config` or `.resx` change
++- a changed file that is neither inert nor a `.cs` file, such as a `.csproj` or `global.json`
+ - a `.cs` file outside the tier's `dir`
+ - a `.cs` file that declares no type
+ - a test class with no single `.csproj` above it
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index ebc3b0dd8..90c9c0495 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -103,8 +103,8 @@ For a machine that runs tier runs it asks for administrator rights, and then:
+   which takes up the farm user the script made, starts the peer service and prints the peer setup script to run;
+   in a distribution that has not joined it refuses, and `lym peer join` there does the step.
+ 
+-It ends with `Ready` when every step succeeded,
+-and otherwise with `Setup failed`, below the messages of the failed step.
++Before that last step it prints `Ready` when every step succeeded,
++and otherwise `Setup failed`, below the messages of the failed step.
+ It writes no SSH key, no sshd setting and no package:
+ the peer setup script, run inside the distribution, installs the packages and opens the login.
+ 
+diff --git a/docs/getting-started.md b/docs/getting-started.md
+index 7c55c75a5..e3f547a0f 100644
+--- a/docs/getting-started.md
++++ b/docs/getting-started.md
+@@ -82,3 +82,4 @@ lym board set-status '{"slug":"fix-login","status":null}'   # clear the draft st
+ the body that says in full what is wanted goes in with `--body-file`.
+ Run `lym --help` for the full command list; every command takes `--help` and `--json`.
+ Commands print a JSON envelope, `{"ok":true, ...}` or `{"ok":false,"error":"..."}`.
++On a terminal, an operator command shows it as a short summary instead, and `--envelope` keeps the JSON.
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index 52fbd7c84..3e5defc1d 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -26,6 +26,7 @@ The server keeps its files in the `hub-view` directory under the per-user lym st
+ | `server.log` | the log of every server `open` started |
+ 
+ It binds `127.0.0.1`, on the port its state file names when that port is free, otherwise on a free one.
++A newly started [dev-mode](#dev-mode) server takes a free one.
+ A new server draws a new token and keeps each handed hub that still resolves.
+ When its binary is replaced, the server replaces itself with the new one and keeps its port and token,
+ so open pages go on refreshing.
+@@ -61,7 +62,8 @@ The bound is the one above: the token cookie, the Host check and the Origin chec
+ which run before the route.
+ A [dev-mode](#dev-mode) server answers the route 403.
+ 
+-The view runs only the verbs of its action table, with the arguments its checks let through,
++Beside the `lym config` child of its [autonomy switch](#switches),
++the view runs only the verbs of its action table, with the arguments its checks let through,
+ and each verb keeps every refusal it has.
+ A process that holds the token runs each of them as the operator's own unnamed shell,
+ since a verb's child is started without the session variables,
+@@ -188,22 +190,23 @@ and its filter is part of the page's URL.
+ | Panel | Smallest tile | Shows |
+ |---|---|---|
+ | `hubs` | 4×2 | every hub of the machine with its path, its run counts by state, one line per run in flight with halted runs in red, and the count of inbox items the operator settles, linked to the hub's `Now` layout; why a hub cannot be read; filters to the unreadable ones. A tile of two rows keeps one line per hub with its counts, drops the run lines and shows the path only on hover |
+-| `gate-runs` | 4×2 | the tier runs of the page's hub, waiting or running here or on the farm, and the ten latest that ended in the last two hours, failed and blocked ones first, with their progress; on every hub's page, one group of the runs this machine runs for its peers; filters by state. A tile of two rows shows only the runs in flight |
+-| `inbox` | 4×2 | the attention inbox of the page's hub, grouped by kind, oldest first; filters by kind. A tile smaller than 8×4 shows one line per item, which opens its kind in the full inbox |
+-| `farm` | 4×2 | the farm of the page's hub: up, idle or down, its switches, its queue, and every farm machine of this machine, with its throttle, slots and holders when paired with the hub and how to pair it when not; below them this machine's peers. A tile of two rows shows the state, the farm switch, one line per machine and one line per peer |
++| `gate-runs` | 4×2 | the tier runs of the page's hub, waiting or running here or on the farm, and up to ten that ended in the last two hours, failed and blocked ones first and then the latest, with their progress; on every hub's page, one group of the runs this machine runs for its peers; filters by state. A tile of two rows shows only the runs in flight |
++| `inbox` | 4×2 | the attention inbox of the page's hub, grouped by kind, oldest first; filters by kind. A tile smaller than 8×4 shows one line per item, which filters the tile to its kind |
++| `farm` | 4×2 | the farm of the page's hub: up, idle or down, its switches, its queue, and every farm machine of this machine, with its throttle when paired with the hub and how to pair it when not; the connected farm's slots and holders; below them this machine's peers. A tile of two rows shows the state, the farm switch, one line per machine and one line per peer |
+ | `runs` | 6×2 | the runs of the page's hub: state, name, title, recipe, beam, row strip, current row, time at that row and owner machine; filters by state, in flight by default, by recipe and by beam, and sorts by a column, time at row by default. A tile narrower than the grid or of two rows drops title, beam and machine and folds the state filter into a picker |
+ | `run-rows` | 6×3 | the selected run's actions, its row strip, and one line per row it reached on a time axis from its start to now; the rows it has not reached. A tile smaller than 8×4 drops the time axis, folds all but the last four rows and folds the actions into a menu |
+ | `run-halts` | 4×2 | the selected run's halts, newest first, with class, settler and how each ended |
+ | `run-records` | 3×2 | the selected run's tracked records by kind, each opening as rendered markdown, and those a row of its recipe has yet to write, greyed with that row. A tile narrower than four columns shows one line per kind |
+ | `board` | 6×4 | the page hub's actions in one table, then its open projects in README order, each under the project it stands in and the root's own entries last; a heading with the handle and title, the count of open members, the design file link, a beam mark, lane, age, owner and park, and the brief under it; one table per occupied section with that section's columns. A tile narrower than the grid or lower than six rows leaves out labels, recipe, owner, account, age and briefs; it also writes the board, see [Board writes](#board-writes) |
+ | `cost-daily` | 4×2 | one stacked bar per UTC day of the window, a model to each segment, a day with no session left empty; each bar's tooltip gives the date, the total and the split, and links to the page with the day selected; today's bar is faded and outlined; chips pick the window; the subtitle gives the sum and says costs are API list prices; the legend names the models, the sessions of unknown cost and the sessions with no day. A tile narrower than eight columns or lower than three rows leaves out the totals over the bars and the legend |
+-| `cost-live` | 3×2 | one line per run in flight, longest bar first, with its known cost so far and a dot while a session of the run lives; below them the window's sessions of unknown cost by engine and model, with their count and reason, each opening its sessions by run, row, role and day. A tile narrower than four columns or lower than three rows shows the count alone |
++| `cost-live` | 3×2 | one line per run in flight, longest bar first, with its known cost so far and a dot while a session of the run lives; below them the window's sessions of unknown cost by engine and model, with their count and reason, each opening its sessions by run, row, role and day. A tile narrower than four columns or lower than three rows shows those sessions as their count alone |
+ | `cost-landed` | 5×2 | the window's landed runs, newest first: run, recipe and profile, landing time, cost, active hours, changed lines and dollars per 100 changed lines; a head sorts the table, a picker keeps one recipe, and the selected day keeps the runs landed on it, with a link that clears it; the subtitle gives the count and the sum of the known costs; a run costing more than 1.5 times the window's median per 100 lines is bold orange. A cost with a session of unknown cost shows its known sum with a `+`, and one with no known session a dash. A tile narrower than seven columns or lower than three rows leaves out recipe and lines and the picker |
+-| `cost-run` | 4×2 | the run the page selects: its title linking to the run, known cost, sessions, active hours, changed lines and sessions of unknown cost; one line per row with a bar split into input, output, cache write and cache read tokens, each part's tooltip giving its count, the bar's length the row's share of the run's dearest row; a row opens its sessions by role, model, the four counts, cost and time. A tile narrower than five columns or lower than three rows leaves out the split and the sessions |
++| `cost-run` | 4×2 | the run the page selects: its slug, linked to the run on a hub with a `Runs` layout, known cost, sessions, active hours, changed lines and sessions of unknown cost; one line per row with a bar split into input, output, cache write and cache read tokens, each part's tooltip giving its count, the bar's length the row's share of the run's dearest row; a row opens its sessions by role, model, the four counts, cost and time. A tile narrower than five columns or lower than three rows leaves out the split and the sessions |
+ 
+ A run is read from this machine's records.
+-A run another machine owns is read from its pushed records only, as this machine last fetched them,
++A run another machine owns is read from its pushed records, as this machine last fetched them,
+ whether or not its task worktree stands here.
++When those do not read or hold no child run, this machine's copy shows.
+ Its inbox line shows the owner and how long ago the records were pushed.
+ Its actions are disabled, with a tooltip that names the owner and `lym adopt`, which takes the run over to this machine.
+ Its parent asks, pull request, dobby notices and asking sessions are not read, so its halt is its one inbox item.
+@@ -376,8 +379,8 @@ A row ends with its next step, `Unpark`, `Release`, `Draft` or `Promote`,
+ and a `⋯` menu with the other forms and steps and `Copy slug`.
+ `Release` is disabled while the project the task stands under is parked.
+ A task a run holds offers `Edit…`, `Labels…` and `Copy slug`, and a done entry `Copy slug` alone.
+-An action offers `Unpark`, `Release` or `Draft`, `Edit…`, `After…`, `Park…` with a reason, and `Remove`;
+-one whose script runs offers `Edit…` alone.
++An action offers `Unpark`, `Release` or `Draft`, `Edit…`, `After…`, `Park…` with a reason, `Remove` and `Copy slug`;
++one whose script runs offers `Edit…` and `Copy slug`.
+ A released task that is no front task has the buttons `first`, `up`, `down` and `last` in its queue cell,
+ and `Queue before…`.
+ A [dev-mode](#dev-mode) panel draws no write control.
+diff --git a/docs/languages.md b/docs/languages.md
+index 73de6e464..bc5346469 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -216,7 +216,7 @@ What a row cannot say as data sits behind a kind.
+ `internal/langtable` declares each concern's closed set of kinds,
+ and the package that owns the concern holds one registry of the code behind each, keyed by kind.
+ A test fails on a row's extension or build configuration name spelled as a literal anywhere else,
+-bar the scope kinds' packages, the test kits and lym's own Go tooling that runs only on lym's own repository.
++bar the exemptions listed in `internal/langtable/literalscan_enforcement_test.go`.
+ 
+ | Concern | Kinds | Registry |
+ |---|---|---|
+diff --git a/docs/logging-inventory.md b/docs/logging-inventory.md
+deleted file mode 100644
+index 01af6a937..000000000
+--- a/docs/logging-inventory.md
++++ /dev/null
+@@ -1,203 +0,0 @@
+-# Logging inventory (read-only)
+-
+-## Method and caveats
+-
+-- Sources: trace logs (`.lyx/logs/*.log`) in `_bolt`, `loomyard`, `go-driver-assistant`, `run-window-bugs`
+-  and `fan-lab-weft`.
+-- The `*-weft/.lyx/logs` dirs of loomyard, go-driver-assistant and run-window-bugs hold the same files as their pair dirs
+-  (identical line counts), so they were counted once.
+-  A naive glob totals 34194 lines.
+-  Deduplicated it is 30758 lines, of which 30111 carry `level=`;
+-  the rest are the `command=` header lines of 647 trace files.
+-- Volume is 8.8 MB.
+-  WARN 26897 (89.3%), INFO 3214 (10.7%), DEBUG 0, ERROR 0.
+-- One file dominates: `_bolt/.lyx/logs/trace-20261008T181526Z-f2e3f7df172f3d30-3854.log`,
+-  a `reed watchdog` process, has 26486 lines, 7.7 MB.
+-
+-## 1. Top 30 by count (share of 30111 level lines)
+-
+-| # | Count | Share | Level | Message |
+-|---|---|---|---|---|
+-| 1 | 25234 | 83.80% | WARN | reed: resize re-apply failed |
+-| 2 | 1104 | 3.67% | WARN | claudeengine: could not read the session name |
+-| 3 | 681 | 2.26% | INFO | fabric: mutation |
+-| 4 | 494 | 1.64% | INFO | orch: injection held |
+-| 5 | 415 | 1.38% | WARN | battenshed: producer stuck |
+-| 6 | 324 | 1.08% | INFO | reed: watchdog lock already held, exiting |
+-| 7 | 189 | 0.63% | INFO | battenshed: session state at notice |
+-| 8 | 179 | 0.59% | INFO | boardengine: spawning detached board sync |
+-| 9 | 152 | 0.50% | INFO | shuttle: session state |
+-| 10 | 117 | 0.39% | INFO | reed: promoting resize watchdog to signal mode |
+-| 11 | 98 | 0.33% | INFO | webster: handle bind |
+-| 12 | 79 | 0.26% | WARN | orch: session state disagrees with the idle probe |
+-| 13 | 55 | 0.18% | INFO | shuttle: run started |
+-| 14 | 55 | 0.18% | INFO | claudeengine: resolved the prompt-cache TTL |
+-| 15 | 48 | 0.16% | INFO | shuttle: run finished |
+-| 16 | 33 | 0.11% | INFO | shed: step |
+-| 17 | 33 | 0.11% | INFO | shed: loop child process started |
+-| 18 | 31 | 0.10% | INFO | shed: step done |
+-| 19 | 31 | 0.10% | INFO | shed: loop child exited |
+-| 20 | 30 | 0.10% | INFO | shuttle: turn end waiting on background work |
+-| 21 | 29 | 0.10% | INFO | battenshed: inner shed run wait complete |
+-| 22 | 29 | 0.10% | INFO | battencli: spawning loom session |
+-| 23 | 29 | 0.10% | INFO | battencli: loom session wait complete |
+-| 24 | 27 | 0.09% | WARN | gitrepo: push refused, retrying |
+-| 25 | 26 | 0.09% | INFO | orch: session start signal read |
+-| 26 | 26 | 0.09% | INFO | orch: compaction boundary found |
+-| 27 | 23 | 0.08% | INFO | gate test: spawning go test |
+-| 28 | 23 | 0.08% | INFO | gate test: go test ended |
+-| 29 | 23 | 0.08% | INFO | gate test: CPU watchdog started |
+-| 30 | 23 | 0.08% | INFO | gate test: CPU watchdog decision |
+-
+-The top 12 are 98.6% of all lines.
+-Rank 13 and below are each under 0.2% and are lifecycle lines that the policy wants.
+-
+-## 2. Call sites and verdicts
+-
+-Policy applied (`internal/logger/logger.go:123-140`):
+-
+-- Warn is a notable-but-recoverable failure.
+-- Info is a real process spawn or teardown, a recorded durable state mutation or a shed step boundary.
+-- Debug is everything else.
+-- No Warn in a loop that can iterate more than about 10 times without a state change.
+-
+-`PATTERN.md:85` and `pattern/PATTERN-spawn-observability.md:4` add:
+-Info for a lifecycle spawn, Debug for a spawn inside a polling probe.
+-PATTERN.md has no other logging rule.
+-
+-1. **reed: resize re-apply failed** - `internal/reedengine/watchloop.go:437`.
+-   Verdict (c) and (a Warn-in-loop violation): it is a Warn on every failing tick, with no dedupe and no back-off.
+-   The same error text (`select-layout: have 3 panes but need 2`) repeats thousands of times per session
+-   (4527 / 4195 / 3453 per session for the top three).
+-   Log once per distinct error (or per state change) and count repeats.
+-   The abandon line at `watchloop.go:439-441` already shows the intended once-per-outage shape,
+-   and the dormant branch at `watchloop.go:415-421` states that same rule.
+-2. **claudeengine: could not read the session name** -
+-   `internal/shuttleengine/claudeengine/sessionname.go:28` and `:40`.
+-   Verdict (c) plus (b): all 1104 lines are the polled `path=` variant, a transcript not yet written,
+-   which the doc comment at `sessionname.go:21-23` calls an expected state.
+-   Log once per session id at Debug, or Warn only when the file is absent past a deadline.
+-3. **fabric: mutation** - `internal/fabricengine/mutation.go:48` and `:105`.
+-   Verdict (a): the policy names recorded durable mutations as Info.
+-   Kinds: commit_created 161, branch_pushed 147, file_written 85, path_removed 52, link_created 42, link_removed 37.
+-   `file_written` and `path_removed` may be the weakest candidates for Debug; otherwise right.
+-4. **orch: injection held** - `internal/orchengine/watcher.go:535`
+-   (the sibling `held by the session` is at `:466`).
+-   Verdict (c): the doc says once per change of reason,
+-   but 409 of 494 carry `reason="the input box holds a draft: "` followed by the draft text.
+-   That text varies, so the reason string changes per keystroke and defeats the dedupe.
+-   Key the dedupe on the reason class, not the string; also see section 4.
+-5. **battenshed: producer stuck** - `internal/battenshed/stuck.go:48`, called from `innerrun.go:690`
+-   (and `create.go:61,74`, `seamchild.go:77-123`, `land.go:138`, `teardown.go:106,122`).
+-   Verdict (b) and (c): "inner shed run still running; checking it every 2s" is a normal wait, not a failure,
+-   yet it is Warn and repeats each poll.
+-   "paused", "blocked", "waiting" and "automatic Publish verify retry waits" are the same.
+-   Make the polled waiting reasons Debug (or Info on change), and keep Warn for real blocks.
+-   Dedupe on (producer, reason).
+-   `internal/landingshed/stuck.go:21` has the same shape.
+-6. **reed: watchdog lock already held, exiting** - `internal/reedcli/watchdog.go:705`.
+-   Verdict (b): 324 short-lived processes each write a whole trace file (header plus this line) to exit on contention,
+-   which the code comment calls "one short-lived process and nothing else".
+-   Debug.
+-   Better, avoid opening a durable trace file at all on this path
+-   (the sink is set at `watchdog.go:~690` before the lock is tried).
+-7. **battenshed: session state at notice** - `internal/battenshed/notice.go:413`, wrapper `:408-415`.
+-   Verdict (d) or Debug: the doc comment says "shadow logging: no notice, stamp or finding depends on the state fields".
+-   It is one line per run per notice, and notices repeat.
+-8. **boardengine: spawning detached board sync** - `internal/boardengine/spawn.go:31`.
+-   Verdict (a): a real process spawn at Info per policy.
+-   The 179 lines are volume from `board upsert/get`; keep.
+-9. **shuttle: session state** - `internal/shuttleengine/waitshadow.go:160`.
+-   Verdict (a): it already logs on state change only (`hasLogged` and name/cause compare at `:157`).
+-   It is shadow state, so Debug would also be defensible.
+-10. **reed: promoting resize watchdog to signal mode** - `internal/reedengine/watchloop.go:468`.
+-    Verdict (a): a state change, but 117 lines against 325 watchdog processes means the mode restarts per process.
+-    Fine as Info, or Debug.
+-11. **webster: handle bind** - `internal/websterengine/recordbatch.go:778` and `:781`.
+-    Verdict (c): one line per handle, built to be "countable by grep" (`:773`).
+-    A per-batch summary line (bound N, failed M, with failed handles listed) would carry the same content.
+-12. **orch: session state disagrees with the idle probe** - `internal/orchengine/watcher.go:619`.
+-    Verdict (c): a Warn on a probe disagreement that observes a shadow classifier,
+-    recoverable and expected during transitions.
+-    Dedupe on (state, idle) change, and make it Debug unless it persists.
+-13. **shuttle: run started / run finished** - `internal/shuttleengine/wait.go:1615` (finished).
+-    Verdict (a): lifecycle.
+-14. **claudeengine: resolved the prompt-cache TTL** - `internal/shuttleengine/claudeengine/claudeengine.go:110`.
+-    Verdict (d)/Debug: a computed config value, not a spawn or mutation, and equal for most runs.
+-15. **shed: step / step done / loop child process started / loop child exited** -
+-    `internal/shedverbs/loopchild.go:38`.
+-    Verdict (a): the policy lists shed step boundaries and process spawn/teardown.
+-16. **shuttle: turn end waiting on background work** - `internal/shuttleengine/wait.go:910`.
+-    Verdict (c) if inside the wait loop.
+-    Check it logs on change only (30 lines, low urgency).
+-17. **battenshed: inner shed run wait complete, battencli: spawning loom session, loom session wait complete** -
+-    Verdict (a): process lifecycle.
+-18. **gitrepo: push refused, retrying** - `internal/gitrepo/pushretry.go:87`.
+-    Verdict (a): a bounded retry (`pushMaxAttempts`), the Warn case; 27 lines.
+-19. **orch: session start signal read, compaction boundary found** -
+-    `internal/orchengine/watcher.go:598`, `:270`, `:1259`.
+-    Verdict (a): once per new time/boundary, per doc.
+-20. **gate test: spawning go test, go test ended, CPU watchdog started, CPU watchdog decision** -
+-    `internal/gatecli/run.go:110` (decision).
+-    Verdict (a) for spawn/end.
+-    "CPU watchdog started" and "decision" are Debug candidates, 4 lines per gate run.
+-
+-Also seen at lower counts:
+-
+-- `configengine: degrading to embedded template` (15, `internal/configengine/config.go:189,260`; probably (a)).
+-- `shuttle: could not type the segment color`
+-  (WARN, 3 lines over 1500 chars, error is a retryable "a turn is running" - (b), Debug).
+-
+-## 3. Test noise
+-
+-- No `.lyx/verify/verify-*.log` exists in any pair or anywhere under `/home/knatte/Code/loomyard-LYXHUB`
+-  (searched by name; the files are named by `internal/verifytree/verify.go:37,231`).
+-  So the counts you asked for could not be taken, and no test was run.
+-- No trace file comes from a test binary either: `command=` header lines are only real `lyx` invocations
+-  (reed watchdog 325, board upsert 110, shed step 41, board get 36, batten run 26, gate test 23, ...).
+-- Static view instead.
+-  The logger default is stderr at Warn (`internal/logger/logger.go:344-346`),
+-  so tests leak Warn (and Error) lines, never Info/Debug, unless `LYX_LOG_LEVEL` is set.
+-  `logger.SetOutput` (`logger.go:435`) is the discard seam.
+-- 56 `SetOutput`-style calls exist in tests.
+-  38 packages that contain `logger.Warn(` or `logger.Error(` call sites have zero test files that call `SetOutput`.
+-  Among them: shuttleengine (34 test files), loomcli (77), shedadapters (32), battencli (29), landingshed (24),
+-  loomshed (23), gitrepo (23), planglyph (20), loomengine (18), shedverbs (17), reedcli (26), orchengine (13),
+-  webstercli (13), boardengine (15), fabriccli (15), configengine (6).
+-- 355 `TestMain` functions are in use (e.g. `internal/verifyrun/testmain_test.go`, via `testmain.Main`).
+-  One `logger.SetOutput(io.Discard)` in `testmain.Main`, or in a shared testkit helper called from TestMain,
+-  routes all test logging to discard and covers every package at once.
+-  Tests asserting log output keep their own `SetOutput`.
+-- To get real counts, run `grep -o 'level=WARN msg="[^"]*"' verify-N.log | sort | uniq -c | sort -rn` after a run.
+-  The likeliest leaks are the Warn sites of items 1, 2, 5, 12 and 24 above
+-  (reedengine watchloop, sessionname, stuck.go, gitrepo pushretry), because their tests drive the failing path on purpose.
+-
+-## 4. Whole payloads and long fields
+-
+-- **battencli: create worktree** - field `mutations=` is a Go `%+v` dump of the whole mutation struct
+-  (hub root plus every entry); lines exceed 1500 chars.
+-  It is redundant with `fabric: mutation`, which already logs each entry.
+-  Log the count only.
+-- **orch: injection held** - `reason` embeds the draft text of the input box
+-  (`reason="the input box holds a draft: ..."`), 409 lines, user content in the trace.
+-  Log a constant reason plus the draft length.
+-- **battenshed: producer stuck** - reasons embed full `error="..."` strings and a parent-review sentence;
+-  two lines exceed 1500 chars.
+-- **reed: resize re-apply failed** - `err=` carries the full tmux layout string;
+-  the 26486-line file is 7.7 MB because of it.
+-- **claudeengine: could not read the session name** - the full transcript path plus the wrapped open error
+-  repeats the path twice.
+-- **shuttle: could not type the segment color** - full wrapped error with strand GUID, over 1500 chars on 3 lines.
+-- **shuttle: turn end waiting on background work** - `outstanding` joins all task descriptions with `; `.
+-- **webster: handle bind** - one line per handle with card, handle and glyph (handles repeat as glyph).
+-- The longest line overall is 5150 chars; only 5 lines exceed 1500.
+-
+-## Estimated removal
+-
+-- Fixing items 1 (once per distinct error), 2, 4, 5, 6 and 7 removes about 27450 of 30111 level lines, roughly 91%
+-  (1: ~25200, 2: ~1100, 4: ~400, 5: ~300, 6: 324, 7: 189, less a few dozen kept).
+-- Excluding the single 26486-line `_bolt` file, 4877 level lines remain across the other 646 traces.
+-  The same fixes remove about 2200 of them, roughly 45%.
+-  The bytes share is larger because the resize lines are long.
+-- The Debug demotions (items 8-11, 14, 20) would take out another 400 or so
+-  (about 1.5% of all, about 10% of the remainder).
+diff --git a/docs/overview.md b/docs/overview.md
+index 52ed66808..befc2c9fd 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -80,7 +80,7 @@ The package-naming rule is in [PATTERN-cli-cobra](../pattern/PATTERN-cli-cobra.m
+ 
+ `internal/lymcwd` exposes this contract:
+ 
+-- `Getwd()` — the only permitted call to `os.Getwd` outside `cmd/lym/main.go`.
++- `Getwd()` — a thin wrapper over `os.Getwd`, for code the ban below covers.
+ - `Resolve(cwd)` → `*Location` — resolves the current cwd into a legal worktree's coordinates,
+   applying the strict cwd gate.
+ - `ResolveWorktree(root)` — the ungated variant.
+@@ -105,17 +105,19 @@ plus the derived accessors `WorktreePath()` and `AnchorPath()`.
+ the module that owns a token builds it as a constructor on `Location`'s coordinates.
+ The tokens are records paths, junctions, `_lym/<module>`, any other per-module subdirectory
+ and the hub-reserved name set.
+-See [PATTERN-cwd-resolution](../pattern/PATTERN-cwd-resolution.md) for the full per-token ownership map.
++`internal/lymcwd/enforcement_test.go` holds the per-token ownership map.
+ 
+-`lymcwd.Resolve` proves that cwd is the root of a git worktree and nothing more.
++`lymcwd.Resolve` proves that cwd is the anchored directory of a git worktree,
++its root when no subdirectory anchor is recorded, and nothing more.
+ It succeeds in any ordinary git repository run from its root;
+ in that case the `HubPath` and `RepoName` it returns are fiction.
+ Proving a worktree is lym-initialized and Fabric-wired is a different layer's job.
+ See [PATTERN-cwd-resolution](../pattern/PATTERN-cwd-resolution.md) for the tier map.
+ 
+-**Raw `os.Getwd` and `git rev-parse --show-toplevel` are banned** outside `internal/lymcwd` and `cmd/lym/main.go`.
++**Raw `os.Getwd` and `git rev-parse --show-toplevel` are banned** outside the paths in `enforcementAllowlist`,
++chiefly `internal/lymcwd` and `cmd/lym/main.go`.
+ `internal/lymcwd/enforcement_test.go` fails `go test` / CI
+-on either literal token in any non-test `.go` file outside those two places.
++on either literal token in any non-test `.go` file outside those paths.
+ `TestEnforcement_GeometryLiterals` in the same file enforces the per-token ownership map itself:
+ no policed geometry token may be constructed as a string literal outside its registered owner directory.
+ `TestEnforcement_FabricVocabulary` enforces the separate Fabric Vocabulary Invariant,
+@@ -424,7 +426,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/standalonestate/     target-path-to-hash8-and-state-directory derivation, also resolving the per-user config directory, a stdlib-only leaf
+ ├── internal/segmentcolor/        the loom segments, lym's color palette and its tmux colors, a stdlib-only leaf
+ ├── internal/selfexec/            the self-re-exec helper a long-lived pane process calls on a changed binary, and `LymBinary`, the one lookup of the running lym binary for a pinned or spawned command, which refuses a test binary; a leaf over the standard library and `internal/logger`
+-├── internal/gopanic/             starts a goroutine whose panic goes to the catcher its context carries, so a panic in a pass a dobby runs in process ends that pass alone, or, for a group of goroutines, to the one that waits for them; a stdlib-only leaf
++├── internal/gopanic/             starts a goroutine whose panic goes to the catcher its context carries, so a panic in a pass a dobby runs in process halts that run and does not crash the dobby, or, for a group of goroutines, to the one that waits for them; a stdlib-only leaf
+ ├── internal/runproc/             the owner record of a run's detached and long-lived processes, one file per process under the run's slug or the hub scope, and the one sequence that ends them, a leaf over the standard library, `internal/proc`, `internal/state` and `internal/logger`
+ ├── internal/fswatch/             the one file-change event source over fsnotify, a leaf
+ ├── internal/configengine/        shared config resolution
+@@ -489,7 +491,6 @@ github.com/Knatte18/loomyard/
+ 
+ `cmd/lym` is `package main`;
+ everything else is in `internal/`.
+-`main` is the only thing that imports a module.
+ 
+ ## Module dispatch
+ 
+@@ -2751,7 +2752,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A `lym batten pause` seen while `Land` waits does the same with no notice.
+   The way back is `lym batten goto <slug> --to Land`, and then `lym batten run <slug>`.
+   Batten does not notice the orch of a done child.
+-  The `Worktree-Teardown` row notifies only on a failure, and the `Land` row also notifies every landing.
++  The `Worktree-Teardown` row notifies only on a failure.
+   The `Open-Window`, `Seed-IDE` and `Open-IDE` rows own the terminal window and VS Code;
+   `Run-Shed` opens neither.
+   VS Code opens only when `batten.open_ide` is on or the operator runs `lym ide`.
+@@ -3441,8 +3442,8 @@ It also reads a frame for a test that plays one end of a connection, and fails t
+ - [benchmarks/](benchmarks/board-performance.md) — board performance, tracked across revisions.
+ - [shared-libs/](shared-libs/README.md) — the shared infrastructure plumbing.
+ - [research/](research/README.md) — measurement studies of LoomYard's own runs and tools, grouped by topic, with an index.
+-- [reed-proposal.md](reed-proposal.md), [reed-exploration.md](reed-exploration.md),
+-  [logging-inventory.md](logging-inventory.md) and [quarry-holistic-fix-log.md](quarry-holistic-fix-log.md) —
++- [reed-proposal.md](reed-proposal.md), [reed-exploration.md](reed-exploration.md)
++  and [quarry-holistic-fix-log.md](quarry-holistic-fix-log.md) —
+   design notes and work logs.
+ - [reference/weaving-glossary.md](reference/weaving-glossary.md) — weaving and textile terms that can serve as names in lym.
+ - [reference/tmux_scripting.md](reference/tmux_scripting.md) — tmux command reference (vendored).
+diff --git a/docs/python-hub.md b/docs/python-hub.md
+index ea2dd53dd..87a4fee0b 100644
+--- a/docs/python-hub.md
++++ b/docs/python-hub.md
+@@ -135,10 +135,9 @@ It runs them in a checkout of the merge base.
+ The checkout keeps the head's text of:
+ 
+ - each changed test file and `conftest.py`;
+-- each changed file in a test-side directory;
+-- each changed pytest settings file: `pyproject.toml`, `pytest.ini`, `setup.cfg` and `tox.ini`.
++- each changed file in a test-side directory.
+ 
+-A test-side directory is one that holds a test file and is not the tier's `dir`, with every directory below it.
++A test-side directory is one whose name ends in `tests`, with every directory below it.
+ Every other changed file keeps the base's text.
+ The worktree's `.venv` is linked into the checkout, so red-first runs no `gate.build` there.
+ The tier needs `{targets}` in its command and `gate.tiers.<tier>.results` junit.
+@@ -154,7 +153,7 @@ Bound:
+ - The base runs with the head's dependencies, since the checkout uses the worktree's `.venv`.
+ - A named test's file that fails to import on the base counts red, and stops the other files' named tests from running.
+ - A change only to a fixture or helper names no test, so red-first finds none.
+-- A source module in a test-side directory keeps the head's text, as in a layout that keeps tests beside their modules.
++- A source module in a test-side directory keeps the head's text.
+   The fix then runs on the base, and red-first refuses the run.
+ 
+ ## Inert paths and gate keys
+@@ -234,6 +233,7 @@ so a new CPython patch or uv version provisions again.
+ A farm run sets:
+ 
+ - `UV_OFFLINE`;
++- `UV_PYTHON_DOWNLOADS=never`;
+ - `UV_PYTHON` at the sent interpreter;
+ - `UV_CACHE_DIR` in the run's temp directory;
+ - `UV_FIND_LINKS` at the `uv-lock` dependency kind's wheel directory, below `deps/uv-lock` in the farm's RAM root.
+@@ -248,7 +248,8 @@ lym fetches each package's wheels from the URLs `uv.lock` names and checks each
+ It keeps them in `.lym/farm/fetched/uv-lock` in the hub, and sends a farm those it lacks.
+ A hub that kept them in `.lym/farm/wheels` fetches them again once, since a gate call removes that directory.
+ Of a package's wheels it sends those whose tags fit the farm:
+-a `py3` or older `pyNM` wheel, the toolchain's own `cpXY` wheel, or a stable-ABI `abi3` one of an older CPython,
++a `py3` wheel, the toolchain's own `cpXY` wheel,
++or a `pyNM` or stable-ABI `abi3` one of the same major version and no newer minor version,
+ for platform `any` or a `manylinux` or `linux` platform of the machine's architecture.
+ 
+ The farm never reaches PyPI.
+diff --git a/docs/reed-exploration.md b/docs/reed-exploration.md
+index 9c02b24e3..66a961f1b 100644
+--- a/docs/reed-exploration.md
++++ b/docs/reed-exploration.md
+@@ -12,6 +12,12 @@ The exploration asks:
+ 
+ This file is the committed log;
+ the `internal/reedengine` package documentation is the as-built reference that draws from it.
++The built reed differs from this log:
++
++- each placed strand gets a window of its own, a group window or the overview, with no worktree columns;
++- reed renders no `window_layout` string, and the only layout it issues is the even layout of a group window;
++- `lym reed attach` attaches the operator's terminal in place and pops no window;
++- the Claude engine, not reed, passes `--session-id`.
+ 
+ All probes use an isolated tmux server (`tmux -L lyxprobe …`), so the operator's real session is never touched.
+ Scratch scripts live in `.scratch/reed-probe/` (gitignored).
+@@ -27,7 +33,7 @@ Environment (verified 2026-06-11):
+ 
+ ---
+ 
+-## Landed decisions (current)
++## Landed decisions
+ 
+ 1. **Layout grunnform: columns.**
+    One full-height vertical column per worktree.
+diff --git a/docs/reed-proposal.md b/docs/reed-proposal.md
+index 8b473b62e..dd9df8042 100644
+--- a/docs/reed-proposal.md
++++ b/docs/reed-proposal.md
+@@ -1,6 +1,7 @@
+ # Proposal: how to build `reed` (single-worktree agent stack)
+ 
+ > **Status:** proposal. Reed is built as `internal/reedengine` (see its package documentation and [overview.md#modules](overview.md#modules)), which does not necessarily implement this design, and `mplex` is not built. The proposal builds on the findings in [`research/reed/reed-hooks-exploration.md`](research/reed/reed-hooks-exploration.md) and the primitives proven in the muxpoc prototype, and it adopts a **module split** (below).
++> The proposal writes the binary as `lyx`, which is `lym`, and not every `reed` verb it names exists; `lym reed --help` lists those that do.
+ 
+ ## The module split (recommended)
+ 
+@@ -155,4 +156,4 @@ Build only after `reed` is solid.
+   is the evidence for decisions 1, 4–6, 8–9 and the §A-vs-§D split.
+ - `internal/reedengine` (see its package documentation and [overview.md#modules](overview.md#modules))
+   is the built module this proposal informed.
+-  Its column-per-worktree part remains a candidate for a future `mplex`.
++  The proposal's column per worktree is not built and remains a candidate for a future `mplex`.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 212279aae..0640ced56 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -44,6 +44,7 @@ at worktree creation at the latest, and at every launch.
+ A hub-wide write of `claude.account_letters` is refused while the list lacks a letter that a board entry's `account`,
+ the prime's own `beam.yaml` or a beam's own `beam.yaml` on this machine names,
+ and the refusal names each such place.
++A `task_account` in a `beam.yaml` is not checked.
+ 
+ ## Registering accounts on a machine
+ 
+@@ -124,13 +125,15 @@ The row holds the resolved value, `auto` or a letter,
+ and the pick record, the letter and the account number of the latest launch.
+ For `auto` they are the account the latest pick took, and the first hub letter that maps to it.
+ 
+-- Every worktree resolves its setting at each launch, and the launch writes the row's pick record.
++- A worktree resolves its setting at each launch, except a resume on a recorded account,
++  and a launch that resolves it writes the row's pick record.
+   Under `auto` each fresh launch picks anew by the forecast order, so the row's account decides no fresh launch.
+   A worktree's creation only checks that its setting resolves, and picks nothing.
+ - A resume stays on the account recorded in the run directory of its session.
+   A resume whose record names `default` or an unregistered account resolves an account afresh
+   and carries the transcript there.
+-- A row is read only for display, unless it carries the pin marker.
++- A row is read only for display, unless it carries the pin marker
++  or is the prime's or a beam's row, which the orch reserve reads.
+   `lym claude account set <letter>` in a task worktree pins the row to the letter,
+   which then wins over every place of the chain;
+   `lym claude account set auto` there clears the pin and returns the task to the chain.
+@@ -141,7 +144,7 @@ For `auto` they are the account the latest pick took, and the first hub letter t
+ - A row an older build wrote, which names `default` as its account or holds no letter, reads as no row,
+   and so does a usage record under `default`.
+ 
+-Every launch resolves the setting afresh, so a letter follows the machine's map.
++A launch that resolves the setting does so afresh, so a letter follows the machine's map.
+ A letter whose number the machine does not register refuses the launch, naming the ways forward.
+ A number whose directory holds no login refuses the launch, naming the directory.
+ No launch falls back to `~/.claude` or to another number.
+@@ -197,7 +200,7 @@ A horizon of five hours spreads the forecast burn evenly to the reset instead.
+ The burn is the summed rate of the sessions active on the account and its open reservations,
+ with the new session's own.
+ A reservation is dropped by its launch's first status line call that carries activity,
+-or lapses ten minutes after it is made.
++or lapses ten minutes after it is made, or after a launch takes it.
+ 
+ So at 50 % used with four hours to the five-hour reset and 8 points an hour per session,
+ five sessions forecast 90 % and are admitted, and a sixth forecasts 98 % and is refused.
+@@ -306,7 +309,7 @@ The factors:
+ - `claude.pacing.weights.window_room`:
+   the five-hour target less the five-hour forecast with the session, as a share of the target,
+   over the horizon as a share of `claude.pacing.horizon`, taken as at most five hours.
+-  An unused window whose reset lies past that horizon scores 1,
++  An unused window with no burn and no measured session rate, whose reset lies past that horizon, scores 1,
+   and so does a five-hour window the account's plan lacks, since it never binds.
+ 
+ Each factor scores about 1 at its even reference, so the default equal weights give each a like share of the total.
+@@ -329,7 +332,9 @@ with a warning in the log and in the account overview naming the commands that r
+ 
+ The retired `claude.registered_accounts`, the `claude.accounts` list and `claude.account_pins` read as absent,
+ with a warning in the log naming the command that removes them.
+-While the machine file holds the list, the next launch or account verb migrates it.
++While the machine file holds the list,
++the next launch, `lym claude account set` or `lym claude account show` migrates it;
++`account register`, `account unregister` and `account show --explain` leave it.
+ Each entry of positive weight whose `config_dir` is `~/.claude-account<n>` registers n in the machine-wide registry,
+ skipping one that resolves to `~/.claude`.
+ The retired list is then removed, and so are the pins when the file held them.
+@@ -345,7 +350,7 @@ A block an older build recorded in a hub's own usage record still counts until i
+ A run whose resolved setting is `auto`, a pin included,
+ switches to the first other unblocked logged-in account of the pick's order that the hub's letters map to,
+ rewrites its run directory's account record and updates the row.
+-The setting stays `auto`, and the switch never reuses an account the row already moved to.
++The setting stays `auto`.
+ A run on a fixed letter waits out the limit's reset, as does an `auto` run with no other candidate.
+ Neither falls back to `~/.claude` or to an unregistered number.
+ 
+@@ -468,7 +473,7 @@ which carries the session's transcript into the new account's directory.
+ A running task session keeps its account.
+ It refuses a session of the task's own run:
+ run it as the operator or an orch, for example with `env -C <worktree>`.
+-In the prime or a beam it moves the orch instead, as the next section says.
++In the prime or a beam it moves the orch instead, as [The orch's account](#the-orchs-account) describes.
+ 
+ No `CLAUDE_CONFIG_DIR` of the operator's own or of the `env` module reaches a Claude session lym starts:
+ every launch sets it to the account's directory.
+diff --git a/docs/reference/claude-trust-dialog-repro.md b/docs/reference/claude-trust-dialog-repro.md
+index 13cd6fda9..dd1b17396 100644
+--- a/docs/reference/claude-trust-dialog-repro.md
++++ b/docs/reference/claude-trust-dialog-repro.md
+@@ -19,8 +19,9 @@ A repro that reuses an already-trusted path passes silently and proves nothing.
+ 1. Build `lym` from this branch: `go build ./cmd/lym` (cgo required).
+ 2. Choose a hub path containing a fresh UTC timestamp so it cannot have been trusted before,
+    for example `$HOME/Code/r5sandbox/trust-repro-<YYYYMMDD-HHMMSS>-LYMHUB`.
+-   Create a fixture hub there through lym's own clone flow (`lym clone`; pin the exact invocation from `lym clone --help`).
+-   The fixture must not be hand-assembled (hubforge Fabric-Fixture Invariant spirit).
++   Create a fixture hub there through lym's own clone flow, `lym fabric clone`;
++   pin the exact invocation from `lym fabric clone --help`.
++   The fixture must not be hand-assembled, in the spirit of the `hubforge` fixture rule in `PATTERN-test-isolation`.
+ 3. Before launching, prove that the child worktree's absolute path is untrusted:
+    `jq --arg p "<abs worktree path>" '.projects | has($p)' ~/.claude.json` must print `false`.
+    If it prints `true`, pick a new timestamp.
+@@ -46,7 +47,7 @@ A repro that reuses an already-trusted path passes silently and proves nothing.
+    If the trust dialog never cleared, `start` refuses with shuttle's `ErrNotStarted` message instead of returning success,
+    and `startup-capture.txt` is left in the driver's run dir as the diagnosis artifact
+    (the last pane capture taken before the not-ready teardown).
+-7. Tear the fixture down afterwards (`lym` teardown or removing the hub dir).
++7. Tear the fixture down afterwards by removing the hub directory.
+    The `~/.claude.json` entry it leaves is harmless.
+ 
+ ## Recording the outcome
+diff --git a/docs/reference/tmux_scripting.md b/docs/reference/tmux_scripting.md
+index 77ad31235..23c09e2ff 100644
+--- a/docs/reference/tmux_scripting.md
++++ b/docs/reference/tmux_scripting.md
+@@ -1,6 +1,6 @@
+ # Scripting & Automation
+ 
+-On Windows, tmux (the Windows port of tmux) is command-compatible.
++On Windows, lym runs `psmux`, which is command-compatible with tmux.
+ 
+ ## Window & Pane Control
+ 
+diff --git a/docs/reference/weaving-glossary.md b/docs/reference/weaving-glossary.md
+index bee72d964..2e25f4258 100644
+--- a/docs/reference/weaving-glossary.md
++++ b/docs/reference/weaving-glossary.md
+@@ -26,13 +26,9 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+   Row names include Discussion, Plan, Weave, Describe, Finalize, Land and the Beam rows.
+ - The `lym` verbs of every module.
+ - The role constants in Go code and the stencil families under the Bolt stencils directory.
+-  Their seats are chair, advisor, writer, implementer, reviewer and fixer.
+ - The board's statuses and layers (draft, running, ready, project, action, failed, done)
+   and its kinds (task, note, project, action).
+   Its handle letters and the labels from `lym board labels` count as taken.
+-- Names that board entries and Go comments reserve:
+-  - `cartoon`, kept for a later Plan block beside the `motif` recipe (the shed-sub-run-block task).
+-  - `weaver` (the weaver note).
+ 
+ ## Tools and loom parts
+ 
+@@ -54,7 +50,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ | cloth beam | tøystokk | sv tygbom; fr ensouple de devant; de Warenbaum | the roller that takes up the finished cloth | module, artifact | Close: `beam`, as above. |
+ | breast beam | brystbom | sv bröstbom; fr poitrinière; de Brustbaum | the beam the cloth passes over at the weaver's chest | module | Close: `beam`, as above. |
+ | batten | slagbom †, vevslag † | sv slagbom; fr battant; de Weblade | the swinging frame that holds the reed | module | Taken: `batten`, the module (`lym batten`) that drives one task worktree's whole lifecycle (create, seed the task's own run, run it to a terminal state, tear down) as a single shed run. |
+-| creel | spolerame †, garnstativ † | sv spolram; fr cantre; de Schärgatter | the rack that holds the bobbins while warping | module | Taken: `creel`, the hub's message daemon and its verbs. An agent posts a message for a strand and the strand gets it in full at its next tool call or turn end, through hooks. |
++| creel | spolerame †, garnstativ † | sv spolram; fr cantre; de Schärgatter | the rack that holds the bobbins while warping | module | Taken: `creel`, the hub's message daemon and its verbs. An agent posts a message for a strand. A strand with creel's hooks gets it in full at its next tool call or turn end; any other has a line typed into its pane and reads mail with `lym creel read`. |
+ | bobbin, spool | spole | sv spole; da spole; fr bobine; de Spule | holds the weft yarn inside the shuttle | artifact | – |
+ | spindle | slire, spinnerokk † | sv slända; fr fuseau; de Spindel | the stick that twists fibre into yarn | module | – |
+ | distaff | rokk | sv rock; da rok; fr quenouille; de Spinnrocken | holds the fibre while spinning | module | – |
+@@ -86,7 +82,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ | dyeing | farging | sv färgning; fr teinture; de Färben | colouring yarn or cloth | recipe, verb | – |
+ | fulling, waulking | valking, å valke | sv valkning; fr foulage; de Walken | shrinking and thickening cloth with moisture and pressure | recipe, state | – |
+ | finishing | etterbehandling † | fr apprêt; de Appreteur | the last treatment of woven cloth | recipe, state | – |
+-| burling | – † | fr époutissage; de Noppen | picking knots and slubs from cloth before finishing | recipe | Taken: `burler`, the module (`lym burler`) that drives one review-and-fix round over an artifact with two sessions run one after the other. Its package doc says it is named for burling and mending. |
++| burling | – † | fr époutissage; de Noppen | picking knots and slubs from cloth before finishing | recipe | Taken: `burler`, the module (`lym burler`) that drives one review-and-fix round over an artifact with two sessions run one after the other. |
+ | mending | å lappe †, å reparere | fr remaillage | repairing defects in woven cloth | recipe, verb | Taken: the fix half of a `burler` round, which repairs the findings of the review half. |
+ | darning | stopping, å stoppe | sv stoppning; da stoppe; fr reprisage; de Stopfen | weaving new thread across a hole | recipe | Taken: `darn`, the recipe that makes the change a board entry asks for in one writer session, then verifies, reviews and lands it. Its hub-wide configuration is `darn.yaml`. |
+ | tying a knot | å knyte | fr nouer | joining two thread ends | verb | – |
+@@ -142,9 +138,9 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ |---|---|---|---|---|---|
+ | design | mønster †, utkast † | sv mönster; fr dessin; de Entwurf | the pattern to be woven | artifact | – |
+ | draft | opptegning † | sv uppritning †; fr mise en carte; de Patrone | the written weaving pattern: threading, tie-up, treadling | artifact | Taken: `draft`, the board status of a task that is not released: every new task takes it, bar a task a write releases, such as the raddle promotion or a raddle filing, and a draft entry holds no run lock. The board layer `Draft` lists such tasks. |
+-| cartoon | kartong | sv kartong; fr carton; de Karton | the full-size drawing placed behind the warp | artifact | Taken: `cartoon`, kept for a later Plan block by the shed-sub-run-block task. |
++| cartoon | kartong | sv kartong; fr carton; de Karton | the full-size drawing placed behind the warp | artifact | – |
+ | sample, swatch | prøve, vevprøve † | sv provlapp; fr échantillon; de Muster, Probe | a small piece woven to test a design | artifact | Close: `sampler`, the recipe and agent role described above. |
+-| motif | motiv | sv motiv; fr motif; de Motiv | a repeated unit of a design | artifact, recipe | Taken: `motif`, a recipe a board task may name, which runs Discussion alone. Tapestry runs it inline as its Motif block, a shed block that runs a whole sub-recipe as one producer. |
++| motif | motiv | sv motiv; fr motif; de Motiv | a repeated unit of a design | artifact, recipe | Taken: `motif`, a recipe a board task may name, which runs Discussion alone. Tapestry runs its rows inline, as its Motif block. |
+ | raddle | renningskam † | sv –; fr râteau; de – | the comb that spaces the warp threads as they are wound onto the beam | artifact, recipe | Taken: `raddle`, a recipe a board task runs on a Sketch, whose agent proposes how the Sketch splits into a tapestry, tasks, a project or a beam, and which files the approved split on the board, each part under `arras` or `darn`. |
+ | warp chain | renningskjede † | fr chaîne; de Kettfaden-Kette | the warp as a chain of ends after warping | artifact | – |
+ | yarn | garn | sv garn; da garn; fr fil; de Garn | spun fibre ready to weave | artifact | – |
+@@ -156,7 +152,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ | piece, length | stykke † | fr pièce; de Stück | one finished length of cloth | artifact | – |
+ | selvedge mark | – | – | a mark woven in the edge to identify a cloth | artifact | Close: `Selvage`, the console pane described above. |
+ | label, mill mark | merke † | fr marque | identifies the maker | artifact | – |
+-| note | – | – | not a weaving term | – | Taken: `note`, a board kind: an idea or observation. Unlike a task, it cannot be claimed or depend on other tasks. |
++| note | – | – | not a weaving term | – | Taken: `note`, a board kind: an idea or observation. Unlike a task, it cannot be claimed. |
+ | perch | – | – | a frame on which cloth is inspected | state, artifact | Taken: `perch`, a named review stage of a loom recipe, such as the Code-Review perch with its bouncer, review and fix rows and its `loom.code.*` keys for models, fans and budget. |
+ | pattern book, record | mønsterbok † | sv mönsterbok; de Musterbuch | a bound collection of drafts | artifact | Close: `PATTERN.md` and the `pattern` package, which hold the repository's cross-cutting rules and the directive text agents read about them. |
+ 
+@@ -183,7 +179,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ 
+ | English | Norwegian | Other | Meaning | Fits | In lym |
+ |---|---|---|---|---|---|
+-| weaver | vever | sv vävare; fr tisserand; de Weber | works the loom | agent role | Taken: `Weaver`, the board note described above. |
++| weaver | vever | sv vävare; fr tisserand; de Weber | works the loom | agent role | Taken: `Weaver`, the implementer described under Agent nouns. |
+ | hand weaver | håndvever | sv handvävare; de Handweber | weaves on a hand loom | agent role | – |
+ | master weaver | vevmester † | fr maître tisserand; de Webmeister | leads a weaving workshop | agent role | – |
+ | journeyman | svenn | sv gesäll; da svend; de Geselle | a trained craftsperson who has finished apprenticeship | agent role | – |
+@@ -218,6 +214,5 @@ They need a check against the references below before a term is adopted:
+ 
+ The "taken" descriptions come from the package docs under `internal/` and each module's `lym <module> --help`.
+ They also come from `lym board --help`, `lym board labels` and the stencil headers in the Bolt checkout.
+-The board entries `shed-sub-run-block` and the weaver and hardener notes are sources too.
+ The searches ran against this repository at the commit the document was written on.
+ Rerun them before relying on a mark.
+diff --git a/docs/rust-hub.md b/docs/rust-hub.md
+index eb57419d2..050ec7897 100644
+--- a/docs/rust-hub.md
++++ b/docs/rust-hub.md
+@@ -37,7 +37,8 @@ A change runs every tier whole, naming the reason, in these cases:
+ it touches `Cargo.toml`, `Cargo.lock` or `rust-toolchain.toml` at the workspace root;
+ it touches a file no member owns, such as one under `.cargo`;
+ a card target names no file;
+-or `cargo metadata` fails.
++the base commit is missing or no ancestor of `HEAD`;
++or a git read or `cargo metadata` fails.
+ A diff of only inert paths and files under the root's `target` directory runs nothing.
+ A key of scope `all` narrows a tier that sets `gate.tiers.<tier>.diff_only` the same way.
+ For a change `gate.risk` ranks low, `gate.gates.finalize` narrows every tier that way.
+diff --git a/docs/shared-libs/README.md b/docs/shared-libs/README.md
+index 5ae4bd73f..a9717b862 100644
+--- a/docs/shared-libs/README.md
++++ b/docs/shared-libs/README.md
+@@ -19,7 +19,7 @@ The extraction order is tracked on the board.
+ - [lymcwd.md](lymcwd.md) — `internal/lymcwd`: entry gate that resolves cwd into a legal worktree's coordinates;
+   sole owner of cwd resolution, nothing else
+ - [yamlengine.md](yamlengine.md) — `internal/yamlengine`: pure YAML engine for env expansion and config reconciliation
+-- [envsource.md](envsource.md) — `internal/envsource`: single source of truth for environment variable sourcing:
++- [envsource.md](envsource.md) — `internal/envsource`: single source of truth for the environment config expands from:
+   `.env` plus an OS overlay
+ - [configengine.md](configengine.md) — `internal/configengine`:
+   strict YAML config loading backed by yamlengine and envsource
+@@ -32,11 +32,12 @@ The following libraries ship in code and tests;
+ their mechanics are documented there per the [doc-lifecycle convention](../overview.md#documentation-lifecycle):
+ 
+ - `internal/fsx` — atomic file writes + relative-path guard
+-- `internal/gitexec` — windowless git-spawn pair:
++- `internal/gitexec` — windowless git spawning:
+   `Run` is the checked default;
+-  `RunGit` is the raw form for sites where a non-zero exit is an answer, not a failure
++  `RunGit` is the raw form for sites where a non-zero exit is an answer, not a failure;
++  the package also has variants that take a context, stdin or extra env
+ - `internal/lock` — cross-process file locking
+-- `internal/logger` — thin log/slog wrapper (Debug/Info/Warn), silent by default;
++- `internal/logger` — thin log/slog wrapper (Debug/Info/Warn/Error), Warn and above to stderr by default;
+   `-v`/`-vv` wires to it in `cmd/lym/main.go`;
+   `LYM_LOG_LEVEL`/`LYM_LOG_FILE` env vars activate it for entry points (e.g. `go test`) that bypass CLI flag parsing;
+   every line also carries a process trace ID (`TraceID()`);
+@@ -45,7 +46,7 @@ their mechanics are documented there per the [doc-lifecycle convention](../overv
+   the sink is opened, appended to and closed per record, not held open,
+   and swept at exit by trace group and last activity;
+   its bounds come from `logger.yaml`, with a per-file size cap;
+-  under `go test` the sink requires the `LYM_TRACE=1` opt-in, alongside `LYM_LOG_LEVEL`/`LYM_LOG_FILE`, to activate
++  under `go test` the sink requires the `LYM_TRACE=1` opt-in
+ - `internal/loggerconfig` — the `logger.yaml` loader for the trace-retention bounds;
+   it lives outside `internal/logger` to avoid the `configengine` import cycle;
+   `cmd/lym`'s exit hook loads it only after the sink has armed
+diff --git a/docs/shared-libs/configengine.md b/docs/shared-libs/configengine.md
+index 5a3baddc4..f5a4fdbbf 100644
+--- a/docs/shared-libs/configengine.md
++++ b/docs/shared-libs/configengine.md
+@@ -33,13 +33,15 @@ Both are told, never derived.
+ A per-worktree module stacks, lowest first, the template, the repo default, the worktree's tracked file
+ and the untracked local override;
+ a hub-wide module stacks the template, the hub file and the local override.
++In a hub, a module with a machine key also stacks a machine file just below the local one,
++and the prime has no worktree layer.
+ The package doc lists the layers in full.
+ 
+ **Two policies, one shared body:** `Load(dirs, spec)` is strict:
+ an absent base layer, `_lym/` directory or config file, is an error.
+ `LoadOrTemplate(dirs, spec)` degrades: either absence resolves the spec's template as the base.
+ Both read the base layer, stack the upper layers present, validate against the template,
+-and resolve environment variables whenever a base file is present.
++and resolve environment variables, in the template fallback too.
+ 
+ **Flow (the strict path, shared by both entry points whenever a base file is present):**
+ 
+@@ -52,7 +54,7 @@ and resolve environment variables whenever a base file is present.
+    A shape mismatch or unparseable YAML returns an error naming the file and the key-path.
+    A fill logs one `logger.Info` line (`configengine: filled missing keys from template`)
+    with the module, the file and the filled key-paths;
+-   a hub's sparse base logs no fill.
++   a hub's sparse base logs no fill, and neither does a name filled under a per-name map.
+    No file is written;
+    `lym config reconcile` stays the only writer of config files.
+    Then run `yamlengine.MissingKeys(template, filled)` as a backstop:
+@@ -70,10 +72,9 @@ and resolve environment variables whenever a base file is present.
+ 
+ `LoadOrTemplate` diverges from the flow above at exactly two points, each only on *proven* absence:
+ `errors.Is(err, ErrNotInitialized)` at step 1, and `os.IsNotExist(err)` at step 2.
+-It then takes the template's bytes as the base and skips step 3's fill:
+-neither `yamlengine.FillMissing` nor `yamlengine.MissingKeys` is run,
+-since a template compared against itself is vacuously satisfied.
+-It continues through steps 4-6 unchanged, still stacking the upper layers present.
++It then takes the template as the base.
++With upper layers present, it stacks them and runs steps 3-6 as under `Load`.
++With none, it skips step 3 and resolves the template through steps 4-6.
+ Any other failure at either point, such as a stat error or a permission or IO read error,
+ propagates unchanged, as under `Load`.
+ A config file that exists but is invalid still errors as under `Load`;
+@@ -83,7 +84,7 @@ only its *absence* degrades.
+ 
+ - **All defaults live in the template YAML file**, not in code.
+   The template is embedded via `//go:embed` and passed to `Load`/`LoadOrTemplate` as the spec's template.
+-- **A key missing from the layer stack resolves to its template default and is logged.**
++- **A key missing from the layer stack resolves to its template default.**
+   A key-path is filled only if it is in the template, only with the template's own value,
+   and only where the stack lacks the key and every ancestor it holds is a mapping.
+   The fill is in memory.
+@@ -91,9 +92,10 @@ only its *absence* degrades.
+   a template key missing inside a list element or an unset required env var
+   is a hard error with a clear message naming the file and the problem.
+   `LoadOrTemplate` errors on all of these except an absent base file, which resolves to the template.
+-- **Extra/stale keys are tolerated** by both entry points and cleaned up by `lym config reconcile` (reconciliation).
+-  A default- or worktree-layer file holding them is logged at Warn, once per file and key list in a process.
+-  The warning names the reconcile that removes them:
++- **Extra/stale keys in a default- or worktree-layer file are tolerated** by both entry points;
++  the machine and local layers refuse them.
++  A tolerated key's file is logged at Warn, once per file and key list in a process.
++  The warning names how to remove the keys, for most keys a reconcile:
+   `lym config reconcile --layer default --apply` from the hub's prime for a file under the board dir,
+   `lym config reconcile --apply` for a worktree file.
+ - **A key present with an empty value counts as present** and is not flagged missing.
+@@ -101,9 +103,11 @@ only its *absence* degrades.
+ ## Moved keys
+ 
+ A module that moves a key lists it in its `Spec.MovedKeys` table, the old name mapped to the new dotted path.
+-A layer holding an old name is refused on load as `key <module>.<old> was moved to <module>.<new>`,
++A default, worktree or local layer holding an old name is refused on load
++as `key <module>.<old> was moved to <module>.<new>`,
+ with the way forward naming that layer's reconcile command,
+ and `Set` refuses to write one.
++A machine file holding one is refused as holding a key not in the template.
+ Every reconcile moves such a key in the file, or drops it when it is null or its new path is set,
+ and `lym config <module> --unset <key>` removes it.
+ [PATTERN-config-layers](../../pattern/PATTERN-config-layers.md) holds the rule for the move.
+@@ -221,8 +225,8 @@ On failure, an empty string and an error.
+ **Note on error rewrapping:** Some strict callers of `Load` match the substring `"not initialized"` in the error text
+ to rewrap it into a module-level message: `not initialized here; run "lym fabric reconcile"`.
+ `boardengine.LoadConfig` instead detects absence with `errors.Is(err, configengine.ErrNotInitialized)`
+-and an absent-file check, and names the hub's `board.yaml`:
+-`board config <path> not initialized; run "lym fabric reconcile"`.
++and an absent-file check, and names the hub's `board.yaml`
++in a message that starts `board config <path> not initialized; run "lym fabric reconcile"`.
+ Both the substring match and `errors.Is` against the `ErrNotInitialized` sentinel are supported.
+ Do not conflate:
+ - Raw `FindBaseDir` error: `not initialized: _lym/ directory not found`
+@@ -248,8 +252,6 @@ A caller marks its own unmarshal and validation failures with `MarkInvalid`.
+ - **Env build failure:** `config file <path>: build environment: <underlying error>`.
+ - **YAML syntax error:** `config file <path>: <parse/marshal error>`.
+ 
+-All error messages include the file path and context to guide the user.
+-
+ **Returns:** On success, the resolved YAML bytes.
+ On error, nil bytes and an error message.
+ 
+@@ -259,11 +261,11 @@ Takes the same arguments and returns the same results as `Load`.
+ A provably absent base-layer `_lym/` directory or base file resolves the spec's template
+ through `envsource.Build` then `yamlengine.Resolve`;
+ see the "degrading path" under "Resolution model" above.
+-The fill and `yamlengine.MissingKeys` are skipped on that path, since the bytes being resolved are the template.
++With no layer file present, the fill and `yamlengine.MissingKeys` are skipped,
++since the bytes being resolved are the template.
+ 
+ **Error cases:** Those of `Load`, except that an absent config file or `_lym/` is no error.
+-A fallback-path error is keyed on the module, not on a config-file path that does not exist:
+-`<module> config template: <underlying error>`.
++With no layer file present, an error is keyed on the module: `<module> config template: <underlying error>`.
+ 
+ **Returns:** On success, the resolved YAML bytes: the on-disk config, or the resolved template on proven absence.
+ On error, nil bytes and an error message.
+@@ -277,16 +279,19 @@ It is the non-interactive path of the `lym config <module> --set key=value` CLI,
+ 
+ 1. Checks that the layer applies and that `_lym/` exists at the layer's owner directory.
+    Then scaffolds the file from the template when it is an absent standalone or seed-only base layer.
+-2. Writes a standalone or seed-only base through `yamlengine.SetValues`,
+-   which validates every requested pair's key against the template's leaf-key set.
++2. For a spec with `JSONEntries`, writes every layer through `yamlengine.SetEntries`, with no template key check.
++   Otherwise writes a standalone or seed-only base through `yamlengine.SetValues`,
++   which validates every requested pair's key against the keys the template knows.
+    When all keys are known, it applies the pairs and marshals the merged result.
+    A hub's base layer and every layer above the base are sparse:
+    only the keys set are written, through `yamlengine.SetSparse`, and nothing is scaffolded.
+-3. Rejects the whole call when any *requested* pair's key is absent from the template's leaf-key set,
++3. Through `SetValues` or `SetSparse`, rejects the whole call when any *requested* pair's key is unknown,
+    removing a freshly scaffolded file and leaving an existing file untouched;
+    see `internal/yamlengine`'s `SetValues` documentation for the full validation and preservation mechanism.
+-4. Checks a write to the local layer with `ValidateLocal` and one to the machine layer with `ValidateMachine`;
+-   a refused write writes nothing.
++4. Checks a write to the local layer with `ValidateLocal`, one to the machine layer with `ValidateMachine`
++   and one to a hub worktree file with `ValidateWorktree`.
++   A hub worktree write may also not give the overlay selector a value other than the default file's.
++   A refused write writes nothing.
+ 5. Removes a freshly scaffolded file before returning any error, as `Edit` does on abort:
+    a failed `--set` never leaves a new default-valued file on disk.
+ 
+@@ -326,7 +331,8 @@ the header for a hub's sparse base, the template for a standalone or seed-only o
+ An absent layer above the base is scaffolded empty.
+ On abort it removes any scaffolded file and returns `ErrAborted`.
+ Validation is syntactic only,
+-except that a saved local override must pass `ValidateLocal` and a saved machine override `ValidateMachine`.
++except that a saved local override must pass `ValidateLocal`, a saved machine override `ValidateMachine`
++and a saved hub worktree file `ValidateWorktree` and the overlay selector rule of `Set`.
+ A refused save is put back to its previous bytes, or removed when the call created the file.
+ 
+ ### `EditPath(path, template string, edit EditorFunc) error`
+diff --git a/docs/shared-libs/envsource.md b/docs/shared-libs/envsource.md
+index b4786d2b5..9fbd13f0e 100644
+--- a/docs/shared-libs/envsource.md
++++ b/docs/shared-libs/envsource.md
+@@ -1,12 +1,11 @@
+ # `internal/envsource`
+ 
+-The **single source of truth** for how environment variables enter the system.
++The **single source of truth** for the environment that config values expand from.
+ It reads the `.env` file and overlays the OS environment into one map.
+ 
+ **Dependency direction (Go enforces it):** `internal/envsource` is a **stdlib-only leaf**:
+ it imports no other internal package, `lymcwd` included.
+ It computes the `.env` path itself (`DotEnv`, below).
+-All modules that need env data call `envsource.Build()`.
+ 
+ ## Exported functions
+ 
+@@ -45,7 +44,7 @@ A real process environment variable can thus override `.env` for a single `lym`
+ # .env contains: HOME=/old/path
+ # Running with an override:
+ export HOME=/new/path
+-lym board status          # uses /new/path from OS env, not .env
++lym board list            # uses /new/path from OS env, not .env
+ ```
+ 
+ **Eager evaluation:**
+@@ -78,7 +77,7 @@ it has no knowledge of `.env`, the OS env or where variables come from.
+ 
+ **Single policy entry point:**
+ 
+-All I/O for environment variable sourcing happens in `Build()`,
++All I/O for sourcing that environment happens in `Build()`,
+ so there is one place to change or extend that behavior
+ (support for another file format, env-var prefixes, secrets stores, etc.).
+ 
+diff --git a/docs/shared-libs/lymcwd.md b/docs/shared-libs/lymcwd.md
+index 89fcd1e8c..6bcf7da4d 100644
+--- a/docs/shared-libs/lymcwd.md
++++ b/docs/shared-libs/lymcwd.md
+@@ -2,10 +2,8 @@
+ 
+ The **entry gate** from "the process started somewhere" to the coordinates of a legal lym worktree.
+ It returns those coordinates, or the reason the directory is not a lym worktree.
+-It owns no geometry and constructs no path from a structural token.
+ 
+ **Dependency direction (test-enforced):** the package's imports are capped at an allowlist.
+-The allowlist is the standard library, `internal/dotgit` and the leaf that names a worktree's records sibling.
+ With no `gitexec` import the package cannot spawn git: it finds the worktree root in-process.
+ This cap keeps `fabricengine` → `logger` → `lymcwd` acyclic.
+ A wider import set would risk a cycle back through a package `lymcwd` sits below.
+@@ -23,10 +21,10 @@ A single, minimal resolver makes correctness structural, not a matter of discipl
+ 
+ ### `Getwd() (string, error)`
+ 
+-A thin wrapper over `os.Getwd`;
+-the only permitted `os.Getwd` call outside `internal/lymcwd` and `cmd/lym/main.go`.
++A thin wrapper over `os.Getwd`,
++for code that the enforcement wall below bans from calling `os.Getwd` itself.
+ 
+-**Returns:** On success, the cleaned absolute path of the cwd.
++**Returns:** On success, the cwd as `os.Getwd` reports it.
+ On failure, an error (e.g. the cwd no longer exists).
+ 
+ **Use case:** Pre-initialization (before a git repo is accessible), when a caller needs a cwd but no git root yet.
+@@ -42,8 +40,9 @@ A hub reached through a symlinked path, to the root or below it,
+ therefore gets the same `Location` as through its real path.
+ 
+ **Returns:** On success, the resolved `*Location`.
+-On failure, one of two errors:
++On failure, one of these errors:
+ 
++- `ErrAnchorNotRecorded`, described below, or an error naming an anchor file that cannot be read or is invalid.
+ - `ErrNotAGitRepo` when `cwd` is outside a git repo;
+   it is also returned for a pruned worktree and for one whose gitfile names a missing git dir.
+ - `ErrCwdOutsideAnchor` when `cwd` is not exactly the anchored directory.
+@@ -72,7 +71,7 @@ Builds the `Location` of the worktree `name` in the hub at `hubPath`.
+ It reads that worktree's anchor in the order above.
+ It applies no cwd gate and spawns no git.
+ It needs neither the worktree nor its records sibling to exist:
+-with both absent, the anchor is the board marker's value or `"."`.
++with both absent, the anchor is `"."`.
+ It is how production code outside `lymcwd` gets the `Location` of a worktree other than the acting one.
+ 
+ `NamedWorktreeForWrite(hubPath, name)` is the same for a caller that places files under the anchor:
+@@ -137,7 +136,7 @@ Records-sibling paths and junction construction belong to `internal/fabricengine
+ as do the prime and sibling-worktree lookups they are built from (for example `RecordsWorktree` and `WorktreePath`).
+ Fabric config (`fabric.pathspec`) supplies the records-backed junction name-set;
+ that too is `fabricengine`'s concern, never `lymcwd`'s.
+-See [PATTERN-cwd-resolution](../../pattern/PATTERN-cwd-resolution.md) for the per-token ownership map.
++`internal/lymcwd/enforcement_test.go` holds the per-token ownership map.
+ 
+ ## Design principles
+ 
+@@ -162,7 +161,8 @@ That follow-up requires reworking `logger` initialization.
+ `internal/lymcwd/enforcement_test.go` runs repo-wide AST scans on every `go test ./internal/lymcwd/...` run:
+ 
+ **`TestEnforcement` (cwd/root primitives ban):**
+-Raw `os.Getwd` and `git rev-parse --show-toplevel` are banned outside `internal/lymcwd` and `cmd/lym/main.go`.
++Raw `os.Getwd` and `git rev-parse --show-toplevel` are banned outside the paths in `enforcementAllowlist`,
++chiefly `internal/lymcwd` and `cmd/lym/main.go`.
+ The scan is a substring check on the raw file bytes, after blanking comments.
+ It fails the build if either token appears in a non-test `.go` file outside the allowlist.
+ 
+@@ -186,5 +186,4 @@ A `scanned_non_empty` sub-test guards against a misconfigured walk that would si
+ **`TestLeafInvariant_AllowlistOnly` (import cap):**
+ It walks the package's own production `.go` files and fails on any import outside the allowlist.
+ 
+-See [PATTERN.md](../../PATTERN.md) for the full invariant specification.
+-It also holds the per-token ownership map and guidance for new code.
++See [PATTERN-cwd-resolution](../../pattern/PATTERN-cwd-resolution.md) for the full invariant specification.
+diff --git a/docs/shared-libs/stencil.md b/docs/shared-libs/stencil.md
+index e864b7a95..9e4cd0da6 100644
+--- a/docs/shared-libs/stencil.md
++++ b/docs/shared-libs/stencil.md
+@@ -97,9 +97,8 @@ Every prompt-building call site fills its prompt through this leaf,
+ such as the reviewer, fixer and judge prompts of the engines and the producer prompts of the planning modules.
+ The templates live as `.md` assets, and the profiles supply the values.
+ 
+-`burler` passes each half's thin orchestrator as a value.
+-The instruction files that orchestrator names are written to a fresh `.lym`-anchored directory
+-and read by the agent via tools.
++`burler` fills each half's thin seat stencil with the paths of its instruction and review files.
++The instruction files are written to a fresh `.lym`-anchored directory and read by the agent via tools.
+ See the `internal/burlerengine` package documentation.
+ 
+ ## Tests
+diff --git a/docs/shared-libs/yamlengine.md b/docs/shared-libs/yamlengine.md
+index 095cd8d42..146880eb6 100644
+--- a/docs/shared-libs/yamlengine.md
++++ b/docs/shared-libs/yamlengine.md
+@@ -53,7 +53,7 @@ a resolved value that contains text matching the marker pattern stays a literal
+ **Returns:** On success, the resolved YAML bytes.
+ On failure, an error, e.g. for a missing required env var or invalid YAML syntax.
+ 
+-### `Reconcile(template, existing []byte) (merged []byte, added, removed []string, err error)`
++### `Reconcile(template, existing []byte, perNameMaps []string, openMaps ...string) (merged []byte, added, removed, kept, dropped []string, err error)`
+ 
+ Merges a template with existing user configuration:
+ it overlays the user's values and keeps the template's structure, comments and key order.
+@@ -69,6 +69,11 @@ it overlays the user's values and keeps the template's structure, comments and k
+ 5. For each key-path in `existing` but absent from `template`, reports it in the `removed` slice.
+ 6. Marshals the mutated template tree and returns the merged bytes.
+ 
++A list in `existing` replaces the template's list whole,
++and no list element is reported `added` or `removed` while both sides hold its list.
++`perNameMaps` and `openMaps` are dotted paths of maps the user owns entries of;
++the function's doc comment has their rules.
++
+ **Key properties:**
+ 
+ - User values are preserved verbatim (not re-parsed or validated).
+@@ -91,22 +96,26 @@ yields no changes (zero `added` and `removed`).
+ - `merged` — the merged YAML bytes.
+ - `added` — sorted slice of key-paths present in template but absent from existing.
+ - `removed` — sorted slice of key-paths present in existing but absent from template.
++- `kept` — sorted `P.<name>` paths of per-name map names only existing holds.
++- `dropped` — sorted `P.<name>` paths of template names existing held with the template's value, left out of `merged`.
+ - `err` — an error if YAML parsing or marshaling fails.
+ 
+-### `MissingKeys(template, existing []byte) ([]string, error)`
++### `MissingKeys(template, existing []byte, openMaps ...string) ([]string, error)`
+ 
+ Returns the leaf key-paths present in the template but absent from the existing configuration.
+ 
+ **Behavior:**
+ 
+-Equivalent to the `added` set returned by `Reconcile`, without producing the merged bytes.
++Reports missing leaf key-paths without producing merged bytes.
++A list element such as `items[0]` is satisfied when `existing` holds its list,
++and a path under an `openMaps` key when `existing` holds that key.
+ 
+ A key present with an empty value counts as present and is NOT reported missing.
+ 
+ **Returns:** A sorted slice of missing key-paths,
+ or an error if YAML parsing fails.
+ 
+-### `FillMissing(template, existing []byte) (filled []byte, keys []string, err error)`
++### `FillMissing(template, existing []byte, openMaps ...string) (filled []byte, keys []string, err error)`
+ 
+ Merges every mapping key the template holds and `existing` lacks into `existing`'s own document, in memory.
+ It returns the merged bytes plus the sorted dotted key-paths it inserted.
+@@ -119,6 +128,7 @@ It returns the merged bytes plus the sorted dotted key-paths it inserted.
+   The reported path is the inserted key's own path, never its descendants:
+   `selvage.height_rows`, or `segment_colors` for a whole missing mapping.
+ - A template mapping whose file counterpart is also a mapping is recursed into.
++- A key at an `openMaps` path that the file holds is left as it is, whatever its shape.
+ - A shape mismatch is an error naming the key-path and both shapes:
+   a scalar or null where the template holds a mapping,
+   a mapping where it holds a scalar, or a non-mapping document root.
+@@ -145,7 +155,8 @@ and keeps every value the operator set.
+ **Behavior:**
+ 
+ - A unit is a mapping key.
+-  The walk descends into a unit while the file, the template and the base each hold a mapping or nothing there.
++  The walk descends into a unit while the file and the template both hold a mapping,
++  and the base holds a mapping or nothing there.
+   Otherwise a unit is compared whole, so a scalar or a sequence is always one unit.
+ - With a base, a unit the file holds as the base does, absence included, takes the template's value:
+   it gains, changes or loses it.
+@@ -164,11 +175,11 @@ and keeps every value the operator set.
+ **Returns:** the followed bytes and a `FollowReport`, or an error.
+ The report lists the `Added`, `Updated` and `Removed` units and the kept `Differs`, each sorted.
+ 
+-### `SetValues(template, existing []byte, pairs []KV) (SetResult, error)`
++### `SetValues(template, existing []byte, pairs []KV, perNameMaps []string, shapes map[string]*Shape, openMaps ...string) (SetResult, error)`
+ 
+ Applies an explicit list of key=value pairs to a template-shaped YAML document.
+ This is the write path of the non-interactive `lym config <module> --set key=value`.
+-It mutates only the requested leaf keys, and it routes every write through the template-shaped working tree.
++It mutates only the requested keys, and it routes every write through the template-shaped working tree.
+ 
+ **Behavior:**
+ 
+@@ -178,8 +189,10 @@ It mutates only the requested leaf keys, and it routes every write through the t
+ 2. If `existing` is non-empty, layers its leaf values onto the matching template leaves.
+    It then grafts onto the template's root mapping any of `existing`'s top-level keys that the template lacks;
+    see "Orphan-key preservation" below.
+-3. Validates every `pairs[i].Key` against the template's leaf-key set.
+-   If any requested key is absent from that set, the whole call is rejected and no mutation occurs.
++3. Validates every `pairs[i].Key`.
++   A known key is a leaf or list key of the template, a declared open map or a key under one,
++   or a key a per-name map takes.
++   If any requested key is unknown, the whole call is rejected and no mutation occurs.
+    The result then holds `SetResult.Unknown` and `SetResult.Known`, and `SetResult.Merged` is nil.
+ 4. Otherwise applies every pair to the working tree in order, so a later pair for a repeated key wins.
+    It then marshals the mutated tree into `SetResult.Merged`.
+@@ -203,11 +216,12 @@ calling `SetValues` again with the previous call's `Merged` as `existing` reprod
+ - Only keys explicitly passed in `pairs` are validated:
+   a key the user did not ask to touch is never subject to this check.
+ - The `KV` struct holds a single requested `pairs` entry.
+-  `Key` is a dotted leaf key-path such as `level1.level2.key`, and `Value` is the raw string to store.
++  `Key` is a dotted key-path such as `level1.level2.key`, and `Value` is the value's text.
+ - The `SetResult` struct holds the outcome of a call:
+   `Merged` is the new file bytes, valid only when `Unknown` is empty;
+-  `Unknown` is the sorted, deduplicated list of requested keys absent from the template;
+-  `Known` is the template's full sorted leaf-key set, for building a "known keys are..." error message;
++  `Unknown` is the sorted, deduplicated list of requested keys that are not known;
++  `Known` is the sorted set of keys the template knows, open-map and per-name keys included,
++  for building a "known keys are..." error message;
+   `Preserved` is the sorted list of orphaned top-level keys carried through, nil or empty when none.
+ 
+ **Returns:** A `SetResult`,
+@@ -241,5 +255,5 @@ Typed wrappers unmarshal the resolved YAML into their own structs, enabling each
+ 
+ `Resolve` takes env as a map parameter;
+ the caller is responsible for populating it.
+-`internal/envsource.Build()` is the single place that sources environment variables (`.env` plus OS overlay),
++`internal/envsource.Build()` is the single place that builds that map (`.env` plus OS overlay),
+ which keeps env-sourcing policy central and swappable.
+diff --git a/docs/skills.md b/docs/skills.md
+index c29c84fb3..1b3a9914c 100644
+--- a/docs/skills.md
++++ b/docs/skills.md
+@@ -158,7 +158,7 @@ Both consumers of that two-step pattern use it:
+ 
+ | mill skill | Replaced by |
+ |---|---|
+-| mill:mill-setup | `lym fabric clone` / `lym init` |
++| mill:mill-setup | `lym fabric clone` |
+ | mill:git-clone | `lym fabric clone` |
+ | mill:mill-spawn | `lym fabric add` (+ loom) |
+ | mill:mill-claim | `lym fabric add` / loom |
+@@ -169,7 +169,7 @@ Both consumers of that two-step pattern use it:
+ | mill:mill-merge | loom Finalize + `lym fabric cleanup` (conflict → `ly-git-resolve`) |
+ | mill:mill-merge-in | loom / fabric merge (conflict → `ly-git-resolve`) |
+ | mill:mill-cleanup | `lym fabric cleanup` |
+-| mill:mill-abandon | `lym loom abandon` |
++| mill:mill-abandon | `lym batten cancel <slug>` |
+ | mill:mill-pause | `lym tender pause <slug>` |
+ | mill:mill-resume | loom resume + fabric-sync + session-sync |
+ | mill:mill-status | `lym loom status` |
+diff --git a/docs/slack-app.md b/docs/slack-app.md
+index ab7e4bc51..d4b73c716 100644
+--- a/docs/slack-app.md
++++ b/docs/slack-app.md
+@@ -55,7 +55,8 @@ it is chosen when the token is made.
+ else `$XDG_STATE_HOME/lym/lym-credentials` when that is absolute,
+ else `~/.local/state/lym/lym-credentials`,
+ or `%LOCALAPPDATA%\lym\lym-credentials` on Windows.
+-A `slack.json` an older lym left in lym's config directory moves there the next time lym resolves the directory.
++A `slack.json` an older lym left in lym's config directory moves there the next time lym resolves the directory;
++it is removed instead when the one there is as new or newer.
+ `lym slack login` refuses a token of any other prefix, and tokens of two different apps.
+ Replacing a stored token ends the relay of each live hub of the machine;
+ run `lym slack start` in each to bring it back.
+@@ -83,4 +84,5 @@ and `lym status` shows which, with the machine's app id.
+ The relay answers each in the channel and forwards none to the orch;
+ a `lym away` or `lym back` that changes the state sends the orch a notice.
+ Every other message goes to the orch as written, a bare `status` or `approve it` included.
++While the orch's slack button is off, the relay instead answers such a message in the channel and does not forward it.
+ The relay commands need no change to the manifest above.
+diff --git a/docs/typescript-hub.md b/docs/typescript-hub.md
+index b542b7c82..af0a5023b 100644
+--- a/docs/typescript-hub.md
++++ b/docs/typescript-hub.md
+@@ -32,7 +32,8 @@ The derivation reads the string specifiers of `import ... from`, `export ... fro
+ and `import(...)` and `require(...)` with one literal argument.
+ A relative specifier resolves as TypeScript's `bundler` module resolution does,
+ and a bare specifier that matches a `paths` pattern of the tier's `tsconfig.json` resolves through its targets.
+-Any other bare specifier is a package and names no file.
++With `baseUrl` set, a bare specifier also resolves against it.
++A bare specifier that names no file either way is a package.
+ The closure starts from the changed source files and adds every file that imports one in the set.
+ A test file in the closure is selected.
+ A narrowed tier run renders `{targets}` as the selected files' paths relative to the tier's `dir`.
+@@ -307,4 +308,5 @@ The vitest JUnit file comes back from the farm when it is at most 32 MiB.
+ A larger one leaves the farm attempt with no verdict, and the tier runs again as after any attempt with none.
+ `beam.gate_host: local` keeps every call's runs on this machine,
+ as does `gate.tiers.<tier>.farm` false on each vitest tier.
+-Both are set from the prime, and `--host local` keeps one call's runs here.
++`--host farm`, and an `upkeep` gate call with no `--host`, override both.
++The two settings are set from the prime, and `--host local` keeps one call's runs here.
+diff --git a/internal/lymcwd/enforcement_test.go b/internal/lymcwd/enforcement_test.go
+index 1c404a1eb..9d59da105 100644
+--- a/internal/lymcwd/enforcement_test.go
++++ b/internal/lymcwd/enforcement_test.go
+@@ -582,7 +582,6 @@ type vocabScanAllowlistEntry struct {
+ var vocabScanAllowlist = []vocabScanAllowlistEntry{
+ 	{"docs/benchmarks/", "measurement reports record one run and are not rewritten"},
+ 	{"docs/research/", "measurement reports record one run and are not rewritten"},
+-	{"docs/logging-inventory.md", "an inventory of one day's trace logs names the record directories as they stood"},
+ 	{"docs/reference/weaving-glossary.md", "a weaving glossary names the weaving terms themselves"},
+ 	{"internal/lymcwd/enforcement_test.go", "this scan's own test file spells the tokens it bans"},
+ 	{"internal/lymcwd/vocabscan_test.go", "this scan's own test file spells the tokens it bans"},
+diff --git a/pattern/PATTERN-action-scripts.md b/pattern/PATTERN-action-scripts.md
+index a8add2c50..307858c63 100644
+--- a/pattern/PATTERN-action-scripts.md
++++ b/pattern/PATTERN-action-scripts.md
+@@ -32,7 +32,7 @@ the prime's dobby writes the entry, and only while the entry still names that ru
+ - What is left of a dead runner's script is ended before the action settles.
+ - A run started on another machine settles as failed, since its record is not on this one.
+ - Nothing starts a failed run again by itself: a script may have changed something outside the hub before it failed.
+-  A run that ended before its script started changed nothing, so its action stays released.
++  A run that gives way before its script starts, as to a pause, changed nothing, so its action stays released.
+ - The success of a script with `replaces_lym` settles once the dobby runs the installed binary,
+   so what waited for the new version starts from a dobby that runs it.
+   Half an hour bounds that wait, and a dobby that cannot re-exec does not wait at all; its report asks for a restart.
+diff --git a/pattern/PATTERN-autonomy-table.md b/pattern/PATTERN-autonomy-table.md
+index a6902049d..b29089087 100644
+--- a/pattern/PATTERN-autonomy-table.md
++++ b/pattern/PATTERN-autonomy-table.md
+@@ -72,7 +72,7 @@ Review holds this rule.
+ Rule: No production Go file outside `internal/stopclass` compares a level; it asks `stopclass.Decide`.
+ 
+ `TestAutonomyLevels_ComparedOnlyInStopclass` in `internal/stopclass`
+-walks the production Go files outside that package.
++walks the production Go files under `cmd/` and `internal/` outside that package.
+ It parses each without type information,
+ so it matches on syntax and names the file and line of each of three forms:
+ 
+diff --git a/pattern/PATTERN-bolt-squash.md b/pattern/PATTERN-bolt-squash.md
+index 4af82f27d..ac46be222 100644
+--- a/pattern/PATTERN-bolt-squash.md
++++ b/pattern/PATTERN-bolt-squash.md
+@@ -25,4 +25,4 @@ a Bolt realigns onto a rewrite only from its last-held tip's twin or a folded da
+ - `TestRealignVerdict` in `internal/fabriccore` pins the realign rule.
+ - `TestBoltSquash_FoldsOriginAndRealignsBothClones` in `internal/fabricengine` drives the verb over both hub layouts.
+ - `TestSquashBoardDaily` in `internal/dobbyengine` pins the daily job.
+-- The destructive guard in `cmd/lym/destructiveguard_test.go` allows the leased push in `boltsquash.go` alone.
++- The destructive guard in `cmd/lym/destructiveguard_test.go` allowlists `boltsquash.go` for its leased push.
+diff --git a/pattern/PATTERN-child-processes.md b/pattern/PATTERN-child-processes.md
+index bbc7f0194..4089a76d8 100644
+--- a/pattern/PATTERN-child-processes.md
++++ b/pattern/PATTERN-child-processes.md
+@@ -64,8 +64,9 @@ and a run's processes are ended or signalled only through `runproc`'s `End`, `En
+   - `SuspendRole` ends like `EndRole`,
+     and its end notices mark the end as one the ended runs' next driver resumes.
+   - `EndRecord` ends one record under an owner by its pid the same way, so another record of the same role goes on.
+-  - `EndSubject` ends every process this machine runs for a subject another machine owns,
+-    its runs first and, when the caller asks, its dobby last.
++  - `EndSubject` ends the processes this machine runs for a subject another machine owns,
++    its runs first and, when the caller asks, its dobby last;
++    its doc comment names the roles it spares.
+ - `QuitRecord` sends SIGQUIT to one record under an owner, that process alone,
+   so a Go process prints its goroutine stacks and exits.
+   Once the process has exited, it ends the group and the descendants the process left.
+@@ -95,7 +96,7 @@ so the process is reparented out of the starter's tree (the Slack relay).
+ The starter still waits on the intermediate.
+ The released process is reaped by whatever it is reparented to.
+ No lym process is a child subreaper.
+-A Go test binary that runs through `tmuxkit.Main` is one on Linux, so it can count a daemon's cost:
++A Go test binary that runs through `testmain.Main` is one on Linux, so it can count a daemon's cost:
+ `internal/testkit/costkit` keeps the main goroutine on the main thread, which the kernel hands every orphan to,
+ and while it measures it reaps only the main thread's exited children,
+ so a child a test started is left to its own Wait.
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index b4b6635bc..05d6d08ad 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -74,7 +74,7 @@ Deviations:
+   a shortcut is an alias stretched to a sequence of argvs, so the module guards skip its group.
+ - `cleanupcli` has no engine package of its own.
+   It calls the cleanup functions of `battencli`, `boardengine`, `orchengine`, `logger` and `lymtemp`.
+-- `adoptcli` calls the functions of `fabricengine`, `pairteardown`, `boardengine`, `tenderengine`, `tendercli`,
++- `adoptcli` calls the functions of `fabricengine`, `boardengine`, `tenderengine`, `tendercli`,
+   `battencli`, `battenshed`, `buildvcs` and `landingshed`,
+   with no engine package of its own.
+ - `beamcli` calls the functions of `fabricengine`, `boardengine`, `hubgeom` and `battencli`,
+@@ -84,7 +84,7 @@ Deviations:
+   with no engine package of its own.
+ - `peercli` uses `lymnet/peerengine`
+   and calls the functions of `netstate`, `farmcore`, `gateslot`, `fabricengine`, `machinename`, `agentname`,
+-  `lymcwd`, `lymdirs`, `selfexec`, `gatecli`, `hubregistry`, `hubgeom`, `sshdest`, `slackengine`,
++  `lymcwd`, `lymdirs`, `selfexec`, `gatecli`, `hubregistry`, `hubgeom`, `slackengine`,
+   `peerservice`, `tailnet` and `lymrelease`.
+ - `reviewcli` uses `internal/reviewtask`, with no engine package of its own.
+ - `sandboxcli` uses `internal/sandboxhub`, with no engine package of its own.
+@@ -97,7 +97,7 @@ Deviations:
+   `landingshed`, `reportcli`, `reportengine`, `hubboard`, `farmserve` and `peerengine`,
+   with no `viewengine`.
+ - `hardencli` calls the functions of `hardenshed`, `loomcli`, `fabriccli`, `fabricengine`, `configengine`,
+-  `shedrun`, `buildvcs` and `selfexec`,
++  `shedrun` and `buildvcs`,
+   with no engine package of its own.
+ 
+ ## Sole wiring
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 2d936eeef..0aee4345a 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -70,7 +70,7 @@ A key meeting no category is `CategoryNone` and the local layer may hold it.
+ ### Machine layer
+ 
+ - The open set is `configengine.MachineKeys`, the template keys classified `CategoryMachine`.
+-- The layer applies only for a module with a `machine` key, hub-wide or per-worktree.
++- The layer applies only for a module with a `machine` key, a retired one included, hub-wide or per-worktree.
+   It also needs the told `Dirs` to carry both `Board` and `Anchor`.
+   It stacks below the local layer and above every tracked file: the hub file, or a per-worktree module's worktree file.
+   A hub-file check loads `Dirs{Board}` and so never stacks it.
+@@ -106,9 +106,10 @@ and its loader may warn of it with the unset as the way forward.
+ A move across modules runs ahead of every module's own move and prune in the same reconcile.
+ A retired module's hub base file then stays as a header-only stub
+ until the operator's `lym config reconcile --layer default --apply`.
+-Until then the load refuses it, naming that layer's reconcile command as the way forward,
++A load refuses a file that still holds a moved key's old name,
++naming that layer's reconcile command as the way forward,
+ `lym config reconcile --apply` or `lym config reconcile --layer default --apply`,
+-and `lym config <module> --unset <key>` removes it.
++and `lym config <module> --unset <key>` removes the key.
+ `lym config reconcile` prunes every such key,
+ and `lym config <module> --unset <key>`, through `configengine.Unset`, removes one by name.
+ A key a module retired is such a key like any other: the load warns of it and no loader reads it.
+@@ -138,10 +139,12 @@ and the newer binary's next walk adds the key back, since the older one wrote it
+ `internal/configengine` offers `Load` (strict) and `LoadOrTemplate` (degrades to the embedded template);
+ a caller adopts exactly one, except `runprofile` and the per-task lookup.
+ 
+-- Degrading callers: `{shuttleengine, claudeengine, reedengine, weaverengine, batcher, orchengine, loggerconfig, battenshed, languageconfig, agentconfig, lenses, desktophook, heddleengine, hibernateconfig, viewconfig, ideconfig, envconfig, reportconfig, creelconfig, slackengine, actionconfig}`.
+-- Strict callers: `{fabricengine, boardengine, loomengine, landingshed, gateslot, hardenshed, configcli, configreg}`.
+-  `configcli` loads strictly only to validate a hub-wide module's file before committing it.
+-  `configreg` loads strictly only to answer a recipe row's setting.
++- `cmd/lym/configstrictness_test.go` pins which packages call which:
++  a module degrades when it has, or is slated to have, a standalone entry point,
++  or when a hub with no base file for it must still load,
++  and is otherwise strict, since an absent config then means the hub is broken.
++- `configcli` loads strictly only to validate a hub-wide module's file before committing it.
++- `configreg` loads strictly only to answer a recipe row's setting.
+ - `runprofile` is a third stance.
+   It reads the stacked layers through `configengine.StackLayers` with no template fill.
+   It reads the template only when no layer file exists.
+diff --git a/pattern/PATTERN-cwd-resolution.md b/pattern/PATTERN-cwd-resolution.md
+index be900a2f0..28d81f76e 100644
+--- a/pattern/PATTERN-cwd-resolution.md
++++ b/pattern/PATTERN-cwd-resolution.md
+@@ -3,7 +3,7 @@
+ `internal/lymcwd` owns cwd resolution alone — never weft, a junction path, or any per-module subdirectory.
+ 
+ - `root` is the worktree or repo root and `cwd` is the current working directory; the two are never conflated.
+-- `Resolve` requires cwd to be a git worktree root and to equal `Join(worktreeRoot, AnchorRel)`.
++- `Resolve` requires cwd to equal `Join(worktreeRoot, AnchorRel)`, which is the worktree root when the anchor is `"."`.
+ - `ResolveWithin` accepts cwd at or below `Join(worktreeRoot, AnchorRel)` or anywhere in the records sibling.
+   Only a verb a session runs from wherever its harness moved the cwd calls it,
+   and only one that reads, or rewrites only files its caller names inside the worktree.
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index a0e4a1174..9b432ce35 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -15,8 +15,6 @@ at most once a second, backing off while nothing changes, and on a file event wh
+ An unbounded wait is a loop that lives as long as a run or a session and has no deadline of its own:
+ 
+ - the detached daemons `lym reed watchdog` and `lym orch watch`,
+-- the resize watch loop's poll mode in `internal/reedengine/watchloop.go`:
+-  its timer starts at a two-second base and backs off to a minute while nothing changes,
+ - the watchdog's bar push in `internal/reedcli/barpush.go`:
+   it computes the status bar's fields from five seconds, doubling to thirty while none changes;
+   an `internal/fswatch` event on the bar refresh signal or the discover signal also wakes it, as does an entered session,
+@@ -260,7 +258,7 @@ A bounded wait that ends within a minute is outside the rule.
+   and it fails on an integer constant named `…MS` or `…Ms` below 1000.
+ - A line that must keep one, such as a bounded retry, carries `//lym:one-shot <reason>`;
+   a bare annotation without a reason does not let the line through.
+-- It scans every production file under `internal/` and `cmd/`.
++- It scans every production file under `internal/`, `cmd/` and `lymnet/`.
+   A `time.NewTicker` or `time.Tick` call outside the declared list fails it.
+   List the loop or explain it in the same commit.
+ 
+diff --git a/pattern/PATTERN-dobby-runs.md b/pattern/PATTERN-dobby-runs.md
+index 9b6a5734e..a2c9cbcf2 100644
+--- a/pattern/PATTERN-dobby-runs.md
++++ b/pattern/PATTERN-dobby-runs.md
+@@ -12,7 +12,8 @@ a hand `lym batten run` is one pass.
+ 
+ The dobby runs each pass inside its own process, on a goroutine of its own, so its runs share one process's memory.
+ A pass's own children (its step loop, its agents and its gate calls) are separate processes.
+-A pass's panic or error ends that pass alone, and the dobby counts it as a failing pass of that run.
++A pass's error ends that pass alone, and the dobby counts it as a failing pass of that run.
++A pass's panic halts that run, and the dobby re-execs once no pass is in flight, starting none meanwhile.
+ 
+ ## Dobby starts actions
+ 
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index 86ead9254..2c090d037 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -34,6 +34,8 @@ Rule: Naming the wired composite: "fabric". (test)
+   `lymcwd` names a worktree's own anchor marker through `weftname.SiblingPath`.
+ - `TestEnforcement_FabricVocabulary` enforces the vocabulary,
+   and `internal/lymcwd/vocabscan_test.go` backs it with fixtures.
++  The sets it scans by, `owners` in `internal/fabricvocab` and `weftnameImportOwners`,
++  are narrower than the owner set above.
+ 
+ ## Git through fabric
+ 
+@@ -42,7 +44,8 @@ destroying only in its `destroy.go`, hub writes via a hub `os.Root`,
+ store gc, repack, reflog and archive-tag expiry only in `housekeeping.go`,
+ the board branch's history rewrite only in `boltsquash.go`.
+ 
+-Held by review alone; no test enforces it.
++No test enforces the whole rule, and review holds what these tests in `cmd/lym` leave:
++`rawgitmutation_test.go`, `boardguard_test.go` and `destructiveguard_test.go`.
+ 
+ Every git op lym's own code performs on weft or warp goes through `internal/fabricengine` in Go, in-process.
+ Raw git is never used.
+@@ -96,8 +99,8 @@ The entry binds lym's own code only.
+   Its detached child then pushes the tag to the weft origin before any delete on origin,
+   so the run records stay reachable.
+   A rolled-back `Add` is excepted, and `force` never skips the tag.
+-  The child pushes the weft branch first when origin lacks the local tip, then the tag,
+-  and a diverged or ahead origin tip gets a tag of its own;
++  The child of a `Remove` pushes the weft branch first when origin lacks the local tip.
++  The tag follows, and a diverged or ahead origin tip gets a tag of its own;
+   only then does it delete on origin.
+   Before those steps it pushes every `archive/<slug>/*` tag an earlier teardown left on this machine alone,
+   so the re-run after a child that died deletes no branch on origin whose tip only a local tag holds.
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index 4908aec22..4c02f25c2 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -13,15 +13,7 @@ RAM, loopback only, no `/run`, no vsock, no root;
+ forced-command logins; home masked; own-user: subuids. (test)
+ 
+ - Only via `farmlisten` and `farmserve` over `farmwire`: `TestFarmRunRoute` in `cmd/lym` holds it.
+-  Besides the two ends and `cmd/lym`, which runs the farm's modes,
+-  its allowed list admits the packages that take part in the route:
+-  - `internal/gatecli` asks for a run through the lease client that `lymnet/farmlisten` holds;
+-  - `internal/gateslot` weighs the farm's queue reports for the hub's slots;
+-  - `lymnet/farmcaller` provisions a farm from the calling machine;
+-  - `lymnet/farmjob` declares the job a run's commands go in as;
+-  - `lymnet/farmlang` lays out the dependencies the messages name;
+-  - `lymnet/testkit/farmstart` starts the farm's modes in tests;
+-  - `lymnet/testkit/farmkit` drives both ends in tests.
++  Its allowed list names each package that may import `farmwire`, with the reason.
+ - `/run` masked: `TestFarmRunRoute` also holds that the runner's default mount steps mask `/run`.
+ - Vsock refused and a run's caches and environment kept in the run:
+   `TestRunnerMode` in `lymnet/farmserve`, which runs in `tier1`, holds them.
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 1a4824962..5390b59c1 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -15,7 +15,7 @@ The slots keep the hub from running more gate builds and tests at once than its
+ - A gate build or test runs only holding `internal/gateslot` slots, in one of these places:
+   - Inside a `lym gate test` tier run, holding the slots its tier asks for;
+     the tier's config sets its parallelism and environment.
+-  - In one of the non-tier holders `internal/gateslot`'s doc lists, holding one slot;
++  - In a non-tier holder, as `internal/gateslot`'s doc describes it, holding one slot;
+     the holder sets its own `-trimpath` Go flag, plus `-p` from `tier0`'s parallel when the hub declares `tier0`.
+ - Every Go gate build keeps `-trimpath`,
+   so a fresh worktree reuses the build and test cache;
+@@ -117,7 +117,8 @@ Every verify site runs the call rendered from a gate of the hub's `gate.yaml` th
+ - Records are per command, each entry with its tree and its commit;
+   a skip requires an entry of the same command naming HEAD's tree.
+ - The record is written only by `Verify`, and only after a pass; no prompt names its path.
+-- The sites are Weaver's gates, the Code-Burler-Fix, Darn-Write, Harden-Burler-Fix and Drift-Verify gates and Finalize.
++- The sites are Weaver's gates, the Code-Burler-Fix, Darn-Write, Harden-Burler-Fix, Drift-Verify and PR-Review gates
++  and Finalize.
+ - The Darn-Write red-first gate is a site too:
+   it runs the `lym gate red-first` call that `gateslot.RedFirstCall` renders for the `darn-write` key
+   through `verifytree.Verify` under the verify hold.
+@@ -129,8 +130,8 @@ Every verify site runs the call rendered from a gate of the hub's `gate.yaml` th
+   It keeps its own record entries, so a pass on the same tree skips.
+ - Weaver's plan-level verify, `runVerify`, is a site too:
+   it runs the hub's `weave` call through `verifytree.Verify` under the geometry's pause hold.
+-- Weaver's batch strand gates are sites too:
+-  the `card` and `batch` entries of `batchGateSpec` each run their call
++- Weaver's batch strand gate is a site too:
++  the `batch` entry of `batchGateSpec` runs the `card` key's call
+   through `verifytree.Verify` under the geometry's pause hold.
+ - Code-Burler-Fix, Darn-Write and Harden-Burler-Fix each run their own gate key's call through `Verify`:
+   the `code-burler-fix`, `darn-write` and `harden-burler-fix` keys.
+@@ -146,9 +147,9 @@ Every verify site runs the call rendered from a gate of the hub's `gate.yaml` th
+   The rerun the Finalize bullet below describes renders its call the same way.
+ - PR-Review runs its own `pr-review` key's call through `Verify` over each clean head its agent commits,
+   and it shares no pass with another site.
+-- Finalize runs the `landing` call through `Verify` with `BaseCommand` set to the base command.
+-  The base command is the `final` call in a tapestry run and the `landing` call in a darn run,
+-  so a landing-list pass keeps the entry the next round diffs from.
++- Finalize runs the `finalize` key's call through `Verify` with `BaseCommand` set to the base command.
++  The base command is the `code-burler-fix` call,
++  so a `finalize` pass keeps the entry the next round diffs from.
+   A darn Finalize runs its `finalize` key's call over the touched trees' targets instead, for a tree-scoped diff.
+   When the key has scope `all`, Finalize runs the call with `--tier0-base`,
+   through `gateslot.Tier0BaseCall`, naming the task's merge base with the parent before its merge-in:
+@@ -171,9 +172,9 @@ Every verify site runs the call rendered from a gate of the hub's `gate.yaml` th
+   After each such run, `Verify` keeps the newest logs up to its retention bound plus the one the failure record names,
+   and it removes the rest.
+ - The failure record in the verify directory is the landing failure record.
+-  Finalize writes it when its `landing` call fails with a non-zero exit.
++  Finalize writes it when its `finalize` call exits non-zero, bar a timed-out, unjudged or budget-only run.
+   It records the failing gate as kind, the failing tier, tests and run log, HEAD and the merge commit.
+-  A pass or a skip of the gate removes it, and the other sites neither write nor remove it.
++  A pass, a skip or a failure that writes none removes it, and the other sites neither write nor remove it.
+   A batch's chain gate writes none;
+   a leader that is its own batch's culprit writes it from the prefix gate's result.
+ - Every site tells `Site.Hold`, built by `verifytree.NewPauseHold` from its wiring's pause geometry.
+@@ -190,8 +191,8 @@ Every verify site runs the call rendered from a gate of the hub's `gate.yaml` th
+ 
+ `cmd/lym/verifiedtree_test.go`, a tripwire rather than a completeness proof.
+ Each site names `verifytree.Verify` and also names a `Hold` it passes;
+-no other production file calls `verifyrun.Run`,
+-and none names the retired `verify-pending` marker.
++outside `internal/verifytree`, only the files `verifyRunAllowed` names there call `verifyrun.Run`,
++and no production file names the retired `verify-pending` marker.
+ 
+ ## Gate fixer
+ 
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index ee8db2c5f..9f9e43b8f 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -55,7 +55,8 @@ A raw `RunGit` or `r.run` call stands only at a site pinned with a `//gitexec:ra
+ ### Never force-add
+ 
+ A transient file is kept out of the index through `.git/info/exclude`, and lym never runs `git add -f`.
+-`internal/gitrepo/noforceadd_test.go` enforces it.
++`internal/gitrepo/noforceadd_test.go` enforces it for the files directly in `internal/gitrepo`;
++elsewhere review holds it.
+ 
+ ### The go-git read helper
+ 
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index 4c9d6f966..dbc768204 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -62,7 +62,7 @@ and a tier's counting code behind the kind the tier names.
+ 
+ Rule: A row's file-name facts are spelled only in the table and in the code behind its kinds.
+ 
+-- A tier0 scan fails on a string literal, in a non-test Go file under `internal/` or `cmd/`,
++- A tier0 scan fails on a string literal, in a non-test Go file under a root of `scankit.SourceRoots()`,
+   equal to a row's source extension, runner extension, shell guard extension,
+   or build configuration base name or extension, such as `".go"`, `".cs"` or `"go.mod"`.
+ - It matches whole literals only, and it scans no row name.
+@@ -78,7 +78,7 @@ Rule: A branch on one of quarry's named glyph alphabets other than Go
+ sits only in the alphabet registry or a plan kind's code.
+ 
+ - A tier0 scan in `internal/planglyph` fails on a reference to one of quarry's alphabet constants other than Go's,
+-  in a non-test Go file under `internal/` or `cmd/`.
++  in a non-test Go file under a root of `scankit.SourceRoots()`.
+ - Its exempt set, each entry listed by path in the test, is `internal/planglyph/alphabet.go`
+   and the files that implement a plan kind.
+ - The scan fails when an alphabet a row names, other than Go, is missing from its list of scanned constants.
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index c2dd046ef..a252de74d 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -193,7 +193,8 @@ It is importable from production code, not a kit.
+ ## `internal/fswatch`
+ 
+ Imports only the standard library and `github.com/fsnotify/fsnotify`.
+-- Every lym process that waits on a file event goes through it, so fsnotify is imported nowhere else.
++- Every lym process that waits on a file event goes through it,
++  so fsnotify is imported nowhere else but the network module's owner, `lymnet/internal/watch`.
+ - An fsnotify error after the watch opens is dropped unlogged,
+   so every test binary's entry point can watch a directory without the logger.
+ 
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 05936cca5..e0c464a22 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -159,7 +159,7 @@ A fact every hub on the machine shares lives once, outside every hub, so no hub
+   On a farm machine in WSL it holds the farm window's script `netdirs.FarmWindowScriptName` too,
+   which the window the logon task opens runs as the operator's user.
+   The peer setup script's last step writes `netdirs.PeerSetupRecordName` into the root-owned `netdirs.FarmSetupRecordDir`,
+-  with the script's revision, the boot it ran in and its SSH port.
++  with the script's revision, its SSH port and the release key it wrote.
+   The Windows host script records itself there as `netdirs.WindowsSetupRecordName`.
+ - The own-user farm server's directory `lymdirs.OwnFarmInstallDirName` holds its lock, pid file and logs.
+   It also holds each peer's caches, which belong to that peer's subordinate id.
+@@ -172,7 +172,7 @@ A fact every hub on the machine shares lives once, outside every hub, so no hub
+   since a reader of another user may make no lock file there.
+ - What lives there is still a cache a fresh machine starts without, and an absent file reads as empty.
+   Each record there is Go-written JSON read and rewritten through `internal/state`,
+-  so an unknown key survives a rewrite.
++  or `lymnet/internal/records` for the network module's, so an unknown key survives a rewrite.
+   The farm server's status record above is the one exception.
+ - Each record's lock sits beside it, since the directory belongs to no checkout and holds no tracked file.
+ - A cached status line is no record: it is a plain-text file, the due Unix second then the line.
+diff --git a/pattern/PATTERN-owner-machine.md b/pattern/PATTERN-owner-machine.md
+index 90c1fb216..c629e18c6 100644
+--- a/pattern/PATTERN-owner-machine.md
++++ b/pattern/PATTERN-owner-machine.md
+@@ -28,7 +28,7 @@ so a landing in flight is never stranded.
+   and its check stops no push but an owned-elsewhere one.
+   The pusher runs it under a pause of the run too, since a pause of the run alone stops its agents and not its push.
+   Of the pauses, only a Bolt hold of the run stops the pusher's push.
+-  The commit runs no check.
++  The commit runs no check, bar that of the pull request record (`pullRequestRecordCommitter`).
+   The exceptions are a run with git or pushes off, a run in the prime, and Finalize, which judges itself.
+   The reconcile judges.
+   The push also goes when the check itself fails.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index fe1b42f20..b1179f914 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -66,8 +66,9 @@ A teardown's push of a weft branch it archives and deletes goes with no code bra
+ - An owed push is retried in the pusher with no record and no notice:
+   one on an unreachable origin, a held teardown lock or a push lock still held after its bounded wait.
+   A refused push leaves its record and notice and stops the pusher until the record's way forward clears it.
+-- Nothing but a secret file in an unpushed code commit stops a run's commits from reaching origin.
+-  The refusal of that push, or of a rescue of the code branch, pauses the run and names the commit and the file.
++- Nothing but another machine's ownership of the run, or a secret file in an unpushed code commit,
++  stops a run's commits from reaching origin.
++  A push or a rescue of the code branch refused over such a file pauses the run and names the commit and the file.
+   A pair's pusher never forces the run's branch and never pauses the run for what origin did to it.
+   Origin may move a branch of the pair past this machine's tip, rewind it or no longer have it, or end the run.
+   The pre-push check of the pusher then pushes the tips of both the pair's branches to rescue branches on origin instead,
+@@ -80,6 +81,7 @@ A teardown's push of a weft branch it archives and deletes goes with no code bra
+   A refusal of those classes stops no pair's pusher.
+ - A pair's pusher yields to a Bolt hold of its run alone, whose hand-over pushes the run's tips to origin.
+   A pause of the hub or of the run holds no push but the board's.
++  Once the pre-push check has stopped a pair's push, such a pause also holds the start of its pusher.
+   The other pushers pass a pause of the hub through the pause gate.
+ - `lym fabric push` keeps the records-then-code order in `coalescePushSides`.
+ - The prime's records pusher stays records-only.
+@@ -140,7 +142,9 @@ a producer creating or destroying a task worktree never runs inside it. (test)
+ Every teardown of a pair goes through `internal/pairteardown`.
+ It ends the pair's owned processes and then its reed session before any worktree is removed.
+ Its driver checks are skipped for a pair that is paused, ended or owned by another machine.
+-They are also skipped for a pair done locally with batten no longer running.
++They are also skipped for a pair whose board entry reads done,
++or whose run finished Finalize with no batten still running,
++and under `Request.QuietAtQuestion` for one whose agents are idle at a question.
+ Its run-lock wait is never skipped while the task worktree is present;
+ it then runs before the owned processes are ended.
+ A batten cancel's phase instead ends the owned processes and strands first and waits for the run lock after,
+@@ -182,13 +186,12 @@ and its removal leaves the board claim to the cancel, which clears it.
+   keeping the order owned processes, loop, session end, then worktree removal.
+ - The composite copies the pair's trace and verify logs into the hub log archive.
+   It does so after the run-lock wait and before the removal, and a failed copy never fails the teardown.
+-- After a successful removal the composite settles the pair's board entry:
++- After a successful removal that is not local (`Request.Local`) the composite settles the pair's board entry:
+   a landed run's entry, or a review pair's whose subject is gone, is marked done
+   and an abandoned run's claim is cleared.
+   A request marked landed, as a halted review's teardown is, marks the entry done whatever batten's state reads,
+   as `settleClaim` in `internal/pairteardown/claim.go` does.
+   Neither settlement read from batten's state happens while batten's run for the slug is `running`.
+-  So every teardown route releases the claim.
+   A `running` record with no live registered batten process means the run is gone.
+   The composite keeps the claim and warns with `lym batten cancel <slug>`.
+ - After a successful removal the composite drops the hub's unread creel mail tagged with the pair's slug as its run,
+diff --git a/pattern/PATTERN-refusal-way-forward.md b/pattern/PATTERN-refusal-way-forward.md
+index d85539d00..67ea43e93 100644
+--- a/pattern/PATTERN-refusal-way-forward.md
++++ b/pattern/PATTERN-refusal-way-forward.md
+@@ -19,13 +19,11 @@ it either breaks its settings or stops.
+ When a recovery needs a denied step, lym performs it behind a guarded verb and the text names that verb.
+ An example is `lym weaver reset`.
+ 
+-- The closed list of denied forms:
+-  `git reset --hard`, `git push` with any flags, `rm -rf`, `python` and `python3`;
+-  `systemctl sleep`, `systemctl hibernate` and `systemctl suspend`;
+-  `systemctl hybrid-sleep` and `systemctl suspend-then-hibernate`.
++- The closed list of denied forms is `deniedRecoveryForms` in `cmd/lym/norecoverydeny_test.go`.
+   `internal/shellguard`'s table owns lym's own denies, and the operator's permission set owns the rest;
+-  the list in `cmd/lym/norecoverydeny_test.go` reads the table's forms and lists the operator's.
+-- The raw `go` deny in `shellguard`'s table is pattern-shaped and stays outside this closed list and its token scan.
++  the list reads the table's forms and lists the operator's.
++- The `raw-go` row of `shellguard`'s table is pattern-shaped and stays outside this closed list and its token scan.
++  The `refuse-raw` row has forms, which the list takes, built there from `go test`.
+   Specs legitimately describe the plan verify commands Go runs.
+   No refusal, stencil or spec names a raw module-wide `go` run as a way forward; the way forward is `lym gate test`.
+   The raw `go` deny also refuses a command naming the slot, strand or prebuilt-binary variable,
+diff --git a/pattern/PATTERN-run-fsm.md b/pattern/PATTERN-run-fsm.md
+index 3a6b06582..6be824d65 100644
+--- a/pattern/PATTERN-run-fsm.md
++++ b/pattern/PATTERN-run-fsm.md
+@@ -60,7 +60,8 @@ Rule: A run whose record holds another machine's takeover hands over, never repl
+ 
+ A rejected records push reads the run's record at origin's fetched tip.
+ Another machine's takeover entry hands the run over through `pairteardown.HandOver`:
+-its processes end, its local tips go under owner archive tags, and its local pair is removed.
++its processes end, its local tips go under owner archive tags, and its local pair is removed,
++unless the call runs inside the pair or the run's landing is still owed.
+ Nothing is replayed: a takeover re-runs from what origin holds.
+ The pair's pusher hands its run over.
+ The prime's pusher hands over each batten run its unpushed commits name, archiving them and replaying the rest.
+diff --git a/pattern/PATTERN-run-relay.md b/pattern/PATTERN-run-relay.md
+index 2487bb753..f25577007 100644
+--- a/pattern/PATTERN-run-relay.md
++++ b/pattern/PATTERN-run-relay.md
+@@ -15,6 +15,7 @@ The relay records a decision its answerer settles from the run's records, with `
+ and the orch reads it in the batched report, with no wake.
+ On a halt stamped `settle: operator` the relay holds the run and posts nothing to Slack;
+ on one of class `operator-step` it also files one user note.
++A held run's post or notice still reaches the orch, for information.
+ It files one too for an agent's question its answerer hands on as asking for such a step,
+ and closes that note once the run moves on.
+ A user note is the only board entry the board admits a write of from the relay's name.
+diff --git a/pattern/PATTERN-shed-driver.md b/pattern/PATTERN-shed-driver.md
+index cceb09dd5..3d101698a 100644
+--- a/pattern/PATTERN-shed-driver.md
++++ b/pattern/PATTERN-shed-driver.md
+@@ -41,7 +41,7 @@ is always handed back as the parent's run question.
+ The arming module fills `Deps` and `TacklerDeps`;
+ the optional groups are the recipe-specific part.
+ 
+-- `Arbiter`, `Verify`, `HandOver` and `Tamper` are optional groups on `Deps`.
++- `Arbiter`, `HandOver` and `Tamper` are optional groups on `Deps`.
+   `Watched`, `CommitRecords`, `WriteFrictionNote`, `Wait` and `BoardSync` are optional closures.
+ - `TacklerDeps.Snapshot` and `GotoRoutedFrom` shape the tackler's tamper comparison and the rows its resume may name.
+ - A nil group or closure, `Wait` excepted, only removes rows or agents from the rule table.
+@@ -76,14 +76,12 @@ That body steps through `shedverbs`' `--until-stop` and goto bodies and restates
+   and never joins, reads, writes or uses it to locate run state.
+ - Every run-state path (`StatusPath`, `ScratchDir`, `FrictionDir`, …) stays told through `Spec`,
+   and the `lymcwd` import stays denied.
+-- The loop and its waiter behind `step --until-stop` live in `internal/shedverbs`:
+-  `loop.go`, `loopwait.go`, `loopkeeper.go`, `looppid.go` and `loopenvelope.go`.
++- The loop and its waiter behind `step --until-stop` live in `internal/shedverbs`, in its `loop*.go` files.
+   Its loop paths reach it told through `Spec.Loop`.
+   A child's trace files reach it through the told `TraceFiles` and `StopFiles` closures.
+   The loop reads and copies only the paths they tell it.
+   `logger.TraceFile` and `logger.TraceDir` stay reported verbatim.
+-- Its non-standard-library imports are an allowlist:
+-  `buildvcs`, `clihelp`, `fswatch`, `lock`, `logger`, `output`, `proc`, `shedengine`, `state` and `cobra`.
++- Its non-standard-library imports are the allowlist `shedverbsAllowedImports`.
+   From `proc` it takes the child record type, the tied start, the tree kill and the named job.
+ - Enforced by `internal/shedverbs/seam_enforcement_test.go`.
+ 
+diff --git a/pattern/PATTERN-shed-recipe-registry.md b/pattern/PATTERN-shed-recipe-registry.md
+index 403ba152b..20bbc7f60 100644
+--- a/pattern/PATTERN-shed-recipe-registry.md
++++ b/pattern/PATTERN-shed-recipe-registry.md
+@@ -36,7 +36,7 @@ A recipe row that config leaves out is left out by its `entry_gate`.
+ It is never left out by a recipe rewrite or a switch inside the producer.
+ 
+ A row whose off reads more than one config key decides it in its own call, never by a recipe rewrite.
+-PR-Review's off reads the parent's anchor, a board field and the origin.
++PR-Review's off reads `beam.pull_request`, the origin, the task branch's commits and sometimes GitHub's rules.
+ 
+ ## Loom contract
+ 
+diff --git a/pattern/PATTERN-shuttle-provider-seam.md b/pattern/PATTERN-shuttle-provider-seam.md
+index f4c349546..43a8b2b9b 100644
+--- a/pattern/PATTERN-shuttle-provider-seam.md
++++ b/pattern/PATTERN-shuttle-provider-seam.md
+@@ -119,7 +119,7 @@ It consults `allOutputFilesExist` over the run's `OutputFiles` first.
+   So do an unreadable events file and an absent or undecodable `reed.json`.
+   None answers "did this run finish".
+   The run's output files are its return value.
+-- Stated at length in `wait.go`'s own file doc comment, under the same heading.
++- Stated at length in `wait.go`'s own file doc comment, under "Completion Signal Invariant".
+ 
+ ### The done-when list
+ 
+@@ -137,7 +137,7 @@ and the relaunch types no prompt.
+ ### Enforcement
+ 
+ A tripwire, not a completeness proof (`internal/shuttleengine/completionsignal_enforcement_test.go`).
+-AST scans pin two sets of sites in `wait.go`, `attach.go` and `stop.go`:
++AST scans pin two sets of sites in the files `completionSignalScannedFiles` lists:
+ the audited negative-verdict return sites and the audited `allOutputFilesExist` call sites.
+ Adding an exit or deleting a guard fails the test, so a human has to confirm the change.
+ It is not a `shape.go`-style ledger, because that mechanism needs a closed value enum,
+diff --git a/pattern/PATTERN-single-repo-hub.md b/pattern/PATTERN-single-repo-hub.md
+index 82dac025e..ea0745206 100644
+--- a/pattern/PATTERN-single-repo-hub.md
++++ b/pattern/PATTERN-single-repo-hub.md
+@@ -50,20 +50,22 @@ no bare push stands.
+   push, lease, push result, upstream write and remote delete.
+   `TestRefNamespace` holds the mapping.
+ - Fabric hands the namespace to its push sites, its ls-remote listings and its fetch sources.
+-  A code-store or two-repository call passes the zero value, so its behavior is unchanged.
++  A code-store or two-repository call passes the zero value, so its behavior is unchanged,
++  except that in a one-repository hub `archiveTagNamespaceAt` puts the code store's archive tags under `refs/lym/`.
+ 
+ ## The clone
+ 
+ Rule: `CloneHub` takes the one-URL form only after its check and refusals,
+-and seeds the namespace by a leased, ordered push.
++and `PushCloneBoard` then seeds the namespace by a leased, ordered push.
+ 
+-- A clone from one URL joins a hub whose origin already holds `refs/lym/`,
++- A clone from one URL joins a hub whose origin already holds the board under `refs/lym/`,
+   and `--single-repo` seeds one from a code repository.
+ - The check refuses an origin that holds the retired layout, naming its fixed `lym-bolt` branch,
+   and every refusal names the way forward.
+   Fabric defines that name and the board branch once each.
+ - The seed pushes the records branch first and the board last, each leased on the tip observed before.
+-  A failed seed removes what it pushed and leaves nothing behind.
++  A failed seed takes back what it pushed, moving a records branch origin already held back to its tip,
++  and removes the hub; it keeps the hub only while origin may still take a pushed ref.
+ 
+ ## The pair lifecycle runs the two-repository paths
+ 
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index b92fd6098..9f6fa8c26 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -4,10 +4,12 @@ A test package never reaches the operator's global gitconfig or default tmux soc
+ 
+ ## Hermetic git
+ 
+-- `TestMain` calls `gitkit.HermeticGitEnv()` before `m.Run()`, or the package is allowlisted (`internal/proc`).
++- `TestMain` calls `gitkit.HermeticGitEnv()` before `m.Run()`,
++  or `cmd/lym/hermeticenv_test.go` allowlists the package.
+ - A test package of the network module `lymnet`, which cannot import `internal/`,
+   runs through `testmain.Main` of `lymnet/testkit/testmain` instead.
+-- A package is git-spawning when a test file references a gitkit spawn, by the same definition `PATTERN-test-speed` uses.
++- The guard takes a package as git-spawning when a test file holds one of its `gitSpawnTokens`
++  or references a gitkit spawn, by the same definition `PATTERN-test-speed` uses.
+ - Enforced by `cmd/lym/hermeticenv_test.go`.
+ - `HermeticGitEnv` also lets git use only the file transport,
+   and it refuses every credential prompt git or an askpass helper makes.
+@@ -119,11 +121,12 @@ A test package never reaches the operator's global gitconfig or default tmux soc
+   an earlier binary whose run directory had the same name left it, killed before its own sweep,
+   and a later start's sweep of `internal/lymtemp` removed that directory.
+   Off Linux the scan is skipped.
+-- The probes behind the scan are `testmain` exports: `Pids`, `ProcArgv`, `ProcCwd`, `ProcExe` and `IsWatchdog`.
++- The probes behind the scan are `testmain` exports, in its `proc.go`.
+   They read files only and start nothing.
+ - Before the sweep, `Main` checks the sockets under its directory's per-user directory:
+   in a run whose `LYM_TEST_TIER` selection holds neither `tier2` nor `tier3`, every socket is a finding;
+-  in a run holding either, only a socket with an unregistered key is a finding.
++  in a run holding either, only a socket with an unregistered key is a finding,
++  and a reed capability-probe key is none.
+   A test registers a key through `tmuxkit`'s `Socket`, `KillOnCleanup` or `PackageServer`.
+   A finding fails the package with exit 1, naming the key and the way forward:
+   make the test a `tier2` test, or register the key.
+@@ -155,7 +158,7 @@ A test package never reaches the operator's global gitconfig or default tmux soc
+ 
+ ## Hermetic servers
+ 
+-- `Socket` and `KillOnCleanup` pre-start a server on the key before returning.
++- `Socket` and `KillOnCleanup` pre-start a server on the key before returning, except on Windows.
+   The server starts from `tmux -f <config> -L <key> start-server`, so no pre-started server reads `~/.tmux.conf`.
+   The kit writes the config once per test binary, with these options:
+   - `default-shell` and an equal `default-command`:
+@@ -168,10 +171,9 @@ A test package never reaches the operator's global gitconfig or default tmux soc
+   so a test that exercises it sets `LYM_REED_TMUX_CONF` to a file it wrote
+   and registers its key after reed's first boot.
+ - The pre-start applies the environment hygiene reed's own server spawn applies:
+-  the server's environment is the test process's, less these variables:
+-  `CLAUDECODE`, `CLAUDE_CODE_*`, `LYM_TRACE_ID`, `LYM_STRAND_NAME` and `LYM_PARENT`.
++  the server's environment is the test process's, less the variables `tmuxkit.ServerEnviron` removes.
+   Every session and pane on the key inherits from that server.
+-  The Claude filter copies the scrub the engines declare.
++  `ServerEnviron` copies the scrub the engines declare.
+   The kit cannot import that scrub, because reed's own tests import the kit.
+   `tmuxkit`'s `TestServerEnviron_MatchesEveryEnginesScrub` pins `tmuxkit.ServerEnviron` to that scrub.
+ - Reed's `sessionlessSocketHolderPersists` is the one production accommodation:
+@@ -214,7 +216,7 @@ The kits that hold one, such as `shedfake`, predate it and last until a sweep re
+     and starting an installed `lym` as the farm server, or its start script, ended at cleanup:
+     in an unprivileged user and mount namespace, or as the test's own user with no capability.
+     It builds `lym` at most once per test binary and per ldflags, or returns the binary `gateslot.PrebuiltLymEnv` names.
+-    A gate run builds the `lym` binary once for every package of a tagged run.
++    A gate run of a tier with `prebuilt_lym` set builds the `lym` binary once for all its packages.
+     A test of the root module starts a farm server or its start script only through `lymbin.StartFarm`
+     or `lymbin.StartUnprivilegedFarm`.
+     In `lymnet` a farm server starts only through `lymnet/testkit/farmstart`.
+@@ -257,7 +259,7 @@ The kits that hold one, such as `shedfake`, predate it and last until a sweep re
+ `internal/testkit/enforcement_test.go` enforces the import rules.
+ Review discipline covers the rest: a kit starts no process, tmux server or agent beyond what its imports allow.
+ A kit asserts nothing beyond `t.Fatalf` on its own setup, with two exceptions:
+-the `shedfake` `Call` and `RequireOutcome` outcome check,
++the `shedfake` `CallOK` and `RequireOutcome` outcome check,
+ and the `envelope` `RequireOK` and `RequireErr` shape check.
+ `scankit` additionally asserts scan results.
+ `plankit` and `stencilkit` assert nothing beyond `t.Fatalf` on their own setup.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 6803f10c0..e373974fb 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -34,6 +34,7 @@ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier5`, and
+   `cmd/lym/tiertags_test.go` enforces this over the whole tree at landing,
+   and the `tiers` lint step over each card's changed test files when the hub lists it on its `card` key.
+   Both call `internal/tierlint`'s one check of a file.
++  Bound: its `tierTagNames` stops at `tier3`, so a `tier4` or `tier5` tag passes it.
+ - A `//lym:guard` test names its tier like any other test.
+ - A test needing two substrates takes the higher tier.
+ - `tier3` tests, and with them `internal/testkit/llmkit`, compile into every test binary of their package.
+@@ -92,7 +93,8 @@ A change on GitHub's side shows at the next landing that reaches the verb.
+ They matter when a release goes out,
+ and their package imports `internal/testkit/lymbin`, which puts it in nearly every impacted set.
+ 
+-- The package's tests name `tier5`, and no other package's do.
++- The package's tests name `tier5`, bar the contract test against the real Claude Code, which names `tier3`;
++  no other package's tests name `tier5`.
+ - The hub sets `gate.tiers.tier5.manual`,
+   and lists `tier5` on the task keys of scope `card`, `diff` and `own` it wants to prove a farm change,
+   and on no key of scope `all` but `release`.
+@@ -108,9 +110,10 @@ and their package imports `internal/testkit/lymbin`, which puts it in nearly eve
+ 
+ Every gate build or test run holds slots of the hub's gate-slot pool,
+ so the hub never runs more at once than its configured count.
+-A tier run takes the slots its tier asks for, and the non-tier holders `internal/gateslot`'s doc lists each hold one.
++A tier run takes the slots its tier asks for, and a non-tier holder, as `internal/gateslot`'s doc describes it, holds one.
+ An agent runs a module-wide or `tier2` test only through `lym gate test`, and never as a raw `go` run.
+-A tagged gate run builds `lym` once and hands it to every package through the `LYM_PREBUILT_LYM` variable.
++A gate run of a tier with `prebuilt_lym` set builds `lym` once
++and hands it to every package through the `LYM_PREBUILT_LYM` variable.
+ It builds only when a test it runs may use the binary:
+ 
+ - a targeted package's test file imports `internal/testkit/lymbin`, or the kit's own directory is targeted;
+@@ -119,7 +122,7 @@ It builds only when a test it runs may use the binary:
+ - or the command takes no targets, so it runs whole.
+ 
+ `lymbin` returns that binary instead of building.
+-A tagged hub run exports a path named by the binary's content,
++Such a run in a hub exports a path named by the binary's content,
+ and `lym gate test` strips the trace id from `go test`'s environment.
+ Go keys a cached test result on every variable a test reads.
+ Bound: a forged value misleads only an ungated raw run, since `lym gate test` sets or strips the variable itself.
+@@ -215,7 +218,7 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+   The `finalize` key runs them at landing, once over the whole tree
+   or, at a landing `--diff` or `--tier0-base` narrows, through the guard step,
+   which runs a watched one only on a change it watches.
+-- `TestCLIForm_EveryCommand` and `TestOverview_RealFilePassesCheck` name every gate key but `upkeep`,
++- `TestCLIForm_EveryCommand` and `TestOverview_RealFilePassesCheck` name every gate key but `upkeep` and `release`,
+   `darn-guards` among them.
+   The guard pass reaches them without holding them back at the task gates or at `adopt`.
+ - A test of `internal/gatecli` that runs over a live farm rig names `finalize` too.
