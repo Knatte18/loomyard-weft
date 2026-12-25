@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 16:04 UTC; every age below is as of then.
+Rendered 2026-12-25 16:16 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 1d<br>17h | farm |
+| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 1d<br>18h | farm |
 
 ## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (0)
 
@@ -39,11 +39,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Six comment parts and two doc parts; one run at a time on each account
 
-## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
+## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (1)
 
 `unattended-nights` · Age 8d · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Start the farm on Windows only when the operator starts it**<br>• The Windows setup script registers a logon task and a tailnet feed that both start WSL, and with it the farm, unasked | [`farm-explicit-start`](design-farm-explicit-start.md) | darn |  |  |  | 0m<br>0m | farm |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
