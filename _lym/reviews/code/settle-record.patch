@@ -1,0 +1,967 @@
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index 883e7ac1e..d884ccb29 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -122,6 +122,11 @@ It runs the repository's guard tests of its own tiers too, so a break of one is
+ The packages that depend on your cards' packages, a higher tier's guard tests and the main packages are not yours to run:
+ the plan-level verify runs them once, after the last batch.
+ 
++A cost finding of this gate or a card's gate may say that your branch lacks a landing its parent branch holds, and ask for a merge of the parent.
++That merge is not yours to make, and you hand nothing over for it: when no other failure stands, go on as if the call had passed.
++Weaver runs the batch gate again after your turn ends, and that run merges the parent branch itself.
++When it cannot, Weaver stops for your parent on its own.
++
+ ## External tools
+ 
+ {{template "loom-fragment-external-tools"}}
+@@ -139,7 +144,7 @@ That rewrite is how you leave the change to your parent, also where the finding
+ 
+ ## Your final action: the report
+ 
+-Your last action, after every card is committed, is writing the report to `{{.report_path}}`, exactly once, or once more when a drift finding goes to your parent as said above:
++Your last action, after every card is committed, is writing the report to `{{.report_path}}`, exactly once, or once more when a drift finding goes to your parent as said above or a gate's findings ask you to rewrite it:
+ 
+ {{template "implementer-fragment-report-fields"}}
+ 
+@@ -154,7 +159,7 @@ reads:
+     holds: <one line on what the span holds>
+ ```
+ 
+-- `status` is `OK` when every card is committed and every gate call, the batch gate included, passed.
++- `status` is `OK` when every card is committed and every gate call, the batch gate included, passed or failed only on cost findings that ask for a merge of the parent.
+   It is `FAILED` when a gate still fails after your own fixes, and `NEEDS_PARENT` when you stopped on a step only your parent can take.
+   Weaver records an `OK` batch only when every gate passed, so a batch gate failure an earlier batch caused is yours to fix, as the batch gate section says.
+ - `journal` is read by the batches after yours, so keep it short and concrete, and omit it when there is nothing to carry forward.
+diff --git a/docs/overview.md b/docs/overview.md
+index 18d9b6c77..b3e6ce015 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1108,6 +1108,10 @@ User-facing modules each get one `lym <module>` namespace:
+   `internal/runplan` holds the run-plan part of that file and the batch machinery.
+   After the last batch, the plan-level verify runs the `weaver.verify_gate` key's call through `internal/verifytree`:
+   a failure is rerun once, and one that survives goes to a cold verify fixer on the next ladder rung.
++  A failure no source edit can fix, such as a call the host refused, stops the row with no fixer.
++  When only budget findings stand, some against cost baselines the branch lacks,
++  the batch gate and the plan-level verify each merge the parent branch and run again;
++  a merge that conflicts stops the row for the run's parent.
+   `lym weaver reset` starts a stopped run over from its start commit and the plan it started with.
+   The board status and the batten overview show the implementer beside the row, as `Weave · Weaver`;
+   the shown implementer is display only, and every decision reads the row alone.
+diff --git a/internal/gatecli/closing.go b/internal/gatecli/closing.go
+index c7615733a..d5fb79d78 100644
+--- a/internal/gatecli/closing.go
++++ b/internal/gatecli/closing.go
+@@ -222,7 +222,7 @@ func printNotRunTiers(stderr io.Writer, numbers []int) {
+ func failedRunLabel(run tierRun, end runEnd) string {
+ 	switch {
+ 	case end.shortage != "":
+-		return fmt.Sprintf("%s (exit %d, a resource shortage, %q, in its run and its rerun: an environment error, not a test failure; way forward: re-run the same command once the machine's process load drops)", runLabel(run), end.code, end.shortage)
++		return fmt.Sprintf("%s (exit %d, a resource shortage, %q, in its run and its rerun: %s; way forward: re-run the same command once the machine's process load drops)", runLabel(run), end.code, end.shortage, gateslot.ShortageNote)
+ 	case end.crash != "":
+ 		return fmt.Sprintf("%s (exit %d, a runner crash, %s, in its run and its rerun with no failing test: the code under test was not judged)", runLabel(run), end.code, end.crash)
+ 	case end.pressureStop:
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index 711688461..cc6a3318d 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -930,9 +930,19 @@ func TestFailedRunLabel(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := failedRunLabel(tierRun{number: 1}, tt.end); got != tt.want {
++			got := failedRunLabel(tierRun{number: 1}, tt.end)
++			if got != tt.want {
+ 				t.Errorf("failedRunLabel() = %q; want %q", got, tt.want)
+ 			}
++			if tt.end.shortage == "" {
++				return
++			}
++			// A reader of the closing line tells a shortage from a failure by the note inside the run's label.
++			var closing bytes.Buffer
++			printFailedRuns(&closing, []string{got}, "tier1", false)
++			if runs := gateslot.FailedRuns(closing.String()); !slices.Equal(runs, []string{got}) || !strings.Contains(runs[0], gateslot.ShortageNote) {
++				t.Errorf("FailedRuns(%q) = %q; want the one label, holding %q", closing.String(), runs, gateslot.ShortageNote)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gateslot/failedruns.go b/internal/gateslot/failedruns.go
+new file mode 100644
+index 000000000..ead33fff4
+--- /dev/null
++++ b/internal/gateslot/failedruns.go
+@@ -0,0 +1,63 @@
++// failedruns.go reads which runs of a gate call failed, and what its failure report says of them, from the call's log.
++
++package gateslot
++
++import (
++	"slices"
++	"strings"
++)
++
++// ShortageNote is in the label of a run that failed on a resource shortage of its machine, in its run and its rerun.
++const ShortageNote = "an environment error, not a test failure"
++
++// FailedRuns returns the failed runs the last closing line in log names, in the line's order.
++// Each comes with its outcome, such as `vet tier0 (exit 1)` or `lint comments (2 findings)`.
++// A log with no closing line gives none.
++func FailedRuns(log string) []string {
++	named := ""
++	for line := range strings.Lines(log) {
++		if rest, found := strings.CutPrefix(strings.TrimSpace(line), FailedRunsPrefix); found {
++			named = rest
++		}
++	}
++	var runs []string
++	depth, start := 0, 0
++	for i, char := range named {
++		switch {
++		case char == '(':
++			depth++
++		case char == ')':
++			depth--
++		case char == ',' && depth == 0:
++			runs = append(runs, strings.TrimSpace(named[start:i]))
++			start = i + 1
++		case char == ';' && depth == 0:
++			return append(runs, strings.TrimSpace(named[start:i]))
++		}
++	}
++	if last := strings.TrimSpace(named[start:]); last != "" {
++		runs = append(runs, last)
++	}
++	return runs
++}
++
++// ReportFindings returns the lines the first failure report in log lists under its runs, trimmed, in report order.
++// A log with no report gives none, and a cut report gives only the lines above its cut line.
++func ReportFindings(log string) []string {
++	lines := strings.Split(strings.ReplaceAll(log, "\r\n", "\n"), "\n")
++	start := slices.Index(lines, FailureReportHeader)
++	if start < 0 {
++		return nil
++	}
++	var findings []string
++	for _, line := range lines[start+1:] {
++		if line == "" || strings.HasPrefix(line, failureReportEnd) || strings.HasPrefix(line, ReportCutPrefix) {
++			break
++		}
++		text := strings.TrimSpace(line)
++		if strings.HasPrefix(line, "  ") && text != ReportOutputLine {
++			findings = append(findings, text)
++		}
++	}
++	return findings
++}
+diff --git a/internal/landingshed/finalize_batchgate.go b/internal/landingshed/finalize_batchgate.go
+index 55d2064f3..29e992668 100644
+--- a/internal/landingshed/finalize_batchgate.go
++++ b/internal/landingshed/finalize_batchgate.go
+@@ -7,13 +7,9 @@ package landingshed
+ import (
+ 	"context"
+ 	"os"
+-	"slices"
+-	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+@@ -66,13 +62,8 @@ func failedWithNoFailingRun(result verifytree.Result) bool {
+ 		logger.Warn("landingshed: could not read the batch gate's log, so its failure blames a run", "producer", finalizeName, "log", result.Log, "cause", err)
+ 		return false
+ 	}
+-	log := strings.ReplaceAll(string(content), "\r\n", "\n")
+-	envelope, ended := output.ErrorEnvelopeLine(log)
+-	if !ended || strings.Contains(envelope, `"`+gateslot.ScopeRefusedKey+`":true`) {
+-		return false
+-	}
+-	_, _, runFailed := gateslot.FailedTier(log)
+-	return !runFailed && !slices.Contains(strings.Split(log, "\n"), gateslot.FailureReportHeader)
++	call, ended := verifytree.FindEndedCall(string(content))
++	return ended && !call.ScopeRefused
+ }
+ 
+ // gateStop ends the call of a run gating alone whose gate judged no code, and returns nil for any other gate.
+diff --git a/internal/landingshed/seam_enforcement_test.go b/internal/landingshed/seam_enforcement_test.go
+index b0aa3fe35..d92a51947 100644
+--- a/internal/landingshed/seam_enforcement_test.go
++++ b/internal/landingshed/seam_enforcement_test.go
+@@ -28,8 +28,6 @@ var landingshedAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/landingwait",
+ 	"github.com/Knatte18/loomyard/internal/mergeresolve",
+ 	"github.com/Knatte18/loomyard/internal/modelspec",
+-	// reads the error envelope a gate call that ended on its own prints
+-	"github.com/Knatte18/loomyard/internal/output",
+ 	"github.com/Knatte18/loomyard/internal/parentlock",
+ 	"github.com/Knatte18/loomyard/internal/pattern",
+ 	"github.com/Knatte18/loomyard/internal/pullrequest",
+diff --git a/internal/runplan/verifyreport.go b/internal/runplan/verifyreport.go
+index 3bce60d06..78921be93 100644
+--- a/internal/runplan/verifyreport.go
++++ b/internal/runplan/verifyreport.go
+@@ -42,6 +42,9 @@ type VerifyGateReport struct {
+ 	// LogTail is the bounded tail of the verify log of a timed-out or hung run.
+ 	// It is also the tail for a failed run whose log named no failing identity.
+ 	LogTail string `yaml:"log_tail,omitempty"`
++	// FailedStep names what failed in a run that named no failing identity, such as a lint step with its first findings.
++	// It is empty for any other failure, and when the log names no such step.
++	FailedStep string `yaml:"failed_step,omitempty"`
+ 	// Hang is the marker, log line or `exit code <n>` that read the failed run as a hang, and empty for any other failure.
+ 	// Such a failure carries the Failures its log parses to and LogTail.
+ 	Hang string `yaml:"hang,omitempty"`
+@@ -154,7 +157,7 @@ func RenderVerifyGateFindings(r VerifyGateReport, wayForward string) string {
+ // A clean-tree failure gives the dirty paths.
+ // A timeout gives the timeout sentence, the log path and tail.
+ // A hang gives its matched marker, identities, log path and tail.
+-// A failure that named no test gives the exit code, the log path and the log tail.
++// A failure that named no test gives the exit code, the failed step, the log path and the log tail.
+ // Failing identities come with their output tail, the full log path and the card hint.
+ // A timeout or hang says the step was not re-run.
+ // A watchdog quit also names the window and the operator's way forward.
+@@ -192,6 +195,9 @@ func RenderVerifyGateFailure(r VerifyGateReport) string {
+ 
+ 	if len(r.Failures) == 0 {
+ 		fmt.Fprintf(&b, "The verify command exited with code %d and named no failing test.\n", r.ExitCode)
++		if r.FailedStep != "" {
++			fmt.Fprintf(&b, "Failed step: %s\n", r.FailedStep)
++		}
+ 		writeLogLocation(&b, r)
+ 		return b.String()
+ 	}
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index 3c8803d87..1512cd116 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -13,6 +13,8 @@
+ // ConfigRefused (the gate refused its config), PrebuiltLost or FarmFault (a fault in the gate's farm) set,
+ // which Result.Unjudged reports.
+ // Such a result is for halting on, not for a fixer.
++// FindEndedCall reads from a log the error a gate call ended on with no failed run, such as a refusal by the host.
++// Unless the call refused its scope, such an end judged no code either.
+ // Result.BudgetFindings holds the over-budget packages of a failed command.
+ // Result.BudgetTestsChanged holds those whose test or fixture files the change under test edits.
+ // Result.BudgetBaselinesBehind holds those judged against a cost baseline set by a landing the tree lacks.
+diff --git a/internal/verifytree/endedcall.go b/internal/verifytree/endedcall.go
+new file mode 100644
+index 000000000..ce97f8260
+--- /dev/null
++++ b/internal/verifytree/endedcall.go
+@@ -0,0 +1,42 @@
++// endedcall.go reads, from a verify command's log, the error a gate call ended on before any of its runs failed.
++
++package verifytree
++
++import (
++	"encoding/json"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/output"
++)
++
++// EndedCall is a gate call that ended on an error of its own, with no failed run.
++type EndedCall struct {
++	// Error is the error the call printed.
++	Error string
++	// ScopeRefused is set when the call could not derive its scope or scan its guard tests.
++	// The tree's own code can cause that; it causes no other such end.
++	ScopeRefused bool
++}
++
++// FindEndedCall returns the gate call that log shows ended on its own error, with no failed run.
++// It reports false when log holds no error envelope, as when the gate process was killed.
++// It also reports false when log shows a failed run.
++func FindEndedCall(log string) (EndedCall, bool) {
++	log = strings.ReplaceAll(log, "\r\n", "\n")
++	envelope, ended := output.ErrorEnvelopeLine(log)
++	if !ended {
++		return EndedCall{}, false
++	}
++	_, _, runFailed := gateslot.FailedTier(log)
++	if runFailed || slices.Contains(strings.Split(log, "\n"), gateslot.FailureReportHeader) {
++		return EndedCall{}, false
++	}
++	var fields map[string]any
++	if err := json.Unmarshal([]byte(envelope), &fields); err != nil {
++		return EndedCall{}, false
++	}
++	message, _ := fields["error"].(string)
++	return EndedCall{Error: message, ScopeRefused: fields[gateslot.ScopeRefusedKey] == true}, true
++}
+diff --git a/internal/weaverengine/export_test.go b/internal/weaverengine/export_test.go
+index 96f44802f..4148ace51 100644
+--- a/internal/weaverengine/export_test.go
++++ b/internal/weaverengine/export_test.go
+@@ -14,5 +14,23 @@ func RunVerify(deps RunDeps) (passed, halts bool, findings string, err error) {
+ 	return out.Passed, out.Halts, out.Findings, err
+ }
+ 
++// BatchGate returns the batch gate of the attempt whose report is at reportPath.
++// It runs call in place of the hub's gate call.
++// end judges an attempt whose strand is done and whose batch gate last returned last.
++// It returns the verdict kind and the parent's step.
++func BatchGate(deps RunDeps, call, reportPath string) (gate shuttleengine.Gate, end func(last shuttleengine.GateResult) (kind, need string)) {
++	unmerged := &unmergedParent{}
++	end = func(last shuttleengine.GateResult) (string, string) {
++		state := shuttleengine.GateEntryFailed
++		if last.Passed {
++			state = shuttleengine.GateEntryPassed
++		}
++		outcome := &shuttleengine.GateOutcome{Passed: last.Passed, Findings: last.Findings, Entries: []shuttleengine.GateEntryOutcome{{Name: batchGateName, State: state}}}
++		verdict := classifyAttempt(shuttleengine.Result{Outcome: shuttleengine.OutcomeDone, Gate: outcome}, nil, reportPath, "", unmerged.note)
++		return verdict.Kind, verdict.Need
++	}
++	return batchGateClosure(deps, batchGateName, call, reportPath, unmerged), end
++}
++
+ // RunPlanOf returns the shared machinery's view of g.
+ func RunPlanOf(g Geometry) runplan.Geometry { return g.runPlan() }
+diff --git a/internal/weaverengine/failedstep.go b/internal/weaverengine/failedstep.go
+new file mode 100644
+index 000000000..506bd9349
+--- /dev/null
++++ b/internal/weaverengine/failedstep.go
+@@ -0,0 +1,66 @@
++// failedstep.go names what failed in a verify run that names no failing test.
++// It also tells a failure that no source edit can fix.
++
++package weaverengine
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++)
++
++// causeExcerptBytes bounds the findings or the log tail a stop's cause quotes,
++// so that the failed step and the log path beside it stay within the cause's own bound.
++const causeExcerptBytes = 200
++
++// failedStep names the failed step of a verify run whose output names no failing test.
++// That is the error the gate call ended on, or its failed runs with the start of their findings.
++// It is empty when output names neither.
++func failedStep(output string) string {
++	if call, ended := verifytree.FindEndedCall(output); ended {
++		return "the gate call ended before any run failed: " + call.Error
++	}
++	step := strings.Join(gateslot.FailedRuns(output), ", ")
++	findings := strings.Join(gateslot.ReportFindings(output), " ")
++	if step == "" || findings == "" {
++		return step
++	}
++	if len(findings) > causeExcerptBytes {
++		findings = strings.ToValidUTF8(findings[:causeExcerptBytes], "") + "..."
++	}
++	return step + ": " + findings
++}
++
++// unfixableCause says why no source edit can fix the failed run res, whose log holds output.
++// It is empty for a failure an edit may fix, a refused scope included, since the tree's own code can cause one.
++// A resource shortage counts only when the output names no failing test.
++func unfixableCause(res verifytree.Result, output string) string {
++	if res.TimedOut {
++		return ""
++	}
++	if res.ExitCode < 0 && res.Detail != "" {
++		return "its shell could not start: " + res.Detail
++	}
++	if call, ended := verifytree.FindEndedCall(output); ended && !call.ScopeRefused {
++		return "the gate call ended before any run failed: " + call.Error
++	}
++	failedTest := func(failure runplan.VerifyFailure) bool { return failure.Kind == runplan.FailureKindTest }
++	if slices.ContainsFunc(runplan.ParseVerifyRun(output, false), failedTest) {
++		return ""
++	}
++	runs := gateslot.FailedRuns(output)
++	judgedCode := func(run string) bool { return !strings.Contains(run, gateslot.ShortageNote) }
++	if len(runs) == 0 || slices.ContainsFunc(runs, judgedCode) {
++		return ""
++	}
++	return "its machine ran short of resources: " + strings.Join(runs, ", ")
++}
++
++// unfixableFindings words the halt of a verify that failed as res for cause, which no source edit can fix.
++func unfixableFindings(res verifytree.Result, cause string) string {
++	return fmt.Sprintf("The verify command failed twice, and %s. No change to the code mends it, so no fixer starts; way forward: clear that cause, then run the verify again; output: %s.", cause, res.Log)
++}
+diff --git a/internal/weaverengine/resume.go b/internal/weaverengine/resume.go
+index cb60078d2..fa9c7a8f8 100644
+--- a/internal/weaverengine/resume.go
++++ b/internal/weaverengine/resume.go
+@@ -159,7 +159,7 @@ func resumeAttempt(deps RunDeps, st *State, plan *planparser.Plan, attempt *Atte
+ 	_, slug := runplan.BatchIdentity(batch)
+ 	label := fmt.Sprintf("%02d-%s", attempt.Batch, slug)
+ 
+-	gateSpec, err := batchGateSpec(geom, batch.Cards, deps.Gate, deps.DriftGate, attempt.ReportPath)
++	gateSpec, unmerged, err := batchGateSpec(deps, batch.Cards, attempt.ReportPath)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -185,7 +185,7 @@ func resumeAttempt(deps RunDeps, st *State, plan *planparser.Plan, attempt *Atte
+ 			return "", err
+ 		}
+ 		result, waitErr := run.Wait()
+-		verdict = classifyAttempt(result, waitErr, attempt.ReportPath, deps.DriftGate)
++		verdict = classifyAttempt(result, waitErr, attempt.ReportPath, deps.DriftGate, unmerged.note)
+ 	}
+ 
+ 	out, stopErr, err := settleAttempt(settleInputs{Deps: deps, State: st, Plan: plan, Batch: batch, Label: label, Record: record, Attempt: attempt, Verdict: verdict})
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index a358071cc..604f9944a 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -516,7 +516,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 		if err != nil {
+ 			return batchEnd{}, err
+ 		}
+-		gateSpec, err := batchGateSpec(geom, batch.Cards, deps.Gate, deps.DriftGate, attempt.ReportPath)
++		gateSpec, unmerged, err := batchGateSpec(deps, batch.Cards, attempt.ReportPath)
+ 		if err != nil {
+ 			return batchEnd{}, err
+ 		}
+@@ -533,7 +533,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 				return batchEnd{}, errors.Join(err, stopAttempt(deps.Runner, attempt.StrandGUID))
+ 			}
+ 			result, waitErr := run.Wait()
+-			verdict = classifyAttempt(result, waitErr, attempt.ReportPath, deps.DriftGate)
++			verdict = classifyAttempt(result, waitErr, attempt.ReportPath, deps.DriftGate, unmerged.note)
+ 		}
+ 
+ 		current, reparseErr := plan.Reparse()
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index c5a1f4a61..0ad05ccb8 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -877,7 +877,7 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("RunnerCrashStopsTheRowWithNoFixerAndNoRecord", func(t *testing.T) {
++	t.Run("VerifyNoSourceEditCanFixStopsTheRowWithNoFixerAndNoRecord_RunnerCrash", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one")
+ 		fx.verify.scripts = []verifyScript{{crash: true}}
+@@ -885,10 +885,10 @@ func TestRun(t *testing.T) {
+ 		requireStuck(t, mustRun(t, fx), "test runner crashed")
+ 
+ 		if len(fx.fixer.specs) != 0 {
+-			t.Errorf("fixers spawned = %d; want none for a runner crash", len(fx.fixer.specs))
++			t.Errorf("fixers spawned = %d; want none", len(fx.fixer.specs))
+ 		}
+ 		if _, err := os.Stat(runplan.VerifyGateReportPath(fx.deps.Geom.ReportsDir)); !errors.Is(err, os.ErrNotExist) {
+-			t.Errorf("stat verify-failure record = %v; want none for a runner crash", err)
++			t.Errorf("stat verify-failure record = %v; want none", err)
+ 		}
+ 		if st := fx.loadState(); st.Stop == nil || st.Stop.Kind != "verify" {
+ 			t.Errorf("Stop = %+v; want a verify stop", st.Stop)
+@@ -931,24 +931,27 @@ func TestRun(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("BudgetFindingsBesideAFailureNamingNoTestStayOutOfTheFixersReport", func(t *testing.T) {
++	t.Run("FailureNamingNoTestIsNamedToTheFixerWithNoBudgetFindingsAndInTheStop", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one")
+-		fx.verify.scripts = []verifyScript{
+-			{failing: "TestFlaky", budget: "example.test/slow", othersStand: true},
+-			{rawLog: "build failed: boom\nbudget findings: example.test/slow; other failures: stand; way forward: cut the tests\n"},
++		const want = "build failed: boom"
++		log := strings.Repeat("a line of the build\n", 100) + want + "\n"
++		noTest := verifyScript{rawLog: log + gateslot.BudgetLine([]string{"example.test/slow"}, nil, nil, true) + "\n"}
++		fx.verify.scripts = []verifyScript{{failing: "TestFlaky", budget: "example.test/slow", othersStand: true}}
++		for range 7 {
++			fx.verify.scripts = append(fx.verify.scripts, noTest)
+ 		}
+-		fx.fixer.scripts = []fixerScript{{commit: "fix: repair the build"}}
+ 
+-		requireDone(t, mustRun(t, fx), 1)
++		lastLog := filepath.Join(fx.verify.dir, "verify-7.log")
++		requireStuck(t, mustRun(t, fx), "every verify fixer is spent (3 ran)", "Full log: "+lastLog, want)
+ 
+-		if len(fx.fixer.specs) != 1 {
+-			t.Fatalf("fixers spawned = %d; want 1", len(fx.fixer.specs))
++		if len(fx.fixer.specs) != 3 {
++			t.Fatalf("fixers spawned = %d; want one per rung, 3", len(fx.fixer.specs))
+ 		}
+ 		report := readFile(t, runplan.VerifyGateReportPath(fx.deps.Geom.ReportsDir))
+ 		for name, text := range map[string]string{"report": report, "fixer prompt": string(fx.fixer.specs[0].Prompt)} {
+-			if !strings.Contains(text, "build failed: boom") || strings.Contains(text, "budget findings: ") {
+-				t.Errorf("%s = %q; want the build failure and no budget line", name, text)
++			if !strings.Contains(text, want) || strings.Contains(text, "budget findings: ") {
++				t.Errorf("%s = %q; want %q and no budget line", name, text, want)
+ 			}
+ 		}
+ 	})
+diff --git a/internal/weaverengine/strand.go b/internal/weaverengine/strand.go
+index eb658cd5a..cb317563e 100644
+--- a/internal/weaverengine/strand.go
++++ b/internal/weaverengine/strand.go
+@@ -116,24 +116,33 @@ func batchGateCall(geom Geometry, cards []planparser.Card) (string, error) {
+ 	return cfg.GateCall(gateslot.CardGateKey, ids...)
+ }
+ 
+-// batchGateSpec returns the must-pass gates of one batch attempt's strand.
+-// The batch's own gate comes first, with batchGateAttempts re-prompts, and rowGates follow.
+-// Of rowGates, only the entry named driftGate changes:
+-// its failure becomes terminal once the report at reportPath asks the parent for a drift amendment.
++// batchGateSpec returns the must-pass gates of one batch attempt's strand, whose report is at reportPath.
++// The batch's own gate comes first, with batchGateAttempts re-prompts, and the row's own gate entries follow.
++// Of those, only the row's drift gate entry changes:
++// its failure becomes terminal once the report asks the parent for a drift amendment.
+ // A pass_on_cap entry may not fail terminally, so it is left as it is.
+-func batchGateSpec(geom Geometry, cards []planparser.Card, rowGates shuttleengine.GateSpec, driftGate, reportPath string) (shuttleengine.GateSpec, error) {
+-	call, err := batchGateCall(geom, cards)
++// The returned unmergedParent follows the batch's own gate from arrival to arrival.
++func batchGateSpec(deps RunDeps, cards []planparser.Card, reportPath string) (shuttleengine.GateSpec, *unmergedParent, error) {
++	call, err := batchGateCall(deps.Geom, cards)
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+-	spec := shuttleengine.GateSpec{{Name: batchGateName, Gate: batchGateClosure(geom, batchGateName, call), Attempts: batchGateAttempts}}
+-	for _, entry := range rowGates {
+-		if driftGate != "" && entry.Name == driftGate && entry.Gate != nil && !entry.PassOnCap {
++	unmerged := &unmergedParent{}
++	spec := shuttleengine.GateSpec{{Name: batchGateName, Gate: batchGateClosure(deps, batchGateName, call, reportPath, unmerged), Attempts: batchGateAttempts}}
++	for _, entry := range deps.Gate {
++		if deps.DriftGate != "" && entry.Name == deps.DriftGate && entry.Gate != nil && !entry.PassOnCap {
+ 			entry.Gate = driftGateHandedToParent(entry.Gate, reportPath)
+ 		}
+ 		spec = append(spec, entry)
+ 	}
+-	return spec, nil
++	return spec, unmerged, nil
++}
++
++// unmergedParent holds the note of a batch gate's parent merge that left cost baselines missing.
++// It speaks of the gate's latest arrival alone.
++// Its note is empty when that arrival tried no merge, or when the merge brought in what the result lacked.
++type unmergedParent struct {
++	note string
+ }
+ 
+ // asksForDriftAmend reports whether report is a NEEDS_PARENT report whose need names the drift amendment.
+@@ -163,36 +172,92 @@ func driftGateHandedToParent(gate shuttleengine.Gate, reportPath string) shuttle
+ 	}
+ }
+ 
+-// batchGateClosure returns the gate that runs call at each arrival.
+-func batchGateClosure(geom Geometry, name, call string) shuttleengine.Gate {
++// batchGateClosure returns the gate that runs call at each arrival of the attempt whose report is at reportPath.
++// A result that fails only on cost baselines the branch lacks merges the parent once and is judged on the merged tree.
++// Without a merge that moves the tree, such as on a conflict, that result fails terminally.
++// When the result still lacks those baselines, the merge's note is kept in unmerged, which every arrival clears first.
++func batchGateClosure(deps RunDeps, name, call, reportPath string, unmerged *unmergedParent) shuttleengine.Gate {
++	geom := deps.Geom
+ 	paths := verifytree.NewPaths(geom.PaneCwd, geom.VerifyDir)
+ 	attempt := 0
+-	return func() (shuttleengine.GateResult, error) {
+-		attempt++
++	verify := func() (verifytree.Result, error) {
+ 		site := verifytree.Site{Label: batchGateSite, Attempt: attempt, Hold: geom.VerifyHold}
+ 		res, err := verifytree.Verify(context.Background(), paths, site, call)
+ 		if err != nil {
+-			return shuttleengine.GateResult{}, fmt.Errorf("weaver: batch gate %s: %w", name, err)
++			return res, fmt.Errorf("weaver: batch gate %s: %w", name, err)
+ 		}
+-		switch res.Status {
+-		case verifytree.StatusPassed, verifytree.StatusSkipped:
+-			return shuttleengine.GateResult{Passed: true}, nil
+-		case verifytree.StatusDirty:
+-			return shuttleengine.GateResult{Findings: verifytree.UncommittedFindings(res.Dirty)}, nil
++		return res, nil
++	}
++	return func() (shuttleengine.GateResult, error) {
++		attempt++
++		unmerged.note = ""
++		res, err := verify()
++		if err != nil {
++			return shuttleengine.GateResult{}, err
+ 		}
+-		if res.Unjudged() {
+-			return shuttleengine.GateResult{Terminal: true, Findings: unjudgedFindings(res)}, nil
++		if deps.MergeParent == nil || !res.BudgetOnly() || res.Unjudged() || res.BudgetBaselinesBehind == "" {
++			return judgeBatchGate(res, call, attempt)
+ 		}
+-		if res.BudgetOnly() {
+-			return shuttleengine.GateResult{Terminal: true, Findings: budgetFindings(res)}, nil
++		moved, note, err := verifytree.MergeForBaselines(geom.WorktreeRoot, batchGateSite, attempt, deps.MergeParent)
++		if err != nil {
++			return shuttleengine.GateResult{}, fmt.Errorf("weaver: batch gate %s: %w", name, err)
+ 		}
+-		output, err := readVerifyLog(res.Log)
++		note = strings.TrimSpace(note)
++		if moved {
++			if res, err = verify(); err != nil {
++				return shuttleengine.GateResult{}, err
++			}
++		}
++		if res.BudgetOnly() && res.BudgetBaselinesBehind != "" {
++			unmerged.note = note
++		}
++		result, err := judgeBatchGate(res, call, attempt)
+ 		if err != nil {
+ 			return shuttleengine.GateResult{}, err
+ 		}
+-		report := failureReport(call, attempt, batchGateAttempts, res, output)
+-		return shuttleengine.GateResult{Findings: runplan.RenderVerifyGateFindings(report, batchGateWayForward)}, nil
++		if result.Passed {
++			return reportAfterMerge(reportPath, note), nil
++		}
++		result.Findings += "\n\n" + note
++		return result, nil
++	}
++}
++
++// judgeBatchGate returns the gate result of res, the result of running call at arrival number attempt.
++func judgeBatchGate(res verifytree.Result, call string, attempt int) (shuttleengine.GateResult, error) {
++	switch res.Status {
++	case verifytree.StatusPassed, verifytree.StatusSkipped:
++		return shuttleengine.GateResult{Passed: true}, nil
++	case verifytree.StatusDirty:
++		return shuttleengine.GateResult{Findings: verifytree.UncommittedFindings(res.Dirty)}, nil
++	}
++	if res.Unjudged() {
++		return shuttleengine.GateResult{Terminal: true, Findings: unjudgedFindings(res)}, nil
++	}
++	if res.BudgetOnly() {
++		return shuttleengine.GateResult{Terminal: true, Findings: budgetFindings(res)}, nil
++	}
++	output, err := readVerifyLog(res.Log)
++	if err != nil {
++		return shuttleengine.GateResult{}, err
+ 	}
++	report := failureReport(call, attempt, batchGateAttempts, res, output)
++	return shuttleengine.GateResult{Findings: runplan.RenderVerifyGateFindings(report, batchGateWayForward)}, nil
++}
++
++// reportAfterMerge returns the result of a gate that passed once it had merged the parent branch, as note says.
++// A report of any status but OK may have been written over the findings that merge cleared.
++// The attempt is then asked once to write it anew.
++// A report that does not parse is left to the reading of the attempt's end.
++func reportAfterMerge(reportPath, note string) shuttleengine.GateResult {
++	report, err := runplan.ParseReport(reportPath)
++	if err != nil || report.Status == runplan.ReportStatusOK {
++		return shuttleengine.GateResult{Passed: true}
++	}
++	return shuttleengine.GateResult{Findings: fmt.Sprintf("%s\n\nThe batch gate passes on the merged tree, but the report at %s says %s.\n"+
++		"When only that merge or the cost findings it cleared held you back, finish any card still open and commit it, rewrite the report with status OK and no need, and end your turn.\n"+
++		"Keep the head_sha the report holds when you have committed nothing since you wrote it; otherwise write what `git rev-parse HEAD` then prints.\n"+
++		"When something else holds you back, leave the report as it is and end your turn.", note, reportPath, report.Status)}
+ }
+ 
+ // unjudgedFindings words a verify that judged no code, which no code change mends.
+@@ -217,7 +282,7 @@ func readVerifyLog(path string) (string, error) {
+ 
+ // failureReport builds the verify-failure record of a failed run of command.
+ // A timed-out run carries its timeout and the log tail.
+-// A failure that names no test carries the log tail alone, and any other carries its failing identities.
++// A failure that names no test carries its failed step and the log tail, and any other carries its failing identities.
+ func failureReport(command string, attempt, budget int, res verifytree.Result, output string) runplan.VerifyGateReport {
+ 	report := runplan.VerifyGateReport{Attempt: attempt, Cap: budget, Command: command, ExitCode: res.ExitCode, LogPath: res.Log}
+ 	if res.TimedOut {
+@@ -227,6 +292,7 @@ func failureReport(command string, attempt, budget int, res verifytree.Result, o
+ 	}
+ 	failures := runplan.ParseVerifyRun(output, false)
+ 	if len(failures) == 1 && failures[0].Kind == runplan.FailureKindOpaque {
++		report.FailedStep = failedStep(output)
+ 		report.LogTail = runplan.LogTail(output)
+ 		return report
+ 	}
+@@ -250,7 +316,9 @@ type attemptVerdict struct {
+ }
+ 
+ // classifyAttempt returns the verdict of one waited attempt.
+-func classifyAttempt(result shuttleengine.Result, waitErr error, reportPath, driftGate string) attemptVerdict {
++// unmerged is the note of a parent merge that did not bring the batch gate what it lacked, empty when there is none.
++// With such a note a failed batch gate leaves the merge to the run's parent, whatever a FAILED or OK report says.
++func classifyAttempt(result shuttleengine.Result, waitErr error, reportPath, driftGate, unmerged string) attemptVerdict {
+ 	if waitErr != nil {
+ 		return attemptVerdict{Kind: verdictLost, Cause: fmt.Sprintf("waiting on the strand failed: %v", waitErr)}
+ 	}
+@@ -273,10 +341,13 @@ func classifyAttempt(result shuttleengine.Result, waitErr error, reportPath, dri
+ 	if err != nil {
+ 		return attemptVerdict{Kind: verdictFailed, Cause: fmt.Sprintf("the attempt's report does not parse: %v", err)}
+ 	}
+-	switch report.Status {
+-	case runplan.ReportStatusNeedsParent:
++	if report.Status == runplan.ReportStatusNeedsParent {
+ 		return attemptVerdict{Kind: verdictNeedsParent, Need: report.Need, DriftGateFailed: asksForDriftAmend(report) && entryFailed(result.Gate, driftGate), Report: report}
+-	case runplan.ReportStatusFailed:
++	}
++	if unmerged != "" && entryFailed(result.Gate, batchGateName) {
++		return attemptVerdict{Kind: verdictNeedsParent, Need: "merge the local parent branch into the task branch. " + unmerged, Report: report}
++	}
++	if report.Status == runplan.ReportStatusFailed {
+ 		return attemptVerdict{Kind: verdictFailed, Cause: "the attempt reported status FAILED", Report: report}
+ 	}
+ 	if result.Gate != nil && !result.Gate.Passed {
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 8789d525d..e41cf6be5 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -84,8 +84,8 @@ type RunDeps struct {
+ 	RecordsHead func() (string, error)
+ 	// ParentBranch names the parent branch a clean merge-in comes from.
+ 	ParentBranch ParentBranchFunc
+-	// MergeParent merges the parent branch for the plan-level verify.
+-	// It is used when the verify's only failures are cost findings judged against baselines the branch lacks.
++	// MergeParent merges the parent branch for a batch attempt's gate and for the plan-level verify.
++	// It is used when the run's only failures are budget findings, some judged against cost baselines the branch lacks.
+ 	// It takes only a conflict-free merge.
+ 	// Nil merges nothing.
+ 	MergeParent verifytree.ParentMerge
+@@ -173,6 +173,7 @@ type verifyOutcome struct {
+ 	// The verify judged no code, by a runner crash, a memory pressure stop, a farm fault or a gate config refusal.
+ 	// It also halts when the verify lost its prebuilt binary,
+ 	// or when its only failures are test packages over their time budget, cost or test count.
++	// So it does when its rerun too was refused before any run failed, or failed on a resource shortage alone.
+ 	// A parent merge that moves HEAD's tree is verified before such a budget halt.
+ 	Halts bool
+ }
+@@ -183,7 +184,7 @@ type verifyOutcome struct {
+ // A failure whose budget findings stand beside other failures is rerun.
+ // When that rerun passes, the first run's budget findings are left as a budget-only result,
+ // and the call's verified-tree entry the pass wrote is dropped, so the verify runs again after a stop.
+-// An unjudged run halts with no fixer.
++// An unjudged run halts with no fixer, and so does a rerun whose failure no source edit can fix.
+ // A budget-only result judged against baselines the branch lacks first merges the parent once.
+ // A merge that moves HEAD's tree verifies again, and without one a budget-only result halts with no fixer.
+ // A failure writes the verify-failure record and returns its findings.
+@@ -306,6 +307,9 @@ func verifyOnce(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.
+ 		if err != nil {
+ 			return verifyOutcome{}, err
+ 		}
++		if cause := unfixableCause(res, output); cause != "" {
++			return verifyOutcome{Halts: true, Findings: unfixableFindings(res, cause)}, nil
++		}
+ 		report = failureReport(call, evaluation, len(deps.Ladder), res, gateslot.WithoutBudgetLines(output))
+ 		report.Fixer = "verify fixer"
+ 		report.Hint, err = cardHint(deps, st, report.Failures)
+@@ -323,10 +327,15 @@ func verifyOnce(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.
+ // ran counts the verify fixers whose strand was recorded as started, over every call.
+ // The cause leaves out the output tails and ends with the log path,
+ // so that the path outlasts the bound on a stop's cause.
++// Only a failure that names neither a test nor a step keeps the end of its log tail.
+ func spentFixersCause(ran int, report runplan.VerifyGateReport) string {
+ 	logPath := report.LogPath
+ 	report.LogPath = ""
+-	report.LogTail = ""
++	if len(report.Failures) > 0 || report.TimedOut != "" || report.FailedStep != "" {
++		report.LogTail = ""
++	} else if cut := len(report.LogTail) - causeExcerptBytes; cut > 0 {
++		report.LogTail = "..." + strings.ToValidUTF8(report.LogTail[cut:], "")
++	}
+ 	report.Failures = slices.Clone(report.Failures)
+ 	for i := range report.Failures {
+ 		report.Failures[i].Tail = ""
+diff --git a/internal/weaverengine/verifymerge_integration_test.go b/internal/weaverengine/verifymerge_integration_test.go
+index d30e50e8d..8225e2870 100644
+--- a/internal/weaverengine/verifymerge_integration_test.go
++++ b/internal/weaverengine/verifymerge_integration_test.go
+@@ -1,24 +1,31 @@
+-// verifymerge_integration_test.go covers the plan-level verify's parent merge over a real task and parent pair.
++// verifymerge_integration_test.go covers the plan-level verify and a batch attempt's gate over a real hub.
++// It drives their parent merge over a real task and parent pair.
++// It also covers how the verify reads a real gate call that names no test.
+ 
+ package weaverengine_test
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/gatecli"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/mergekit"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
+ )
+ 
+-func TestRunVerify_MergesTheParentForItsCostBaselines(t *testing.T) {
++func TestRunVerify_OverARealHub(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -36,44 +43,132 @@ func TestRunVerify_MergesTheParentForItsCostBaselines(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	failsBehind := "cat '" + filepath.ToSlash(report) + "'; exit 1"
+-	paths := verifytree.NewPaths(task, t.TempDir())
+-	reports := t.TempDir()
+-	// run runs the plan-level verify once; command stands in for the hub's gate call.
+-	run := func(t *testing.T, command string) (passed, halts bool, findings string) {
+-		t.Helper()
+-		deps := weaverengine.RunDeps{
+-			Geom: weaverengine.Geometry{
+-				PaneCwd: task, WorktreeRoot: task, ReportsDir: reports,
+-				GateConfig: func() (gateslot.Config, error) { return testGateConfig(), nil },
+-			},
+-			Config: weaverengine.Config{VerifyGate: "weave"},
+-			Verify: func(site verifytree.Site, _ string) (verifytree.Result, error) {
+-				return verifytree.Verify(context.Background(), paths, site, command)
+-			},
+-			MergeParent: mergekit.CleanMerge(t, task, "task", "parent", "Implementer"),
++	verifyDir := t.TempDir()
++	paths := verifytree.NewPaths(task, verifyDir)
++	deps := weaverengine.RunDeps{
++		Geom: weaverengine.Geometry{
++			PaneCwd: task, WorktreeRoot: task, ReportsDir: t.TempDir(), VerifyDir: verifyDir,
++			GateConfig: func() (gateslot.Config, error) { return testGateConfig(), nil },
++		},
++		Config:      weaverengine.Config{VerifyGate: "weave"},
++		MergeParent: mergekit.CleanMerge(t, task, "task", "parent", "Implementer"),
++	}
++	inTask := func(name string) bool {
++		_, err := os.Stat(filepath.Join(task, name))
++		return err == nil
++	}
++
++	// The gate runs in this process over the prime, on a hub that declares no tier.
++	// The comments lint reads Go files only on a hub whose scoper is go, which the template's is not.
++	gateConfig := strings.Replace(gateslot.ConfigTemplate(), "\nscoper: none", "\nscoper: go", 1)
++	hubforge.SeedBoltConfig(t, h, map[string]string{"gate": gateConfig})
++	prime := h.PrimeWorktree()
++	plankit.WriteTree(t, prime, map[string]string{"wrapped.go": "package wrapped\n\n// This comment breaks in the\n// middle of its sentence.\nfunc wrapped() {}\n"})
++	gitkit.Git(t, prime, "add", "wrapped.go")
++	for _, tt := range []struct {
++		// gate is the gate key the real call runs.
++		gate  string
++		halts bool
++		want  []string
++	}{
++		{"no-such-key", true, []string{"the gate call ended before any run failed: ", "no-such-key"}},
++		{"code-burler-fix", false, []string{"lint comments (1 finding): wrapped.go:"}},
++	} {
++		logPath := filepath.Join(t.TempDir(), "verify.log")
++		primeDeps := deps
++		primeDeps.Geom.PaneCwd, primeDeps.Geom.WorktreeRoot, primeDeps.Geom.ReportsDir = prime, prime, t.TempDir()
++		primeDeps.Verify = func(verifytree.Site, string) (verifytree.Result, error) {
++			var output bytes.Buffer
++			code := gatecli.RunGate(context.Background(), prime, tt.gate, &output, &output, gatecli.TierObserver{})
++			if err := os.WriteFile(logPath, output.Bytes(), 0o644); err != nil {
++				return verifytree.Result{}, err
++			}
++			return verifytree.Result{Status: verifytree.StatusFailed, ExitCode: code, Log: logPath}, nil
+ 		}
+-		passed, halts, findings, err := weaverengine.RunVerify(deps)
++
++		passed, halts, findings, err := weaverengine.RunVerify(primeDeps)
++
+ 		if err != nil {
+-			t.Fatalf("RunVerify() error = %v; want nil", err)
++			t.Fatalf("RunVerify() over the gate key %s error = %v; want nil", tt.gate, err)
++		}
++		if passed || halts != tt.halts {
++			t.Errorf("RunVerify() over the gate key %s passed = %v, halts %v; want a failure with halts %v, findings %q", tt.gate, passed, halts, tt.halts, findings)
++		}
++		for _, want := range tt.want {
++			if !strings.Contains(findings, want) {
++				t.Errorf("RunVerify() over the gate key %s findings = %q; want %q in them", tt.gate, findings, want)
++			}
+ 		}
+-		return passed, halts, findings
+ 	}
+ 
+-	// The steps run in order over one pair, so none is parallel.
+-	if !t.Run("merges the parent and passes on the merged tree", func(t *testing.T) {
+-		passed, _, findings := run(t, "test -f landed.txt || { "+failsBehind+"; }")
+-		if _, err := os.Stat(filepath.Join(task, "landed.txt")); !passed || err != nil {
+-			t.Errorf("RunVerify() passed = %v, findings %q, landed.txt: %v; want a pass with landed.txt merged in", passed, findings, err)
++	// The subtests and their steps run in order over one pair, so none is parallel.
++	if !t.Run("the plan-level verify passes on the merged tree, and halts with the merged tip when the finding stands", func(t *testing.T) {
++		// run runs the plan-level verify once; command stands in for the hub's gate call.
++		run := func(command string) (passed, halts bool, findings string) {
++			t.Helper()
++			deps := deps
++			deps.Verify = func(site verifytree.Site, _ string) (verifytree.Result, error) {
++				return verifytree.Verify(context.Background(), paths, site, command)
++			}
++			passed, halts, findings, err := weaverengine.RunVerify(deps)
++			if err != nil {
++				t.Fatalf("RunVerify() error = %v; want nil", err)
++			}
++			return passed, halts, findings
++		}
++
++		if passed, _, findings := run("test -f landed.txt || { " + failsBehind + "; }"); !passed || !inTask("landed.txt") {
++			t.Fatalf("RunVerify() passed = %v, findings %q, landed.txt merged: %v; want a pass with landed.txt merged in", passed, findings, inTask("landed.txt"))
+ 		}
+-	}) {
+-		return
+-	}
+ 
+-	t.Run("halts with the merged tip when the finding stands on the merged tree", func(t *testing.T) {
+ 		tip := gitkit.CommitFile(t, parent, "later.txt", "later\n", "land a later change")
+-		passed, halts, findings := run(t, failsBehind)
++		passed, halts, findings := run(failsBehind)
+ 		if passed || !halts || !strings.Contains(findings, "merged the parent branch's tip "+tip) || !strings.Contains(findings, "merge its parent branch") {
+ 			t.Errorf("RunVerify() = passed %v, halts %v, findings %q; want a halt naming the merged tip %s, with the merge the verify still asks for", passed, halts, findings, tip)
+ 		}
++	}) {
++		return
++	}
++
++	t.Run("a batch gate merges the parent itself and leaves only a conflict to the run's parent", func(t *testing.T) {
++		reportPath := filepath.Join(t.TempDir(), "report.yaml")
++		needsParent := runplan.Report{Status: runplan.ReportStatusNeedsParent, HeadSHA: gitkit.RevParse(t, task, "HEAD"), Need: "merge the parent branch"}
++		if err := writeReport(reportPath, &needsParent); err != nil {
++			t.Fatal(err)
++		}
++		arrive := func(gate shuttleengine.Gate) shuttleengine.GateResult {
++			t.Helper()
++			got, err := gate()
++			if err != nil {
++				t.Fatalf("batch gate error = %v; want nil", err)
++			}
++			return got
++		}
++
++		tip := gitkit.CommitFile(t, parent, "batch.txt", "baselines\n", "land the batch's baselines")
++		gate, _ := weaverengine.BatchGate(deps, "test -f batch.txt || { "+failsBehind+"; }", reportPath)
++		if got := arrive(gate); got.Passed || got.Terminal || !strings.Contains(got.Findings, tip) || !strings.Contains(got.Findings, reportPath) || !inTask("batch.txt") {
++			t.Errorf("batch gate under a NEEDS_PARENT report = %+v, batch.txt merged: %v; want a re-prompt naming the merged tip %s and the report", got, inTask("batch.txt"), tip)
++		}
++		if got := arrive(gate); !got.Passed {
++			t.Errorf("next arrival with the report unchanged = %+v; want a pass, so the report decides", got)
++		}
++
++		gitkit.CommitFile(t, parent, "clash.txt", "the parent's\n", "land one side of a conflict")
++		head := gitkit.CommitFile(t, task, "clash.txt", "the task's\n", "commit the other side of a conflict")
++		if err := writeReport(reportPath, &runplan.Report{Status: runplan.ReportStatusOK, HeadSHA: head}); err != nil {
++			t.Fatal(err)
++		}
++		gate, end := weaverengine.BatchGate(deps, failsBehind, reportPath)
++		got := arrive(gate)
++		if got.Passed || !got.Terminal || !strings.Contains(got.Findings, "tried to merge the parent branch") {
++			t.Errorf("batch gate over a conflicting parent = %+v; want a terminal failure naming the merge that did not happen", got)
++		}
++		if kind, need := end(got); kind != "needs_parent" || !strings.Contains(need, "tried to merge the parent branch") {
++			t.Errorf("attempt end over a conflicting parent under an OK report = %q, need %q; want needs_parent, naming the merge that did not happen", kind, need)
++		}
++		if now := gitkit.RevParse(t, task, "HEAD"); now != head {
++			t.Errorf("HEAD = %s after the conflicting merge; want it left at %s", now, head)
++		}
+ 	})
+ }
