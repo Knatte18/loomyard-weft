@@ -1,0 +1,61 @@
+diff --git a/internal/shedadapters/burlerfix.go b/internal/shedadapters/burlerfix.go
+index 8073de95b..8aa9c4ec0 100644
+--- a/internal/shedadapters/burlerfix.go
++++ b/internal/shedadapters/burlerfix.go
+@@ -593,18 +593,18 @@ func (p *BurlerFixProducer) fixerReportPasses(round int) bool {
+ 	return burlerengine.CheckFixerReport(report, findings, p.opts.DecisionsRouted) == nil
+ }
+ 
+-// terminalGateStop returns the first paragraph of a terminal gate's reason on one line, closed with the log's path.
+-// That paragraph states the stop and its way forward; the paragraphs after it quote the log.
+-// The path comes from the `Full log:` line among them, since the findings file dies with the run directory.
++// terminalGateStop returns, on one line, what a terminal gate's reason says ahead of its `Full log:` line.
++// The result closes with that log's path.
++// Every paragraph ahead of the line is kept: the stop and its way forward may follow a note on what the gate did first.
++// The text after the line quotes the log and is left out.
+ func terminalGateStop(reason string) string {
+-	first, rest, _ := strings.Cut(strings.TrimSpace(reason), "\n\n")
+-	stop := strings.TrimSuffix(strings.Join(strings.Fields(first), " "), ".")
+-	for _, line := range strings.Split(rest, "\n") {
+-		if path, found := strings.CutPrefix(strings.TrimSpace(line), "Full log: "); found {
+-			return stop + "; full log: " + path
+-		}
++	lead, rest, hasLog := strings.Cut(reason, "\n\nFull log: ")
++	stop := strings.TrimSuffix(strings.Join(strings.Fields(lead), " "), ".")
++	if !hasLog {
++		return stop
+ 	}
+-	return stop
++	path, _, _ := strings.Cut(rest, "\n")
++	return stop + "; full log: " + strings.TrimSpace(path)
+ }
+ 
+ // probeLiveFix resumes a previous session's fixer for round against digest, when that fixer is still live.
+diff --git a/internal/shedadapters/burlerfix_test.go b/internal/shedadapters/burlerfix_test.go
+index 201c245ed..e5b21b7de 100644
+--- a/internal/shedadapters/burlerfix_test.go
++++ b/internal/shedadapters/burlerfix_test.go
+@@ -356,7 +356,7 @@ func TestBurlerFixProducer_Call_SendsDecisionFindingsToTheParent(t *testing.T) {
+ func TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	const budgetStopClause = verifytree.BudgetStopLead + " landingshed"
++	const budgetStopClause = verifytree.BudgetStopLead + "landingshed"
+ 	const unjudgedStopClause = "no test judged the code"
+ 	const parsableReport = "---\nspawned: false\ndispositions: []\n---\n\n# Fixer report\n\n## Changes\n\nNothing fixed.\n"
+ 	const handsOn, rerunsFixer = "hands the finished fix to judgment", "runs the fixer again"
+@@ -401,6 +401,14 @@ func TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound(t
+ 			wantReason:   handsOn,
+ 			keepFindings: true,
+ 		},
++		{
++			name:       "a terminal budget stop behind a note on a parent merge names the stop and its way forward and keeps the round",
++			result:     terminalGate("The gate merged the parent branch's tip abc123 and ran again on the merged tree.\n\n" + budgetStopClause + "; way forward: cut its tests"),
++			report:     parsableReport,
++			review:     "---\nverdict: APPROVED\n---\nlooks good\n",
++			wantHalt:   true,
++			wantReason: budgetStopClause + "; way forward: cut its tests; full log: /logs/verify.log",
++		},
+ 		{
+ 			name:               "a terminal stop no test judged halts and archives the fixer report so a resume runs the fixer again",
+ 			result:             terminalGate(unjudgedStopClause),
