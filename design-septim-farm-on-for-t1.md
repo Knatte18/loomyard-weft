@@ -1,6 +1,6 @@
 # On Septim: turn the farm on with Farm on-off
 
-`septim-farm-on-for-t1` · Note · user, farm
+`septim-farm-on-for-t1` · Note · user, farm · done
 
 The run `farm-explicit-start` is written and committed, and its verify gate needs the farm on Septim, which is off.
 
