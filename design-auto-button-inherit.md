@@ -1,6 +1,6 @@
 # Give the auto button of a beam a third value, inherit
 
-`auto-button-inherit` · Task · enhancement, reed, workspaces · starting · Seed-IDE
+`auto-button-inherit` · Task · enhancement, reed, workspaces · starting · Open-IDE
 
 ## Operator decision (2026-12-25)
 
