@@ -2,7 +2,7 @@
 
 `auto-mode-names` · Task · enhancement, heddle, orch
 
-Depends on: [`docs-claims-check`](design-docs-claims-check.md), [`rewrite-found-bugs`](design-rewrite-found-bugs.md)
+Depends on: [`docs-claims-check`](design-docs-claims-check.md)
 
 ## Aim
 
