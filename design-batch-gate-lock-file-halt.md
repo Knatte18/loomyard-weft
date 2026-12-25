@@ -1,6 +1,6 @@
 # A landing gate that rewrites packages.lock.json halts the run
 
-`batch-gate-lock-file-halt` · Task · bug, landing, dotnet · running · Drift-Expect
+`batch-gate-lock-file-halt` · Task · bug, landing, dotnet · running · Darn-Write
 
 ## What was seen
 
