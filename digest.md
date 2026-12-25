@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:02:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:08:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-gaming-mode
+
+- 12-25 18:08 board-write by operator: removed T2 farm-gaming-mode
+- 12-25 17:44 settle by ly:RELAY: relayed ly:orch's answer to question #11644 to ly:farm-gaming-mode:darn, because the orch answered the forward of the question
+- 12-25 17:44 settle by ly:RELAY: handed question #11644 on to ly:orch, because the answerer escalated: The darn asks for one more check on Septim, a PowerShell run it may not make itself. The entry's "Check first" section states: "Only the operator's machine Septim can show this. Ask the parent for it: the parent runs commands there, and a run may not." This needs another machine, so it is the parent's to run or refuse, not the answerer's. The request: copy /home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.scratch/farm.ps1 and /home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.scratch/gaming-check.ps1 to one directory on Septim; with WSL running, run in an elevated Windows PowerShell 5.1 "powershell -NoProfile -ExecutionPolicy Bypass -File gaming-check.ps1"; send the darn (ly:farm-gaming-mode:darn) the whole output. farm.ps1 itself is not to be run. The change is committed as 98d4c0443, and the darn says none of its PowerShell has run on Windows. By the darn's account and the script's header, the check turns nothing on or off and calls no lym, but it sets the CPU preference of vmmemWSL and ends with it cleared, so Process Lasso's rule may need a moment, or a WSL restart, to take hold again.
+- 12-25 17:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-25 17:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-25 17:44 settle by ly:RELAY: batched the held-turn notice #11646 of ly:farm-gaming-mode:darn, because an answerer works on its question #11644
+- 12-25 17:43 settle by ly:RELAY: started an answerer for question #11644 from ly:farm-gaming-mode:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-25 17:36 settle by ly:RELAY: relayed ly:orch's answer to question #11637 to ly:farm-gaming-mode:darn, because the orch answered the forward of the question
+- 12-25 17:34 settle by ly:RELAY: handed question #11637 on to ly:orch, because the answerer escalated: The run asks for a probe to be run on Septim and its whole output sent back. The records give no result and leave the run no way to get one itself: the entry's "Check first" and the decision record say "Only the operator's machine Septim can show this. Ask the parent for it: the parent runs commands there, and a run may not." This needs the parent to act on another machine, which an answerer cannot do (a view across runs, and doubt). The probe is /home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.scratch/cpuset-probe.ps1, and the asker's three steps are: (1) pause Process Lasso's vmmemwsl rule, or exit Process Lasso and its governor; (2) in WSL on Septim, with no gate run on the farm, run for i in $(seq 32); do timeout 90 sh -c 'while :; do :; done' & done; wait ; (3) while the loops run, in Windows PowerShell started as administrator, run powershell -NoProfile -ExecutionPolicy Bypass -File cpuset-probe.ps1 . The asker needs to know whether Set and Clear say OK, whether load keeps to CPUs 0-7 while set, and whether it spreads over every CPU after the clear; Process Lasso's rule goes back on afterwards. The records do not say who may pause the Process Lasso rule: they only say the operator removes it once the feature is in place, so pausing it for the test may need the operator's consent. From reading the probe: it has no finally block, so an error after "Set: OK" and before "Clear" leaves the preference set on vmmemWSL; check that "Clear: OK" is printed.
+- 12-25 17:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-25 17:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-25 17:34 settle by ly:RELAY: batched the held-turn notice #11638 of ly:farm-gaming-mode:darn, because an answerer works on its question #11637
+- 12-25 17:34 settle by ly:RELAY: started an answerer for question #11637 from ly:farm-gaming-mode:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-25 17:32 run-start by ly:DOBBY: started the run's first pass
+- 12-25 17:12 board-write by ly:orch: changed T2 farm-gaming-mode: released, status draft → none, because The operator said on 2026-12-25 that we do it, as one general list
+- 12-25 17:12 board-write by ly:orch: created T2 farm-gaming-mode (task), because The operator chose a gaming mode with one general list per machine, on 2026-12-25
 
 ## csharp-runs
 
@@ -63,24 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P6 hub-view-daily-use
 
 - 12-25 17:51 board-write by ly:orch: created P6 hub-view-daily-use (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## farm-gaming-mode
-
-- 12-25 17:44 settle by ly:RELAY: relayed ly:orch's answer to question #11644 to ly:farm-gaming-mode:darn, because the orch answered the forward of the question
-- 12-25 17:44 settle by ly:RELAY: handed question #11644 on to ly:orch, because the answerer escalated: The darn asks for one more check on Septim, a PowerShell run it may not make itself. The entry's "Check first" section states: "Only the operator's machine Septim can show this. Ask the parent for it: the parent runs commands there, and a run may not." This needs another machine, so it is the parent's to run or refuse, not the answerer's. The request: copy /home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.scratch/farm.ps1 and /home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.scratch/gaming-check.ps1 to one directory on Septim; with WSL running, run in an elevated Windows PowerShell 5.1 "powershell -NoProfile -ExecutionPolicy Bypass -File gaming-check.ps1"; send the darn (ly:farm-gaming-mode:darn) the whole output. farm.ps1 itself is not to be run. The change is committed as 98d4c0443, and the darn says none of its PowerShell has run on Windows. By the darn's account and the script's header, the check turns nothing on or off and calls no lym, but it sets the CPU preference of vmmemWSL and ends with it cleared, so Process Lasso's rule may need a moment, or a WSL restart, to take hold again.
-- 12-25 17:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 17:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 17:44 settle by ly:RELAY: batched the held-turn notice #11646 of ly:farm-gaming-mode:darn, because an answerer works on its question #11644
-- 12-25 17:43 settle by ly:RELAY: started an answerer for question #11644 from ly:farm-gaming-mode:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 17:36 settle by ly:RELAY: relayed ly:orch's answer to question #11637 to ly:farm-gaming-mode:darn, because the orch answered the forward of the question
-- 12-25 17:34 settle by ly:RELAY: handed question #11637 on to ly:orch, because the answerer escalated: The run asks for a probe to be run on Septim and its whole output sent back. The records give no result and leave the run no way to get one itself: the entry's "Check first" and the decision record say "Only the operator's machine Septim can show this. Ask the parent for it: the parent runs commands there, and a run may not." This needs the parent to act on another machine, which an answerer cannot do (a view across runs, and doubt). The probe is /home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.scratch/cpuset-probe.ps1, and the asker's three steps are: (1) pause Process Lasso's vmmemwsl rule, or exit Process Lasso and its governor; (2) in WSL on Septim, with no gate run on the farm, run for i in $(seq 32); do timeout 90 sh -c 'while :; do :; done' & done; wait ; (3) while the loops run, in Windows PowerShell started as administrator, run powershell -NoProfile -ExecutionPolicy Bypass -File cpuset-probe.ps1 . The asker needs to know whether Set and Clear say OK, whether load keeps to CPUs 0-7 while set, and whether it spreads over every CPU after the clear; Process Lasso's rule goes back on afterwards. The records do not say who may pause the Process Lasso rule: they only say the operator removes it once the feature is in place, so pausing it for the test may need the operator's consent. From reading the probe: it has no finally block, so an error after "Set: OK" and before "Clear" leaves the preference set on vmmemWSL; check that "Clear: OK" is printed.
-- 12-25 17:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 17:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 17:34 settle by ly:RELAY: batched the held-turn notice #11638 of ly:farm-gaming-mode:darn, because an answerer works on its question #11637
-- 12-25 17:34 settle by ly:RELAY: started an answerer for question #11637 from ly:farm-gaming-mode:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 17:32 run-start by ly:DOBBY: started the run's first pass
-- 12-25 17:12 board-write by ly:orch: changed T2 farm-gaming-mode: released, status draft → none, because The operator said on 2026-12-25 that we do it, as one general list
-- 12-25 17:12 board-write by ly:orch: created T2 farm-gaming-mode (task), because The operator chose a gaming mode with one general list per machine, on 2026-12-25
 
 ## farm-explicit-start
 
