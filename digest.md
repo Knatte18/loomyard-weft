@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T16:43:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T16:43:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U3 septim-farm-on-for-t1
+
+- 12-25 16:43 board-write by ly:orch: created U3 septim-farm-on-for-t1 (note), because Only the operator turns the farm on, and a run waits for it
 
 ## farm-explicit-start
 
