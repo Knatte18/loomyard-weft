@@ -1,6 +1,6 @@
 # Code-Burler-Fix gate halt reason does not name the failure that stopped it
 
-`burler-fix-halt-no-cause` · Task · bug, loom, burler · starting · Worktree-Create
+`burler-fix-halt-no-cause` · Task · bug, loom, burler · starting · Seed-Child
 
 Imported from [issue #550](https://github.com/Knatte18/loomyard/issues/550).
 
