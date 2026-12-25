@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:12:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:27:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T2 farm-gaming-mode
-
-- 12-25 17:12 board-write by ly:orch: changed T2 farm-gaming-mode: released, status draft → none, because The operator said on 2026-12-25 that we do it, as one general list
-- 12-25 17:12 board-write by ly:orch: created T2 farm-gaming-mode (task), because The operator chose a gaming mode with one general list per machine, on 2026-12-25
 
 ## farm-explicit-start
 
+- 12-25 17:27 settle by arbiter: circling accept: Code-Bouncer round 1, because F8 ruled: the reading of WSL published source is the check the entry asks for. The arbiter read it again (microsoft/WSL at 0629695b): wsl.exe --list --running only enumerates the registered distributions and marks those already in the service running-instances table; it creates no instance and no VM. The code stays as it is. No fixer work is left, F1 is closed and the live gate is not red.
 - 12-25 17:11 settle by ly:RELAY: closed the user note step-farm-explicit-star-2dd49603, because the run moved on from where its agent asked for the operator's step
 - 12-25 17:06 settle by ly:RELAY: relayed ly:orch's answer to question #11624 to ly:farm-explicit-start:darn, because the orch answered the forward of the question
 - 12-25 16:42 settle by ly:RELAY: handed question #11624 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: turning the farm on at Septim by hand. The board entry farm-explicit-start states, under "Operator decision (2026-12-25)", that "The operator turns the farm on a Windows machine on by hand." The records name no other way to give the verify run a gate host, so settling the gate host another way is a choice for the orch or the operator. The asker waits for a reply once lym gate status shows a farm that takes runs, then hands off. The asker reports the change committed as 3461c36, lints clean and the change description valid, and only the verify run lacks a verdict.
@@ -21,6 +17,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: touches, because Name the paths of the Windows setup script and its doc before the release
 - 12-25 16:21 board-write by ly:orch: changed T1 farm-explicit-start: body, because The operator chose one script that turns WSL and the farm on and off, now in place on Septim by hand
 - 12-25 16:16 board-write by ly:orch: created T1 farm-explicit-start (task), because The operator wants to start the farm on Septim by hand only
+
+## T2 farm-gaming-mode
+
+- 12-25 17:12 board-write by ly:orch: changed T2 farm-gaming-mode: released, status draft → none, because The operator said on 2026-12-25 that we do it, as one general list
+- 12-25 17:12 board-write by ly:orch: created T2 farm-gaming-mode (task), because The operator chose a gaming mode with one general list per machine, on 2026-12-25
 
 ## U3 septim-farm-on-for-t1
 
