@@ -489,6 +489,28 @@
       "revised": "2026-12-25T18:25:24Z",
       "released": "2026-12-25T18:25:26Z",
       "profile": "solid"
+    },
+    {
+      "id": 3350,
+      "handle": "T11",
+      "slug": "project-goal",
+      "title": "Work a project towards a goal, driven by its beam's orch",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "orch",
+        "workspaces",
+        "board"
+      ],
+      "issues": [],
+      "recipe": "motif",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached",
+      "body": "## Operator decision (2026-12-25)\n\nThis stays a draft until the operator says it starts.\nNo offer or empty queue releases it.\n\nThe operator settled these points of the design:\n\n- The goal belongs to a project, which states it clearly.\n- The orch of the project's beam drives the whole of it.\n- An independent agent decides whether the goal is reached: it evaluates the result and writes a report.\n  The report may stand on the board.\n\n## Aim\n\nThe operator gives one prompt with a goal, such as a small game, and lym works for hours until it is reached, with no manual step on the way.\nToday the orch asks the operator for the next task when a project runs dry.\n\n## Proposed, for the Discussion to settle\n\n- **The goal on the project:** what is to exist at the end, checks that can be run, and a limit on time and usage.\n- **One talk at the start:** the beam's orch asks the operator all its questions, the operator approves the goal, and the beam then runs at `full`.\n- **Rounds:** the orch splits the goal into tasks, which run and land in the beam.\n  When none is left, the independent agent evaluates, and the orch makes the next round from its report.\n- **The evaluating agent** starts cold each time, runs the checks, tries the result itself and names what is missing.\n  For a game it must be able to start it, play and look at screenshots.\n- **State:** the goal, the reports and the choices made stand on the board, since the orch's context is compacted several times on the way.\n- **Stop:** the goal is reached, the limit is reached, or several rounds in a row gave no progress.\n- **End:** the operator looks at the result and says yes before the beam lands on `main`.\n\n## Known\n\nClaude Code has `/goal`, where a small model reads the conversation after each turn and says whether a condition is met.\nIt runs no command and reads no file, so it does not replace the evaluating agent.\nSource: https://code.claude.com/docs/en/goal, read 2026-12-25.\n\n## First trial\n\nA small game in C# in a new sandbox hub, from one prompt and with a fixed limit.\nEach time the operator has to step in is a fault to fix.\n",
+      "status": "draft",
+      "created": "2026-12-25T18:32:38Z",
+      "revised": "2026-12-25T18:32:38Z"
     }
   ],
   "prime_owner": "neve",
