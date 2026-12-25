@@ -1,9 +1,9 @@
 # P1 Approved lym machines run each other's gate tier runs
 
-Rendered 2026-12-25 15:33 UTC; every age below is as of then.
+Rendered 2026-12-25 15:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`peer-machines`](design-peer-machines.md) · Age 9d · Owner `neve`
+[`peer-machines`](design-peer-machines.md) · Age 10d · Owner `neve`
 
 Groups the entries filed from the Sketch `lym-peer-mesh`: peer-link-core, peer-own-user-runner, peer-ssh-entry-link, peer-placement-keep-off, peer-watch-release-docs.
 

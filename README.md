@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 15:33 UTC; every age below is as of then.
+Rendered 2026-12-25 15:50 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,14 +18,14 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 5d 4h left, until Dec 30 19:48 UTC; `B [2]` 2d 18h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 5d 3h left, until Dec 30 19:48 UTC; `B [2]` 2d 17h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
 ## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (1)
 
-[`peer-machines`](design-peer-machines.md) · Age 9d · Owner `neve`
+[`peer-machines`](design-peer-machines.md) · Age 10d · Owner `neve`
 
 ### Draft (1)
 
@@ -49,7 +49,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 [`test-cut`](design-test-cut.md) · Age 6d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (4)
+## [P0 Root: entries under no project](project-root.md) (3)
 
 Owner `neve`
 
@@ -59,12 +59,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light | landing · Finalize | neve | `A [1]` | 4h<br>4h | gate, testkit |
 
-### Operator steps (2)
+### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>3h | farm |
-| U2 |  | **On Septim: turn the machine on and start the farm**<br>• The landing of farm-pair-watch-limit-decisions waits for the farm, and Septim is off the network | [`septim-start-farm`](design-septim-start-farm.md) |  | 0m<br>0m | farm |
+| U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>4h | farm |
 
 ### Enhancements (1)
 

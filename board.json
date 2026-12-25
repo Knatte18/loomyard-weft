@@ -203,6 +203,7 @@
       "isolated": false,
       "brief": "The landing of farm-pair-watch-limit-decisions waits for the farm, and Septim is off the network",
       "body": "Septim has been off the tailnet since about 13:00 on 2026-12-25, and only someone at the machine can turn it on.\nThe landing gate of `farm-pair-watch-limit-decisions` needs the farm there and holds the lock on `main` meanwhile.\n\nTurn Septim on, sign in and double-click `Start farm` on the desktop.\nThe landing then goes on by itself.\nClose this note once `lym peer list` on Neve shows `septim` linked.\n",
+      "status": "done",
       "created": "2026-12-25T15:33:05Z",
       "revised": "2026-12-25T15:33:05Z",
       "triage_skip": "triage agent 2026-12-25: a step only the operator can take at Septim (turn it on, sign in, start the farm); a user note never becomes a task"
