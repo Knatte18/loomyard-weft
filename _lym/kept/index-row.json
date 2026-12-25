@@ -1,0 +1,16 @@
+{
+  "slug": "docs-claims-check",
+  "handle": "T2",
+  "title": "Check the doc claims the code contradicts, and correct the docs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c2fcc005409c0f256e4ffaa14dbabb38d3f7178a",
+  "landing_time": "2026-12-25T07:14:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
