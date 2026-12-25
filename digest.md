@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:40:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:44:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 septim-memory-test
@@ -500,7 +500,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 12:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 11:47 settle by ly:orch: decision add: This run puts the approved settings into lym rewrite; The rewrite sets right only false claims and lost warnings, because The operator asked on 2026-12-24 whether the sampler can do the tuning directly. It has the prompts and the measurements at hand, and the code is small, so a separate task would only read them again.; The operator said on 2026-12-24 that not every fact has to be kept, and approved this rule. A small fact can be read from the code or found in git; a false claim or a lost warning can lead someone wrong.
 - 12-24 11:46 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 11:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## T1 rewrite-block-reviewer
 
@@ -509,6 +508,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 11:44 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 11:40 settle by ly:RELAY: dropped ly:farm-pair-watch-limit-decisions:darn's reply #11611, because its forward has no entry in the relay record
 - 12-25 11:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-25 11:26 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
@@ -572,5 +572,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 12:36 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T31 farm-hub-one-switch: depends_on; removed T30 peer-lan-and-relay
 - 12-24 12:22 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 12:08 board-write by operator: removed T2 rewrite-trial-rest; removed U2 approve-rewrite-long
-- 12-24 11:40 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11308, because its forward has no entry in the relay record
 
