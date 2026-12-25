@@ -1,6 +1,6 @@
 # Give a note from a run the project of its task
 
-`run-note-default-project` · Task · enhancement, board · running · Code-Bouncer
+`run-note-default-project` · Task · enhancement, board · running · Code-Burler-Review
 
 ## Operator decision (2026-12-25)
 
