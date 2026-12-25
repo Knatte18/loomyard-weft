@@ -1,6 +1,6 @@
 # Give a note from a run the project of its task
 
-`run-note-default-project` · Task · enhancement, board · running · Drift-Expect
+`run-note-default-project` · Task · enhancement, board · running · Darn-Write
 
 ## Operator decision (2026-12-25)
 
