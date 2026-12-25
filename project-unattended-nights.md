@@ -14,4 +14,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research | starting · Seed-Child | neve |  | 0m<br>0m | farm, gate |
+| T1 | **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research | starting · Open-Window | neve |  | 0m<br>0m | farm, gate |
