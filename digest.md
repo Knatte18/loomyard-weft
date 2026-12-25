@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:41:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:41:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 auto-button-inherit
+
+- 12-25 18:41 board-write by ly:orch: changed T2 auto-button-inherit: body, project none → goal-driven-projects, because the operator lets all but the study stand until tomorrow
+- 12-25 18:38 board-write by ly:orch: created T2 auto-button-inherit (task), because the operator decided on 2026-12-25 that every orch has the auto button with off, on and inherit
 
 ## T7 goal-driven-research
 
@@ -16,10 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:38 board-write by ly:orch: changed T11 project-goal: depends_on, because a goal project needs auto set for its own beam
 - 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
 - 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
-
-## T2 auto-button-inherit
-
-- 12-25 18:38 board-write by ly:orch: created T2 auto-button-inherit (task), because the operator decided on 2026-12-25 that every orch has the auto button with off, on and inherit
 
 ## stencil-mail-lists-all-names
 
