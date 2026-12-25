@@ -100,6 +100,6 @@ gates:
 memory_quit_mb: 4096
 package_budget_exempt: [{package: github.com/Knatte18/loomyard/internal/fabricengine, budget_sec: 345}, {package: github.com/Knatte18/loomyard/internal/battencli, budget_sec: 90}]
 farm:
-    enabled: true
+    enabled: false
     toolchains: [dotnet, python]
     peers: ["septim"]
