@@ -1,6 +1,6 @@
 # Run five real C# tasks in cs from start to landing
 
-`csharp-run-trial` · Task · research, dotnet · starting · Seed-Child
+`csharp-run-trial` · Task · research, dotnet · starting · Open-Window
 
 ## Operator decision (2026-12-25)
 
