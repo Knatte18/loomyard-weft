@@ -1,6 +1,6 @@
 # Give a note from a run the project of its task
 
-`run-note-default-project` · Task · enhancement, board · landing · Finalize
+`run-note-default-project` · Task · enhancement, board · halted · Finalize
 
 ## Operator decision (2026-12-25)
 
