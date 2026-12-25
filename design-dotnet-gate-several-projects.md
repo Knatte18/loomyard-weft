@@ -1,6 +1,6 @@
 # A gate call naming several .NET test projects runs them all, and a failed tier shows its error line
 
-`dotnet-gate-several-projects` · Task · bug, dotnet, gate · running · Drift-Recheck
+`dotnet-gate-several-projects` · Task · bug, dotnet, gate · running · Describe
 
 ## What was seen
 
