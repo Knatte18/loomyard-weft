@@ -2,8 +2,6 @@
 
 `farm-gaming-mode` · Task · feature, farm · running · Code-Burler-Review
 
-Depends on: [`farm-explicit-start`](design-farm-explicit-start.md)
-
 ## Operator decision (2026-12-25)
 
 lym's farm gets a gaming mode, and each farm machine says for itself what it means there.
