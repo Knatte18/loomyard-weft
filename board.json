@@ -504,26 +504,30 @@
     },
     {
       "id": 3361,
-      "handle": "B1",
+      "handle": "T8",
       "slug": "farm-cpu-baseline-noise",
       "title": "A farm held to fewer CPUs stops runs on false CPU cost findings",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
         "farm"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "touches": [
         "internal/gatecli",
-        "internal/testcost"
+        "internal/testcost",
+        "internal/gateslot"
       ],
       "isolated": false,
       "brief": "CPU seconds on a farm depend on how many CPUs it gets, yet the cost baseline judges them as if they were the change's",
       "body": "## What was seen\n\nOn 2026-12-25 `auto-button-inherit` stopped at Finalize and `report-subdirectory-anchor` at Code-Burler-Fix,\nboth on `rose past its cost baseline on septim` for CPU seconds alone, in five packages and in one.\nNo test failed, and the process and git call counts were unchanged.\n\nA Windows rule on Septim held WSL to CPUs 16-31, while WSL counts 32.\nFrom about 17:00 every whole tier2 run there cost far more CPU than the runs at noon, on every branch:\n`internal/reedengine` 80 to 166 s against 24 s, `internal/reedcli` 71 to 142 s against 21 s, `internal/loomcli` 130 to 177 s against 68 s.\nThe figures stand in `package_costs` of the gate's run records.\n\nThe re-run alone does not catch it, since it runs on the same farm under the same limit.\nThe way out both times was a call by the orch: a stated rise, which drops the packages' baselines, and a ruling.\n\nGaming mode (`lym peer gaming --cpus`) holds a farm to fewer CPUs on purpose, so each run that meets a game will stop the same way.\nA baseline measured under such a limit is also too high afterwards, and hides a real rise.\n\n## Idea\n\n- Judge CPU seconds against a baseline only when the farm had the CPUs it has when that baseline was measured.\n- Where the farm cannot tell, take a CPU rise as a finding only when a count rose with it, such as processes or git calls.\n- Record no CPU baseline from a run on a farm held to fewer CPUs.\n",
+      "status": "draft",
       "created": "2026-12-25T20:02:05Z",
-      "revised": "2026-12-25T20:02:05Z",
+      "revised": "2026-12-25T20:02:43Z",
+      "profile": "solid",
       "project": "unattended-nights"
     }
   ],

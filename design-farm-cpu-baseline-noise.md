@@ -1,6 +1,6 @@
 # A farm held to fewer CPUs stops runs on false CPU cost findings
 
-`farm-cpu-baseline-noise` · Note · bug, gate, farm
+`farm-cpu-baseline-noise` · Task · bug, gate, farm · draft
 
 ## What was seen
 
