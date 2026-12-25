@@ -1,0 +1,359 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 64ad3a953..683c4e77b 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -17,6 +17,8 @@ It closes that set over every file whose identifiers name a type already in it.
+ It then selects each test class whose file is in the closure.
+ A tier whose command holds `{targets}` then runs once per selected test project.
+ The project is `{targets}` and the selected classes are `{filter}`.
++A call that names several test projects also runs the tier once per project, and reports them as one run.
++Either way the run stops at the first project that fails, so the projects after it stay unrun until that project passes and the call is run again.
+ A change the derivation cannot reason about runs whole, naming the reason on stderr:
+ 
+ - a changed file that is neither inert nor a `.cs` file, such as a `.csproj` or `global.json`
+diff --git a/docs/research/README.md b/docs/research/README.md
+index c1dea437b..3e25f94b1 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -323,7 +323,7 @@ and leaves the rest of the report as it was.
+ - [hub-several-languages](hub-several-languages.md) — what one hub of several languages gets today, place by place, three designs for it, and the tasks the recommended one takes.
+   Outcome: open; nothing has yet acted on the study.
+ - [csharp-run-trial](csharp-run-trial.md) — five real C# tasks on the sandbox hub `cs` from start to landing: time, cost and gate calls per run, and the faults they showed.
+-  Outcome: every report over landed runs now reads the runs of a hub anchored in a subdirectory; the failing gate call over two .NET test projects is still open.
++  Outcome: every report over landed runs now reads the runs of a hub anchored in a subdirectory; a gate call naming several .NET test projects now runs each of them, and a tier run that fails before any test runs names its log's last error line.
+ - [csharp-farm-trial](csharp-farm-trial.md) — the gates of four C# runs that add or change NuGet packages, and five direct gate calls, on Septim's farm: every kind of package tried works there, and the five faults they showed.
+   Outcome: open; nothing has yet acted on the study.
+ - [typescript-hub-trial](typescript-hub-trial.md) — a darn task on a new TypeScript hub: what its gate, test reach, landing and farm did, and one note per gap.
+diff --git a/docs/research/csharp-run-trial.md b/docs/research/csharp-run-trial.md
+index b43704f98..6dbb7d828 100644
+--- a/docs/research/csharp-run-trial.md
++++ b/docs/research/csharp-run-trial.md
+@@ -6,8 +6,9 @@ commit: 357105926
+ by: csharp-run-trial, darn writer on claude-sonnet-5-6
+ status: acted-on
+ outcome: >-
+-  every report over landed runs now reads the runs of a hub anchored in a subdirectory;
+-  the failing gate call over two .NET test projects is still open.
++  every report over landed runs now reads the runs of a hub anchored in a subdirectory (`report-subdirectory-anchor`);
++  a gate call naming several .NET test projects now runs each of them,
++  and a tier run that fails before any test runs names its log's last error line (`dotnet-gate-several-projects`).
+ ```
+ 
+ No run stopped.
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index 6bdabf497..2f08b8f10 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -96,7 +96,9 @@ type counter interface {
+ 	// It is nil for a counter that does not read tests.
+ 	Failures() []runFailure
+ 	// Unparsed returns the first non-empty lines of output that no test event carried, at most unparsedLines of them.
+-	// Such lines include a `go build` or `go vet` step's errors. It is nil for a counter that does not read events.
++	// Such lines include a `go build` or `go vet` step's errors.
++	// A counter that reads no events but tells its invocations apart returns the last error line of one that ran no test.
++	// It is nil for any other counter.
+ 	Unparsed() []string
+ 	// Unfinished returns, per package, the tests that sent a run event and no pass, fail or skip event, in name order.
+ 	// A test binary killed in the middle of a test leaves such tests.
+@@ -742,15 +744,18 @@ type vstestCounter struct {
+ 	// Its results file replaces whatever its console output added past them.
+ 	invocationCounts   tierCounts
+ 	invocationFailures int
++	// invocationError is the last line of the invocation in progress that states an error, trimmed.
++	invocationError string
+ 	// runMessages holds the run-level messages of every results file read, in order.
+ 	runMessages []string
+ }
+ 
+ // startInvocation marks the counts and failures so far as those before the invocation about to run.
++// It forgets the error line of the invocation before it.
+ func (c *vstestCounter) startInvocation() {
+ 	c.lines.mu.Lock()
+ 	defer c.lines.mu.Unlock()
+-	c.invocationCounts, c.invocationFailures = c.counts, len(c.failures)
++	c.invocationCounts, c.invocationFailures, c.invocationError = c.counts, len(c.failures), ""
+ 	c.inFailure, c.inTotals = false, false
+ }
+ 
+@@ -809,8 +814,16 @@ func (c *vstestCounter) Failures() []runFailure {
+ 	return slices.Clone(c.failures)
+ }
+ 
+-// Unparsed returns nil: a VSTest run's output is all text.
+-func (c *vstestCounter) Unparsed() []string { return nil }
++// Unparsed returns the last error line of the invocation in progress when that invocation counted no test, else nil.
++// An invocation that fails before its tests run, as on a compile error, so shows why after others ran theirs.
++func (c *vstestCounter) Unparsed() []string {
++	c.lines.mu.Lock()
++	defer c.lines.mu.Unlock()
++	if c.invocationError == "" || c.counts.discovered > c.invocationCounts.discovered {
++		return nil
++	}
++	return []string{c.invocationError}
++}
+ 
+ // Unfinished returns nil: a VSTest run reports no start event of a test.
+ func (c *vstestCounter) Unfinished() map[string][]string { return nil }
+@@ -824,6 +837,9 @@ func (c *vstestCounter) Outcomes() map[testKey]tierCounts { return nil }
+ // handle counts what line reports and passes it through.
+ // The caller must hold the line reader's lock.
+ func (c *vstestCounter) handle(line []byte, terminated bool) error {
++	if text := lastErrorLine(line); text != "" {
++		c.invocationError = text
++	}
+ 	c.observeFailure(string(line))
+ 	c.observeSummary(line)
+ 	return c.lines.passThrough(line, terminated)
+diff --git a/internal/gatecli/counters_test.go b/internal/gatecli/counters_test.go
+index 334c2d46e..bca880534 100644
+--- a/internal/gatecli/counters_test.go
++++ b/internal/gatecli/counters_test.go
+@@ -483,6 +483,16 @@ func TestCounters(t *testing.T) {
+ 			wantOut:    "Total tests: 9\n     Passed: 4\n",
+ 			wantCounts: tierCounts{discovered: 9},
+ 		},
++		{
++			name:         "a VSTest invocation that counted no test gives its error line after one that ran tests",
++			kind:         "vstest",
++			opening:      []string{vstestPassed},
++			boundary:     func(c *vstestCounter) { c.startInvocation() },
++			writes:       []string{"A.cs(3,5): error CS1002: ; expected [/r/A.csproj]\n    1 Error(s)\n"},
++			wantOut:      vstestPassed + "A.cs(3,5): error CS1002: ; expected [/r/A.csproj]\n    1 Error(s)\n",
++			wantCounts:   tierCounts{discovered: 12, passed: 12},
++			wantUnparsed: []string{"A.cs(3,5): error CS1002: ; expected [/r/A.csproj]"},
++		},
+ 		{
+ 			name:       "a results file that replaces a VSTest invocation closes its open Total tests summary",
+ 			kind:       "vstest",
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 3aa3df31c..7416bd38e 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -269,6 +269,7 @@
+ // Under the `dotnet` scoper the forms are derived over test projects and their classes.
+ // A narrowed share runs each selected test project once in the tier's `dir`.
+ // The project path is `{targets}` and its class terms render into `{filter}`.
++// Explicit targets run once each too, since `dotnet test` takes one project, and the tier reports them as one run.
+ // A derivation that falls back gives its tiers a whole share and prints the reason.
+ // A `--card` call starts from the cards' seeds for the hub's language row.
+ // A plan that seeds nothing there, such as a Go plan, runs whole and prints that reason.
+@@ -617,7 +618,8 @@
+ // A run on the farm also names the farm machine and `--host farm`, which repeats the run there.
+ // Under a run each failure follows: a failed test as its package and test path, a package that failed outside any test,
+ // and a lint finding as its `file:line`, each with the lines it printed.
+-// A farm run that read no test and printed no line the report reads lists its log's last error line instead.
++// A run that read no test and printed no line the report reads lists its log's last error line instead.
++// So does a `vstest` run whose last invocation read none, with that invocation's last error line.
+ // Each failure shows all of them while every failure shown whole fits the report's bound, else only its first few;
+ // a line then counts the lines it does not show and points at the log.
+ // The report holds a bounded number of lines and names the lines each run lost.
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index 104cfc965..96afa2c3a 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -67,8 +67,9 @@ var bareGoFile = regexp.MustCompile(`^[A-Za-z0-9_.\-]+\.go:[0-9]+`)
+ var runRelativeGoFile = regexp.MustCompile(`^(\.[/\\]|[A-Za-z0-9_.\-]+[/\\])([A-Za-z0-9_.\-]+[/\\])*[A-Za-z0-9_.\-]+\.go:[0-9]+`)
+ 
+ // errorWord matches a log line that states an error, as `error:`, `error <code>:` or a host's `fatal error`.
++// A name that ends in `error` counts as the word, as in `ModuleNotFoundError:`.
+ // A count line such as `1 Error(s)` is no match.
+-var errorWord = regexp.MustCompile(`(?i)\bfatal error\b|\berror(\s+[A-Z]+[0-9]+)?\s*:`)
++var errorWord = regexp.MustCompile(`(?i)\bfatal error\b|\b\w*error(\s+[A-Z]+[0-9]+)?\s*:`)
+ 
+ // failedRun is one failed run of a gate call: a tier, vet, guard or build run, or a lint step.
+ type failedRun struct {
+@@ -90,16 +91,15 @@ type failedRun struct {
+ 	failures              []runFailure
+ 	// causes are the lines the gate states the run's failure with, such as a timeout, listed even without a read failure.
+ 	causes []string
+-	// unparsed are the first lines of the run's output no test event carried, listed when no failure was read.
+-	// A silent farm run lists its log's last error line instead.
++	// unparsed are the lines of the run's output its counter kept outside any test, listed when no failure was read.
++	// A silent run that read no test lists its log's last error line instead.
+ 	unparsed []string
+ }
+ 
+ // tierFailedRun returns the failed run of the tier, vet or guard run that ended as result.
+ // logPath is the run's log, and root is the worktree root.
+ // language is the hub's row, which decides whether the run's module path is read from its go.mod.
+-// A farm run that read no test, and gave no failure or output line, gets its log's last error line as its output.
+-// The log is otherwise the only place that shows why the run ended on the farm.
++// A run that read no test, and gave no failure or output line, gets its log's last error line as its output.
+ func tierFailedRun(run tierRun, result tierResult, logPath, root string, language langtable.Row) failedRun {
+ 	outcome := fmt.Sprintf("exit %d", result.record.ExitCode)
+ 	if result.record.TimedOut {
+@@ -115,7 +115,7 @@ func tierFailedRun(run tierRun, result tierResult, logPath, root string, languag
+ 		}
+ 	}
+ 	silent := len(failed.failures) == 0 && len(failed.unparsed) == 0
+-	if failed.host != "" && result.record.Discovered == 0 && silent {
++	if result.record.Discovered == 0 && silent {
+ 		if line := lastErrorLine(result.log); line != "" {
+ 			failed.unparsed = []string{line}
+ 		}
+@@ -316,7 +316,8 @@ func touchedFiles(ctx context.Context, location *lymcwd.Location, root string, i
+ // A failure names its package and test, its test alone when it has no package, or its package alone outside any test.
+ // A Go file path that opens a failure's line is made relative to the worktree root where its directory can be told.
+ // A run lists its cause lines, such as a timeout.
+-// With no failure read, a run lists output lines no test event carried, or a silent farm run's last error line.
++// With no failure read, a run lists the output lines kept outside any test.
++// A silent run that read no test lists its log's last error line instead.
+ // With no such lines and no cause, it says that its log holds the cause.
+ // The lines a failure does not show are counted, with where to read them.
+ // Past the line limit, a line counts the lines each run lost and says where to read them.
+@@ -373,7 +374,7 @@ type cutRun struct {
+ }
+ 
+ // reportLines returns the report's lines for the run: its header, its failures, then its causes.
+-// The output no test event carried follows them.
++// The output lines kept outside any test follow them.
+ // shortened caps each failure at failureShownLines lines.
+ // A failure with lines not shown, or with dropped lines, gets a line counting them.
+ func (run failedRun) reportLines(shortened bool) []string {
+diff --git a/internal/gatecli/failurereport_test.go b/internal/gatecli/failurereport_test.go
+index be8d13d58..1b6f55dd9 100644
+--- a/internal/gatecli/failurereport_test.go
++++ b/internal/gatecli/failurereport_test.go
+@@ -311,6 +311,7 @@ func TestTierFailedRun(t *testing.T) {
+ 		"error: libunwind-x86_64.so.8: cannot open shared object file"
+ 	const compileError = "Foo.cs(3,5): error CS1002: ; expected"
+ 	const hostError = "A fatal error occurred. The required library libhostfxr.so could not be found."
++	const exceptionError = "E   ModuleNotFoundError: No module named 'module_that_does_not_exist'"
+ 	log := []byte("  Determining projects to restore...\nerror: an earlier error\n" + loadError + "\n\n")
+ 	tests := []struct {
+ 		name string
+@@ -340,9 +341,12 @@ func TestTierFailedRun(t *testing.T) {
+ 		{name: "AFarmRunListsTheLastErrorLine",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 137, Host: "septim"}, log: log},
+ 			want:   failedRun{outcome: "exit 137", host: "septim", unparsed: []string{loadError}}},
+-		{name: "ALocalRunListsNone",
++		{name: "ALocalRunListsTheLastErrorLine",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 137}, log: log},
+-			want:   failedRun{outcome: "exit 137"}},
++			want:   failedRun{outcome: "exit 137", unparsed: []string{loadError}}},
++		{name: "ALocalRunListsAnExceptionLine",
++			result: tierResult{record: gateslot.RunRecord{ExitCode: 4}, log: []byte(exceptionError + "\n")},
++			want:   failedRun{outcome: "exit 4", unparsed: []string{exceptionError}}},
+ 		{name: "AFarmRunThatReadATestListsNone",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 1, Host: "septim", Discovered: 1}, log: log},
+ 			want:   failedRun{outcome: "exit 1", host: "septim"}},
+diff --git a/internal/gatecli/nestedmodules.go b/internal/gatecli/nestedmodules.go
+index 3993d5959..107ce65ff 100644
+--- a/internal/gatecli/nestedmodules.go
++++ b/internal/gatecli/nestedmodules.go
+@@ -69,7 +69,7 @@ func unrunNestedLine(cfg gateslot.Config, number int, tier gateslot.Tier, reques
+ 		return ""
+ 	}
+ 	share.nested = share.unrunNested
+-	invocations, _ := scopeInvocations(tier, request, share)
++	invocations, _ := scopeInvocations(cfg, tier, request, share)
+ 	var reached []string
+ 	for _, invocation := range invocations {
+ 		if slices.Contains(unrun, invocation.dir) && !slices.Contains(reached, invocation.dir) {
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index 16f56f088..f595dabb2 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -43,6 +43,9 @@ type scopeKind struct {
+ 	// wholeAcrossProjects means a change that diffShare finds in several test projects counts as one to a shared type.
+ 	// That narrowing then keeps its tiers whole.
+ 	wholeAcrossProjects bool
++	// oneTargetPerInvocation means the language's test command takes one target,
++	// so each explicit target of a call gets an invocation of its own.
++	oneTargetPerInvocation bool
+ 	// guardsWayForwardSetsScoper means a refusal of --guards names setting the scoper to go as a way forward.
+ 	// It is set for a kind that derives no targets of its own.
+ 	guardsWayForwardSetsScoper bool
+@@ -64,7 +67,7 @@ type scopeKind struct {
+ var scopeKinds = map[langtable.ScopeKind]scopeKind{
+ 	langtable.ScopeWhole:               {derive: deriveWholeScope, guardsWayForwardSetsScoper: true, namesUnrunNestedModules: true},
+ 	langtable.ScopeGoPackages:          {derive: deriveGoPackagesScope, narrowsAllForm: true, vetsCardTagTiers: true, readsTierTests: true},
+-	langtable.ScopeDotnetProjects:      {derive: deriveDotnetScope, diffShare: dotnetDiffShare, wholeAcrossProjects: true, closingLines: unrunProjectLines},
++	langtable.ScopeDotnetProjects:      {derive: deriveDotnetScope, diffShare: dotnetDiffShare, wholeAcrossProjects: true, oneTargetPerInvocation: true, closingLines: unrunProjectLines},
+ 	langtable.ScopePythonTestFiles:     importScopeKind(importDerivations{cards: pythonimpact.DeriveCards, diff: pythonimpact.DeriveDiff}),
+ 	langtable.ScopeTypeScriptTestFiles: importScopeKind(importDerivations{cards: typescriptimpact.DeriveCards, diff: typescriptimpact.DeriveDiff}),
+ 	langtable.ScopeRustCrates:          {derive: deriveRustScope, diffShare: rustDiffShare},
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index 10eb8cba3..f40933e73 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -208,7 +208,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		if share.noTests && !tier.SharedBuild {
+ 			printLine(request.stderr, fmt.Sprintf("gate test: the scope selected no %s, so %s runs whole", cfg.Language().Gate.TestUnit, tierName(number)))
+ 		}
+-		invocations, ignoresTargets := scopeInvocations(tier, request, share)
++		invocations, ignoresTargets := scopeInvocations(cfg, tier, request, share)
+ 		if ignoresTargets {
+ 			wholeTiers = append(wholeTiers, number)
+ 		}
+@@ -349,6 +349,7 @@ func watchSkipArgs(names []string) []string {
+ // scopeInvocations returns the invocations one tier makes over sc, and whether its command ignores the scope's narrowing.
+ // Explicit targets run in the -C directory, else the tier's dir, under the call's class filter terms.
+ // Terms make the invocation partial.
++// They run in one invocation, or in one each when the hub's scope kind takes one target per invocation.
+ // Without -C, a target that lies in a module nested in the tier's module runs in that module's directory,
+ // and the tier's own invocation is left out when no target is left for it.
+ // A whole scope runs the tier's all_targets, split at spaces, in the tier's dir.
+@@ -363,7 +364,7 @@ func watchSkipArgs(names []string) []string {
+ // It does so under explicit targets and under a non-empty narrower scope.
+ // A marked scope makes none, whatever the tier's settings, since only its guard step runs tests.
+ // Neither does a scope with noCode set, bar one of explicit targets.
+-func scopeInvocations(tier gateslot.Tier, request testRequest, sc scope) (invocations []invocation, ignoresTargets bool) {
++func scopeInvocations(cfg gateslot.Config, tier gateslot.Tier, request testRequest, sc scope) (invocations []invocation, ignoresTargets bool) {
+ 	runsWhole := []invocation{{dir: tier.Dir, targets: strings.Fields(tier.AllTargets)}}
+ 	if gateslot.HoldsTargets(tier.Command) {
+ 		for _, dir := range sc.nested[tier.Dir] {
+@@ -382,8 +383,12 @@ func scopeInvocations(tier gateslot.Tier, request testRequest, sc scope) (invoca
+ 		case gateslot.HoldsTargets(tier.Command):
+ 			own, modules = splitNestedTargets(request.root, tier.Dir, sc.nested[tier.Dir], request.targets)
+ 		}
+-		if len(own) > 0 {
+-			invocations = append(invocations, invocation{dir: dir, targets: own, terms: request.terms, partial: len(request.terms) > 0})
++		perInvocation := max(len(own), 1)
++		if scopeKindOf(cfg).oneTargetPerInvocation && gateslot.HoldsTargets(tier.Command) {
++			perInvocation = 1
++		}
++		for targets := range slices.Chunk(own, perInvocation) {
++			invocations = append(invocations, invocation{dir: dir, targets: targets, terms: request.terms, partial: len(request.terms) > 0})
+ 		}
+ 		for _, module := range modules {
+ 			invocations = append(invocations, invocation{dir: module.dir, targets: module.targets})
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index 37d293af2..5e0ba02b4 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -424,6 +424,12 @@ func TestPlanTierRuns(t *testing.T) {
+ 			scope:  scope{form: scopeCard, whole: true, tagTiers: []int{1}},
+ 			want:   []string{"tier0 card dir=. ./..."},
+ 		},
++		{
++			name:    "explicit targets under the dotnet scoper run one invocation per project in every tier",
++			mutate:  dotnet,
++			request: testRequest{tiers: []int{0, 1}, targets: []string{"A/A.csproj", "B/B.csproj"}},
++			want:    []string{"tier0 targets dir=. A/A.csproj | dir=. B/B.csproj", "tier1 targets dir=sub A/A.csproj | dir=sub B/B.csproj"},
++		},
+ 		{
+ 			name:   "a narrowed dotnet share runs one partial invocation per project with its terms",
+ 			mutate: dotnet,
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 183c847db..fe5e6c21d 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -506,7 +506,7 @@ const ReportCutPrefix = "... "
+ // That line opens with ReportCutPrefix.
+ const HiddenLinesMid = " more lines of this failure;"
+ 
+-// ReportOutputLine, indented under a run, opens the output lines no test event carried; it names no failure.
++// ReportOutputLine, indented under a run, opens the output lines kept outside any test; it names no failure.
+ const ReportOutputLine = "its output:"
+ 
+ // ReportOutsideAnyTestSuffix ends the package a failure report names as failed outside any test, before its colon.
+@@ -582,7 +582,7 @@ type FailedTest struct {
+ // FailedTests returns the failed tests the first failure report in log names, each once, in report order.
+ // ok is false unless every failure of the report is a named test of a tier or guard run.
+ // So a build, vet or lint step, a run that names no failed test and a failure outside any test give false.
+-// So do a cause line such as a timeout, output no test event carried, a cut report and a log with no report.
++// So do a cause line such as a timeout, output lines kept outside any test, a cut report and a log with no report.
+ // A budget finding line names no failure and is passed over, so a run that also failed a test still gives that test.
+ func FailedTests(log string) (failed []FailedTest, ok bool) {
+ 	return failedTargets(log, false)
