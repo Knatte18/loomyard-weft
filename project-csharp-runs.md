@@ -19,9 +19,14 @@ Each fault it finds that needs a fix becomes a task of this project.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (2)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Reports read the runs of a hub anchored in a subdirectory**<br>• Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root | [`report-subdirectory-anchor`](design-report-subdirectory-anchor.md) | darn · light |  |  |  | 0m<br>0m | report, shed |
+| T1 | **Reports read the runs of a hub anchored in a subdirectory**<br>• Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root | [`report-subdirectory-anchor`](design-report-subdirectory-anchor.md) | darn · light |  | 1 |  | 0m<br>0m | report, shed |
+
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | `draft` **A gate call naming several .NET test projects runs them all, and a failed tier shows its error line**<br>• dotnet test takes one project, so a gate call naming two fails, and the failure report hides the MSBuild error | [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md) | darn · light | T10 |  |  | 0m<br>0m | dotnet, gate |

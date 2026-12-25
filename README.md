@@ -43,14 +43,14 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid | starting · Seed-IDE | neve |  | 48m<br>0m | reed, workspaces |
+| T2 | **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid | starting · Seed-IDE | neve |  | 49m<br>0m | reed, workspaces |
 
 ### Features (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 54m<br>46m |  |
-| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 37m<br>37m | orch, workspaces |
+| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 38m<br>37m | orch, workspaces |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (3)
 
@@ -77,11 +77,16 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 Real tasks in the sandbox hub cs, then a fix for each fault they show
 
-### Draft (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Reports read the runs of a hub anchored in a subdirectory**<br>• Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root | [`report-subdirectory-anchor`](design-report-subdirectory-anchor.md) | darn · light |  |  |  | 0m<br>0m | report, shed |
+| T1 | **Reports read the runs of a hub anchored in a subdirectory**<br>• Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root | [`report-subdirectory-anchor`](design-report-subdirectory-anchor.md) | darn · light |  | 1 |  | 0m<br>0m | report, shed |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | `draft` **A gate call naming several .NET test projects runs them all, and a failed tier shows its error line**<br>• dotnet test takes one project, so a gate call naming two fails, and the failure report hides the MSBuild error | [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md) | darn · light | T10 |  |  | 0m<br>0m | dotnet, gate |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
