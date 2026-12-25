@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:59:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:59:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## report-subdirectory-anchor
+
+- 12-25 19:59 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-25 19:27 board-write by ly:orch: changed T1 report-subdirectory-anchor: released, status draft → none, because Plain fault from the C# run trial, released under the operator's order to work on alone
+- 12-25 19:27 board-write by ly:orch: created T1 report-subdirectory-anchor (task), because Fault 1 of the C# run trial
 
 ## csharp-farm-trial
 
@@ -63,11 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 19:27 board-write by ly:orch: changed T6 dotnet-gate-several-projects: released, status draft → none, because Plain fault from the C# run trial, released under the operator's order to work on alone
 - 12-25 19:27 board-write by ly:orch: created T6 dotnet-gate-several-projects (task), because Fault 2 of the C# run trial; waits because both change internal/gatecli
-
-## T1 report-subdirectory-anchor
-
-- 12-25 19:27 board-write by ly:orch: changed T1 report-subdirectory-anchor: released, status draft → none, because Plain fault from the C# run trial, released under the operator's order to work on alone
-- 12-25 19:27 board-write by ly:orch: created T1 report-subdirectory-anchor (task), because Fault 1 of the C# run trial
 
 ## T5 septim-six-gates
 
