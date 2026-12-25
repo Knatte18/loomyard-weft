@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto whenever the operator is away, day or night
 
-Rendered 2026-12-25 17:31 UTC; every age below is as of then.
+Rendered 2026-12-25 17:32 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `unattended-nights` · Age 8d · Lane `fast` · Owner `neve`
@@ -10,8 +10,8 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Give a farm machine a gaming mode with its own list of programs**<br>• While a listed program runs, the farm on that machine keeps to chosen CPUs and fewer run slots | [`farm-gaming-mode`](design-farm-gaming-mode.md) | darn |  | 1 |  | 19m<br>19m | farm |
+| T2 | **Give a farm machine a gaming mode with its own list of programs**<br>• While a listed program runs, the farm on that machine keeps to chosen CPUs and fewer run slots | [`farm-gaming-mode`](design-farm-gaming-mode.md) | darn | starting · Worktree-Create | neve |  | 19m<br>19m | farm |
