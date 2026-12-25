@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T07:14:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T07:14:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## auto-mode-names
@@ -512,6 +512,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 07:14 board-write by operator: changed T3 auto-mode-names: depends_on; removed T2 docs-claims-check
 - 12-25 07:02 board-write by operator: changed T3 auto-mode-names: depends_on; removed T1 rewrite-found-bugs
 - 12-25 06:50 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 06:50 board-write by operator: changed T3 auto-mode-names: depends_on; changed T2 docs-claims-check: depends_on; removed T7 repo-rewrite-scribe
