@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:21:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:22:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 land-pull-in-flight-landing
+
+- 12-25 20:22 board-write by ly:triage: changed T9 land-pull-in-flight-landing: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note land-pull-in-flight-landing: a bug becomes a darn task, solid for the data risk in the pull rule; no other listed note shares its packages
+- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## T4 farm-gate-unrestored-local
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T2 farm-nuget-audit-offline
 
 - 12-25 20:21 board-write by ly:triage: changed T2 farm-nuget-audit-offline: handle B4 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-nuget-audit-offline alone in internal/langtable; bug type gives darn
-
-## B1 land-pull-in-flight-landing
-
-- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## T1 batch-gate-lock-file-halt
 
