@@ -1,6 +1,6 @@
 # Start the farm on Windows only when the operator starts it
 
-`farm-explicit-start` · Task · bug, farm · running · Drift-Verify
+`farm-explicit-start` · Task · bug, farm · running · Code-Bouncer
 
 ## Operator decision (2026-12-25)
 
