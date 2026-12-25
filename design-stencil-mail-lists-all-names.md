@@ -2,8 +2,6 @@
 
 `stencil-mail-lists-all-names` · Task · enhancement, loom, stencil · running · Darn-Write
 
-Depends on: [`edit-trailing-space`](design-edit-trailing-space.md)
-
 Imported from [issue #546](https://github.com/Knatte18/loomyard/issues/546).
 
 ## What was seen
