@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:52:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:02:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U3 laptop-join-through-neve
@@ -396,6 +396,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 18:02 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-25 17:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `laptop-join-through-neve`; notes waiting: none; notes gone: none; tasks released: none, because laptop-join-through-neve (U3) is a user note, which is never a task and needs the operator at a terminal, so I set its triage_skip and made no task.
 - 12-25 17:52 settle by ly:AUTONOMY: started the triage agent ly:triage over laptop-join-through-neve, because the note-to-task row gives the module the line's notes
 - 12-25 17:52 board-write by ly:orch: changed T2 farm-gaming-mode: depends_on; removed T1 farm-explicit-start
