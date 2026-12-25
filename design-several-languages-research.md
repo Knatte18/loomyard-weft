@@ -1,6 +1,6 @@
 # Study how one hub can support several languages
 
-`several-languages-research` · Task · research, gate, config, farm
+`several-languages-research` · Task · research, gate, config, farm · starting · Worktree-Create
 
 ## Operator decision (2026-12-25)
 
