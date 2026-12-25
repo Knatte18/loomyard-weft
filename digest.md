@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:56:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:56:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 step-farm-new-cpu-gate-45e14ae7
+
+- 12-25 10:56 board-write by operator: removed U2 step-farm-new-cpu-gate-45e14ae7
+- 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
 
 ## farm-new-cpu-gate-times
 
@@ -33,10 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:28 run-start by ly:DOBBY: started the run's first pass
 - 12-25 10:28 board-write by ly:orch: changed T1 farm-new-cpu-gate-times: released, status draft → none, because The operator asked for this check on 2026-12-25
 - 12-25 10:28 board-write by ly:orch: created T1 farm-new-cpu-gate-times (task), because The operator asked on 2026-12-25 whether the new CPU in Septim gives faster gates
-
-## U2 step-farm-new-cpu-gate-45e14ae7
-
-- 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
 
 ## pattern-code-mismatch
 
