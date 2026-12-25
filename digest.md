@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-25T18:02:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## peer-machines
+
+- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-24 22:21 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+
 ## U3 laptop-join-through-neve
 
 - 12-25 17:52 board-write by ly:triage: changed U3 laptop-join-through-neve: triage_skip, because note laptop-join-through-neve: the user type is never a task, and its steps need the operator and other machines
@@ -315,10 +320,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 22:16 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 22:14 settle by ly:orch: decision add: No reader, reviewer or checker, and no run figures in the change description, because The operator dropped these checks on 2026-12-24, and the orch has the figures by mail
-
-## peer-machines
-
-- 12-24 22:21 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## E2 slack-decision
 
