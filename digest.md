@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:47:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:49:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-unrestored-local
 
+- 12-25 20:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-25 20:47 run-start by ly:DOBBY: started the run's first pass
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: body, brief, depends_on, title, touches; merged T2 farm-nuget-audit-offline into farm-gate-unrestored-local, because Draft offer 59d736028901: the audit fix is one setting in the same area, too small for a run of its own
