@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 07:14 UTC; every age below is as of then.
+Rendered 2026-12-25 07:15 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -57,7 +57,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | starting · Worktree-Create | neve |  | 8h<br>7h | heddle, orch |
+| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | starting · Seed-Child | neve |  | 8h<br>7h | heddle, orch |
 
 ### Operator steps (1)
 
