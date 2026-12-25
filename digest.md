@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:44:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:47:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## U1 septim-memory-test
-
-- 12-25 11:40 board-write by ly:orch: changed U1 septim-memory-test: body, title, because The .NET crash of 2026-12-25 was looked into: the same one happened on the old CPU, so the test is still due
 
 ## farm-pair-watch-limit-decisions
 
+- 12-25 11:47 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-25 11:39 settle by ly:RELAY: relayed ly:orch's answer to question #11603 to ly:farm-pair-watch-limit-decisions:darn, because the orch answered the forward of the question
 - 12-25 11:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 11:39 settle by ly:orch: decision add: One repeat of the after call for gatecli, because The after figure came while a whole finalize gate ran on Septim, and the before figure came alone, so the two do not compare.
@@ -20,6 +17,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:31 run-start by ly:DOBBY: started the run's first pass
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: released, status draft → none, because The operator said yes to both changes on 2026-12-25
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: body, brief, handle F1 → T2, kind note → task, labels, profile none → light, status none → draft, title, touches, because The operator said yes on 2026-12-25 to both changes and to keeping two run slots on Septim
+
+## U1 septim-memory-test
+
+- 12-25 11:40 board-write by ly:orch: changed U1 septim-memory-test: body, title, because The .NET crash of 2026-12-25 was looked into: the same one happened on the old CPU, so the test is still due
 
 ## T1 hubview-port-test-flake
 
@@ -498,13 +499,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 12:05 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-24 12:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-24 12:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 11:47 settle by ly:orch: decision add: This run puts the approved settings into lym rewrite; The rewrite sets right only false claims and lost warnings, because The operator asked on 2026-12-24 whether the sampler can do the tuning directly. It has the prompts and the measurements at hand, and the code is small, so a separate task would only read them again.; The operator said on 2026-12-24 that not every fact has to be kept, and approved this rule. A small fact can be read from the code or found in git; a false claim or a lost warning can lead someone wrong.
-- 12-24 11:46 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## T1 rewrite-block-reviewer
-
-- 12-24 11:47 board-write by ly:orch: removed T1 rewrite-block-reviewer, because Its whole scope moved into the running rewrite-trial-rest as a parent decision, on the operator wish of 2026-12-24
-- 12-24 11:44 board-write by ly:orch: changed T1 rewrite-block-reviewer: body, because The pilot posted its final settings and changed the writer prompt header and scope
 
 ## Events with no entry
 
