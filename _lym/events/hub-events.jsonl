@@ -9935,3 +9935,4 @@
 {"time":"2026-12-25T11:44:21.206414876Z","id":"43d59fc6b2759072","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-25T11:44:21.432181549Z","id":"6038f847b05b5384","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 1 batched events to the orch: d9e77dd590614d00","why":""}
 {"time":"2026-12-25T11:47:26.302100604Z","id":"f9ca6db2eae58346","machine":"neve","actor":"tackler","slug":"farm-pair-watch-limit-decisions","kind":"settle","what":"driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1","why":""}
+{"time":"2026-12-25T11:50:27.281083395Z","id":"3e19e73fd0f6f107","machine":"neve","actor":"arbiter","slug":"farm-pair-watch-limit-decisions","kind":"settle","what":"driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1","why":""}
