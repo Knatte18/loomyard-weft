@@ -358,6 +358,27 @@
       "body": "Imported from [issue #550](https://github.com/Knatte18/loomyard/issues/550).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `/.lym/verify/verify-16.log`.\n\nA run halted `blocked` at `Code-Burler-Fix` with a reason that does not say which failure stopped the gate:\n\n\u003e Code-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip \u003csha\u003e and ran again on the merged tree; full log: \u003cworktree\u003e/.lym/verify/verify-16.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again\n\nThis is abnormal because the reason asks the reader to settle \"that\" without naming it.\nThe only pointer is a log inside the task worktree, so the halt note, which outlives the worktree, records no cause.\nThe `Darn-Write` verify halts of other runs carry the failure lines and a log tail.\n\nWhat to do: put the failure lines of the stopping run, and its way forward, into the `Code-Burler-Fix` halt reason.\n\nProvenance: heddle-launch-la-followup-a3d1c9/loom-halt-3.md\n\n\n## From issue #551\n\nImported from [issue #551](https://github.com/Knatte18/loomyard/issues/551).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `/.lym/verify/verify-6.log`.\n\n## What happened\n\nA run halted `blocked` at `Code-Burler-Fix`, and the halt reason names no failure. The whole reason, with the log path and hash shortened:\n\n```\nCode-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip \u003csha\u003e and ran again on the merged tree; full log: \u003cworktree\u003e/.lym/verify/verify-6.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again\n```\n\n## Why it is abnormal\n\nThe text after \"mends:\" is only the note that the parent branch was merged.\nA reader cannot tell what \"that\" is that must be settled, and the log is gone once the worktree is deleted.\n\nA `Darn-Write` halt of the same run opens with the same merge sentence and names its failure in the next paragraph.\nThe likely cause, not checked in the code, is that the `Code-Burler-Fix` reason keeps only the first paragraph of the gate's detail.\n\n## What to do\n\nPut the gate's failure sentence and way forward into the `Code-Burler-Fix` halt reason, after or in place of the merge sentence.\n\nProvenance: dobby-pass-wave-followup-ac39a7/loom-halt-2.md\n",
       "created": "2026-12-25T18:22:27Z",
       "revised": "2026-12-25T18:22:31Z"
+    },
+    {
+      "id": 3346,
+      "handle": "B3",
+      "slug": "farm-refusal-hides-guard-step",
+      "title": "Farm placement refusal names tier0, not its guard or vet step",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm"
+      ],
+      "issues": [
+        549
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer.",
+      "body": "Imported from [issue #549](https://github.com/Knatte18/loomyard/issues/549).\n\nWhile no farm was connected to the farm listener, the `darn-write` verify gate of `Darn-Write` counted the placement failure as a failed verify attempt.\nIt re-prompted, ran a cold fixer that had nothing to fix, and used all three attempts within minutes.\n\nThe verify output:\n\n\u003e gate test: tier0 waits for a listed peer that can take it: a start of the farm's server over SSH began at \u003ctime\u003e, and no farm has dialled since: a farm is expected to dial the listener soon\n\u003e gate test: the call's host is farm, and no listed peer can take tier0: the peer \u003cpeer\u003e: no farm is connected to the farm listener\n\nThe fixer's reply:\n\n\u003e Nothing fixed: the report lists no code, test or lint failure, and I changed and committed no file.\n\nThe gate then logged `loomshed: verify gate failed` with `attempt=3 exitCode=1 runnerCrash=false memoryPressure=false`.\n\nThis is abnormal because an infrastructure fault is no finding about the change:\nno fixer can mend it, and it spends the gate's attempt budget.\n\nThe same output also says `tier0 is covered by tier1 and not run separately` and `tier1 is carried, so it ran no test`, yet the call fails on placing `tier0`.\nIf the part that needs a host is the vet or guard run of `tier0`, the message should say so;\nif nothing of `tier0` is left to run, the call should need no peer.\n\nWhat to do: classify \"no listed peer can take the tier\" as an infrastructure fault that spends no gate attempt and starts no fixer,\nand wait for or retry the farm while its start is still in progress.\n\nProvenance: heddle-launch-la-followup-a3d1c9/loom-halt-2.md\n",
+      "created": "2026-12-25T18:22:35Z",
+      "revised": "2026-12-25T18:22:35Z"
     }
   ],
   "prime_owner": "neve",
