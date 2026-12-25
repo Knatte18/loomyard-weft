@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:02:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:06:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U3 septim-farm-on-for-t1
 
+- 12-25 17:06 board-write by ly:orch: changed U3 septim-farm-on-for-t1: status none → done, because The operator turned the farm on, and lym gate status shows septim up
 - 12-25 16:43 board-write by ly:triage: changed U3 septim-farm-on-for-t1: triage_skip, because U3 is a user-type note, which lym board entry-types never makes a task, and it waits on the operator acting on Septim
 - 12-25 16:43 board-write by ly:orch: created U3 septim-farm-on-for-t1 (note), because Only the operator turns the farm on, and a run waits for it
 
