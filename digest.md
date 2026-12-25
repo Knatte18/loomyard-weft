@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:27:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:27:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 run-note-default-project
+
+- 12-25 19:27 board-write by ly:orch: changed T4 run-note-default-project: released, status draft → none, because Draft offer 1ad6a3858331: its body records no operator hold and no open task shares its paths
+- 12-25 19:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-25 19:15 board-write by ly:orch: created T4 run-note-default-project (task), because the operator decided on 2026-12-25 that findings go to the right project at once, in all projects
 
 ## T6 dotnet-gate-several-projects
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 19:27 board-write by ly:orch: changed T1 report-subdirectory-anchor: released, status draft → none, because Plain fault from the C# run trial, released under the operator's order to work on alone
 - 12-25 19:27 board-write by ly:orch: created T1 report-subdirectory-anchor (task), because Fault 1 of the C# run trial
-
-## run-note-default-project
-
-- 12-25 19:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 19:15 board-write by ly:orch: created T4 run-note-default-project (task), because the operator decided on 2026-12-25 that findings go to the right project at once, in all projects
 
 ## auto-button-inherit
 
