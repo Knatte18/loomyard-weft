@@ -1,6 +1,6 @@
 # A landing gate that rewrites packages.lock.json halts the run
 
-`batch-gate-lock-file-halt` · Task · bug, landing, dotnet · running · Code-Bouncer
+`batch-gate-lock-file-halt` · Task · bug, landing, dotnet · running · Code-Burler-Review
 
 ## What was seen
 

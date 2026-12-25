@@ -23,17 +23,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A landing gate that rewrites packages.lock.json halts the run**<br>• The batch gate's restore changes tracked lock files, so the worktree cannot go back on its branch | [`batch-gate-lock-file-halt`](design-batch-gate-lock-file-halt.md) | darn · light | Code-Bouncer | neve | `A [1]` | 42m<br>42m | landing, dotnet |
-| T4 | **Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit**<br>• Restore before placing a pinned gate, turn off the workload check and the offline NuGet audit, and list every build error | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) | darn · solid | Darn-Write | neve | `A [1]` | 42m<br>22m | gate, farm, dotnet, process |
+| T1 | **A landing gate that rewrites packages.lock.json halts the run**<br>• The batch gate's restore changes tracked lock files, so the worktree cannot go back on its branch | [`batch-gate-lock-file-halt`](design-batch-gate-lock-file-halt.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 43m<br>42m | landing, dotnet |
+| T4 | **Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit**<br>• Restore before placing a pinned gate, turn off the workload check and the offline NuGet audit, and list every build error | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) | darn · solid | Darn-Write | neve | `A [1]` | 43m<br>23m | gate, farm, dotnet, process |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | T4 |  |  | 34m<br>22m | dotnet, gate |
+| T7 | **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | T4 |  |  | 34m<br>23m | dotnet, gate |
 
 ## Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages; which hosts C# runs should use, and which faults come first | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) |  | 42m<br>42m | farm, dotnet |
+| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages; which hosts C# runs should use, and which faults come first | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) |  | 43m<br>43m | farm, dotnet |
