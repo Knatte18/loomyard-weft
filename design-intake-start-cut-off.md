@@ -1,6 +1,6 @@
 # An intake start cut off midway leaves an idle agent nobody notices
 
-`intake-start-cut-off` · Task · bug, board, shuttle, dobby · running · Preflight
+`intake-start-cut-off` · Task · bug, board, shuttle, dobby · running · Record-Write
 
 ## What was seen (2026-12-25)
 
