@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-explicit-start
 
+- 12-25 17:11 settle by ly:RELAY: closed the user note step-farm-explicit-star-2dd49603, because the run moved on from where its agent asked for the operator's step
 - 12-25 17:06 settle by ly:RELAY: relayed ly:orch's answer to question #11624 to ly:farm-explicit-start:darn, because the orch answered the forward of the question
 - 12-25 16:42 settle by ly:RELAY: handed question #11624 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: turning the farm on at Septim by hand. The board entry farm-explicit-start states, under "Operator decision (2026-12-25)", that "The operator turns the farm on a Windows machine on by hand." The records name no other way to give the verify run a gate host, so settling the gate host another way is a choice for the orch or the operator. The asker waits for a reply once lym gate status shows a farm that takes runs, then hands off. The asker reports the change committed as 3461c36, lints clean and the change description valid, and only the verify run lacks a verdict.
 - 12-25 16:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
