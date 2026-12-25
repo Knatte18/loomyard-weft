@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 18:23 UTC; every age below is as of then.
+Rendered 2026-12-25 18:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | starting · Open-Window | neve |  | 1d<br>2m | farm |
+| T4 | **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | starting · Seed-IDE | neve |  | 1d<br>2m | farm |
 
 ### Operator steps (1)
 
@@ -57,7 +57,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 1m<br>1m | farm |
+| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 2m<br>2m | farm |
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (1)
 
@@ -102,7 +102,7 @@ Owner `neve`
 | B3 |  | **Farm placement refusal names tier0, not its guard or vet step**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) |  | 1m<br>1m | gate, farm |
 | B4 |  | **Gate fails a package on sampled sleep seconds that vary run to run on the same tree** | [`sleep-seconds-noise-fails-gate`](design-sleep-seconds-noise-fails-gate.md) |  | 1m<br>1m | gate |
 | B5 |  | **Weave plan-level verify stop names no failing test and no other cause** | [`weave-verify-stop-no-cause`](design-weave-verify-stop-no-cause.md) |  | 1m<br>1m | weaver |
-| B6 |  | **Farm build mismatch or listener drain fails the gate instead of falling back to another host** | [`farm-build-mismatch-fails-gate`](design-farm-build-mismatch-fails-gate.md) |  | 0m<br>0m | farm, gate |
+| B6 |  | **Farm build mismatch or listener drain fails the gate instead of falling back to another host** | [`farm-build-mismatch-fails-gate`](design-farm-build-mismatch-fails-gate.md) |  | 1m<br>1m | farm, gate |
 | B7 |  | **Gate report does not list the files a cold fixer changed**<br>• The cold fixer started on a farm refusal is fixed by 2952f3fa8. Left: the report names only fixer edits that conflict with card work, so other edits show only in the fixer reply, which can say nothing changed. | [`cold-fixer-edits-unreported`](design-cold-fixer-edits-unreported.md) |  | 0m<br>0m | gate |
 | B8 |  | **Farm gate reports a Go compiler panic on a peer as a failure of the change** | [`farm-compiler-panic-fails-gate`](design-farm-compiler-panic-fails-gate.md) |  | 0m<br>0m | farm, gate |
 
