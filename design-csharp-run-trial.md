@@ -1,6 +1,6 @@
 # Run five real C# tasks in cs from start to landing
 
-`csharp-run-trial` · Task · research, dotnet · running · Darn-Write
+`csharp-run-trial` · Task · research, dotnet · running · Drift-Verify
 
 ## Operator decision (2026-12-25)
 

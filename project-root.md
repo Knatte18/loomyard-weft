@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-25 18:46 UTC; every age below is as of then.
+Rendered 2026-12-25 18:47 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,19 +14,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Changed-stencils mail to the orch lists every stencil name and wastes context** | [`stencil-mail-lists-all-names`](design-stencil-mail-lists-all-names.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 23m<br>21m | loom, stencil |
+| T8 | **Changed-stencils mail to the orch lists every stencil name and wastes context** | [`stencil-mail-lists-all-names`](design-stencil-mail-lists-all-names.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 24m<br>21m | loom, stencil |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) | darn · solid | T4 |  |  | 23m<br>20m | gate, farm |
+| T9 | **Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) | darn · solid | T4 |  |  | 24m<br>21m | gate, farm |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 23m<br>20m | weaver, gate |
+| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 24m<br>21m | weaver, gate |
 
 ## Operator steps (1)
 
@@ -44,4 +44,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Decide what to fix after the five C# runs**<br>• No report reads a run of a hub anchored in a subdirectory, and a gate call over two .NET test projects fails | [`csharp-run-trial-decisions`](design-csharp-run-trial-decisions.md) | T6 |  | 0m<br>0m | dotnet, report, gate |
+| F2 |  | **Decide what to fix after the five C# runs**<br>• No report reads a run of a hub anchored in a subdirectory, and a gate call over two .NET test projects fails | [`csharp-run-trial-decisions`](design-csharp-run-trial-decisions.md) | T6 |  | 1m<br>1m | dotnet, report, gate |
