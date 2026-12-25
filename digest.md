@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T16:41:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T16:42:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-explicit-start
 
+- 12-25 16:42 settle by ly:RELAY: started an answerer for question #11624 from ly:farm-explicit-start:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 16:33 run-start by ly:DOBBY: started the run's first pass
 - 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: released, status draft → none, because Draft offer of unattended-nights: read the entry, no operator hold, and the operator chose the design on 2026-12-25
 - 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: touches, because Name the paths of the Windows setup script and its doc before the release
