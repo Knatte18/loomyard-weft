@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:54:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T15:31:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-watch-limit-decisions
 
+- 12-25 15:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 11:54 settle by ly:RELAY: relayed the answerer's answer to question #11617 to ly:farm-pair-watch-limit-decisions:describe, because the answerer answered within the run's records
 - 12-25 11:54 settle by ly:RELAY: started an answerer for question #11617 from ly:farm-pair-watch-limit-decisions:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-25 11:50 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
@@ -137,23 +138,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:12 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: T7 waits for every other rewrite part anyway and can be released
 - 12-24 22:12 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, run_settings, because The operator, 2026-12-24: T7 waits for every other rewrite part anyway and can be released
 - 12-24 22:11 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account; parts 1 and 2 have landed
-- 12-24 14:57 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because Parts 5 to 8 were stopped and parked by the operator on 2026-12-24, so the table says they have not started
-- 12-24 14:56 board-write by ly:orch: changed T7 repo-rewrite-scribe: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:55 settle by ly:AUTONOMY: offered the draft offer of repo-rewrite-scribe in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:44 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because The doc round comes after every part has landed
-- 12-24 14:43 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, brief, title, because The operator had the rest of the rewrite split into parts on 2026-12-24; this entry keeps the table and the doc round
-- 12-24 14:41 settle by ly:AUTONOMY: offered the draft offer of repo-rewrite-scribe in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:30 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator said on 2026-12-24 that the coordinator must delegate checking and corrections to subagents
-- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of repo-rewrite-scribe in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:10 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: keep track of what is rewritten; the table is the one record
-- 12-24 14:09 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-part-1 takes these eight packages, so the rest leaves them out
-- 12-24 14:09 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because Record in the body that only the operator starts the rewrite (operator, 2026-12-24)
-- 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
-- 12-24 14:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: status none → draft, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
-- 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
-- 12-24 14:07 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, labels, touches, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
-- 12-24 14:06 board-write by ly:orch: created T7 repo-rewrite-scribe (task)
 
 ## docs-claims-check
 
@@ -204,23 +188,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:11 board-write by ly:orch: changed T11 rewrite-part-7: released, status draft → none, because The operator approved the merged parts; depends_on starts each when the part before it on its account has landed
 - 12-24 22:10 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on; changed T11 rewrite-part-7: body, brief, depends_on, parked, title, touches; merged T12 rewrite-part-8 into rewrite-part-7, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 - 12-24 21:44 board-write by ly:orch: changed T11 rewrite-part-7: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-- 12-24 15:05 board-write by ly:orch: changed T11 rewrite-part-7: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
-- 12-24 14:59 board-write by ly:orch: changed T11 rewrite-part-7: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
-- 12-24 14:59 board-write by ly:orch: changed T11 rewrite-part-7: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
-- 12-24 14:56 board-write by ly:orch: changed T11 rewrite-part-7: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:56 board-write by ly:orch: changed T11 rewrite-part-7: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
-- 12-24 14:52 board-write by operator: changed T11 rewrite-part-7: status running · Sampler-Session → draft
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:51 board-write by ly:orch: changed T11 rewrite-part-7: parked, because The operator: stop them and park them, 2026-12-24
-- 12-24 14:48 settle by ly:orch: hold: The operator does not want every part at once; held until an earlier part is through its rounds, because The operator said on 2026-12-24 that not every part may run at once, and this one started although it had been set back to draft
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:44 board-write by ly:orch: changed T11 rewrite-part-7: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
-- 12-24 14:44 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T11 rewrite-part-7: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T11 rewrite-part-7: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T11 rewrite-part-7 (task)
 
 ## rewrite-part-5
 
@@ -233,35 +200,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:11 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator approved the merged parts; depends_on starts each when the part before it on its account has landed
 - 12-24 22:10 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on; changed T9 rewrite-part-5: account, body, brief, depends_on, parked, title, touches; merged T10 rewrite-part-6 into rewrite-part-5, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 - 12-24 21:43 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-- 12-24 15:05 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
-- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
-- 12-24 14:59 board-write by ly:orch: changed T9 rewrite-part-5: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
-- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:56 board-write by ly:orch: changed T9 rewrite-part-5: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
-- 12-24 14:51 board-write by operator: changed T9 rewrite-part-5: status starting · Seed-Child → draft
-- 12-24 14:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:51 board-write by ly:orch: changed T9 rewrite-part-5: parked, because The operator: stop them and park them, 2026-12-24
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:44 board-write by ly:orch: changed T9 rewrite-part-5: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T9 rewrite-part-5: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T9 rewrite-part-5 (task)
 
 ## F1 project-max-runs
 
 - 12-24 22:31 board-write by ly:orch: removed F1 project-max-runs, because The operator approved the removal on 2026-12-24: a project that needs its own limit gets a beam of its own, whose beam.max_runs is that limit.
-- 12-24 14:56 board-write by ly:orch: created F1 project-max-runs (note), because The operator wished for a project with at most two runs on 2026-12-24, and lym has no such limit
 
 ## P2 comment-rewrite
 
 - 12-24 22:29 board-write by ly:orch: changed P2 comment-rewrite: body, brief, because The operator, 2026-12-24: split the doc round in two, one part per account
 - 12-24 22:11 board-write by ly:orch: changed P2 comment-rewrite: brief, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 - 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 14:59 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator set one rewrite run at a time per account, with the orch lifting each park as an account frees up
-- 12-24 14:56 board-write by ly:orch: created P2 comment-rewrite (project), because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
 
 ## rewrite-part-3
 
@@ -270,18 +218,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 22:16 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 22:14 settle by ly:orch: decision add: No reader, reviewer or checker, and no run figures in the change description, because The operator dropped these checks on 2026-12-24, and the orch has the figures by mail
-- 12-24 14:50 settle by ly:orch: hold: Too many agents at once: agents meet a limit, because The operator reports agents stopping on a limit with three parts running beside part 1
-- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T2 rewrite-part-3: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T2 rewrite-part-3 (task)
 
 ## peer-machines
 
 - 12-24 22:21 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-24 14:55 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:41 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 13:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## E2 slack-decision
 
@@ -317,41 +257,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:06 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:42 settle by ly:orch: hold lift, because Part 1's coordinator has ended its work, so account B is free for the next rewrite part
-- 12-24 14:55 settle by ly:orch: hold: The operator wants two rewrite parts at a time; it goes on when part 1 or part 2 has landed, because The operator said on 2026-12-24 that they meant two such runs at once
-- 12-24 14:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:53 settle by ly:orch: hold lift, because My hold stopped its sampler; the overload is over with parts 5 to 8 ended, and it goes on with two leads
-- 12-24 14:51 settle by ly:RELAY: relayed ly:orch's answer to question #11378 to ly:rewrite-part-4:sampler, because the orch answered the forward of the question
-- 12-24 14:50 settle by ly:orch: hold: Too many agents at once: agents meet a limit, because The operator reports agents stopping on a limit with three parts running beside part 1
-- 12-24 14:50 settle by ly:RELAY: handed question #11378 on to ly:orch, because the answerer escalated: The question concerns an account and other runs' load on it, and asks to have a limit lifted, which the entry leaves to the operator ("Usage limits": "start no new agent on that account and mail the orch at once: the operator can lift it"). It needs a view across runs. The entry sets "Leads: six at once" and says "Go down when an agent meets a rate limit", but gives no lower number, and does not say how many leads fit beside the other parts on account 1 (.claude-account1). The sampler proposes two leads at a time, with the stopped blocks run again; it reports 42 of 120 workers stopped with rateLimitType "concurrents", starts no new agent, and areas 07-11 are not started. The orch needs to decide the number of leads for this part and bring the limit to the operator if it is to be lifted.
-- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:50 settle by ly:RELAY: started an answerer for question #11378 from ly:rewrite-part-4:sampler, because an answerer reads the run's records before its question reaches the orch
-- 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T3 rewrite-part-4: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T3 rewrite-part-4 (task)
 
 ## T4 wsl-lan-announce
 
 - 12-24 22:10 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 14:43 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because Part 8 rewrites the comments of lymnet, which this task changes
-- 12-24 14:26 board-write by ly:orch: changed T4 wsl-lan-announce: body, because Records the operator hold of 2026-12-24, so that no draft offer releases the task
-- 12-24 14:26 board-write by ly:orch: changed T4 wsl-lan-announce: status none → draft, because The operator asked on 2026-12-24 to make it a draft so that it does not start
-- 12-24 14:09 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:08 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
-- 12-24 14:07 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
-- 12-24 13:39 board-write by ly:triage: changed T4 wsl-lan-announce: handle E2 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Lone note wsl-lan-announce: an enhancement becomes a darn task (entry-types); solid, as it changes the Windows setup script and what a machine announces on the network
-- 12-24 13:39 board-write by ly:orch: created E2 wsl-lan-announce (note), because The operator asked on 2026-12-24 why Septim cannot announce its name as Neve does
 
 ## rewrite-part-2
 
 - 12-24 22:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:RELAY: relayed ly:orch's answer to question #11386 to ly:rewrite-part-2:sampler, because the orch answered the forward of the question
-- 12-24 14:51 settle by ly:RELAY: handed question #11386 on to ly:orch, because the answerer escalated: The question asks the operator to lift a usage limit on claude-sonnet-5-6 and to say when the run may go on. This needs an account and a step only the operator can take. The records say only "When an agent meets a usage limit, start no new agent on that account and mail the orch at once: the operator can lift it." and "Never go over to an API key. A block that passed its check is not run again." (section "Usage limits" of the decision record and the board entry). They do not say whether or when the limit is lifted. The asker reports that lead short-area-01 ended with the edits of 10 workers uncommitted and unreviewed, 10 workers stopped with no edits, and that the state of leads 02 to 06 is not confirmed. The question names no command, so no operator_step is given.
-- 12-24 14:51 settle by ly:RELAY: started an answerer for question #11386 from ly:rewrite-part-2:sampler, because an answerer reads the run's records before its question reaches the orch
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T1 rewrite-part-2: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T1 rewrite-part-2 (task)
 
 ## pilot-comment-contradictions
 
@@ -361,76 +274,24 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 21:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:48 settle by ly:RELAY: started an answerer for question #11449 from ly:pilot-comment-contradictions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-24 21:46 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:22 board-write by ly:orch: changed T6 pilot-comment-contradictions: released, status draft → none, because Draft offer of the autonomy module, mail 11359: the body holds no operator hold, and depends_on keeps it waiting on rewrite-part-1 as the operator asked
-- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of pilot-comment-contradictions in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:09 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:08 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
-- 12-24 14:07 board-write by ly:orch: changed T6 pilot-comment-contradictions: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
-- 12-24 13:59 board-write by ly:orch: created T6 pilot-comment-contradictions (task), because The list stands only in the scratch folder of rewrite-pilot-2 and is lost when its worktree goes (mail #11346)
 
 ## draft-after-start
 
 - 12-24 21:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-24 21:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-24 21:49 settle by arbiter: circling continue: Code-Bouncer round 1, because F5 is already asked for by the board entry: "In no case does the call answer ok while the run goes on", and a start that has not yet made its worktree may give way to the draft. The second claim at Worktree-Create runs before the worktree exists, so build the second choice of F5: the owner write with a Claim leaves a draft task unwritten and reports it, claimBoardEntry refuses the row naming the release as way forward, and the halted transition at Worktree-Create leaves that draft standing. A draft beam project is still claimed as before.
-- 12-24 14:50 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: released, status draft → none, because triage release of draft-after-start: a bug task with no feature label and no operator hold
-- 12-24 14:50 board-write by ly:triage: changed T13 draft-after-start: handle B1 → T13, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note draft-after-start: a lone bug note becomes a darn task, solid since it is a race between a board write and a run start
-- 12-24 14:49 board-write by ly:orch: created B1 draft-after-start (note), because Seen on 2026-12-24 when four parts of the rewrite were set back to draft and started all the same
 
 ## rewrite-check-layout
 
 - 12-24 21:46 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:29 board-write by ly:orch: changed T5 rewrite-check-layout: body, brief, because The operator said on 2026-12-24 that the coordinator must delegate checking and corrections to subagents
-- 12-24 14:22 board-write by ly:orch: changed T5 rewrite-check-layout: released, status draft → none, because Draft offer of the autonomy module, mail 11359: the body holds no operator hold, and depends_on keeps it waiting on rewrite-part-1 as the operator asked
-- 12-24 14:21 settle by ly:AUTONOMY: offered the draft offer of rewrite-check-layout in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 14:09 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:08 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "jeg er usikker på NÅR jeg skal starte den"; the rewrite waits for their word, and the rest of the queue goes before it
-- 12-24 14:07 board-write by ly:orch: changed T5 rewrite-check-layout: depends_on, because The operator, 2026-12-24: "Vi BURDE startet rewriten i dag, da. Faktisk. Den blir token-tung"; it runs alone, so running work lands first and the rest waits behind it
-- 12-24 13:58 board-write by ly:orch: created T5 rewrite-check-layout (task), because Finding of rewrite-pilot-2 (mail #11345 and #11346): must be fixed before the whole rewrite
 
 ## T12 rewrite-part-8
 
 - 12-24 21:44 board-write by ly:orch: changed T12 rewrite-part-8: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-- 12-24 15:05 board-write by ly:orch: changed T12 rewrite-part-8: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
-- 12-24 14:59 board-write by ly:orch: changed T12 rewrite-part-8: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
-- 12-24 14:59 board-write by ly:orch: changed T12 rewrite-part-8: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
-- 12-24 14:56 board-write by ly:orch: changed T12 rewrite-part-8: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:56 board-write by ly:orch: changed T12 rewrite-part-8: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
-- 12-24 14:52 board-write by operator: changed T12 rewrite-part-8: status running · Sampler-Session → draft
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:51 board-write by ly:orch: changed T12 rewrite-part-8: parked, because The operator: stop them and park them, 2026-12-24
-- 12-24 14:48 settle by ly:orch: hold: The operator does not want every part at once; held until an earlier part is through its rounds, because The operator said on 2026-12-24 that not every part may run at once, and this one started although it had been set back to draft
-- 12-24 14:48 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:44 board-write by ly:orch: changed T12 rewrite-part-8: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
-- 12-24 14:44 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T12 rewrite-part-8: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T12 rewrite-part-8: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T12 rewrite-part-8 (task)
 
 ## T10 rewrite-part-6
 
 - 12-24 21:43 board-write by ly:orch: changed T10 rewrite-part-6: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-- 12-24 15:05 board-write by ly:orch: changed T10 rewrite-part-6: body, because The operator, 2026-12-24: we can live with small errors in the comments, so the full reading of every changed comment goes
-- 12-24 14:59 board-write by ly:orch: changed T10 rewrite-part-6: parked, run_settings, because The operator, 2026-12-24: unpark each part only as an account becomes free, one rewrite run at a time on each account
-- 12-24 14:59 board-write by ly:orch: changed T10 rewrite-part-6: account, parked, because The operator, 2026-12-24: one rewrite run at a time on each account; the park is lifted, and each part waits on the one before it
-- 12-24 14:56 board-write by ly:orch: changed T10 rewrite-part-6: depends_on, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:56 board-write by ly:orch: changed T10 rewrite-part-6: project none → comment-rewrite, because The operator wants the whole rewrite in a project of its own with at most two runs at once, 2026-12-24
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:52 settle by ly:orch: cancel --remove, because The operator: stop and park it, 2026-12-24; it had done no work
-- 12-24 14:52 board-write by operator: changed T10 rewrite-part-6: status running · Sampler-Session → draft
-- 12-24 14:52 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:51 board-write by ly:orch: changed T10 rewrite-part-6: parked, because The operator: stop them and park them, 2026-12-24
-- 12-24 14:47 settle by ly:orch: hold: The operator does not want every part at once; held until an earlier part is through its rounds, because The operator said on 2026-12-24 that not every part may run at once, and this one started although it had been set back to draft
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:44 board-write by ly:orch: changed T10 rewrite-part-6: status none → draft, because The operator does not want every part at once; it is released when an earlier part is through its rounds
-- 12-24 14:43 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: released, status draft → none, because The operator ordered the rest of the rewrite started in parts on 2026-12-24, several at once
-- 12-24 14:43 board-write by ly:orch: changed T10 rewrite-part-6: body, brief, title, touches, because The operator ordered the rest of the rewrite in parts, all on Sonnet, on 2026-12-24
-- 12-24 14:42 board-write by ly:orch: created T10 rewrite-part-6 (task)
 
 ## rewrite-part-1
 
@@ -439,70 +300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-24 21:42 settle by ly:RELAY: started an answerer for question #11432 from ly:rewrite-part-1:sampler, because an answerer reads the run's records before its question reaches the orch
-- 12-24 14:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 14:10 board-write by ly:orch: changed T8 rewrite-part-1: body, because The operator, 2026-12-24: up to six leads, and 50 minutes available now
-- 12-24 14:09 run-start by ly:DOBBY: started the run's first pass
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: released, status draft → none, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: changed T8 rewrite-part-1: body, brief, title, touches, because The operator, 2026-12-24: split the rewrite, test one part now in packages T3 does not touch, and start none of the other tasks
-- 12-24 14:09 board-write by ly:orch: created T8 rewrite-part-1 (task)
-
-## peer-join-once
-
-- 12-24 14:27 settle by ly:RELAY: dropped the run-watch item of peer-join-once, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-24 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-24 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-24 14:27 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F2: accept the gap and keep the code. A join on a WSL machine awaiting its Windows script that names an unlinked machine records nothing and asks no yes, so the operator still approves once, after the script; the rule that no exchange widens a role forbids recording the bare name. No fixer work is left, no BLOCKING finding is open and the gate is green.
-- 12-24 14:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 13:35 run-start by ly:DOBBY: started the run's first pass
-- 12-24 13:35 board-write by ly:orch: changed T2 peer-join-once: released, status draft → none, because The operator ordered the release in chat on 2026-12-24; no open task shares its paths
-- 12-24 13:33 board-write by ly:triage: changed T2 peer-join-once: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: note peer-join-once, a bug note alone in its group, becomes a darn task; profile solid for several fixes across the join, the setup script and the farm window
-- 12-24 13:33 board-write by ly:orch: created B1 peer-join-once (note), because Seen while joining Septim on 2026-12-24; the operator objected to linking by hand again
-
-## raw-push-way-forward
-
-- 12-24 14:00 run-start by ly:DOBBY: started the run's first pass
-
-## rewrite-pilot-2
-
-- 12-24 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 13:28 run-start by ly:DOBBY: started the run's first pass
-- 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: released, status draft → none, because The operator said yes to starting the pilot on 2026-12-24; production lym eee484f0c holds 37802ef94, and no open task shares its paths
-- 12-24 13:28 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator lifted the park and said yes to starting the pilot on 2026-12-24
-- 12-24 13:19 board-write by ly:orch: changed T1 rewrite-pilot-2: parked, because The operator wrote in chat on 2026-12-24: T1: Parker
-- 12-24 13:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-24 13:02 board-write by ly:orch: changed T1 rewrite-pilot-2: body, brief, title, touches, because The operator asked on 2026-12-24 for a larger second pilot, big enough to need Sonnet and to run parallel workers, before the whole rewrite
-- 12-24 13:02 board-write by ly:orch: created T1 rewrite-pilot-2 (task)
-
-## gate-no-go-package
-
-- 12-24 13:36 run-start by ly:DOBBY: started the run's first pass
-
-## U2 farm-peer-join
-
-- 12-24 13:36 board-write by operator: removed U2 farm-peer-join
-- 12-24 13:33 board-write by ly:orch: changed U2 farm-peer-join: status none → done, because Both machines have joined, and a tier0 gate call ran on farm:septim with 47 passed
-- 12-24 13:22 board-write by ly:triage: changed U2 farm-peer-join: triage_skip, because farm-peer-join is type user, never a task, and its work is manual operator steps on two machines
-- 12-24 13:22 board-write by ly:orch: created U2 farm-peer-join (note), because The deploy of eee484f0c made the step possible, and the farm is down until both machines have joined
-
-## rust-preset-skills
-
-- 12-24 13:27 run-start by ly:DOBBY: started the run's first pass
-
-## farm-hub-one-switch
-
-- 12-24 13:21 settle by ly:RELAY: dropped the run-watch item of farm-hub-one-switch, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-24 13:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-24 13:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-24 13:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F2: the dropped assertion in TestJoinedMachinesLinkAndNoOtherDoes stands without a Loosened-Check trailer. D12 retires the hub's peer list, so no behaviour is left for it to hold. No fixer work, no open BLOCKING finding, live gate not red.
-- 12-24 12:35 run-start by ly:DOBBY: started the run's first pass
-
-## rewrite-trial-rest
-
-- 12-24 12:05 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-24 12:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 12:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
@@ -549,25 +346,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 21:41 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-24 21:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-24 21:40 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:55 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-24 14:50 settle by ly:triage: the triage agent settled its line: tasks made: `draft-after-start` (`draft-after-start`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `draft-after-start`, because Made the lone bug note B1 a darn task of profile solid (a race between a board write and a run start) and released it with no waits. The running rewrite-part tasks may edit comments in the same packages, but they were released before this line, so no wait on them was set.
-- 12-24 14:50 settle by ly:AUTONOMY: started the triage agent ly:triage over draft-after-start, because the note-to-task row gives the module the line's notes
-- 12-24 14:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-24 14:31 board-write by operator: changed T4 wsl-lan-announce: depends_on; changed T7 repo-rewrite-scribe: depends_on; removed T3 raw-push-way-forward; removed T2 peer-join-once
-- 12-24 14:22 board-write by operator: changed T6 pilot-comment-contradictions: depends_on; removed T1 rewrite-pilot-2
-- 12-24 14:22 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-24 14:21 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-24 14:00 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T32 rust-preset-skills; removed T9 gate-no-go-package
-- 12-24 13:51 board-write by ly:orch: changed P1 peer-machines: status none → none; changed T4 wsl-lan-announce: released, status draft → none, because Draft offer 83c2ce3a6c1d (mail #11342): the one draft member wsl-lan-announce holds no operator hold, no wait on a machine and no feature label; it already waits on peer-join-once, the only task it overlaps
-- 12-24 13:40 settle by ly:triage: the triage agent settled its line: tasks made: `wsl-lan-announce` (`wsl-lan-announce`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made wsl-lan-announce a draft darn task with profile solid (now T4), keeping its wait on peer-join-once. Left it a draft because it stays in project peer-machines, which the release rules of `lym beam triage-rules` leave to the draft offer.
-- 12-24 13:39 settle by ly:AUTONOMY: started the triage agent ly:triage over wsl-lan-announce, because the note-to-task row gives the module the line's notes
-- 12-24 13:37 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-24 13:33 settle by ly:triage: the triage agent settled its line: tasks made: `peer-join-once` (`peer-join-once`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made peer-join-once a draft darn task with profile solid, a lone bug note with several fixes. Left it a draft with no depends_on set, since it stays in the open project peer-machines, whose draft offer releases it.
-- 12-24 13:33 settle by ly:AUTONOMY: started the triage agent ly:triage over peer-join-once, because the note-to-task row gives the module the line's notes
-- 12-24 13:27 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T9 gate-no-go-package: depends_on; removed T31 farm-hub-one-switch
-- 12-24 13:23 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-peer-join`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note, farm-peer-join, is type user, which is never a task, and its work is manual operator steps on two machines, so I set a triage_skip on it and made no task.
-- 12-24 13:22 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-peer-join, because the note-to-task row gives the module the line's notes
-- 12-24 12:36 board-write by operator: changed T32 rust-preset-skills: depends_on; changed T31 farm-hub-one-switch: depends_on; removed T30 peer-lan-and-relay
-- 12-24 12:22 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-24 12:08 board-write by operator: removed T2 rewrite-trial-rest; removed U2 approve-rewrite-long
 
