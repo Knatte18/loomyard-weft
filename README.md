@@ -55,7 +55,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light |  |  |  | 10m<br>10m | testkit |
+| T1 | `draft` **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light |  |  |  | 11m<br>10m | testkit |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
@@ -79,6 +79,6 @@ Owner `neve`
 
 ### Features (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on run slots, a test race and gatecli time from the gate report**<br>• Two run slots on Septim, the race in TestUntilStop_EnvelopeCurrency, and which change shortens internal/gatecli | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) |  | 0m<br>0m |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide on run slots, a test race and gatecli time from the gate report**<br>• Two run slots on Septim, the race in TestUntilStop_EnvelopeCurrency, and which change shortens internal/gatecli | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | T3 |  | 0m<br>0m |  |

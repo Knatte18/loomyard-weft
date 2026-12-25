@@ -24,6 +24,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## Features (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on run slots, a test race and gatecli time from the gate report**<br>• Two run slots on Septim, the race in TestUntilStop_EnvelopeCurrency, and which change shortens internal/gatecli | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) |  | 0m<br>0m |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide on run slots, a test race and gatecli time from the gate report**<br>• Two run slots on Septim, the race in TestUntilStop_EnvelopeCurrency, and which change shortens internal/gatecli | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | T3 |  | 0m<br>0m |  |

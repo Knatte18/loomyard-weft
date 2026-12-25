@@ -2,6 +2,8 @@
 
 `farm-pair-watch-limit-decisions` · Note · feature
 
+Depends on: [`farm-pair-watch-limit`](design-farm-pair-watch-limit.md)
+
 The report `docs/research/farm-new-cpu-gate-times.md` has three findings that ask for a decision.
 
 1. **Keep two run slots on Septim?**
