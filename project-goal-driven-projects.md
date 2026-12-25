@@ -1,6 +1,6 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-25 19:54 UTC; every age below is as of then.
+Rendered 2026-12-25 19:55 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 1h · Owner `neve`
