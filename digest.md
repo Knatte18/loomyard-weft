@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:40:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:40:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-memory-test
+
+- 12-25 11:40 board-write by ly:orch: changed U1 septim-memory-test: body, title, because The .NET crash of 2026-12-25 was looked into: the same one happened on the old CPU, so the test is still due
 
 ## farm-pair-watch-limit-decisions
 
