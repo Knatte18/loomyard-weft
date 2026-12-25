@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:25:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:25:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 weave-batch-gate-parent-merge
 
+- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: released, status draft → none, because triage release of the weaver bundle
 - 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: depends_on, because the listed waits of weave-batch-gate-parent-merge on the tasks from the gate notes, now one bundle
 - 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: body, handle E4 → T10, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B5 weave-verify-stop-no-cause into weave-batch-gate-parent-merge, because triage bundle of the two weaver notes, whose fixes share weaverengine: darn solid
 
