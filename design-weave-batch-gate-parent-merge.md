@@ -1,16 +1,27 @@
-# Weave halts for a manual parent merge when the branch lacks a cost baseline's commit
+# Weave stops: merge the parent for a missing cost baseline, and name the failed verify step
 
-`weave-batch-gate-parent-merge` · Note · enhancement, weaver, gate
+`weave-batch-gate-parent-merge` · Task · enhancement, bug, weaver, gate · draft
 
-Imported from [issue #545](https://github.com/Knatte18/loomyard/issues/545).
+Two faults in how Weave stops on a failed gate or verify.
 
-**What happened.** A run halted `blocked` at Weave because its branch lacked the commit on the parent branch that set a package's test cost baseline. The stop asked for a parent merge by hand, and a second attempt stopped on the same thing:
+## Manual parent merge when the branch lacks a cost baseline's commit (issue #545)
+
+A run halted `blocked` at Weave twice because its branch lacked the parent commit that set a package's test cost baseline:
 
 > batch [name] stopped: run `lym fabric merge-in main` in the [task] worktree (HEAD still lacks [commit], which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card [card]`
 > way forward: fix what the stop names, then re-step the Weave row
 
-**Why it is abnormal.** The gate judges a card against a baseline set by a commit the branch does not have, and the run waits on an operator for a step lym can name exactly. The landing gate already merges the parent branch itself.
+The run waits on an operator for a step lym can name exactly, and the landing gate already merges the parent branch itself.
+Either merge the parent branch in Weave when a budget finding says the branch lacks the baseline's landing
+(escalating only on a conflict), or judge the card against the baseline of the branch's own history.
 
-**What to do.** Either merge the parent branch in Weave when a budget finding says the branch lacks the baseline's landing (escalating only on a conflict), or judge the card against the baseline of the branch's own history.
+## Plan-level verify stop names no cause (issue #543)
 
-Provenance: test-cut-shed/loom-halt.md, test-cut-shed/loom-halt-2.md
+A run halted `blocked` at Weave twice, after 2 and later 3 verify fixers:
+
+> the plan-level verify stopped: every verify fixer is spent (3 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test.
+> way forward: fix what the stop names, then re-step the Weave row
+
+When the verify exits non-zero with no failing test, put the failing step
+(budget finding, vet, lint, build, host refusal) or the log tail into the stop reason.
+Start no fixer for a failure that no source edit can fix.
