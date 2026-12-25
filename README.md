@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 08:23 UTC; every age below is as of then.
+Rendered 2026-12-25 10:27 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 5d 11h left, until Dec 30 19:48 UTC; `B [2]` 3d 1h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 5d 9h left, until Dec 30 19:48 UTC; `B [2]` 2d 23h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -31,17 +31,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 18h<br>10h | farm |
+| T4 | `draft` **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid |  |  |  | 20h<br>12h | farm |
 
 ## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (0)
 
-[`comment-rewrite`](design-comment-rewrite.md) · Age 17h · Owner `neve`
+[`comment-rewrite`](design-comment-rewrite.md) · Age 19h · Owner `neve`
 
 Six comment parts and two doc parts; one run at a time on each account
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
-`unattended-nights` · Age 7d · Lane `fast` · Owner `neve`
+`unattended-nights` · Age 8d · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour
 
