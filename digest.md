@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:21:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:21:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-nuget-audit-offline
+
+- 12-25 20:21 board-write by ly:triage: changed T2 farm-nuget-audit-offline: handle B4 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-nuget-audit-offline alone in internal/langtable; bug type gives darn
 
 ## B1 land-pull-in-flight-landing
 
