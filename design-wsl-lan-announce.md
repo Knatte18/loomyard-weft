@@ -1,6 +1,6 @@
 # Find a Windows farm machine by name on the local network
 
-`wsl-lan-announce` · Task · enhancement, farm · running · Darn-Write
+`wsl-lan-announce` · Task · enhancement, farm · running · Drift-Verify
 
 ## Operator decision (2026-12-24)
 
