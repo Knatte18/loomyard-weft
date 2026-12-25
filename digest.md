@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:24:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:24:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 land-pull-in-flight-landing
@@ -598,6 +598,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 20:24 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-25 20:24 board-write by operator: changed T3 run-fault-trial: depends_on; changed T6 dotnet-gate-several-projects: depends_on; changed F5 csharp-farm-trial-decisions: depends_on; removed T10 weave-batch-gate-parent-merge; removed T7 csharp-farm-trial
 - 12-25 20:22 settle by ly:triage: the triage agent settled its line: tasks made: `land-pull-in-flight-landing` (`land-pull-in-flight-landing`), `tackler-empty-trace-markers` (`tackler-empty-trace-markers`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made B1 a darn task of profile solid and B4 one of profile light, not bundled since their packages differ; both stay drafts with no depends_on set, because the triage rules leave a task in project unattended-nights to the draft offer.
 - 12-25 20:21 settle by ly:AUTONOMY: started the triage agent ly:triage over land-pull-in-flight-landing, tackler-empty-trace-markers, because the note-to-task row gives the module the line's notes
