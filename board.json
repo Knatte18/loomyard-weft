@@ -326,7 +326,8 @@
       "body": "On Neve, whenever it suits:\n\n1. Say so to the orch, which opens the hub view in the browser, or run `lym view open` in the prime.\n2. Click through every layout: Runs, Board, Costs and Inbox.\n3. Tell the orch what is wrong, what is missing and what is in the way, in any words and any order.\n\nThe orch writes the tasks from that, and closes this note.\n",
       "created": "2026-12-25T17:51:40Z",
       "revised": "2026-12-25T17:51:40Z",
-      "project": "hub-view-daily-use"
+      "project": "hub-view-daily-use",
+      "triage_skip": "triage agent 2026-12-25: a user note, never a task; the operator clicks through the hub view and tells the orch what to fix"
     },
     {
       "id": 3341,
