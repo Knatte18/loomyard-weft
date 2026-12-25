@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:06:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:08:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-explicit-start
@@ -333,6 +333,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 17:08 settle by ly:RELAY: dropped ly:farm-explicit-start:darn's reply #11629, because its forward has no entry in the relay record
 - 12-25 16:44 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-farm-on-for-t1`; notes waiting: none; notes gone: none; tasks released: none, because U3 is a user-type note, which is never a task, and it is a step only the operator can take on Septim, so I set a triage_skip on it and made no task.
 - 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-farm-on-for-t1, because the note-to-task row gives the module the line's notes
 - 12-25 16:43 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-explicit-star-2dd49603`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note has type user, which never becomes a task, and it records a manual operator step for run farm-explicit-start, so I set a triage_skip on it and made no task.
