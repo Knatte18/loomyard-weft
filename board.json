@@ -351,7 +351,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #554](https://github.com/Knatte18/loomyard/issues/554).\n\n## What happened\n\nA code review fixer reported:\n\n\u003e Edit dropped the trailing space of a `new_string` that ended in one, such as `for ` or `:= range `, and joined it to the next token.\n\u003e This broke the deliberate red-check break twice, once as a build failure on the farm and once as a leftover diff after the restore.\n\u003e An `old_string` and `new_string` that end on the following token avoid it.\n\n## Why it is abnormal\n\nThe file gets text the agent did not send, and the edit reports success.\nThe behavior is that of the agent harness's Edit tool, not of lym code.\nIt reaches lym agents because lym requires them to change files with Edit or Write.\n\n## What to do\n\nConsider one line in the file-editing directive: end an Edit's `old_string` and `new_string` on a non-space token.\n\nProvenance: cut-gatecli-tests/burler-code-r1.md\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Drift-Await",
       "created": "2026-12-25T18:22:23Z",
       "revised": "2026-12-25T18:24:47Z",
       "released": "2026-12-25T18:25:08Z",
