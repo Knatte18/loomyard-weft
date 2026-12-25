@@ -7,8 +7,10 @@ The Windows setup script registered two scheduled tasks that started a stopped W
 On a machine that runs tier runs, the script now registers no scheduled task.
 It writes `%ProgramFiles%\lym-farm\farm.ps1` and makes the desktop shortcut `Farm on-off`, which runs it as administrator.
 
-- With the farm off, the shortcut opens the farm window, which starts WSL,
-  and points the SSH port and the discovery port at WSL.
+- With the farm off, the shortcut starts WSL, points the SSH port and the discovery port at it,
+  and then opens the farm window, which keeps WSL running.
+  It waits up to 30 seconds each for WSL's address and the host's tailnet address,
+  since neither may be there right after a start of Windows.
   It hands WSL the tailnet status each minute while that window is open.
 - With the farm on, the shortcut asks and then runs `wsl --shutdown`.
 
@@ -28,6 +30,8 @@ The messages and `docs/gate-farm.md` that told the operator to run the logon tas
 - `wsl.exe` has no option to run a command only in a distribution that already runs.
   The feed checks right before its call, so a stop in the instant between the two could still start WSL once.
   Turning the farm off through the shortcut ends the feed first.
+- The farm window opens only when both ports are set, so an open window means a farm that can be reached.
+  After a failed step the shortcut's own window stays with the error, and the next double-click tries the start again.
 - The firewall rule of the SSH port keeps its old name, `lym farm logon <port>`,
   so the rule of an earlier port is still found and removed.
 - The setup script turns the farm on once itself, since it needs WSL running and the operator has just started it.
@@ -39,7 +43,8 @@ None of the PowerShell or batch code has run on Windows; the tests check the ren
 On a farm machine, run `lym peer start` in the distribution and then the new Windows script, and check that:
 
 - both scheduled tasks are gone, and WSL stays stopped after a logon and for some minutes after `wsl --shutdown`;
-- the shortcut asks for administrator rights, turns the farm on, and on a second run turns it off;
+- the shortcut asks for administrator rights, turns the farm on, also within a minute of a start of Windows,
+  and on a second run turns it off;
 - closing the farm window with its X ends the feed and stops the farm.
 
 A shortcut already named `Farm on-off` on the desktop is replaced.
