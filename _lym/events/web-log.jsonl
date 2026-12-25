@@ -333,3 +333,4 @@
 {"time":"2026-12-24T09:56:53.834204232Z","id":"6a261fef882e77d4","machine":"neve","actor":"ly:orch","kind":"web-fetch","what":"https://code.claude.com/docs/en/remote-control","why":"","session":"031e203a-0dc9-4ced-b320-9336b5b94a31"}
 {"time":"2026-12-24T09:57:00.51389711Z","id":"be580894e15a909a","machine":"neve","actor":"ly:orch","kind":"web-fetch","what":"https://code.claude.com/docs/en/env-vars","why":"","session":"031e203a-0dc9-4ced-b320-9336b5b94a31"}
 {"time":"2026-12-25T18:26:07.034661162Z","id":"f7f2b777140f40a1","machine":"neve","actor":"ly:orch","kind":"web-fetch","what":"https://code.claude.com/docs/en/goal","why":"","session":"031e203a-0dc9-4ced-b320-9336b5b94a31"}
+{"time":"2026-12-25T18:26:07.620198054Z","id":"28b3303e225ff854","machine":"neve","actor":"ly:orch","kind":"web-fetch","what":"https://code.claude.com/docs/en/workflows","why":"","session":"031e203a-0dc9-4ced-b320-9336b5b94a31"}
