@@ -1,0 +1,16 @@
+{
+  "slug": "rewrite-found-bugs",
+  "handle": "T1",
+  "title": "Fix four small faults the comment rewrite turned up",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f3b1ea605aeb4fbd7f0dffd55c118468e0b88572",
+  "landing_time": "2026-12-25T07:01:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
