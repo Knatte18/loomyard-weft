@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Burler-Fix",
+    "history_length": 10,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-25T12:47:26.702542094+01:00",
+  "deadline": "2026-12-25T13:17:26.702542094+01:00",
+  "strand_guid": "ccebf05d8041b8a50b4e874b77eb80ca",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-watch-limit-decisions/_lym/shed/farm-pair-watch-limit-decisions/drive-reports/drive-envelope-20261225-124705-ebeb.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-watch-limit-decisions/_lym/shed/farm-pair-watch-limit-decisions/drive-reports/drive-report-20261225-124726-0347.md",
+  "snapshot": {
+    "head": "435f9590656c8ae62c2419342496a9201fb237ca",
+    "branch": "farm-pair-watch-limit-decisions",
+    "dirty": {}
+  }
+}

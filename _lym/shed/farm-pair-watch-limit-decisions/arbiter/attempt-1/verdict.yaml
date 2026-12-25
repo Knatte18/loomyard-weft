@@ -1,0 +1,30 @@
+verdict: resume
+reason: |-
+  The stop's cause is gone: the farm on septim takes runs again.
+  Code-Burler-Fix round 1's gate ran no tier1 test, because the connection to septim was lost before the run started (.lym/verify/verify-3.log, "broken pipe").
+  No test judged the code, so nothing in the code, the plan or the scope has to change.
+  The tackler handed back while septim was away. Checked since:
+  - `lym peer list` showed septim linked again at 12:47:51, with runs there possible.
+  - `lym gate status` showed no farm until 12:50:04, and showed the farm up with septim and 2 slots at 12:50:12 and again at 12:50:14, not draining, with no holder and no queue.
+  No one ran a repair step from this session; the link came back by itself, which is the tackler's option 2.
+  Its option 1 names the wrong command: `lym peer list` gives `lym peer join --farm-for septim` as the step that lets this machine run septim's tier runs, not the reverse.
+  Its option 3, a change of the hub's gate placement, is not needed.
+  The accepted review is kept and its two findings, F1 and F2, are fixed in commit 435f95906, so the row's next session has only to confirm them and pass its gate.
+  No decision is recorded: a re-launch needs none, and the task's scope closed when its first Code-Review round started.
+  Why septim dropped is not known. If the link drops again, the gate stops the same way.
+verbs:
+  - |-
+    lym gate status
+  - |-
+    lym peer list
+  - |-
+    lym board get '{"slug":"farm-pair-watch-limit-decisions"}'
+  - |-
+    lym loom call-rules
+  - |-
+    lym config beam --resolved
+  - |-
+    lym config gate --resolved
+  - |-
+    lym loom output-paths
+goto: Code-Burler-Fix

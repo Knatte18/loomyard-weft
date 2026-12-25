@@ -1,0 +1,14 @@
+{
+  "session_id": "5a14f351-1db9-454c-8766-6cf8dcfe21bb",
+  "row": "Code-Burler-Fix",
+  "role": "tackler",
+  "model": "claude-haiku-5-5",
+  "engine": "claude",
+  "input_tokens": 12,
+  "cache_write_tokens": 34173,
+  "cache_read_tokens": 127700,
+  "output_tokens": 3498,
+  "cost_usd": 0.007298825000000001,
+  "started": "2026-12-25T11:47:05Z",
+  "ended": "2026-12-25T11:47:25Z"
+}
