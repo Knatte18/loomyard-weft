@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:51:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:51:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P4 test-cut
+
+- 12-25 17:51 board-write by ly:orch: removed P4 test-cut, because operator 2026-12-25: remove finished projects; no member is open and every planned part has landed
 
 ## U2 hub-view-walkthrough
 
