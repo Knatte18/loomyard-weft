@@ -1,13 +1,13 @@
 # Work a project towards a goal, driven by its beam's orch
 
-`project-goal` · Task · feature, orch, workspaces, board · draft
+`project-goal` · Note · feature · draft
 
 Depends on: [`goal-driven-research`](design-goal-driven-research.md)
 
 ## Operator decision (2026-12-25)
 
-This stays a draft until the operator says it starts.
-No offer or empty queue releases it.
+This is a note: the operator plans it with the orch once the study is in, and much is still to be found out.
+It becomes tasks only on their word.
 
 The operator settled these points of the design:
 
