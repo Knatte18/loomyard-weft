@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 11:15 UTC; every age below is as of then.
+Rendered 2026-12-25 11:25 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,19 +49,19 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Run the pair of gates on Septim again and find what holds gatecli up**<br>• Three pairs at 32 threads after the file-watch limit was raised, and where internal/gatecli spends its 38 s | [`farm-pair-watch-limit`](design-farm-pair-watch-limit.md) | darn · research | Darn-Write | neve |  | 21m<br>1m | farm, gate |
+| T3 | **Run the pair of gates on Septim again and find what holds gatecli up**<br>• Three pairs at 32 threads after the file-watch limit was raised, and where internal/gatecli spends its 38 s | [`farm-pair-watch-limit`](design-farm-pair-watch-limit.md) | darn · research | Darn-Write | neve | `A [1]` | 31m<br>11m | farm, gate |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light |  |  |  | 0m<br>0m | testkit |
+| T1 | `draft` **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light |  |  |  | 10m<br>10m | testkit |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
 [`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (2)
+## [P0 Root: entries under no project](project-root.md) (3)
 
 Owner `neve`
 
@@ -76,3 +76,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>1d | codex, shuttle |
+
+### Features (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide on run slots, a test race and gatecli time from the gate report**<br>• Two run slots on Septim, the race in TestUntilStop_EnvelopeCurrency, and which change shortens internal/gatecli | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) |  | 0m<br>0m |  |
