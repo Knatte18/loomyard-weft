@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:34:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:34:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gaming-mode
 
+- 12-25 17:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 17:34 settle by ly:RELAY: batched the held-turn notice #11638 of ly:farm-gaming-mode:darn, because an answerer works on its question #11637
 - 12-25 17:34 settle by ly:RELAY: started an answerer for question #11637 from ly:farm-gaming-mode:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 17:32 run-start by ly:DOBBY: started the run's first pass
