@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T16:33:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T16:33:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 farm-explicit-start
+
+- 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: touches, because Name the paths of the Windows setup script and its doc before the release
+- 12-25 16:21 board-write by ly:orch: changed T1 farm-explicit-start: body, because The operator chose one script that turns WSL and the farm on and off, now in place on Septim by hand
+- 12-25 16:16 board-write by ly:orch: created T1 farm-explicit-start (task), because The operator wants to start the farm on Septim by hand only
 
 ## unattended-nights
 
 - 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-25 11:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T1 farm-explicit-start
-
-- 12-25 16:21 board-write by ly:orch: changed T1 farm-explicit-start: body, because The operator chose one script that turns WSL and the farm on and off, now in place on Septim by hand
-- 12-25 16:16 board-write by ly:orch: created T1 farm-explicit-start (task), because The operator wants to start the farm on Septim by hand only
 
 ## U2 septim-start-farm
 
