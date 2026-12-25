@@ -327,7 +327,7 @@
       "isolated": false,
       "brief": "dotnet test takes one project, so a gate call naming two fails, and the failure report hides the MSBuild error",
       "body": "## What was seen\n\nFrom `docs/research/csharp-run-trial.md`, fault 2: a reviewer called `lym gate test --tier 0 --tier 1` with two .NET test projects.\ntier1 exited 1 with \"no failing test or error line was read from its output\",\nwhile the log held `MSB1008: Only one project can be specified`.\n\n- Explicit targets go into one invocation for every language (`internal/gatecli/tiers.go`),\n  but `dotnet test` takes one project.\n  The computed scopes of a .NET hub already make one invocation per project.\n- The MSBuild line never reaches the failure report:\n  `vstestCounter.Unparsed` returns nil (`internal/gatecli/counters.go`),\n  and `tierFailedRun` falls back to the log's last error line only for a run on the farm (`internal/gatecli/failurereport.go`).\n\n## What to change\n\n- A gate call naming several .NET test projects runs each of them, the way the computed scopes do, and reports them as one result.\n- A tier run that fails before any test runs shows the error line of its log, on this machine as on the farm, whatever the language.\n- Set the `status` and `outcome` of `docs/research/csharp-run-trial.md` to what then holds:\n  its fault 1 is the task `report-subdirectory-anchor`.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-25T19:27:26Z",
       "revised": "2026-12-25T19:27:26Z",
       "released": "2026-12-25T19:27:32Z",
