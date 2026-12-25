@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:52:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:52:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## goal-driven-projects
+
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## unattended-nights
 
@@ -37,10 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 18:41 board-write by ly:orch: changed T2 auto-button-inherit: body, project none → goal-driven-projects, because the operator lets all but the study stand until tomorrow
 - 12-25 18:38 board-write by ly:orch: created T2 auto-button-inherit (task), because the operator decided on 2026-12-25 that every orch has the auto button with off, on and inherit
-
-## P2 goal-driven-projects
-
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## stencil-mail-lists-all-names
 
