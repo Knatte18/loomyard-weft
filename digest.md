@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-25T17:32:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## farm-gaming-mode
+
+- 12-25 17:32 run-start by ly:DOBBY: started the run's first pass
+- 12-25 17:12 board-write by ly:orch: changed T2 farm-gaming-mode: released, status draft → none, because The operator said on 2026-12-25 that we do it, as one general list
+- 12-25 17:12 board-write by ly:orch: created T2 farm-gaming-mode (task), because The operator chose a gaming mode with one general list per machine, on 2026-12-25
+
 ## farm-explicit-start
 
 - 12-25 17:32 landing by ly:DOBBY: farm-explicit-start: landed as b1dd2acffeda
@@ -21,11 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: touches, because Name the paths of the Windows setup script and its doc before the release
 - 12-25 16:21 board-write by ly:orch: changed T1 farm-explicit-start: body, because The operator chose one script that turns WSL and the farm on and off, now in place on Septim by hand
 - 12-25 16:16 board-write by ly:orch: created T1 farm-explicit-start (task), because The operator wants to start the farm on Septim by hand only
-
-## T2 farm-gaming-mode
-
-- 12-25 17:12 board-write by ly:orch: changed T2 farm-gaming-mode: released, status draft → none, because The operator said on 2026-12-25 that we do it, as one general list
-- 12-25 17:12 board-write by ly:orch: created T2 farm-gaming-mode (task), because The operator chose a gaming mode with one general list per machine, on 2026-12-25
 
 ## U3 septim-farm-on-for-t1
 
