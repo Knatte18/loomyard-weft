@@ -472,6 +472,26 @@
       "body": "Imported from [issue #543](https://github.com/Knatte18/loomyard/issues/543).\n\n**What happened.** A run halted `blocked` at Weave twice with a plan-level verify stop that names no failure: first after 2 verify fixers, later after 3.\n\n\u003e the plan-level verify stopped: every verify fixer is spent (3 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test.\n\u003e way forward: fix what the stop names, then re-step the Weave row\n\n**Why it is abnormal.** The verify fails, yet the stop gives no cause, only a log path, and its way forward says to fix what the stop names when it names nothing. Fixers were spent on a failure with no named target.\n\n**What to do.** When the verify exits non-zero with no failing test, extract the failing step (budget finding, vet, lint, build, host refusal) or the log tail into the stop reason. Start no fixer for a failure that no source edit can fix.\n\nProvenance: test-cut-landing-fabric/loom-halt.md, test-cut-landing-fabric/loom-halt-2.md\n",
       "created": "2026-12-25T18:22:52Z",
       "revised": "2026-12-25T18:22:52Z"
+    },
+    {
+      "id": 3351,
+      "handle": "B1",
+      "slug": "card-gate-skips-file-length",
+      "title": "Card gate passes a production file over the file-length cap",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [
+        542
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #542](https://github.com/Knatte18/loomyard/issues/542).\n\n**What happened.** A card gate passed a change that added a production file over the file-length cap.\n\n\u003e The card gate also passed a new production file of 1080 lines, since the file-length test is left out of the `card` key.\n\u003e I saw it by `wc -l` after the commit and fixed it in a `(fix)` commit.\n\n**Why it is abnormal.** The card is committed as gated while it breaks a repository rule that a later gate enforces, so the failure surfaces after the card that caused it.\n\n**What to do.** Run the file-length test (`TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`) in the card gate when the card adds or edits a production file, or at least name it in the card gate's output as a test the call did not run.\n\nProvenance: test-cut-landing-fabric/weaver-06-landingcore-prreview-choices-a1.md\n",
+      "created": "2026-12-25T18:22:56Z",
+      "revised": "2026-12-25T18:22:56Z"
     }
   ],
   "prime_owner": "neve",
