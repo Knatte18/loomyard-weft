@@ -3,7 +3,7 @@
 Rendered 2026-12-25 18:55 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`goal-driven-projects`](design-goal-driven-projects.md) · Age 14m · Owner `neve`
+[`goal-driven-projects`](design-goal-driven-projects.md) · Age 15m · Owner `neve`
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
