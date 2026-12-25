@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 5d 13h left, until Dec 30 19:48 UTC; `B [2]` 3d 2h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 5d 12h left, until Dec 30 19:48 UTC; `B [2]` 3d 2h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -69,7 +69,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | Code-Bouncer | neve | `A [1]` | 7h<br>7h | dobby, config, arbiter |
+| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 7h<br>7h | dobby, config, arbiter |
 
 ### Layer B (1)
 
