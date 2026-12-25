@@ -1,6 +1,6 @@
 # Changed-stencils mail to the orch lists every stencil name and wastes context
 
-`stencil-mail-lists-all-names` · Task · enhancement, loom, stencil · running · Drift-Expect
+`stencil-mail-lists-all-names` · Task · enhancement, loom, stencil · running · Darn-Write
 
 Depends on: [`edit-trailing-space`](design-edit-trailing-space.md)
 
