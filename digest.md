@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:28:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:28:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 goal-driven-projects
+
+- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## weave-batch-gate-parent-merge
 
@@ -67,11 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:52 board-write by ly:orch: changed T1 intake-start-cut-off: released, status draft → none, because draft offer 30bc27ec5f47: no operator hold in its body; the other drafts of its project are held by the operator, so it is released alone
 - 12-25 18:22 board-write by ly:triage: changed T1 intake-start-cut-off: handle B1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because B1 intake-start-cut-off alone, a bug note, so a darn task by lym board entry-types; solid since the fault may lie in the shared agent start
 - 12-25 18:22 board-write by ly:orch: created B1 intake-start-cut-off (note), because found when the operator stopped the call; worked around by hand
-
-## goal-driven-projects
-
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## farm-refusal-hides-guard-step
 
