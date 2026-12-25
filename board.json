@@ -533,6 +533,27 @@
       "body": "Imported from [issue #539](https://github.com/Knatte18/loomyard/issues/539).\n\n**What happened.** A card gate was refused by the farm (the peer ran another lym build than the hub), and the gate's cold fixer was started on that refusal although no code had failed. It edited files anyway.\n\n\u003e The card gate refused to run: the call's host was the farm, and the farm on [peer] runs another lym build than this hub, with no verified release here.\n\u003e Its cold fixer started on that refusal although no code had failed, and on an earlier attempt of the same call it reworded comments.\n\nIn a second run:\n\n\u003e The first card 8 gate spent over ten minutes in its `fixing` phase.\n\u003e The cold fixer replied that the cause was a farm refusal (lym build mismatch with [peer]), not a code failure, and that it changed nothing.\n\nYet a test file of the card differed from what the card's agent had written: its header was re-wrapped and a test helper had gained a field. The agent kept both changes.\n\n**Why it is abnormal.** An infrastructure refusal starts a fixer, which costs minutes, and the fixer edits the worktree under the agent that owns it, while its reply says it changed nothing.\n\n**What to do.** Start no cold fixer on a farm refusal or any other failure in which no test, vet or lint ran. Report the files a cold fixer changed from the tree itself, not from its reply.\n\nProvenance: test-cut-landing-fabric/weaver-06-landingcore-prreview-choices-a1.md, test-cut-landing-fabric/weaver-08-landingshed-rig-flow-a1.md\n",
       "created": "2026-12-25T18:23:04Z",
       "revised": "2026-12-25T18:23:04Z"
+    },
+    {
+      "id": 3354,
+      "handle": "B8",
+      "slug": "farm-compiler-panic-fails-gate",
+      "title": "Farm gate reports a Go compiler panic on a peer as a failure of the change",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [
+        538
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #538](https://github.com/Knatte18/loomyard/issues/538).\n\n**What happened.** A verify gate run on a farm peer failed with its only failure a Go compiler panic in `go vet`, reported at `internal/tenting/sockets.go:49:6`, a file the change under test did not touch. The same gate passed with `--host local`. A gate fixer was started on the failure. The agent's note:\n\n\u003e The same gate passes with `--host local`, so there was no source to fix, and a rerun on the farm costs several minutes of slot wait to reach the same panic.\n\n**Why it is abnormal.** A toolchain crash on one peer is reported as a failure of the change. No source edit can fix it, and a rerun on the farm waits for a slot and hits it again.\n\n**What to do.** Class a compiler panic on a farm peer as a host failure: retry that tier on another host (local or a second peer) before any fixer runs, and name the peer and its toolchain in the report.\n\nProvenance: farm-gate-drops-update-files/gate-fixer-darn-write.md\n",
+      "created": "2026-12-25T18:23:08Z",
+      "revised": "2026-12-25T18:23:08Z"
     }
   ],
   "prime_owner": "neve",
