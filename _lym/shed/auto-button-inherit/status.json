@@ -1,10 +1,9 @@
 {
   "current_producer": "Finalize",
-  "state": "paused",
+  "state": "running",
   "error": "",
   "entered_row": "Finalize",
   "pause_requested": false,
-  "pause_reason": "goto to Finalize by orch",
   "activity": {
     "now": "Finalize",
     "last": "Finalize → goto",
