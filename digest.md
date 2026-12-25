@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-explicit-start
 
+- 12-25 16:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 16:42 settle by ly:RELAY: filed the user note step-farm-explicit-star-2dd49603 for farm-explicit-start, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-25 16:42 settle by ly:RELAY: started an answerer for question #11624 from ly:farm-explicit-start:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 16:33 run-start by ly:DOBBY: started the run's first pass
