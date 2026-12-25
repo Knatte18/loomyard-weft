@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T07:02:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T07:14:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## auto-mode-names
+
+- 12-25 07:14 run-start by ly:DOBBY: started the run's first pass
+- 12-24 23:42 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The rename goes last and changes autonomyfold.go too
+- 12-24 23:18 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The rename runs alone last, after every task released before it; the operator put docs-claims-check first.
+- 12-24 22:28 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The operator, 2026-12-24: split the doc round in two, one part per account
+- 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
+- 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
+- 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
 
 ## repo-rewrite-scribe
 
@@ -57,15 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 23:42 run-start by ly:DOBBY: started the run's first pass
 - 12-24 23:42 board-write by ly:orch: changed T1 rewrite-found-bugs: released, status draft → none, because Small confirmed fixes, nothing left to decide; overlaps no running task
 - 12-24 23:42 board-write by ly:orch: created T1 rewrite-found-bugs (task), because The orch told the operator it would gather the faults the comment rewrite found in one small task; each was confirmed in the code
-
-## T3 auto-mode-names
-
-- 12-24 23:42 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The rename goes last and changes autonomyfold.go too
-- 12-24 23:18 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The rename runs alone last, after every task released before it; the operator put docs-claims-check first.
-- 12-24 22:28 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
-- 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
-- 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
 
 ## T5 rewrite-docs-2
 
