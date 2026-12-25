@@ -1,6 +1,6 @@
 # Study how one hub can support several languages
 
-`several-languages-research` · Task · research, gate, config, farm · running · Drift-Recheck
+`several-languages-research` · Task · research, gate, config, farm · running · Describe
 
 ## Operator decision (2026-12-25)
 
