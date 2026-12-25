@@ -399,6 +399,27 @@
       "body": "Imported from [issue #548](https://github.com/Knatte18/loomyard/issues/548).\n\nThe gate failed a package on its sampled sleep seconds although every test passed, and the same tree measures on both sides of the allowance.\n\nFrom the friction note:\n\n\u003e The gate failed on `internal/pairteardown` for 4 sampled sleep seconds against 3 allowed, with all tests passing.\n\u003e The same tree later measured 2 and 0 as well as 4, so the figure sits on the allowance and varies between runs.\n\u003e I raised the package's cost baseline to get past it, which I now think was a reaction to sampling noise more than to a real rise.\n\nThis is abnormal because a verdict on an unchanged tree depends on sampling noise,\nand the way past it, `lym gate baseline raise`, records a rise that may not exist and loosens the budget for later changes.\n\nWhat to do: make the sleep-seconds finding tolerate the sampling spread,\nfor example with a wider allowance near small baselines, or by failing only when repeated measurements all exceed it.\n\nProvenance: cut-teardown-tests/burler-code-r1.md\n",
       "created": "2026-12-25T18:22:40Z",
       "revised": "2026-12-25T18:22:40Z"
+    },
+    {
+      "id": 3348,
+      "handle": "E3",
+      "slug": "stencil-mail-lists-all-names",
+      "title": "Changed-stencils mail to the orch lists every stencil name and wastes context",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom",
+        "stencil"
+      ],
+      "issues": [
+        546
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #546](https://github.com/Knatte18/loomyard/issues/546).\n\n## What was seen\n\nAfter lym was updated while a long-lived beam run was in flight, the `\u003cshortname\u003e:LOOM` strand mailed the orch one line that names every stencil changed since the run started, more than 50 names in this case.\nThe line ends with \"changed since the run started, so its later rows render prompts that differ from its earlier ones; inspect each with `lym stencil diff \u003cname\u003e`\".\n\nThe mail asks for nothing and does not affect the run's work.\nThe full list still goes into the orch's context and into the operator's pane, where it reads as noise.\nA beam that runs for weeks gets it with nearly every stencil named, since any lym update changes many of them.\n\n## Expected\n\n- The mail never lists all the names. One short line is enough: the run, the number of changed stencils and one command that prints the list on demand.\n- Consider sending no mail at all when the changes come from a lym update alone, and only recording them on the run.\n\n## Workaround\n\nNone; the orch ignores the mail.\n",
+      "created": "2026-12-25T18:22:44Z",
+      "revised": "2026-12-25T18:22:44Z"
     }
   ],
   "prime_owner": "neve",
