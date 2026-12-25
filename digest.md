@@ -395,6 +395,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 17:52 settle by ly:AUTONOMY: started the triage agent ly:triage over laptop-join-through-neve, because the note-to-task row gives the module the line's notes
 - 12-25 17:52 board-write by ly:orch: changed T2 farm-gaming-mode: depends_on; removed T1 farm-explicit-start
 - 12-25 17:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hub-view-walkthrough`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note, hub-view-walkthrough (U2), is typed user, which the entry types never make a task, so I set a triage_skip on it and made no task.
 - 12-25 17:51 settle by ly:AUTONOMY: started the triage agent ly:triage over hub-view-walkthrough, because the note-to-task row gives the module the line's notes
