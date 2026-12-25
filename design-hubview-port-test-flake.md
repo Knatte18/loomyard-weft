@@ -1,6 +1,6 @@
 # DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port
 
-`hubview-port-test-flake` · Task · bug, testkit · starting · Worktree-Create
+`hubview-port-test-flake` · Task · bug, testkit · starting · Seed-Child
 
 `TestRun/DevServeKeepsItsOwnPortAndTheDevMarks` in `internal/hubview` failed once in a lone gate of `07eeb1630` on Septim, 2026-12-25 12:01:43 +01:00.
 A restarted server did not get its earlier port back.
