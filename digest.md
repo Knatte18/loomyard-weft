@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:23:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:23:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 intake-start-cut-off
@@ -416,6 +416,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 18:23 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-25 18:23 settle by ly:triage: the triage agent settled its line: tasks made: `intake-start-cut-off` (`intake-start-cut-off`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made intake-start-cut-off (B1, now T1) a draft darn task with profile solid, since the fault may lie in the shared agent start. It is left a draft with no depends_on set, because it stays in project unattended-nights, so the draft offer releases it with its project.
 - 12-25 18:22 settle by ly:AUTONOMY: started the triage agent ly:triage over intake-start-cut-off, because the note-to-task row gives the module the line's notes
 - 12-25 18:22 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-gaming-mode-setup`; notes waiting: none; notes gone: none; tasks released: none, because U4 septim-gaming-mode-setup is a user note, which is never a task, and its deploy and steps are the operator's manual work, so I set a triage_skip on it and made no task.
