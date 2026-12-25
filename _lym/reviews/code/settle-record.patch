@@ -1,0 +1,1271 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 0d1e4a5ff..7454c7de2 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -97,7 +97,8 @@ func fileLengthFailures(lengths, ratchet map[string]int) []string {
+ // A walk that yields no file under lymnet/ fails it too.
+ //
+ //lym:guard
+-//lym:only darn-guards finalize
++//lym:watch *.go
++//lym:only card batch darn-guards finalize
+ func TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 6b259e7b3..186518f0a 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -993,6 +993,16 @@ A run a bar keeps on the hub's machine still runs there, on a hub with the farm
+ So does a run that cannot be sent to any farm, the skipped tests of a passing farm run
+ and the tests the farm is expected to skip.
+ A call placed by `--host farm` or `beam.gate_host: farm` keeps off the hub's machine the same way.
++Its rerun of a failed farm attempt goes to another peer than the one that failed it while one is up.
++A run whose lease a draining listener withdrew waits for the new listener, or goes to another peer.
++A peer that refuses runs, as after a build mismatch, is passed over, and the call's output names the peer and the cause.
++A refusal names the step no peer could take, such as `guard tier0` or `vet tier0`.
++
++A crash of a Go toolchain program on a farm machine, such as a compiler panic, judges no code.
++The run is repeated before any fixer runs, and the output names the machine and its toolchain.
++The repeat goes to another host, or to the same farm machine when the call keeps off the hub's machine and no other peer is up.
++A crash repeated on that same machine is a farm fault.
++A crash that a second farm machine repeats counts as a failed run.
+ 
+ A run the farm gave no verdict, in its attempt and its one rerun, is a farm fault and no test failure.
+ So is a run that no peer could take.
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index d1540815f..1530409d4 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -364,6 +364,18 @@ func TestBudgetJudgment(t *testing.T) {
+ 			first: costed(pkgA, 30, 6.1), seeds: seedsA,
+ 			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 6.1)}},
+ 		},
++		{
++			name: "a touched package that slept for a few samples over a baseline of none passes, with no re-run",
++			first: []string{
++				goPackageEvent(pkgA, "start", "", 0, 0),
++				goPackageEvent(pkgA, "output", `lym test cost: {"processes":40,"git_calls":30,"tmux_servers":0,"sleep_seconds":4,"user_seconds":4,"system_seconds":0}`+"\n", 0, 0),
++				goPackageEvent(pkgA, "pass", "", 0, 0.5),
++			},
++			seeds: seedsA,
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: testcost.Cost{
++				Counts: testcost.Counts{Processes: 40, GitCalls: 30, SleepSeconds: 4}, UserSeconds: 4,
++			}}},
++		},
+ 		{
+ 			name: "a package with no baseline is judged by its time budget alone", first: costed(pkgA, 400, 70),
+ 			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(400, 70)}},
+diff --git a/internal/gatecli/cardfixer.go b/internal/gatecli/cardfixer.go
+index a1619dfb2..f71d321ee 100644
+--- a/internal/gatecli/cardfixer.go
++++ b/internal/gatecli/cardfixer.go
+@@ -64,6 +64,8 @@ type cardFixerKit struct {
+ 	// so the fixer sees what the plan's earlier cards moved.
+ 	// It reads git on each call, so it is called only when a fixer is spawned.
+ 	earlierCommits func() string
++	// content reads what the worktree holds now.
++	content func() (worktreeContent, error)
+ 	// format formats the files the fixer left, given the trees before and after it.
+ 	// It reports whether it rewrote any, or left changed a file a program rewrote without being asked.
+ 	// It is nil when the hub turns formatting off.
+@@ -232,6 +234,7 @@ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+ 		skills:         language.Skills,
+ 		engine:         rig.engines.EngineName(model),
+ 		earlierCommits: func() string { return earlierCommitList(location) },
++		content:        func() (worktreeContent, error) { return readWorktreeContent(location.WorktreePath()) },
+ 		format:         format,
+ 	}, true, nil
+ }
+diff --git a/internal/gatecli/cardfixer_test.go b/internal/gatecli/cardfixer_test.go
+index 6dc0e3ea6..3634c7bb9 100644
+--- a/internal/gatecli/cardfixer_test.go
++++ b/internal/gatecli/cardfixer_test.go
+@@ -203,6 +203,9 @@ type fixerRig struct {
+ 	treeDirs     []string
+ 	// callsAtFormat holds how many gate calls had run each time the fixer's files were formatted.
+ 	callsAtFormat []int32
++	// contentReads counts the reads of the worktree's content.
++	// The first finds `card.go` uncommitted, and later ones find it changed beside a new `fixed.go`.
++	contentReads int
+ }
+ 
+ var identityAfterFix = treeRecord{Tree: "tree-after-fix", Dirty: []string{"fixed.go"}}
+@@ -257,7 +260,14 @@ func (r *fixerRig) seams() detachSeams {
+ 				r.callsAtFormat = append(r.callsAtFormat, r.calls.Load())
+ 				return true
+ 			}
+-			return cardFixerKit{fixer: r.fixer, timeout: time.Minute, worktreeRoot: "/work", stencilsDir: r.stencil, engine: r.engine, earlierCommits: func() string { return earlierCommitsOfRig }, format: format}, true, nil
++			content := func() (worktreeContent, error) {
++				r.contentReads++
++				if r.contentReads == 1 {
++					return worktreeContent{Tree: "head", Uncommitted: map[string]string{"card.go": "by the card", "kept.go": "by the card"}}, nil
++				}
++				return worktreeContent{Tree: "head", Uncommitted: map[string]string{"card.go": "by the fixer", "kept.go": "by the card", "fixed.go": "by the fixer"}}, nil
++			}
++			return cardFixerKit{fixer: r.fixer, timeout: time.Minute, worktreeRoot: "/work", stencilsDir: r.stencil, engine: r.engine, earlierCommits: func() string { return earlierCommitsOfRig }, content: content, format: format}, true, nil
+ 		},
+ 		fixerStopper: func(detachRequest) (func(string) error, error) {
+ 			return func(guid string) error {
+@@ -359,6 +369,9 @@ func TestRunWithFixer(t *testing.T) {
+ 		if mark, _, found := strings.Cut(afterReport, "FIXER REPLY"); !found || !strings.Contains(mark, "earlier, failed run") {
+ 			t.Errorf("stderr = %q; want the fixer's reply after the report, marked as describing the earlier run", stderr)
+ 		}
++		if line := "the files the cold fixer changed, read from the worktree: `card.go`, `fixed.go`\n"; !strings.Contains(stderr, line) {
++			t.Errorf("stderr = %q; want it to hold %q", stderr, line)
++		}
+ 		if got := rig.treeAtCall[1]; got.Tree != identityAfterFix.Tree || len(got.Dirty) != 1 || got.Dirty[0] != "fixed.go" {
+ 			t.Errorf("tree record at the re-run = %+v; want the identity the seam answered", got)
+ 		}
+@@ -590,12 +603,19 @@ func TestRunWithFixer(t *testing.T) {
+ 			rig := newFixerRig(t, 0)
+ 			rig.on = tt.on
+ 			rig.fixer.awaitErr = tt.awaitErr
+-			if err := rig.store.Save(liveRecord); err != nil {
++			record := *liveRecord
++			record.ReportPath = filepath.Join(rig.keyDir, "run-0", fixerReportFile)
++			if err := rig.store.Save(&record); err != nil {
+ 				t.Fatal(err)
+ 			}
+ 			if exit := rig.runRequest(request); exit != (detachExit{}) {
+ 				t.Errorf("exit = %+v; want a pass", exit)
+ 			}
++			// The files are named only with a card fixer, which holds the worktree they are in.
++			line := "the files changed since the cold fixer of an earlier run started"
++			if got := strings.Contains(rig.stderr(), line); got != tt.on {
++				t.Errorf("stderr holds %q = %v; want %v:\n%s", line, got, tt.on, rig.stderr())
++			}
+ 			if len(rig.stoppedGuids) != 1 || rig.stoppedGuids[0] != "old-strand" {
+ 				t.Errorf("stopped %v; want the old strand through the stopper", rig.stoppedGuids)
+ 			}
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index 021d86fd3..158525705 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -42,6 +42,9 @@ type fixerOutcome struct {
+ 	reply      string
+ }
+ 
++// earlierFixerChanges describes the files a report names for the fixer an earlier run left.
++const earlierFixerChanges = "the files changed since the cold fixer of an earlier run started"
++
+ // earlierReplyLine opens a fixer's reply where it follows the output of the gate's re-run.
+ const earlierReplyLine = "The cold fixer wrote this reply before the run reported above: " +
+ 	"it describes the earlier, failed run and the tree of that time, not the run above."
+@@ -115,6 +118,7 @@ func (d detachRun) watchPhase(ctx context.Context, leaseRead time.Duration) (con
+ // a memory-guard stop, a lost prebuilt binary or a test farm fault.
+ // It also ends the call when the only failures are over-budget test packages: time, cost or test count.
+ // It also ends the call for a request that is not `test`, and for a request the seam turns down or errors on.
++// With the card fixer on, stderr names the files changed since an earlier run's fixer, unless the call is abandoned.
+ func (d detachRun) runWithFixer(ctx context.Context, request detachRequest, gateTree func() *cobra.Command, seams detachSeams) detachExit {
+ 	if request.Verb != verbTest {
+ 		return d.runRequest(ctx, request, gateTree, seams.leaseRead())
+@@ -125,14 +129,18 @@ func (d detachRun) runWithFixer(ctx context.Context, request detachRequest, gate
+ 		on = false
+ 	}
+ 	store := keyFixerStore{dir: filepath.Dir(d.dir)}
+-	if exit, ended := d.settleLiveFixer(ctx, request, seams, kit, on, store); ended {
++	exit, earlierChanges, ended := d.settleLiveFixer(ctx, request, seams, kit, on, store)
++	if ended {
+ 		return exit
+ 	}
+-	first := d.runRequest(ctx, request, gateTree, seams.leaseRead())
+-	if !on || first.Abandoned || first.Code == 0 || !d.holdsFailureReport() || d.endedUnjudged() || d.endedBudgetOnly() {
+-		return first
++	exit = d.runRequest(ctx, request, gateTree, seams.leaseRead())
++	if on && !exit.Abandoned && exit.Code != 0 && d.holdsFailureReport() && !d.endedUnjudged() && !d.endedBudgetOnly() {
++		exit = d.fixAndRerun(ctx, request, gateTree, seams, kit, store, exit)
++	}
++	if earlierChanges != "" && !exit.Abandoned {
++		d.appendStderr(earlierChanges)
+ 	}
+-	return d.fixAndRerun(ctx, request, gateTree, seams, kit, store, first)
++	return exit
+ }
+ 
+ // Reports whether the run's stderr file holds text, which a red gate verdict writes and a refusal does not.
+@@ -169,7 +177,9 @@ func (d detachRun) endedBudgetOnly() bool {
+ }
+ 
+ // settleLiveFixer settles the live fixer record of an earlier run before the gate runs.
+-// It reports whether the call ends there, and the exit to write when it does.
++// ended reports whether the call ends there, and exit is what to write when it does.
++// changes is the text naming the files changed since that fixer started, for the caller to append to stderr.
++// It is empty when the call ends there, when the card fixer is off, or when the record has no report path.
+ // The run's phase is fixing while the record is settled.
+ // A record that cannot be read is only logged, and the gate runs without a wait.
+ // A wait that succeeds marks the record terminal.
+@@ -179,14 +189,14 @@ func (d detachRun) endedBudgetOnly() bool {
+ // When the card fixer is off or the wait fails, the record's strand is stopped,
+ // and the record is marked dead only once the stop succeeds.
+ // When the stop fails, the call ends with exit 1 and a stderr line giving the way forward, and the record stays live.
+-func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, seams detachSeams, kit cardFixerKit, on bool, store keyFixerStore) (detachExit, bool) {
++func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, seams detachSeams, kit cardFixerKit, on bool, store keyFixerStore) (exit detachExit, changes string, ended bool) {
+ 	live, err := store.Live()
+ 	if err != nil {
+ 		logger.Warn("gate run-detached: could not read the fixer record, so the gate runs without waiting on a fixer", "dir", d.dir, "cause", err)
+-		return detachExit{}, false
++		return detachExit{}, "", false
+ 	}
+ 	if live == nil {
+-		return detachExit{}, false
++		return detachExit{}, "", false
+ 	}
+ 	d.writePhase(runPhase{State: phaseFixing})
+ 	waitCtx, closeWatch := d.watchPhase(ctx, seams.leaseRead())
+@@ -196,22 +206,25 @@ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, s
+ 		outcome, waitErr = awaitFixer(waitCtx, kit, live)
+ 	}
+ 	if exit, abandoned := closeWatch(); abandoned {
+-		return exit, true
++		return exit, "", true
+ 	}
+ 	if on && waitErr == nil {
+ 		if err := store.markTerminal(outcome.status, outcome.deadReason); err != nil {
+ 			logger.Warn("gate run-detached: could not mark the fixer record terminal", "dir", d.dir, "cause", err)
+ 		}
+ 		if live.ReportPath != "" {
+-			before, _ := readRunFile[treeRecord](filepath.Join(filepath.Dir(live.ReportPath), treeFile))
++			earlier := detachRun{dir: filepath.Dir(live.ReportPath)}
++			changes = earlier.fixerChangesText(kit, earlierFixerChanges)
++			before, _ := readRunFile[treeRecord](earlier.path(treeFile))
+ 			left, settled := kit.settledTree(ctx, seams.treeIdentity, before)
+ 			if d.appendFixerTreeFindings(before, left, settled) {
+-				return detachExit{Code: 1}, true
++				d.appendStderr(changes)
++				return detachExit{Code: 1}, "", true
+ 			}
+ 			d.rewriteTreeIdentity(settled)
+ 		}
+ 		d.writePhase(runPhase{State: phaseStarting})
+-		return detachExit{}, false
++		return detachExit{}, changes, false
+ 	}
+ 
+ 	stop, err := seams.fixerStopper(request)
+@@ -223,10 +236,13 @@ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, s
+ 	}
+ 	if err != nil {
+ 		d.appendStderr(fmt.Sprintf("gate test: the cold fixer strand %s of an earlier run could not be stopped and recorded dead: %v; way forward: run the same gate call again, which retries the stop\n", live.StrandGUID, err))
+-		return detachExit{Code: 1}, true
++		return detachExit{Code: 1}, "", true
++	}
++	if on && live.ReportPath != "" {
++		changes = detachRun{dir: filepath.Dir(live.ReportPath)}.fixerChangesText(kit, earlierFixerChanges)
+ 	}
+ 	d.writePhase(runPhase{State: phaseStarting})
+-	return detachExit{}, false
++	return detachExit{}, changes, false
+ }
+ 
+ // fixAndRerun hands a red verdict to a cold fixer, then runs request again over the tree the fixer left.
+@@ -236,6 +252,7 @@ func (d detachRun) settleLiveFixer(ctx context.Context, request detachRequest, s
+ // the card's commit would otherwise take that edit in.
+ // The same holds for a path of the card's uncommitted work that the fixer committed or reverted.
+ // When the kit formats, the files the fixer left are formatted before the re-run.
++// The re-run's stderr names every file the fixer changed, committed or not, whatever its reply says.
+ // If no fixer runs, the call ends with the first run's exit and a stderr line saying no cold fixer ran,
+ // unless the call was abandoned first.
+ // A passed lease or a terminating signal during the phase stops a started fixer and ends the call as abandoned.
+@@ -255,6 +272,7 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 		return d.endUnfixed(first, "the fixer's prompt could not be built", err)
+ 	}
+ 
++	d.recordFixerStart(kit)
+ 	waitCtx, closeWatch := d.watchPhase(ctx, seams.leaseRead())
+ 	rec, _, spawnErr := kit.fixer.SpawnOrAttach(store, spec)
+ 	var outcome fixerOutcome
+@@ -279,6 +297,7 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 		outcome = fixerOutcome{status: gatefixer.StatusDead, deadReason: gatefixer.DeadReasonDied}
+ 	}
+ 
++	changes := d.fixerChangesText(kit, "the files the cold fixer changed")
+ 	before, _ := readRunFile[treeRecord](d.path(treeFile))
+ 	left, settled := kit.settledTree(ctx, seams.treeIdentity, before)
+ 	d.rewriteTreeIdentity(settled)
+@@ -292,7 +311,7 @@ func (d detachRun) fixAndRerun(ctx context.Context, request detachRequest, gateT
+ 	if rerun.Abandoned {
+ 		return rerun
+ 	}
+-	d.appendStderr("\n## Cold fixer reply\n\n" + outcome.note() + "\n")
++	d.appendStderr("\n## Cold fixer reply\n\n" + outcome.note() + "\n" + changes)
+ 	if d.appendFixerTreeFindings(before, left, settled) {
+ 		rerun.Code = max(rerun.Code, 1)
+ 	}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 9ed29281d..3aa3df31c 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -816,6 +816,7 @@
+ // A fixer that cannot be set up ends the same way, after the runner logs why.
+ //
+ // Before the gate runs, a live fixer an earlier run left is waited on, and its files are formatted as described below.
++// With the card fixer on, stderr names the files changed since that fixer started, also when a failed wait stopped it.
+ //
+ // On a red verdict, once the slots are released, the runner writes the phase `fixing`.
+ // It writes the stderr report to `fixer-report.md` and spawns one fixer with the shared cold frame and the card body.
+@@ -826,6 +827,8 @@
+ // It then runs the gate again.
+ // It appends the fixer's reply or the dead note to the re-run's stderr under `## Cold fixer reply`.
+ // A line above the reply says it is older than the re-run and describes the earlier, failed run.
++// A line below it names every file the fixer changed, committed or not, as the worktree shows them and not the reply.
++// `fixer-start.json` holds the worktree's content from before the fixer, which that line compares with.
+ // The fixer commits its edits outside the caller's uncommitted card work, so the card's commit holds only the card.
+ // An edit it left uncommitted there, a path dirty after it that the red run's tree had clean, fails the call:
+ // a line names the paths and the way forward, and the exit is the re-run's or 1 when the re-run passed.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 5c79fbc48..ab990beed 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -15,6 +15,7 @@ import (
+ 	"os"
+ 	"path"
+ 	"path/filepath"
++	"regexp"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -748,8 +749,9 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 			}
+ 		}
+ 		if marker := toolchainCrash(farm); marker != "" {
+-			logger.Warn("gate test: a Go toolchain program crashed on the farm machine", "tier", tierName(run.number), "machine", answer.Machine, "marker", marker)
+-			markToolchainCrash(&farm, request.stderr, tierName(run.number), answer.Machine, marker)
++			logger.Warn("gate test: a Go toolchain program crashed on the farm machine", "tier", runLabel(run), "machine", answer.Machine,
++				"toolchain", farmRequest.Toolchain.Version, "marker", marker)
++			markToolchainCrash(&farm, request.stderr, runLabel(run), answer.Machine, farmRequest.Toolchain, marker)
+ 		}
+ 	}
+ 	if len(result.CrashReports) > 0 {
+@@ -813,22 +815,31 @@ var goFaultMarkers = []string{
+ 	"unexpected signal during runtime execution",
+ 	"[signal SIGSEGV",
+ 	"[signal SIGBUS",
++	"panic: ",
+ }
+ 
++// compilerPanic finds the error the Go compiler reports at a source position when it panicked while compiling there.
++// An internal compiler error that names no panic is the compiler's own refusal of the code.
++var compilerPanic = regexp.MustCompile(`internal compiler error: [^\n]*\bpanic\b`)
++
+ // toolchainFrames are fragments of the stack frames of the Go compiler, linker and assembler.
+ // Their packages are internal to the Go distribution, so no frame of the code under test holds one.
+ var toolchainFrames = []string{"cmd/compile/internal/", "cmd/link/internal/", "cmd/asm/internal/", "cmd/internal/obj"}
+ 
+ // toolchainCrash returns the fault marker of a run that failed because a Go toolchain program crashed.
+ // Such a run failed without timing out and failed no test,
+-// and its log holds a Go runtime fault line whose own trace holds a stack frame of the compiler, linker or assembler.
+-// A fault there is one of the machine or its toolchain, never of the code under test.
++// and its log holds a panic the compiler reports of itself,
++// or a Go runtime fault or panic line whose own trace holds a stack frame of the compiler, linker or assembler.
++// Such a crash on one machine says nothing of the code under test.
+ // It returns "" for any other result, a test binary's own fault included.
+ func toolchainCrash(result tierResult) string {
+ 	if result.refusal != "" || result.record.ExitCode == 0 || result.record.TimedOut || result.record.Failed > 0 || len(result.record.Failures) > 0 {
+ 		return ""
+ 	}
+ 	log := string(result.log)
++	if panicked := compilerPanic.FindString(log); panicked != "" {
++		return panicked
++	}
+ 	for _, marker := range goFaultMarkers {
+ 		for offset := 0; ; {
+ 			found := strings.Index(log[offset:], marker)
+@@ -860,12 +871,13 @@ func faultTrace(text string) string {
+ }
+ 
+ // markToolchainCrash turns farm into a result that judged no code, whose record carries ToolchainCrash and no test count.
+-// farm is a run of tier on the farm machine machine in which a Go toolchain program crashed.
+-// marker is the fault line its log holds.
+-// The line naming the machine goes to stderr, the log and the causes.
+-func markToolchainCrash(farm *tierResult, stderr io.Writer, tier, machine, marker string) {
+-	line := fmt.Sprintf("gate test: %s on the farm has no verdict: a Go toolchain program crashed on the farm machine %s (%q in its output), "+
+-		"a fault of that machine or its toolchain and not of the code under test", tier, machine, marker)
++// farm is a run of tier on the farm machine machine in which a program of the Go toolchain toolchain crashed.
++// An empty toolchain version is the machine's own.
++// marker is the crash line its log holds.
++// The line naming the machine and the toolchain goes to stderr, the log and the causes.
++func markToolchainCrash(farm *tierResult, stderr io.Writer, tier, machine string, toolchain farmwire.Toolchain, marker string) {
++	line := fmt.Sprintf("gate test: %s on the farm has no verdict: a Go toolchain program crashed on the farm machine %s under the toolchain %s (%q in its output), "+
++		"which one machine alone does not show to be a fault of the code under test", tier, machine, cmp.Or(toolchain.Version, "that machine has on its PATH"), marker)
+ 	printLine(stderr, line)
+ 	farm.log = append(farm.log, line+"\n"...)
+ 	farm.causes = append(farm.causes, line)
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 73ad41ebb..0fe9989b7 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -51,7 +51,7 @@ func (s sourcedTree) Dependencies(ctx context.Context, language farmwire.Languag
+ 
+ // Toolchain returns the Go toolchain.
+ func (sourcedTree) Toolchain(context.Context) (farmwire.Toolchain, error) {
+-	return farmwire.Toolchain{Language: farmwire.LanguageGo}, nil
++	return farmwire.Toolchain{Language: farmwire.LanguageGo, Version: "go1.99.0"}, nil
+ }
+ 
+ // stalledTree is a farm tree whose dependency gathering of language stalls until its context ends;
+@@ -193,7 +193,7 @@ func TestRunFarmAttemptJudgesOnTheCallersSide(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "a Go toolchain crash is no verdict and names the machine",
++			name: "a Go toolchain crash is no verdict and names the machine and its toolchain, and one a second machine repeats is a failure",
+ 			lease: endedLease{
+ 				output: `{"Action":"pass","Package":"example.com/m/a","Test":"TestA"}` + "\n" +
+ 					"unexpected fault address 0x0\nfatal error: fault\ncmd/compile/internal/gc.dumpLinkerObj(...)\n",
+@@ -205,6 +205,14 @@ func TestRunFarmAttemptJudgesOnTheCallersSide(t *testing.T) {
+ 				if !record.ToolchainCrash || record.Discovered != 0 || record.Passed != 0 || record.Skipped != 0 || record.Launches != nil {
+ 					t.Errorf("record = %+v; want a toolchain crash with no test count and no launches", record)
+ 				}
++				if !strings.Contains(got.noVerdict, "go1.99.0") {
++					t.Errorf("noVerdict = %q; want it to name the toolchain go1.99.0", got.noVerdict)
++				}
++
++				judgeRepeatedCrash(&got, io.Discard, tierRun{number: 6}, "osl46", "septim")
++				if faultedOnFarm(got) || got.record.Outcome != "failed" || got.record.ExitCode != 1 || len(got.causes) != 1 || !strings.Contains(got.causes[0], "osl46 and septim") {
++					t.Errorf("after a repeated crash: record %+v, causes %q; want a failed run whose one cause names both machines", got.record, got.causes)
++				}
+ 			},
+ 		},
+ 		{
+@@ -441,6 +449,14 @@ func TestToolchainCrash(t *testing.T) {
+ 		{"a linker's fatal signal is a toolchain crash",
+ 			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte("fatal error: unexpected signal during runtime execution\ncmd/link/internal/ld.Main(...)\n")},
+ 			"unexpected signal during runtime execution"},
++		{"a compiler panic reported at a source position is a toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte("# example.com/m/a\n" +
++				"a/sockets.go:49:6: internal compiler error: 'Dial': panic during prove while compiling Dial:\n\nruntime error: index out of range [5] with length 3\n")},
++			"internal compiler error: 'Dial': panic"},
++		{"a compiler panic with its own stack is a toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte("panic: runtime error: index out of range [5] with length 3\n\n" +
++				"goroutine 1 [running]:\ncmd/compile/internal/noder.LoadPackage(...)\n")},
++			"panic: "},
+ 		{"a test binary's own fault is no toolchain crash",
+ 			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte(testBinaryFault)}, ""},
+ 		{"a compile error that names a toolchain frame but no fault is no toolchain crash",
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 89ad154e0..1e7063325 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -139,6 +139,7 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 		}
+ 		return placement{cause: cause}
+ 	}
++	e.namePassedOver(run, farms, decision)
+ 	dependencies, cause := e.farmDependencies(run)
+ 	if cause != "" {
+ 		return placement{cause: cause}
+@@ -186,7 +187,7 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 					if moved {
+ 						printLine(e.request.stderr, moveLine(run, choice, current.farm.view.machine, len(decision.Candidates) > 0, e.placeOn == beamsetting.GateHostFarm))
+ 					} else {
+-						logger.Info("gate test: the farm machine is now throttled, so the run asks the farm again", "tier", tierName(run.number), "machine", current.farm.view.machine)
++						logger.Info("gate test: the farm machine is now throttled, so the run asks the farm again", "tier", runLabel(run), "machine", current.farm.view.machine)
+ 					}
+ 				}
+ 				throttle := activeThrottle{}
+@@ -226,7 +227,9 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 				return place(grant, last, farm)
+ 			}
+ 			if marked {
+-				printLine(e.request.stderr, fmt.Sprintf("gate test: %s's request to the peer %s failed: %v; it tries the next connected peer", tierName(run.number), farm.peer, grant.err))
++				printLine(e.request.stderr, fmt.Sprintf("gate test: %s's request to the peer %s failed: %v; it tries the next connected peer", runLabel(run), farm.peer, grant.err))
++			} else {
++				e.namePassedOver(run, farms, decision)
+ 			}
+ 		case <-ticker.C:
+ 			readFarms(farms)
+@@ -249,6 +252,29 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 	}
+ }
+ 
++// namePassedOver prints one line for each peer of farms that refuses run, as run goes to another host.
++// A peer of another build is one such.
++// A peer is named only while decision holds another host that can take the run.
++// A peer is named again in the same call only once its cause has changed.
++func (e *execution) namePassedOver(run tierRun, farms []peerFarm, decision farmcore.RouteDecision) {
++	for _, farm := range farms {
++		var refusal *farmRefusal
++		if !errors.As(farm.err, &refusal) || e.passedOver[farm.peer] == refusal.cause {
++			continue
++		}
++		another := func(name string) bool { return name != farm.peer }
++		if !decision.LocalCandidate && !slices.ContainsFunc(decision.Candidates, another) {
++			continue
++		}
++		if e.passedOver == nil {
++			e.passedOver = map[string]string{}
++		}
++		e.passedOver[farm.peer] = refusal.cause
++		printLine(e.request.stderr, fmt.Sprintf("gate test: %s passes over the peer %s, which takes no run now: %s; it goes to another host",
++			runLabel(run), farm.peer, refusal.cause))
++	}
++}
++
+ // lostBriefly reports whether the failed lease request of peer, made at started, says nothing against the peer.
+ // That holds when its farm is expected to connect again or holds a connection newer than the request was made on.
+ // It holds when the farm reports a refusal, or sits behind a listener that is draining or not yet running.
+@@ -407,6 +433,7 @@ func candidateFarms(farms []peerFarm, decision farmcore.RouteDecision) []peerFar
+ // A listener that is draining or not yet running counts as a peer expected to connect.
+ // A run with no local candidate waits for such a peer.
+ // So does a farm-first run while waited, the time it has waited for one, is under farmcore.FarmFirstWait.
++// A rerun leaves out the machine that failed its first attempt while another peer is up.
+ func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep string, waited time.Duration) farmcore.RouteDecision {
+ 	now := time.Now()
+ 	standings := make([]farmcore.PeerStanding, 0, len(farms))
+@@ -432,10 +459,21 @@ func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep
+ 		}
+ 		standings = append(standings, standing)
+ 	}
+-	return farmcore.DecideRoute(farmcore.RouteFacts{
++	facts := farmcore.RouteFacts{
+ 		KeptOff: len(e.keptOff) > 0, FarmAsked: e.farmPinned(), FarmFirst: e.farmFirst(),
+ 		ReleaseGate: e.request.gate == gateslot.ReleaseGateKey, Waited: waited, Peers: standings,
+-	})
++	}
++	if e.faultedMachine != "" {
++		others := facts
++		others.Peers = slices.Clone(standings)
++		for i, farm := range farms {
++			others.Peers[i].Failed = others.Peers[i].Failed || farm.view.machine == e.faultedMachine
++		}
++		if decision := farmcore.DecideRoute(others); len(decision.Candidates) > 0 {
++			return decision
++		}
++	}
++	return farmcore.DecideRoute(facts)
+ }
+ 
+ // waitsOutRelease reports whether the call waits up to farmcore.ReleaseWait for a peer that refusal keeps from it.
+@@ -467,7 +505,7 @@ func (e *execution) awaitPeers(run tierRun, farms []peerFarm, failed map[string]
+ 	if decision.Route != farmcore.RouteWait {
+ 		return decision, false
+ 	}
+-	printLine(e.request.stderr, fmt.Sprintf("gate test: %s waits for a linked peer that can take it: %s", tierName(run.number), farmsCause(farms)))
++	printLine(e.request.stderr, fmt.Sprintf("gate test: %s waits for a linked peer that can take it: %s", runLabel(run), farmsCause(farms)))
+ 	ticker := time.NewTicker(e.choiceEvery())
+ 	defer ticker.Stop()
+ 	started := time.Now()
+@@ -548,17 +586,17 @@ func (e *execution) failPlacement(run tierRun, farms []peerFarm, failed map[stri
+ 		}
+ 		causes = append(causes, fmt.Sprintf("the peer %s: %s", name, cause))
+ 	}
+-	lead := fmt.Sprintf("the call's host is farm, and no linked peer can take %s", tierName(run.number))
++	lead := fmt.Sprintf("the call's host is farm, and no linked peer can take %s", runLabel(run))
+ 	way := "way forward: wait until `lym gate status` shows that a linked peer takes runs, as once a release its cause waits for has reached it, " +
+ 		"then re-run the same command; when none comes to, the operator takes the step each peer's cause names on that peer, " +
+ 		"such as `lym peer join --farm-for`, its link with this machine or its own keep-off removal"
+ 	if len(e.keptOff) == 0 && e.finalizeOnFarm() && e.placeOn != beamsetting.GateHostFarm {
+ 		lead = fmt.Sprintf("a --gate %s call never falls back to this machine, and no linked peer can take %s",
+-			gateslot.FinalizeGateKey, tierName(run.number))
++			gateslot.FinalizeGateKey, runLabel(run))
+ 	}
+ 	if len(e.keptOff) > 0 {
+ 		lead = fmt.Sprintf("this machine keeps the %s language row off itself, so %s runs on a linked peer alone, and none can take it",
+-			e.cfg.Scoper, tierName(run.number))
++			e.cfg.Scoper, runLabel(run))
+ 		removals := make([]string, len(e.keptOff))
+ 		for i, entry := range e.keptOff {
+ 			removals[i] = "`lym peer keep-off --remove " + entry + "`"
+@@ -809,26 +847,26 @@ func (e *execution) placed(grant machineGrant, farm peerFarm, choice *gateslot.C
+ // Nor does a move a farm-first run makes to a farm's free slots.
+ func moveLine(run tierRun, choice gateslot.Choice, fromFarm string, farmUp, pinned bool) string {
+ 	if !farmUp {
+-		return fmt.Sprintf("gate test: %s moves its wait to this machine, since the farm %s is no longer up", tierName(run.number), fromFarm)
++		return fmt.Sprintf("gate test: %s moves its wait to this machine, since the farm %s is no longer up", runLabel(run), fromFarm)
+ 	}
+ 	if fromFarm != "" && choice.Machine == gateslot.MachineFarm {
+ 		return fmt.Sprintf("gate test: %s moves its wait from the farm %s to the farm %s, which is expected to finish it in %s",
+-			tierName(run.number), fromFarm, choice.FarmHost, choice.FarmFinish.Round(time.Second))
++			runLabel(run), fromFarm, choice.FarmHost, choice.FarmFinish.Round(time.Second))
+ 	}
+ 	if pinned && choice.Machine == gateslot.MachineFarm {
+ 		return fmt.Sprintf("gate test: %s moves its wait from this machine back to the farm %s, which is up again, since the call's host is farm",
+-			tierName(run.number), choice.FarmHost)
++			runLabel(run), choice.FarmHost)
+ 	}
+ 	if choice.FarmFirst {
+ 		return fmt.Sprintf("gate test: %s moves its wait from this machine to the farm %s, which has free slots for it, since the call's host is %s",
+-			tierName(run.number), choice.FarmHost, beamsetting.GateHostFarmFirst)
++			runLabel(run), choice.FarmHost, beamsetting.GateHostFarmFirst)
+ 	}
+ 	to, from, finish, left := "this machine", "the farm "+fromFarm, choice.LocalFinish, choice.FarmFinish
+ 	if choice.Machine == gateslot.MachineFarm {
+ 		to, from, finish, left = "the farm "+choice.FarmHost, "this machine", choice.FarmFinish, choice.LocalFinish
+ 	}
+ 	return fmt.Sprintf("gate test: %s moves its wait from %s to %s, which is expected to finish it in %s instead of %s",
+-		tierName(run.number), from, to, finish.Round(time.Second), left.Round(time.Second))
++		runLabel(run), from, to, finish.Round(time.Second), left.Round(time.Second))
+ }
+ 
+ // stayLine renders the line that says run takes slots on this machine and not the farm, for cause.
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index a492aa1b2..9d66af3cf 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -436,6 +436,42 @@ func onEnabledFarms(septim, osl46 farmLeaser) placementArrange {
+ 	}
+ }
+ 
++// withdrawnByADrain arranges a kept-off run whose one peer grants two leases that run nothing.
++// The peer's listener drains for a few readings after the first.
++func withdrawnByADrain(_ *testing.T, e *execution, requests *[2]atomic.Int32) {
++	var readsAfterGrant atomic.Int32
++	e.cfg.Farm, e.paired = gateslot.FarmConfig{Enabled: true}, true
++	e.keptOff = []string{"go"}
++	e.peer = farmcore.PeerChoice{Name: "septim", OwnUser: true, Live: []farmcore.PeerEntry{{Name: "septim", OwnUser: true}}}
++	e.farmLeaser = scriptedLeaser{
++		farm: func() (farmView, error) {
++			if requests[0].Load() == 1 && readsAfterGrant.Add(1) <= 3 {
++				return farmView{}, fmt.Errorf("the farm listener is draining: a new binary: %w", errListenerPending)
++			}
++			return upFarm("septim")()
++		},
++		request: func() (farmLease, error) {
++			requests[0].Add(1)
++			return droppedLease{}, nil
++		},
++	}
++}
++
++// backBeforeTheHandOver arranges a kept-off run whose one peer grants two leases that run nothing.
++// After the first grant its farm reads up on a newer connection, so no reading finds it down.
++func backBeforeTheHandOver(t *testing.T, e *execution, requests *[2]atomic.Int32) {
++	withdrawnByADrain(t, e, requests)
++	leaser := e.farmLeaser.(scriptedLeaser)
++	leaser.farm = func() (farmView, error) {
++		view, err := upFarm("septim")()
++		if requests[0].Load() > 0 {
++			view.since = time.Now().Add(time.Millisecond)
++		}
++		return view, err
++	}
++	e.farmLeaser = leaser
++}
++
+ // The throttle row sets the process's environment, so it and this test do not run in parallel.
+ func TestPlacement(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -470,6 +506,10 @@ func TestPlacement(t *testing.T) {
+ 		keptOffFarm bool
+ 		// guardStep makes the later run of an awaitPeersAhead row the guard step of its tier.
+ 		guardStep bool
++		// testless gives the later run of an awaitPeersAhead row a package that holds no test of its tier.
++		testless bool
++		// faulted is the machine that failed the attempt the run repeats, empty for a first attempt.
++		faulted string
+ 		// picked is the machine a placed row's kept weighing picked, and farmUp says the farm was up when the grant arrived.
+ 		picked string
+ 		farmUp bool
+@@ -549,7 +589,26 @@ func TestPlacement(t *testing.T) {
+ 		{name: "ACallWhoseLaterGuardStepNoPeerTakesHaltsBeforeItsFirstRun", call: callAhead, tier: 1, placeOn: beamsetting.GateHostFarm,
+ 			guardStep: true, arrange: onEnabledFarms(refused, refused),
+ 			wantHalt: true,
+-			wantOut:  []string{"the peer septim: the farm on septim takes no run"}},
++			wantOut:  []string{"no linked peer can take guard tier1", "the peer septim: the farm on septim takes no run"}},
++		{name: "ACallWhoseLaterRunHoldsNoTestOfItsTierNeedsNoPeer", call: callAhead, tier: 1, placeOn: beamsetting.GateHostFarm,
++			testless: true, arrange: onEnabledFarms(refused, refused), wantSilent: true},
++		{name: "ARefusingPeerIsNamedAsTheRunGoesToAnother", call: callPlaceTier, tier: 1,
++			arrange:  acrossPeers(refused, grantingOsl46, "go"),
++			wantFarm: true, wantPeer: "osl46", wantLine: "tier1 passes over the peer septim, which takes no run now: the farm on septim takes no run"},
++		{name: "ALeaseADrainingListenerWithdrewIsAskedForAgainOnceTheListenerIsBack", call: callPlaceRun, tier: 1,
++			arrange:  withdrawnByADrain,
++			wantHalt: true, wantRequests: [2]int32{2, 0},
++			wantOut: []string{"the peer septim"}, wantLine: "waits for that peer to take runs again"},
++		{name: "ALeaseWithdrawnByAListenerAlreadyReplacedIsAskedForAgain", call: callPlaceRun, tier: 1,
++			arrange:  backBeforeTheHandOver,
++			wantHalt: true, wantRequests: [2]int32{2, 0},
++			wantOut: []string{"the peer septim"}, wantLine: "waits for that peer to take runs again"},
++		{name: "ARerunLeavesOutTheMachineThatFailedItsFirstAttempt", call: callPlaceTier, tier: 1, faulted: "septim",
++			arrange:  acrossPeers(grantingSeptim, grantingOsl46, "go"),
++			wantFarm: true, wantPeer: "osl46"},
++		{name: "ARerunTakesTheMachineThatFailedItsFirstAttemptWhenNoOtherIsUp", call: callPlaceTier, tier: 1, faulted: "septim",
++			arrange:  acrossPeers(grantingSeptim, refused, "go"),
++			wantFarm: true, wantPeer: "septim"},
+ 		{name: "ACallWhoseLaterRunAPeerTakesStarts", call: callAhead, tier: 1, placeOn: beamsetting.GateHostFarm,
+ 			arrange: onEnabledFarms(refused, grantingOsl46), wantSilent: true},
+ 		{name: "AThrottleSetDuringAFarmWaitAsksAgainUnderIt", call: callPlaceTier, serial: true, tier: 1,
+@@ -621,7 +680,8 @@ func TestPlacement(t *testing.T) {
+ 				choicePeriod: time.Millisecond,
+ 				reportLag:    time.Millisecond,
+ 				// A draining row would otherwise start a real listener.
+-				startListener: func(*lymcwd.Location) error { return nil },
++				startListener:  func(*lymcwd.Location) error { return nil },
++				faultedMachine: tt.faulted,
+ 			}
+ 			var requests [2]atomic.Int32
+ 			if tt.arrange != nil {
+@@ -664,6 +724,13 @@ func TestPlacement(t *testing.T) {
+ 					e.cfg.Tiers = map[string]gateslot.Tier{"tier1": {Slots: 1, Command: "go test {targets} {args}"}}
+ 					e.guards = map[int]map[string][]string{1: {".": {"TestGuard"}}}
+ 				}
++				if tt.testless {
++					if err := os.Mkdir(filepath.Join(e.request.root, "a"), 0o755); err != nil {
++						t.Fatal(err)
++					}
++					run.tier.Command = "go test {test_targets} {args}"
++					run.invocations = []invocation{{dir: ".", targets: []string{"./a"}}}
++				}
+ 				named, end, halted := e.awaitPeersAhead([]tierRun{{number: 0}, run})
+ 				if halted != tt.wantHalt || (tt.wantHalt && (named.number != tt.tier || !end.halt || !end.farmFault || end.code == 0)) {
+ 					t.Errorf("awaitPeersAhead() = tier%d, %+v, halted %v; want tier%d halted %v as a farm fault", named.number, end, halted, tt.tier, tt.wantHalt)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 081dfe554..8a0b541eb 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -97,6 +97,9 @@
+ // Another call that waits on peers alone waits for that release
+ // while a production deploy installs and signs on this machine.
+ // A call that waits on peers alone, or a `farm-first` call, also waits for a farm connecting to a new listener.
++// So a run whose lease a draining listener withdrew asks for one again once the listener is back, or on another peer.
++// A connected peer that refuses runs, such as one of another build, is passed over, and a line names it and its cause.
++// A run whose packages hold no test of its tier has no command to run and needs no peer.
+ // For a language this machine is kept off, once a peer grants a run, only the tests the farm skips take local slots.
+ // A tier run that is barred from the farm, such as one whose dependencies cannot be sent,
+ // runs on this machine's slots;
+@@ -112,13 +115,17 @@
+ // A farm attempt with no verdict, or one that failed on a shortage, a runner crash or slice pressure,
+ // is rerun once on local slots.
+ // A call that never falls back here reruns it on a connected peer instead.
++// That is the machine that failed it only while no other peer is up.
++// A rerun that ran nothing on one peer goes to the next.
+ // A rerun with no farm verdict is a farm fault, except when its command failed on its own on the farm
+ // and sent back no whole results file.
+ // A run no peer could take is a farm fault too.
+ // A farm fault is no verdict on the code.
+ // A call in which no failed run judged the code ends with a line saying so when one was a farm fault.
+-// A Go toolchain crash on the farm, with no failing test, judges no code; its record carries `toolchain_crash`.
+-// So does a build step that read a damaged file of the farm's build cache.
++// A Go toolchain crash on the farm, a compiler panic included, with no failing test, judges no code.
++// Its record carries `toolchain_crash`, and a line names the machine and its toolchain.
++// A crash that the rerun repeats on another machine is a failure of the code.
++// A build step that read a damaged file of the farm's build cache judges no code.
+ //
+ // A passing farm run whose tests skipped for a capability the farm host lacks,
+ // such as Landlock or the user bus, stands for its other tests.
+diff --git a/internal/gatecli/farmfault.go b/internal/gatecli/farmfault.go
+index ac798b418..81166cea7 100644
+--- a/internal/gatecli/farmfault.go
++++ b/internal/gatecli/farmfault.go
+@@ -4,10 +4,13 @@
+ package gatecli
+ 
+ import (
++	"fmt"
++	"io"
+ 	"slices"
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/lymnet/farmcore"
+ )
+ 
+@@ -66,7 +69,7 @@ func (e *execution) awaitPeersAhead(plan []tierRun) (run tierRun, end runEnd, ha
+ // needsPeer reports whether run is known, before it starts, to need a farm.
+ // A guard step is judged by the guard tests the call's scope holds for its tier.
+ // A run the green record holds green whole needs none.
+-// Neither does a guard step that cannot be built.
++// Neither does a guard step that cannot be built, nor a run with no command left once the green record is taken out.
+ func (e *execution) needsPeer(run tierRun) bool {
+ 	if len(run.invocations) == 0 {
+ 		return false
+@@ -82,5 +85,37 @@ func (e *execution) needsPeer(run tierRun) bool {
+ 	if bar, _ := farmBar(e.cfg, run, e); bar != "" {
+ 		return false
+ 	}
+-	return e.green == nil || len(e.green.subtract(e.ctx, run, e.env).invocations) > 0
++	if e.green == nil {
++		return true
++	}
++	run.invocations = e.green.subtract(e.ctx, run, e.env).invocations
++	return len(run.invocations) > 0 && !e.holdsNoTierTest(run)
++}
++
++// holdsNoTierTest reports whether no command of run would start on any machine:
++// its tier's command takes only the packages holding a test of the tier, and none of run's packages holds one.
++// It is false for a run that starts the hub's build first.
++func (e *execution) holdsNoTierTest(run tierRun) bool {
++	if len(run.invocations) == 0 || buildsFirst(run) || e.request.tierTestsUnread ||
++		!strings.Contains(run.tier.Command, gateslot.TestTargetsPlaceholder) {
++		return false
++	}
++	env := tierCommandEnv(run, e.env, e.request)
++	return !slices.ContainsFunc(run.invocations, func(call invocation) bool {
++		return len(tierTestTargets(e.ctx, e.request.goBinary, resolveRunDir(e.request.root, call.dir), run, call.targets, env)) > 0
++	})
++}
++
++// judgeRepeatedCrash turns result, a rerun of run, into a failure of the code under test.
++// A Go toolchain program crashed in it on the farm machine again, as one did on the farm machine first before it.
++// The line saying so replaces the causes, and goes to stderr and the log.
++func judgeRepeatedCrash(result *tierResult, stderr io.Writer, run tierRun, first, again string) {
++	line := fmt.Sprintf("gate test: %s fails: a Go toolchain program crashed on the farm machines %s and %s alike, so the code under test is what it crashes on",
++		runLabel(run), first, again)
++	printLine(stderr, line)
++	result.log = append(result.log, line+"\n"...)
++	result.causes = []string{line}
++	result.noVerdict = ""
++	result.record.Outcome = "failed"
++	result.record.ToolchainCrash = false
+ }
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index cf14c8a0c..357c98654 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -74,6 +74,9 @@ func farmBar(cfg gateslot.Config, run tierRun, e *execution) (cause string, prin
+ 	})
+ 	switch bar {
+ 	case farmcore.BarNone:
++		if e.holdsNoTierTest(run) {
++			return fmt.Sprintf("no package of the run holds a %s test, so no command of it is left to run", tier), false
++		}
+ 		// A cancelled call kills the toolchain's programs, so its failed read says nothing of the toolchain.
+ 		if _, err := e.worktreeToolchain(); err != nil && e.ctx.Err() == nil {
+ 			build := buildCommandLine(cfg.Build, e.location.AnchorRel, ".")
+@@ -136,7 +139,8 @@ func upkeepOnFarm(request testRequest) bool {
+ // or when the worktree resolves no toolchain of the hub's farm language.
+ // A run of a row this machine keeps off never takes local slots once it may leave the machine.
+ // A farm attempt of it, or of a call pinned to the farm, that ran nothing is placed again on another peer.
+-// A lease a draining listener withdrew is one such.
++// A lease a draining listener withdrew is one such, and its peer stays a candidate once,
++// so the run waits out the listener's restart.
+ // That holds unless the run cannot be sent to any farm.
+ // The run halts, with the way forward, once no peer is left.
+ // A farm-first run whose farm attempt ran nothing is placed once more while its peer is expected to take runs again.
+@@ -153,8 +157,7 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ 	wait := slotWait{start: e.slotNow()}
+ 	// The run's waits for peers add up here over every placement, so the farm-first bound covers them all.
+ 	var spent time.Duration
+-	failed := map[string]string{}
+-	handedOver := false
++	failed, handedOver := map[string]string{}, map[string]bool{}
+ 	for {
+ 		placed := e.placeTier(run, failed, &spent)
+ 		record := gateslot.PlacementRecord{Machine: local, Cause: placed.cause, Choice: placed.choice}
+@@ -170,22 +173,14 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ 			}
+ 			record.Machine = gateslot.MachineFarm.String()
+ 			e.notePlacement(run, record)
++			granted := time.Now()
+ 			end = e.runFarm(run, placed.farm, wait, placed.farmMachine, placed.farmThreads, throttle.on(), nil)
+ 			e.startReported = end.fallback != ""
+ 			if end.fallback == "" {
+ 				return end, true, nil
+ 			}
+ 			if !end.localOnly && e.ctx.Err() == nil {
+-				switch {
+-				case e.noLocalCandidate():
+-					failed[placed.farmPeer] = end.fallback
+-					printLine(e.request.stderr, fmt.Sprintf("gate test: %s ran nothing on the peer %s: %s; it tries the next connected peer",
+-						runLabel(run), placed.farmPeer, end.fallback))
+-					continue
+-				case e.farmFirst() && !handedOver && pendingFarm(farmNamed(e.peerFarms(), placed.farmPeer)):
+-					handedOver = true
+-					printLine(e.request.stderr, fmt.Sprintf("gate test: %s ran nothing on the peer %s: %s; it waits for that peer to take runs again",
+-						runLabel(run), placed.farmPeer, end.fallback))
++				if e.handOver(run, placed.farmPeer, end.fallback, granted, failed, handedOver) {
+ 					continue
+ 				}
+ 			}
+@@ -207,6 +202,29 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ 	}
+ }
+ 
++// handOver reports whether run is placed on a peer once more, and prints where it goes.
++// Its farm attempt on peer, begun at granted, ran nothing, for cause.
++// The first time peer is expected to take runs again, it stays a candidate and is added to handedOver.
++// So does a peer back on a connection made since granted.
++// Otherwise a run with no local candidate adds it to failed, and a run with one is placed on no peer again.
++func (e *execution) handOver(run tierRun, peer, cause string, granted time.Time, failed map[string]string, handedOver map[string]bool) bool {
++	next := "it tries the next connected peer"
++	farm := farmNamed(e.peerFarms(), peer)
++	switch {
++	case !e.noLocalCandidate() && !e.farmFirst():
++		return false
++	case !handedOver[peer] && (pendingFarm(farm) || farm.err == nil && farm.view.since.After(granted)):
++		handedOver[peer] = true
++		next = "it goes to another connected peer, or waits for that peer to take runs again"
++	case !e.noLocalCandidate():
++		return false
++	default:
++		failed[peer] = cause
++	}
++	printLine(e.request.stderr, fmt.Sprintf("gate test: %s ran nothing on the peer %s: %s; %s", runLabel(run), peer, cause, next))
++	return true
++}
++
+ // notePlacement keeps placement for the records of run's attempts and logs it to the trace.
+ func (e *execution) notePlacement(run tierRun, placement gateslot.PlacementRecord) {
+ 	e.placement = &placement
+@@ -302,6 +320,7 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // For a row this machine keeps off the rerun goes to a connected peer instead, placed as the first attempt was.
+ // So does the rerun of a call pinned to the farm, unless skipped tests are its only cause.
+ // after is that earlier attempt's rerun, nil for a first attempt; the rerun's own end stands, whatever it was.
++// A Go toolchain crash in a rerun that repeats one on another machine is a failure of the code.
+ // A passing one in which tests skipped for a program or host capability the farm lacks stands for its other tests.
+ // The tests this farm is expected to skip run on this machine beside the attempt, from when the worktree has been sent.
+ // That run ends with an attempt that does not pass, and a skipped test it missed runs once the lease is released.
+@@ -367,6 +386,9 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	if after != nil {
+ 		// The one rerun is this attempt, so what it ends in stands.
+ 		markRerun(&result, after.line, after.signal, after.pressured)
++		if after.toolchainCrash && result.record.ToolchainCrash && after.machine != machine {
++			judgeRepeatedCrash(&result, e.request.stderr, run, after.machine, machine)
++		}
+ 		if result.noVerdict != "" || e.ctx.Err() != nil {
+ 			release()
+ 			return after.carryFarmSkips(e.report(run, result, wait))
+@@ -405,13 +427,15 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	failedRun, _, _ := farmRerunCause(result, true)
+ 	if len(e.keptOff) > 0 || e.farmPinned() && failedRun != "" {
+ 		return e.rerunOnPeer(run, farmRerun{
+-			line:   fmt.Sprintf("gate test: %s %s; running it once more on a connected peer", tierName(run.number), cause),
++			line: fmt.Sprintf("gate test: %s %s; running it once more on a connected peer, and on the farm machine %s again only when no other is up",
++				runLabel(run), cause, machine),
+ 			signal: signal, pressured: pressured, farmSkipped: len(result.farmSkips),
++			machine: machine, toolchainCrash: result.record.ToolchainCrash,
+ 		})
+ 	}
+ 	// The farm attempt's record above keeps the farm; the rerun takes local slots, so its record says this machine.
+ 	e.notePlacement(run, gateslot.PlacementRecord{Machine: gateslot.MachineLocal.String(), Cause: cause, Choice: e.placement.Choice, ThrottledUntil: e.placement.ThrottledUntil})
+-	return e.rerunAfterFarm(run, wait, fmt.Sprintf("gate test: %s %s; running it once more on this machine", tierName(run.number), cause), signal, pressured, result.farmSkips)
++	return e.rerunAfterFarm(run, wait, fmt.Sprintf("gate test: %s %s; running it once more on this machine", runLabel(run), cause), signal, pressured, result.farmSkips)
+ }
+ 
+ // farmRerun is the one rerun a farm attempt that ended without a standing result gets on a connected peer.
+@@ -424,6 +448,10 @@ type farmRerun struct {
+ 	pressured bool
+ 	// farmSkipped counts the tests the attempt it repeats skipped for what the farm lacks.
+ 	farmSkipped int
++	// machine is the farm machine of the attempt it repeats.
++	machine string
++	// toolchainCrash says a Go toolchain program crashed in that attempt.
++	toolchainCrash bool
+ }
+ 
+ // carryFarmSkips returns end, a rerun's end that judged no test, with the farm skips of the attempt r repeats.
+@@ -438,26 +466,35 @@ func (r *farmRerun) carryFarmSkips(end runEnd) runEnd {
+ 
+ // rerunOnPeer runs run once more on a connected peer, as the one rerun of a farm attempt with no standing result.
+ // It serves a run that never takes local slots in place of a farm attempt.
+-// The peer is placed as for a first attempt, and a run that no peer can take halts with the way forward.
++// The peer is placed as for a first attempt, bar that the machine of the attempt it repeats comes last.
++// A rerun that ran nothing on a peer goes to another, and a run that no peer can take halts with the way forward.
+ func (e *execution) rerunOnPeer(run tierRun, rerun farmRerun) runEnd {
+-	placed := e.placeTier(run, map[string]string{}, new(time.Duration))
+-	if placed.farm == nil && placed.code == 0 {
+-		placed = placement{farmFault: true, code: output.Err(e.out, fmt.Sprintf("gate test: %s's rerun got no peer: %s; way forward: re-run the same command",
+-			runLabel(run), placed.cause))}
+-	}
+-	if placed.farm == nil {
+-		return runEnd{code: placed.code, halt: true, farmFault: placed.farmFault, farmSkips: unrunFarmSkips(rerun.farmSkipped)}
+-	}
++	e.faultedMachine = rerun.machine
++	defer func() { e.faultedMachine = "" }()
++	failed, handedOver := map[string]string{}, map[string]bool{}
++	var spent time.Duration
+ 	printLine(e.request.stderr, rerun.line)
+-	e.notePlacement(run, gateslot.PlacementRecord{Machine: gateslot.MachineFarm.String(), Cause: rerun.line, Choice: placed.choice})
+-	throttle := e.farmThrottle(placed.farmPeer)
+-	end := e.runFarm(run, placed.farm, slotWait{start: e.slotNow()}, placed.farmMachine, placed.farmThreads, throttle.on(), &rerun)
+-	if end.fallback != "" {
+-		// The first attempt's record is written, so a rerun that ran nothing ends the tier rather than placing it anew.
+-		return runEnd{code: output.Err(e.out, fmt.Sprintf("gate test: %s's rerun on the peer %s ran nothing: %s; way forward: re-run the same command",
+-			runLabel(run), placed.farmPeer, end.fallback)), halt: true, farmFault: e.ctx.Err() == nil, farmSkips: unrunFarmSkips(rerun.farmSkipped)}
++	for {
++		placed := e.placeTier(run, failed, &spent)
++		if placed.farm == nil && placed.code == 0 {
++			placed = placement{farmFault: true, code: output.Err(e.out, fmt.Sprintf("gate test: %s's rerun got no peer: %s; way forward: re-run the same command",
++				runLabel(run), placed.cause))}
++		}
++		if placed.farm == nil {
++			return runEnd{code: placed.code, halt: true, farmFault: placed.farmFault, farmSkips: unrunFarmSkips(rerun.farmSkipped)}
++		}
++		e.notePlacement(run, gateslot.PlacementRecord{Machine: gateslot.MachineFarm.String(), Cause: rerun.line, Choice: placed.choice})
++		throttle := e.farmThrottle(placed.farmPeer)
++		granted := time.Now()
++		end := e.runFarm(run, placed.farm, slotWait{start: e.slotNow()}, placed.farmMachine, placed.farmThreads, throttle.on(), &rerun)
++		if end.fallback == "" {
++			return end
++		}
++		if end.localOnly || e.ctx.Err() != nil || !e.handOver(run, placed.farmPeer, end.fallback, granted, failed, handedOver) {
++			return runEnd{code: output.Err(e.out, fmt.Sprintf("gate test: %s's rerun on the peer %s ran nothing: %s; way forward: re-run the same command",
++				runLabel(run), placed.farmPeer, end.fallback)), halt: true, farmFault: e.ctx.Err() == nil, farmSkips: unrunFarmSkips(rerun.farmSkipped)}
++		}
+ 	}
+-	return end
+ }
+ 
+ // markRerun marks result, a rerun's result, as the tier's one rerun after an attempt with no standing result.
+diff --git a/internal/gatecli/fixerchanges.go b/internal/gatecli/fixerchanges.go
+new file mode 100644
+index 000000000..94a07f241
+--- /dev/null
++++ b/internal/gatecli/fixerchanges.go
+@@ -0,0 +1,147 @@
++// fixerchanges.go lists the files a card gate's cold fixer changed, as the worktree shows them and not as its reply says.
++
++package gatecli
++
++import (
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"syscall"
++
++	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// fixerStartFile holds the worktree's content as it was before the run's cold fixer started.
++const fixerStartFile = "fixer-start.json"
++
++// worktreeContent is what a worktree holds at one moment.
++type worktreeContent struct {
++	// Tree is HEAD's tree.
++	Tree string `json:"tree"`
++	// Uncommitted maps the slash path of each uncommitted file to the digest of its content.
++	Uncommitted map[string]string `json:"uncommitted"`
++}
++
++// readWorktreeContent returns what the git worktree at root holds now.
++func readWorktreeContent(root string) (worktreeContent, error) {
++	tree, _, err := headIdentity(root)
++	if err != nil {
++		return worktreeContent{}, err
++	}
++	entries, err := gitrepo.New(root).Status(gitrepo.StatusQuery{Untracked: gitrepo.UntrackedAll})
++	if err != nil {
++		return worktreeContent{}, err
++	}
++	content := worktreeContent{Tree: tree, Uncommitted: map[string]string{}}
++	for _, entry := range entries {
++		for _, path := range []string{entry.Path, entry.From} {
++			if path == "" {
++				continue
++			}
++			if content.Uncommitted[path], err = contentDigest(root, path); err != nil {
++				return worktreeContent{}, err
++			}
++		}
++	}
++	return content, nil
++}
++
++// contentDigest returns a digest of the mode and content of the file at the slash path under root.
++// It is "" for a path that holds no file, and covers the mode alone for a path that holds no regular file.
++func contentDigest(root, path string) (string, error) {
++	file := filepath.Join(root, filepath.FromSlash(path))
++	info, err := os.Lstat(file)
++	switch {
++	case errors.Is(err, fs.ErrNotExist), errors.Is(err, syscall.ENOTDIR):
++		return "", nil
++	case err != nil:
++		return "", err
++	case !info.Mode().IsRegular():
++		return info.Mode().String(), nil
++	}
++	data, err := os.ReadFile(file)
++	if err != nil {
++		return "", err
++	}
++	return fmt.Sprintf("%s %x", info.Mode(), sha256.Sum256(data)), nil
++}
++
++// changedFiles returns the sorted slash paths of the files of the worktree at root that differ between before and after.
++// after is the worktree as it stands now.
++// A file committed in between counts, also when it was uncommitted with the same content before.
++func changedFiles(root string, before, after worktreeContent) ([]string, error) {
++	var changed []string
++	if before.Tree != after.Tree {
++		committed, err := gitrepo.New(root).ChangedPaths(before.Tree, after.Tree, gitrepo.DiffQuery{})
++		if err != nil {
++			return nil, err
++		}
++		changed = committed
++	}
++	for path, digest := range after.Uncommitted {
++		if earlier, found := before.Uncommitted[path]; !found || earlier != digest {
++			changed = append(changed, path)
++		}
++	}
++	for path, earlier := range before.Uncommitted {
++		if _, found := after.Uncommitted[path]; found {
++			continue
++		}
++		digest, err := contentDigest(root, path)
++		if err != nil {
++			return nil, err
++		}
++		if digest != earlier {
++			changed = append(changed, path)
++		}
++	}
++	slices.Sort(changed)
++	return slices.Compact(changed), nil
++}
++
++// recordFixerStart writes what the kit's worktree holds before the run's cold fixer starts.
++// A failure is only logged, and the files the fixer changed are then reported as unknown.
++func (d detachRun) recordFixerStart(kit cardFixerKit) {
++	content, err := kit.content()
++	var data []byte
++	if err == nil {
++		data, err = json.Marshal(content)
++	}
++	if err == nil {
++		err = fsx.AtomicWriteBytes(d.path(fixerStartFile), data)
++	}
++	if err != nil {
++		logger.Warn("gate run-detached: could not record the worktree's content before the cold fixer", "dir", d.dir, "cause", err)
++	}
++}
++
++// fixerChangesText returns the report text naming the files changed since the run's cold fixer started.
++// It says why when they are unknown.
++// kit holds the worktree they are in, and what describes them.
++func (d detachRun) fixerChangesText(kit cardFixerKit, what string) string {
++	opening := fmt.Sprintf("\ngate test: %s, read from the worktree: ", what)
++	before, found := readRunFile[worktreeContent](d.path(fixerStartFile))
++	if !found {
++		return opening + "unknown, since the worktree's content before the fixer was not recorded\n"
++	}
++	after, err := kit.content()
++	var changed []string
++	if err == nil {
++		changed, err = changedFiles(kit.worktreeRoot, before, after)
++	}
++	switch {
++	case err != nil:
++		return fmt.Sprintf("%sunknown: %v\n", opening, err)
++	case len(changed) == 0:
++		return opening + "none\n"
++	}
++	return opening + "`" + strings.Join(changed, "`, `") + "`\n"
++}
+diff --git a/internal/gatecli/fixerformat_integration_test.go b/internal/gatecli/fixerformat_integration_test.go
+index db8570683..d20577185 100644
+--- a/internal/gatecli/fixerformat_integration_test.go
++++ b/internal/gatecli/fixerformat_integration_test.go
+@@ -27,7 +27,20 @@ func TestFormatFixerEdits_KeepsTheCardsWorkUncommitted(t *testing.T) {
+ 	gitkit.CommitFile(t, root, "tidy.go", "package a\n", "a file the card edits and leaves formatted")
+ 	plankit.WriteTree(t, root, map[string]string{"card.go": unformatted, "new/card.go": unformatted, "tidy.go": formatted})
+ 	before := treeIdentityAt(root)
++	contentBefore, err := readWorktreeContent(root)
++	if err != nil {
++		t.Fatal(err)
++	}
+ 	gitkit.CommitFile(t, root, "fixed_test.go", unformatted, "fix: the fixer's own commit")
++	plankit.WriteTree(t, root, map[string]string{"new/card.go": unformatted + "\nvar y = 2\n"})
++	contentAfter, err := readWorktreeContent(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if changed, err := changedFiles(root, contentBefore, contentAfter); err != nil || !slices.Equal(changed, []string{"fixed_test.go", "new/card.go"}) {
++		t.Errorf("changedFiles() = %q, %v; want the committed file and the card's file edited again", changed, err)
++	}
++	plankit.WriteTree(t, root, map[string]string{"new/card.go": unformatted})
+ 
+ 	if !formatFixerEdits(context.Background(), root, t.TempDir(), before, treeIdentityAt(root)) {
+ 		t.Error("formatFixerEdits() = false; want true for rewritten files")
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index ecc2712a3..300150738 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -519,6 +519,11 @@ type execution struct {
+ 	// keptOff are the entries of this machine's peer record that keep the hub's language row off it, empty for none.
+ 	// A run of such a row that may leave this machine waits for a peer and never runs here.
+ 	keptOff []string
++	// faultedMachine is the farm machine that gave the attempt a rerun repeats no standing result, empty outside a rerun.
++	// It takes that rerun only while no other peer can.
++	faultedMachine string
++	// passedOver holds the refusing peers the call has named as passed over, each with the cause it named.
++	passedOver map[string]string
+ 	// startListener starts the hub's farm listener again once a drain has ended; nil means the default start.
+ 	startListener func(location *lymcwd.Location) error
+ 	// reportLag is how long a failed lease request waits for its farm's queue report to show a refusal.
+diff --git a/internal/gateslot/baseline.go b/internal/gateslot/baseline.go
+index 76d1eea0e..cc8a5ad8f 100644
+--- a/internal/gateslot/baseline.go
++++ b/internal/gateslot/baseline.go
+@@ -138,8 +138,10 @@ type PendingMeasurement struct {
+ }
+ 
+ // SleepSlack returns how far a sampled sleep time may differ from base, in seconds, by sampling error alone.
++// base is itself a sampled value, so a small base says little of the package's usual sleep.
++// The slack is 6 seconds at a base of 0, and grows with the square root of a large base.
+ func SleepSlack(base float64) float64 {
+-	return 3 * math.Sqrt(base+1)
++	return 3 * math.Sqrt(base+4)
+ }
+ 
+ // BaselinesPath returns the path of the cost baseline record in the hub's gate directory gateDir.
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 3f7874cfb..183c847db 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -139,6 +139,7 @@ type RunRecord struct {
+ 	RunnerCrash string `json:"runner_crash,omitempty"`
+ 	// ToolchainCrash is set on the record of a farm attempt in which a Go toolchain program, such as the compiler, crashed.
+ 	// Such a run judged no code, and its Host names the machine that faulted.
++	// It is unset on a rerun whose crash repeats one on another machine, which is a failed run.
+ 	ToolchainCrash bool `json:"toolchain_crash,omitempty"`
+ 	// MemoryPressure is set on the record of a tier run, the first or the rerun, that judged no code.
+ 	// The memory guard's only stops of such a run were for a memory limit other load filled.
+diff --git a/pattern/PATTERN-file-length.md b/pattern/PATTERN-file-length.md
+index 45d7b4aa5..1d2d2d328 100644
+--- a/pattern/PATTERN-file-length.md
++++ b/pattern/PATTERN-file-length.md
+@@ -16,7 +16,8 @@ A production Go file stays short, since an agent reads a file whole and a long o
+ `cmd/lym/filelength_test.go` counts the lines of every production Go file under `internal/`, `cmd/` and `lymnet/`.
+ It fails for a file past the cap that the ratchet does not list, and for a listed file past its entry.
+ It also fails for an entry whose file shrank below it, reached the cap, or is gone, naming the edit to the list.
+-The guard runs at landing, so a break fails the landing that brings it.
++The guard runs in the `card` and `batch` gates of a change that touches a Go file, and at landing,
++so a break fails the card that brings it.
+ 
+ - Bound: a test file, a file under `testdata` and a Go file outside `internal/`, `cmd/` and `lymnet/` are not counted.
+ - Bound: the guard cannot tell a new ratchet entry from one listed when the cap came in,
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index e373974fb..eddd52abf 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -221,6 +221,10 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+ - `TestCLIForm_EveryCommand` and `TestOverview_RealFilePassesCheck` name every gate key but `upkeep` and `release`,
+   `darn-guards` among them.
+   The guard pass reaches them without holding them back at the task gates or at `adopt`.
++- The file length guard of [PATTERN-file-length](PATTERN-file-length.md) names `card` and `batch` beside `darn-guards finalize`,
++  and carries `//lym:watch *.go`.
++  A card that takes a file past the cap so fails its own gate, where splitting the file is still the card's work,
++  and a card that touches no Go file does not run it.
+ - A test of `internal/gatecli` that runs over a live farm rig names `finalize` too.
+   Each rig holds a large share of the package's bound on heavy process trees,
+   so in a task gate the light tests would queue behind the rigs.
+@@ -275,7 +279,8 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+   Its patterns cover every file that can change its outcome:
+   the files it scans, a package declaring a value it names, and a helper in another file, `scankit` included.
+   A recursive walk's patterns reach one directory level below the deepest file it scans today.
+-- A guard that scans all the Go code of the module, or of `internal/` and `cmd/`, stays unmarked.
++- A guard that scans all the Go code of the module, or of `internal/` and `cmd/`, stays unmarked,
++  bar the file length guard, whose result only a change to a Go file can alter.
+   So does one whose inputs no pattern set bounds, such as a link check whose targets come from the link text.
+ - A narrowed gate runs the test only when a changed file matches a pattern or the test's own file changed.
+   A diff-scoped key narrows over its diff, and a `card` key over the diff from the merge base with the parent branch.
+@@ -413,7 +418,8 @@ which depends on the machine but little on its load.
+   That of CPU time is `gate.package_cpu_factor` times its baseline on the same machine,
+   plus a second of slack for the noise of a shared host.
+   A finding says whether the re-run measured each rise again.
+-  The sleep time is sampled, so its floor grows with the square root of the baseline.
++  The sleep time is sampled, so its floor is 6 seconds at a baseline of none
++  and grows with the square root of a large baseline.
+   An untouched package passes with a notice, and a package with no baseline is judged by its time budget alone.
+   Both keys are guard keys.
+ - A baseline names the landing commit that last lowered its counts, and each machine's CPU time.
