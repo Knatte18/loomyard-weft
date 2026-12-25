@@ -1,6 +1,6 @@
 # Run the pair of gates on Septim again and find what holds gatecli up
 
-`farm-pair-watch-limit` · Task · research, farm, gate · running · PR-Review
+`farm-pair-watch-limit` · Task · research, farm, gate · landing · Finalize
 
 Depends on: [`farm-32-threads-gate-times`](design-farm-32-threads-gate-times.md)
 
