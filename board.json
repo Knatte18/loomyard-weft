@@ -189,31 +189,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 3339,
-      "handle": "T6",
-      "slug": "csharp-run-trial",
-      "title": "Run five real C# tasks in cs from start to landing",
-      "kind": "task",
-      "labels": [
-        "research",
-        "dotnet"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "touches": [
-        "docs/research/csharp-run-trial.md"
-      ],
-      "isolated": false,
-      "brief": "Lists what stops or slows a run in a C# repository, each fault with its place in the code",
-      "body": "## Operator decision (2026-12-25)\n\nThe operator said to start it, with the rest of the work that needs no step of theirs.\n\n## Question\n\nWhat stops or slows a run in a C# repository between its start and its landing?\n\n## What to run\n\nFive tasks in the sandbox hub `cs`, on the default recipe and models, no repeats:\n\n1. a bug fix in one class, with a test that fails first;\n2. a new method used from a second project of the solution;\n3. a rename of a public type across projects;\n4. a change that adds a NuGet package the hub already has;\n5. a change whose first version breaks an existing test.\n\nWrite the tasks to fit the code that is there.\nRun the first alone and the other four at the same time.\nUse the farm for the gates where it is up, and state for each gate where it ran.\n\n## Who runs it\n\nThe writer writes the tasks on the board of `cs`, releases them and follows them from its own pane.\nIt works only against `cs`, and every standing rule and shell guard holds.\nWhen a run stops, it records the state and the text of the stop first, and then takes the way forward lym names.\n\n## Report\n\nFor each run: the time and cost of each row, the gate calls and where they ran, each stop with its text, and each time the writer had to act.\nCompare with a Go run of about the same size only from records that already exist.\nEnd with the faults that need a fix, the worst first, each with the place in the code that decides it.\nLeave `cs` with no run and no draft.\n",
-      "status": "done",
-      "created": "2026-12-25T17:51:38Z",
-      "revised": "2026-12-25T18:21:43Z",
-      "released": "2026-12-25T18:21:55Z",
-      "profile": "driver",
-      "project": "csharp-runs"
-    },
-    {
       "id": 3340,
       "handle": "U2",
       "slug": "hub-view-walkthrough",
@@ -344,34 +319,6 @@
       "profile": "solid"
     },
     {
-      "id": 3348,
-      "handle": "T8",
-      "slug": "stencil-mail-lists-all-names",
-      "title": "Changed-stencils mail to the orch lists every stencil name and wastes context",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "stencil"
-      ],
-      "issues": [
-        546
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/loomcli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #546](https://github.com/Knatte18/loomyard/issues/546).\n\n## What was seen\n\nAfter lym was updated while a long-lived beam run was in flight, the `\u003cshortname\u003e:LOOM` strand mailed the orch one line that names every stencil changed since the run started, more than 50 names in this case.\nThe line ends with \"changed since the run started, so its later rows render prompts that differ from its earlier ones; inspect each with `lym stencil diff \u003cname\u003e`\".\n\nThe mail asks for nothing and does not affect the run's work.\nThe full list still goes into the orch's context and into the operator's pane, where it reads as noise.\nA beam that runs for weeks gets it with nearly every stencil named, since any lym update changes many of them.\n\n## Expected\n\n- The mail never lists all the names. One short line is enough: the run, the number of changed stencils and one command that prints the list on demand.\n- Consider sending no mail at all when the changes come from a lym update alone, and only recording them on the run.\n\n## Workaround\n\nNone; the orch ignores the mail.\n",
-      "status": "done",
-      "created": "2026-12-25T18:22:44Z",
-      "revised": "2026-12-25T18:25:12Z",
-      "released": "2026-12-25T18:25:15Z",
-      "profile": "light"
-    },
-    {
       "id": 3349,
       "handle": "T10",
       "slug": "weave-batch-gate-parent-merge",
@@ -487,9 +434,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "csharp-run-trial"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "No report reads a run of a hub anchored in a subdirectory, and a gate call over two .NET test projects fails",
       "body": "Report: `docs/research/csharp-run-trial.md`.\n\nDecisions asked for:\n\n- Fix the cost, timing and landed-runs reports, which read no run of a hub anchored in a subdirectory (fault 1).\n- Fix a gate call naming two .NET test projects, which fails with no error line (fault 2).\n- Whether to set `gate.farm.peers` on the sandbox hub `cs`, whose gates all ran locally; that this is the cause was not tested.",

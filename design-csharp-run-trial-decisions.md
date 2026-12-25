@@ -2,8 +2,6 @@
 
 `csharp-run-trial-decisions` · Note · feature, dotnet, report, gate
 
-Depends on: [`csharp-run-trial`](design-csharp-run-trial.md)
-
 Report: `docs/research/csharp-run-trial.md`.
 
 Decisions asked for:
