@@ -1,6 +1,6 @@
 # P2 Rewrite the comments and docs of the repository, two runs at a time
 
-Rendered 2026-12-25 07:11 UTC; every age below is as of then.
+Rendered 2026-12-25 07:14 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 16h · Owner `neve`
@@ -26,9 +26,3 @@ The doc round is split in two the same way. All are released, and each starts by
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
-
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light | landing · Finalize | neve | `A [1]` | 7h<br>7h | docs |
