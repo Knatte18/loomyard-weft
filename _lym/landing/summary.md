@@ -25,12 +25,13 @@ The rule for agents stands once, in `loom-fragment-run-limits`, and the sampler'
 - A merge still gives the kept entry the project of the first entry it removes, also when the payload's `project` is empty.
   The run's project applies only when that gives none.
 - `lym board intake import` is unchanged, since its payload cannot name a project and so could not opt out.
-- Notes that lym files itself for an arbiter are unchanged.
-  Its note on deferred BLOCKING findings still goes to the root.
+- Notes that lym files itself for an arbiter are unchanged, since those writes carry no agent's session name.
 - The help text of `lym board upsert` is at its length cap, so the rule stands in the package docs and the notice instead.
 
-The tests are new rows in `TestTaskCreationGuard` and new checks in the existing CLI step on a task session's notes.
+The tests are rows in `TestTaskCreationGuard` and checks in the existing CLI step on a task session's notes.
 There is no new top-level test.
+`TestTaskCreationGuard` now seeds each row's board in one batch write instead of one write per entry,
+so the project entries the new rows need do not make every row slower.
 
 ## Merge danger
 
