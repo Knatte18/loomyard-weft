@@ -1,54 +1,49 @@
-# Find a Windows farm machine by name on the local network
+# lymnet: find a WSL machine by name on the local network
 
-A machine that runs lym in WSL under NAT networking neither announced itself on the local network nor heard others there.
-A join with it needed `--ssh` and an address.
-Its Windows host now announces and listens for it:
+A machine that runs `lym` in WSL under NAT networking is not on the local network,
+so it neither announced itself nor heard others, and linking with it needed `--ssh` and an address.
+Its Windows host now announces and listens for it.
 
-- `lym peer join <user>@<machine>` on another machine links with a WSL farm by name, as with a Linux machine.
-- After that one join the two find each other again on any shared network, also at a new address.
-- `lym peer list` on the WSL machine shows the machines heard on its local network.
+- On a farm, `lym peer join <user>@<machine>` on another machine links with the Windows machine by name
+  while the farm window is open, and the two find each other again at a new address.
+- On a machine that joins with `--send` alone, the host hears other machines while the distribution runs.
+  It is not announced, since no SSH port of the host leads to WSL; `lym peer join <machine>` there links it.
+- `lym peer list` on either shows the machines the host heard.
+- An own-user WSL machine gets no Windows script and still needs `--ssh`.
 
-The Windows host needs no `tailscale` for this.
-Nothing new starts WSL or the farm: on a farm it works while the farm window is open,
-and on a machine that only sends, while the distribution runs.
-
-A WSL machine set up earlier needs its Windows script run again: the script's revision rises from 6 to 7.
-Running it once also brings what revision 6 added.
+The Windows script rises to revision 7, so it has to be run again from Windows.
+Nothing new starts WSL or the farm.
 
 ## Design
 
-- Once a minute the host scripts `farm.ps1` and `feed.ps1` call the new mode `lym farm local-network`.
-  It takes the packets the host heard and answers with the packet to announce.
-  The peer service in WSL uses `HostNetwork` in place of `Multicast`, so what an announcement does stays in one place.
-- The packet is the one every machine announces, and hearing one still links nothing.
-- The host says which of its ports leads to WSL's SSH server, and gets a packet only when the packet names that port.
-- A WSL machine that only sends is not announced, since no SSH port of its host leads to WSL.
-  It hears others and can join them by name, and `lym peer list` there says so.
-- An own-user WSL machine gets no Windows script, so it still needs `--ssh`.
-- The task `lym tailnet feed` now runs for up to ten rounds a minute apart instead of one round per start.
-  Its socket stays open between rounds, so announcements that arrive in between are not lost.
-  Its time limit rises from 1 to 15 minutes, so a run that hangs blocks the feed for longer than before.
-- The host script adds the firewall rule `lym local network`, which lets UDP port 42100 in from the local subnet.
-
-No new test function was added.
-`TestMachinesOnALocalNetworkFindEachOtherAndLinkByOneJoin` now moves a linked machine behind a Windows host,
-and the tests of the Windows scripts check the new calls.
+- The host scripts hand what they heard to the distribution once a minute through the new mode
+  `lym farm local-network`, and send the packet it answers with.
+  The peer service uses `HostNetwork` in WSL, in place of `Multicast`.
+- The announced packet holds what any machine announces, at the host's address.
+  It is handed out only on a joined machine, and only when it names the SSH port the host points at WSL.
+  Hearing one still links nothing.
+- The script adds the firewall rule `lym local network`, which lets UDP port 42100 in from the local subnet.
+- The scheduled task `lym tailnet feed` now stays running for up to ten rounds a minute apart,
+  so that its socket stays open between them.
+  It also runs on a host with no `tailscale`.
 
 ## To check by hand
 
-No automated test runs the PowerShell, its sockets or its firewall rule.
-After running the new Windows script on a farm:
+The PowerShell scripts were not run: they were checked by reading and by tests of the rendered text.
 
-- Turn the farm on, wait some minutes, and see that `lym peer list` on a laptop on the same network shows the farm.
-- Run `lym peer join <user>@<machine>` on the laptop, and see that the two link.
-- See that `lym peer list` on the farm shows a machine there that is not linked.
-- Move both to another network, and see that they link again with no new join.
-- On a WSL machine that only sends, see that `lym peer list` shows the machines of the network,
-  and that a stopped distribution stays stopped.
-
-Errors of the host scripts go to `%ProgramData%\lymfarm\farm.log`.
+- Run the new script on a farm, then join it by name from a laptop on the same network with no tailnet or relay.
+  Move one of the two to another address and see that they link again.
+- `lym peer list` on the Windows machine shows the machines on its network.
+- On a machine that joins with `--send` alone, the script registers the task,
+  and `lym peer list` shows what the host heard.
+- `Update-LocalNetwork` in `lymnet/peerengine/windowshost.go` checks that the distribution runs
+  directly before its `wsl.exe -d` call, so that a stale check does not start WSL unasked.
+  Stop the distribution during a round and see that it stays stopped.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** farm
+**Door:** one-way
+**Blast radius:** lymnet
+
+A revert does not remove the host script, the scheduled task or the firewall rule from a Windows machine
+where the new script has run, and that script goes on calling `lym farm local-network`.
