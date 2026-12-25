@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "7b89a4afa4abb037571ce37f018fce93",
+    "sessionId": "eb1ceacf-2426-4bbe-a400-6ba621b83826",
+    "engine": "claude",
+    "spawnedAt": "2026-12-25T17:46:00Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.lym/shuttle/9d465111a6eb4dfe0e75273df331739c",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.lym/shuttle/9d465111a6eb4dfe0e75273df331739c/events.jsonl",
+    "eventsOffset": 2148,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-25T17:47:49Z",
+    "verdict": "passed"
+  }
+]
