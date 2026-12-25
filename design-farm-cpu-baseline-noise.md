@@ -1,4 +1,4 @@
-# A farm held to fewer CPUs stops runs on false CPU cost findings
+# A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings
 
 `farm-cpu-baseline-noise` · Task · bug, gate, farm · draft
 
@@ -19,7 +19,31 @@ The way out both times was a call by the orch: a stated rise, which drops the pa
 Gaming mode (`lym peer gaming --cpus`) holds a farm to fewer CPUs on purpose, so each run that meets a game will stop the same way.
 A baseline measured under such a limit is also too high afterwards, and hides a real rise.
 
+## Measured: holding Linux to the same CPU count removes the cost
+
+Whole `tier2` runs at `47f2b2b06` and `fce7dd22f` on 2026-12-25, one at a time, with `vmmemWSL` held to one CCD of Septim (16 of 32 CPUs):
+
+| Linux and the runs | Wall s | CPU s |
+|---|---|---|
+| Linux has 32 CPUs, the runs are told 32 threads | 97 to 104 | 1596 to 1776 |
+| Linux holds the farm to 16 CPUs, the runs are still told 32 (one run) | 77 | 639 |
+| Linux holds the farm to 16 CPUs, the runs are told 16 (four runs) | 76 to 79 | 644 to 664 |
+
+The runs of the first row shared the farm with small runs for part of their time.
+Unheld at 32 threads the same tests cost 750 to 770 CPU seconds.
+So the limit in Linux is what counts, not the thread count the runs are told:
+with it, a held farm is about a quarter faster and its CPU cost stays near the unheld one.
+
+`lym peer gaming --cpus` sets only the Windows side: the farm server reads `runtime.NumCPU()` once at its start and goes on telling callers 32.
+
 ## Idea
+
+While gaming mode is on with `--cpus`, the farm is held to as many CPUs in Linux as in Windows:
+
+- A runtime `AllowedCPUs` on the farm user's slice did this in the trial, set and undone with no restart; it needs root.
+- Callers are told that thread count too, so `{parallel}` and `GOMAXPROCS` match, unless the hub sets its own.
+
+Beside that, for a limit lym does not know of, such as another tool's rule:
 
 - Judge CPU seconds against a baseline only when the farm had the CPUs it has when that baseline was measured.
 - Where the farm cannot tell, take a CPU rise as a finding only when a count rose with it, such as processes or git calls.
