@@ -487,6 +487,25 @@
       "created": "2026-12-25T18:38:28Z",
       "revised": "2026-12-25T18:38:28Z",
       "profile": "solid"
+    },
+    {
+      "id": 3352,
+      "handle": "P2",
+      "slug": "goal-driven-projects",
+      "title": "A project works by itself towards a goal",
+      "kind": "project",
+      "labels": [
+        "feature",
+        "orch",
+        "workspaces"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "One goal from the operator, worked by the beam orch until an independent agent finds it reached",
+      "body": "## Aim\n\nThe operator gives one goal, and a project works towards it by itself until an independent agent finds that it is reached.\n\n## Plan\n\n- `goal-driven-research` finds out what such work typically takes, what lym has and what is missing.\n- `project-goal` holds the design so far: what the operator has decided and what is proposed.\n- `auto-button-inherit` lets auto be on for one beam alone, or follow its parent.\n\nThe operator plans the rest with the orch once the study is in.\nMore entries are expected.\n",
+      "created": "2026-12-25T18:40:58Z",
+      "revised": "2026-12-25T18:40:58Z"
     }
   ],
   "prime_owner": "neve",
