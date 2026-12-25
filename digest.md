@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:50:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:50:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-new-cpu-gate-times
 
+- 12-25 10:50 settle by ly:orch: decision add: Run the 16-thread pair again, together, because The entry asks what two slots at once give, and the first pair ran in sequence, so that figure is missing. The entry also asks to confirm the trees from the records, and no lym verb reports the field.
 - 12-25 10:50 settle by ly:RELAY: handed question #11578 on to ly:orch, because the answerer escalated: Question 1 needs the parent's own word, which the records do not hold: the decision record's "Added after Discussion (parent, 2026-12-25)" entry says "report its figures to the parent and ask whether the limit has been raised. Only if the parent says it has, run the same calls once more as the 32-thread round". The figures in the question are that report. Raising the limit is the operator's decision (same entry, Rationale), and neither the record nor the support log says it has happened. If it has not, the same entry says to write the report with the 16-thread round alone and name the limit as the first next step. Question 2 (run the 16-thread pair again, 2 calls) is also for the parent: the board entry asks for "one pair of calls started together, one per commit, to show what two slots at once give", and the asker says the pair ran one after the other, so that figure is missing. But the entry caps the calls at "at most 10 calls in all, plus at most 2 repeats for a call that ended with no verdict or ran on another host", all 10 are used, and a pair that ran in sequence is neither case, so allowing it goes beyond what is written. If the parent allows it, `lym gate timed-host-rule` gives `--host farm`, as the entry's command does. Question 3 (read the tree or commit field of the two baseline records, read only): the board entry names the hub's gate run records in `gate/runs` under the Bolt checkout's `.lym` as the source of the old figures and says "Confirm that each landed commit has the tree its gate ran on, as far as the records show". This supports the read, but the asker's session is told not to read lym's record files in place of a lym verb, so the parent should give that leave in its reply.
 - 12-25 10:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:50 settle by ly:RELAY: started an answerer for question #11578 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
@@ -555,5 +556,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:18 settle by ly:AUTONOMY: started the triage agent ly:triage over rewrite-block-reviewer, because the note-to-task row gives the module the line's notes
 - 12-24 11:13 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-24 11:11 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T11 action-landing-holds
-- 12-24 10:50 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-rewrite-short-round`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which is never a task, and it needs the operator's approval, so I set a triage_skip on it and made no task.
 
