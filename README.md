@@ -49,7 +49,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Give a farm machine a gaming mode with its own list of programs**<br>• While a listed program runs, the farm on that machine keeps to chosen CPUs and fewer run slots | [`farm-gaming-mode`](design-farm-gaming-mode.md) | darn | Code-Burler-Review | neve | `A [1]` | 38m<br>38m | farm |
+| T2 | **Give a farm machine a gaming mode with its own list of programs**<br>• While a listed program runs, the farm on that machine keeps to chosen CPUs and fewer run slots | [`farm-gaming-mode`](design-farm-gaming-mode.md) | darn | Code-Burler-Review | neve | `A [1]` | 39m<br>39m | farm |
 
 ### Draft (2)
 
@@ -74,11 +74,17 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | `draft` **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver |  |  |  | 0m<br>0m | dotnet |
 
-## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (0)
+## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
 [`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 0m · Owner `neve`
 
 The operator clicks through it once; the orch turns the list into a few tasks
+
+### Operator steps (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 0m<br>0m | report |
 
 ## [P0 Root: entries under no project](project-root.md) (2)
 

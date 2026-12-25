@@ -326,6 +326,25 @@
       "revised": "2026-12-25T17:51:38Z",
       "profile": "driver",
       "project": "csharp-runs"
+    },
+    {
+      "id": 3340,
+      "handle": "U2",
+      "slug": "hub-view-walkthrough",
+      "title": "Click through the hub view and say what is wrong or missing",
+      "kind": "note",
+      "labels": [
+        "user",
+        "report"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The orch opens it and writes the tasks from what the operator says",
+      "body": "On Neve, whenever it suits:\n\n1. Say so to the orch, which opens the hub view in the browser, or run `lym view open` in the prime.\n2. Click through every layout: Runs, Board, Costs and Inbox.\n3. Tell the orch what is wrong, what is missing and what is in the way, in any words and any order.\n\nThe orch writes the tasks from that, and closes this note.\n",
+      "created": "2026-12-25T17:51:40Z",
+      "revised": "2026-12-25T17:51:40Z",
+      "project": "hub-view-daily-use"
     }
   ],
   "prime_owner": "neve",
