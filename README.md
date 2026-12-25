@@ -46,7 +46,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 1h<br>53m |  |
 | F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 1h<br>1h | orch, workspaces |
 
-## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (5)
+## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (6)
 
 [`unattended-nights`](design-unattended-nights.md) · Age 8d · Lane `fast` · Owner `neve`
 
@@ -66,11 +66,12 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- |
 | U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 1h<br>52m | farm |
 
-### Bugs (1)
+### Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A run halts at Land when another run is landing in the same seconds**<br>• The pull after a landing reads another run's commit that is not pushed yet as a diverged branch, and halts the run | [`land-pull-in-flight-landing`](design-land-pull-in-flight-landing.md) |  | 0m<br>0m | landing, fabric |
+| B4 |  | **The batten tackler does not start when no trace directory resolves**<br>• Two empty log paths fail the tackler's prompt, so a stop it could have settled goes to the orch | [`tackler-empty-trace-markers`](design-tackler-empty-trace-markers.md) |  | 0m<br>0m | batten, shed |
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (8)
 
@@ -94,22 +95,22 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **A landing gate that rewrites packages.lock.json halts the run**<br>• The batch gate's restore changes tracked lock files, so the worktree cannot go back on its branch | [`batch-gate-lock-file-halt`](design-batch-gate-lock-file-halt.md) | darn · light |  |  |  | 0m<br>0m | landing, dotnet |
-| T2 | `draft` **Each NuGet restore on the farm spends about 6 s on an audit it cannot make**<br>• The vulnerability audit asks nuget.org, which a farm run cannot reach, and leaves NU1900 warnings | [`farm-nuget-audit-offline`](design-farm-nuget-audit-offline.md) | darn · light |  |  |  | 0m<br>0m | farm, dotnet |
+| T1 | `draft` **A landing gate that rewrites packages.lock.json halts the run**<br>• The batch gate's restore changes tracked lock files, so the worktree cannot go back on its branch | [`batch-gate-lock-file-halt`](design-batch-gate-lock-file-halt.md) | darn · light |  |  |  | 1m<br>0m | landing, dotnet |
+| T2 | `draft` **Each NuGet restore on the farm spends about 6 s on an audit it cannot make**<br>• The vulnerability audit asks nuget.org, which a farm run cannot reach, and leaves NU1900 warnings | [`farm-nuget-audit-offline`](design-farm-nuget-audit-offline.md) | darn · light |  |  |  | 1m<br>0m | farm, dotnet |
 
 ### Bugs (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **A gate pinned to the farm runs locally when a .NET project is not restored**<br>• --host farm and beam.gate_host farm fall back to this machine, exit 0, for want of a dotnet restore | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) |  | 0m<br>0m | gate, farm, dotnet |
-| B3 |  | **Local .NET gates leave on the workload check tied to the CLR crash**<br>• dotnet test aborted with 0x80131506 in a gate on Neve; the farm turns the check off, a local gate does not | [`dotnet-workload-check-local-gate`](design-dotnet-workload-check-local-gate.md) |  | 0m<br>0m | gate, dotnet, process |
-| B5 |  | **A failed build on the farm reports only its last error**<br>• Three NU1008 errors in three projects, and the failure report named one per tier | [`farm-build-errors-last-only`](design-farm-build-errors-last-only.md) |  | 0m<br>0m | gate, farm, dotnet |
+| B2 |  | **A gate pinned to the farm runs locally when a .NET project is not restored**<br>• --host farm and beam.gate_host farm fall back to this machine, exit 0, for want of a dotnet restore | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) |  | 1m<br>1m | gate, farm, dotnet |
+| B3 |  | **Local .NET gates leave on the workload check tied to the CLR crash**<br>• dotnet test aborted with 0x80131506 in a gate on Neve; the farm turns the check off, a local gate does not | [`dotnet-workload-check-local-gate`](design-dotnet-workload-check-local-gate.md) |  | 1m<br>1m | gate, dotnet, process |
+| B5 |  | **A failed build on the farm reports only its last error**<br>• Three NU1008 errors in three projects, and the failure report named one per tier | [`farm-build-errors-last-only`](design-farm-build-errors-last-only.md) |  | 1m<br>1m | gate, farm, dotnet |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages; which hosts C# runs should use, and which faults come first | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) | T7 |  | 0m<br>0m | farm, dotnet |
+| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages; which hosts C# runs should use, and which faults come first | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) | T7 |  | 1m<br>1m | farm, dotnet |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
