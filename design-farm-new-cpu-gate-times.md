@@ -1,6 +1,6 @@
 # Measure the gate times on Septim with its new CPU
 
-`farm-new-cpu-gate-times` · Task · research, farm, gate · starting · Open-IDE
+`farm-new-cpu-gate-times` · Task · research, farm, gate · running · Preflight
 
 The operator replaced the CPU of the farm machine Septim on 2026-12-25, a Ryzen 7 9800X3D (8 cores, 16 threads), with a Ryzen 9 9950X3D (16 cores, 32 threads), and asks whether the gates got faster.
 Measure the same trees on the new CPU as the hub's gate records hold for the old one, and answer with numbers.
