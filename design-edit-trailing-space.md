@@ -1,6 +1,6 @@
 # Edit drops a trailing space of new_string: note it in the file-editing directive
 
-`edit-trailing-space` · Task · enhancement, stencil · starting · Worktree-Create
+`edit-trailing-space` · Task · enhancement, stencil · starting · Seed-Child
 
 Imported from [issue #554](https://github.com/Knatte18/loomyard/issues/554).
 
