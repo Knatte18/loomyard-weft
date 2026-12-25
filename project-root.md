@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Card gate passes a production file over the file-length cap** | [`card-gate-skips-file-length`](design-card-gate-skips-file-length.md) |  | 0m<br>0m | gate |
+| B1 |  | **Card gate passes a production file over the file-length cap** | [`card-gate-skips-file-length`](design-card-gate-skips-file-length.md) |  | 1m<br>1m | gate |
 | B2 |  | **Code-Burler-Fix gate halt reason does not name the failure that stopped it** | [`burler-fix-halt-no-cause`](design-burler-fix-halt-no-cause.md) |  | 1m<br>1m | loom, burler |
 | B3 |  | **Farm placement refusal names tier0, not its guard or vet step**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) |  | 1m<br>1m | gate, farm |
 | B4 |  | **Gate fails a package on sampled sleep seconds that vary run to run on the same tree** | [`sleep-seconds-noise-fails-gate`](design-sleep-seconds-noise-fails-gate.md) |  | 1m<br>1m | gate |
