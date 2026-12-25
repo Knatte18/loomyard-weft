@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:14:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:14:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 hubview-port-test-flake
+
+- 12-25 11:14 board-write by ly:orch: created B1 hubview-port-test-flake (note), because Seen in the 32-thread measurement on Septim
 
 ## farm-pair-watch-limit
 
