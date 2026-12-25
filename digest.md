@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:21:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:21:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## auto-button-inherit
@@ -572,6 +572,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 20:21 board-write by operator: changed F4 hub-several-languages: depends_on; removed T2 auto-button-inherit; removed T9 several-languages-research
 - 12-25 20:20 settle by ly:AUTONOMY: started the triage agent ly:triage over batch-gate-lock-file-halt, farm-gate-unrestored-local, dotnet-workload-check-local-gate, farm-nuget-audit-offline, farm-build-errors-last-only, because the note-to-task row gives the module the line's notes
 - 12-25 20:03 settle by ly:triage: the triage agent settled its line: tasks made: `farm-cpu-baseline-noise` (`farm-cpu-baseline-noise`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the bug note farm-cpu-baseline-noise a draft darn task, profile solid since it changes which cost rises the gate records and reports (T8, touches internal/gatecli, internal/testcost, internal/gateslot). It is left a draft with no depends_on set, since its project unattended-nights is not done, a beam or the bundled-fixes project; at release it waits on weave-batch-gate-parent-merge, report-subdirectory-anchor and dotnet-gate-several-projects.
 - 12-25 20:02 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-cpu-baseline-noise, because the note-to-task row gives the module the line's notes
