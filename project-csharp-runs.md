@@ -24,7 +24,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A landing gate that rewrites packages.lock.json halts the run**<br>• The batch gate's restore changes tracked lock files, so the worktree cannot go back on its branch | [`batch-gate-lock-file-halt`](design-batch-gate-lock-file-halt.md) | darn · light | Darn-Write | neve | `A [1]` | 28m<br>27m | landing, dotnet |
-| T4 | **Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit**<br>• Restore before placing a pinned gate, turn off the workload check and the offline NuGet audit, and list every build error | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) | darn · solid | Drift-Baseline | neve |  | 28m<br>7m | gate, farm, dotnet, process |
+| T4 | **Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit**<br>• Restore before placing a pinned gate, turn off the workload check and the offline NuGet audit, and list every build error | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) | darn · solid | Drift-Await | neve |  | 28m<br>7m | gate, farm, dotnet, process |
 
 ## Layer A (1)
 
