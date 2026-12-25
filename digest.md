@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:50:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:50:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-new-cpu-gate-times
 
+- 12-25 10:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:50 settle by ly:RELAY: started an answerer for question #11578 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 10:36 settle by ly:RELAY: relayed ly:orch's answer to question #11566 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
 - 12-25 10:35 settle by ly:orch: decision add: Septim gives WSL 16 of its 32 threads, because The orch read .wslconfig on Septim on 2026-12-25: 32 hardware threads, 16 given to WSL. Raising it is the operator's decision and restarts WSL.
