@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:14:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:15:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 hubview-port-test-flake
@@ -517,6 +517,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 11:15 settle by ly:triage: the triage agent settled its line: tasks made: `hubview-port-test-flake` (`hubview-port-test-flake`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 is a lone bug note, so it became the draft darn task hubview-port-test-flake (T1), profile light, touches internal/hubview. It stays a draft with no depends_on set, because it stays in the project unattended-nights, which is not a done project, a beam or the bundled-fixes project, so the draft offer releases it with its project.
 - 12-25 11:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 11:14 settle by ly:AUTONOMY: started the triage agent ly:triage over hubview-port-test-flake, because the note-to-task row gives the module the line's notes
 - 12-25 11:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
