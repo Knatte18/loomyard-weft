@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:10:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:10:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 farm-cpu-baseline-noise
+
+- 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
+- 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
+- 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
 
 ## several-languages-research
 
@@ -67,11 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:54 run-start by ly:DOBBY: started the run's first pass
 - 12-25 19:54 board-write by ly:orch: changed T7 csharp-farm-trial: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
 - 12-25 19:54 board-write by ly:orch: created T7 csharp-farm-trial (task), because The operator asked for C# to be tested on the farm, preferably with NuGet packages (2026-12-25)
-
-## T8 farm-cpu-baseline-noise
-
-- 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
-- 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
 
 ## report-subdirectory-anchor
 
