@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-25T11:32:08Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-watch-limit-decisions/_lym/landing/summary.md",
+      "at": "2026-12-25T11:41:17Z",
+      "started_at": "2026-12-25T11:32:09Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-25T11:40:25.290687352Z",
+          "end": "2026-12-25T11:40:25.302852276Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-25T11:40:25.352319736Z",
+          "end": "2026-12-25T11:41:16.292364828Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-25T11:41:16.33438043Z",
+          "end": "2026-12-25T11:41:16.337595188Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-25T11:41:16.378405828Z",
+          "end": "2026-12-25T11:41:16.542946456Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-25T11:41:16.583691224Z",
+          "end": "2026-12-25T11:41:16.583835403Z"
+        }
+      ]
     }
   ],
   "product": {
