@@ -1,9 +1,9 @@
 # P2 Rewrite the comments and docs of the repository, two runs at a time
 
-Rendered 2026-12-25 06:56 UTC; every age below is as of then.
+Rendered 2026-12-25 06:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`comment-rewrite`](design-comment-rewrite.md) · Age 15h · Owner `neve`
+[`comment-rewrite`](design-comment-rewrite.md) · Age 16h · Owner `neve`
 
 Six comment parts and two doc parts; one run at a time on each account
 
