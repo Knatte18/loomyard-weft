@@ -1,0 +1,16 @@
+{
+  "slug": "stencil-mail-lists-all-names",
+  "handle": "T8",
+  "title": "Changed-stencils mail to the orch lists every stencil name and wastes context",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "eed88d831832c651688d2c0f6e34f79727d4fb82",
+  "landing_time": "2026-12-25T18:56:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
