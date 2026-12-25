@@ -62,7 +62,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **An intake start cut off midway leaves an idle agent nobody notices**<br>• The session opens before its task is sent, so a killed start leaves it live with nothing to do | [`intake-start-cut-off`](design-intake-start-cut-off.md) | darn · solid | Record-Write | neve |  | 31m<br>30m | board, shuttle, dobby |
+| T1 | **An intake start cut off midway leaves an idle agent nobody notices**<br>• The session opens before its task is sent, so a killed start leaves it live with nothing to do | [`intake-start-cut-off`](design-intake-start-cut-off.md) | darn · solid | Drift-Baseline | neve |  | 31m<br>30m | board, shuttle, dobby |
 
 ### Draft (2)
 
@@ -116,7 +116,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 30m<br>27m | weaver, gate |
+| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 30m<br>28m | weaver, gate |
 
 ### Operator steps (1)
 
