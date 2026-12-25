@@ -24,3 +24,12 @@ A baseline measured under such a limit is also too high afterwards, and hides a 
 - Judge CPU seconds against a baseline only when the farm had the CPUs it has when that baseline was measured.
 - Where the farm cannot tell, take a CPU rise as a finding only when a count rose with it, such as processes or git calls.
 - Record no CPU baseline from a run on a farm held to fewer CPUs.
+
+## Also under the same limit
+
+`TestFarmLeaseFlowsOnOneLiveFarm/FarmAttempt/the_farm's_timeout_flag_gives_the_tier_timeout_line` failed once and passed when run again:
+its tier timeout is 1 s, and the farm run ended with no result before the timeout line came.
+Make it hold on a farm with few CPUs.
+
+The finding came back for other packages at each new gate call: `internal/hubgeom` in `auto-button-inherit`,
+and `contracts/stencils`, `internal/boardcli` and `internal/boardengine` in `run-note-default-project`.
