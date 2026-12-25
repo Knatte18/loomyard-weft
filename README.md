@@ -87,11 +87,16 @@ The operator clicks through it once; the orch turns the list into a few tasks
 
 Owner `neve`
 
-### Draft (5)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Edit drops a trailing space of new_string: note it in the file-editing directive** | [`edit-trailing-space`](design-edit-trailing-space.md) | darn · light |  |  |  | 2m<br>0m | stencil |
+| T2 | **Edit drops a trailing space of new_string: note it in the file-editing directive** | [`edit-trailing-space`](design-edit-trailing-space.md) | darn · light |  | 1 |  | 2m<br>0m | stencil |
+
+### Draft (4)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | `draft` **Code-Burler-Fix gate halt reason does not name the failure that stopped it** | [`burler-fix-halt-no-cause`](design-burler-fix-halt-no-cause.md) | darn · light |  |  |  | 2m<br>0m | loom, burler |
 | T8 | `draft` **Changed-stencils mail to the orch lists every stencil name and wastes context** | [`stencil-mail-lists-all-names`](design-stencil-mail-lists-all-names.md) | darn · light |  |  |  | 2m<br>0m | loom, stencil |
 | T9 | `draft` **Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) | darn · solid |  |  |  | 2m<br>0m | gate, farm |
