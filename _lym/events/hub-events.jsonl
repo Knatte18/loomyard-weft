@@ -10189,3 +10189,4 @@
 {"time":"2026-12-25T20:08:00.653373439Z","id":"61d0a496facc0d86","machine":"neve","actor":"ly:DOBBY","slug":"several-languages-research","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-25T20:08:02.27942699Z","id":"35032be08bb4206b","machine":"neve","actor":"ly:orch","handle":"F4","slug":"hub-several-languages","kind":"board-write","what":"changed F4 hub-several-languages: parked","why":"Parked on the operator's order"}
 {"time":"2026-12-25T20:08:04.236262571Z","id":"e8a2abfb99fc9f28","machine":"neve","actor":"ly:orch","handle":"F4","slug":"hub-several-languages","kind":"board-write","what":"changed F4 hub-several-languages: depends_on","why":"The study comes first"}
+{"time":"2026-12-25T20:10:08.266753486Z","id":"11119101b21bc09d","machine":"neve","actor":"parent","slug":"auto-button-inherit","kind":"settle","what":"driver hand-back at blocked of Finalize: a landing halt: only the orch's resume lifts it","why":""}
