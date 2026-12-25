@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:03:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:03:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## csharp-farm-trial
 
+- 12-25 20:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 20:03 settle by ly:RELAY: relayed the answerer's answer to question #11685 to ly:csharp-farm-trial:darn, because the answerer answered within the run's records
 - 12-25 20:02 settle by ly:RELAY: started an answerer for question #11685 from ly:csharp-farm-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 19:59 settle by ly:RELAY: batched the held-turn notice #11674 of ly:csharp-farm-trial:darn, because its last question was answered at 2026-12-25T19:59:01Z and it has posted nothing since
