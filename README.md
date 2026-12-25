@@ -51,11 +51,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Run the pair of gates on Septim again and find what holds gatecli up**<br>• Three pairs at 32 threads after the file-watch limit was raised, and where internal/gatecli spends its 38 s | [`farm-pair-watch-limit`](design-farm-pair-watch-limit.md) | darn · research | starting · Worktree-Create | neve |  | 20m<br>0m | farm, gate |
 
-### Bugs (1)
+### Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) |  | 0m<br>0m | testkit |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light |  |  |  | 0m<br>0m | testkit |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
