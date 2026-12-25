@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T16:43:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T16:43:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 step-farm-explicit-star-2dd49603
@@ -330,6 +330,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-farm-on-for-t1, because the note-to-task row gives the module the line's notes
 - 12-25 16:43 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-explicit-star-2dd49603`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note has type user, which never becomes a task, and it records a manual operator step for run farm-explicit-start, so I set a triage_skip on it and made no task.
 - 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-explicit-star-2dd49603, because the note-to-task row gives the module the line's notes
 - 12-25 16:33 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
