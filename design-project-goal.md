@@ -18,6 +18,11 @@ The operator settled these points of the design:
   Auto mode then makes tasks of it as it does today.
 - The project must run by its goal while auto is off for the rest of the repository.
 
+## The study
+
+The study is in: `docs/research/goal-driven-research.md`.
+The note `goal-driven-research-decisions` holds the decisions it asks for and the findings that change the design below.
+
 ## Aim
 
 The operator gives one prompt with a goal, such as a small game, and lym works for hours until it is reached, with no manual step on the way.
@@ -54,7 +59,8 @@ Today the orch asks the operator for the next task when a project runs dry.
 - **State:** the goal, the reports and the choices made stand on the board, since the orch's context is compacted several times on the way.
 - **Stop:** the goal is reached, the limit is reached, or several rounds in a row gave no progress.
 - **End:** the operator looks at the result and says yes before the beam lands on `main`.
-- **Size:** one ordinary task may be enough, since so much exists.
+- **Size:** the study puts the full version at about four to six tasks, the evaluating agent the largest.
+  A first trial needs almost no code.
 
 ## Known
 
