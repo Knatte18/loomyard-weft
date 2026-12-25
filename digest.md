@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:26:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:26:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 hubview-port-test-flake
+
+- 12-25 11:26 board-write by ly:orch: changed T1 hubview-port-test-flake: released, status draft → none, because Draft offer for unattended-nights: the body holds no operator hold, nothing overlaps internal/hubview, and the pair measurement has landed
+- 12-25 11:14 board-write by ly:triage: changed T1 hubview-port-test-flake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note B1: a bug note becomes a darn task of profile light under the by-type rule, a group of one
+- 12-25 11:14 board-write by ly:orch: created B1 hubview-port-test-flake (note), because Seen in the 32-thread measurement on Septim
 
 ## unattended-nights
 
 - 12-25 11:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T1 hubview-port-test-flake
-
-- 12-25 11:14 board-write by ly:triage: changed T1 hubview-port-test-flake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note B1: a bug note becomes a darn task of profile light under the by-type rule, a group of one
-- 12-25 11:14 board-write by ly:orch: created B1 hubview-port-test-flake (note), because Seen in the 32-thread measurement on Septim
 
 ## farm-pair-watch-limit
 
@@ -499,10 +500,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:40 board-write by ly:orch: changed U2 approve-rewrite-long: status none → done, because The operator chose option 1 in chat on 2026-12-24
 - 12-24 11:31 board-write by ly:triage: changed U2 approve-rewrite-long: triage_skip, because approve-rewrite-long is type user, which lym board entry-types never makes a task; it needs the operator's approval
 - 12-24 11:31 board-write by ly:orch: created U2 approve-rewrite-long (note), because The pilot asks for an approval its entry leaves to the operator
-
-## peer-lan-and-relay
-
-- 12-24 11:26 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
