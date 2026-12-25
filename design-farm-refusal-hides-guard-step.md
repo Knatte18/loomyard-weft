@@ -1,6 +1,6 @@
 # Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic
 
-`farm-refusal-hides-guard-step` · Task · bug, gate, farm
+`farm-refusal-hides-guard-step` · Task · bug, gate, farm · starting · Worktree-Create
 
 Depends on: [`wsl-lan-announce`](design-wsl-lan-announce.md)
 
