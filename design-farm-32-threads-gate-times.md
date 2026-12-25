@@ -1,6 +1,6 @@
 # Measure the gate times on Septim at 32 threads
 
-`farm-32-threads-gate-times` · Task · research, farm, gate · starting · Worktree-Create
+`farm-32-threads-gate-times` · Task · research, farm, gate · starting · Seed-Child
 
 On 2026-12-25 the operator decided to give WSL on the farm machine Septim all 32 hardware threads of its new Ryzen 9 9950X3D, in place of 16.
 The orch set `processors=32` in Septim's `.wslconfig` and restarted WSL; `nproc` there gives 32.
