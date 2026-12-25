@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:29:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:29:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 dotnet-all-targets-one-project
+
+- 12-25 20:29 board-write by ly:triage: changed T7 dotnet-all-targets-one-project: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note dotnet-all-targets-one-project made a darn task by lym board entry-types; solid since a whole run split per project changes the green record
 
 ## T9 land-pull-in-flight-landing
 
