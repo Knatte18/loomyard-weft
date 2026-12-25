@@ -30,6 +30,12 @@ If the loop itself is wrong, fix the loop.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-25): One repeat of the after call for gatecli
+
+Decision: The after call, lym gate test --gate finalize --host farm --no-carry ./internal/gatecli, runs once more and at once. It waits for no quiet machine and no other run is held. The change description gives the before figure, both after figures and what shared the farm during each, and claims a saving only if the repeat ran alone and is faster.
+
+Rationale: The after figure came while a whole finalize gate ran on Septim, and the before figure came alone, so the two do not compare.
+
 ## Constraints
 
 ## Auto-mode assumptions
