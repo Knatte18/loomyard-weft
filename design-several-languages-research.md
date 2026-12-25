@@ -1,6 +1,6 @@
 # Study how one hub can support several languages
 
-`several-languages-research` · Task · research, gate, config, farm · running · PR-Review
+`several-languages-research` · Task · research, gate, config, farm · landing · Finalize
 
 ## Operator decision (2026-12-25)
 
