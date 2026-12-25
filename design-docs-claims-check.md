@@ -2,8 +2,6 @@
 
 `docs-claims-check` · Task · enhancement, docs · starting · Worktree-Create
 
-Depends on: [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md)
-
 ## Goal
 
 Check each claim listed below against the code, and correct the doc where the doc is wrong.
