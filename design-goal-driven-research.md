@@ -1,6 +1,6 @@
 # Study what goal-driven agent work needs, and what lym lacks for it
 
-`goal-driven-research` · Task · research, orch, workspaces · running · Code-Bouncer
+`goal-driven-research` · Task · research, orch, workspaces · running · Drift-Recheck
 
 ## Question
 
