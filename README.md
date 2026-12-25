@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 07:47 UTC; every age below is as of then.
+Rendered 2026-12-25 07:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 5d 12h left, until Dec 30 19:48 UTC; `B [2]` 3d 1h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 5d 11h left, until Dec 30 19:48 UTC; `B [2]` 3d 1h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -43,7 +43,7 @@ Six comment parts and two doc parts; one run at a time on each account
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | T3 |  |  | 28m<br>17m | pattern |
+| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | T3 |  |  | 35m<br>25m | pattern |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 9h<br>8h | heddle, orch |
+| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 9h<br>8h | heddle, orch |
 
 ### Operator steps (1)
 
