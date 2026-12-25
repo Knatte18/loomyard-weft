@@ -43,14 +43,14 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid |  |  |  | 13m<br>11m | reed, workspaces |
+| T2 | `draft` **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid |  |  |  | 14m<br>11m | reed, workspaces |
 
 ### Features (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 19m<br>11m |  |
-| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 2m<br>2m | orch, workspaces |
+| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 3m<br>3m | orch, workspaces |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
 
@@ -87,7 +87,7 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver | Code-Burler-Review | neve | `A [1]` | 1h<br>30m | dotnet |
+| T6 | **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver | Code-Burler-Fix | neve | `A [1]` | 1h<br>30m | dotnet |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
@@ -116,7 +116,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 29m<br>26m | weaver, gate |
+| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 29m<br>27m | weaver, gate |
 
 ### Operator steps (1)
 
