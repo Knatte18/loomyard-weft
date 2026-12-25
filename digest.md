@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-25T11:14:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 farm-pair-watch-limit
+## farm-pair-watch-limit
 
+- 12-25 11:14 run-start by ly:DOBBY: started the run's first pass
 - 12-25 11:14 board-write by ly:orch: changed T3 farm-pair-watch-limit: released, status draft → none, because A pair of gates must pass at 32 threads before two run slots on Septim can be trusted
 - 12-25 11:14 board-write by ly:orch: created T3 farm-pair-watch-limit (task); merged F1 farm-new-cpu-ga-cab072-decisions into farm-pair-watch-limit; merged F2 farm-32-threads-632a75-decisions into farm-pair-watch-limit, because Both notes ask about the pair, the slot count and internal/gatecli; one research task answers them after the watch limit was raised
 
