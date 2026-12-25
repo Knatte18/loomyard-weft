@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:44:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:50:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-new-cpu-gate-times
 
+- 12-25 10:50 settle by ly:RELAY: started an answerer for question #11578 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 10:36 settle by ly:RELAY: relayed ly:orch's answer to question #11566 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
 - 12-25 10:35 settle by ly:orch: decision add: Septim gives WSL 16 of its 32 threads, because The orch read .wslconfig on Septim on 2026-12-25: 32 hardware threads, 16 given to WSL. Raising it is the operator's decision and restarts WSL.
 - 12-25 10:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -474,8 +475,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 approve-rewrite-short-round
 
 - 12-24 11:17 board-write by ly:orch: changed U2 approve-rewrite-short-round: status none → done, because The operator approved the short round in chat on 2026-12-24
-- 12-24 10:50 board-write by ly:triage: changed U2 approve-rewrite-short-round: triage_skip, because note approve-rewrite-short-round is type user, which lym board entry-types makes no task, and it needs the operator to decide
-- 12-24 10:49 board-write by ly:orch: created U2 approve-rewrite-short-round (note), because The pilot asks for an approval its entry leaves to the operator, and no user note on the board named it
 
 ## P2 board-actions
 
@@ -555,5 +554,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:13 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-24 11:11 board-write by operator: changed T3 raw-push-way-forward: depends_on; removed T11 action-landing-holds
 - 12-24 10:50 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-rewrite-short-round`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which is never a task, and it needs the operator's approval, so I set a triage_skip on it and made no task.
-- 12-24 10:50 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-rewrite-short-round, because the note-to-task row gives the module the line's notes
 
