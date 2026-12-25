@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:40:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:40:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 farm-gate-unrestored-local
+
+- 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: body, brief, depends_on, title, touches; merged T2 farm-nuget-audit-offline into farm-gate-unrestored-local, because Draft offer 59d736028901: the audit fix is one setting in the same area, too small for a run of its own
+- 12-25 20:21 board-write by ly:triage: changed T4 farm-gate-unrestored-local: body, handle B2 → T4, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 dotnet-workload-check-local-gate into farm-gate-unrestored-local; merged B5 farm-build-errors-last-only into farm-gate-unrestored-local, because notes farm-gate-unrestored-local, dotnet-workload-check-local-gate and farm-build-errors-last-only bundled: their fixes share internal/gatecli (bundling rule); bug type gives darn
 
 ## csharp-runs
 
@@ -38,10 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 20:22 board-write by ly:triage: changed T11 tackler-empty-trace-markers: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note tackler-empty-trace-markers: a bug becomes a darn task, light as an ordinary change; no other listed note shares its packages
 - 12-25 20:21 board-write by ly:orch: created B4 tackler-empty-trace-markers (note), because Seen in the drive report of auto-button-inherit on 2026-12-25
-
-## T4 farm-gate-unrestored-local
-
-- 12-25 20:21 board-write by ly:triage: changed T4 farm-gate-unrestored-local: body, handle B2 → T4, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 dotnet-workload-check-local-gate into farm-gate-unrestored-local; merged B5 farm-build-errors-last-only into farm-gate-unrestored-local, because notes farm-gate-unrestored-local, dotnet-workload-check-local-gate and farm-build-errors-last-only bundled: their fixes share internal/gatecli (bundling rule); bug type gives darn
 
 ## T2 farm-nuget-audit-offline
 
