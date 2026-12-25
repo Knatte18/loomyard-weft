@@ -1,0 +1,1319 @@
+diff --git a/cmd/lym/farmwatch.go b/cmd/lym/farmwatch.go
+index 569162829..fe4b93aa7 100644
+--- a/cmd/lym/farmwatch.go
++++ b/cmd/lym/farmwatch.go
+@@ -5,6 +5,7 @@ package main
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"os/signal"
+@@ -24,6 +25,7 @@ const showCursor = "\x1b[?25h"
+ 
+ // farmWatchCommand draws the farm server's status record until a signal ends it, and returns the exit code.
+ // While the farm does not run the view also names the setup step this machine lacks.
++// While gaming mode is on it names the program that has it on.
+ // window says the view stands in the farm window, whose first line also says what closing it does.
+ func farmWatchCommand(window bool) int {
+ 	dirs, err := netstate.PeerDirs()
+@@ -42,15 +44,20 @@ func farmWatchCommand(window bool) int {
+ 	}
+ 	pane.Run(ctx, func() statuspane.Frame {
+ 		status, err := farmserve.ReadPeerStatus(statusDirs...)
++		now := time.Now()
+ 		missing := ""
+-		if !status.Serving {
++		if status.Serving {
++			policy, policyErr := peerengine.ReadRecordPolicy(dirs.RecordPath())
++			status.Gaming = policy.GamingProgram(now)
++			err = errors.Join(err, policyErr)
++		} else {
+ 			var stepErr error
+ 			missing, stepErr = peerengine.MissingFarmStep(dirs, peerengine.HasFarmUser(), distro)
+ 			if stepErr != nil {
+ 				missing = "The step this machine lacks cannot be read: " + stepErr.Error()
+ 			}
+ 		}
+-		return statuspane.Frame{Lines: farmserve.WatchLines(status, err, missing, window, time.Now())}
++		return statuspane.Frame{Lines: farmserve.WatchLines(status, err, missing, window, now)}
+ 	})
+ 	fmt.Println(showCursor)
+ 	return 0
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 36d5f7364..6d2ba668a 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -137,6 +137,37 @@ the shortcut asks and then runs `wsl --shutdown`.
+ That stops every WSL distribution of the machine, and the farm stays off until the shortcut turns it on again.
+ Starting the distribution another way, as with a WSL terminal, starts its peer service but points no port at it.
+ 
++### Gaming mode on a WSL farm
++
++On a farm machine that is also used for games, the farm can keep to some of the CPUs and offer fewer run slots
++while a chosen program runs.
++The operator sets it on the farm machine, in the distribution, from a shell outside any lym session:
++
++```
++lym peer gaming --program game.exe --program 'D:\Games' --cpus 16-31 --slots 1
++```
++
++- `--program` names a program by its file name, or a folder for every program under it.
++  Gaming mode is on while one of them runs.
++  The flags of one call replace the list, and `--program ""` empties it.
++- `--cpus` are the CPUs the farm prefers meanwhile, as Windows numbers them; `""`, the default, means every CPU.
++  A list naming a CPU the machine does not have is not applied at all,
++  and the script then writes the cause to `%ProgramData%\lymfarm\farm.log`.
++- `--slots` is the most run slots the farm offers meanwhile; 0, the default, changes nothing.
++
++`lym peer gaming` alone shows the settings and the program that has gaming mode on.
++A farm set up by an earlier `lym` first needs its Windows script run again, which the verb then names.
++
++The script behind the shortcut `Farm on-off` keeps gaming mode for as long as the farm window is open.
++It reads the settings each minute, looks at the running programs every 5 seconds, and with an empty list looks at none.
++Runs that hold a slot when gaming mode starts finish.
++Once no listed program runs, the farm gets every CPU and its slots back.
++The farm window names the program that has gaming mode on.
++When the script stops without a word, the farm's slots come back after three minutes.
++
++The CPUs are a preference on the Windows process `vmmemWSL`, so they hold for every WSL distribution of the machine.
++Another tool with a CPU rule on `vmmemWSL`, such as Process Lasso, overrides them.
++
+ ### The farm machine's peer service keeps the server
+ 
+ While the machine has joined with `--farm-for`, its peer service keeps the farm server running.
+@@ -493,6 +524,7 @@ A farm server that starts removes the pairings an earlier build stored.
+ Below that it names the connected machines and shows what the farm server runs for them, one row per run:
+ the sending machine, its hub, the tier, the run slot, the start,
+ and the time run against the time the sender expects.
++While gaming mode is on, it names the program that has it on.
+ It redraws at most once a second and ends with Ctrl-C.
+ 
+ The hub view shows the same runs on every hub's page, as one group of its `gate-runs` panel,
+@@ -1073,6 +1105,7 @@ The server reads the pool again at every lease and resizes while it runs,
+ so a change that raises it takes effect with no restart, and its queue report names the current pool.
+ A pool that shrinks leaves the runs that hold slots alone, and grants nothing new until enough of them end.
+ A pool above the machine's threads is named in the output of both verbs and never refused.
++Gaming mode lowers the pool for a while, see Gaming mode on a WSL farm above.
+ No hub's config names a count.
+ 
+ ## RAM root size
+diff --git a/docs/overview.md b/docs/overview.md
+index 43f84d7c7..3c9262b0a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -295,7 +295,7 @@ and `internal/fabricengine`'s package doc names it.
+ github.com/Knatte18/loomyard/
+ ├── cmd/lym/
+ │   ├── main.go                   entrypoint: routes the <module> argument to a module
+-│   └── farm.go                   hands lym's facts to the farm server's modes, which run ahead of the root, and serves `lym farm watch`, the terminal view of whether that machine's farm runs, which peers are connected and what it runs for them, or the setup step it lacks while the farm does not run
++│   └── farm.go                   hands lym's facts to the farm server's modes, which run ahead of the root, and serves `lym farm watch`, the terminal view of whether that machine's farm runs, which peers are connected and what it runs for them, the program that has gaming mode on, or the setup step it lacks while the farm does not run
+ ├── lymnet/                       the network module, `lymnet`, a Go module of its own that the root module requires: what machines that work together need, with the farm as its first consumer, standing apart from the CLI's own packages
+ │   ├── farmcaller/               the calling machine's half of provisioning a gate farm: its toolchains, the dependencies and lock files of a worktree, and the channel that sends a farm what a hub's runs need
+ │   ├── farmlisten/               the caller's farm listener: the farm it holds for each peer, the unix socket the machine's peer service hands it farm connections on, the unix socket it relays gate calls' runs over with that socket's lease client, its state record and its lock
+@@ -415,7 +415,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/consoletitle/        the one join of a console window's title, `<T#> [<hub shortname>:<P#>] <name>` or `ORCH [...]` with a missing part left out, shared by VS Code and terminal windows, a stdlib-only leaf
+ ├── internal/machinename/         this machine's name, read from the machine file in the per-user config directory before the hostname rule (the hostname cut at the first dot and lowercased), the sole reader of the hostname and of that file, a leaf over the standard library and `internal/standalonestate`
+ ├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, `lym machine start`, which brings back what this machine owns in every live hub, keeps the desktop launchers and starts the peer service and the own-user farm server, `lym machine setup`, `lym machine release key` and `lym machine release trust`
+-├── internal/peercli/             the `lym peer` command: `start`, `slots`, which changes the machine's pool of run slots alone, `join`, which opts the machine in and records its role, relaying between two peers included, and links it with a machine named by SSH destination or found on the local network, `leave`, `block`, `forget`, `keep-off`, `list`, the far end `admit` of a join over SSH and the forced command `link`, which relays a peer's SSH session to the peer service, thin calls into `lymnet/peerengine`
++├── internal/peercli/             the `lym peer` command: `start`, `slots`, which changes the machine's pool of run slots alone, `gaming`, which sets the programs that hold a WSL farm to chosen CPUs and fewer slots while they run, `join`, which opts the machine in and records its role, relaying between two peers included, and links it with a machine named by SSH destination or found on the local network, `leave`, `block`, `forget`, `keep-off`, `list`, the far end `admit` of a join over SSH and the forced command `link`, which relays a peer's SSH session to the peer service, thin calls into `lymnet/peerengine`
+ ├── internal/versioncli/          the `lym version` command: the running lym's build and the serial of the release this machine holds
+ ├── internal/netstate/            lym's resolver of the per-user state directory it hands to the release and peer packages, and the lock a signing deploy holds there while it installs and signs
+ ├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token and the Claude accounts, each with its fix
+diff --git a/internal/peercli/cli.go b/internal/peercli/cli.go
+index a0199a5fd..5d652f868 100644
+--- a/internal/peercli/cli.go
++++ b/internal/peercli/cli.go
+@@ -29,7 +29,7 @@ import (
+ )
+ 
+ const (
+-	// slotsFlag is the join verb's flag that sets the pool of run slots.
++	// slotsFlag is the flag of the join verb that sets the pool of run slots, and of the gaming verb for its own count.
+ 	slotsFlag = "slots"
+ 	// ownUserFlag is the join verb's flag that serves under the operator's own user.
+ 	ownUserFlag = "own-user"
+@@ -305,6 +305,42 @@ Example:
+ 	}
+ 	peer.AddCommand(ramRoot)
+ 
++	gaming := &cobra.Command{
++		Use:         "gaming",
++		Short:       "show or set which programs hold a WSL farm to chosen CPUs and fewer run slots while they run",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `gaming shows this farm machine's gaming mode, with the program that has it on as
++running. Each flag sets one value and leaves the others. --program names a
++program by its file name, or a folder for every program under it; the flags of
++one call replace the list, and --program "" empties it, which turns gaming mode
++off. --cpus are the CPUs, as Windows numbers them, the farm prefers while a listed program
++runs, and "" means every CPU. --slots is the most run slots it offers meanwhile,
++and 0 changes nothing. Runs that hold a slot finish.
++A --cpus list naming a CPU the machine lacks is not applied, and the farm's
++script writes the cause to %ProgramData%\lymfarm\farm.log on Windows.
++
++The farm's script on Windows reads a change within a minute while the farm is on.
++A change refuses in a process whose environment names a lym strand, and on a
++machine that is no WSL farm with a farm user.
++
++Example:
++  lym peer gaming --program game.exe --program 'D:\Games' --cpus 16-31 --slots 1
++  lym peer gaming --program ""`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, _ []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			change, changed := gamingChangeOf(cmd.Flags())
++			clihelp.SetExit(cmd.Context(), runGaming(cmd.OutOrStdout(), d, change, changed))
++			return nil
++		},
++	}
++	gaming.Flags().StringArray(programFlag, nil, "a `program` name or a folder that turns gaming mode on; repeat it for each entry")
++	gaming.Flags().String(cpusFlag, "", "the `cpus` the farm prefers meanwhile, as in 0-7,16")
++	gaming.Flags().Int(slotsFlag, 0, "the most run `slots` the farm offers meanwhile")
++	peer.AddCommand(gaming)
++
+ 	join := &cobra.Command{
+ 		Use:         "join [<machine>]",
+ 		Short:       "opt this machine in and set its role, or link it with a machine on its local network",
+@@ -396,10 +432,10 @@ Example:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `leave opts this machine out. It drops the join, the role and every peer, removes
+ their relay key lines from the operator's authorized_keys, and stops and disables
+-the units of the peer service and the farm server. Blocks, kept-off rows and the
+-pool stay, and so do this machine's keys. On a machine with the farm user it names
+-the root command that ends the farm server. lym peer join opts the machine in
+-again. Run again, it finishes a stop or a disable that failed.
++the units of the peer service and the farm server. Blocks, kept-off rows, the pool
++and the gaming settings stay, and so do this machine's keys. On a machine with the
++farm user it names the root command that ends the farm server. lym peer join opts
++the machine in again. Run again, it finishes a stop or a disable that failed.
+ 
+ Example:
+   lym peer leave`,
+diff --git a/internal/peercli/cli_test.go b/internal/peercli/cli_test.go
+index d8c3d0d90..24f0bf0e8 100644
+--- a/internal/peercli/cli_test.go
++++ b/internal/peercli/cli_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
+@@ -185,6 +186,7 @@ func TestPeerVerbs(t *testing.T) {
+ 		}{
+ 			{"slots under a strand", []string{"slots", "4"}},
+ 			{"slots with --yes under a strand", []string{"slots", "4", "--yes"}},
++			{"gaming change under a strand", []string{"gaming", "--slots", "1"}},
+ 			{"keep-off under a strand", []string{"keep-off", "all"}},
+ 			{"keep-off remove under a strand", []string{"keep-off", "all", "--remove"}},
+ 			{"forget under a strand", []string{"forget", "septim"}},
+@@ -426,6 +428,76 @@ func TestPeerVerbs(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("gaming sets what the host looks for, lowers the pool while a listed program runs and gives it back", func(t *testing.T) {
++		t.Parallel()
++		septim := newHarness(t, "septim", true)
++		septim.link(t, newHarness(t, "neve", false), peerengine.ModeOwnUser, "", peerengine.OfferHub{Origin: peerHub})
++		septim.joinAs(t, peerengine.JoinRequest{Slots: 4})
++		if code, out := septim.run(t, "gaming", "--slots", "1"); code == 0 || !strings.Contains(out, "lym peer slots") {
++			t.Errorf("gaming outside WSL exit = %d, output %q; want a refusal naming `lym peer slots`", code, out)
++		}
++		septim.d.wsl = func() (string, bool) { return "Ubuntu", true }
++		idle := newUnjoinedHarness(t, "idle", true)
++		idle.d.wsl = septim.d.wsl
++		if code, out := idle.run(t, "gaming", "--slots", "1"); code == 0 || !strings.Contains(out, "lym peer join --farm-for all") {
++			t.Errorf("gaming with no farm role exit = %d, output %q; want a refusal naming `lym peer join --farm-for all`", code, out)
++		}
++
++		code, out := septim.run(t, "gaming", "--program", "Game", "--program", "d:/Games/", "--program", "game.EXE", "--cpus", "16-18,2", "--slots", "1")
++		if code != 0 {
++			t.Fatalf("gaming exit = %d, output %q; want 0", code, out)
++		}
++		set := septim.record(t)
++		for _, refused := range [][]string{
++			{"--program", `Games\game`}, {"--program", `D:\Games\game.exe`}, {"--program", "game*"}, {"--cpus", "4-2"}, {"--cpus", "all"}, {"--slots", "-1"},
++		} {
++			if code, out := septim.run(t, append([]string{"gaming"}, refused...)...); code == 0 || !strings.Contains(out, "way forward") {
++				t.Errorf("gaming %q exit = %d, output %q; want a refusal with its way forward", refused, code, out)
++			}
++			if diff := cmp.Diff(set, septim.record(t)); diff != "" {
++				t.Errorf("record after the refusal of %q mismatch (-want +got):\n%s", refused, diff)
++			}
++		}
++
++		now := time.Now()
++		// report tells which program runs, and returns what the host is to look for and the pool the policy file then offers.
++		report := func(program string) (peerengine.GamingWatch, peerengine.Policy) {
++			t.Helper()
++			watch, err := peerengine.ReportGaming(septim.dirs, program, now, true)
++			if err != nil {
++				t.Fatal(err)
++			}
++			policy, err := peerengine.ReadPolicy(septim.dirs.PolicyFile)
++			if err != nil {
++				t.Fatal(err)
++			}
++			return watch, policy
++		}
++		watch, policy := report("game.exe")
++		want := peerengine.GamingWatch{Programs: []string{"Game.exe", `d:\Games`}, CPUs: []int{2, 16, 17, 18}}
++		if diff := cmp.Diff(want, watch); diff != "" {
++			t.Errorf("ReportGaming() mismatch (-want +got):\n%s", diff)
++		}
++		if during, after := policy.Pool(now), policy.Pool(now.Add(3*time.Minute)); during != 1 || after != 4 {
++			t.Errorf("the pool while a listed program runs = %d, and once the report ran out %d; want 1 and 4", during, after)
++		}
++		if code, out := septim.run(t, "gaming"); code != 0 || !strings.Contains(out, `"running":"game.exe"`) {
++			t.Errorf("gaming exit = %d, output %q; want game.exe as running", code, out)
++		}
++		if _, policy := report(""); policy.Pool(now) != 4 {
++			t.Errorf("the pool once no listed program runs = %d; want 4", policy.Pool(now))
++		}
++
++		report("game.exe")
++		if code, out := septim.run(t, "gaming", "--program", ""); code != 0 {
++			t.Fatalf("gaming with an empty list exit = %d, output %q; want 0", code, out)
++		}
++		watch, policy = report("game.exe")
++		if diff := cmp.Diff(peerengine.GamingWatch{Programs: []string{}, CPUs: []int{}}, watch); diff != "" || policy.Pool(now) != 4 {
++			t.Errorf("with an empty list the pool = %d, want 4, and ReportGaming() mismatch (-want +got):\n%s", policy.Pool(now), diff)
++		}
++	})
++
+ 	t.Run("an SSH admission, a forget, a block and a leave keep the key lines in step and leave a foreign line", func(t *testing.T) {
+ 		t.Parallel()
+ 		neve := newHarness(t, "neve", false)
+diff --git a/internal/peercli/doc.go b/internal/peercli/doc.go
+index 763be2756..088cc4781 100644
+--- a/internal/peercli/doc.go
++++ b/internal/peercli/doc.go
+@@ -1,5 +1,6 @@
+ // Package peercli builds the `lym peer` group with its verbs.
+-// The operator's verbs are `join`, `start`, `slots`, `ram-root`, `leave`, `block`, `forget`, `list` and `keep-off`.
++// The operator's verbs that set up this machine are `join`, `start`, `slots`, `ram-root`, `gaming` and `leave`.
++// Those for its peers and their work are `block`, `forget`, `list` and `keep-off`.
+ // An SSH login runs `admit` and `link`.
+ // A peer is a machine linked with this one after both were opted in;
+ // the verbs keep this machine's side in the peer record.
+@@ -46,6 +47,11 @@
+ // That upper bound does not hold on a WSL machine outside own-user mode, whose Windows script may raise WSL's memory.
+ // After a change its `note` names the root steps the machine lacks, such as a Windows script whose RAM root differs.
+ //
++// `gaming` shows what gaming mode means on this machine as `programs`, `cpus` and `slots`.
++// Its `running` is the program that has it on, empty while it is off.
++// `--program`, `--cpus` and `--slots` each set their value alone.
++// It refuses a change on a machine with no Windows script that could keep gaming mode.
++//
+ // `leave`, `block` and `forget` also keep the operator's own `authorized_keys` matching the record:
+ // a peer this machine admitted over SSH has one relay key line there, and no other has any.
+ // `keep-off <row>|all` records a language row of the language table, or every row, whose gates never run on this machine.
+@@ -120,7 +126,8 @@
+ // and the hubs each sender names decide which hubs those are.
+ // A join that drops an own-user machine's last sender says before its yes that the farm server stops with its runs.
+ //
+-// `leave` opts the machine out: it clears the join, the roles and every peer, and keeps blocks and kept-off rows.
++// `leave` opts the machine out: it clears the join, the roles and every peer.
++// It keeps blocks, kept-off rows and settings.
+ // It stops and disables the units of the peer service and the farm server.
+ // It names the command that ends a process outside its unit, which on a farm-user machine is a root command.
+ // It works on a machine that has not joined, and run again it finishes a stop that failed.
+@@ -139,14 +146,14 @@
+ //
+ // # Granting verbs
+ //
+-// `join` opts the machine in and sets what it grants, and `slots` sets how much.
++// `join` opts the machine in and sets what it grants, and `slots` and a change by `gaming` set how much.
+ // `admit` lets a machine in.
+ // `keep-off` changes which work this machine hands out.
+ // `forget` and `block --remove` let a machine in again.
+ // All of these are the operator's to decide.
+ // They refuse in a process whose environment names a lym strand.
+ // `keep-off` refuses in both forms, since `--remove` lets a row run here again, and `slots` refuses with `--yes` too.
+-// `list`, `ram-root`, `leave` and a plain `block` grant nothing and refuse neither.
++// `list`, `ram-root`, `leave`, a plain `block` and `gaming` with no flag grant nothing and refuse neither.
+ //
+ // # Seams
+ //
+diff --git a/internal/peercli/gaming.go b/internal/peercli/gaming.go
+new file mode 100644
+index 000000000..9dc5e762e
+--- /dev/null
++++ b/internal/peercli/gaming.go
+@@ -0,0 +1,85 @@
++// gaming.go runs the gaming verb, which shows or changes what gaming mode means on this farm machine.
++
++package peercli
++
++import (
++	"io"
++	"time"
++
++	"github.com/spf13/pflag"
++
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/lymnet/peerengine"
++)
++
++const (
++	// gamingVerb names the gaming verb in its refusals.
++	gamingVerb = "gaming"
++	// programFlag is the gaming verb's flag that names a program or a folder, once per entry.
++	programFlag = "program"
++	// cpusFlag is the gaming verb's flag that sets the CPUs the farm prefers.
++	cpusFlag = "cpus"
++)
++
++// gamingChangeOf returns the change the gaming verb's flags name, and whether they name any.
++func gamingChangeOf(flags *pflag.FlagSet) (peerengine.GamingChange, bool) {
++	var change peerengine.GamingChange
++	if flags.Changed(programFlag) {
++		programs, _ := flags.GetStringArray(programFlag)
++		change.Programs = &programs
++	}
++	if flags.Changed(cpusFlag) {
++		cpus, _ := flags.GetString(cpusFlag)
++		change.CPUs = &cpus
++	}
++	if flags.Changed(slotsFlag) {
++		slots, _ := flags.GetInt(slotsFlag)
++		change.Slots = &slots
++	}
++	return change, change != peerengine.GamingChange{}
++}
++
++// runGaming shows this machine's gaming mode with the program that has it on, and returns the exit code.
++// With changed set it first makes change, for which it refuses under a strand and on a machine that has no gaming mode.
++// It then adds a note naming the root steps the machine lacks.
++func runGaming(out io.Writer, d deps, change peerengine.GamingChange, changed bool) int {
++	if refusal := refuseGrant(d); changed && refusal != "" {
++		return outputErr(out, gamingVerb, refusal)
++	}
++	dirs, err := d.dirs()
++	if err != nil {
++		return outputErr(out, gamingVerb, err.Error())
++	}
++	record, err := peerengine.ReadRecord(dirs)
++	if err != nil {
++		return outputErr(out, gamingVerb, err.Error())
++	}
++	note := ""
++	if changed {
++		if _, inWSL := d.wsl(); !inWSL || record.Mode == peerengine.ModeOwnUser {
++			return outputErr(out, gamingVerb, "gaming mode is kept by the Windows script of a WSL farm with a farm user, which this machine does not have; "+
++				"way forward: run `lym peer slots <count>` to lower this machine's run slots instead")
++		}
++		if !record.Farms() {
++			return outputErr(out, gamingVerb, "gaming mode is kept by the Windows script of a farm, and this machine runs no tier runs for any sender; "+
++				"way forward: run `lym peer join --farm-for all` on this machine from a shell outside any lym session")
++		}
++		var written peerengine.PolicyWrite
++		if record, written, err = peerengine.SetGaming(dirs, change, d.farmUser()); err != nil {
++			return outputErr(out, gamingVerb, err.Error())
++		}
++		note = joinNotes(policyNote(written), setupNote(d, dirs, record, false))
++	}
++	policy, err := peerengine.ReadRecordPolicy(dirs.RecordPath())
++	if err != nil {
++		return outputErr(out, gamingVerb, err.Error())
++	}
++	result := map[string]any{
++		"programs": append([]string{}, record.Gaming.Programs...), "cpus": record.Gaming.CPUs, "slots": record.Gaming.Slots,
++		"running": policy.GamingProgram(time.Now()),
++	}
++	if note != "" {
++		result["note"] = note
++	}
++	return output.Ok(out, map[string]any{peerEnvelopeKey: result})
++}
+diff --git a/internal/viewcli/farm.go b/internal/viewcli/farm.go
+index 72f034363..e636904cd 100644
+--- a/internal/viewcli/farm.go
++++ b/internal/viewcli/farm.go
+@@ -65,7 +65,7 @@ func readPeers(stateDir string) ([]hubview.FarmPeerRow, int, error) {
+ 		}
+ 		rows = append(rows, hubview.FarmPeerRow{Name: peer.Name, Serves: serves, RunsHere: record.FarmsFor(peer.Name)})
+ 	}
+-	return rows, record.Pool(), nil
++	return rows, record.Pool(time.Now()), nil
+ }
+ 
+ // readFarm reads the farm settings of the hub whose prime is prime and every farm machine and peer under stateDir.
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index f0cf0da14..d1fcfccb5 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -264,6 +264,7 @@
+ // A peer the policy blocks is refused before anything else, and the refusal says so.
+ // A lease already granted keeps its grant.
+ // The farm's pool is the policy's slot count while it covers a peer, a count below 1 counting as 1.
++// While the policy says gaming mode is on, the pool is at most the slot count it names for that.
+ // Every peer's runs share it, and no peer has a share of its own.
+ // Every admission and every Hello reads it again and resizes the pool,
+ // so a change that raises it grows it at once.
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index c72e7599f..4a78901a0 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -5,6 +5,8 @@ package farmserve
+ import (
+ 	"bytes"
+ 	"context"
++	"encoding/base64"
++	"encoding/json"
+ 	"errors"
+ 	"flag"
+ 	"fmt"
+@@ -193,8 +195,14 @@ func ModeArgs(args []string) ([]string, bool) {
+ // It takes no argument.
+ // It exits 1 when it refuses what it read, which leaves the earlier status, or cannot write it.
+ //
++// `lym farm gaming [<program>]` records which program, listed for gaming mode, runs on the Windows host.
++// The program is its file name as standard base64 of UTF-8, and without it none runs.
++// It prints what the host is to look for, a peerengine.GamingWatch as the base64 of its JSON.
++// It exits 1 when it cannot record the report, and 2 when the program is no base64.
++//
+ // `lym farm watch` shows in a terminal whether this machine's farm server runs and which peers are connected to it.
+ // It also shows what that server runs for them, one row per run.
++// While gaming mode is on it names the program that has it on.
+ // While the farm does not run it also names the setup step this machine lacks.
+ // It reads the server's status record, in either serving mode, and runs until SIGINT or SIGTERM, when it exits 0.
+ // It redraws at most once a second, and less often while nothing runs.
+@@ -255,6 +263,8 @@ func RunMode(host Host, args []string) int {
+ 		return runPeerServiceMode(host, args)
+ 	case len(args) == 1 && args[0] == peerengine.TailnetFeedMode:
+ 		return runTailnetFeedMode(host, args)
++	case (len(args) == 1 || len(args) == 2) && args[0] == peerengine.GamingMode:
++		return runGamingMode(host, args)
+ 	default:
+ 		return refuseUnknownMode(args)
+ 	}
+@@ -270,14 +280,41 @@ func fail(code int, err ...any) int {
+ func refuseUnknownMode(args []string) int {
+ 	fmt.Fprintf(os.Stderr, "lym farm: unknown mode %q; way forward: run `lym farm %s`, `lym farm %s`, "+
+ 		"`lym farm %s <run directory>`, `lym farm %s <run directory> <toolchain parent>`, `lym farm %s [%s] <cause>`, "+
+-		"`lym farm %s`, `lym farm %s <user>`, `lym farm %s`, `lym farm %s` or `lym farm %s [%s]`; "+
++		"`lym farm %s`, `lym farm %s <user>`, `lym farm %s`, `lym farm %s`, `lym farm %s [<program>]` or `lym farm %s [%s]`; "+
+ 		"the -test-listen, -test-peer and -test-recheck flags of `lym farm peer-service` exist for tests alone, "+
+ 		"as the serve mode's -test- flags do\n",
+ 		args, serveMode, probeMode, RunnerMode, CommandsMode, farmwire.RefuseReleaseMode, farmwire.RefusePreviousFlag,
+-		entryMode, keysMode, peerServiceMode, peerengine.TailnetFeedMode, peerengine.FarmWatchMode, peerengine.FarmWindowFlag)
++		entryMode, keysMode, peerServiceMode, peerengine.TailnetFeedMode, peerengine.GamingMode,
++		peerengine.FarmWatchMode, peerengine.FarmWindowFlag)
+ 	return exitUsage
+ }
+ 
++// runGamingMode runs the gaming mode over args: the mode word and, while a listed program runs, its name in base64.
++// It prints what the Windows host is to look for.
++func runGamingMode(host Host, args []string) int {
++	var program []byte
++	if len(args) == 2 {
++		var err error
++		if program, err = base64.StdEncoding.DecodeString(args[1]); err != nil {
++			return fail(exitUsage, args[0]+": the program's name is no base64:", err)
++		}
++	}
++	dirs, err := host.Peers()
++	if err != nil {
++		return fail(exitFailure, err)
++	}
++	watch, err := peerengine.ReportGaming(dirs, string(program), time.Now(), peerengine.HasFarmUser())
++	if err != nil {
++		return fail(exitFailure, args[0]+":", err)
++	}
++	answer, err := json.Marshal(watch)
++	if err != nil {
++		panic(err)
++	}
++	fmt.Println(base64.StdEncoding.EncodeToString(answer))
++	return 0
++}
++
+ // runTailnetFeedMode runs the status feed mode over args, the mode word alone: it keeps the status on stdin.
+ func runTailnetFeedMode(host Host, args []string) int {
+ 	dirs, err := host.Peers()
+diff --git a/lymnet/farmserve/peerruns.go b/lymnet/farmserve/peerruns.go
+index 99a13941b..8392ffd77 100644
+--- a/lymnet/farmserve/peerruns.go
++++ b/lymnet/farmserve/peerruns.go
+@@ -83,6 +83,9 @@ type PeerStatus struct {
+ 	Runs []PeerRun
+ 	// Refused are the releases the servers refused for good, each above the one its server runs.
+ 	Refused []farmwire.ReleaseRefusal
++	// Gaming is the program that has gaming mode on, "" while it is off.
++	// No status record holds it, so a reader of the records leaves it empty.
++	Gaming string
+ }
+ 
+ // WritePeerRuns writes record as the status record of this process in dir, which must exist.
+@@ -157,7 +160,8 @@ func readPeerRuns(dir string) (record PeerRuns, live bool, err error) {
+ 
+ // WatchLines renders status at now as the lines of a terminal view.
+ // The first line says whether the farm runs.
+-// Under it stand the connected peers, unless status does not tell, and one line per run under a head line.
++// While gaming mode is on, the next line names the program that has it on.
++// Then stand the connected peers, unless status does not tell, and one line per run under a head line.
+ // readErr is why a status record was not read, nil when each was; its text follows the first line.
+ // missing names the step the machine lacks before its farm can run, empty for none.
+ // It stands under the first line while the farm does not run.
+@@ -190,6 +194,9 @@ func WatchLines(status PeerStatus, readErr error, missing string, window bool, n
+ 		}
+ 		return lines
+ 	}
++	if status.Gaming != "" {
++		lines = append(lines, "Gaming mode is on, since "+printable(status.Gaming)+" runs.")
++	}
+ 	switch {
+ 	case len(status.Connected) > 0:
+ 		lines = append(lines, "Connected machines: "+printable(strings.Join(status.Connected, ", ")))
+diff --git a/lymnet/farmserve/peerruns_test.go b/lymnet/farmserve/peerruns_test.go
+index d84c49d09..d2b846c28 100644
+--- a/lymnet/farmserve/peerruns_test.go
++++ b/lymnet/farmserve/peerruns_test.go
+@@ -83,12 +83,15 @@ func TestTheStatusRecordFollowsThePeersAndRunsAndRendersAsWatchLines(t *testing.
+ 
+ 	want := []string{
+ 		"The farm is running.",
++		"Gaming mode is on, since game.exe runs.",
+ 		"Connected machines: neve, osl46",
+ 		"FROM   HUB  TIER   SLOT  STARTED   PROGRESS",
+ 		"neve   LYM  tier1  1     10:00:00  1m00s of 4m00s, 25%",
+ 		"osl46  AB   tier2  2,3   10:00:00  1m00s of 30s, 30s over",
+ 	}
+-	if got := lines(recorded(2, "neve", "osl46")); !slices.Equal(got, want) {
++	playing := recorded(2, "neve", "osl46")
++	playing.Gaming = "game.exe"
++	if got := lines(playing); !slices.Equal(got, want) {
+ 		t.Errorf("WatchLines() =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+ 	}
+ 
+diff --git a/lymnet/farmserve/peers.go b/lymnet/farmserve/peers.go
+index d8c6d39ee..daaefa18d 100644
+--- a/lymnet/farmserve/peers.go
++++ b/lymnet/farmserve/peers.go
+@@ -114,7 +114,7 @@ func (c *connection) admit() (farmcore.Admission, string) {
+ 	pairing := c.served.current()
+ 	policy := readPolicy(c.served.opts)
+ 	entry, covered := policy.Accepts(pairing.Peer)
+-	c.served.sched.resize(policy.Pool())
++	c.served.sched.resize(policy.Pool(c.served.opts.Now()))
+ 	origins := make([]string, 0, len(entry.Hubs))
+ 	for _, hub := range entry.Hubs {
+ 		origins = append(origins, hub.Origin)
+diff --git a/lymnet/farmserve/peerservice.go b/lymnet/farmserve/peerservice.go
+index 9a9ee3cbb..841411a40 100644
+--- a/lymnet/farmserve/peerservice.go
++++ b/lymnet/farmserve/peerservice.go
+@@ -14,6 +14,7 @@ import (
+ 	"os/signal"
+ 	"os/user"
+ 	"path/filepath"
++	"reflect"
+ 	"sync"
+ 	"syscall"
+ 	"time"
+@@ -71,6 +72,7 @@ type PeerService struct {
+ // A failed sync or share is logged once per episode and never ends the service.
+ // After each sync it has the farm server run, or not, as the record's role and mode want it, when Server is set.
+ // It also runs the service's Discovery, and has it look again at each change of the record.
++// A new gaming report alone does not have discovery look again.
+ // A discovery that returns an error is logged once per episode and run again after the recheck period.
+ // A discovery that returns peerservice.ErrInstalled or peerservice.ErrNotJoined ends the service.
+ // The service then returns that error.
+@@ -131,6 +133,7 @@ func RunPeerService(ctx context.Context, service PeerService) error {
+ 		beside.Go(func() { keeper.keep(besideCtx) })
+ 	}
+ 
++	record, recordErr := peerengine.ReadRecord(service.Dirs)
+ 	warned, shareWarned := false, false
+ 	for {
+ 		hasFarmUser := farmUser()
+@@ -167,6 +170,11 @@ func RunPeerService(ctx context.Context, service PeerService) error {
+ 					continue
+ 				}
+ 				woken = true
++				before, beforeErr := record, recordErr
++				record, recordErr = peerengine.ReadRecord(service.Dirs)
++				if beforeErr == nil && recordErr == nil && differsInGamingReportAlone(before, record) {
++					continue
++				}
+ 				if service.Discovery != nil {
+ 					service.Discovery.Kick()
+ 				}
+@@ -185,6 +193,16 @@ func RunPeerService(ctx context.Context, service PeerService) error {
+ 	}
+ }
+ 
++// differsInGamingReportAlone reports whether the two records hold different gaming reports and are otherwise equal.
++// It is false for two equal records.
++func differsInGamingReportAlone(before, after peerengine.Record) bool {
++	if reflect.DeepEqual(before.GamingOn, after.GamingOn) {
++		return false
++	}
++	before.GamingOn, after.GamingOn = nil, nil
++	return reflect.DeepEqual(before, after)
++}
++
+ // shareRelease shares the release service's machine holds with the farm user's server, and reports whether it failed.
+ // A failure is warned about when warned is false, the first of its episode, and logged at debug while it repeats.
+ func shareRelease(service PeerService, warned bool) bool {
+diff --git a/lymnet/farmserve/rig_test.go b/lymnet/farmserve/rig_test.go
+index 1117b5024..6626f41ba 100644
+--- a/lymnet/farmserve/rig_test.go
++++ b/lymnet/farmserve/rig_test.go
+@@ -106,7 +106,7 @@ func callerPair(t *testing.T) (farmEnd, callerEnd *farmwire.Conn) {
+ func connectionOn(farmEnd *farmwire.Conn, m *machine) *connection {
+ 	return &connection{
+ 		served: &servedHub{
+-			opts: Options{Machine: "septim"}, hub: "hub", machine: m,
++			opts: Options{Machine: "septim", Now: time.Now}, hub: "hub", machine: m,
+ 			sched: newScheduler(1, &fakeRoot{free: 1 << 20}, time.Now),
+ 		},
+ 		conn: farmEnd, ctx: context.Background(), serverCtx: context.Background(),
+diff --git a/lymnet/farmserve/serve.go b/lymnet/farmserve/serve.go
+index 4c808e744..9eed2edad 100644
+--- a/lymnet/farmserve/serve.go
++++ b/lymnet/farmserve/serve.go
+@@ -324,7 +324,7 @@ func serveHubs(ctx context.Context, opts Options, root *ramRoot, listener net.Li
+ 	serving, stop := context.WithCancel(ctx)
+ 	defer stop()
+ 	s := &server{
+-		opts: opts, sched: newScheduler(readPolicy(opts).Pool(), gauge, opts.Now), root: root,
++		opts: opts, sched: newScheduler(readPolicy(opts).Pool(opts.Now()), gauge, opts.Now), root: root,
+ 		machine: &machine{
+ 			toolchains: opts.ToolchainParent, dpkgStatus: opts.DpkgStatus, readTools: opts.ToolLines, ownUser: opts.OwnUser != nil,
+ 			floors: opts.Floors,
+diff --git a/lymnet/farmserve/servedhub.go b/lymnet/farmserve/servedhub.go
+index 107b4737c..47276e2e2 100644
+--- a/lymnet/farmserve/servedhub.go
++++ b/lymnet/farmserve/servedhub.go
+@@ -157,7 +157,7 @@ func (h *servedHub) serve(ctx context.Context, conn *farmwire.Conn, pairing farm
+ 	defer stop()
+ 
+ 	state := h.machine.state(h.namedPackages())
+-	h.sched.resize(readPolicy(h.opts).Pool())
++	h.sched.resize(readPolicy(h.opts).Pool(h.opts.Now()))
+ 	state.BuildID, state.Protocol, state.Slots, state.Machine = h.opts.BuildID, farmwire.ProtocolVersion, h.sched.pool(), h.opts.Machine
+ 	state.Threads = h.opts.Threads
+ 	state.PeerName = pairing.Farm
+diff --git a/lymnet/peerengine/block.go b/lymnet/peerengine/block.go
+index db5cba826..c723276aa 100644
+--- a/lymnet/peerengine/block.go
++++ b/lymnet/peerengine/block.go
+@@ -39,7 +39,8 @@ type Dropped struct {
+ }
+ 
+ // Leave takes this machine out: it clears the join, every role and every peer.
+-// Blocks, kept-off rows, the pool, the mode and the SSH port stay, and so does every key of this machine.
++// Blocks, kept-off rows, the pool, the mode, the SSH port, the RAM root size and the gaming settings stay.
++// Every key of this machine stays too.
+ // It rewrites the policy in the same step and removes every key line and confirmed host key.
+ // An error from a step after the record changed comes with the changed record.
+ func Leave(dirs Dirs, farmUser bool) (Record, PolicyWrite, error) {
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index 4f57a8954..f5c4e0e0f 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -16,6 +16,12 @@
+ // and the policy carries the same rows.
+ // It also holds the size the operator set for the farm's RAM root, which SetRAMRoot sets or drops.
+ //
++// It also holds what gaming mode means on this machine, which SetGaming changes.
++// That is the programs that turn it on, the CPUs the farm then prefers and the run slots it then offers.
++// The Windows host sees the programs, and ReportGaming takes its report and returns the settings.
++// A report that gaming mode is on counts for three minutes, and the policy carries it.
++// Policy.Pool so lowers the pool while it is on, and the recorded pool stays as it is.
++//
+ // The record also holds whether the operator joined the machine, and the role the join gave it.
+ // The machine's own half is that its hubs may send tier runs, that it runs them for every sender, and its pool.
+ // Per peer it holds whether this machine runs that peer's tier runs and whether it trusts that peer's orch.
+@@ -118,6 +124,8 @@
+ // For a farm it registers no task, and makes the desktop shortcut FarmShortcutName, which turns the farm on and off.
+ // Turning it on starts WSL, points the SSH and discovery ports at it, and opens the farm window once the SSH port is set.
+ // It hands over the status, and keeps the discovery port pointed, for as long as that window is open.
++// As long as the window is open it also keeps gaming mode, through the farm mode GamingMode:
++// it looks for the listed programs every few seconds, and sets the preferred CPUs on the process that runs WSL.
+ // Turning it off shuts WSL down.
+ // For a farm it also creates the farm user and its directories, and installs no package.
+ // Where the operator set no memory for WSL, it raises that to the Windows host's memory less a reserve for Windows.
+diff --git a/lymnet/peerengine/gaming.go b/lymnet/peerengine/gaming.go
+new file mode 100644
+index 000000000..76e8f395b
+--- /dev/null
++++ b/lymnet/peerengine/gaming.go
+@@ -0,0 +1,180 @@
++// gaming.go holds the machine's gaming mode: what the operator set it to mean here, and whether it is on.
++// It checks and stores the settings, and takes the report of the host script that sees the running programs.
++
++package peerengine
++
++import (
++	"errors"
++	"fmt"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++)
++
++const (
++	// gamingReportAge is how long a report that gaming mode is on counts.
++	// The host script repeats it each minute, so gaming mode ends by itself once that script is gone.
++	gamingReportAge = 3 * time.Minute
++	// highestCPU is the highest CPU number a gaming mode's setting may name.
++	highestCPU = 1023
++	// programSuffix ends the file name of a Windows program.
++	programSuffix = ".exe"
++)
++
++// drivePathPattern matches a full Windows path on a drive, with no backslash at its end.
++var drivePathPattern = regexp.MustCompile(`^[A-Za-z]:(\\[^\\]+)*$`)
++
++// GamingSettings is what gaming mode means on this machine.
++// The zero GamingSettings lists no program, so gaming mode is never on.
++type GamingSettings struct {
++	// Programs are the file names and the folders, as full Windows paths, of the programs that turn gaming mode on.
++	Programs []string `json:"programs,omitempty"`
++	// CPUs are the CPUs the farm prefers while gaming mode is on, as in `0-7,16`; empty means every CPU.
++	CPUs string `json:"cpus,omitempty"`
++	// Slots are the run slots the farm offers at most while gaming mode is on; 0 changes nothing.
++	Slots int `json:"slots,omitempty"`
++}
++
++// GamingState is a report that gaming mode is on.
++type GamingState struct {
++	// Program is the file name of the running program.
++	Program string `json:"program"`
++	// Until is when the report stops counting.
++	Until time.Time `json:"until"`
++}
++
++// GamingChange is a change of the settings; a nil field leaves its setting as it is.
++type GamingChange struct {
++	// Programs replaces the whole list, and empty entries in it are dropped.
++	Programs *[]string
++	CPUs     *string
++	Slots    *int
++}
++
++// GamingWatch is what the host script looks for and does.
++type GamingWatch struct {
++	// Programs are the listed programs and folders, empty when there is nothing to look for.
++	Programs []string `json:"programs"`
++	// CPUs are the numbers of the preferred CPUs, empty for every CPU and whenever Programs is empty.
++	CPUs []int `json:"cpus"`
++}
++
++// SetGaming changes the gaming mode's settings and rewrites the policy in the same step.
++// A list left empty also turns gaming mode off.
++// It returns the record as this call wrote it.
++func SetGaming(dirs Dirs, change GamingChange, farmUser bool) (Record, PolicyWrite, error) {
++	return updateRecordAndPolicy(dirs, farmUser, func(record *Record) error {
++		if change.Programs != nil {
++			programs, err := gamingPrograms(*change.Programs)
++			if err != nil {
++				return err
++			}
++			record.Gaming.Programs = programs
++		}
++		if change.CPUs != nil {
++			text := strings.TrimSpace(*change.CPUs)
++			if _, err := parseCPUs(text); err != nil {
++				return err
++			}
++			record.Gaming.CPUs = text
++		}
++		if change.Slots != nil {
++			if *change.Slots < 0 {
++				return fmt.Errorf("the slot count %d is below 0; way forward: name a count of 1 or more, or 0 to leave the pool as it is", *change.Slots)
++			}
++			record.Gaming.Slots = *change.Slots
++		}
++		if len(record.Gaming.Programs) == 0 {
++			record.GamingOn = nil
++		}
++		return nil
++	})
++}
++
++// ReportGaming records that program, a listed one, runs at now, or with an empty program that none does.
++// It rewrites the policy in the same step and returns what to look for from now on.
++func ReportGaming(dirs Dirs, program string, now time.Time, farmUser bool) (GamingWatch, error) {
++	var settings GamingSettings
++	_, _, err := updateRecordAndPolicy(dirs, farmUser, func(record *Record) error {
++		settings = record.Gaming
++		on := program != "" && len(settings.Programs) > 0
++		if !on && record.GamingOn == nil {
++			return errRecordUnchanged
++		}
++		record.GamingOn = nil
++		if on {
++			record.GamingOn = &GamingState{Program: program, Until: now.Add(gamingReportAge).UTC()}
++		}
++		return nil
++	})
++	if err != nil && !errors.Is(err, errRecordUnchanged) {
++		return GamingWatch{}, err
++	}
++	watch := GamingWatch{Programs: append([]string{}, settings.Programs...), CPUs: []int{}}
++	if len(watch.Programs) == 0 {
++		return watch, nil
++	}
++	cpus, err := parseCPUs(settings.CPUs)
++	if err != nil {
++		return GamingWatch{}, err
++	}
++	watch.CPUs = append(watch.CPUs, cpus...)
++	return watch, nil
++}
++
++// gamingPrograms returns entries as the settings hold them, each once.
++// A program name ends in .exe, and a folder is a full path with no backslash at its end.
++func gamingPrograms(entries []string) ([]string, error) {
++	var programs []string
++	for _, entry := range entries {
++		entry = strings.TrimSpace(entry)
++		if entry == "" {
++			continue
++		}
++		if strings.ContainsAny(entry, `<>"|?*`) {
++			return nil, fmt.Errorf("the entry %q holds a character no Windows file name has; "+
++				"way forward: name each program or its folder in full, since no pattern is read", entry)
++		}
++		isProgram := strings.HasSuffix(strings.ToLower(entry), programSuffix)
++		if strings.ContainsAny(entry, `\/:`) {
++			entry = strings.TrimRight(strings.ReplaceAll(entry, "/", `\`), `\`)
++			if isProgram || !drivePathPattern.MatchString(entry) {
++				return nil, fmt.Errorf("the entry %q is no program name and no folder on a drive; "+
++					`way forward: name a program as in game.exe, or a folder as in D:\Games`, entry)
++			}
++		} else if !isProgram {
++			entry += programSuffix
++		}
++		if !slices.ContainsFunc(programs, func(held string) bool { return strings.EqualFold(held, entry) }) {
++			programs = append(programs, entry)
++		}
++	}
++	return programs, nil
++}
++
++// parseCPUs returns the CPU numbers text names, sorted and each once; an empty text names none.
++// Text is a comma-separated list of numbers and ranges, as in `0-7,16`.
++func parseCPUs(text string) ([]int, error) {
++	if text == "" {
++		return nil, nil
++	}
++	var cpus []int
++	for _, part := range strings.Split(text, ",") {
++		first, last, isRange := strings.Cut(strings.TrimSpace(part), "-")
++		if !isRange {
++			last = first
++		}
++		from, fromErr := strconv.Atoi(first)
++		to, toErr := strconv.Atoi(last)
++		if fromErr != nil || toErr != nil || from < 0 || from > to || to > highestCPU {
++			return nil, fmt.Errorf("%q names no CPUs; way forward: list numbers and ranges of Windows' CPUs, counted from 0, as in 0-7,16", text)
++		}
++		for cpu := from; cpu <= to; cpu++ {
++			cpus = append(cpus, cpu)
++		}
++	}
++	slices.Sort(cpus)
++	return slices.Compact(cpus), nil
++}
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index 699ddb29c..62ec725b1 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"strings"
+ 	"sync"
+ 	"testing"
++	"time"
+ 	"unicode/utf16"
+ 
+ 	"github.com/google/go-cmp/cmp"
+@@ -115,7 +116,7 @@ func decodeHostScript(t *testing.T, windows string) (script, install string) {
+ 		}
+ 		return raw
+ 	}
+-	script = string(decode(`set "lymscript1=([A-Za-z0-9+/=]+)"\r\nset "lymscript2=([A-Za-z0-9+/=]+)"`))
++	script = string(decode(`set "lymscript1=([A-Za-z0-9+/=]+)"\r\nset "lymscript2=([A-Za-z0-9+/=]+)"\r\nset "lymscript3=([A-Za-z0-9+/=]+)"`))
+ 	raw := decode(`-EncodedCommand ([A-Za-z0-9+/=]+)`)
+ 	units := make([]uint16, len(raw)/2)
+ 	for i := range units {
+@@ -176,10 +177,10 @@ func TestSeveralSendersShareTheMachinesOnePool(t *testing.T) {
+ 			t.Parallel()
+ 			policy := peerengine.Policy{Slots: tt.slots, Peers: make([]peerengine.PolicyPeer, tt.peers)}
+ 			record := peerengine.Record{Joined: true, FarmAll: true, Slots: tt.slots, Peers: make([]peerengine.Peer, tt.peers)}
+-			if got := policy.Pool(); got != tt.want {
++			if got := policy.Pool(time.Time{}); got != tt.want {
+ 				t.Errorf("Policy.Pool() of %d peers and %d slots = %d; want %d", tt.peers, tt.slots, got, tt.want)
+ 			}
+-			if got := record.Pool(); got != tt.want {
++			if got := record.Pool(time.Time{}); got != tt.want {
+ 				t.Errorf("Record.Pool() of %d peers and %d slots = %d; want %d", tt.peers, tt.slots, got, tt.want)
+ 			}
+ 		})
+@@ -373,6 +374,9 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 		for _, want := range []string{
+ 			"tailscale ip -4", "listenport=42099 listenaddress=$tail", "listenport=2222 listenaddress=0.0.0.0",
+ 			"try{Send-Status}finally{Update-DiscoveryPort}",
++			// A report of gaming mode never starts a stopped distribution.
++			"if(-not (Test-Running)){return}\r\n$gaming.settings=Send-Playing $gaming.program",
++			`--exec '/opt/operator''s/lym' farm gaming (`,
+ 			"'/c title lym farm - keep open & wsl.exe -d " + distro + " -u " + operator + ` -e sh "` + dirs.FarmWindowScriptPath() + `"'`,
+ 		} {
+ 			if !strings.Contains(script, want) {
+diff --git a/lymnet/peerengine/policy.go b/lymnet/peerengine/policy.go
+index 193ec0650..46b0fd770 100644
+--- a/lymnet/peerengine/policy.go
++++ b/lymnet/peerengine/policy.go
+@@ -13,6 +13,7 @@ import (
+ 	"os/user"
+ 	"path/filepath"
+ 	"slices"
++	"time"
+ 
+ 	"github.com/Knatte18/lymnet/internal/records"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+@@ -47,6 +48,13 @@ type PolicyPeer struct {
+ 	Hubs []AcceptedHub `json:"hubs"`
+ }
+ 
++// PolicyGaming is a report that gaming mode is on, with what it changes for a serving process.
++type PolicyGaming struct {
++	GamingState
++	// Slots are the run slots offered at most meanwhile, 0 for no change.
++	Slots int `json:"slots,omitempty"`
++}
++
+ // Policy states which peers a serving process takes work from.
+ // The zero Policy covers no peer.
+ type Policy struct {
+@@ -58,6 +66,8 @@ type Policy struct {
+ 	FarmAll bool `json:"farm_all,omitempty"`
+ 	// Slots is the machine's pool of run slots, which every peer's runs share.
+ 	Slots int `json:"slots,omitempty"`
++	// Gaming is the last report that gaming mode is on, nil for none.
++	Gaming *PolicyGaming `json:"gaming,omitempty"`
+ 	// KeptOff are the language rows whose gates never run on this machine; the entry "all" keeps every row off.
+ 	KeptOff []string `json:"kept_off,omitempty"`
+ 	// Blocked are the names of the machines this machine keeps out.
+@@ -115,18 +125,31 @@ func (p Policy) Accepts(peer string) (PolicyPeer, bool) {
+ 	return p.Peers[index], true
+ }
+ 
+-// Pool returns the run slots a farm server serving under the policy offers, 0 while it covers no peer.
++// GamingProgram returns the file name of the program that has gaming mode on at now, and "" while it is off.
++func (p Policy) GamingProgram(now time.Time) string {
++	if p.Gaming == nil || !now.Before(p.Gaming.Until) {
++		return ""
++	}
++	return p.Gaming.Program
++}
++
++// Pool returns the run slots a farm server serving under the policy offers at now, 0 while it covers no peer.
+ // With a peer it is Slots, and a count below 1 counts as 1.
+-func (p Policy) Pool() int {
++// Gaming mode lowers it to its own count and never raises it.
++func (p Policy) Pool(now time.Time) int {
+ 	if len(p.Peers) == 0 {
+ 		return 0
+ 	}
+-	return max(p.Slots, 1)
++	pool := max(p.Slots, 1)
++	if p.GamingProgram(now) != "" && p.Gaming.Slots > 0 {
++		pool = min(pool, p.Gaming.Slots)
++	}
++	return pool
+ }
+ 
+-// Pool returns the run slots a farm server serving under the record's policy offers.
+-func (r Record) Pool() int {
+-	return policyOf(r).Pool()
++// Pool returns the run slots a farm server serving under the record's policy offers at now.
++func (r Record) Pool(now time.Time) int {
++	return policyOf(r).Pool(now)
+ }
+ 
+ // policyOf returns the policy the record states.
+@@ -135,6 +158,9 @@ func policyOf(record Record) Policy {
+ 		ServingOff: !record.Farms(), FarmAll: record.Joined && record.FarmAll, Peers: make([]PolicyPeer, 0, len(record.Peers)),
+ 		Slots: record.Slots, KeptOff: record.KeptOff,
+ 	}
++	if record.GamingOn != nil {
++		policy.Gaming = &PolicyGaming{GamingState: *record.GamingOn, Slots: record.Gaming.Slots}
++	}
+ 	for _, blocked := range record.Blocked {
+ 		policy.Blocked = append(policy.Blocked, blocked.Name)
+ 	}
+diff --git a/lymnet/peerengine/record.go b/lymnet/peerengine/record.go
+index bd38bf19d..2c9307399 100644
+--- a/lymnet/peerengine/record.go
++++ b/lymnet/peerengine/record.go
+@@ -116,6 +116,10 @@ type Record struct {
+ 	SSHPort string `json:"ssh_port,omitempty"`
+ 	// RAMRootMB is the size in MB the operator set for this machine's RAM root, 0 to size it from the machine's memory.
+ 	RAMRootMB int64 `json:"ram_root_mb,omitempty"`
++	// Gaming is what gaming mode means on this machine.
++	Gaming GamingSettings `json:"gaming,omitzero"`
++	// GamingOn is the last report that gaming mode is on, nil once a report said it is off.
++	GamingOn *GamingState `json:"gaming_on,omitempty"`
+ }
+ 
+ // ServingMode returns the mode the machine tells its peers it serves in.
+diff --git a/lymnet/peerengine/setuprecord.go b/lymnet/peerengine/setuprecord.go
+index 2a94d54b7..b4c789c18 100644
+--- a/lymnet/peerengine/setuprecord.go
++++ b/lymnet/peerengine/setuprecord.go
+@@ -19,7 +19,7 @@ const (
+ 	PeerSetupRevision = 5
+ 	// WindowsSetupRevision is the revision the Windows script carries.
+ 	// It rises only when the script itself changes, never for a link, a block, a keep-off or a role.
+-	WindowsSetupRevision = 5
++	WindowsSetupRevision = 6
+ 	// statusFeedRevision is the Windows script revision at which the script first sets up the status feed.
+ 	statusFeedRevision = 4
+ )
+diff --git a/lymnet/peerengine/sshwords.go b/lymnet/peerengine/sshwords.go
+index 0923ddec8..4c58a6e88 100644
+--- a/lymnet/peerengine/sshwords.go
++++ b/lymnet/peerengine/sshwords.go
+@@ -19,6 +19,10 @@ const FarmWindowWarning = "Keep this window open: closing it stops the farm."
+ // A script on the host spells it and stays there across builds, so it never changes.
+ const TailnetFeedMode = "tailnet-feed"
+ 
++// GamingMode is the farm mode word by which a Windows host says which listed program runs and reads what to look for.
++// A script on the host spells it and stays there across builds, so it never changes.
++const GamingMode = "gaming"
++
+ // FarmEntryMode is the farm mode word the farm user's login runs, as in `lym farm entry`.
+ const FarmEntryMode = "entry"
+ 
+diff --git a/lymnet/peerengine/windowshost.go b/lymnet/peerengine/windowshost.go
+index f7a6fac84..67ba2430b 100644
+--- a/lymnet/peerengine/windowshost.go
++++ b/lymnet/peerengine/windowshost.go
+@@ -36,6 +36,8 @@ const (
+ 	farmWindowTitle = "lym farm - keep open"
+ 	// addressWaitSeconds bounds each wait of a farm's start: for WSL's address and for the host's tailnet address.
+ 	addressWaitSeconds = 30
++	// gamingPollSeconds is the wait between two looks at the running programs while gaming mode lists any.
++	gamingPollSeconds = 5
+ 	// byteOrderMark has Windows PowerShell read a script file as UTF-8.
+ 	byteOrderMark = "\ufeff"
+ )
+@@ -44,9 +46,9 @@ const (
+ // With no argument it turns the farm on, or asks and turns it off when the farm window is open.
+ // With `on` it turns the farm on or points the ports of a running one anew, and never asks.
+ // With `feed` it hands WSL the tailnet status each minute for as long as the farm window is open.
+-// It then keeps the discovery port pointed too.
++// It then keeps the discovery port pointed too, and keeps gaming mode.
+ const farmHostScript = `param([ValidateSet('switch','on','feed')][string]$Mode='switch')
+-` + hostFunctions + farmFunctions + farmFeedMode + farmOffMode + farmOnMode
++` + hostFunctions + farmFunctions + farmGamingFunctions + farmFeedMode + farmOffMode + farmOnMode
+ 
+ // feedHostScript is the script of a distribution that is no farm.
+ // It does nothing while the distribution is stopped.
+@@ -119,16 +121,97 @@ function Get-Window{Get-CimInstance Win32_Process -Filter "Name='cmd.exe'"|?{$_.
+ function Stop-Feeder{Get-CimInstance Win32_Process -Filter "Name='powershell.exe'"|?{$_.ProcessId -ne $PID -and $_.CommandLine -match '{scriptfile}" feed'}|%{taskkill.exe /T /F /PID $_.ProcessId|Out-Null}}
+ `
+ 
+-// farmFeedMode feeds the status and keeps the discovery port pointed while the farm window is open.
+-// It logs a failure once until another follows it.
++// farmGamingFunctions are the functions by which the feed mode keeps gaming mode.
++// Get-Playing returns the file name of a running program that is listed or lies under a listed folder, empty for none.
++// Send-Playing tells WSL that name and returns the settings; both cross as base64, which no quoting or code page changes.
++// Update-Playing does so at each change and each minute, which keeps the report from running out.
++// A report that fails is tried again at the next minute.
++// Update-Preference sets the CPUs at a change only.
++// With no CPUs set it touches no preference, unless it set one itself.
++// While the settings name CPUs, its first call clears a preference that an earlier run of the feed may have left.
++// The C# class sets the default CPU sets of a process, which no PowerShell command does.
++const farmGamingFunctions = `$faults=@{}
++$gaming=@{open=$true;settings=$null;program='';told=$null;held=$null}
++$cpuPreference=@'
++using System;
++using System.Collections.Generic;
++using System.ComponentModel;
++using System.Runtime.InteropServices;
++public static class CpuPreference {
++[DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr OpenProcess(uint access,bool inherit,int id);
++[DllImport("kernel32.dll",SetLastError=true)] static extern bool CloseHandle(IntPtr handle);
++[DllImport("kernel32.dll",SetLastError=true)] static extern bool SetProcessDefaultCpuSets(IntPtr process,uint[] ids,uint count);
++[DllImport("kernel32.dll",SetLastError=true)] static extern bool GetSystemCpuSetInformation(IntPtr info,uint length,out uint needed,IntPtr process,uint flags);
++static Dictionary<int,uint> Ids() {
++uint needed; GetSystemCpuSetInformation(IntPtr.Zero,0,out needed,IntPtr.Zero,0);
++IntPtr info=Marshal.AllocHGlobal((int)needed);
++try {
++if (!GetSystemCpuSetInformation(info,needed,out needed,IntPtr.Zero,0)) throw new Win32Exception();
++var ids=new Dictionary<int,uint>();
++for (int at=0; at<needed; at+=Marshal.ReadInt32(info,at)) ids[Marshal.ReadInt16(info,at+12)*64+Marshal.ReadByte(info,at+14)]=(uint)Marshal.ReadInt32(info,at+8);
++return ids;
++} finally { Marshal.FreeHGlobal(info); }
++}
++public static void Set(int id,int[] cpus) {
++var known=Ids(); var sets=new uint[cpus.Length];
++for (int i=0; i<cpus.Length; i++) if (!known.TryGetValue(cpus[i],out sets[i])) throw new ArgumentException("this machine has no CPU "+cpus[i]);
++IntPtr process=OpenProcess(0x2000,false,id);
++if (process==IntPtr.Zero) throw new Win32Exception();
++try { if (!SetProcessDefaultCpuSets(process,sets.Length==0 ? null : sets,(uint)sets.Length)) throw new Win32Exception(); }
++finally { CloseHandle(process); }
++}
++}
++'@
++function Invoke-Logged($name,$body){
++try{& $body;$faults[$name]=''}catch{if([string]$_ -ne $faults[$name]){$faults[$name]=[string]$_;Write-Fault $name $_}}}
++function Get-Playing($programs){
++if(-not $programs.Count){return ''}
++foreach($process in Get-CimInstance Win32_Process -Property Name,ExecutablePath){
++foreach($entry in $programs){
++if($entry.Contains(':')){$listed=([string]$process.ExecutablePath).StartsWith($entry+'\',[StringComparison]::OrdinalIgnoreCase)}else{$listed=$process.Name -eq $entry}
++if($listed){return $process.Name}}}
++''}
++function Send-Playing($program){
++$answer=wsl.exe -d {distro} -u {user} --exec '{lym}' farm {gamingmode} ([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($program)))
++if($LASTEXITCODE -ne 0){throw ('telling WSL of gaming mode failed with exit code '+$LASTEXITCODE)}
++[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($answer))|ConvertFrom-Json}
++function Update-Playing($minutely){
++if($gaming.settings){$gaming.program=Get-Playing $gaming.settings.programs}
++if($minutely -or $gaming.program -ne $gaming.told){
++$gaming.told=$gaming.program
++if(-not (Test-Running)){return}
++$gaming.settings=Send-Playing $gaming.program}}
++function Set-Preference($cpus){
++if(-not ('CpuPreference' -as [type])){Add-Type -TypeDefinition $cpuPreference}
++$machines=@(Get-Process vmmemWSL -ea 0)
++if($cpus.Count -and -not $machines.Count){throw 'the process vmmemWSL is not there'}
++foreach($machine in $machines){[CpuPreference]::Set($machine.Id,[int[]]$cpus)}}
++function Update-Preference{
++if(-not $gaming.settings){return}
++$cpus=@(if($gaming.program){$gaming.settings.cpus})
++$wanted=$cpus -join ','
++if($wanted -ne $gaming.held -and ($gaming.settings.cpus.Count -or $gaming.held)){
++Set-Preference $cpus
++$gaming.held=$wanted}}
++`
++
++// farmFeedMode feeds the status, keeps the discovery port pointed and keeps gaming mode while the farm window is open.
++// It looks at the running programs only while gaming mode lists any.
++// It logs a step's failure once until that step fails in another way.
++// It clears a CPU preference it set when it ends, since another window may still hold WSL up.
+ const farmFeedMode = `if($Mode -eq 'feed'){
+-$last=''
++$due=[DateTime]::UtcNow
+ while($true){
+-try{
+-if(-not (Get-Window)){break;}
+-try{Send-Status}finally{Update-DiscoveryPort}
+-$last=''}catch{if([string]$_ -ne $last){$last=[string]$_;Write-Fault 'Feed the running farm' $last}}
+-Start-Sleep 60}
++$minutely=[DateTime]::UtcNow -ge $due
++if($minutely){
++$due=[DateTime]::UtcNow.AddMinutes(1)
++Invoke-Logged 'Look for the farm window' {$gaming.open=[bool](Get-Window)}
++if(-not $gaming.open){break;}
++Invoke-Logged 'Feed the running farm' {try{Send-Status}finally{Update-DiscoveryPort}}}
++Invoke-Logged 'Tell WSL of gaming mode' {Update-Playing $minutely}
++Invoke-Logged 'Set the CPUs the farm prefers' {Update-Preference}
++Start-Sleep $(if($gaming.settings -and $gaming.settings.programs.Count){{poll}}else{60})}
++if($gaming.held){Invoke-Logged 'Give the farm every CPU back' {Set-Preference @()}}
+ exit 0}
+ `
+ 
+@@ -175,12 +258,12 @@ exit 1}
+ `
+ 
+ // writeHostScriptCommand is the PowerShell command that writes the host script to its file.
+-// The script comes in the variables lymscript1 and lymscript2.
++// The script comes in the variables lymscript1, lymscript2 and lymscript3.
+ const writeHostScriptCommand = `$ErrorActionPreference='Stop'
+ $dir=Join-Path $env:ProgramFiles '{hostdir}'
+ New-Item -ItemType Directory -Force -Path $dir|Out-Null
+ $script=Join-Path $dir '{scriptfile}'
+-[IO.File]::WriteAllBytes($script,[Convert]::FromBase64String($env:lymscript1+$env:lymscript2))
++[IO.File]::WriteAllBytes($script,[Convert]::FromBase64String($env:lymscript1+$env:lymscript2+$env:lymscript3))
+ `
+ 
+ // farmInstallCommand writes the farm's host script and makes the desktop shortcut that runs it.
+@@ -226,7 +309,8 @@ func renderHostScript(dirs Dirs, steps RootSteps) hostScript {
+ 	quoted := func(path string) string { return strings.ReplaceAll(path, "'", "''") }
+ 	values := strings.NewReplacer(
+ 		"{distro}", steps.Distro, "{user}", steps.User, "{port}", steps.Port, "{disc}", strconv.Itoa(netdirs.PeerDiscoveryPort),
+-		"{lym}", quoted(dirs.Lym), "{mode}", TailnetFeedMode, "{windowscript}", quoted(dirs.FarmWindowScriptPath()),
++		"{lym}", quoted(dirs.Lym), "{mode}", TailnetFeedMode,
++		"{gamingmode}", GamingMode, "{poll}", strconv.Itoa(gamingPollSeconds), "{windowscript}", quoted(dirs.FarmWindowScriptPath()),
+ 		"{window}", farmWindowTitle, "{rule}", sshRulePrefix, "{log}", hostScriptLog, "{seconds}", strconv.Itoa(addressWaitSeconds),
+ 		"{hostdir}", hostScriptDir, "{scriptfile}", file, "{shortcut}", FarmShortcutName, "{feedtask}", TailnetFeedTask,
+ 	)
+diff --git a/lymnet/peerengine/windowssetup.go b/lymnet/peerengine/windowssetup.go
+index 706df6e24..3ca71f160 100644
+--- a/lymnet/peerengine/windowssetup.go
++++ b/lymnet/peerengine/windowssetup.go
+@@ -81,9 +81,10 @@ if %errorlevel% neq 0 set failed=1
+ // hostScriptStep puts the machine's host script in place, with the shortcut or the task that runs it.
+ const hostScriptStep = `
+ rem Write {scriptfile} under Program Files, and {hostscriptpurpose}.
+-rem    The script passes through two variables, since it may exceed the length cmd reads of a line.
++rem    The script passes through three variables, since it may exceed the length cmd reads of a line.
+ set "lymscript1={hostscript1}"
+ set "lymscript2={hostscript2}"
++set "lymscript3={hostscript3}"
+ powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand {hostinstall}
+ if %errorlevel% neq 0 set failed=1
+ `
+@@ -206,7 +207,7 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 		template, hostScriptPurpose = windowsSetupScript, `make the desktop shortcut "`+FarmShortcutName+`" that runs it`
+ 	}
+ 	host := renderHostScript(dirs, steps)
+-	half := len(host.content) / 2
++	third := len(host.content) / 3
+ 
+ 	earlierWatch := strings.Join([]string{path.Join(netdirs.FarmInstallDir, netdirs.FarmServerName), farmVerb, FarmWatchMode}, " ")
+ 	earlierWindows := "-d " + steps.Distro + " -u " + steps.User + " -e " + earlierHoldCommand +
+@@ -224,7 +225,8 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 		"{logontask}", earlierLogonTask, "{feedtask}", TailnetFeedTask,
+ 		"{earlier}", earlierSetupScriptName, "{keeper}", earlierKeeperTask, "{keeperhold}", earlierKeeperHoldArgs,
+ 		"{hostdir}", hostScriptDir, "{scriptfile}", host.file, "{hostinstall}", host.install,
+-		"{hostscript1}", host.content[:half], "{hostscript2}", host.content[half:], "{hostscriptpurpose}", hostScriptPurpose, "{shortcut}", FarmShortcutName,
++		"{hostscript1}", host.content[:third], "{hostscript2}", host.content[third:2*third], "{hostscript3}", host.content[2*third:],
++		"{hostscriptpurpose}", hostScriptPurpose, "{shortcut}", FarmShortcutName,
+ 		"{window}", farmWindowTitle, "{earlierwindows}", earlierWindows,
+ 		"{install}", netdirs.FarmInstallDir, "{toolchains}", netdirs.FarmToolchainParent,
+ 		"{ramroot}", netdirs.FarmRAMRootDir, "{ramsize}", strconv.FormatInt(steps.RAMRootMB, 10),
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 0a3c86339..0291e67c5 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -221,7 +221,10 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   a round spawns `wsl.exe` to list the running distributions,
+   and `cmd.exe`, `tailscale` and `wsl.exe` for the status only while the distribution runs;
+   a round also spawns `tailscale` to read the host's address,
+-  and `netsh` and `wsl.exe` to check the discovery port while the distribution runs,
++  and `netsh` and `wsl.exe` to check the discovery port while the distribution runs;
++  a round on a farm also spawns `wsl.exe` for the gaming mode's settings,
++  and while they list a program the script wakes every 5 seconds to look at the running programs,
++  which spawns nothing until the listed program that runs changes,
+ - the wait for a replaced farm listener's drain in `internal/gatecli/farmlistenerstart.go`:
+   it wakes only while that listener drains,
+   from one second doubling to eight seconds while the listener's lock stays held;
+diff --git a/pattern/PATTERN-peer-join.md b/pattern/PATTERN-peer-join.md
+index 54cab1dd0..96865f7e9 100644
+--- a/pattern/PATTERN-peer-join.md
++++ b/pattern/PATTERN-peer-join.md
+@@ -115,6 +115,8 @@ no strand joins, and no exchange opts a machine in or widens its role. (test)
+ - A run needs `--farm-for` on the farm and `--send` on the sender.
+ - A change of the pool of run slots alone goes through `lym peer slots`, which changes no key and no hub.
+   It takes the yes at a terminal, or `--yes` in its place, and refuses a strand, `--yes` or not.
++- What gaming mode does to the farm's CPUs and slots changes only through `lym peer gaming`, which refuses a strand.
++  It never raises the pool.
+ - Before its question a join asks the machines of the tailnet who they are.
+   The answering side records nothing but the key it made for the asker's name.
+   A join on a WSL machine that reads the tailnet only once its Windows script has run asks no one,
