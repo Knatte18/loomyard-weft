@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:25:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:25:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 edit-trailing-space
+
+- 12-25 18:25 board-write by ly:triage: changed T2 edit-trailing-space: released, status draft → none, because triage release of the darn task from edit-trailing-space: no waits
+- 12-25 18:24 board-write by ly:triage: changed T2 edit-trailing-space: handle E2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of edit-trailing-space: a lone enhancement note becomes a darn light task
 
 ## T10 weave-batch-gate-parent-merge
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T7 burler-fix-halt-no-cause
 
 - 12-25 18:24 board-write by ly:triage: changed T7 burler-fix-halt-no-cause: handle B2 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of burler-fix-halt-no-cause: a lone bug note becomes a darn light task
-
-## T2 edit-trailing-space
-
-- 12-25 18:24 board-write by ly:triage: changed T2 edit-trailing-space: handle E2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of edit-trailing-space: a lone enhancement note becomes a darn light task
 
 ## T1 intake-start-cut-off
 
