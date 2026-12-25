@@ -1,0 +1,22 @@
+verdict: resume
+reason: |-
+  The round's one decision finding, F8, asks whether a reading of WSL's published source is enough as the check
+  that `wsl.exe --list --running` starts no distribution, or whether the operator must try it on Windows.
+  The board entry asks for a check before relying on the command and names no method, so the call is a ruling.
+  The arbiter read the source itself, microsoft/WSL at commit 0629695b (2026-12-24):
+  `ListDistributionsHelper` in src/windows/common/WslClient.cpp calls only `EnumerateDistributions` and filters on the running state.
+  `LxssUserSessionImpl::EnumerateDistributions` in src/windows/service/exe/LxssUserSession.cpp reads the registrations
+  from the registry and marks as running those already in `m_runningInstances`.
+  That path calls neither `_CreateInstance` nor `_CreateVm`, so the listing starts no distribution.
+  Nothing was run on Windows, and the installed WSL version there was not compared with that commit.
+  The ruling leaves the fixer no work.
+  The BLOCKING finding F1 is closed by the round's verification, the brief reports no red live gate and names no refusal,
+  and the fixer reports every other finding fixed, so the round is accepted.
+  No review round has read the fixer's changes; the arbiter read the fixed windowshost.go and found nothing that holds the accept.
+verbs:
+  - |-
+    lym loom circling accept farm-explicit-start --why 'F8 ruled: the reading of WSL published source is the check the entry asks for. The arbiter read it again (microsoft/WSL at 0629695b): wsl.exe --list --running only enumerates the registered distributions and marks those already in the service running-instances table; it creates no instance and no VM. The code stays as it is. No fixer work is left, F1 is closed and the live gate is not red.'
+rulings:
+  - finding: F8
+    call: |-
+      Keep the code: the reading of WSL's source is the check the entry asks for, confirmed at microsoft/WSL commit 0629695b, where `wsl.exe --list --running` only enumerates registrations and running instances and starts neither a distribution nor the VM; it was not tried on Windows.
