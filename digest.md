@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T15:33:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T15:33:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U2 septim-start-farm
@@ -308,6 +308,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 15:33 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-start-farm`; notes waiting: none; notes gone: none; tasks released: none, because U2 septim-start-farm is a user note, which `lym board entry-types` never makes a task, and only someone at Septim can do it, so I set a triage_skip on it and made no task.
 - 12-25 15:33 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-start-farm, because the note-to-task row gives the module the line's notes
 - 12-25 11:44 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 11:40 settle by ly:RELAY: dropped ly:farm-pair-watch-limit-decisions:darn's reply #11611, because its forward has no entry in the relay record
