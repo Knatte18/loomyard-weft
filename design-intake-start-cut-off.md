@@ -1,6 +1,6 @@
 # An intake start cut off midway leaves an idle agent nobody notices
 
-`intake-start-cut-off` · Task · bug, board, shuttle, dobby · running · Drift-Baseline
+`intake-start-cut-off` · Task · bug, board, shuttle, dobby · running · Drift-Await
 
 ## What was seen (2026-12-25)
 
