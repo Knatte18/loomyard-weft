@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:34:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:34:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 step-farm-new-cpu-gate-45e14ae7
+
+- 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
 
 ## farm-new-cpu-gate-times
 
