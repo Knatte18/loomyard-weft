@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:25:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:25:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 stencil-mail-lists-all-names
+
+- 12-25 18:25 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: depends_on, because the listed waits of stencil-mail-lists-all-names on the tasks from edit-trailing-space and burler-fix-halt-no-cause
+- 12-25 18:24 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of stencil-mail-lists-all-names: a lone enhancement note becomes a darn light task
 
 ## T7 burler-fix-halt-no-cause
 
@@ -21,10 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 farm-refusal-hides-guard-step
 
 - 12-25 18:24 board-write by ly:triage: changed T9 farm-refusal-hides-guard-step: body, handle B3 → T9, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B4 sleep-seconds-noise-fails-gate into farm-refusal-hides-guard-step; merged B1 card-gate-skips-file-length into farm-refusal-hides-guard-step; merged B6 farm-build-mismatch-fails-gate into farm-refusal-hides-guard-step; merged B7 cold-fixer-edits-unreported into farm-refusal-hides-guard-step; merged B8 farm-compiler-panic-fails-gate into farm-refusal-hides-guard-step, because triage bundle of the six gate notes, whose fixes share the gate packages: darn solid
-
-## T8 stencil-mail-lists-all-names
-
-- 12-25 18:24 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of stencil-mail-lists-all-names: a lone enhancement note becomes a darn light task
 
 ## T1 intake-start-cut-off
 
