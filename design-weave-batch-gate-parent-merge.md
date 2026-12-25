@@ -2,8 +2,6 @@
 
 `weave-batch-gate-parent-merge` · Task · enhancement, bug, weaver, gate
 
-Depends on: [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md)
-
 Two faults in how Weave stops on a failed gate or verify.
 
 ## Manual parent merge when the branch lacks a cost baseline's commit (issue #545)

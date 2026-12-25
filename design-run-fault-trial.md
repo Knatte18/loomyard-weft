@@ -2,7 +2,7 @@
 
 `run-fault-trial` · Task · research, dobby, farm · draft
 
-Depends on: [`septim-memory-test`](design-septim-memory-test.md), [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md), [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md)
+Depends on: [`septim-memory-test`](design-septim-memory-test.md), [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md)
 
 ## Operator decision (2026-12-25)
 
