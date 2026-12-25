@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:24:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:24:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## weave-batch-gate-parent-merge
 
+- 12-25 20:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 20:24 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-25 19:28 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: released, status draft → none, because triage release of the weaver bundle
