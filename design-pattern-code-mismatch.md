@@ -1,6 +1,6 @@
 # Settle the 18 places where the code seems to break a pattern rule
 
-`pattern-code-mismatch` · Task · enhancement, pattern · running · PR-Review
+`pattern-code-mismatch` · Task · enhancement, pattern · landing · Finalize
 
 Depends on: [`auto-mode-names`](design-auto-mode-names.md)
 
