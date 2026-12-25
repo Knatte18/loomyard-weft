@@ -19,7 +19,7 @@ Clean up the sandbox repositories, and preferably merge them into one.
 ## To find out first
 
 - Which of these are still used, by which trials, tasks and documents.
-- Whether one hub can hold several languages: `gate.scoper`, `gate.build` and the anchor are set per hub today.
+- How the merged hub uses the support for several languages that `hub-several-languages` brings.
 - Whether the one-repository layout can share a hub with the others, or must stay its own.
 - What a merge would do to trials that need a small, clean repository of one language.
 
