@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:21:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:21:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B4 tackler-empty-trace-markers
+
+- 12-25 20:21 board-write by ly:orch: created B4 tackler-empty-trace-markers (note), because Seen in the drive report of auto-button-inherit on 2026-12-25
 
 ## T2 farm-nuget-audit-offline
 
