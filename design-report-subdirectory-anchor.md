@@ -1,6 +1,6 @@
 # Reports read the runs of a hub anchored in a subdirectory
 
-`report-subdirectory-anchor` · Task · bug, report, shed · starting · Open-Window
+`report-subdirectory-anchor` · Task · bug, report, shed · starting · Seed-IDE
 
 ## What was seen
 
