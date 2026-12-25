@@ -1,6 +1,6 @@
 # Run five real C# tasks in cs from start to landing
 
-`csharp-run-trial` · Task · research, dotnet · draft
+`csharp-run-trial` · Task · research, dotnet
 
 ## Operator decision (2026-12-25)
 
