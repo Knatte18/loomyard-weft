@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:14:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:14:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 hubview-port-test-flake
+## T1 hubview-port-test-flake
 
+- 12-25 11:14 board-write by ly:triage: changed T1 hubview-port-test-flake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note B1: a bug note becomes a darn task of profile light under the by-type rule, a group of one
 - 12-25 11:14 board-write by ly:orch: created B1 hubview-port-test-flake (note), because Seen in the 32-thread measurement on Septim
 
 ## farm-pair-watch-limit
