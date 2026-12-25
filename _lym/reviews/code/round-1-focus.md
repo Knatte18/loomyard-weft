@@ -1,0 +1,11 @@
+---
+round: 1
+focus:
+  - "Interrupted gate: the discard runs only after a verify call returns. Trace a leader that is killed, crashes or is paused while the batch gate has already rewritten a tracked file, through `resumeRestore` (internal/loomcli/arm.go) and `RestoreDetached` (internal/fabricengine/detach.go), and settle whether the resume recovers or stops on the dirty detached worktree, and whether the answer key covers that case."
+  - "Every gate that can meet the same rewrite: the record names a restore that rewrites tracked lock files. Check the other places a landing gate runs a verify command in the task worktree (the lock-free pass, a run landing alone, a fix or rerun) and settle whether any of them still fails on the gate's own changes, and whether the outcome text in docs/research claims more than the change does."
+  - "Safety of the reset in `DiscardDetachedChanges`: check the ownership and dirtiness request passed to `resetHardTo`, the reliance on the worktree being clean before the first run (what `gate.clean` and the checkout actually guarantee), and that no path reaches it with work worth keeping. Consider staged changes, submodules, a gate command that moves HEAD, and a status entry that a hard reset does not clear."
+  - "The wrapper around `gate.verify` in `gateChainCommit`: check that every verify path of the batch gate goes through it (probe, whole gate, config-refused retry, rerun, watched-gate cancel), and how a discard error joined onto a verify result or a cancellation is then judged."
+  - "Tests: check whether the new assertions in finalize_batch_test.go, finalize_queue_batch_test.go and broadflows_test.go fail without the change, that the real-git batch case exercises the production `Discard` wiring in landingdeps.go, and that a failing discard is covered where it matters."
+  - "The helper move from landingdeps.go to landingparentpush.go and the lowered ratchet in cmd/lym/filelength_test.go: check the move is verbatim and that the file headers, doc.go, docs/overview.md and pattern/PATTERN-landing.md statements match what the code does."
+---
+The diff is one commit. The record has only a Goal, so scope is measured against it: discard the gate's own changes to tracked files before the worktree goes back on its branch.
