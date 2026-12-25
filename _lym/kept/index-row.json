@@ -1,0 +1,16 @@
+{
+  "slug": "farm-new-cpu-gate-times",
+  "handle": "T1",
+  "title": "Measure the gate times on Septim with its new CPU",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1dd28a6280944ff3427ec16509fd2c4bcea927d7",
+  "landing_time": "2026-12-25T10:56:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
