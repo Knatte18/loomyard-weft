@@ -4,8 +4,7 @@
 
 ## Operator decision (2026-12-24)
 
-This task stays a draft until the operator says when it starts.
-No offer or empty queue releases it.
+The operator said to start it (2026-12-25), with the rest of the work that needs no step of theirs.
 
 ## What is missing
 
