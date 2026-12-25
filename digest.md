@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:24:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:24:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 land-pull-in-flight-landing
+
+- 12-25 20:24 board-write by ly:orch: changed T9 land-pull-in-flight-landing: body, because A second run halted the same way four minutes later
+- 12-25 20:22 board-write by ly:triage: changed T9 land-pull-in-flight-landing: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note land-pull-in-flight-landing: a bug becomes a darn task, solid for the data risk in the pull rule; no other listed note shares its packages
+- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## weave-batch-gate-parent-merge
 
@@ -22,11 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 20:22 board-write by ly:triage: changed T11 tackler-empty-trace-markers: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note tackler-empty-trace-markers: a bug becomes a darn task, light as an ordinary change; no other listed note shares its packages
 - 12-25 20:21 board-write by ly:orch: created B4 tackler-empty-trace-markers (note), because Seen in the drive report of auto-button-inherit on 2026-12-25
-
-## T9 land-pull-in-flight-landing
-
-- 12-25 20:22 board-write by ly:triage: changed T9 land-pull-in-flight-landing: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note land-pull-in-flight-landing: a bug becomes a darn task, solid for the data risk in the pull rule; no other listed note shares its packages
-- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## T4 farm-gate-unrestored-local
 
