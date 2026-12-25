@@ -1,6 +1,6 @@
 # Find a Windows farm machine by name on the local network
 
-`wsl-lan-announce` · Task · enhancement, farm · starting · Open-IDE
+`wsl-lan-announce` · Task · enhancement, farm · running · Preflight
 
 ## Operator decision (2026-12-24)
 
