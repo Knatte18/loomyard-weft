@@ -43,13 +43,13 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>40m | reed, workspaces |
+| T2 | **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>41m | reed, workspaces |
 
 ### Features (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 1h<br>39m |  |
+| F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 1h<br>40m |  |
 | F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 1h<br>1h | orch, workspaces |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
@@ -64,13 +64,13 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | `draft` `parked` **Break runs on purpose in lyt and see what recovers by itself**<br>• **Parked**: details are planned with the operator first (operator, 2026-12-25)<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | U1<br>T10 |  |  | 2h<br>1h | dobby, farm |
 | T5 | `draft` `parked` **Measure three and six whole gates at once on Septim**<br>• **Parked**: details are planned with the operator first (operator, 2026-12-25)<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 2h<br>2h | farm, gate |
-| T8 | `draft` **A farm held to fewer CPUs stops runs on false CPU cost findings**<br>• CPU seconds on a farm depend on how many CPUs it gets, yet the cost baseline judges them as if they were the change's | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid |  |  |  | 5m<br>4m | gate, farm |
+| T8 | `draft` **A farm held to fewer CPUs stops runs on false CPU cost findings**<br>• CPU seconds on a farm depend on how many CPUs it gets, yet the cost baseline judges them as if they were the change's | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid |  |  |  | 5m<br>5m | gate, farm |
 
 ### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 1h<br>38m | farm |
+| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 1h<br>39m | farm |
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (3)
 
@@ -103,7 +103,7 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 2h<br>2h | report |
 
-## [P0 Root: entries under no project](project-root.md) (6)
+## [P0 Root: entries under no project](project-root.md) (7)
 
 Owner `neve`
 
@@ -113,6 +113,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Give a note from a run the project of its task**<br>• A finding a run files with no project goes into the project of its task, not the root | [`run-note-default-project`](design-run-note-default-project.md) | darn · light | landing · Finalize | neve | `A [1]` | 52m<br>52m | board |
 | T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | weaver, gate |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T9 | `draft` **Study how one hub can support several languages**<br>• Find every place that takes a hub to have one language, compare designs and recommend one | [`several-languages-research`](design-several-languages-research.md) | darn · research |  |  |  | 0m<br>0m | gate, config, farm |
 
 ### Operator steps (1)
 
