@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:27:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:28:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 farm-new-cpu-gate-times
+
+- 12-25 10:28 board-write by ly:orch: created T1 farm-new-cpu-gate-times (task), because The operator asked on 2026-12-25 whether the new CPU in Septim gives faster gates
 
 ## pattern-code-mismatch
 
