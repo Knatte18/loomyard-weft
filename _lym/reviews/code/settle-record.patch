@@ -1,0 +1,1791 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 59189b589..8a05715c3 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -87,7 +87,7 @@ Treat every other item as this role and the autonomy table give it.
+ one row per kind of decision, one column each for auto off and auto on.
+ Run it when a session starts, and again before a step this role leaves to the operator,
+ since the operator changes the level by hand at any time.
+-Only the operator sets the level: never set `beam.autonomy` or `beam.autonomy_cells` yourself.
++Only the operator sets or unsets the level: never set or unset `beam.autonomy` or `beam.autonomy_cells` yourself.
+ 
+ A rule of this role that leaves a step to the operator names the table row of that step, never a level.
+ Before you put a step or a choice to the operator, look its row up in `lym beam autonomy` and act on its cell at the level printed:
+diff --git a/docs/overview.md b/docs/overview.md
+index 18d9b6c77..914fab0b7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1216,8 +1216,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym beam stop [slug] [--all]` takes a beam's orch and dobby down,
+   and with `--all` the whole hub down on this machine from a detached process.
+   `lym beam status` runs from the prime and from any beam.
+-  `lym beam autonomy`, also from either, prints the worktree's `beam.autonomy` level
+-  beside the settlement table's action rows.
++  `lym beam autonomy`, also from either, prints the worktree's `beam.autonomy` level,
++  whether it is the worktree's own or inherited and from where, beside the settlement table's action rows.
+   With `lym beam chase-wait <slug> <stall-key> --until <time>`
+   the orch answers a `[dobby chase]` with a wait that keeps that stall quiet until the time.
+   `lym beam dobby` and `lym beam autonomy-set` are hidden;
+@@ -1228,6 +1228,7 @@ User-facing modules each get one `lym <module>` namespace:
+   That run's Worktree-Create makes the pair, forked from the parent beam of a nested beam,
+   its Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`,
+   and its Beam-Up sets `beam.pull_request: off` in the new beam's own `beam.yaml`, whatever its parent has set,
++  removes the accounts and the `beam.autonomy` that file forked with, so the beam inherits them,
+   and marks it.
+   The create envelope names how the beam gets an orch of its own:
+   for a root-driven beam `lym adopt <slug>` and then `lym beam start <slug>`,
+@@ -1606,7 +1607,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A click on `slack` flips the session orch's button,
+   and one on `away` switches between away and present for that orch.
+   `auto` is lit red while the orch's `beam.autonomy` is `on` and unlit while it is `off`,
+-  and a click on it switches to the other level through `lym config beam`.
++  and reads `[auto]` while a beam inherits the level.
++  A click on it goes on to the next of off, on and, in a beam, inherit, through `lym config beam`.
+   A click that fails shows why on the bar, and in the trace log when the click runs in a lym worktree.
+   While the operator is away from its orch,
+   each worktree's dobby leaves `SLACK` one line for a run waiting at PR-Review,
+@@ -2917,8 +2919,11 @@ A level that does not read answers the `off` cell.
+ A notice stamped `halts`, `true` or `false` reads as `off`, and `full` or `unattended` as `on`.
+ A stored `halts` or `full` still reads as `off` or `on`, and the config reconcile rewrites it.
+ "Full auto" names auto on while the operator is away, which no key stores.
+-Reed's status bar shows the level as the `auto` toggle, lit with auto on;
+-a click on it switches between the two levels at once.
++A beam that sets no level of its own inherits the nearest one set above it, up to the prime's,
++and a new beam starts that way.
++Reed's status bar shows the level as the `auto` toggle, lit with auto on and in brackets while it is inherited.
++A click on it goes through off, on and inherit in a beam, and through off and on in the prime, at once;
++inherit removes the beam's own level, so a later change above reaches the beam.
+ 
+ `beam.autonomy_cells` overrides single cells of the table, keyed by a row id and a level joined by `@`,
+ as in `queue-move@on: operator`.
+@@ -3236,7 +3241,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `project-or-wide` | make a project, or set profile `wide` | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `profile-or-project` | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.autonomy | operator | operator | text: contracts/orchrole/orch-role.md |
+ | `profile-triage-keys` | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.triage_cadence, beam.triage_types, beam.triage_quiet_min, beam.triage_batch_min or beam.triage_batch_count | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+-| `set-autonomy` | set beam.autonomy in a worktree's beam.yaml or a task's `run_settings`, or beam.autonomy_cells in a beam's or the prime's beam.yaml | operator | operator | text: contracts/orchrole/orch-role.md |
++| `set-autonomy` | set or unset beam.autonomy in a worktree's beam.yaml or a task's `run_settings`, or beam.autonomy_cells in a beam's or the prime's beam.yaml | operator | operator | text: contracts/orchrole/orch-role.md |
+ | `set-triage-keys` | set beam.triage_cadence, beam.triage_types, beam.triage_quiet_min, beam.triage_batch_min or beam.triage_batch_count, in a worktree's beam.yaml or a task's `run_settings`, or beam.orch_wake_batched or beam.report_batch_min in a worktree's beam.yaml | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `set-other-key` | set any other per-worktree config key or `run_settings` key | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `set-capacity` | set a capacity key, such as beam.max_runs or beam.gate_host | orch, reports | orch, reports | text: contracts/orchrole/orch-role.md |
+diff --git a/internal/beamcli/autonomytable.go b/internal/beamcli/autonomytable.go
+index ea21aceb7..129bc90fa 100644
+--- a/internal/beamcli/autonomytable.go
++++ b/internal/beamcli/autonomytable.go
+@@ -23,6 +23,11 @@ type autonomyView struct {
+ 	// Read reports whether the level read;
+ 	// when it did not, every row is taken at its off cell.
+ 	Read bool `json:"read"`
++	// Inherited reports whether the level comes from above the worktree rather than from its own files.
++	Inherited bool `json:"inherited"`
++	// From names the place the level comes from, the worktree itself for a level of its own.
++	// It is empty when the level did not read.
++	From string `json:"from,omitempty"`
+ 	// Table is the settlement table's resolved action rows as one markdown table, every config key named in full.
+ 	Table string `json:"table"`
+ 	// Cells holds every row's resolved cell at every level, in the order of the table.
+@@ -86,7 +91,8 @@ verdict, and a cell narrowed because a place did not read names that place.
+ A refused override and an unread place are listed after the table with their ways
+ forward. The last column names what enforces each row: code, or the text that
+ holds it. A level that did not read prints off with read false.
+-It writes nothing.
++"inherited" says whether the level comes from above the worktree or is its own,
++and "from" names the place it comes from. It writes nothing.
+ 
+ It runs from the prime or a beam.
+ 
+@@ -104,17 +110,20 @@ Example:
+ // readAutonomy returns the autonomy reading of the worktree named acting in the hub of prime, with the resolved table.
+ // A level that did not read reads as off.
+ func readAutonomy(prime *lymcwd.Location, acting string) (*autonomyView, error) {
+-	reading, refusal := hubgeom.AutonomyWithRefusal(prime, acting)
+-	return autonomyViewOf(acting, reading), refusal
++	state, refusal := hubgeom.ReadAutonomyState(prime, acting)
++	return autonomyViewOf(state), refusal
+ }
+ 
+-// autonomyViewOf builds the view of the worktree named acting from its reading.
+-func autonomyViewOf(acting string, reading stopclass.Reading) *autonomyView {
++// autonomyViewOf builds the view of a worktree from its autonomy state.
++func autonomyViewOf(state hubgeom.AutonomyState) *autonomyView {
++	reading := state.Reading
+ 	view := &autonomyView{
+-		Worktree: acting,
+-		Level:    string(reading.Level),
+-		Read:     reading.Read,
+-		Table:    autonomyTable(reading),
++		Worktree:  state.Worktree,
++		Level:     string(reading.Level),
++		Read:      reading.Read,
++		Inherited: state.Inherited(),
++		From:      state.From,
++		Table:     autonomyTable(reading),
+ 	}
+ 	for _, cell := range stopclass.ResolveCells(reading) {
+ 		view.Cells = append(view.Cells, autonomyCellView{
+diff --git a/internal/beamcli/autonomytable_test.go b/internal/beamcli/autonomytable_test.go
+index 291810c2c..8f5391a3f 100644
+--- a/internal/beamcli/autonomytable_test.go
++++ b/internal/beamcli/autonomytable_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -56,7 +57,7 @@ func TestAutonomyView_CarriesTheResolvedCells(t *testing.T) {
+ 		},
+ 	}
+ 
+-	encoded, err := json.Marshal(autonomyViewOf("main", reading))
++	encoded, err := json.Marshal(autonomyViewOf(hubgeom.AutonomyState{Reading: reading, Worktree: "alpha-child", From: "main"}))
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -65,6 +66,10 @@ func TestAutonomyView_CarriesTheResolvedCells(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 
++	if view["worktree"] != "alpha-child" || view["inherited"] != true || view["from"] != "main" {
++		t.Errorf("worktree, inherited, from = %v, %v, %v; want alpha-child, true, main", view["worktree"], view["inherited"], view["from"])
++	}
++
+ 	cell := func(row, level string) map[string]any {
+ 		t.Helper()
+ 		for _, entry := range view["cells"].([]any) {
+diff --git a/internal/beamcli/autonomytoggle.go b/internal/beamcli/autonomytoggle.go
+index 37f8d290d..5e7b9ce5d 100644
+--- a/internal/beamcli/autonomytoggle.go
++++ b/internal/beamcli/autonomytoggle.go
+@@ -35,6 +35,43 @@ func autonomyLevelNamed(name string) (dobbyengine.AutonomyLevel, bool) {
+ 	return stopclass.RenamedLevel(name)
+ }
+ 
++// switchAutonomy gives the worktree at location the autonomy value a click names, a level or inherit.
++// It returns what the bar shows of the level then in force.
++func switchAutonomy(location *lymcwd.Location, value string) (outcome string, err error) {
++	subject := autonomyName() + " of " + location.WorktreeName
++	if value == reedengine.AutonomyInherit {
++		state, err := hubgeom.InheritAutonomy(location, autonomySetWhy, selfexec.LymBinary, nil)
++		if err != nil {
++			return "", err
++		}
++		return fmt.Sprintf("%s is now inherited: %s, from %s", subject, state.Reading.Level, state.From), nil
++	}
++	level, known := autonomyLevelNamed(value)
++	if !known {
++		return "", fmt.Errorf("beam: no autonomy level %q; way forward: click auto on the bar of the prime's or a beam's session", value)
++	}
++	if err := hubgeom.SetAutonomy(location, level, autonomySetWhy, selfexec.LymBinary, nil, nil); err != nil {
++		return "", err
++	}
++	return subject + " is now " + string(level), nil
++}
++
++// switchAutonomyHere runs switchAutonomy in the worktree of the working directory.
++// It then asks for a refresh of the hub's bar.
++func switchAutonomyHere(value string) (outcome string, err error) {
++	dir, err := lymcwd.Getwd()
++	if err != nil {
++		return "", err
++	}
++	location, err := lymcwd.ResolveWorktree(dir)
++	if err != nil {
++		return "", fmt.Errorf("beam: %s is no lym worktree: %w; way forward: click auto on the bar of the prime's or a beam's session", dir, err)
++	}
++	outcome, err = switchAutonomy(location, value)
++	reedengine.RequestBarRefresh(location.HubPath)
++	return outcome, err
++}
++
+ // autonomySetCmd returns the hidden `beam autonomy-set` verb.
+ func autonomySetCmd() *cobra.Command {
+ 	var socketPath, tmuxPath, client string
+@@ -44,14 +81,17 @@ func autonomySetCmd() *cobra.Command {
+ 		Hidden:      true,
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
+ 		Long: `autonomy-set is what a click on the auto toggle of reed's bar runs, from the
+-clicked session's orch worktree, the prime's or a beam's. <level> is off or
+-on, the one the toggle does not show. The verb sets the orch's level to it
+-through "lym config beam --set autonomy=<level>", the same write a hand edit
+-makes, so the change is committed and the orch reads it at its next decision.
+-A level the orch already runs at writes nothing.
++clicked session's orch worktree, the prime's or a beam's. <level> is off, on or,
++in a beam, inherit: the one after the toggle's own in that order. For off and on
++the verb writes the worktree's own level through "lym config beam --set
++autonomy=<level>", and for inherit it removes that level through "lym config beam
++--unset autonomy", so the beam follows the level above it. Both are the writes a
++hand edit makes, so the change is committed and the orch reads it at its next
++decision. A value the worktree already holds writes nothing.
+ 
+ It then asks reed's watchdog to push the level to the bar at once, and shows the
+-level, or the failure, on the clicking client's status bar on the server at
++level, with the worktree an inherited one comes from, or the failure, on the
++clicking client's status bar on the server at
+ --socket and redraws it. The click discards what the verb prints, so the bar and
+ the lym log are the only places the outcome shows.`,
+ 		Args: cobra.ExactArgs(1),
+@@ -59,31 +99,12 @@ the lym log are the only places the outcome shows.`,
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			var worktree, hubPath string
+-			level, known := autonomyLevelNamed(args[0])
+-			err := fmt.Errorf("beam: no autonomy level %q; way forward: click auto on the bar of the prime's or a beam's session", args[0])
+-			if known {
+-				var dir string
+-				dir, err = lymcwd.Getwd()
+-				if err == nil {
+-					location, resolveErr := lymcwd.ResolveWorktree(dir)
+-					if resolveErr != nil {
+-						err = fmt.Errorf("beam: %s is no lym worktree: %w; way forward: click auto on the bar of the prime's or a beam's session", dir, resolveErr)
+-					} else {
+-						worktree, hubPath = location.WorktreeName, location.HubPath
+-						err = hubgeom.SetAutonomy(location, level, autonomySetWhy, selfexec.LymBinary, nil, nil)
+-					}
+-				}
+-			}
+-			if hubPath != "" {
+-				reedengine.RequestBarRefresh(hubPath)
+-			}
+-			message := "lym: " + autonomyName() + " of " + worktree + " is now " + string(level)
++			message, err := switchAutonomyHere(args[0])
+ 			if err != nil {
+ 				logger.Warn("beam: a click on the auto toggle failed", "err", err)
+-				message = "lym: " + err.Error()
++				message = err.Error()
+ 			}
+-			reedengine.ShowToggleOutcome(tmuxPath, socketPath, client, message)
++			reedengine.ShowToggleOutcome(tmuxPath, socketPath, client, "lym: "+message)
+ 			return nil
+ 		},
+ 	}
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index ae0167584..43e1cd429 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -748,6 +748,7 @@ It runs from the beam's parent worktree, the prime or a nested beam's parent bea
+ and refuses elsewhere naming that path and the same command there.
+ 
+ A new beam starts with beam.pull_request off, whatever its parent sets.
++It starts with no beam.autonomy of its own, so it inherits the level above it.
+ 
+ Steps, in order, each skipped when its result is there, so a re-run finishes a
+ stopped create:
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 5392b2eb3..a1f077762 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -11,6 +11,7 @@
+ //   - `lym beam status` shows every local dobby and orch;
+ //   - `lym beam autonomy` prints the worktree's `beam.autonomy` level and the resolved settlement table's action rows,
+ //     which say what each level lets the orch decide.
++//     It says whether the level is the worktree's own or inherited, and from where.
+ //     An overridden cell names its place, a refused override and an unread place are listed with their ways forward,
+ //     and the last column names what enforces each row;
+ //   - `lym beam chase-wait <slug> <stall-key> --until <time>` answers a `[dobby chase]` with a wait:
+@@ -20,7 +21,7 @@
+ //     and runs from any worktree of the hub;
+ //   - the hidden `lym beam dobby` is the dobby process itself;
+ //   - the hidden `lym beam autonomy-set <level>` sets the orch's `beam.autonomy` level to the one given,
+-//     as a hand edit through `lym config beam --set` would.
++//     as a hand edit through `lym config beam --set` would, or with `inherit` removes a beam's own level.
+ //
+ // Every dobby posts the board's covered open notes for triage, one line per post, to its own worktree's orch alone.
+ // While that orch is not live, the notes stay fresh for later.
+@@ -62,7 +63,8 @@
+ // A done run of the motif recipe whose pair is gone is cleared.
+ // The verb makes, marks and pushes no pair itself: the run does.
+ // A new beam starts with `beam.pull_request: off` in its own beam.yaml, whatever its parent has set.
+-// It is written once, so a value set on the beam later stays.
++// It starts with no `beam.autonomy` of its own, so it inherits the level above it.
++// Both are written once, so a value set on the beam later stays.
+ // `--anchor <dir>` is recorded in the run's seed on the first pass only, and a resume keeps it.
+ // Dobby never starts a beam project; only this verb or a hand pass starts or resumes its run.
+ //
+diff --git a/internal/claudecli/placeaccount.go b/internal/claudecli/placeaccount.go
+index 4351a8063..fca83b343 100644
+--- a/internal/claudecli/placeaccount.go
++++ b/internal/claudecli/placeaccount.go
+@@ -69,7 +69,7 @@ func setPlaceAccount(location *lymcwd.Location, keeper shuttleengine.AccountKeep
+ func refuseLocalAccount(location *lymcwd.Location, key string) error {
+ 	anchor := location.AnchorPath()
+ 	name := configengine.KeyName(beamsetting.Module, key)
+-	file, err := dobbyengine.OwnAccountFile(hubgeom.OwnSettingDirs(location), key)
++	file, err := dobbyengine.OwnSettingFile(hubgeom.OwnSettingDirs(location), key)
+ 	if err != nil {
+ 		return fmt.Errorf("read where %s is set in %s: %w", name, location.WorktreeName, err)
+ 	}
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index 5f46d199d..ea712c948 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -210,14 +210,13 @@ func OwnTaskAccount(dirs configengine.Dirs) (value string, set bool, err error)
+ 	return value, set && value != "", err
+ }
+ 
+-// OwnAccountFile returns the own file of the prime or a beam that decides key.
++// OwnSettingFile returns the own file of the prime or a beam that decides the per-task setting key.
+ // dirs names those files: a beam's tells its anchor alone,
+ // and the prime's tells its anchor, the board dir and Prime.
+-// The key is AccountKey or TaskAccountKey.
+ // The file is the local one when that holds the key, whatever the value, else the tracked file.
+ // It is "" when neither holds the key.
+ // A value the key does not take still names its file.
+-func OwnAccountFile(dirs configengine.Dirs, key string) (string, error) {
++func OwnSettingFile(dirs configengine.Dirs, key string) (string, error) {
+ 	_, path, _, err := fileTaskSetting(dirs, key)
+ 	if path != "" {
+ 		return path, nil
+diff --git a/internal/hubgeom/autonomy.go b/internal/hubgeom/autonomy.go
+index 6e30ccfc5..3a55b89cc 100644
+--- a/internal/hubgeom/autonomy.go
++++ b/internal/hubgeom/autonomy.go
+@@ -43,23 +43,48 @@ func Autonomy(location *lymcwd.Location, slug string) dobbyengine.AutonomyLevel
+ // The refusal is non-nil only when the read fails on a value the key does not take.
+ // It names the file that set the value, the values the key takes and the way forward.
+ func AutonomyWithRefusal(location *lymcwd.Location, slug string) (reading stopclass.Reading, refusal error) {
+-	return autonomyWithRefusal(location, slug, TaskSettingChain, autonomyReadFailed)
++	state, refusal := ReadAutonomyState(location, slug)
++	return state.Reading, refusal
+ }
+ 
+-// AutonomyQuietly returns the level Autonomy returns, and whether the read succeeded.
++// AutonomyState is the autonomy reading of one worktree, with the place its level comes from.
++type AutonomyState struct {
++	Reading stopclass.Reading
++	// Worktree names the worktree that was read.
++	Worktree string
++	// From names the place that decides the level: the worktree itself, or the nearest place above it that sets one.
++	// It is the prime when no place sets a level, and empty when the level did not read.
++	From string
++	// IsPrime reports whether the worktree is the hub's prime, which has nothing to inherit from.
++	IsPrime bool
++}
++
++// Inherited reports whether the level read and comes from a place above the worktree.
++func (s AutonomyState) Inherited() bool {
++	return s.From != "" && s.From != s.Worktree
++}
++
++// ReadAutonomyState returns the reading AutonomyWithRefusal returns for the worktree slug.
++// It also tells where the level comes from.
++// The refusal is that of AutonomyWithRefusal.
++func ReadAutonomyState(location *lymcwd.Location, slug string) (state AutonomyState, refusal error) {
++	return readAutonomyState(location, slug, TaskSettingChain, autonomyReadFailed)
++}
++
++// AutonomyQuietly returns the state ReadAutonomyState returns.
+ // A failed read is no warning: it is logged at Debug alone.
+-func AutonomyQuietly(location *lymcwd.Location, slug string) (level dobbyengine.AutonomyLevel, read bool) {
+-	reading, _ := autonomyWithRefusal(location, slug, TaskSettingChain, func(name string, cause error) dobbyengine.AutonomyLevel {
++func AutonomyQuietly(location *lymcwd.Location, slug string) AutonomyState {
++	state, _ := readAutonomyState(location, slug, TaskSettingChain, func(name string, cause error) dobbyengine.AutonomyLevel {
+ 		logger.Debug("hubgeom: read autonomy failed, reading off", "worktree", name, "cause", cause)
+ 		return dobbyengine.AutonomyOff
+ 	})
+-	return reading.Level, reading.Read
++	return state
+ }
+ 
+ // AutonomyWithRefusalFromBoard returns what AutonomyWithRefusal returns, with the board's entries from readTasks.
+ // readTasks is called only for a worktree that is not the prime, and its failure reads as a failed read.
+ func AutonomyWithRefusalFromBoard(location *lymcwd.Location, slug string, readTasks func() ([]boardengine.Task, error)) (reading stopclass.Reading, refusal error) {
+-	return autonomyWithRefusal(location, slug, func(prime *lymcwd.Location, slug string) (dobbyengine.TaskSettingChain, error) {
++	state, refusal := readAutonomyState(location, slug, func(prime *lymcwd.Location, slug string) (dobbyengine.TaskSettingChain, error) {
+ 		if slug == "" {
+ 			return primeOnlyChain(prime), nil
+ 		}
+@@ -69,40 +94,50 @@ func AutonomyWithRefusalFromBoard(location *lymcwd.Location, slug string, readTa
+ 		}
+ 		return TaskSettingChainFromBoard(prime, tasks, slug)
+ 	}, autonomyReadFailed)
++	return state.Reading, refusal
+ }
+ 
+-// autonomyWithRefusal reads the reading of slug through the chain chainOf builds, as AutonomyWithRefusal describes.
++// readAutonomyState reads the state of slug through the chain chainOf builds, as ReadAutonomyState describes.
+ // A failed read is handed to failed, which logs it and answers the level it reads as.
+-func autonomyWithRefusal(location *lymcwd.Location, slug string, chainOf func(*lymcwd.Location, string) (dobbyengine.TaskSettingChain, error), failed func(name string, cause error) dobbyengine.AutonomyLevel) (reading stopclass.Reading, refusal error) {
+-	name := slug
+-	if name == "" {
+-		name = location.WorktreeName
++func readAutonomyState(location *lymcwd.Location, slug string, chainOf func(*lymcwd.Location, string) (dobbyengine.TaskSettingChain, error), failed func(name string, cause error) dobbyengine.AutonomyLevel) (state AutonomyState, refusal error) {
++	state.Worktree = slug
++	if slug == "" {
++		state.Worktree = location.WorktreeName
++	}
++	unread := func(cause error) AutonomyState {
++		state.Reading = stopclass.Reading{Level: failed(state.Worktree, cause)}
++		return state
+ 	}
+ 	prime, err := PrimeWithoutGit(location)
+ 	if err != nil {
+-		return stopclass.Reading{Level: failed(name, err)}, nil
++		return unread(err), nil
+ 	}
+ 	if slug == prime.WorktreeName {
+ 		slug = ""
+ 	}
+ 	if slug == "" {
+-		name = prime.WorktreeName
++		state.Worktree = prime.WorktreeName
++		state.IsPrime = true
+ 	}
+ 	chain, err := chainOf(prime, slug)
+ 	if err != nil {
+-		return stopclass.Reading{Level: failed(name, err)}, nil
++		return unread(err), nil
+ 	}
+-	level, err := dobbyengine.LookupAutonomy(chain)
++	level, source, err := dobbyengine.LookupWithSource(chain, dobbyengine.AutonomyKey)
+ 	if err != nil {
+ 		if errors.Is(err, configengine.ErrInvalid) {
+ 			refusal = err
+ 		}
+-		return stopclass.Reading{Level: failed(name, err)}, refusal
++		return unread(err), refusal
++	}
++	autonomyFailures.Recover(state.Worktree, "hubgeom: read autonomy recovered", "worktree", state.Worktree)
++	state.From = prime.WorktreeName
++	if source != dobbyengine.TemplateSource && chain.Places[source].Name != "" {
++		state.From = chain.Places[source].Name
+ 	}
+-	autonomyFailures.Recover(name, "hubgeom: read autonomy recovered", "worktree", name)
+-	reading = dobbyengine.LookupAutonomyCells(chain).Reading(level, true)
+-	warnOfCellFailures(name, reading)
+-	return reading, nil
++	state.Reading = dobbyengine.LookupAutonomyCells(chain).Reading(dobbyengine.AutonomyLevel(level), true)
++	warnOfCellFailures(state.Worktree, state.Reading)
++	return state, nil
+ }
+ 
+ // autonomyReadFailed warns of a failed read of the worktree name's autonomy, once per episode.
+diff --git a/internal/hubgeom/autonomy_integration_test.go b/internal/hubgeom/autonomy_integration_test.go
+index 656a5117c..8ea665254 100644
+--- a/internal/hubgeom/autonomy_integration_test.go
++++ b/internal/hubgeom/autonomy_integration_test.go
+@@ -88,25 +88,28 @@ func TestAutonomy(t *testing.T) {
+ 		// slug is the worktree the reader is named.
+ 		slug string
+ 		want dobbyengine.AutonomyLevel
++		// wantFrom is the place the level comes from.
++		wantFrom string
+ 		// wantCell is the cell the reading must carry as an operator override; the zero cell wants no override.
+ 		// fromBeam says the beam's file sets it, otherwise the Bolt file does.
+ 		wantCell stopclass.Cell
+ 		fromBeam bool
+ 	}{
+-		{name: "a task with auto off under a beam with auto on reads off", taskValue: "off", beamValue: "on", slug: task, want: dobbyengine.AutonomyOff},
+-		{name: "a task that sets nothing under a beam with auto off reads off", beamValue: "off", slug: task, want: dobbyengine.AutonomyOff},
+-		{name: "a task with auto on under a beam with auto off reads on", taskValue: "on", beamValue: "off", slug: task, want: dobbyengine.AutonomyOn},
+-		{name: "a task under a beam that sets nothing reads the Bolt file's value", primeValue: "on", slug: task, want: dobbyengine.AutonomyOn},
+-		{name: "the beam's own name starts at the beam, not at its parent", beamValue: "off", primeValue: "on", slug: beamPair, want: dobbyengine.AutonomyOff},
+-		{name: "the prime's own name reads the prime's chain", primeValue: "off", slug: l.WorktreeName, want: dobbyengine.AutonomyOff},
++		{name: "a task with auto off under a beam with auto on reads off", taskValue: "off", beamValue: "on", slug: task, want: dobbyengine.AutonomyOff, wantFrom: task},
++		{name: "a task that sets nothing under a beam with auto off reads off", beamValue: "off", slug: task, want: dobbyengine.AutonomyOff, wantFrom: beamPair},
++		{name: "a task with auto on under a beam with auto off reads on", taskValue: "on", beamValue: "off", slug: task, want: dobbyengine.AutonomyOn, wantFrom: task},
++		{name: "a task under a beam that sets nothing reads the Bolt file's value", primeValue: "on", slug: task, want: dobbyengine.AutonomyOn, wantFrom: l.WorktreeName},
++		{name: "the beam's own name starts at the beam, not at its parent", beamValue: "off", primeValue: "on", slug: beamPair, want: dobbyengine.AutonomyOff, wantFrom: beamPair},
++		{name: "a beam reads the template's level as the prime's when no place sets one", slug: beamPair, want: dobbyengine.AutonomyOff, wantFrom: l.WorktreeName},
++		{name: "the prime's own name reads the prime's chain", primeValue: "off", slug: l.WorktreeName, want: dobbyengine.AutonomyOff, wantFrom: l.WorktreeName},
+ 		{
+ 			name: "the Bolt file's override reaches the prime's reading with the Bolt file as its source", primeValue: "off",
+-			primeCells: "{queue-move@off: operator}", slug: l.WorktreeName, want: dobbyengine.AutonomyOff,
++			primeCells: "{queue-move@off: operator}", slug: l.WorktreeName, want: dobbyengine.AutonomyOff, wantFrom: l.WorktreeName,
+ 			wantCell: stopclass.Cell{Action: "queue-move", Level: stopclass.LevelOff},
+ 		},
+ 		{
+ 			name: "a beam's override reaches its task's reading with the beam's file as its source", beamValue: "off",
+-			beamCells: "{cancel@on: operator}", slug: task, want: dobbyengine.AutonomyOff,
++			beamCells: "{cancel@on: operator}", slug: task, want: dobbyengine.AutonomyOff, wantFrom: beamPair,
+ 			wantCell: stopclass.Cell{Action: "cancel", Level: stopclass.LevelOn}, fromBeam: true,
+ 		},
+ 	}
+@@ -118,13 +121,17 @@ func TestAutonomy(t *testing.T) {
+ 			writeAutonomy(t, h.BoardDir(), tt.primeValue)
+ 			writeCells(t, beamAnchor, tt.beamCells)
+ 			writeCells(t, h.BoardDir(), tt.primeCells)
+-			reading, refusal := hubgeom.AutonomyWithRefusal(l, tt.slug)
++			state, refusal := hubgeom.ReadAutonomyState(l, tt.slug)
++			reading := state.Reading
+ 			if reading.Level != tt.want || refusal != nil || !reading.Read {
+-				t.Errorf("AutonomyWithRefusal(%q) = %q, %v, %v; want %q, nil, true", tt.slug, reading.Level, refusal, reading.Read, tt.want)
++				t.Errorf("ReadAutonomyState(%q) = %q, %v, %v; want %q, nil, true", tt.slug, reading.Level, refusal, reading.Read, tt.want)
++			}
++			if state.From != tt.wantFrom || state.Inherited() != (tt.wantFrom != tt.slug) {
++				t.Errorf("ReadAutonomyState(%q) level from %q, inherited %v; want from %q", tt.slug, state.From, state.Inherited(), tt.wantFrom)
+ 			}
+ 			if tt.wantCell == (stopclass.Cell{}) {
+ 				if len(reading.Overrides) != 0 {
+-					t.Errorf("AutonomyWithRefusal(%q) overrides = %v; want none", tt.slug, reading.Overrides)
++					t.Errorf("ReadAutonomyState(%q) overrides = %v; want none", tt.slug, reading.Overrides)
+ 				}
+ 				return
+ 			}
+@@ -134,7 +141,7 @@ func TestAutonomy(t *testing.T) {
+ 			}
+ 			want := stopclass.Override{Verdict: stopclass.VerdictOperator, Source: configengine.ConfigFile(sourceAnchor, "beam")}
+ 			if got := reading.Overrides[tt.wantCell]; got != want {
+-				t.Errorf("AutonomyWithRefusal(%q) override of %s = %+v; want %+v", tt.slug, tt.wantCell.Name(), got, want)
++				t.Errorf("ReadAutonomyState(%q) override of %s = %+v; want %+v", tt.slug, tt.wantCell.Name(), got, want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/hubgeom/autonomyset.go b/internal/hubgeom/autonomyset.go
+index e1212d1f7..0585102ed 100644
+--- a/internal/hubgeom/autonomyset.go
++++ b/internal/hubgeom/autonomyset.go
+@@ -1,9 +1,10 @@
+-// autonomyset.go is the locked write of `beam.autonomy` in one worktree.
++// autonomyset.go holds the locked writes of `beam.autonomy` in one worktree: a level of its own, or none.
+ 
+ package hubgeom
+ 
+ import (
+ 	"bytes"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"os/exec"
+@@ -22,15 +23,88 @@ import (
+ // autonomySetLockName names the lock file that serialises the autonomy writes in one worktree.
+ const autonomySetLockName = "autonomy-set.lock"
+ 
+-// SetAutonomy sets the autonomy level of the orch of the worktree at location to level.
++// SetAutonomy sets the autonomy level of the orch of the worktree at location to level, as the worktree's own.
+ // The write records why as its reason.
+ // It writes through a `config beam --set` child of the binary lymBinary resolves, run in the worktree's anchor.
+ // The child gets env as its environment, or this process's when env is nil.
+ // started, unless nil, is called with the child's process id once it runs, and the set then waits for the child to end.
+-// When the orch already reads level, it writes nothing and starts no child.
+-// Two quick sets in one worktree never interleave their write and read-back.
++// When level is already the worktree's own, it writes nothing and starts no child.
++// The prime inherits from nothing, so the level it reads always counts as its own.
++// Two quick writes in one worktree never interleave their write and read-back.
+ // A nil error means the orch reads level.
+ func SetAutonomy(location *lymcwd.Location, level dobbyengine.AutonomyLevel, why string, lymBinary func() (string, error), env []string, started func(pid int)) error {
++	return withAutonomySetLock(location, func() error {
++		current, _ := ReadAutonomyState(location, location.WorktreeName)
++		if current.Reading.Read && current.Reading.Level == level && !current.Inherited() {
++			logger.Info("beam: the asked autonomy level is already the worktree's own, writing nothing", "level", level, "worktree", location.WorktreeName)
++			return nil
++		}
++		change := []string{"--set", beamsetting.AutonomyKey + "=" + string(level)}
++		if err := runAutonomyWrite(location, change, why, lymBinary, env, started); err != nil {
++			return err
++		}
++		effective, err := readBackAutonomy(location)
++		if err != nil {
++			return err
++		}
++		if effective.Reading.Level != level {
++			return fmt.Errorf("beam: %s was set to %s, but the orch still reads %s; way forward: %s",
++				autonomyKeyName(), level, effective.Reading.Level, localUnsetWayForward(location))
++		}
++		return nil
++	})
++}
++
++// InheritAutonomy removes the autonomy level the beam at location sets itself, so its orch reads the level above it.
++// It returns the state the orch then reads.
++// The write records why as its reason.
++// It writes through a `config beam --unset` child of the binary lymBinary resolves, run in the worktree's anchor.
++// The child gets env as its environment, or this process's when env is nil.
++// A beam that already inherits its level is written nothing.
++// The level the beam's local file sets is left there, and the call then changes nothing.
++func InheritAutonomy(location *lymcwd.Location, why string, lymBinary func() (string, error), env []string) (AutonomyState, error) {
++	var state AutonomyState
++	err := withAutonomySetLock(location, func() error {
++		var refusal error
++		state, refusal = ReadAutonomyState(location, location.WorktreeName)
++		if state.IsPrime {
++			return errors.New("beam: the prime has no parent to inherit an autonomy level from; way forward: set it to off or on")
++		}
++		if state.Inherited() {
++			logger.Info("beam: the worktree already inherits its autonomy level, writing nothing", "worktree", location.WorktreeName)
++			return nil
++		}
++		file, err := dobbyengine.OwnSettingFile(OwnSettingDirs(location), beamsetting.AutonomyKey)
++		if err != nil {
++			return fmt.Errorf("beam: read where %s is set: %w", autonomyKeyName(), err)
++		}
++		// With no level in its own files, there is nothing to unset.
++		if file == "" {
++			if refusal != nil {
++				return refusal
++			}
++			if state.Reading.Read {
++				return fmt.Errorf("beam: %s is set by the run_settings of the board entry %q, which a click leaves alone; way forward: change it in that entry's run_settings",
++					autonomyKeyName(), location.WorktreeName)
++			}
++			return fmt.Errorf("beam: the worktree sets no %s of its own and the level above it does not read; way forward: fix the cause the lym log of %s names, then click again",
++				autonomyKeyName(), location.AnchorPath())
++		}
++		if file == configengine.LocalFile(location.AnchorPath(), beamsetting.Module) {
++			return fmt.Errorf("beam: %s is set in %s, which a click leaves alone; way forward: %s",
++				autonomyKeyName(), file, localUnsetWayForward(location))
++		}
++		if err := runAutonomyWrite(location, []string{"--unset", beamsetting.AutonomyKey}, why, lymBinary, env, nil); err != nil {
++			return err
++		}
++		state, err = readBackAutonomy(location)
++		return err
++	})
++	return state, err
++}
++
++// withAutonomySetLock runs write under the lock that serialises the autonomy writes in the worktree at location.
++func withAutonomySetLock(location *lymcwd.Location, write func() error) error {
+ 	lockPath := lock.TrackedLockPath(location.AnchorPath(), autonomySetLockName)
+ 	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+ 		return fmt.Errorf("beam: create the directory of the autonomy write's lock: %w", err)
+@@ -40,18 +114,18 @@ func SetAutonomy(location *lymcwd.Location, level dobbyengine.AutonomyLevel, why
+ 		return fmt.Errorf("beam: lock the autonomy write: %w", err)
+ 	}
+ 	defer setLock.Release()
++	return write()
++}
+ 
+-	if current, _ := AutonomyWithRefusal(location, location.WorktreeName); current.Read && current.Level == level {
+-		logger.Info("beam: the orch already reads the asked autonomy level, writing nothing", "level", level, "worktree", location.WorktreeName)
+-		return nil
+-	}
++// runAutonomyWrite runs `config beam` with the flags in change, and why as its reason, in the anchor of location.
++// It runs the binary lymBinary resolves with env as its environment, or this process's when env is nil.
++// started, unless nil, is called with the child's process id once it runs.
++func runAutonomyWrite(location *lymcwd.Location, change []string, why string, lymBinary func() (string, error), env []string, started func(pid int)) error {
+ 	exe, err := lymBinary()
+ 	if err != nil {
+ 		return err
+ 	}
+-	name := configengine.KeyName(beamsetting.Module, beamsetting.AutonomyKey)
+-	setting := beamsetting.AutonomyKey + "=" + string(level)
+-	command := exec.Command(exe, "config", beamsetting.Module, "--set", setting, "--why", why)
++	command := exec.Command(exe, append(append([]string{"config", beamsetting.Module}, change...), "--why", why)...)
+ 	command.Dir = location.AnchorPath()
+ 	command.Env = env
+ 	var combined bytes.Buffer
+@@ -59,7 +133,7 @@ func SetAutonomy(location *lymcwd.Location, level dobbyengine.AutonomyLevel, why
+ 	command.Stderr = &combined
+ 	// A terminal's interrupt of this process must not cut the write short.
+ 	proc.Detach(command)
+-	logger.Info("beam: setting the autonomy level", "exe", exe, "args", command.Args[1:], "dir", command.Dir)
++	logger.Info("beam: writing the autonomy level", "exe", exe, "args", command.Args[1:], "dir", command.Dir)
+ 	err = command.Start()
+ 	if err == nil {
+ 		if started != nil {
+@@ -70,17 +144,30 @@ func SetAutonomy(location *lymcwd.Location, level dobbyengine.AutonomyLevel, why
+ 	logger.Info("beam: the autonomy level write ended", "output", combined.String(), "err", err)
+ 	if err != nil {
+ 		firstLine, _, _ := strings.Cut(strings.TrimSpace(combined.String()), "\n")
+-		return fmt.Errorf("beam: %s was not set to %s: %v %s; way forward: run `lym config %s --set %s` in %s",
+-			name, level, err, firstLine, beamsetting.Module, setting, command.Dir)
+-	}
+-	effective, _ := AutonomyWithRefusal(location, location.WorktreeName)
+-	if !effective.Read {
+-		return fmt.Errorf("beam: %s was set to %s, but the level the orch reads cannot be read back; way forward: fix the cause the lym log of %s names, then click again",
+-			name, level, command.Dir)
+-	}
+-	if effective.Level != level {
+-		return fmt.Errorf("beam: %s was set to %s, but the orch still reads %s; way forward: unset the local override with `lym config %s --layer local --unset %s` in %s",
+-			name, level, effective.Level, beamsetting.Module, beamsetting.AutonomyKey, command.Dir)
++		return fmt.Errorf("beam: the write of %s failed: %v %s; way forward: run `lym config %s %s` in %s",
++			autonomyKeyName(), err, firstLine, beamsetting.Module, strings.Join(change, " "), command.Dir)
+ 	}
+ 	return nil
+ }
++
++// readBackAutonomy returns the autonomy state of the worktree at location after a write.
++// A level that does not read is an error.
++func readBackAutonomy(location *lymcwd.Location) (AutonomyState, error) {
++	state, _ := ReadAutonomyState(location, location.WorktreeName)
++	if !state.Reading.Read {
++		return state, fmt.Errorf("beam: %s was written, but the level the orch reads cannot be read back; way forward: fix the cause the lym log of %s names, then click again",
++			autonomyKeyName(), location.AnchorPath())
++	}
++	return state, nil
++}
++
++// autonomyKeyName returns the full name of the autonomy key.
++func autonomyKeyName() string {
++	return configengine.KeyName(beamsetting.Module, beamsetting.AutonomyKey)
++}
++
++// localUnsetWayForward names the command that removes the autonomy level the local file of location's worktree sets.
++func localUnsetWayForward(location *lymcwd.Location) string {
++	return fmt.Sprintf("unset the local override with `lym config %s --layer local --unset %s` in %s",
++		beamsetting.Module, beamsetting.AutonomyKey, location.AnchorPath())
++}
+diff --git a/internal/hubgeom/autonomyset_integration_test.go b/internal/hubgeom/autonomyset_integration_test.go
+index 4fbc31632..63aba55f7 100644
+--- a/internal/hubgeom/autonomyset_integration_test.go
++++ b/internal/hubgeom/autonomyset_integration_test.go
+@@ -17,11 +17,13 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn pins the write behind an autonomy switch.
+-// At a beam's location each set writes the beam's level, where the level read looks, and hands on the child's pid.
++// TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn pins the writes behind an autonomy switch.
++// At a beam's location each set writes the beam's own level, where the level read looks, and hands on the child's pid.
+ // It leaves the prime's level alone.
+-// A set of the level the beam already reads keeps it and starts no child.
+-// A local override that wins over the write makes the set an error naming the way forward.
++// A set of the level the beam only inherits writes it, and one of the beam's own level starts no child.
++// An inherit takes the beam's own level away, so the beam reads the prime's, and a second one changes nothing.
++// A local override that wins over the write makes either an error naming the way forward.
++// The prime cannot inherit.
+ func TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -47,9 +49,9 @@ func TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 		level  dobbyengine.AutonomyLevel
+ 		writes bool
+ 	}{
+-		{dobbyengine.AutonomyOn, true},
+-		{dobbyengine.AutonomyOn, false},
+ 		{dobbyengine.AutonomyOff, true},
++		{dobbyengine.AutonomyOff, false},
++		{dobbyengine.AutonomyOn, true},
+ 	}
+ 	for _, set := range sets {
+ 		var pids []int
+@@ -63,14 +65,27 @@ func TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 		if !set.writes && len(pids) != 0 {
+ 			t.Errorf("SetAutonomy(%q) of the level already set handed started %v; want no call", set.level, pids)
+ 		}
+-		if got := hubgeom.Autonomy(beam, beam.WorktreeName); got != set.level {
+-			t.Errorf("the beam's autonomy = %q after a set of %q; want %q", got, set.level, set.level)
++		if got, _ := hubgeom.ReadAutonomyState(beam, beam.WorktreeName); got.Reading.Level != set.level || got.From != beam.WorktreeName {
++			t.Errorf("the beam's autonomy = %q from %q after a set of %q; want %q from the beam", got.Reading.Level, got.From, set.level, set.level)
+ 		}
+ 		if got := hubgeom.Autonomy(prime, prime.WorktreeName); got != dobbyengine.AutonomyOff {
+ 			t.Errorf("the prime's autonomy = %q after the beam's set of %q; want %q", got, set.level, dobbyengine.AutonomyOff)
+ 		}
+ 	}
+ 
++	for call := 1; call <= 2; call++ {
++		got, err := hubgeom.InheritAutonomy(beam, "a test", lymBinary, env)
++		if err != nil {
++			t.Fatalf("InheritAutonomy() call %d = %v; want nil", call, err)
++		}
++		if got.Reading.Level != dobbyengine.AutonomyOff || got.From != prime.WorktreeName {
++			t.Errorf("InheritAutonomy() call %d = %q from %q; want %q from %q", call, got.Reading.Level, got.From, dobbyengine.AutonomyOff, prime.WorktreeName)
++		}
++	}
++	if _, err := hubgeom.InheritAutonomy(prime, "a test", lymBinary, env); err == nil {
++		t.Error("InheritAutonomy() of the prime = nil; want an error")
++	}
++
+ 	override := execkit.Command(lym, "config", "beam", "--layer", "local", "--set", "autonomy="+string(dobbyengine.AutonomyOff))
+ 	override.Dir = beam.AnchorPath()
+ 	override.Env = env
+@@ -82,4 +97,7 @@ func TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	if err == nil || !strings.Contains(err.Error(), wayForward) {
+ 		t.Errorf("SetAutonomy() under a local override = %v; want an error naming %q", err, wayForward)
+ 	}
++	if _, err := hubgeom.InheritAutonomy(beam, "a test", lymBinary, env); err == nil || !strings.Contains(err.Error(), wayForward) {
++		t.Errorf("InheritAutonomy() under a local override = %v; want an error naming %q", err, wayForward)
++	}
+ }
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 5df96eb70..a682c63cf 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -17,14 +17,16 @@
+ // so the agent names burler forms match the names reed gives the strands.
+ // hubgeom is the only reader of the parent: no engine resolves one, per the Told-Geometry Invariant.
+ // The tellers spawn nothing.
+-// The package's spawns are the hub reconcile, DobbyStart and SetAutonomy.
++// The package's spawns are the hub reconcile, DobbyStart, SetAutonomy and InheritAutonomy.
+ //
+ // The package also offers what is no teller.
+ // PrimeOfHub resolves a hub path to its prime's location.
+ // ReconcileBeforeLoad serves a verb about to load a reconciled config, and its hub reconcile writes, commits and spawns.
+ // ParentOf is the one parent resolver, and DriverOf, ParentOrchName and ResolveParent answer who parents an entry or pair.
+ // NearestLiveOrch, OrchChain and OrchChainAbove answer the orchs up the beam chain.
+-// Autonomy, AutonomyWithRefusal, SetAutonomy and AutonomyTableKeys read, set and name the autonomy settings.
++// Autonomy and AutonomyWithRefusal read the autonomy settings, and AutonomyTableKeys names them.
++// ReadAutonomyState also tells whether a worktree's level is its own or inherited, and from where.
++// SetAutonomy gives a worktree a level of its own, and InheritAutonomy takes a beam's away.
+ // TaskSettingChain and TaskSettingChainFromBoard build the chain a per-task setting is looked up through.
+ // BeamModes, BoardSettingKeys and ReadAccountOverview serve the settings and accounts the board shows.
+ // HubConfigChecks holds the checks of a hub-wide config write.
+diff --git a/internal/loomcli/pawlwiring.go b/internal/loomcli/pawlwiring.go
+index 1df21e589..6908e1565 100644
+--- a/internal/loomcli/pawlwiring.go
++++ b/internal/loomcli/pawlwiring.go
+@@ -267,7 +267,8 @@ func landingDobbyStartCommand(prime *lymcwd.Location, slug string) string {
+ }
+ 
+ // writeNewBeamSettings gives a new beam's tracked beam.yaml the settings a beam starts with, and commits the file.
+-// It sets beam.pull_request to off and removes beam.account and beam.task_account, whatever values the file forked with.
++// It sets beam.pull_request to off, whatever value the file forked with.
++// It removes the beam.account, beam.task_account and beam.autonomy the file forked with.
+ // It acts on the beam slug at location only while the pair has an origin record and is not yet marked a beam.
+ // A value set in the unmarked pair is replaced as well.
+ // A key the worktree's local file holds is left, and wins over the tracked file.
+@@ -282,8 +283,8 @@ func writeNewBeamSettings(hub, location *lymcwd.Location, slug string) error {
+ 	anchor := location.AnchorPath()
+ 	worktreeFile := configengine.ConfigFile(anchor, beamsetting.Module)
+ 	var forked []string
+-	for _, key := range []string{beamsetting.AccountKey, beamsetting.TaskAccountKey} {
+-		file, err := dobbyengine.OwnAccountFile(configengine.Dirs{Anchor: anchor}, key)
++	for _, key := range []string{beamsetting.AccountKey, beamsetting.TaskAccountKey, beamsetting.AutonomyKey} {
++		file, err := dobbyengine.OwnSettingFile(configengine.Dirs{Anchor: anchor}, key)
+ 		if err != nil {
+ 			return fmt.Errorf("read where %s is set in the beam %s: %w", configengine.KeyName(beamsetting.Module, key), slug, err)
+ 		}
+@@ -293,7 +294,7 @@ func writeNewBeamSettings(hub, location *lymcwd.Location, slug string) error {
+ 	}
+ 	if len(forked) > 0 {
+ 		if err := configengine.Unset(fabricengine.ConfigDirs(location), dobbyengine.ConfigSpec(), configengine.LayerWorktree, forked); err != nil {
+-			return fmt.Errorf("drop the accounts the beam %s forked with: %w", slug, err)
++			return fmt.Errorf("drop the accounts and autonomy level the beam %s forked with: %w", slug, err)
+ 		}
+ 	}
+ 	pullRequestOff := []yamlengine.KV{{Key: beamsetting.PullRequestKey, Value: beamsetting.PullRequestOff}}
+diff --git a/internal/loomcli/recordsfamily_beam_test.go b/internal/loomcli/recordsfamily_beam_test.go
+index 4e1fb8ce0..4db0e687d 100644
+--- a/internal/loomcli/recordsfamily_beam_test.go
++++ b/internal/loomcli/recordsfamily_beam_test.go
+@@ -35,7 +35,7 @@ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+ 	// The beam testBeam sees a hub with no beam config of its own.
+ 	// The pair recordsMarkedPair is added after the hub's beam config is seeded, so it forks holding that config.
+ 	// Each step works on a pair of its own, so the steps share the hub and not a pair's state.
+-	hubforge.SeedConfig(t, h, map[string]string{beamsetting.Module: "account: A\ntask_account: B\npull_request: trail\nmax_runs: 3\n"})
++	hubforge.SeedConfig(t, h, map[string]string{beamsetting.Module: "account: A\ntask_account: B\nautonomy: \"on\"\npull_request: trail\nmax_runs: 3\n"})
+ 	hubforge.AddPair(t, h, recordsMarkedPair)
+ 	resolve := func(t *testing.T, slug string) *lymcwd.Location {
+ 		t.Helper()
+@@ -46,8 +46,8 @@ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+ 		return location
+ 	}
+ 
+-	// The first mark of a new beam keeps neither account key its parent's beam.yaml set.
+-	// It follows the account set above it.
++	// The first mark of a new beam keeps neither the account keys nor the autonomy level its parent's beam.yaml set.
++	// It follows the account and the level set above it.
+ 	// Its pull_request is off whatever its parent set, its other keys stay, and the file is committed.
+ 	// A pull_request set on the marked beam survives a second call, as a resumed run makes.
+ 	t.Run("MarkBeamGivesANewBeamItsStartSettingsOnce", func(t *testing.T) {
+@@ -62,9 +62,9 @@ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+ 			t.Fatalf("MarkBeam() error = %v; want nil", err)
+ 		}
+ 
+-		for _, key := range []string{beamsetting.AccountKey, beamsetting.TaskAccountKey} {
+-			if file, err := dobbyengine.OwnAccountFile(configengine.Dirs{Anchor: anchor}, key); err != nil || file != "" {
+-				t.Errorf("OwnAccountFile(%s, %s) = %q, %v after the first mark; want no file of the beam's setting it", recordsMarkedPair, key, file, err)
++		for _, key := range []string{beamsetting.AccountKey, beamsetting.TaskAccountKey, beamsetting.AutonomyKey} {
++			if file, err := dobbyengine.OwnSettingFile(configengine.Dirs{Anchor: anchor}, key); err != nil || file != "" {
++				t.Errorf("OwnSettingFile(%s, %s) = %q, %v after the first mark; want no file of the beam's setting it", recordsMarkedPair, key, file, err)
+ 			}
+ 		}
+ 		if value, _, set, err := configengine.TopLevelValue(configengine.Dirs{Anchor: anchor}, dobbyengine.ConfigSpec(), dobbyengine.MaxRunsKey); err != nil || !set || value != 3 {
+diff --git a/internal/pawlengine/deps.go b/internal/pawlengine/deps.go
+index 85a913dcf..f678198ba 100644
+--- a/internal/pawlengine/deps.go
++++ b/internal/pawlengine/deps.go
+@@ -34,7 +34,7 @@ type Deps struct {
+ 	OwnedElsewhere func() (bool, error)
+ 	// MarkBeam marks the pair a beam;
+ 	// it is a no-op on a marked pair.
+-	// Before the first mark it drops the account keys the pair's beam.yaml forked with from its parent's.
++	// Before the first mark it drops the account keys and beam.autonomy the pair's beam.yaml forked with from its parent's.
+ 	// It also sets beam.pull_request to off there.
+ 	MarkBeam func() error
+ 	// SpawnPush starts the beam's push.
+diff --git a/internal/pawlengine/doc.go b/internal/pawlengine/doc.go
+index 42eaf5a96..0360482f7 100644
+--- a/internal/pawlengine/doc.go
++++ b/internal/pawlengine/doc.go
+@@ -10,6 +10,7 @@
+ // Beam-Up marks the pair a beam, spawns its push and regenerates the hub workspace.
+ // Before the first mark, the pair's beam.yaml drops the beam.account and beam.task_account it forked with,
+ // so a new beam follows the account set above it until one is set for it.
++// It drops the beam.autonomy it forked with for the same reason, so a new beam inherits its level.
+ // The file also gets beam.pull_request off then, whatever it forked with,
+ // so a new beam's tasks land with no pull request until another value is set for it.
+ // It removes a land request and the await marker a run before left, and runs the beam steps, each idempotent.
+diff --git a/internal/reedcli/barpush.go b/internal/reedcli/barpush.go
+index 14ec4a043..dfc6bad91 100644
+--- a/internal/reedcli/barpush.go
++++ b/internal/reedcli/barpush.go
+@@ -50,7 +50,7 @@ type barSources struct {
+ 	// slack returns the Slack state line of a session whose orch runs in the worktree at orchDir.
+ 	// An empty orchDir is a session with no orch.
+ 	slack func(orchDir string) string
+-	// autonomy returns the autonomy word of the orch that runs in the worktree at orchDir, empty for no orch.
++	// autonomy returns the autonomy state line of the orch that runs in the worktree at orchDir, empty for no orch.
+ 	autonomy func(orchDir string) string
+ }
+ 
+@@ -65,7 +65,20 @@ var autonomyStateWords = map[dobbyengine.AutonomyLevel]string{
+ 	dobbyengine.AutonomyOn:  reedengine.AutonomyOnWord,
+ }
+ 
+-// autonomyStateLine returns the word of the beam.autonomy level of the orch that runs in the worktree at orchDir.
++// autonomyStateWordsOf returns the autonomy state line of state, whose level must have read.
++// The line holds the level's word, a beam's word and the word of an inherited level.
++func autonomyStateWordsOf(state hubgeom.AutonomyState) string {
++	line := autonomyStateWords[state.Reading.Level]
++	if !state.IsPrime {
++		line += " " + reedengine.AutonomyBeamWord
++	}
++	if state.Inherited() {
++		line += " " + reedengine.AutonomyInheritedWord
++	}
++	return line
++}
++
++// autonomyStateLine returns the autonomy state line of the orch that runs in the worktree at orchDir.
+ // It returns the empty line, which draws no auto toggle, for an empty orchDir or a directory that is no worktree.
+ // It does the same for a level that cannot be read.
+ func autonomyStateLine(orchDir string) string {
+@@ -76,11 +89,11 @@ func autonomyStateLine(orchDir string) string {
+ 	if err != nil {
+ 		return ""
+ 	}
+-	level, read := hubgeom.AutonomyQuietly(location, location.WorktreeName)
+-	if !read {
++	state := hubgeom.AutonomyQuietly(location, location.WorktreeName)
++	if !state.Reading.Read {
+ 		return ""
+ 	}
+-	return autonomyStateWords[level]
++	return autonomyStateWordsOf(state)
+ }
+ 
+ // barRoster is the set of sessions whose fields the bar push computes, each with the directory of its orch.
+diff --git a/internal/reedcli/barpush_test.go b/internal/reedcli/barpush_test.go
+index d5dbe3b57..c17aef5dd 100644
+--- a/internal/reedcli/barpush_test.go
++++ b/internal/reedcli/barpush_test.go
+@@ -16,28 +16,39 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fswatch"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestAutonomyStateWords_TellEachLevel(t *testing.T) {
++func TestAutonomyStateWords_TellTheLevelAndWhereItComesFrom(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	// The bar's auto toggle reads these words.
+ 	tests := []struct {
+-		name  string
+-		level dobbyengine.AutonomyLevel
+-		want  string
++		name     string
++		level    dobbyengine.AutonomyLevel
++		worktree string
++		from     string
++		isPrime  bool
++		want     string
+ 	}{
+-		{"Off", dobbyengine.AutonomyOff, "autonomy-off"},
+-		{"On", dobbyengine.AutonomyOn, "autonomy-on"},
++		{"PrimeOff", dobbyengine.AutonomyOff, "main", "main", true, "autonomy-off"},
++		{"PrimeOn", dobbyengine.AutonomyOn, "main", "main", true, "autonomy-on"},
++		{"BeamOwn", dobbyengine.AutonomyOn, "beam-b", "beam-b", false, "autonomy-on autonomy-beam"},
++		{"BeamInherited", dobbyengine.AutonomyOff, "beam-b", "main", false, "autonomy-off autonomy-beam autonomy-inherited"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := autonomyStateWords[tt.level]; got != tt.want {
+-				t.Errorf("autonomyStateWords[%v] = %q; want %q", tt.level, got, tt.want)
++			state := hubgeom.AutonomyState{
++				Reading:  stopclass.Reading{Level: tt.level, Read: true},
++				Worktree: tt.worktree, From: tt.from, IsPrime: tt.isPrime,
++			}
++			if got := autonomyStateWordsOf(state); got != tt.want {
++				t.Errorf("autonomyStateWordsOf(%+v) = %q; want %q", state, got, tt.want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/reedengine/bar.go b/internal/reedengine/bar.go
+index d33049cd5..123907151 100644
+--- a/internal/reedengine/bar.go
++++ b/internal/reedengine/bar.go
+@@ -28,26 +28,34 @@ const (
+ 	AwayToggleUnlit  = "away-off"
+ )
+ 
+-// The beam.autonomy levels a click on the auto toggle switches between.
++// The values a click on the auto toggle goes through, in this order.
++// The first two are the beam.autonomy levels.
+ const (
+ 	autonomyOffLevel = "off"
+ 	autonomyOnLevel  = "on"
++	// AutonomyInherit takes a beam's own level away, so it follows the level above it.
++	// The prime's toggle leaves it out.
++	AutonomyInherit = "inherit"
+ )
+ 
+-// The words of the autonomy state line the auto toggle reads, one per beam.autonomy level.
++// The words of the autonomy state line the auto toggle reads.
+ // AutonomyOnWord draws the toggle lit and AutonomyOffWord draws it unlit.
+ // A line with neither draws no auto toggle.
+ // The state line is pushed into @lym_autonomy_state.
+ const (
+ 	AutonomyOffWord = "autonomy-" + autonomyOffLevel
+ 	AutonomyOnWord  = "autonomy-" + autonomyOnLevel
++	// AutonomyBeamWord says the worktree has a level above it to inherit.
++	AutonomyBeamWord = "autonomy-beam"
++	// AutonomyInheritedWord says the level in force is inherited, and draws the toggle's name in brackets.
++	AutonomyInheritedWord = "autonomy-inherited"
+ )
+ 
+ // RemoteControlOnVerb is the name of the `orch` verb a click on the RC button runs.
+ const RemoteControlOnVerb = "rc-on"
+ 
+ // AutonomySetVerb is the name of the hidden `beam` verb a click on the auto toggle runs.
+-// The click hands it the level the toggle does not show.
++// The click hands it the value after the one the toggle shows.
+ const AutonomySetVerb = "autonomy-set"
+ 
+ // The `gate farm` verb a click on the farm field runs, and its two leaves.
+@@ -221,19 +229,32 @@ const (
+ 	// It is only matched, never drawn.
+ 	autonomyState = "#{" + autonomyStateOption + "}"
+ 
+-	// autonomyToggleRange names the user range of the auto toggle, which a click dispatches on, and is its label.
++	// autonomyToggleRange names the user range of the auto toggle, which a click dispatches on, and is its name on the bar.
+ 	autonomyToggleRange = "auto"
+ 
+ 	// autonomyOnCondition is true while the state line holds AutonomyOnWord.
+ 	autonomyOnCondition = "#{m:*" + AutonomyOnWord + "*," + autonomyState + "}"
+ 
+-	// autonomyShownCondition is true while the state line holds any autonomy word:
++	// autonomyShownCondition is true while the state line holds a level's word:
+ 	// the session is the prime's or a beam's, whose orch reads beam.autonomy.
+ 	autonomyShownCondition = "#{||:#{m:*" + AutonomyOffWord + "*," + autonomyState + "}," + autonomyOnCondition + "}"
+ 
++	// autonomyBeamCondition is true while the state line holds AutonomyBeamWord.
++	autonomyBeamCondition = "#{m:*" + AutonomyBeamWord + "*," + autonomyState + "}"
++
++	// autonomyInheritedCondition is true while the state line holds AutonomyInheritedWord.
++	autonomyInheritedCondition = "#{m:*" + AutonomyInheritedWord + "*," + autonomyState + "}"
++
++	// autonomyNextValue expands to the value after the one the toggle shows: off, on and, in a beam, inherit.
++	autonomyNextValue = "#{?" + autonomyInheritedCondition + "," + autonomyOffLevel +
++		",#{?" + autonomyOnCondition + ",#{?" + autonomyBeamCondition + "," + AutonomyInherit + "," + autonomyOffLevel + "}," + autonomyOnLevel + "}}"
++
++	// autonomyLabelFormat is the text drawn on the auto toggle, in brackets while the level is inherited.
++	autonomyLabelFormat = "#{?" + autonomyInheritedCondition + ",[" + autonomyToggleRange + "]," + autonomyToggleRange + "}"
++
+ 	// autonomyButtonFormat is the drawn auto toggle: a user range labelled auto.
+ 	// It is lit red while the state line holds AutonomyOnWord, so an orch left with auto on stands out.
+-	autonomyButtonFormat = "#[range=user|" + autonomyToggleRange + " #{?" + autonomyOnCondition + ",bg=red fg=white bold," + unlitButtonStyle + "}] " + autonomyToggleRange + " #[norange list=on default] "
++	autonomyButtonFormat = "#[range=user|" + autonomyToggleRange + " #{?" + autonomyOnCondition + ",bg=red fg=white bold," + unlitButtonStyle + "}] " + autonomyLabelFormat + " #[norange list=on default] "
+ 
+ 	// autonomyToggleFormat is the auto toggle of the session's orch.
+ 	// It is drawn only while the state line holds AutonomyOffWord or AutonomyOnWord.
+diff --git a/internal/reedengine/bar_test.go b/internal/reedengine/bar_test.go
+index 31d602992..5ad6b65d3 100644
+--- a/internal/reedengine/bar_test.go
++++ b/internal/reedengine/bar_test.go
+@@ -49,7 +49,7 @@ func TestStatusFormatToggles_TogglesFollowTheFollowButton(t *testing.T) {
+ 	for _, toggle := range []struct{ shownWhen, rangeName, litWhen, litStyle, label string }{
+ 		{"#{&&:#{@lym_strand_name},#{&&:#{@lym_rc_click_command},#{@lym_button_dir}}}", "rc", "#{@lym_rc}", green, "RC"},
+ 		{either(slackHolds("slack-on"), slackHolds("slack-off")), "slack", slackHolds("slack-on"), green, "slack"},
+-		{either(autonomyHolds("autonomy-off"), autonomyHolds("autonomy-on")), "auto", autonomyHolds("autonomy-on"), red, "auto"},
++		{either(autonomyHolds("autonomy-off"), autonomyHolds("autonomy-on")), "auto", autonomyHolds("autonomy-on"), red, "#{?" + autonomyHolds("autonomy-inherited") + ",[auto],auto}"},
+ 		{either(slackHolds("away-on"), slackHolds("away-off")), "away", slackHolds("away-on"), green, "away"},
+ 	} {
+ 		want += "#{?" + toggle.shownWhen + ",#[range=user|" + toggle.rangeName + " #{?" + toggle.litWhen + "," + toggle.litStyle +
+diff --git a/internal/reedengine/barstate.go b/internal/reedengine/barstate.go
+index a1fb2dcf2..bd69dcd4e 100644
+--- a/internal/reedengine/barstate.go
++++ b/internal/reedengine/barstate.go
+@@ -34,7 +34,8 @@ type SessionBarState struct {
+ 	// Slack is the Slack state line, and empty for a session with no orch.
+ 	// It starts with SlackToggleLit or SlackToggleUnlit, and AwayToggleLit or AwayToggleUnlit follows.
+ 	Slack string
+-	// Autonomy is the autonomy word of the session's orch, and empty for a session with no orch.
++	// Autonomy is the autonomy state line of the session's orch, and empty for a session with no orch.
++	// It starts with AutonomyOffWord or AutonomyOnWord, and AutonomyBeamWord and AutonomyInheritedWord may follow.
+ 	Autonomy string
+ }
+ 
+diff --git a/internal/reedengine/panebin.go b/internal/reedengine/panebin.go
+index 3c6e7a462..9eb8feb52 100644
+--- a/internal/reedengine/panebin.go
++++ b/internal/reedengine/panebin.go
+@@ -263,11 +263,11 @@ func composeRemoteControlClickCommand(sh shell.Shell, executablePath func() (str
+ // composeAutonomyClickCommand returns the shell line the click binding runs for the auto toggle, on sh's dialect.
+ // The line changes into the session's orch directory, the worktree whose level the toggle shows,
+ // then runs the level-setting `beam` verb on the absolute path of this binary.
+-// The click's expansion picks the level: off while the toggle shows on, else on.
+-// Naming the level keeps a second click, made before the bar shows the first one's level, from switching back.
++// The click's expansion picks the value after the one the toggle shows: off, on and, in a beam, inherit.
++// Naming the value keeps a second click, made before the bar shows the first one's value, from going one further.
+ // The line also carries the told socket and tmux paths and the clicking client, so the verb can redraw its bar.
+ // Every pinned token is quoted once and then has each # doubled, since the click format-expands the line.
+-// The level's condition and #{q:client_name} are left for that expansion, each as its own word.
++// The value's condition and #{q:client_name} are left for that expansion, each as its own word.
+ // A failed directory change ends the line before the verb, which writes the level of whatever worktree it starts in.
+ // The output of both steps is discarded and the line ends with status zero, so tmux opens no view mode.
+ // It returns false when the executable path does not resolve or names the running test binary.
+@@ -280,7 +280,7 @@ func composeAutonomyClickCommand(sh shell.Shell, executablePath func() (string,
+ 	pinned := func(token string) string { return strings.ReplaceAll(token, "#", "##") }
+ 	words := []string{
+ 		pinned(sh.Invoke(exe)), "beam", AutonomySetVerb,
+-		"#{?" + autonomyOnCondition + "," + autonomyOffLevel + "," + autonomyOnLevel + "}",
++		autonomyNextValue,
+ 		"--socket", pinned(sh.Quote(socketPath)),
+ 		"--tmux", pinned(sh.Quote(tmuxPath)),
+ 		"--client", "#{q:client_name}",
+diff --git a/internal/reedengine/panebin_test.go b/internal/reedengine/panebin_test.go
+index 68ab35b0a..357b0c10e 100644
+--- a/internal/reedengine/panebin_test.go
++++ b/internal/reedengine/panebin_test.go
+@@ -499,7 +499,7 @@ func testComposeSwitchCommand(t *testing.T) {
+ 			func(sh shell.Shell, executablePath func() (string, error)) (string, bool) {
+ 				return composeAutonomyClickCommand(sh, executablePath, socketPath, tmuxPath)
+ 			},
+-			`cd #{@lym_orch_dir} >/dev/null 2>&1 || exit 0; '/opt/it'\''s##here/lym' beam autonomy-set #{?#{m:*autonomy-on*,#{@lym_autonomy_state}},off,on} --socket '/tmp/tmux-1000/it'\''s##socket' --tmux '/usr/local/it'\''s##bin/tmux' --client #{q:client_name} >/dev/null 2>&1; exit 0`,
++			`cd #{@lym_orch_dir} >/dev/null 2>&1 || exit 0; '/opt/it'\''s##here/lym' beam autonomy-set #{?#{m:*autonomy-inherited*,#{@lym_autonomy_state}},off,#{?#{m:*autonomy-on*,#{@lym_autonomy_state}},#{?#{m:*autonomy-beam*,#{@lym_autonomy_state}},inherit,off},on}} --socket '/tmp/tmux-1000/it'\''s##socket' --tmux '/usr/local/it'\''s##bin/tmux' --client #{q:client_name} >/dev/null 2>&1; exit 0`,
+ 		},
+ 		{
+ 			"autonomy click/pwsh",
+@@ -507,7 +507,7 @@ func testComposeSwitchCommand(t *testing.T) {
+ 			func(sh shell.Shell, executablePath func() (string, error)) (string, bool) {
+ 				return composeAutonomyClickCommand(sh, executablePath, socketPath, tmuxPath)
+ 			},
+-			`Set-Location -LiteralPath #{@lym_orch_dir} *> $null || exit 0; & '/opt/it''s##here/lym' beam autonomy-set #{?#{m:*autonomy-on*,#{@lym_autonomy_state}},off,on} --socket '/tmp/tmux-1000/it''s##socket' --tmux '/usr/local/it''s##bin/tmux' --client #{q:client_name} *> $null; exit 0`,
++			`Set-Location -LiteralPath #{@lym_orch_dir} *> $null || exit 0; & '/opt/it''s##here/lym' beam autonomy-set #{?#{m:*autonomy-inherited*,#{@lym_autonomy_state}},off,#{?#{m:*autonomy-on*,#{@lym_autonomy_state}},#{?#{m:*autonomy-beam*,#{@lym_autonomy_state}},inherit,off},on}} --socket '/tmp/tmux-1000/it''s##socket' --tmux '/usr/local/it''s##bin/tmux' --client #{q:client_name} *> $null; exit 0`,
+ 		},
+ 		{
+ 			"farm click/posix",
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 5916d19cb..29a745d61 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -41,7 +41,7 @@ const (
+ 	// ActionProfileTriageKeys is giving an entry a profile or a project, or taking it out of a project.
+ 	// It counts only when the profile's block or the project's chain sets a triage key.
+ 	ActionProfileTriageKeys Action = "profile-triage-keys"
+-	// ActionSetAutonomy is setting the autonomy key, in a worktree's beam.yaml or a task's run_settings.
++	// ActionSetAutonomy is setting or unsetting the autonomy key, in a worktree's beam.yaml or a task's run_settings.
+ 	ActionSetAutonomy Action = "set-autonomy"
+ 	// ActionSetTriageKeys is setting a triage key, in a worktree's beam.yaml or a task's run_settings.
+ 	ActionSetTriageKeys Action = "set-triage-keys"
+@@ -229,7 +229,7 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByOrchRole,
+ 	},
+ 	ActionSetAutonomy: {
+-		text:  "set %s in a worktree's beam.yaml or a task's `run_settings`, or %s in a beam's or the prime's beam.yaml",
++		text:  "set or unset %s in a worktree's beam.yaml or a task's `run_settings`, or %s in a beam's or the prime's beam.yaml",
+ 		keys:  []SettingKey{KeyAutonomy, KeyAutonomyCells},
+ 		atOff: VerdictOperator, atOn: VerdictOperator, noOverride: true,
+ 		enforcedBy: enforcedByOrchRole,
+diff --git a/internal/testkit/tmuxrec/testdata/session-not-started.json b/internal/testkit/tmuxrec/testdata/session-not-started.json
+index 1e0b4cff1..2954c5b9d 100644
+--- a/internal/testkit/tmuxrec/testdata/session-not-started.json
++++ b/internal/testkit/tmuxrec/testdata/session-not-started.json
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1798184258\n"
++      "out": "{pid:1} 1798227747\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1798184258\n"
++      "out": "{pid:1} 1798227747\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,7 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{m:*autonomy-on*,#{@lym_autonomy_state}}},#[range=user|auto #{?#{m:*autonomy-on*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] auto #[norange list=on default] ,}#{?#{||:#{m:*away-on*,#{@lym_slack_state}},#{m:*away-off*,#{@lym_slack_state}}},#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] ,}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{m:*autonomy-on*,#{@lym_autonomy_state}}},#[range=user|auto #{?#{m:*autonomy-on*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] #{?#{m:*autonomy-inherited*,#{@lym_autonomy_state}},[auto],auto} #[norange list=on default] ,}#{?#{||:#{m:*away-on*,#{@lym_slack_state}},#{m:*away-off*,#{@lym_slack_state}}},#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] ,}"
+       ]
+     },
+     {
+@@ -495,7 +495,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227747\n"
+     },
+     {
+       "kind": "tmux",
+@@ -699,7 +699,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227747\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1007,7 +1007,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227747\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1071,7 +1071,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227747\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1140,7 +1140,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227747\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1247,12 +1247,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1798184258 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1798227747 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 170,
++      "age_ms": 179,
+       "known": true
+     },
+     {
+@@ -1273,7 +1273,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227747\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1316,7 +1316,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 190,
++      "age_ms": 200,
+       "known": true
+     }
+   ],
+diff --git a/internal/testkit/tmuxrec/testdata/session-paste.json b/internal/testkit/tmuxrec/testdata/session-paste.json
+index 9661ceb8c..699ee5414 100644
+--- a/internal/testkit/tmuxrec/testdata/session-paste.json
++++ b/internal/testkit/tmuxrec/testdata/session-paste.json
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1798184258\n"
++      "out": "{pid:1} 1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1798184258\n"
++      "out": "{pid:1} 1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,7 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{m:*autonomy-on*,#{@lym_autonomy_state}}},#[range=user|auto #{?#{m:*autonomy-on*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] auto #[norange list=on default] ,}#{?#{||:#{m:*away-on*,#{@lym_slack_state}},#{m:*away-off*,#{@lym_slack_state}}},#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] ,}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{m:*autonomy-on*,#{@lym_autonomy_state}}},#[range=user|auto #{?#{m:*autonomy-on*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] #{?#{m:*autonomy-inherited*,#{@lym_autonomy_state}},[auto],auto} #[norange list=on default] ,}#{?#{||:#{m:*away-on*,#{@lym_slack_state}},#{m:*away-off*,#{@lym_slack_state}}},#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] ,}"
+       ]
+     },
+     {
+@@ -495,7 +495,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -699,7 +699,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1007,7 +1007,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1050,7 +1050,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 129,
++      "age_ms": 130,
+       "known": true
+     },
+     {
+@@ -1071,7 +1071,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1131,12 +1131,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1798184258 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1798184258 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1798227330 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1798227330 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 149,
++      "age_ms": 160,
+       "known": true
+     },
+     {
+@@ -1157,7 +1157,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1200,7 +1200,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 160,
++      "age_ms": 170,
+       "known": true
+     },
+     {
+@@ -1221,7 +1221,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1293,7 +1293,7 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1798184258 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1798184258 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1798227330 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1798227330 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+@@ -1319,7 +1319,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1383,7 +1383,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1426,7 +1426,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 199,
++      "age_ms": 209,
+       "known": true
+     },
+     {
+@@ -1447,7 +1447,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1554,7 +1554,7 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1798184258 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1798227330 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+@@ -1580,7 +1580,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+diff --git a/internal/testkit/tmuxrec/testdata/session-start-stop.json b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+index d60ed87b6..54d7421a8 100644
+--- a/internal/testkit/tmuxrec/testdata/session-start-stop.json
++++ b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1798184258\n"
++      "out": "{pid:1} 1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1798184258\n"
++      "out": "{pid:1} 1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,7 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{m:*autonomy-on*,#{@lym_autonomy_state}}},#[range=user|auto #{?#{m:*autonomy-on*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] auto #[norange list=on default] ,}#{?#{||:#{m:*away-on*,#{@lym_slack_state}},#{m:*away-off*,#{@lym_slack_state}}},#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] ,}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{m:*autonomy-on*,#{@lym_autonomy_state}}},#[range=user|auto #{?#{m:*autonomy-on*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] #{?#{m:*autonomy-inherited*,#{@lym_autonomy_state}},[auto],auto} #[norange list=on default] ,}#{?#{||:#{m:*away-on*,#{@lym_slack_state}},#{m:*away-off*,#{@lym_slack_state}}},#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] ,}"
+       ]
+     },
+     {
+@@ -495,7 +495,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -699,7 +699,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1007,7 +1007,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1050,7 +1050,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 130,
++      "age_ms": 140,
+       "known": true
+     },
+     {
+@@ -1071,7 +1071,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1131,12 +1131,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1798184258 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1798184258 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1798227330 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1798227330 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 150,
++      "age_ms": 160,
+       "known": true
+     },
+     {
+@@ -1157,7 +1157,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1200,7 +1200,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 160,
++      "age_ms": 170,
+       "known": true
+     },
+     {
+@@ -1221,7 +1221,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1264,7 +1264,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 170,
++      "age_ms": 179,
+       "known": true
+     },
+     {
+@@ -1285,7 +1285,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1392,12 +1392,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1798184258 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1798227330 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 210,
++      "age_ms": 220,
+       "known": true
+     },
+     {
+@@ -1418,7 +1418,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1461,7 +1461,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 220,
++      "age_ms": 230,
+       "known": true
+     },
+     {
+@@ -1507,7 +1507,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1815,7 +1815,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1858,7 +1858,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 320,
++      "age_ms": 339,
+       "known": true
+     },
+     {
+@@ -1879,7 +1879,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1939,12 +1939,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1798184258 @2 1 0 1 %3 0 {pid:5} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1798184258 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1798227330 @2 1 0 1 %3 0 {pid:5} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1798227330 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 339,
++      "age_ms": 360,
+       "known": true
+     },
+     {
+@@ -1965,7 +1965,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2008,7 +2008,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 350,
++      "age_ms": 369,
+       "known": true
+     },
+     {
+@@ -2029,7 +2029,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2072,7 +2072,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 360,
++      "age_ms": 380,
+       "known": true
+     },
+     {
+@@ -2093,7 +2093,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2200,12 +2200,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1798184258 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1798227330 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 400,
++      "age_ms": 429,
+       "known": true
+     },
+     {
+@@ -2226,7 +2226,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1798184258\n"
++      "out": "$0|{pid:1}|1798227330\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2269,7 +2269,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 410,
++      "age_ms": 440,
+       "known": true
+     }
+   ],
+diff --git a/internal/viewcli/header.go b/internal/viewcli/header.go
+index b6dbaf13e..b57bc1c89 100644
+--- a/internal/viewcli/header.go
++++ b/internal/viewcli/header.go
+@@ -59,7 +59,7 @@ func readHeader(prime *lymcwd.Location) (hubview.HeaderFacts, error) {
+ 		}
+ 	}
+ 
+-	facts.Autonomy, _ = hubgeom.AutonomyQuietly(prime, prime.WorktreeName)
++	facts.Autonomy = hubgeom.AutonomyQuietly(prime, prime.WorktreeName).Reading.Level
+ 	return facts, nil
+ }
+ 
