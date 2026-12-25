@@ -43,7 +43,7 @@ Six comment parts and two doc parts; one run at a time on each account
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | T3 |  |  | 35m<br>25m | pattern |
+| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | T3 |  |  | 36m<br>25m | pattern |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 9h<br>8h | heddle, orch |
+| T3 | **Rename the autonomy levels to off and on in code and config, with full auto for on while away**<br>• halts becomes off and full becomes on everywhere, stored config is moved over, and full auto means on while the operator is away | [`auto-mode-names`](design-auto-mode-names.md) | darn · solid | Drift-Recheck | neve | `A [1]` | 9h<br>8h | heddle, orch |
 
 ### Operator steps (1)
 
