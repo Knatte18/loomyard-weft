@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:22:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:22:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 tackler-empty-trace-markers
@@ -594,6 +594,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 20:22 settle by ly:triage: the triage agent settled its line: tasks made: `land-pull-in-flight-landing` (`land-pull-in-flight-landing`), `tackler-empty-trace-markers` (`tackler-empty-trace-markers`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made B1 a darn task of profile solid and B4 one of profile light, not bundled since their packages differ; both stay drafts with no depends_on set, because the triage rules leave a task in project unattended-nights to the draft offer.
 - 12-25 20:21 settle by ly:AUTONOMY: started the triage agent ly:triage over land-pull-in-flight-landing, tackler-empty-trace-markers, because the note-to-task row gives the module the line's notes
 - 12-25 20:21 settle by ly:triage: the triage agent settled its line: tasks made: `batch-gate-lock-file-halt` (`batch-gate-lock-file-halt`), `farm-gate-unrestored-local` (`farm-gate-unrestored-local`, `dotnet-workload-check-local-gate`, `farm-build-errors-last-only`), `farm-nuget-audit-offline` (`farm-nuget-audit-offline`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made three draft darn tasks: batch-gate-lock-file-halt (light), a solid bundle in farm-gate-unrestored-local of the three notes sharing internal/gatecli, and farm-nuget-audit-offline (light). None is released and no depends_on is set, since all stay in the open project csharp-runs, which the triage rules leave to the draft offer. Waits to set at release: batch-gate-lock-file-halt on dotnet-gate-several-projects and csharp-farm-trial; farm-gate-unrestored-local on weave-batch-gate-parent-merge, dotnet-gate-several-projects, csharp-farm-trial, several-languages-research and batch-gate-lock-file-halt; farm-nuget-audit-offline on dotnet-gate-several-projects, csharp-farm-trial, several-languages-research, batch-gate-lock-file-halt and farm-gate-unrestored-local. The bundle's brief covers only its first note, since the create write refuses a brief.
 - 12-25 20:21 board-write by operator: changed F4 hub-several-languages: depends_on; removed T2 auto-button-inherit; removed T9 several-languages-research
