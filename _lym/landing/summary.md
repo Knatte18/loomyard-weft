@@ -32,6 +32,9 @@ Closes #543
 - The rule that tells a refused call from a failed run moved from `landingshed` to `verifytree.FindEndedCall`,
   and both callers use it.
   Landing behaves as before.
+- The new cases are rows and steps of `TestRun` and `TestRunVerify_MergesTheParentForItsCostBaselines`.
+  No test covers a batch gate that merges under an `OK` report:
+  a break there costs one extra prompt, and each merge over a real pair starts many git processes.
 
 **To check by hand**
 
