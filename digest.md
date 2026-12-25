@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:40:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:41:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 goal-driven-research
+
+- 12-25 18:41 board-write by ly:orch: created T7 goal-driven-research (task), because the operator ordered this study on 2026-12-25
 
 ## P2 goal-driven-projects
 
