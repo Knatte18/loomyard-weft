@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-pair-watch-limit-decisions
 
+- 12-25 11:50 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
 - 12-25 11:50 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-25 11:47 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-25 11:39 settle by ly:RELAY: relayed ly:orch's answer to question #11603 to ly:farm-pair-watch-limit-decisions:darn, because the orch answered the forward of the question
