@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:23:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:24:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 edit-trailing-space
+
+- 12-25 18:24 board-write by ly:triage: changed T2 edit-trailing-space: handle E2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of edit-trailing-space: a lone enhancement note becomes a darn light task
 
 ## T1 intake-start-cut-off
 
