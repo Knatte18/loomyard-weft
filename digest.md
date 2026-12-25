@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:51:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:51:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 hub-view-walkthrough
+
+- 12-25 17:51 board-write by ly:triage: changed U2 hub-view-walkthrough: triage_skip, because U2 is typed user, which lym board entry-types never makes a task
+- 12-25 17:51 board-write by ly:orch: created U2 hub-view-walkthrough (note), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## P2 comment-rewrite
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U3 laptop-join-through-neve
 
 - 12-25 17:51 board-write by ly:orch: created U3 laptop-join-through-neve (note), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## U2 hub-view-walkthrough
-
-- 12-25 17:51 board-write by ly:orch: created U2 hub-view-walkthrough (note), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T6 csharp-run-trial
 
