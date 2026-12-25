@@ -79,7 +79,7 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A landing gate that rewrites packages.lock.json halts the run**<br>• The batch gate's restore changes tracked lock files, so the worktree cannot go back on its branch | [`batch-gate-lock-file-halt`](design-batch-gate-lock-file-halt.md) | darn · light | Darn-Write | neve | `A [1]` | 27m<br>27m | landing, dotnet |
-| T4 | **Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit**<br>• Restore before placing a pinned gate, turn off the workload check and the offline NuGet audit, and list every build error | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) | darn · solid | starting · Seed-IDE | neve |  | 27m<br>7m | gate, farm, dotnet, process |
+| T4 | **Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit**<br>• Restore before placing a pinned gate, turn off the workload check and the offline NuGet audit, and list every build error | [`farm-gate-unrestored-local`](design-farm-gate-unrestored-local.md) | darn · solid | starting · Open-IDE | neve |  | 27m<br>7m | gate, farm, dotnet, process |
 
 ### Layer A (1)
 
@@ -126,4 +126,4 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F2 |  | `parked` **Clean up the sandbox repositories, best as one**<br>• **Parked**: not now (operator, 2026-12-25)<br>• Several sandbox hubs hold trials today; clean them up and merge them into one where that works | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | F4 |  | 49m<br>40m | testkit |
-| F4 |  | `parked` **One hub supports several languages**<br>• **Parked**: the study comes first, then it is planned with the operator (operator, 2026-12-25)<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  |  | 40m<br>31m | gate, config, farm |
+| F4 |  | `parked` **One hub supports several languages**<br>• **Parked**: the study comes first, then it is planned with the operator (operator, 2026-12-25)<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  |  | 40m<br>32m | gate, config, farm |
