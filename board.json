@@ -345,6 +345,25 @@
       "created": "2026-12-25T17:51:40Z",
       "revised": "2026-12-25T17:51:40Z",
       "project": "hub-view-daily-use"
+    },
+    {
+      "id": 3341,
+      "handle": "U3",
+      "slug": "laptop-join-through-neve",
+      "title": "Join a laptop outside the tailnet to the farm through Neve",
+      "kind": "note",
+      "labels": [
+        "user",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The relay is deployed and never tried on real machines",
+      "body": "A machine that is not on the tailnet is to reach the farm on Septim through Neve.\nThe way is deployed and has never been tried on real machines.\nEach step asks for a yes at a terminal, so run them from a shell outside any lym session.\n\n1. On Neve: `lym peer join --relay`.\n2. On the laptop, update lym to the build Neve runs.\n3. On the laptop: `lym peer join --send`.\n4. On the laptop, on the same network as Neve: `lym peer join knatte@neve`.\n   On another network: `lym peer join --ssh knatte@\u003cNeve's address\u003e`.\n5. On the laptop: `lym peer list`, which should show Neve as linked, and Septim reached through it.\n\nTell the orch what each step answered, and it closes this note or files the faults.\n",
+      "created": "2026-12-25T17:51:42Z",
+      "revised": "2026-12-25T17:51:42Z",
+      "project": "peer-machines"
     }
   ],
   "prime_owner": "neve",
