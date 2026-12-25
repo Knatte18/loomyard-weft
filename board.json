@@ -219,7 +219,8 @@
       "brief": "The gate of farm-explicit-start waits for the farm, which starts by hand only",
       "body": "The run `farm-explicit-start` is written and committed, and its verify gate needs the farm on Septim, which is off.\n\nDouble-click `Farm on-off` on the desktop on Septim, approve it as administrator and leave the window open.\nThe orch then answers the agent of the run, question #11625, and closes this note once `lym gate status` on Neve shows the farm up.\n",
       "created": "2026-12-25T16:43:02Z",
-      "revised": "2026-12-25T16:43:02Z"
+      "revised": "2026-12-25T16:43:02Z",
+      "triage_skip": "triage agent 2026-12-25: a step only the operator can take, on another machine: turning the farm on at Septim with Farm on-off; a user note is never a task"
     }
   ],
   "prime_owner": "neve",
