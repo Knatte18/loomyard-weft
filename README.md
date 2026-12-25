@@ -91,7 +91,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Edit drops a trailing space of new_string: note it in the file-editing directive** | [`edit-trailing-space`](design-edit-trailing-space.md) | darn · light | starting · Open-Window | neve |  | 3m<br>1m | stencil |
+| T2 | **Edit drops a trailing space of new_string: note it in the file-editing directive** | [`edit-trailing-space`](design-edit-trailing-space.md) | darn · light | starting · Seed-IDE | neve |  | 3m<br>1m | stencil |
 
 ### Ready (1)
 
