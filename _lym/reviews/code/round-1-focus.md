@@ -1,0 +1,10 @@
+---
+round: 1
+focus:
+  - "internal/gatecli/farmrun_integration_linux_test.go linkInstalledGo: the shared toolchain parent now holds a directory link to the installed Go. Trace in the lymnet version the module pins what a farm server and the test cleanup do under that parent (write, chmod, prune, verify, remove), and settle whether any of them can act through the link on the real installation, or reject or replace the linked entry."
+  - "internal/gatecli/farmrun_integration_linux_test.go linkInstalledGo: settle whether the link's path (language directory name, version, root from farmcaller.CallerToolchain with gateslot.FarmFacts) is the one the listener and server look up in a real run, so that no listener still sends a toolchain to a server that shares the directory, also where this machine's Go comes from a GOTOOLCHAIN download or differs from the repository's go.mod."
+  - "internal/gatecli farm tests, ownToolchains: settle whether TestFarmWorktreeFlowsOnOneLiveFarm still sends a toolchain for real and would fail if it did not, for every server that rig starts, and where a server without the toolchains flag puts it (the farmRig field comment says below the test root)."
+  - "internal/gatecli farm tests: search every caller that starts a farm server or reads toolchain-transfer output, and settle whether any test or comment depended on the listener sending the toolchain to the shared directory and now checks or says something else."
+  - "internal/shedverbs/loopwait_test.go TestUntilStop_EnvelopeCurrency: confirm from the loop code that result write precedes pid file removal and that w.exits.Wait covers that removal in every row reaching the check, and whether other assertions on the loop's after-result state in that file or its fixtures share the race."
+  - "docs/research/farm-new-cpu-gate-times.md and docs/research/README.md: check the new outcome text against what the report measured and suggested and what the diff does, including the list of things not acted on."
+---
