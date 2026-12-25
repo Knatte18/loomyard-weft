@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:54:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:54:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-new-cpu-gate-times
 
+- 12-25 10:54 settle by ly:RELAY: started an answerer for question #11585 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 10:51 settle by ly:RELAY: relayed ly:orch's answer to question #11578 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
 - 12-25 10:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:50 settle by ly:orch: decision add: Run the 16-thread pair again, together, because The entry asks what two slots at once give, and the first pair ran in sequence, so that figure is missing. The entry also asks to confirm the trees from the records, and no lym verb reports the field.
