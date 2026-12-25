@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:10:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:10:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## auto-button-inherit
 
+- 12-25 20:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 20:10 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-25 20:10 knock-off by ly:DOBBY: knock-off auto-button-inherit Finalize/20261225T201007.056241716Z-4: blocked at Finalize, class landing, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: landing stop: landing gate's only failures are test packages over their time budget, their cost baseline or their merge base's test count: github.com/Knatte18/loomyard/internal/hubgeom; the change und; way forward: reply here with how to settle it
 - 12-25 20:01 settle by ly:orch: resume, because Budget findings settled as farm noise
