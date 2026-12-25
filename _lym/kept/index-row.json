@@ -1,0 +1,16 @@
+{
+  "slug": "dotnet-gate-several-projects",
+  "handle": "T6",
+  "title": "A gate call naming several .NET test projects runs them all, and a failed tier shows its error line",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "47f2b2b06dfafa7b88ee4a4d6f72a03327454e0a",
+  "landing_time": "2026-12-25T20:47:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
