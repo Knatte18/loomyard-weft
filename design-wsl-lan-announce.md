@@ -1,6 +1,6 @@
 # Find a Windows farm machine by name on the local network
 
-`wsl-lan-announce` · Task · enhancement, farm · running · Describe
+`wsl-lan-announce` · Task · enhancement, farm · running · PR-Review
 
 ## Operator decision (2026-12-24)
 

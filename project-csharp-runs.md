@@ -1,9 +1,9 @@
 # P5 A run in a C# repository goes from start to landing without help
 
-Rendered 2026-12-25 18:44 UTC; every age below is as of then.
+Rendered 2026-12-25 18:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`csharp-runs`](design-csharp-runs.md) · Age 53m · Owner `neve`
+[`csharp-runs`](design-csharp-runs.md) · Age 54m · Owner `neve`
 
 Real tasks in the sandbox hub cs, then a fix for each fault they show
 
@@ -23,4 +23,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 53m<br>22m | dotnet |
+| T6 | **Run five real C# tasks in cs from start to landing**<br>• Lists what stops or slows a run in a C# repository, each fault with its place in the code | [`csharp-run-trial`](design-csharp-run-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 54m<br>24m | dotnet |
