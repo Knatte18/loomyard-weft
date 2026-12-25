@@ -1,0 +1,16 @@
+{
+  "slug": "hubview-port-test-flake",
+  "handle": "T1",
+  "title": "DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5743a4314e6c19411739824e54071f06fb69a9a3",
+  "landing_time": "2026-12-25T11:37:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
