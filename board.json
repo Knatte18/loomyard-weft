@@ -420,7 +420,7 @@
       "isolated": false,
       "brief": "Cost, timing and landed-runs reports read no run of a hub whose anchor is below its repository root",
       "body": "## What was seen\n\nFrom `docs/research/csharp-run-trial.md`, fault 1, on the sandbox hub `cs`, whose anchor is `dotnet/`, after five landed runs:\n\n- `lym report cost` leaves each run out, with \"the usage directory holds no run record\".\n- `lym report timing` reads 0 runs.\n- `lym report landed` marks every run \"not landed\", with \"the tag holds no seed\", and `--extract` writes nothing.\n\nThe records are there: the archive tag holds `dotnet/_lym/usage/run.json` and `dotnet/_lym/shed/\u003cslug\u003e/seed.json`.\n`TreeRunRels` (`internal/shedrun/paths.go`) and `UsageDirRel` (`internal/shedrun/usage.go`) return paths relative to the anchor,\nand `internal/reportengine` (`runs.go`, `cost.go`) reads them as paths relative to the tree.\n\n## What to change\n\n- The three reports read the runs of a hub whose anchor is below its repository root, as they read those of a hub anchored at the root.\n- Check every other reader of an archive tag's tree for the same mistake, and fix those that have it.\n- A test covers a hub anchored in a subdirectory for each of the three reports.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-25T19:27:24Z",
       "revised": "2026-12-25T19:27:24Z",
       "released": "2026-12-25T19:27:28Z",

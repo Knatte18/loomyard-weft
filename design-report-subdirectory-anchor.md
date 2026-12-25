@@ -1,6 +1,6 @@
 # Reports read the runs of a hub anchored in a subdirectory
 
-`report-subdirectory-anchor` · Task · bug, report, shed · landing · Finalize
+`report-subdirectory-anchor` · Task · bug, report, shed · done
 
 ## What was seen
 
