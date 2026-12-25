@@ -13,6 +13,9 @@ and that commit was pushed only some 20 seconds later.
 Nothing had diverged: the prime's `main` was ahead of origin by one landing in progress.
 Once the other push was through, `main` was level again.
 
+The same halt hit `weave-batch-gate-parent-merge` four minutes later, at 21:24:12:
+its own landing `d7b5a4c8e` was pushed at 21:23:56, and `csharp-farm-trial` committed `fce7dd22f` to `main` at 21:24:03.
+
 ## Likely cause, read from the code and not reproduced
 
 `Fabric.Pull` reads a prime branch that is ahead of origin as level only when every commit past the tracking ref
