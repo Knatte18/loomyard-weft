@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T08:02:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T08:23:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pattern-code-mismatch
@@ -519,6 +519,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 08:23 board-write by operator: removed T3 auto-mode-names; removed T1 pattern-code-mismatch
 - 12-25 08:02 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-25 07:14 board-write by operator: changed T3 auto-mode-names: depends_on; removed T2 docs-claims-check
 - 12-25 07:02 board-write by operator: changed T3 auto-mode-names: depends_on; removed T1 rewrite-found-bugs

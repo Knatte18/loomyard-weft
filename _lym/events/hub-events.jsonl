@@ -9839,3 +9839,4 @@
 {"time":"2026-12-25T07:43:05.00466248Z","id":"441416a79cf7f0d7","machine":"neve","actor":"ly:DOBBY","kind":"bolt-squash","what":"board squash: nothing to fold; old tip 70d0aef8c45ca44603ad302cf510f5a2e9559821","why":""}
 {"time":"2026-12-25T08:01:06.315337121Z","id":"90dc2accb1cb5800","machine":"neve","actor":"ly:DOBBY","slug":"pattern-code-mismatch","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-25T08:02:36.194488137Z","id":"0f82a8af73eb4314","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-25T08:23:46.282100244Z","id":"337c0a96cbed809d","machine":"neve","actor":"operator","kind":"board-write","what":"removed T3 auto-mode-names; removed T1 pattern-code-mismatch","why":""}
