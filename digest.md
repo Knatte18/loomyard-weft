@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:12:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:12:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-32-threads-gate-times
