@@ -1,6 +1,6 @@
 # Give a farm machine a gaming mode with its own list of programs
 
-`farm-gaming-mode` · Task · feature, farm · running · PR-Review
+`farm-gaming-mode` · Task · feature, farm · landing · Finalize
 
 ## Operator decision (2026-12-25)
 
