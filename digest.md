@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-explicit-start
 
+- 12-25 17:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-25 17:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-25 17:27 settle by arbiter: circling accept: Code-Bouncer round 1, because F8 ruled: the reading of WSL published source is the check the entry asks for. The arbiter read it again (microsoft/WSL at 0629695b): wsl.exe --list --running only enumerates the registered distributions and marks those already in the service running-instances table; it creates no instance and no VM. The code stays as it is. No fixer work is left, F1 is closed and the live gate is not red.
 - 12-25 17:11 settle by ly:RELAY: closed the user note step-farm-explicit-star-2dd49603, because the run moved on from where its agent asked for the operator's step
