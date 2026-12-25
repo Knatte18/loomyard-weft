@@ -50,7 +50,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 1h<br>13m |  |
-| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 52m<br>51m | orch, workspaces |
+| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 52m<br>52m | orch, workspaces |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (3)
 
@@ -109,7 +109,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Give a note from a run the project of its task**<br>• A finding a run files with no project goes into the project of its task, not the root | [`run-note-default-project`](design-run-note-default-project.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 26m<br>26m | board |
+| T4 | **Give a note from a run the project of its task**<br>• A finding a run files with no project goes into the project of its task, not the root | [`run-note-default-project`](design-run-note-default-project.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 26m<br>26m | board |
 | T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1h<br>1h | weaver, gate |
 
 ### Operator steps (1)
