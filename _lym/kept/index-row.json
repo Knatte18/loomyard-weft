@@ -1,0 +1,16 @@
+{
+  "slug": "repo-rewrite-scribe",
+  "handle": "T7",
+  "title": "Rewrite docs/overview.md and the comments of the last four packages",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "e8c755bbd0cd9c4bc9385df2804af531db17eab7",
+  "landing_time": "2026-12-25T06:49:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
