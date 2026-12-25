@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:15:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:15:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 auto-button-inherit
+
+- 12-25 19:15 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator chose brackets over a lighter colour
+- 12-25 19:14 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator decided how an inherited level looks
+- 12-25 18:41 board-write by ly:orch: changed T2 auto-button-inherit: body, project none → goal-driven-projects, because the operator lets all but the study stand until tomorrow
+- 12-25 18:38 board-write by ly:orch: created T2 auto-button-inherit (task), because the operator decided on 2026-12-25 that every orch has the auto button with off, on and inherit
 
 ## T4 run-note-default-project
 
 - 12-25 19:15 board-write by ly:orch: created T4 run-note-default-project (task), because the operator decided on 2026-12-25 that findings go to the right project at once, in all projects
-
-## T2 auto-button-inherit
-
-- 12-25 19:14 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator decided how an inherited level looks
-- 12-25 18:41 board-write by ly:orch: changed T2 auto-button-inherit: body, project none → goal-driven-projects, because the operator lets all but the study stand until tomorrow
-- 12-25 18:38 board-write by ly:orch: created T2 auto-button-inherit (task), because the operator decided on 2026-12-25 that every orch has the auto button with off, on and inherit
 
 ## T5 septim-six-gates
 
