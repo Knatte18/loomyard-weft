@@ -10,8 +10,8 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research |  |  |  | 0m<br>0m | farm, gate |
+| T1 | **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research |  | 1 |  | 0m<br>0m | farm, gate |
