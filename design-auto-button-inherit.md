@@ -1,6 +1,6 @@
 # Give the auto button of a beam a third value, inherit
 
-`auto-button-inherit` · Task · enhancement, reed, workspaces · running · Drift-Await
+`auto-button-inherit` · Task · enhancement, reed, workspaces · running · Drift-Expect
 
 ## Operator decision (2026-12-25)
 
