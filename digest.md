@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:38:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:38:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 auto-button-inherit
+
+- 12-25 18:38 board-write by ly:orch: created T2 auto-button-inherit (task), because the operator decided on 2026-12-25 that every orch has the auto button with off, on and inherit
 
 ## stencil-mail-lists-all-names
 
