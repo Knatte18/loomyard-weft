@@ -2,15 +2,14 @@
 
 `farm-new-cpu-ga-cab072-decisions` · Note · feature, farm, gate
 
-Depends on: [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md)
+Depends on: [`farm-32-threads-gate-times`](design-farm-32-threads-gate-times.md)
 
 The report is `docs/research/farm-new-cpu-gate-times.md`.
-At 16 threads a landing gate's `tier2` takes 22 and 35 % less wall time on the new CPU, and 23 % less CPU time.
+The operator raised WSL on Septim to 32 threads on 2026-12-25, and `farm-32-threads-gate-times` measures it.
 
-These findings ask for a decision:
+These findings ask for a decision once its figures are in:
 
-- **WSL's thread limit on Septim.** `.wslconfig` holds `processors=16`, so the farm uses half of the 32 threads.
-  Raise it to 32 and measure again, or keep it for the desktop's sake. Raising it restarts WSL.
-- **`internal/gatecli`'s 39 s.** It is the longest package of a 58 s gate, so more threads alone may not shorten a lone gate.
+- **`internal/gatecli`, 39 s of a 58 s gate at 16 threads.** It is the longest package, so more threads alone may not shorten a lone gate.
   Decide whether to look into what it waits for.
-- **Two run slots.** Two gates at once took 93 s, against about 116 s in a row. Decide whether to keep two slots once 32 threads are measured.
+- **Two run slots.** At 16 threads two gates at once took 93 s, against about 116 s in a row.
+  Decide whether more slots pay off at 32 threads.
