@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:02:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:03:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T8 farm-cpu-baseline-noise
-
-- 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
-- 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
 
 ## csharp-farm-trial
 
+- 12-25 20:03 settle by ly:RELAY: relayed the answerer's answer to question #11685 to ly:csharp-farm-trial:darn, because the answerer answered within the run's records
 - 12-25 20:02 settle by ly:RELAY: started an answerer for question #11685 from ly:csharp-farm-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 19:59 settle by ly:RELAY: batched the held-turn notice #11674 of ly:csharp-farm-trial:darn, because its last question was answered at 2026-12-25T19:59:01Z and it has posted nothing since
 - 12-25 19:59 settle by ly:RELAY: relayed ly:orch's answer to question #11671 to ly:csharp-farm-trial:darn, because the orch answered the forward of the question
@@ -19,6 +15,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:54 run-start by ly:DOBBY: started the run's first pass
 - 12-25 19:54 board-write by ly:orch: changed T7 csharp-farm-trial: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
 - 12-25 19:54 board-write by ly:orch: created T7 csharp-farm-trial (task), because The operator asked for C# to be tested on the farm, preferably with NuGet packages (2026-12-25)
+
+## T8 farm-cpu-baseline-noise
+
+- 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
+- 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
 
 ## report-subdirectory-anchor
 
