@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:37:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:38:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-pair-watch-limit-decisions
+
+- 12-25 11:38 settle by ly:RELAY: started an answerer for question #11603 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-25 11:34 settle by ly:RELAY: relayed the answerer's answer to question #11601 to ly:farm-pair-watch-limit-decisions:darn, because the answerer answered within the run's records
+- 12-25 11:34 settle by ly:RELAY: started an answerer for question #11601 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-25 11:31 run-start by ly:DOBBY: started the run's first pass
+- 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: released, status draft → none, because The operator said yes to both changes on 2026-12-25
+- 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: body, brief, handle F1 → T2, kind note → task, labels, profile none → light, status none → draft, title, touches, because The operator said yes on 2026-12-25 to both changes and to keeping two run slots on Septim
 
 ## T1 hubview-port-test-flake
 
@@ -10,14 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:26 board-write by ly:orch: changed T1 hubview-port-test-flake: released, status draft → none, because Draft offer for unattended-nights: the body holds no operator hold, nothing overlaps internal/hubview, and the pair measurement has landed
 - 12-25 11:14 board-write by ly:triage: changed T1 hubview-port-test-flake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note B1: a bug note becomes a darn task of profile light under the by-type rule, a group of one
 - 12-25 11:14 board-write by ly:orch: created B1 hubview-port-test-flake (note), because Seen in the 32-thread measurement on Septim
-
-## farm-pair-watch-limit-decisions
-
-- 12-25 11:34 settle by ly:RELAY: relayed the answerer's answer to question #11601 to ly:farm-pair-watch-limit-decisions:darn, because the answerer answered within the run's records
-- 12-25 11:34 settle by ly:RELAY: started an answerer for question #11601 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 11:31 run-start by ly:DOBBY: started the run's first pass
-- 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: released, status draft → none, because The operator said yes to both changes on 2026-12-25
-- 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: body, brief, handle F1 → T2, kind note → task, labels, profile none → light, status none → draft, title, touches, because The operator said yes on 2026-12-25 to both changes and to keeping two run slots on Septim
 
 ## unattended-nights
 
