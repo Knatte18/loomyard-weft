@@ -55,6 +55,12 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 [`test-cut`](design-test-cut.md) · Age 6d · Owner `neve`
 
+## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (0)
+
+[`csharp-runs`](design-csharp-runs.md) · Age 0m · Owner `neve`
+
+Real tasks in the sandbox hub cs, then a fix for each fault they show
+
 ## [P0 Root: entries under no project](project-root.md) (2)
 
 Owner `neve`
