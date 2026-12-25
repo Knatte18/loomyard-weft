@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:52:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:52:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U3 laptop-join-through-neve
+
+- 12-25 17:52 board-write by ly:triage: changed U3 laptop-join-through-neve: triage_skip, because note laptop-join-through-neve: the user type is never a task, and its steps need the operator and other machines
+- 12-25 17:51 board-write by ly:orch: created U3 laptop-join-through-neve (note), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T6 csharp-run-trial
 
@@ -33,10 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 17:51 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 - 12-24 22:10 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-
-## U3 laptop-join-through-neve
-
-- 12-25 17:51 board-write by ly:orch: created U3 laptop-join-through-neve (note), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T5 septim-six-gates
 
