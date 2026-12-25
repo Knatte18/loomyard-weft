@@ -1,34 +1,29 @@
-# Give the auto toggle of a beam a third value, inherit
+# Let a beam's auto button go back to inheriting its parent's level
 
-A click on `auto` in a beam's status bar used to write `beam.autonomy` in that beam, and only a hand-run `--unset` made the beam follow its parent again.
-The toggle now goes through off, on and inherit in a beam.
-The prime has no parent, so its toggle keeps off and on.
+A click on `auto` in a beam now goes through off, on and inherit, in that order.
+Before, it only switched between off and on,
+so a clicked beam kept a value of its own until someone ran `lym config beam --unset autonomy`.
+Inherit removes the beam's own `beam.autonomy` and copies nothing, so a later change above reaches the beam.
+The prime has nothing to inherit from, and its button keeps off and on.
 
-- **Inherit** removes the beam's own value through `lym config beam --unset autonomy`.
-  It never copies the parent's value, so a later change above reaches the beam.
-  The message on the bar names the level then in force and where it comes from.
-- **An inherited level** is drawn as `[auto]`, in the colour the same level has without brackets.
-- **`lym beam autonomy`** has two new fields: `inherited`, and `from`, which names the place the level comes from.
-- **A new beam** starts at inherit.
-  A beam made under another beam forks its `beam.yaml`, with the parent's level in it.
-  The first beam mark now drops that value, as it already drops the forked account keys.
+- An inherited level reads `[auto]`.
+  The colour still tells which level is in force.
+- The message after a click to inherit names the level in force and the worktree it comes from.
+- `lym beam autonomy` says whether the level is the worktree's own or inherited, and from where,
+  in the new `inherited` and `from` fields.
+- A new beam starts at inherit: the `beam.autonomy` its `beam.yaml` forked with is removed along with the account keys.
+  Beams that already exist keep whatever value their files hold.
+- The orch role text and the `set-autonomy` row now leave unsetting the level, as well as setting it, to the operator.
 
 ## Design decisions
 
-- Setting off or on in a beam that only inherits that same level now writes it as the beam's own.
-  Before, the write was skipped because the level already matched.
-  The prime's level always counts as its own, so the hub view's switch behaves as before.
-- When no place sets a level, the template's default is reported as coming from the prime.
-- `from` names a board project when that project's `run_settings` decide the level.
-- A level set in the beam's local override file is left alone: a click to inherit then changes nothing and names the command that unsets it.
-- The click still names the value it asks for, so a second click made before the bar redraws does not skip a value.
-- `dobbyengine.OwnAccountFile` is now `OwnSettingFile`, since it also locates the autonomy key.
-
-Existing beams keep the level in their own `beam.yaml`, since a forked value cannot be told from one set on purpose.
-Click such a beam's toggle to inherit to clear it.
-
-No test draws the new label or runs a click on a live tmux server; the format strings are compared as text.
-To check by hand, click `auto` three times in a beam's session and watch the label, the colour and the message.
+- Choosing off or on in a beam that inherits that same level now writes it as the beam's own,
+  where before a level already in force wrote nothing.
+- A click to inherit removes only a level in the beam's tracked `beam.yaml`.
+  A level set by the local config file stays, and the bar says where to change it.
+- The button's state line gains one word for "this is a beam" and one for "inherited",
+  and each click names the value it asks for,
+  so a second click made before the bar redraws does not move one step further.
 
 ## Merge danger
 
