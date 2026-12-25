@@ -144,8 +144,7 @@
       ],
       "issues": [],
       "depends_on": [
-        "septim-memory-test",
-        "weave-batch-gate-parent-merge"
+        "septim-memory-test"
       ],
       "touches": [
         "docs/research/run-fault-trial.md"
@@ -249,39 +248,6 @@
       "triage_skip": "triage agent 2026-12-25: a user note, never a task; its deploy and its steps on Septim and Neve are manual work for the operator"
     },
     {
-      "id": 3349,
-      "handle": "T10",
-      "slug": "weave-batch-gate-parent-merge",
-      "title": "Weave stops: merge the parent for a missing cost baseline, and name the failed verify step",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "bug",
-        "weaver",
-        "gate"
-      ],
-      "issues": [
-        545,
-        543
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/weaverengine",
-        "internal/runplan",
-        "internal/gatecli",
-        "internal/gateslot"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Two faults in how Weave stops on a failed gate or verify.\n\n## Manual parent merge when the branch lacks a cost baseline's commit (issue #545)\n\nA run halted `blocked` at Weave twice because its branch lacked the parent commit that set a package's test cost baseline:\n\n\u003e batch [name] stopped: run `lym fabric merge-in main` in the [task] worktree (HEAD still lacks [commit], which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card [card]`\n\u003e way forward: fix what the stop names, then re-step the Weave row\n\nThe run waits on an operator for a step lym can name exactly, and the landing gate already merges the parent branch itself.\nEither merge the parent branch in Weave when a budget finding says the branch lacks the baseline's landing\n(escalating only on a conflict), or judge the card against the baseline of the branch's own history.\n\n## Plan-level verify stop names no cause (issue #543)\n\nA run halted `blocked` at Weave twice, after 2 and later 3 verify fixers:\n\n\u003e the plan-level verify stopped: every verify fixer is spent (3 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test.\n\u003e way forward: fix what the stop names, then re-step the Weave row\n\nWhen the verify exits non-zero with no failing test, put the failing step\n(budget finding, vet, lint, build, host refusal) or the log tail into the stop reason.\nStart no fixer for a failure that no source edit can fix.\n",
-      "status": "done",
-      "created": "2026-12-25T18:22:48Z",
-      "revised": "2026-12-25T18:25:24Z",
-      "released": "2026-12-25T18:25:26Z",
-      "profile": "solid"
-    },
-    {
       "id": 3350,
       "handle": "F1",
       "slug": "project-goal",
@@ -353,9 +319,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "weave-batch-gate-parent-merge"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/gatecli",
         "docs/research/csharp-run-trial.md"
@@ -367,33 +331,6 @@
       "revised": "2026-12-25T19:27:26Z",
       "released": "2026-12-25T19:27:32Z",
       "profile": "light",
-      "project": "csharp-runs"
-    },
-    {
-      "id": 3359,
-      "handle": "T7",
-      "slug": "csharp-farm-trial",
-      "title": "Run C# gates on the farm, with NuGet packages a run adds",
-      "kind": "task",
-      "labels": [
-        "research",
-        "dotnet",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "docs/research/csharp-farm-trial.md"
-      ],
-      "isolated": false,
-      "brief": "Real C# runs in cs with every gate on Septim, adding ordinary, native and code-generating packages",
-      "body": "## Operator decision (2026-12-25)\n\nC# is to be tested on the farm, preferably with NuGet packages.\n\n## Question\n\nDo the gates of real C# runs work on the farm, also when a run adds or changes NuGet packages?\n\n## What is known\n\n- `docs/research/farm-csharp-offline-proof.md`: one hand-made tier2 call passed on the farm on 2026-12-04, with the packages of NUnit alone.\n- `docs/research/csharp-run-trial.md`: five runs in the sandbox hub `cs` landed, with every gate on Neve.\n  Its two faults are the tasks `report-subdirectory-anchor` and `dotnet-gate-several-projects`; do not report them again.\n- The projects of `cs` reference only `NUnit`, `NUnit3TestAdapter` and `Microsoft.NET.Test.Sdk`.\n- Never tried on the farm: tier0 and tier1 of `cs`, which use a shared build, and any package a run itself adds.\n- The orch has set `gate.farm.peers` to `[septim]` in `cs`. No gate call has run there since.\n\n## The trial\n\nThe writer runs everything from its pane, against the hub `/home/knatte/Code/lym-csharp-LYMHUB`, which is a sandbox of this hub:\nit may write that hub's config and board, release tasks there and make a throwaway worktree there with `lym fabric add`.\nFor this trial it may start `lym` and `dotnet` there from its shell.\nEvery other rule and shell guard holds.\n\nPart 1, direct gate calls with `--host farm`, at most six in all:\n\n1. tier0 and tier1 over the whole solution, with nothing changed. The first call may start the farm listener; let the farm connect.\n2. In the throwaway worktree: one call with a test that fails, and one with a compile error.\n   Judge whether the report shows the cause as a call on Neve would.\n3. In the throwaway worktree: one call where a project references a package this machine's package folder lacks.\n   Use a package folder of the trial's own through `NUGET_PACKAGES`; never remove anything from the shared `~/.nuget/packages`.\n   Judge whether the refusal names the package and a way forward that works.\n\nPart 2, four tasks in `cs`, one run each, with recipe `darn` and the default profile and models.\nRelease them together.\nSet `beam.gate_host` to `farm` in `cs` first, so that no gate falls back to Neve unseen, and unset it afterwards.\n\n- A: use an ordinary package with dependencies of its own, such as `MathNet.Numerics`, in one library project, with tests.\n- B: use a package with a native Linux library, such as `Microsoft.Data.Sqlite`, with a test that calls into it.\n- C: use a package that generates code at build time, such as `Riok.Mapperly`, with a test of the generated code.\n- D: move every version into `Directory.Packages.props`, turn on `packages.lock.json`, and raise one test package to a newer version.\n\nPick packages this machine's package folder lacks, so that both the restore here and the sending to the farm are tried.\nA, B and C may meet D at landing; how that conflict is handled is part of the result.\n\n## Limits\n\n- No repeats, bar one repeat of a call or a run that stopped on something outside the trial, such as the farm being turned off.\n- Do not wait for a quiet machine. State the load and the other runs going during each call.\n- Never turn the farm on or off, change its settings, or log in to Septim.\n  With no farm connected, ask the parent.\n- Fix nothing in lym. When a run in `cs` stops on a fault, note the stop text and what it took to get on.\n\n## Report\n\n`docs/research/csharp-farm-trial.md`, with:\n\n- for each gate call: where it ran, tests found and passed, wall time, time spent sending, and the packages sent;\n- for each run: landed or not, each stop and what was done about it;\n- which kinds of package work on the farm and which do not;\n- the faults that need a fix, worst first, each with its place in the code.\n\nFile each fault as a note of type `bug` in the project `csharp-runs`.\n",
-      "status": "done",
-      "created": "2026-12-25T19:54:30Z",
-      "revised": "2026-12-25T19:54:30Z",
-      "released": "2026-12-25T19:54:32Z",
-      "profile": "research",
       "project": "csharp-runs"
     },
     {
@@ -568,9 +505,7 @@
         "dotnet"
       ],
       "issues": [],
-      "depends_on": [
-        "csharp-farm-trial"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "C# gates work on the farm with new packages; which hosts C# runs should use, and which faults come first",
       "body": "## The result\n\nThe report is `docs/research/csharp-farm-trial.md`.\nC# gates work on Septim, also when a run adds or changes NuGet packages, and all four runs landed.\n\n## To decide\n\n- **Where C# gates run.** A tier that takes 2 s on Neve took 14 to 41 s on Septim, after a slot wait of up to 218 s. For a solution this small, `beam.gate_host: auto` looks better than `farm`.\n- **What a gate pinned to the farm does when the worktree is not restored:** restore first, refuse, or run on this machine as now (`farm-gate-unrestored-local`).\n- **Whether the farm's cache bound fits two hubs.** New runs wait while the caches exceed 8192 MB, until a trim.\n- **Whether a verb should report the time spent sending and the packages sent.** Both stand only in the gate's run records, which a run may not read, so the report lacks them.\n- **Whether a trial may make a worktree in a sandbox hub.** `lym fabric add` and `lym fabric remove` refuse a task session there, whatever the task's body allows.\n\nThe halt on rewritten lock files comes first among the faults (`batch-gate-lock-file-halt`): it stops a run.\n",

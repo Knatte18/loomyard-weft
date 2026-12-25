@@ -2,8 +2,6 @@
 
 `csharp-farm-trial-decisions` · Note · feature, farm, dotnet
 
-Depends on: [`csharp-farm-trial`](design-csharp-farm-trial.md)
-
 ## The result
 
 The report is `docs/research/csharp-farm-trial.md`.

@@ -2,8 +2,6 @@
 
 `dotnet-gate-several-projects` · Task · bug, dotnet, gate
 
-Depends on: [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md)
-
 ## What was seen
 
 From `docs/research/csharp-run-trial.md`, fault 2: a reviewer called `lym gate test --tier 0 --tier 1` with two .NET test projects.
