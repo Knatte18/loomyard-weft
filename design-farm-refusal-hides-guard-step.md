@@ -1,6 +1,6 @@
 # Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic
 
-`farm-refusal-hides-guard-step` · Task · bug, gate, farm · running · Darn-Write
+`farm-refusal-hides-guard-step` · Task · bug, gate, farm · running · Drift-Verify
 
 Six gate faults, all in `lym gate test` and its farm placement.
 
