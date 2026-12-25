@@ -336,6 +336,27 @@
       "body": "Imported from [issue #554](https://github.com/Knatte18/loomyard/issues/554).\n\n## What happened\n\nA code review fixer reported:\n\n\u003e Edit dropped the trailing space of a `new_string` that ended in one, such as `for ` or `:= range `, and joined it to the next token.\n\u003e This broke the deliberate red-check break twice, once as a build failure on the farm and once as a leftover diff after the restore.\n\u003e An `old_string` and `new_string` that end on the following token avoid it.\n\n## Why it is abnormal\n\nThe file gets text the agent did not send, and the edit reports success.\nThe behavior is that of the agent harness's Edit tool, not of lym code.\nIt reaches lym agents because lym requires them to change files with Edit or Write.\n\n## What to do\n\nConsider one line in the file-editing directive: end an Edit's `old_string` and `new_string` on a non-space token.\n\nProvenance: cut-gatecli-tests/burler-code-r1.md\n",
       "created": "2026-12-25T18:22:23Z",
       "revised": "2026-12-25T18:22:23Z"
+    },
+    {
+      "id": 3345,
+      "handle": "B2",
+      "slug": "burler-fix-halt-no-cause",
+      "title": "Code-Burler-Fix gate halt reason does not name the failure that stopped it",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "burler"
+      ],
+      "issues": [
+        550
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #550](https://github.com/Knatte18/loomyard/issues/550).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `/.lym/verify/verify-16.log`.\n\nA run halted `blocked` at `Code-Burler-Fix` with a reason that does not say which failure stopped the gate:\n\n\u003e Code-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The gate merged the parent branch's tip \u003csha\u003e and ran again on the merged tree; full log: \u003cworktree\u003e/.lym/verify/verify-16.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again\n\nThis is abnormal because the reason asks the reader to settle \"that\" without naming it.\nThe only pointer is a log inside the task worktree, so the halt note, which outlives the worktree, records no cause.\nThe `Darn-Write` verify halts of other runs carry the failure lines and a log tail.\n\nWhat to do: put the failure lines of the stopping run, and its way forward, into the `Code-Burler-Fix` halt reason.\n\nProvenance: heddle-launch-la-followup-a3d1c9/loom-halt-3.md\n",
+      "created": "2026-12-25T18:22:27Z",
+      "revised": "2026-12-25T18:22:27Z"
     }
   ],
   "prime_owner": "neve",
