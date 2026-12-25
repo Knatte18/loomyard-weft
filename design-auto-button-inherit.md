@@ -23,9 +23,8 @@ Inherit means the value of the parent, up to the prime, whose value is the hub's
 
 - A click in a beam goes through off, on and inherit, in that order.
   Inherit removes the beam's own value, so later changes above reach the beam; it never copies the parent's value.
-- An inherited level looks as the same level does today, off or on, in a lighter colour (operator, 2026-12-25).
-  So the button always shows which level is in force, and the colour tells whether it is the beam's own.
-  Inherited off must be as easy to tell from off as inherited on is from on, on a dark and a light terminal.
+- An inherited level looks as the same level does today, off or on, with brackets around the name: `[auto]` (operator, 2026-12-25).
+  The colour tells which level is in force, and the brackets that it is inherited.
 - The message after a click to inherit names the level in force and the worktree it comes from.
 - The prime has no parent, so its button keeps off and on.
 - `lym beam autonomy` says whether the level is the worktree's own or inherited, and from where.
