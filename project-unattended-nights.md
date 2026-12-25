@@ -14,4 +14,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Start the farm on Windows only when the operator starts it**<br>• The Windows setup script registers a logon task and a tailnet feed that both start WSL, and with it the farm, unasked | [`farm-explicit-start`](design-farm-explicit-start.md) | darn | Drift-Await | neve |  | 17m<br>12m | farm |
+| T1 | **Start the farm on Windows only when the operator starts it**<br>• The Windows setup script registers a logon task and a tailnet feed that both start WSL, and with it the farm, unasked | [`farm-explicit-start`](design-farm-explicit-start.md) | darn | Drift-Expect | neve |  | 17m<br>12m | farm |
