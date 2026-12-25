@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:13:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:14:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-pair-watch-limit
+
+- 12-25 11:14 board-write by ly:orch: created T3 farm-pair-watch-limit (task); merged F1 farm-new-cpu-ga-cab072-decisions into farm-pair-watch-limit; merged F2 farm-32-threads-632a75-decisions into farm-pair-watch-limit, because Both notes ask about the pair, the slot count and internal/gatecli; one research task answers them after the watch limit was raised
 
 ## farm-32-threads-gate-times
 
@@ -502,10 +506,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-24 11:17 board-write by ly:orch: changed U2 approve-rewrite-short-round: status none → done, because The operator approved the short round in chat on 2026-12-24
 
-## P2 board-actions
-
-- 12-24 11:13 board-write by ly:orch: removed P2 board-actions, because All four tasks of the project have landed: 62668cacc, a6ede8661, 0901d98a3 and 6c1d6be77; the project has no member left
-
 ## Events with no entry
 
 - 12-25 10:58 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
@@ -572,5 +572,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:19 settle by ly:triage: the triage agent settled its line: tasks made: `rewrite-block-reviewer` (`rewrite-block-reviewer`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `rewrite-block-reviewer`, because Made rewrite-block-reviewer (T1) a darn task of profile solid and released it, waiting on the running rewrite-trial-rest; solid because the change spans stencils, the coordinator spec and the rewrite engine.
 - 12-24 11:19 settle by ly:RELAY: dropped ly:rewrite-trial-rest:sampler's reply #11292, because its forward has no entry in the relay record
 - 12-24 11:18 settle by ly:AUTONOMY: started the triage agent ly:triage over rewrite-block-reviewer, because the note-to-task row gives the module the line's notes
-- 12-24 11:13 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
