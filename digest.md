@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:49:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:49:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-unrestored-local
 
+- 12-25 20:49 settle by ly:orch: hold: Farm bench of one CCD against the other on the operator's order; the orch lifts it when the bench ends, because The bench holds Septim to 16 CPUs, which slows this run's gates and can stop it on false CPU costs
 - 12-25 20:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-25 20:47 run-start by ly:DOBBY: started the run's first pass
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
