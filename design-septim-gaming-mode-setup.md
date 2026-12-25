@@ -3,6 +3,8 @@
 `septim-gaming-mode-setup` · Note · user, farm
 
 `main` holds a new Windows script for the farm machine: the farm starts only by hand, and gaming mode keeps the farm away from the CPUs a game uses.
+The same script also announces the machine on the local network and listens there for others,
+so it adds the firewall rule `lym local network` for UDP port 42100 from the local subnet.
 None of it is in use before these steps.
 
 1. Install the `lym` of `main` on Neve and Septim, when it suits. This is a deploy, which the operator decides.
