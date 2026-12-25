@@ -43,7 +43,7 @@ Six comment parts and two doc parts; one run at a time on each account
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | Drift-Await | neve |  | 42m<br>32m | pattern |
+| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | Drift-Expect | neve |  | 42m<br>32m | pattern |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
 
