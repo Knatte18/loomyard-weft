@@ -1,6 +1,6 @@
 # Changed-stencils mail to the orch lists every stencil name and wastes context
 
-`stencil-mail-lists-all-names` · Task · enhancement, loom, stencil · running · Code-Bouncer
+`stencil-mail-lists-all-names` · Task · enhancement, loom, stencil · running · Drift-Recheck
 
 Imported from [issue #546](https://github.com/Knatte18/loomyard/issues/546).
 
