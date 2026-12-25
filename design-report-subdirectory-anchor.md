@@ -1,6 +1,6 @@
 # Reports read the runs of a hub anchored in a subdirectory
 
-`report-subdirectory-anchor` · Task · bug, report, shed · running · Code-Burler-Fix
+`report-subdirectory-anchor` · Task · bug, report, shed · halted · Code-Burler-Fix
 
 ## What was seen
 
