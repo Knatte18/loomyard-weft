@@ -19,6 +19,16 @@
 Neither is proof of bad memory, but a memory error explains both.
 Bad memory can also make a gate pass or fail wrongly, so the test matters for every result Septim gives.
 
+## Since the CPU was replaced
+
+Septim's CPU was replaced on 2026-12-25, a Ryzen 7 9800X3D with a Ryzen 9 9950X3D, so both crashes above came on the old CPU.
+
+- The measurements of that day saw no compiler crash (`docs/research/farm-new-cpu-gate-times.md`).
+- At 11:38 UTC the same day, after those measurements, a .NET runtime crashed with `System.ExecutionEngineException`
+  in the tier1 run of `lym gate test --gate upkeep` on Septim. Every test of the run passed.
+  Its cause was not looked into.
+  Log: `_bolt/.lym/gate/runs/20261225T113851Z-tier1-3371095.log`.
+
 ## The step
 
 On Septim: test the memory when the farm has no work, since the test restarts the machine and takes the farm down while it runs.
