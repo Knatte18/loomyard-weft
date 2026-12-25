@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:25:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:25:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 burler-fix-halt-no-cause
+
+- 12-25 18:25 board-write by ly:triage: changed T7 burler-fix-halt-no-cause: released, status draft → none, because triage release of the darn task from burler-fix-halt-no-cause: no waits
+- 12-25 18:24 board-write by ly:triage: changed T7 burler-fix-halt-no-cause: handle B2 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of burler-fix-halt-no-cause: a lone bug note becomes a darn light task
 
 ## edit-trailing-space
 
@@ -20,10 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T8 stencil-mail-lists-all-names
 
 - 12-25 18:24 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of stencil-mail-lists-all-names: a lone enhancement note becomes a darn light task
-
-## T7 burler-fix-halt-no-cause
-
-- 12-25 18:24 board-write by ly:triage: changed T7 burler-fix-halt-no-cause: handle B2 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of burler-fix-halt-no-cause: a lone bug note becomes a darn light task
 
 ## T1 intake-start-cut-off
 
