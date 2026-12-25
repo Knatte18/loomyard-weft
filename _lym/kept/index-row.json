@@ -1,0 +1,16 @@
+{
+  "slug": "csharp-farm-trial",
+  "handle": "T7",
+  "title": "Run C# gates on the farm, with NuGet packages a run adds",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fce7dd22fc1f9caaf01e157fdd61a6065cf19ae9",
+  "landing_time": "2026-12-25T20:24:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
