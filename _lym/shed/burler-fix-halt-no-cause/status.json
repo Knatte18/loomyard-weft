@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -145,6 +145,40 @@
       "output": "",
       "at": "2026-12-25T18:32:44Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/burler-fix-halt-no-cause/_lym/landing/summary.md",
+      "at": "2026-12-25T18:33:31Z",
+      "started_at": "2026-12-25T18:32:45Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-25T18:33:09.59303214Z",
+          "end": "2026-12-25T18:33:09.603908162Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-25T18:33:09.664169695Z",
+          "end": "2026-12-25T18:33:09.664200893Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-25T18:33:09.712902077Z",
+          "end": "2026-12-25T18:33:09.712977257Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-25T18:33:09.737282755Z",
+          "end": "2026-12-25T18:33:30.527370433Z"
+        }
+      ]
     }
   ],
   "product": {
