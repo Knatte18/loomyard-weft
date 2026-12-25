@@ -1,6 +1,6 @@
 # Give a farm machine a gaming mode with its own list of programs
 
-`farm-gaming-mode` · Task · feature, farm · running · Code-Burler-Fix
+`farm-gaming-mode` · Task · feature, farm · running · Code-Bouncer
 
 ## Operator decision (2026-12-25)
 
