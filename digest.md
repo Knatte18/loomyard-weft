@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:22:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:22:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 intake-start-cut-off
+
+- 12-25 18:22 board-write by ly:triage: changed T1 intake-start-cut-off: handle B1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because B1 intake-start-cut-off alone, a bug note, so a darn task by lym board entry-types; solid since the fault may lie in the shared agent start
+- 12-25 18:22 board-write by ly:orch: created B1 intake-start-cut-off (note), because found when the operator stopped the call; worked around by hand
 
 ## U4 septim-gaming-mode-setup
 
 - 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
 - 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
-
-## B1 intake-start-cut-off
-
-- 12-25 18:22 board-write by ly:orch: created B1 intake-start-cut-off (note), because found when the operator stopped the call; worked around by hand
 
 ## wsl-lan-announce
 
