@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,40 @@
       "output": "",
       "at": "2026-12-25T11:35:13Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/hubview-port-test-flake/_lym/landing/summary.md",
+      "at": "2026-12-25T11:36:01Z",
+      "started_at": "2026-12-25T11:35:14Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-25T11:35:34.704945544Z",
+          "end": "2026-12-25T11:35:34.71737854Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-25T11:35:34.762801771Z",
+          "end": "2026-12-25T11:35:34.762834492Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-25T11:35:34.805973163Z",
+          "end": "2026-12-25T11:35:34.806091194Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-25T11:35:34.828367315Z",
+          "end": "2026-12-25T11:36:00.707616399Z"
+        }
+      ]
     }
   ],
   "product": {
