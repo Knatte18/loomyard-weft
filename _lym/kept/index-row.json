@@ -1,0 +1,16 @@
+{
+  "slug": "several-languages-research",
+  "handle": "T9",
+  "title": "Study how one hub can support several languages",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "51b8d1cf26c6a897d31c9f65b878cac359bd14e7",
+  "landing_time": "2026-12-25T20:20:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
