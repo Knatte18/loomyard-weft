@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-25 19:27 UTC; every age below is as of then.
+Rendered 2026-12-25 19:28 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,23 +10,12 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>1h | gate, farm |
-
-## Ready (1)
+## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Give a note from a run the project of its task**<br>• A finding a run files with no project goes into the project of its task, not the root | [`run-note-default-project`](design-run-note-default-project.md) | darn · light |  | 2 |  | 12m<br>12m | board |
-
-## Layer A (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 1h<br>1h | weaver, gate |
+| T4 | **Give a note from a run the project of its task**<br>• A finding a run files with no project goes into the project of its task, not the root | [`run-note-default-project`](design-run-note-default-project.md) | darn · light |  | 3 |  | 13m<br>13m | board |
+| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid |  | 1 |  | 1h<br>1h | weaver, gate |
 
 ## Operator steps (1)
 
