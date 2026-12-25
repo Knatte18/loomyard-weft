@@ -229,7 +229,7 @@
         "septim-memory-test"
       ],
       "touches": [
-        "docs/research"
+        "docs/research/run-fault-trial.md"
       ],
       "isolated": false,
       "brief": "Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test",
