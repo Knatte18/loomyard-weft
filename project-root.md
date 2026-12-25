@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-25 10:56 UTC; every age below is as of then.
+Rendered 2026-12-25 10:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -26,4 +26,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide what follows the gate times on the new CPU**<br>• Gates are 22 and 35 % faster at 16 threads; the thread limit, gatecli and the slot count need a decision | [`farm-new-cpu-ga-cab072-decisions`](design-farm-new-cpu-ga-cab072-decisions.md) |  | 2m<br>2m | farm, gate |
+| F1 |  | **Decide what follows the gate times on the new CPU**<br>• Gates are 22 and 35 % faster at 16 threads; the thread limit, gatecli and the slot count need a decision | [`farm-new-cpu-ga-cab072-decisions`](design-farm-new-cpu-ga-cab072-decisions.md) |  | 3m<br>3m | farm, gate |

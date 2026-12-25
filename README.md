@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 10:56 UTC; every age below is as of then.
+Rendered 2026-12-25 10:57 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,11 +39,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Six comment parts and two doc parts; one run at a time on each account
 
-## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
+## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (1)
 
 `unattended-nights` · Age 8d · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Measure the gate times on Septim at 32 threads**<br>• Same calls as the 16-thread round, added to its report | [`farm-32-threads-gate-times`](design-farm-32-threads-gate-times.md) | darn · research |  |  |  | 0m<br>0m | farm, gate |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
@@ -69,4 +75,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide what follows the gate times on the new CPU**<br>• Gates are 22 and 35 % faster at 16 threads; the thread limit, gatecli and the slot count need a decision | [`farm-new-cpu-ga-cab072-decisions`](design-farm-new-cpu-ga-cab072-decisions.md) |  | 2m<br>2m | farm, gate |
+| F1 |  | **Decide what follows the gate times on the new CPU**<br>• Gates are 22 and 35 % faster at 16 threads; the thread limit, gatecli and the slot count need a decision | [`farm-new-cpu-ga-cab072-decisions`](design-farm-new-cpu-ga-cab072-decisions.md) |  | 3m<br>3m | farm, gate |
