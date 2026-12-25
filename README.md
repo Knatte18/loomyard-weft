@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 10:29 UTC; every age below is as of then.
+Rendered 2026-12-25 10:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,21 +49,22 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research | Darn-Write | neve |  | 0m<br>0m | farm, gate |
+| T1 | **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research | Darn-Write | neve | `B [2]` | 5m<br>5m | farm, gate |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
 [`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (2)
+## [P0 Root: entries under no project](project-root.md) (3)
 
 Owner `neve`
 
-### Operator steps (1)
+### Operator steps (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 1d<br>1d | farm |
+| U2 |  | **Operator step for farm-new-cpu-gate-times, asked in question #11566** | [`step-farm-new-cpu-gate-45e14ae7`](design-step-farm-new-cpu-gate-45e14ae7.md) |  | 0m<br>0m |  |
 
 ### Enhancements (1)
 
