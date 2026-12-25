@@ -423,7 +423,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #546](https://github.com/Knatte18/loomyard/issues/546).\n\n## What was seen\n\nAfter lym was updated while a long-lived beam run was in flight, the `\u003cshortname\u003e:LOOM` strand mailed the orch one line that names every stencil changed since the run started, more than 50 names in this case.\nThe line ends with \"changed since the run started, so its later rows render prompts that differ from its earlier ones; inspect each with `lym stencil diff \u003cname\u003e`\".\n\nThe mail asks for nothing and does not affect the run's work.\nThe full list still goes into the orch's context and into the operator's pane, where it reads as noise.\nA beam that runs for weeks gets it with nearly every stencil named, since any lym update changes many of them.\n\n## Expected\n\n- The mail never lists all the names. One short line is enough: the run, the number of changed stencils and one command that prints the list on demand.\n- Consider sending no mail at all when the changes come from a lym update alone, and only recording them on the run.\n\n## Workaround\n\nNone; the orch ignores the mail.\n",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-25T18:22:44Z",
       "revised": "2026-12-25T18:25:12Z",
       "released": "2026-12-25T18:25:15Z",
