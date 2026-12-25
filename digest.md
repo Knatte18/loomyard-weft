@@ -3,6 +3,17 @@
 The important events of the 24 hours up to 2026-12-25T11:14:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## farm-32-threads-gate-times
+
+- 12-25 11:14 landing by ly:DOBBY: farm-32-threads-gate-times: landed as e3c39d5057cc
+- 12-25 11:13 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-25 10:59 settle by ly:RELAY: relayed the answerer's answer to question #11592 to ly:farm-32-threads-gate-times:darn, because the answerer answered within the run's records
+- 12-25 10:59 settle by ly:RELAY: batched the held-turn notice #11593 of ly:farm-32-threads-gate-times:darn, because an answerer works on its question #11592
+- 12-25 10:59 settle by ly:RELAY: started an answerer for question #11592 from ly:farm-32-threads-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-25 10:57 run-start by ly:DOBBY: started the run's first pass
+- 12-25 10:57 board-write by ly:orch: changed T2 farm-32-threads-gate-times: released, status draft → none, because The operator chose 32 threads and was told a new measurement follows
+- 12-25 10:57 board-write by ly:orch: created T2 farm-32-threads-gate-times (task), because The operator chose 32 threads for WSL on Septim on 2026-12-25 and wants to know what they give
+
 ## T1 farm-new-cpu-gate-times
 
 - 12-25 11:14 board-write by operator: removed T1 farm-new-cpu-gate-times
@@ -39,16 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T3 farm-pair-watch-limit
 
 - 12-25 11:14 board-write by ly:orch: created T3 farm-pair-watch-limit (task); merged F1 farm-new-cpu-ga-cab072-decisions into farm-pair-watch-limit; merged F2 farm-32-threads-632a75-decisions into farm-pair-watch-limit, because Both notes ask about the pair, the slot count and internal/gatecli; one research task answers them after the watch limit was raised
-
-## farm-32-threads-gate-times
-
-- 12-25 11:13 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 10:59 settle by ly:RELAY: relayed the answerer's answer to question #11592 to ly:farm-32-threads-gate-times:darn, because the answerer answered within the run's records
-- 12-25 10:59 settle by ly:RELAY: batched the held-turn notice #11593 of ly:farm-32-threads-gate-times:darn, because an answerer works on its question #11592
-- 12-25 10:59 settle by ly:RELAY: started an answerer for question #11592 from ly:farm-32-threads-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 10:57 run-start by ly:DOBBY: started the run's first pass
-- 12-25 10:57 board-write by ly:orch: changed T2 farm-32-threads-gate-times: released, status draft → none, because The operator chose 32 threads and was told a new measurement follows
-- 12-25 10:57 board-write by ly:orch: created T2 farm-32-threads-gate-times (task), because The operator chose 32 threads for WSL on Septim on 2026-12-25 and wants to know what they give
 
 ## F1 farm-new-cpu-ga-cab072-decisions
 
