@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:21:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:21:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 batch-gate-lock-file-halt
+
+- 12-25 20:21 board-write by ly:triage: changed T1 batch-gate-lock-file-halt: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note batch-gate-lock-file-halt alone in internal/landingshed; bug type gives darn
 
 ## auto-button-inherit
 
