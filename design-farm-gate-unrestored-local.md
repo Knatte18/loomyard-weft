@@ -1,8 +1,10 @@
-# Fix .NET gate faults: farm pin lost unrestored, local workload check, one farm build error
+# Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit
 
 `farm-gate-unrestored-local` · Task · bug, gate, farm, dotnet, process · draft
 
-Three faults in how `lym gate test` runs a .NET hub, from the C# farm trial (`docs/research/csharp-farm-trial.md`).
+Depends on: [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md)
+
+Four faults in how `lym gate test` runs a .NET hub, from the C# farm trial (`docs/research/csharp-farm-trial.md`).
 
 ## A gate pinned to the farm runs locally when a .NET project is not restored (fault 2)
 
@@ -44,3 +46,15 @@ The task `dotnet-gate-several-projects` changes the same function,
 so that a tier that fails before any test shows its error line on every machine.
 
 Idea: list the distinct error lines of such a run up to a cap, not the last one.
+
+## Each NuGet restore on the farm spends about 6 s on an audit it cannot make (fault 4)
+
+Every restore on Septim took 5.7 to 6.9 s for a project with packages, against 0.2 to 0.4 s on Neve, and gave two `NU1900` warnings per such project.
+The audit is the likely cause; no run was made with it off.
+A solution that treats warnings as errors would probably fail on the farm for this alone.
+
+- The farm's .NET settings do not turn it off (`run_settings` of the dotnet row in `internal/langtable/languages.yaml`).
+
+Idea: set `NuGetAudit=false` among those settings, since MSBuild reads an environment variable as a property.
+A project that sets the property itself still wins.
+Measure one restore before and after.
