@@ -15,13 +15,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Changed-stencils mail to the orch lists every stencil name and wastes context** | [`stencil-mail-lists-all-names`](design-stencil-mail-lists-all-names.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 26m<br>24m | loom, stencil |
-| T9 | **Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) | darn · solid | Preflight | neve |  | 26m<br>24m | gate, farm |
+| T9 | **Gate and farm faults: refusal text, sleep noise, file length, build mismatch, fixer edits, panic**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) | darn · solid | Record-Write | neve |  | 26m<br>24m | gate, farm |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 26m<br>23m | weaver, gate |
+| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | T9 |  |  | 26m<br>24m | weaver, gate |
 
 ## Operator steps (1)
 
