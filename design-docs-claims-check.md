@@ -1,6 +1,6 @@
 # Check the doc claims the code contradicts, and correct the docs
 
-`docs-claims-check` · Task · enhancement, docs · running · Code-Burler-Fix
+`docs-claims-check` · Task · enhancement, docs · running · Code-Bouncer
 
 ## Goal
 
