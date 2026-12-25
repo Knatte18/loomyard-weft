@@ -111,7 +111,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **Study how one hub can support several languages**<br>• Find every place that takes a hub to have one language, compare designs and recommend one | [`several-languages-research`](design-several-languages-research.md) | darn · research | landing · Finalize | neve | `A [1]` | 11m<br>11m | gate, config, farm |
-| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | Drift-Recheck | neve | `A [1]` | 1h<br>1h | weaver, gate |
+| T10 | **Weave stops: merge the parent for a missing cost baseline, and name the failed verify step** | [`weave-batch-gate-parent-merge`](design-weave-batch-gate-parent-merge.md) | darn · solid | Describe | neve | `A [1]` | 1h<br>1h | weaver, gate |
 
 ### Operator steps (1)
 
