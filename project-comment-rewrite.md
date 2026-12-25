@@ -1,6 +1,6 @@
 # P2 Rewrite the comments and docs of the repository, two runs at a time
 
-Rendered 2026-12-25 07:40 UTC; every age below is as of then.
+Rendered 2026-12-25 07:47 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 16h · Owner `neve`
@@ -31,4 +31,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | T3 |  |  | 21m<br>11m | pattern |
+| T1 | **Settle the 18 places where the code seems to break a pattern rule**<br>• Correct the rule where the code is right, and the code where the rule is right | [`pattern-code-mismatch`](design-pattern-code-mismatch.md) | darn · light | T3 |  |  | 28m<br>17m | pattern |
