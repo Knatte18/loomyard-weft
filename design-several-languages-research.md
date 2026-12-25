@@ -1,6 +1,6 @@
 # Study how one hub can support several languages
 
-`several-languages-research` · Task · research, gate, config, farm · starting · Open-Window
+`several-languages-research` · Task · research, gate, config, farm · starting · Seed-IDE
 
 ## Operator decision (2026-12-25)
 
