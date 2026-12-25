@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T19:04:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T19:04:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 septim-six-gates
+
+- 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
+- 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T3 run-fault-trial
 
@@ -152,10 +157,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 22:29 board-write by ly:orch: changed P2 comment-rewrite: body, brief, because The operator, 2026-12-24: split the doc round in two, one part per account
 - 12-24 22:11 board-write by ly:orch: changed P2 comment-rewrite: brief, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 - 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-
-## T5 septim-six-gates
-
-- 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## P6 hub-view-daily-use
 
