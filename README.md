@@ -73,7 +73,7 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
-[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 41m · Owner `neve`
+[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 42m · Owner `neve`
 
 The operator clicks through it once; the orch turns the list into a few tasks
 
@@ -92,7 +92,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Edit drops a trailing space of new_string: note it in the file-editing directive** | [`edit-trailing-space`](design-edit-trailing-space.md) | darn · light | Code-Bouncer | neve | `A [1]` | 11m<br>8m | stencil |
-| T7 | **Code-Burler-Fix gate halt reason does not name the failure that stopped it** | [`burler-fix-halt-no-cause`](design-burler-fix-halt-no-cause.md) | darn · light | PR-Review | neve | `A [1]` | 11m<br>8m | loom, burler |
+| T7 | **Code-Burler-Fix gate halt reason does not name the failure that stopped it** | [`burler-fix-halt-no-cause`](design-burler-fix-halt-no-cause.md) | darn · light | landing · Finalize | neve | `A [1]` | 11m<br>8m | loom, burler |
 
 ### Layer A (2)
 

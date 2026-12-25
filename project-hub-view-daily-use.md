@@ -3,7 +3,7 @@
 Rendered 2026-12-25 18:33 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 41m · Owner `neve`
+[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 42m · Owner `neve`
 
 The operator clicks through it once; the orch turns the list into a few tasks
 
