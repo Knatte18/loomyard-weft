@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 06:57 UTC; every age below is as of then.
+Rendered 2026-12-25 06:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | Describe | neve | `A [1]` | 7h<br>7h | dobby, config, arbiter |
+| T1 | **Fix four small faults the comment rewrite turned up**<br>• A lost stricter verdict in the autonomy fold, a lost triage line, a moved key in the machine layer, a missing space | [`rewrite-found-bugs`](design-rewrite-found-bugs.md) | darn · light | PR-Review | neve | `A [1]` | 7h<br>7h | dobby, config, arbiter |
 
 ### Layer A (1)
 
