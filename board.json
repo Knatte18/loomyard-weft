@@ -159,54 +159,6 @@
       "body": "## Aim\n\nEvery comment, docstring and doc file of the repository follows the writing rules of its skills.\n`repo-rewrite-scribe` holds the table of what is rewritten.\n\n## Operator decision (2026-12-24)\n\nOne run of this project goes at a time on each Claude account, so two in all.\nlym has no limit per project, so the parts wait on each other in two chains, one per account:\n\n- account B: `rewrite-part-1`, then `rewrite-part-4`, `rewrite-part-5` and `rewrite-docs-2`;\n- account A: `rewrite-part-2`, then `rewrite-part-3`, `rewrite-part-7` and `repo-rewrite-scribe`.\n\nThe operator had the last four parts merged into two about equal ones, so parts 6 and 8 no longer exist:\n`rewrite-part-5` holds the paths of parts 5 and 6, and `rewrite-part-7` those of parts 7 and 8.\nThe doc round is split in two the same way. All are released, and each starts by itself when the part before it has landed.\n",
       "created": "2026-12-24T14:56:27Z",
       "revised": "2026-12-24T22:29:03Z"
-    },
-    {
-      "id": 3337,
-      "handle": "T2",
-      "slug": "farm-pair-watch-limit-decisions",
-      "title": "Make the gatecli farm tests faster and fix a race in the shedverbs test",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "touches": [
-        "internal/gatecli",
-        "internal/shedverbs",
-        "lymnet/testkit"
-      ],
-      "isolated": false,
-      "brief": "Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check",
-      "body": "Two changes to tests, both from `docs/research/farm-new-cpu-gate-times.md`.\n\n## Fill the farm tests' toolchain directory in advance\n\n`internal/gatecli` runs for 38 s of a 52 to 54 s lone gate on Septim and so bounds it; in a pair of gates it takes 57 to 61 s, against its budget of 60 s.\nThe report's section \"What `internal/gatecli` waits for\" gives the cause:\nthe farms of one test run share a toolchain directory, and the first of them must fill it before any run starts.\nThe farm tests hold their units of the package's heavy-tree limit meanwhile, so every test behind them waits as well.\n\n- Give the farms of a test run a toolchain directory that is filled before the first farm starts,\n  such as by links to the installed Go, with real files and no stand-in for the toolchain.\n- One test still sends a toolchain to a farm for real, so that path keeps its coverage.\n- Leave the limit of 12 units and the farm's one-second policy reread as they are.\n- Say in the change description what `internal/gatecli` took before and after, from the gate's own test times.\n  The report estimates 7 to 9 s; that is no target to meet.\n\n## Fix a race in `TestUntilStop_EnvelopeCurrency`\n\nThe row `an envelope the run has moved past is retired and a fresh loop spawned` in `internal/shedverbs` failed in one of 28 gates on Septim:\nit found a pid file that should have been gone.\nFrom the code, the loop writes its result first and removes its pid file after that, while the test checks for the file as soon as it has the result.\nConfirm that, then let the test wait until the loop has ended before it looks for the pid file, with no fixed sleep.\nIf the loop itself is wrong, fix the loop.\n",
-      "status": "done",
-      "created": "2026-12-25T11:25:21Z",
-      "revised": "2026-12-25T11:31:07Z",
-      "released": "2026-12-25T11:31:20Z",
-      "profile": "light",
-      "filed_by": "farm-pair-watch-limit"
-    },
-    {
-      "id": 3338,
-      "handle": "U2",
-      "slug": "septim-start-farm",
-      "title": "On Septim: turn the machine on and start the farm",
-      "kind": "note",
-      "labels": [
-        "user",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The landing of farm-pair-watch-limit-decisions waits for the farm, and Septim is off the network",
-      "body": "Septim has been off the tailnet since about 13:00 on 2026-12-25, and only someone at the machine can turn it on.\nThe landing gate of `farm-pair-watch-limit-decisions` needs the farm there and holds the lock on `main` meanwhile.\n\nTurn Septim on, sign in and double-click `Start farm` on the desktop.\nThe landing then goes on by itself.\nClose this note once `lym peer list` on Neve shows `septim` linked.\n",
-      "status": "done",
-      "created": "2026-12-25T15:33:05Z",
-      "revised": "2026-12-25T15:33:05Z",
-      "triage_skip": "triage agent 2026-12-25: a step only the operator can take at Septim (turn it on, sign in, start the farm); a user note never becomes a task"
     }
   ],
   "prime_owner": "neve",
