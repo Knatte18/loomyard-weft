@@ -10199,3 +10199,4 @@
 {"time":"2026-12-25T20:10:44.531160031Z","id":"c00c3a4bcfcea819","machine":"neve","actor":"ly:orch","slug":"auto-button-inherit","kind":"settle","what":"goto Finalize","why":"The hubgeom CPU finding is farm noise; the rise is stated"}
 {"time":"2026-12-25T20:10:44.974095629Z","id":"3dd0963c6b9c0f36","machine":"neve","actor":"ly:RELAY","slug":"auto-button-inherit","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-25T20:10:48.731126584Z","id":"b462ad04c705c815","machine":"neve","actor":"ly:orch","slug":"auto-button-inherit","kind":"settle","what":"resume","why":"Budget finding settled as farm noise"}
+{"time":"2026-12-25T20:10:48.941885944Z","id":"824fc109d1a798a7","machine":"neve","actor":"go-rule","slug":"auto-button-inherit","kind":"settle","what":"driver opened at paused of Finalize: a stop an earlier driver left unrecorded","why":""}
