@@ -1,20 +1,27 @@
-# Decide on run slots, a test race and gatecli time from the gate report
+# Make the gatecli farm tests faster and fix a race in the shedverbs test
 
-`farm-pair-watch-limit-decisions` · Note · feature
+`farm-pair-watch-limit-decisions` · Task · enhancement, gate, testkit · draft
 
-The report `docs/research/farm-new-cpu-gate-times.md` has three findings that ask for a decision.
+Two changes to tests, both from `docs/research/farm-new-cpu-gate-times.md`.
 
-1. **Keep two run slots on Septim?**
-   With the file-watch limit at 512, the watch failures are gone in three pairs at 32 threads.
-   A pair takes 78 s, 28 % less than one gate after the other.
-   One of the six gates still failed, on a test race that has nothing to do with file watches.
-   The report speaks for keeping two slots, and says nothing about a third.
-2. **Fix the race in `TestUntilStop_EnvelopeCurrency`?**
-   The test in `internal/shedverbs` looks for the pid file before the loop has removed it, as read from the code.
-   It failed in one of 28 calls.
-   The proposed fix is to let the test wait until the loop has ended.
-3. **Which change to `internal/gatecli` to make?**
-   The package bounds a lone gate at 38 s. The savings are worked out, not measured, and do not add up:
-   - fill the farms' shared toolchain directory in advance: 7 to 9 s, recommended first;
-   - raise the limit on heavy process trees from 12 to 16 units: up to 7 s, after its peak memory is measured;
-   - let a test set the farm's policy reread below one second: up to 7 s, with a change in `lymnet`.
+## Fill the farm tests' toolchain directory in advance
+
+`internal/gatecli` runs for 38 s of a 52 to 54 s lone gate on Septim and so bounds it; in a pair of gates it takes 57 to 61 s, against its budget of 60 s.
+The report's section "What `internal/gatecli` waits for" gives the cause:
+the farms of one test run share a toolchain directory, and the first of them must fill it before any run starts.
+The farm tests hold their units of the package's heavy-tree limit meanwhile, so every test behind them waits as well.
+
+- Give the farms of a test run a toolchain directory that is filled before the first farm starts,
+  such as by links to the installed Go, with real files and no stand-in for the toolchain.
+- One test still sends a toolchain to a farm for real, so that path keeps its coverage.
+- Leave the limit of 12 units and the farm's one-second policy reread as they are.
+- Say in the change description what `internal/gatecli` took before and after, from the gate's own test times.
+  The report estimates 7 to 9 s; that is no target to meet.
+
+## Fix a race in `TestUntilStop_EnvelopeCurrency`
+
+The row `an envelope the run has moved past is retired and a fresh loop spawned` in `internal/shedverbs` failed in one of 28 gates on Septim:
+it found a pid file that should have been gone.
+From the code, the loop writes its result first and removes its pid file after that, while the test checks for the file as soon as it has the result.
+Confirm that, then let the test wait until the loop has ended before it looks for the pid file, with no fixed sleep.
+If the loop itself is wrong, fix the loop.

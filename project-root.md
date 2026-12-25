@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-25 11:30 UTC; every age below is as of then.
+Rendered 2026-12-25 11:31 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -9,6 +9,12 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
+
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light |  |  |  | 5m<br>0m | gate, testkit |
 
 ## Operator steps (1)
 
@@ -21,9 +27,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>1d | codex, shuttle |
-
-## Features (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on run slots, a test race and gatecli time from the gate report**<br>• Two run slots on Septim, the race in TestUntilStop_EnvelopeCurrency, and which change shortens internal/gatecli | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) |  | 4m<br>4m |  |
