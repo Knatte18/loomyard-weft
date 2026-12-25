@@ -1,6 +1,6 @@
 # Find a Windows farm machine by name on the local network
 
-`wsl-lan-announce` · Task · enhancement, farm · starting · Worktree-Create
+`wsl-lan-announce` · Task · enhancement, farm · starting · Seed-Child
 
 ## Operator decision (2026-12-24)
 
