@@ -2,6 +2,8 @@
 
 `farm-new-cpu-ga-cab072-decisions` · Note · feature, farm, gate
 
+Depends on: [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md)
+
 The report is `docs/research/farm-new-cpu-gate-times.md`.
 At 16 threads a landing gate's `tier2` takes 22 and 35 % less wall time on the new CPU, and 23 % less CPU time.
 
