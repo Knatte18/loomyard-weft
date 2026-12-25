@@ -1,0 +1,17 @@
+{
+  "slug": "farm-explicit-start",
+  "handle": "T1",
+  "title": "Start the farm on Windows only when the operator starts it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b1dd2acffedaf43964abe532fe867ee4fdea9533",
+  "landing_time": "2026-12-25T17:31:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
