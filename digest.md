@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:34:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:34:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## U2 step-farm-new-cpu-gate-45e14ae7
-
-- 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
 
 ## farm-new-cpu-gate-times
 
+- 12-25 10:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:34 settle by ly:RELAY: handed question #11566 on to ly:orch, because the answerer escalated: The question asks to get the farm server on the machine Septim up and to say when `lym gate status` shows it up. That is a step on another machine, which only the operator or someone with a view across runs can take, and the record says to change "no farm setting and nothing on Septim" (decision record, Goal, The report). darn reports that the first warm-up call at 11:31:49 +01:00 was refused with exit 1 (no farm connected to the listener), that no tier ran, that 'lym gate status' at 11:33:44 showed live true and up false, and that it does not fall back to Neve. The cause is to be read on Septim with `lym peer list` (failed or refused release, or a lacking setup script) and `lym farm --probe` (failed start probes). darn also asks whether the refused call counts against the repeats. The record allows "at most 10 calls in all, plus at most 2 repeats for a call that ended with no verdict or ran on another host" (Goal, The runs) and does not say whether a call refused before any tier started counts; darn counts it as no measurement unless told otherwise.
 - 12-25 10:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:34 settle by ly:RELAY: filed the user note step-farm-new-cpu-gate-45e14ae7 for farm-new-cpu-gate-times, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
@@ -22,6 +19,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:28 run-start by ly:DOBBY: started the run's first pass
 - 12-25 10:28 board-write by ly:orch: changed T1 farm-new-cpu-gate-times: released, status draft → none, because The operator asked for this check on 2026-12-25
 - 12-25 10:28 board-write by ly:orch: created T1 farm-new-cpu-gate-times (task), because The operator asked on 2026-12-25 whether the new CPU in Septim gives faster gates
+
+## U2 step-farm-new-cpu-gate-45e14ae7
+
+- 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
 
 ## pattern-code-mismatch
 
@@ -446,8 +447,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-24 11:17 settle by ly:RELAY: relayed ly:orch's answer to question #11282 to ly:rewrite-trial-rest:sampler, because the orch answered the forward of the question
 - 12-24 11:17 settle by ly:orch: decision add: The short round is approved with try 3, because The operator asked for the variant of two Haikus, one that does the work and one that reviews, and on 2026-12-24, asked to approve try 3, told the orch to pass that on. Try 3 is the only try that kept the program names and ended without a false claim.
 - 12-24 11:05 knock-off by ly:DOBBY: knock-off rewrite-trial-rest question-11282: the question #11282 from ly:rewrite-trial-rest:sampler is unanswered for 31 minutes; nothing settled it since its chase fell due at 2026-12-24T10:44:29Z; way forward: reply here with how to settle it
-- 12-24 10:34 settle by ly:RELAY: handed question #11282 on to ly:orch, because the answerer escalated: Only the operator can answer: the sampler asks the operator to approve the short round with try 3 and two changed, untested reviewer prompt lines. The run's board entry says "The operator has not approved the `short` round" and "Run each round as the coordinator text's pilot does: show the operator the diff, and set right what they dislike until they approve the round", and its decision record holds no entry that grants this. The approval also leaves a design choice open (a reviewer per block, which the rewrite instructions do not have today). The diffs to show are short-try0.diff to short-try3.diff in .scratch of the rewrite-trial-rest worktree, with try 3 uncommitted in its tree; the operator works with the sampler in its pane.
-- 12-24 10:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## T1 rewrite-block-reviewer
 
