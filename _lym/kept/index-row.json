@@ -1,0 +1,16 @@
+{
+  "slug": "farm-pair-watch-limit",
+  "handle": "T3",
+  "title": "Run the pair of gates on Septim again and find what holds gatecli up",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5e97eba4824b9ff271541d408051465e1a974f9f",
+  "landing_time": "2026-12-25T11:26:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
