@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:22:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:23:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dotnet-gate-several-projects
+
+- 12-25 20:23 run-start by ly:DOBBY: started the run's first pass
+- 12-25 19:27 board-write by ly:orch: changed T6 dotnet-gate-several-projects: released, status draft → none, because Plain fault from the C# run trial, released under the operator's order to work on alone
+- 12-25 19:27 board-write by ly:orch: created T6 dotnet-gate-several-projects (task), because Fault 2 of the C# run trial; waits because both change internal/gatecli
 
 ## T11 tackler-empty-trace-markers
 
@@ -133,11 +139,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 csharp-run-trial-decisions
 
 - 12-25 19:27 board-write by ly:orch: removed F2 csharp-run-trial-decisions, because Its two faults are the tasks report-subdirectory-anchor and dotnet-gate-several-projects; gate.farm.peers is retired on main, so its third question falls away with the next deploy
-
-## T6 dotnet-gate-several-projects
-
-- 12-25 19:27 board-write by ly:orch: changed T6 dotnet-gate-several-projects: released, status draft → none, because Plain fault from the C# run trial, released under the operator's order to work on alone
-- 12-25 19:27 board-write by ly:orch: created T6 dotnet-gate-several-projects (task), because Fault 2 of the C# run trial; waits because both change internal/gatecli
 
 ## T5 septim-six-gates
 
