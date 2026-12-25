@@ -39,12 +39,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U3 |  | **Join a laptop outside the tailnet to the farm through Neve**<br>• The relay is deployed and never tried on real machines | [`laptop-join-through-neve`](design-laptop-join-through-neve.md) |  | 0m<br>0m | farm |
 
-## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (0)
-
-[`comment-rewrite`](design-comment-rewrite.md) · Age 1d · Owner `neve`
-
-Six comment parts and two doc parts; one run at a time on each account
-
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (3)
 
 [`unattended-nights`](design-unattended-nights.md) · Age 8d · Lane `fast` · Owner `neve`
