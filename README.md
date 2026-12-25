@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 11:35 UTC; every age below is as of then.
+Rendered 2026-12-25 11:36 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,7 +49,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light | Describe | neve | `A [1]` | 20m<br>20m | testkit |
+| T1 | **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light | PR-Review | neve | `A [1]` | 21m<br>21m | testkit |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light | Darn-Write | neve | `A [1]` | 9m<br>4m | gate, testkit |
+| T2 | **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light | Darn-Write | neve | `A [1]` | 10m<br>4m | gate, testkit |
 
 ### Operator steps (1)
 
