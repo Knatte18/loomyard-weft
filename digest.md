@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:52:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:52:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U3 laptop-join-through-neve
@@ -396,6 +396,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 17:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `laptop-join-through-neve`; notes waiting: none; notes gone: none; tasks released: none, because laptop-join-through-neve (U3) is a user note, which is never a task and needs the operator at a terminal, so I set its triage_skip and made no task.
 - 12-25 17:52 settle by ly:AUTONOMY: started the triage agent ly:triage over laptop-join-through-neve, because the note-to-task row gives the module the line's notes
 - 12-25 17:52 board-write by ly:orch: changed T2 farm-gaming-mode: depends_on; removed T1 farm-explicit-start
 - 12-25 17:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hub-view-walkthrough`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note, hub-view-walkthrough (U2), is typed user, which the entry types never make a task, so I set a triage_skip on it and made no task.
