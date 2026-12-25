@@ -1,6 +1,6 @@
 # Check the doc claims the code contradicts, and correct the docs
 
-`docs-claims-check` · Task · enhancement, docs
+`docs-claims-check` · Task · enhancement, docs · starting · Worktree-Create
 
 Depends on: [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md)
 
