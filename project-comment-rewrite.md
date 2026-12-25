@@ -3,7 +3,7 @@
 Rendered 2026-12-25 10:56 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`comment-rewrite`](design-comment-rewrite.md) · Age 19h · Owner `neve`
+[`comment-rewrite`](design-comment-rewrite.md) · Age 20h · Owner `neve`
 
 Six comment parts and two doc parts; one run at a time on each account
 

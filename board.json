@@ -188,25 +188,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 3332,
-      "handle": "U2",
-      "slug": "step-farm-new-cpu-gate-45e14ae7",
-      "title": "Operator step for farm-new-cpu-gate-times, asked in question #11566",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:farm-new-cpu-gate-times:darn` of run `farm-new-cpu-gate-times` asked, in its question #11566, for a step only the operator can take.\n\nThe step: `On Septim: lym peer list and lym farm --probe, fix what they name so that Septim's farm server connects, then tell ly:farm-new-cpu-gate-times:darn when lym gate status shows the farm up.`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-farm-new-cpu-gate-45e14ae7\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-25T10:34:29Z",
-      "revised": "2026-12-25T10:34:29Z",
-      "triage_skip": "triage agent 2026-12-25: a step only the operator can take on Septim, and a user note is never a task"
-    },
-    {
       "id": 3333,
       "handle": "F1",
       "slug": "farm-new-cpu-ga-cab072-decisions",
