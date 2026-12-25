@@ -1,6 +1,6 @@
 # Rename the autonomy levels to off and on in code and config, with full auto for on while away
 
-`auto-mode-names` · Task · enhancement, heddle, orch · running · Drift-Baseline
+`auto-mode-names` · Task · enhancement, heddle, orch · running · Drift-Await
 
 ## Aim
 
