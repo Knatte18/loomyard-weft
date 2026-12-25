@@ -23,17 +23,17 @@ More entries are expected.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Study what goal-driven agent work needs, and what lym lacks for it**<br>• What it takes to run agents by themselves to a goal, what lym has and what is missing | [`goal-driven-research`](design-goal-driven-research.md) | darn · research |  | 1 |  | 0m<br>0m | orch, workspaces |
+| T7 | **Study what goal-driven agent work needs, and what lym lacks for it**<br>• What it takes to run agents by themselves to a goal, what lym has and what is missing | [`goal-driven-research`](design-goal-driven-research.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | orch, workspaces |
 
 ## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid |  |  |  | 2m<br>0m | reed, workspaces |
+| T2 | `draft` **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid |  |  |  | 3m<br>0m | reed, workspaces |
 
 ## Features (1)
 
