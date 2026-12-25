@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 1d<br>16m | farm |
+| T4 | **Find a Windows farm machine by name on the local network**<br>• A machine that runs lym in WSL neither announces itself nor hears others, so a join there needs an address | [`wsl-lan-announce`](design-wsl-lan-announce.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1d<br>16m | farm |
 
 ### Operator steps (1)
 
@@ -61,7 +61,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (1)
 
-[`csharp-runs`](design-csharp-runs.md) · Age 46m · Owner `neve`
+[`csharp-runs`](design-csharp-runs.md) · Age 47m · Owner `neve`
 
 Real tasks in the sandbox hub cs, then a fix for each fault they show
 
