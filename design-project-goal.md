@@ -2,6 +2,8 @@
 
 `project-goal` · Task · feature, orch, workspaces, board · draft
 
+Depends on: [`auto-button-inherit`](design-auto-button-inherit.md)
+
 ## Operator decision (2026-12-25)
 
 This stays a draft until the operator says it starts.
