@@ -1,0 +1,17 @@
+{
+  "slug": "farm-gaming-mode",
+  "handle": "T2",
+  "title": "Give a farm machine a gaming mode with its own list of programs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "357105926c9b12c9d4c5fa4f38816cca4077a731",
+  "landing_time": "2026-12-25T18:07:22Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
