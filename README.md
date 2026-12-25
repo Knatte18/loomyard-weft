@@ -56,7 +56,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) | T7 |  | 16m<br>8m |  |
-| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  |  | 0m<br>0m | orch, workspaces |
+| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• Eight decisions the study asks for, and four findings that change the design | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) | T7 |  | 0m<br>0m | orch, workspaces |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
 
@@ -80,7 +80,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (1)
 
-[`csharp-runs`](design-csharp-runs.md) · Age 57m · Owner `neve`
+[`csharp-runs`](design-csharp-runs.md) · Age 58m · Owner `neve`
 
 Real tasks in the sandbox hub cs, then a fix for each fault they show
 
