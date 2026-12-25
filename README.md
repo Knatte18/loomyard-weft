@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 10:27 UTC; every age below is as of then.
+Rendered 2026-12-25 10:28 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,11 +39,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Six comment parts and two doc parts; one run at a time on each account
 
-## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (0)
+## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (1)
 
 `unattended-nights` · Age 8d · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Measure the gate times on Septim with its new CPU**<br>• Compare landing gates on the 9950X3D with the recorded ones on the 9800X3D, same trees | [`farm-new-cpu-gate-times`](design-farm-new-cpu-gate-times.md) | darn · research |  |  |  | 0m<br>0m | farm, gate |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
