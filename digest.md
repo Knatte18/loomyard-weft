@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:30:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:31:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-new-cpu-gate-times
 
+- 12-25 10:31 settle by ly:RELAY: batched the held-turn notice #11559 of ly:farm-new-cpu-gate-times:darn, because an answerer works on its question #11558
 - 12-25 10:30 settle by ly:RELAY: started an answerer for question #11558 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 10:28 run-start by ly:DOBBY: started the run's first pass
 - 12-25 10:28 board-write by ly:orch: changed T1 farm-new-cpu-gate-times: released, status draft → none, because The operator asked for this check on 2026-12-25
