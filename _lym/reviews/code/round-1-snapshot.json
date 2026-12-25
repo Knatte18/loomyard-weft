@@ -7,5 +7,11 @@
       "title": "One repeat of the after call for gatecli",
       "digest": "634f704b7434dfe3485e071249fea22c429f920dc3cf4db8cefe76223cf998b2"
     }
-  ]
+  ],
+  "decisions_routed": true,
+  "fixer_rerun": {
+    "review_digest": "dd4cdc0d44de4cae45aee6ab44749fb15b4a96a20002d8577424ff64c085ebeb",
+    "reason": "the round halted: its gate stopped on a failure that no fix or review round mends: The verify command's run got no verdict from the farm, for the farm's own state, so no test judged the code: gate test got no verdict from the farm: tier1 (not run). No change to the code mends it, so the run stops here; resuming it runs the gate again, and the farm has to take runs before that run, which `lym gate status` shows; full log: /home/knatte/Code/loomyard-LYMHUB/farm-pair-watch-limit-decisions/.lym/verify/verify-3.log",
+    "report": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-watch-limit-decisions/_lym/reviews/code/round-1-fixer-report-20261225T114703Z.md"
+  }
 }

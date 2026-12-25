@@ -1,12 +1,12 @@
 {
   "current_producer": "Code-Burler-Fix",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "Code-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The verify command's run got no verdict from the farm, for the farm's own state, so no test judged the code: gate test got no verdict from the farm: tier1 (not run). No change to the code mends it, so the run stops here; resuming it runs the gate again, and the farm has to take runs before that run, which `lym gate status` shows; full log: /home/knatte/Code/loomyard-LYMHUB/farm-pair-watch-limit-decisions/.lym/verify/verify-3.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again",
   "pause_requested": false,
   "activity": {
     "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
-    "wait": ""
+    "last": "Code-Burler-Fix → stuck",
+    "wait": "Code-Burler-Fix round 1's gate stopped on a failure that no fix or review round mends: The verify command's run got no verdict from the farm, for the farm's own state, so no test judged the code: gate test got no verdict from the farm: tier1 (not run). No change to the code mends it, so the run stops here; resuming it runs the gate again, and the farm has to take runs before that run, which `lym gate status` shows; full log: /home/knatte/Code/loomyard-LYMHUB/farm-pair-watch-limit-decisions/.lym/verify/verify-3.log; the accepted review is kept, so a resume with \"lym loom resume\" once that is settled runs the fixer again over the same review, and its gate runs again"
   },
   "history": [
     {
@@ -122,6 +122,29 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-watch-limit-decisions/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-25T11:47:03Z",
+      "started_at": "2026-12-25T11:44:57Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-25T11:46:53.692225594Z",
+          "end": "2026-12-25T11:46:53.706127143Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-25T11:46:53.751718816Z",
+          "end": "2026-12-25T11:47:03.425211564Z"
+        }
+      ],
+      "budget_exempt": true
     }
   ],
   "product": {
