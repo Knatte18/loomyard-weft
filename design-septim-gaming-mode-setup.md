@@ -18,4 +18,11 @@ None of it is in use before these steps.
 7. Start a listed game. The farm window should name it, and the farm should keep to CPUs 16-31.
    Stop the game, and the farm should have every CPU back.
 
-The orch can check steps 3 to 7 from Neve while the admin link is open.
+8. Check the local network part, whose Windows scripts have never been run:
+   `lym peer list` in Ubuntu on Septim should show the other lym machines on the same network.
+   Then stop Ubuntu with `wsl --terminate Ubuntu` while no gate runs there, with the farm turned off,
+   and see after some minutes that `wsl --list --running` still does not list it.
+9. When a laptop is on the same network, run `lym peer join henri@septim` there with no tailnet or relay, while the farm window is open.
+   It should link by name.
+
+The orch can check steps 3 to 8 from Neve while the admin link is open.
