@@ -1,6 +1,6 @@
 # Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit
 
-`farm-gate-unrestored-local` · Task · bug, gate, farm, dotnet, process · starting · Seed-Child
+`farm-gate-unrestored-local` · Task · bug, gate, farm, dotnet, process · starting · Open-Window
 
 Four faults in how `lym gate test` runs a .NET hub, from the C# farm trial (`docs/research/csharp-farm-trial.md`).
 
