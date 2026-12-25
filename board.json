@@ -379,6 +379,26 @@
       "body": "Imported from [issue #549](https://github.com/Knatte18/loomyard/issues/549).\n\nWhile no farm was connected to the farm listener, the `darn-write` verify gate of `Darn-Write` counted the placement failure as a failed verify attempt.\nIt re-prompted, ran a cold fixer that had nothing to fix, and used all three attempts within minutes.\n\nThe verify output:\n\n\u003e gate test: tier0 waits for a listed peer that can take it: a start of the farm's server over SSH began at \u003ctime\u003e, and no farm has dialled since: a farm is expected to dial the listener soon\n\u003e gate test: the call's host is farm, and no listed peer can take tier0: the peer \u003cpeer\u003e: no farm is connected to the farm listener\n\nThe fixer's reply:\n\n\u003e Nothing fixed: the report lists no code, test or lint failure, and I changed and committed no file.\n\nThe gate then logged `loomshed: verify gate failed` with `attempt=3 exitCode=1 runnerCrash=false memoryPressure=false`.\n\nThis is abnormal because an infrastructure fault is no finding about the change:\nno fixer can mend it, and it spends the gate's attempt budget.\n\nThe same output also says `tier0 is covered by tier1 and not run separately` and `tier1 is carried, so it ran no test`, yet the call fails on placing `tier0`.\nIf the part that needs a host is the vet or guard run of `tier0`, the message should say so;\nif nothing of `tier0` is left to run, the call should need no peer.\n\nWhat to do: classify \"no listed peer can take the tier\" as an infrastructure fault that spends no gate attempt and starts no fixer,\nand wait for or retry the farm while its start is still in progress.\n\nProvenance: heddle-launch-la-followup-a3d1c9/loom-halt-2.md\n",
       "created": "2026-12-25T18:22:35Z",
       "revised": "2026-12-25T18:22:35Z"
+    },
+    {
+      "id": 3347,
+      "handle": "B4",
+      "slug": "sleep-seconds-noise-fails-gate",
+      "title": "Gate fails a package on sampled sleep seconds that vary run to run on the same tree",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [
+        548
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #548](https://github.com/Knatte18/loomyard/issues/548).\n\nThe gate failed a package on its sampled sleep seconds although every test passed, and the same tree measures on both sides of the allowance.\n\nFrom the friction note:\n\n\u003e The gate failed on `internal/pairteardown` for 4 sampled sleep seconds against 3 allowed, with all tests passing.\n\u003e The same tree later measured 2 and 0 as well as 4, so the figure sits on the allowance and varies between runs.\n\u003e I raised the package's cost baseline to get past it, which I now think was a reaction to sampling noise more than to a real rise.\n\nThis is abnormal because a verdict on an unchanged tree depends on sampling noise,\nand the way past it, `lym gate baseline raise`, records a rise that may not exist and loosens the budget for later changes.\n\nWhat to do: make the sleep-seconds finding tolerate the sampling spread,\nfor example with a wider allowance near small baselines, or by failing only when repeated measurements all exceed it.\n\nProvenance: cut-teardown-tests/burler-code-r1.md\n",
+      "created": "2026-12-25T18:22:40Z",
+      "revised": "2026-12-25T18:22:40Z"
     }
   ],
   "prime_owner": "neve",
