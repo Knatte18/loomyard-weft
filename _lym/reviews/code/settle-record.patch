@@ -1,0 +1,1072 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index ad2f3ba1a..16bfbab77 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -319,7 +319,7 @@ and leaves the rest of the report as it was.
+ ## languages — hubs of a language
+ 
+ - [csharp-run-trial](csharp-run-trial.md) — five real C# tasks on the sandbox hub `cs` from start to landing: time, cost and gate calls per run, and the faults they showed.
+-  Outcome: open; every run landed with no stop, and nothing has yet acted on the blind reports of a hub anchored in a subdirectory or the failing gate call over two .NET test projects.
++  Outcome: every report over landed runs now reads the runs of a hub anchored in a subdirectory; the failing gate call over two .NET test projects is still open.
+ - [typescript-hub-trial](typescript-hub-trial.md) — a darn task on a new TypeScript hub: what its gate, test reach, landing and farm did, and one note per gap.
+   Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on, since a new hub's clone now marks every config reinterpretation without applying it; the `hub-language-setup-by-hand` finding was acted on, since `lym config preset typescript` writes the guide's scoper, build step, tier, inert paths, refused raw runs and lens set into the hub's config; the `trial-writer-cannot-wire-hub` finding was acted on, since filing a task whose body asks its run to clone a hub, write hub-wide config or file tasks on another hub now warns that those steps are taken before the run; the `ts-farm-node-toolchain` finding was acted on (`ts-farm-node-toolchain`), since the hub was paired and its vitest tier passed on the farm with fnm's Node, with no change to lym; the `ts-language-skills-missing` finding was acted on, since the scribe plugin now ships TypeScript comment, testing and build skills and `lym config preset typescript` names them in `language.skills`; the other findings wait on their own notes.
+ 
+diff --git a/docs/research/csharp-run-trial.md b/docs/research/csharp-run-trial.md
+index 9bb407760..b43704f98 100644
+--- a/docs/research/csharp-run-trial.md
++++ b/docs/research/csharp-run-trial.md
+@@ -4,9 +4,10 @@
+ date: 2026-12-25
+ commit: 357105926
+ by: csharp-run-trial, darn writer on claude-sonnet-5-6
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  every report over landed runs now reads the runs of a hub anchored in a subdirectory;
++  the failing gate call over two .NET test projects is still open.
+ ```
+ 
+ No run stopped.
+diff --git a/internal/battencli/readoptstop.go b/internal/battencli/readoptstop.go
+index 773e6de46..95d55dade 100644
+--- a/internal/battencli/readoptstop.go
++++ b/internal/battencli/readoptstop.go
+@@ -37,7 +37,7 @@ func readoptPermanent(err error) bool {
+ 		errors.As(err, &taken)
+ }
+ 
+-// childStatusRel returns the tree-relative path of the child run's status file under the slug's run directory.
++// childStatusRel returns the anchor-relative path of the child run's status file under the slug's run directory.
+ func childStatusRel(slug string) (string, error) {
+ 	_, statusRel, err := shedrun.TreeRunFileRels(slug)
+ 	return statusRel, err
+diff --git a/internal/fabricengine/anchoredrecords.go b/internal/fabricengine/anchoredrecords.go
+new file mode 100644
+index 000000000..39ef7b151
+--- /dev/null
++++ b/internal/fabricengine/anchoredrecords.go
+@@ -0,0 +1,158 @@
++// anchoredrecords.go holds AnchoredRecords, the read-only reader of the records repository by anchor-relative path.
++// It reads files, directories and history at any revision, and writes nothing.
++
++package fabricengine
++
++import (
++	"fmt"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// AnchoredRecords reads the records repository at a revision, by slash paths relative to that revision's anchor.
++// A revision's anchor is the one its tree records.
++// A tree that records none is read under the hub's anchor, or at its root when only the root holds a records directory.
++// Every revision is a full commit SHA.
++// It is not safe for concurrent use.
++type AnchoredRecords struct {
++	repo        *gitrepo.Repo
++	recordsRoot string
++	hubAnchor   string
++	// anchors holds the anchor of each revision read so far.
++	anchors map[string]string
++}
++
++// NewAnchoredRecords returns a reader of the records repository at recordsRoot.
++// hubAnchor is the anchor of the hub's prime worktree, "." for the repository root.
++func NewAnchoredRecords(recordsRoot, hubAnchor string) *AnchoredRecords {
++	return &AnchoredRecords{
++		repo:        newSnapshotReader("", nil).repo(recordsRoot),
++		recordsRoot: recordsRoot,
++		hubAnchor:   hubAnchor,
++		anchors:     map[string]string{},
++	}
++}
++
++// repoPath returns the repository-relative slash path of the anchor-relative relPath at rev.
++func (r *AnchoredRecords) repoPath(rev, relPath string) (string, error) {
++	anchor, known := r.anchors[rev]
++	if !known {
++		marker, found, err := committedMarker(r.repo, r.recordsRoot, rev)
++		if err != nil {
++			return "", err
++		}
++		if found && !fabriccore.BlankMarker(marker) {
++			if anchor, err = lymcwd.ValidateAnchorRel(marker); err != nil {
++				return "", fmt.Errorf("the committed %s at %s in %s is unusable: %w", lymcwd.AnchorFileName, rev, r.recordsRoot, err)
++			}
++		} else if anchor, err = r.unmarkedAnchor(rev); err != nil {
++			return "", err
++		}
++		r.anchors[rev] = anchor
++	}
++	return fabriccore.AnchorJoin(filepath.ToSlash(anchor), relPath), nil
++}
++
++// unmarkedAnchor returns the anchor of a revision that records none.
++// It is "." when its tree holds a records directory at the root and none under the hub's anchor.
++// Every other revision gets the hub's anchor.
++func (r *AnchoredRecords) unmarkedAnchor(rev string) (string, error) {
++	if r.hubAnchor == "." {
++		return r.hubAnchor, nil
++	}
++	underHubAnchor, err := r.repo.SubdirsAtRevision(rev, filepath.ToSlash(r.hubAnchor))
++	if err != nil {
++		return "", err
++	}
++	if slices.Contains(underHubAnchor, lymdirs.LymDirName) {
++		return r.hubAnchor, nil
++	}
++	atRoot, err := r.repo.SubdirsAtRevision(rev, "")
++	if err != nil {
++		return "", err
++	}
++	if slices.Contains(atRoot, lymdirs.LymDirName) {
++		return ".", nil
++	}
++	return r.hubAnchor, nil
++}
++
++// FileAtRevision returns the contents of relPath at rev.
++// A path rev does not hold gives an error wrapping gitrepo.ErrPathNotAtRevision.
++func (r *AnchoredRecords) FileAtRevision(rev, relPath string) ([]byte, error) {
++	repoPath, err := r.repoPath(rev, relPath)
++	if err != nil {
++		return nil, err
++	}
++	return r.repo.FileAtRevision(rev, repoPath)
++}
++
++// FilesInDirAtRevision returns the sorted names of the regular files directly in dir at rev, none for an absent dir.
++func (r *AnchoredRecords) FilesInDirAtRevision(rev, dir string) ([]string, error) {
++	repoDir, err := r.repoPath(rev, dir)
++	if err != nil {
++		return nil, err
++	}
++	return r.repo.FilesInDirAtRevision(rev, repoDir)
++}
++
++// FilesUnderDirAtRevision returns the sorted regular files in dir's whole subtree at rev, none for an absent dir.
++// Each is a slash path relative to dir.
++func (r *AnchoredRecords) FilesUnderDirAtRevision(rev, dir string) ([]string, error) {
++	repoDir, err := r.repoPath(rev, dir)
++	if err != nil {
++		return nil, err
++	}
++	return r.repo.FilesUnderDirAtRevision(rev, repoDir)
++}
++
++// SubdirsAtRevision returns the sorted names of the directories directly in dir at rev, none for an absent dir.
++func (r *AnchoredRecords) SubdirsAtRevision(rev, dir string) ([]string, error) {
++	repoDir, err := r.repoPath(rev, dir)
++	if err != nil {
++		return nil, err
++	}
++	return r.repo.SubdirsAtRevision(rev, repoDir)
++}
++
++// TreeEntriesUnderDirAtRevision returns every non-directory entry in dir's whole subtree at rev, sorted by path.
++// Each entry's path is relative to dir, and an absent dir gives none.
++func (r *AnchoredRecords) TreeEntriesUnderDirAtRevision(rev, dir string) ([]gitrepo.TreeEntry, error) {
++	repoDir, err := r.repoPath(rev, dir)
++	if err != nil {
++		return nil, err
++	}
++	return r.repo.TreeEntriesUnderDirAtRevision(rev, repoDir)
++}
++
++// Log returns the commits reachable from tip that q keeps, newest first.
++// The query's path prefix and each commit's changed paths are relative to the anchor of tip,
++// so a prefix finds no commit made under another anchor.
++func (r *AnchoredRecords) Log(tip string, q gitrepo.LogQuery) ([]gitrepo.LogCommit, error) {
++	if q.PathPrefix == "" {
++		return r.repo.Log(tip, q)
++	}
++	anchored := q.PathPrefix
++	repoPrefix, err := r.repoPath(tip, anchored)
++	if err != nil {
++		return nil, err
++	}
++	q.PathPrefix = repoPrefix
++	commits, err := r.repo.Log(tip, q)
++	if err != nil {
++		return nil, err
++	}
++	anchorPrefix := strings.TrimSuffix(repoPrefix, anchored)
++	for _, commit := range commits {
++		for i, changed := range commit.Paths {
++			commit.Paths[i] = strings.TrimPrefix(changed, anchorPrefix)
++		}
++	}
++	return commits, nil
++}
+diff --git a/internal/fabricengine/requiredseams.go b/internal/fabricengine/requiredseams.go
+index aa663f424..7f514801d 100644
+--- a/internal/fabricengine/requiredseams.go
++++ b/internal/fabricengine/requiredseams.go
+@@ -19,7 +19,7 @@ type RunRecordPaths struct {
+ 	Reserved func(runID string) bool
+ 	// StatusFile returns the path of one run's status record in the prime worktree.
+ 	StatusFile func(prime *lymcwd.Location, runID string) string
+-	// TreeStatusRel returns the slash-separated path of one run's status record in a records tree.
++	// TreeStatusRel returns the slash-separated path of one run's status record, relative to a records tree's anchor.
+ 	TreeStatusRel func(runID string) (string, error)
+ 	// RunsRootRel returns the path of the directory every run's records sit under, relative to an anchor.
+ 	RunsRootRel func() string
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index 88cc88a8a..3ed4608c6 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -147,12 +147,12 @@ func readSlugFixers(location *lymcwd.Location, slugs []string, since time.Time)
+ 	if err != nil {
+ 		return fixerSection{}, fmt.Errorf("list the archive tags of %s: %w", root, err)
+ 	}
+-	repo := gitrepo.New(root)
+-	branches, err := repo.BranchRefs()
++	branches, err := gitrepo.New(root).BranchRefs()
+ 	if err != nil {
+ 		return fixerSection{}, fmt.Errorf("list the branches of %s: %w", root, err)
+ 	}
+-	tallies, findings, err := reportengine.ComputeSlugFixers(repo, tags, branches, slugs, since)
++	records := fabricengine.NewAnchoredRecords(root, location.AnchorRel)
++	tallies, findings, err := reportengine.ComputeSlugFixers(records, tags, branches, slugs, since)
+ 	if err != nil {
+ 		return fixerSection{}, err
+ 	}
+diff --git a/internal/reportcli/cli.go b/internal/reportcli/cli.go
+index ae1f2c8c1..cdeb26989 100644
+--- a/internal/reportcli/cli.go
++++ b/internal/reportcli/cli.go
+@@ -197,7 +197,7 @@ func parseOptions(since string, freshDays int, format string, now time.Time) (re
+ 	return options, nil
+ }
+ 
+-// PrimeGeometry resolves the checkouts and branches a report reads from the prime worktree's location.
++// PrimeGeometry resolves the checkouts, branches and anchor a report reads from the prime worktree's location.
+ func PrimeGeometry(location *lymcwd.Location) (reportengine.Geometry, error) {
+ 	codeRepo := location.WorktreePath()
+ 	parentBranch, err := gitrepo.New(codeRepo).CurrentBranch()
+@@ -216,6 +216,7 @@ func PrimeGeometry(location *lymcwd.Location) (reportengine.Geometry, error) {
+ 	return reportengine.Geometry{
+ 		CodeRepo:      codeRepo,
+ 		RecordsRepo:   recordsRepo,
++		RecordsAnchor: location.AnchorRel,
+ 		BoardRepo:     boltRepo,
+ 		ParentBranch:  parentBranch,
+ 		RecordsBranch: fabriclayout.RecordsBranchName(parentBranch),
+diff --git a/internal/reportcli/convergence_integration_test.go b/internal/reportcli/convergence_integration_test.go
+index 089fc8cdd..ada8209b5 100644
+--- a/internal/reportcli/convergence_integration_test.go
++++ b/internal/reportcli/convergence_integration_test.go
+@@ -1,6 +1,7 @@
+-// convergence_integration_test.go covers `lym report convergence` and `lym report timing` on a fixture hub.
++// convergence_integration_test.go covers the convergence, timing, cost and landed reports.
++// Its fixture hub is anchored in a subdirectory.
+ // It covers the prime-only refusals and the empty report before any tag.
+-// It also covers the report of one finished run, seeded the way a landing leaves it.
++// It also covers each report of one finished run, seeded the way a landing leaves it.
+ 
+ package reportcli
+ 
+@@ -57,8 +58,10 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "backend", Pairs: []string{hubforge.TemplatePairSlug}})
+ 	slug := hubforge.TemplatePairSlug
++	prime := h.Location.AnchorPath()
++	pair := filepath.Join(h.PairCodeWorktree(slug), h.Anchor)
+ 
+ 	// The seeded run's stamps lie an hour apart and end an hour before the test starts.
+ 	// They fall inside the timing verb's default window.
+@@ -87,13 +90,13 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 	}
+ 	envelope.RequireErr(t, out, "prime")
+ 
+-	out, code = run(h.PairCodeWorktree(slug))
++	out, code = run(pair)
+ 	if code != 1 {
+ 		t.Errorf("from the pair's worktree: exit %d, output %s; want a refusal with exit 1", code, out)
+ 	}
+ 	envelope.RequireErr(t, out, primeName)
+ 
+-	out, code = run(h.PrimeWorktree())
++	out, code = run(prime)
+ 	empty := envelope.RequireOK(t, out)
+ 	if runs, _ := empty.Raw["runs"].([]any); code != 0 || len(runs) != 0 {
+ 		t.Fatalf("from the prime before any tag: exit %d, runs %v; want exit 0 and no runs", code, empty.Raw["runs"])
+@@ -127,7 +130,7 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 	gitkit.Git(t, pairCode, "commit", "-m", "fix: repair the thing")
+ 	taskCommit := gitkit.Git(t, pairCode, "rev-parse", "HEAD")
+ 
+-	pairLocation, err := lymcwd.Resolve(pairCode)
++	pairLocation, err := lymcwd.Resolve(pair)
+ 	if err != nil {
+ 		t.Fatalf("resolve the pair: %v", err)
+ 	}
+@@ -135,12 +138,16 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 	writeFile(t, shedrun.SeedFile(pairLocation, slug), fmt.Sprintf(`{"recipe":%q,"driver":"go","started_at":%q}`, shedrun.RecipeTapestry, stamp(0)))
+ 	writeFile(t, shedrun.StatusFile(pairLocation, slug), marshalStatus(t, loomStatus))
+ 	writeFile(t, loomengine.DiscussionDecisionRecord(pairLocation), "# Decision record\n\n## Decisions\n\n### Added after Discussion (alice): a call with no date\n")
++	usageDir := shedrun.UsageDir(pairLocation)
++	writeFile(t, filepath.Join(usageDir, "run.json"), fmt.Sprintf(`{"recipe":%q,"profile":"light","stored_record":false}`, shedrun.RecipeTapestry))
++	writeFile(t, filepath.Join(usageDir, "landed.json"), `{"lines_added":1,"lines_deleted":0,"files_changed":1}`)
++	writeFile(t, filepath.Join(usageDir, "session-a.json"), fmt.Sprintf(`{"session_id":"a","row":"r","role":"x","cost_usd":2,"started":%q,"ended":%q}`, stamp(0), stamp(1)))
+ 	fabric, err := fabricengine.Open(pairLocation)
+ 	if err != nil {
+ 		t.Fatalf("open the pair's fabric: %v", err)
+ 	}
+-	finished := []string{shedrun.SeedRel(pairLocation, slug), shedrun.StatusRel(pairLocation, slug), loomengine.DiscussionDecisionRecordRel()}
+-	if _, err := fabric.Commit(finished, "records: the finished run", nil, fabricengine.SyncOptions{SkipPush: true}); err != nil {
++	finished := []string{shedrun.SeedRel(pairLocation, slug), shedrun.StatusRel(pairLocation, slug), loomengine.DiscussionDecisionRecordRel(), shedrun.UsageDirRel()}
++	if _, err := fabric.Commit(fabriclayout.ScopedPathspec(h.Anchor, finished), "records: the finished run", nil, fabricengine.SyncOptions{SkipPush: true}); err != nil {
+ 		t.Fatalf("commit the finished run: %v", err)
+ 	}
+ 
+@@ -150,7 +157,7 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 	gitkit.Git(t, h.PrimeWorktree(), "merge", "--ff-only", taskCommit)
+ 
+ 	before := time.Now().UTC()
+-	out, code = run(h.PrimeWorktree(), "--fresh-days", "1")
++	out, code = run(prime, "--fresh-days", "1")
+ 	after := time.Now().UTC()
+ 	report := envelope.RequireOK(t, out)
+ 	if code != 0 {
+@@ -196,7 +203,7 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 		t.Errorf("findings = %v; want exactly one, naming the decision record", findings)
+ 	}
+ 
+-	out, code = run(h.PrimeWorktree(), "--fresh-days", "1", "--format", "markdown")
++	out, code = run(prime, "--fresh-days", "1", "--format", "markdown")
+ 	if code != 0 {
+ 		t.Fatalf("markdown report: exit %d, output %s", code, out)
+ 	}
+@@ -206,7 +213,7 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 		}
+ 	}
+ 
+-	out, code = runVerb("timing", h.PairCodeWorktree(slug))
++	out, code = runVerb("timing", pair)
+ 	if code != 1 {
+ 		t.Errorf("timing from the pair's worktree: exit %d, output %s; want a refusal with exit 1", code, out)
+ 	}
+@@ -214,7 +221,7 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 	envelope.RequireErr(t, out, "lym report timing")
+ 
+ 	// A resumed hub pause stands in for sleep when the machine's journal cannot be read here.
+-	primeLocation, err := lymcwd.Resolve(h.PrimeWorktree())
++	primeLocation, err := lymcwd.Resolve(prime)
+ 	if err != nil {
+ 		t.Fatalf("resolve the prime: %v", err)
+ 	}
+@@ -225,7 +232,7 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 	writeFile(t, pause.RecordPath, fmt.Sprintf(`{"resumed":[{"scope":"hub","paused_at":%q,"resumed_at":%q}]}`,
+ 		testStart.Add(-2*time.Hour).Format(time.RFC3339), testStart.Add(-time.Hour).Format(time.RFC3339)))
+ 
+-	out, code = runVerb("timing", h.PrimeWorktree())
++	out, code = runVerb("timing", prime)
+ 	timing := envelope.RequireOK(t, out)
+ 	if code != 0 {
+ 		t.Fatalf("timing from the prime: exit %d, output %s", code, out)
+@@ -254,7 +261,7 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 		}
+ 	}
+ 
+-	out, code = runVerb("timing", h.PrimeWorktree(), "--since", "2999-01-01")
++	out, code = runVerb("timing", prime, "--since", "2999-01-01")
+ 	future := envelope.RequireOK(t, out)
+ 	futureRuns, _ := future.Raw["runs"].([]any)
+ 	futureBuckets, _ := future.Raw["buckets"].([]any)
+@@ -262,7 +269,7 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 		t.Errorf("timing --since 2999-01-01: exit %d, runs %v, buckets %v; want exit 0 and neither", code, future.Raw["runs"], future.Raw["buckets"])
+ 	}
+ 
+-	out, code = runVerb("timing", h.PrimeWorktree(), "--format", "markdown")
++	out, code = runVerb("timing", prime, "--format", "markdown")
+ 	if code != 0 {
+ 		t.Fatalf("timing markdown: exit %d, output %s", code, out)
+ 	}
+@@ -271,4 +278,25 @@ func TestReportVerbs_RefuseOutsideThePrimeThenReportTheSeededRun(t *testing.T) {
+ 			t.Errorf("timing markdown lacks the heading %q:\n%s", heading, out)
+ 		}
+ 	}
++
++	out, code = runVerb("cost", prime)
++	cost := envelope.RequireOK(t, out)
++	cells, _ := cost.Raw["cells"].([]any)
++	costFindings, _ := cost.Raw["findings"].([]any)
++	if code != 0 || len(cells) != 1 || len(costFindings) != 0 {
++		t.Fatalf("cost: exit %d, cells %v, findings %v; want exit 0, one cell and no finding", code, cost.Raw["cells"], cost.Raw["findings"])
++	}
++	if cell, _ := cells[0].(map[string]any); cell["recipe"] != shedrun.RecipeTapestry || cell["runs"] != 1.0 {
++		t.Errorf("cost cell = %v; want the one %s run", cells[0], shedrun.RecipeTapestry)
++	}
++
++	out, code = runVerb("landed", prime, "--slug", slug)
++	listing := envelope.RequireOK(t, out)
++	landedRuns, _ := listing.Raw["runs"].([]any)
++	if code != 0 || len(landedRuns) != 1 {
++		t.Fatalf("landed: exit %d, runs %v; want exit 0 and the one seeded run", code, listing.Raw["runs"])
++	}
++	if listed, _ := landedRuns[0].(map[string]any); listed["state"] != landedStateDerived || listed["landing_commit"] != taskCommit {
++		t.Errorf("landed run = %v; want state %q and landing commit %s", listed, landedStateDerived, taskCommit)
++	}
+ }
+diff --git a/internal/reportcli/landed.go b/internal/reportcli/landed.go
+index dd1b91d4a..d4bee855f 100644
+--- a/internal/reportcli/landed.go
++++ b/internal/reportcli/landed.go
+@@ -9,7 +9,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+-	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/reportengine"
+@@ -149,7 +149,8 @@ Example:
+ 			if err != nil {
+ 				return fail(err)
+ 			}
+-			result, err := reportengine.ExtractLanded(gitrepo.New(geometry.RecordsRepo), chosen[0], extract, cwd)
++			tree := fabricengine.NewAnchoredRecords(geometry.RecordsRepo, geometry.RecordsAnchor)
++			result, err := reportengine.ExtractLanded(tree, chosen[0], extract, cwd)
+ 			if err != nil {
+ 				return fail(err)
+ 			}
+diff --git a/internal/reportcli/landed_integration_test.go b/internal/reportcli/landed_integration_test.go
+index 798faa567..508dda3c9 100644
+--- a/internal/reportcli/landed_integration_test.go
++++ b/internal/reportcli/landed_integration_test.go
+@@ -1,4 +1,5 @@
+ // landed_integration_test.go drives `lym report landed` over a hub holding two real archive tags.
++// The hub is anchored in a subdirectory.
+ 
+ package reportcli
+ 
+@@ -54,10 +55,10 @@ func TestLandedVerb(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "backend", Pairs: []string{hubforge.TemplatePairSlug}})
+ 	slug := hubforge.TemplatePairSlug
+-	pairRecords := h.PairRecordsSibling(slug)
+-	prime := h.PrimeWorktree()
++	pairRecords := filepath.Join(h.PairRecordsSibling(slug), h.Anchor)
++	prime := h.Location.AnchorPath()
+ 
+ 	run := func(cwd string, args ...string) (string, int) {
+ 		var out bytes.Buffer
+diff --git a/internal/reportcli/replies_integration_test.go b/internal/reportcli/replies_integration_test.go
+index d495d91cd..f5b37eb99 100644
+--- a/internal/reportcli/replies_integration_test.go
++++ b/internal/reportcli/replies_integration_test.go
+@@ -5,6 +5,7 @@ package reportcli
+ 
+ import (
+ 	"bytes"
++	"path/filepath"
+ 	"reflect"
+ 	"testing"
+ 
+@@ -21,7 +22,7 @@ import (
+ // It is a test of its own because the test that drives the other verbs over the same kind of hub runs in parallel.
+ func TestRepliesVerb(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "backend", Pairs: []string{hubforge.TemplatePairSlug}})
+ 	primeName, err := fabricengine.PrimeName(h.Location)
+ 	if err != nil {
+ 		t.Fatalf("prime name: %v", err)
+@@ -45,7 +46,7 @@ func TestRepliesVerb(t *testing.T) {
+ 		return entries, nil
+ 	}
+ 
+-	out, code := run(h.PairCodeWorktree(hubforge.TemplatePairSlug))
++	out, code := run(filepath.Join(h.PairCodeWorktree(hubforge.TemplatePairSlug), h.Anchor))
+ 	if code != 1 {
+ 		t.Errorf("from the pair's worktree: exit %d, output %s; want a refusal with exit 1", code, out)
+ 	}
+@@ -55,7 +56,7 @@ func TestRepliesVerb(t *testing.T) {
+ 		t.Errorf("the journal was read %d times for a refused call; want none", len(asked))
+ 	}
+ 
+-	out, code = run(h.PrimeWorktree())
++	out, code = run(h.Location.AnchorPath())
+ 	counted := envelope.RequireOK(t, out)
+ 	if code != 0 {
+ 		t.Fatalf("from the prime: exit %d, output %s; want exit 0", code, out)
+diff --git a/internal/reportengine/archivedrecords.go b/internal/reportengine/archivedrecords.go
+index 534fbc295..c65bd452d 100644
+--- a/internal/reportengine/archivedrecords.go
++++ b/internal/reportengine/archivedrecords.go
+@@ -140,13 +140,13 @@ func parseParentReviewRound(number int, files map[string][]byte) (parentReviewRo
+ 	return round, nil
+ }
+ 
+-// parentReviewDirRel returns the tree-relative directory that holds an archived run's parent-review rounds.
++// parentReviewDirRel returns the anchor-relative directory that holds an archived run's parent-review rounds.
+ func parentReviewDirRel() string {
+ 	return filepath.Join(loomengine.LoomReviewsDirRel(), parentReviewDirName)
+ }
+ 
+ // alignmentAttempt is an archived alignment attempt's attempt.json.
+-// Dir is the attempt's tree-relative directory, filled by the reader and never serialized.
++// Dir is the attempt's anchor-relative directory, filled by the reader and never serialized.
+ type alignmentAttempt struct {
+ 	Number       int       `json:"number"`
+ 	Key          string    `json:"key"`
+diff --git a/internal/reportengine/cost.go b/internal/reportengine/cost.go
+index ae471c850..3092419fb 100644
+--- a/internal/reportengine/cost.go
++++ b/internal/reportengine/cost.go
+@@ -261,7 +261,7 @@ func readRunUsage(records Reader, tag gitrepo.TagRef) (shedrun.RunUsage, *Findin
+ 	return usage, nil, nil
+ }
+ 
+-// usageDirectory is the tree-relative slash path of a run's usage directory.
++// usageDirectory returns the anchor-relative slash path of a run's usage directory.
+ func usageDirectory() string {
+ 	return filepath.ToSlash(shedrun.UsageDirRel())
+ }
+diff --git a/internal/reportengine/cost_test.go b/internal/reportengine/cost_test.go
+index 0c1156189..79e6c02b7 100644
+--- a/internal/reportengine/cost_test.go
++++ b/internal/reportengine/cost_test.go
+@@ -26,7 +26,7 @@ import (
+ // costTolerance is how far a computed figure may sit from its expected value.
+ const costTolerance = 1e-9
+ 
+-// usageFiles returns the files of a run's usage directory, keyed by tree-relative path.
++// usageFiles returns the files of a run's usage directory, keyed by anchor-relative path.
+ // It holds one session file per entry of sessions, keyed by session id.
+ // The run and landed-size records are included unless their text is empty.
+ func usageFiles(sessions map[string]string, run, landed string) map[string]string {
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index c455ef216..a370ce677 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -14,6 +14,10 @@
+ //
+ // The package never imports internal/lymcwd and derives no path of its own.
+ // Geometry carries the absolute checkout paths of the code, records and board repositories, and their branch names.
++// It also carries the hub's anchor.
++// A run's records are read under the anchor the revision itself records.
++// A revision that records none is read under the hub's, or at its root when only the root holds a records directory.
++// Every record path a report gives, as in a Finding, is relative to that anchor.
+ // The package's writes are Open's fetch of the commits of the archive tags only origin holds,
+ // and the directory ExtractLanded fills through a temporary sibling;
+ // it writes no other file or ref, takes no lock of its own and makes no commit.
+diff --git a/internal/reportengine/fake_test.go b/internal/reportengine/fake_test.go
+index 16bc2541a..af5d4285f 100644
+--- a/internal/reportengine/fake_test.go
++++ b/internal/reportengine/fake_test.go
+@@ -415,7 +415,7 @@ func addedDecision(author, title string) string {
+ 
+ // taggedRun adds the archive tag of a full tapestry run of slug at hour.
+ // The tagged tree holds the seed text, a done status over the loom history and the extra files.
+-// The extra files are keyed by tree-relative path.
++// The extra files are keyed by anchor-relative path.
+ // Each batten status is committed in the hours before hour.
+ // The loom history must hold a Finalize entry for the tag to be a full run.
+ func (w *world) taggedRun(slug, sha string, hour int, seed string, loom []shedengine.HistoryEntry, extra map[string]string, batten ...shedengine.Status) {
+@@ -494,7 +494,7 @@ func seedText(recipe string) string {
+ 	return fmt.Sprintf(`{"recipe":%q,"driver":"go"}`, recipe)
+ }
+ 
+-// recordPaths returns the tree-relative run record paths of slug.
++// recordPaths returns the anchor-relative run record paths of slug.
+ func recordPaths(t *testing.T, slug string) shedrun.RunTreeRels {
+ 	t.Helper()
+ 
+@@ -625,7 +625,7 @@ func (w *world) tag(slug, sha string, when time.Time, seed, status string) {
+ }
+ 
+ // tagWith adds the archive tag of slug naming a commit off the main line at when.
+-// It writes extra files, keyed by tree-relative path, into the tagged commit's tree.
++// It writes extra files, keyed by anchor-relative path, into the tagged commit's tree.
+ func (w *world) tagWith(slug, sha string, when time.Time, seed, status string, extra map[string]string) {
+ 	w.tagOver(slug, sha, "", when, seed, status, extra)
+ }
+diff --git a/internal/reportengine/fixers_test.go b/internal/reportengine/fixers_test.go
+index ccfd0c26d..18fcb7661 100644
+--- a/internal/reportengine/fixers_test.go
++++ b/internal/reportengine/fixers_test.go
+@@ -16,7 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// fixerRecordsFile returns the tree-relative path of the records file of entry under the row visit directory visit.
++// fixerRecordsFile returns the anchor-relative path of the records file of entry under the row visit directory visit.
+ func fixerRecordsFile(visit, entry string) string {
+ 	return path.Join(filepath.ToSlash(shedrun.KeptGateFixerDirRel()), visit, entry, "records.json")
+ }
+diff --git a/internal/reportengine/landed.go b/internal/reportengine/landed.go
+index f5cdbb2a7..639de372b 100644
+--- a/internal/reportengine/landed.go
++++ b/internal/reportengine/landed.go
+@@ -39,7 +39,7 @@ const (
+ // Commit and Landed are set only for a derived run whose tag a landing commit matches.
+ // NotLanded marks a tag that holds no landed run.
+ // Reason says why a run has no row or no landing.
+-// KeptRecords holds the tree-relative slash path of each file the tag holds in the kept directory.
++// KeptRecords holds the anchor-relative slash path of each file the tag holds in the kept directory.
+ type LandedRun struct {
+ 	Tag         string
+ 	Slug        string
+@@ -209,7 +209,8 @@ func keptRecordsAtTag(records Reader, tag gitrepo.TagRef) ([]string, error) {
+ 	return held, nil
+ }
+ 
+-// TreeReader is the read set over one git repository's tree entries and file contents at a revision.
++// TreeReader is the read set over the records repository's tree entries and file contents at a revision.
++// Its paths are relative to the anchor of the revision read.
+ type TreeReader interface {
+ 	TreeEntriesUnderDirAtRevision(rev, dir string) ([]gitrepo.TreeEntry, error)
+ 	FileAtRevision(rev, relPath string) ([]byte, error)
+@@ -223,7 +224,7 @@ type ExtractResult struct {
+ 	Skipped []string
+ }
+ 
+-// extractedSubtrees returns the tree-relative slash directories an extract writes, each where the tag holds it.
++// extractedSubtrees returns the anchor-relative slash directories an extract writes, each where the tag holds it.
+ func extractedSubtrees() []string {
+ 	return []string{
+ 		filepath.ToSlash(loomengine.DiscussionDirRel()),
+@@ -236,7 +237,7 @@ func extractedSubtrees() []string {
+ }
+ 
+ // ExtractLanded writes run's decision record, plan, reviews, landing, drift and kept records into dir.
+-// Each lands at its path relative to the run's tree.
++// Each lands at its path relative to the run's anchor.
+ // It writes regular and executable files only and lists the symlinks and submodules it left out.
+ // A failure leaves dir as it was.
+ // The one exception is a failed rename after an empty dir was removed, which leaves dir absent.
+diff --git a/internal/reportengine/landed_test.go b/internal/reportengine/landed_test.go
+index 30bb55267..3babba224 100644
+--- a/internal/reportengine/landed_test.go
++++ b/internal/reportengine/landed_test.go
+@@ -218,7 +218,7 @@ func TestListLanded(t *testing.T) {
+ 	}
+ }
+ 
+-// fakeTree is a TreeReader over literal entries keyed by directory and contents keyed by tree-relative path.
++// fakeTree is a TreeReader over literal entries keyed by directory and contents keyed by anchor-relative path.
+ // A read of a path in failing returns an error.
+ type fakeTree struct {
+ 	entries  map[string][]gitrepo.TreeEntry
+diff --git a/internal/reportengine/report.go b/internal/reportengine/report.go
+index 6a81bf106..5c1dc01d4 100644
+--- a/internal/reportengine/report.go
++++ b/internal/reportengine/report.go
+@@ -42,7 +42,7 @@ type Selection struct {
+ 	FreshDays     int       `json:"fresh_days"`
+ }
+ 
+-// Finding is one record that could not be read, identified by its run's tag and tree-relative file, with the error.
++// Finding is one record that could not be read, identified by its run's tag and anchor-relative file, with the error.
+ type Finding struct {
+ 	Tag   string `json:"tag"`
+ 	File  string `json:"file"`
+diff --git a/internal/reportengine/runs.go b/internal/reportengine/runs.go
+index 50880650e..ecf16636f 100644
+--- a/internal/reportengine/runs.go
++++ b/internal/reportengine/runs.go
+@@ -125,7 +125,7 @@ type RunRow struct {
+ 	parentRounds   []parentReviewRound
+ 	arbiterRecords []loomengine.ArbiterRecord
+ 
+-	// alignmentAttempts are the alignment attempts that decoded, each with Dir set to its tree-relative directory.
++	// alignmentAttempts are the alignment attempts that decoded, each with Dir set to its anchor-relative directory.
+ 	alignmentAttempts []alignmentAttempt
+ }
+ 
+diff --git a/internal/reportengine/source.go b/internal/reportengine/source.go
+index 8f872c2f3..b1e268185 100644
+--- a/internal/reportengine/source.go
++++ b/internal/reportengine/source.go
+@@ -1,4 +1,4 @@
+-// source.go declares the Geometry a caller passes in, the Reader interface, and the Sources snapshot of refs.
++// source.go declares the Geometry a caller passes in, the reader interfaces, and the Sources snapshot of refs.
+ 
+ package reportengine
+ 
+@@ -11,22 +11,29 @@ import (
+ )
+ 
+ // Geometry holds the absolute checkout paths and branch names a report reads, all supplied by the caller.
++// RecordsAnchor is the hub's anchor, relative to the root of RecordsRepo and "." for that root.
+ type Geometry struct {
+ 	CodeRepo      string
+ 	RecordsRepo   string
++	RecordsAnchor string
+ 	BoardRepo     string
+ 	ParentBranch  string
+ 	RecordsBranch string
+ 	BoardBranch   string
+ }
+ 
+-// Reader reads one git repository: its files and directories at a revision, and its commit log and line blame.
++// Reader reads one git repository: its files and directories at a revision, and its commit log.
+ type Reader interface {
+ 	FileAtRevision(rev, relPath string) ([]byte, error)
+ 	FilesInDirAtRevision(rev, dir string) ([]string, error)
+ 	FilesUnderDirAtRevision(rev, dir string) ([]string, error)
+ 	SubdirsAtRevision(rev, dir string) ([]string, error)
+ 	Log(tip string, q gitrepo.LogQuery) ([]gitrepo.LogCommit, error)
++}
++
++// CodeReader is a Reader that also reads the lines a commit replaced and the commits that wrote them.
++type CodeReader interface {
++	Reader
+ 	PreImageLines(sha string) (map[string][]int, error)
+ 	BlameLines(rev, relPath string, lines []int) (map[int]string, error)
+ }
+@@ -35,7 +42,8 @@ type Reader interface {
+ // The tips and the archive tags are resolved once,
+ // so every later read sees the same history while runs land concurrently.
+ type Sources struct {
+-	Code    Reader
++	Code CodeReader
++	// Records takes and returns paths relative to the anchor of the revision read.
+ 	Records Reader
+ 	Board   Reader
+ 
+@@ -86,7 +94,7 @@ func Open(g Geometry) (Sources, error) {
+ 
+ 	return Sources{
+ 		Code:          code,
+-		Records:       records,
++		Records:       fabricengine.NewAnchoredRecords(g.RecordsRepo, g.RecordsAnchor),
+ 		Board:         board,
+ 		ParentBranch:  g.ParentBranch,
+ 		RecordsBranch: g.RecordsBranch,
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index 2d0fe2bda..7f103ef69 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -191,7 +191,7 @@ func entryStamp(entry shedengine.HistoryEntry) (time.Time, bool) {
+ 	return stamp.UTC(), true
+ }
+ 
+-// statusFileOf returns the tree-relative status file of slug, empty when the slug is no legal run id.
++// statusFileOf returns the anchor-relative status file of slug, empty when the slug is no legal run id.
+ func statusFileOf(slug string) string {
+ 	rels, err := shedrun.TreeRunRels(slug)
+ 	if err != nil {
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index a15c11fd5..6783dadb4 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -1,6 +1,6 @@
+ // paths.go declares the shed run-directory path constructors.
+ // They cover the durable paths under _lym and the ephemeral paths under .lym.
+-// They also cover the anchor-relative paths for commit pathspecs and the tree-relative seed and status paths.
++// They also cover the anchor-relative paths for commit pathspecs and for reads of a git tree.
+ // The hub-scoped locks and notice log sit above any single run-id.
+ // Every constructor that returns an absolute path joins onto the given *lymcwd.Location's AnchorPath().
+ // The *Rel constructors and TreeRunFileRels return relative paths, and none of them calls os.Getwd or any git command.
+@@ -540,7 +540,8 @@ func RunDirRel(l *lymcwd.Location, runID string) string {
+ 	return filepath.Join(lymdirs.LymDirName, shedDirName, runSegment(l, runID))
+ }
+ 
+-// RunTreeRels holds the slash-separated, tree-relative paths of one run's records, as a git tree read takes them.
++// RunTreeRels holds the paths of one run's records in a git tree, slash-separated and relative to the tree's anchor.
++// On a hub anchored below its repository root they are not paths from the tree's root.
+ type RunTreeRels struct {
+ 	Dir          string
+ 	Seed         string
+@@ -552,7 +553,7 @@ type RunTreeRels struct {
+ 	SettleRecords string
+ }
+ 
+-// TreeRunRels returns the tree-relative record paths of runID.
++// TreeRunRels returns the record paths of runID, relative to a git tree's anchor.
+ // It validates runID and applies no "self" alias:
+ // a tree read from git has no disk to resolve against.
+ func TreeRunRels(runID string) (RunTreeRels, error) {
+@@ -571,8 +572,8 @@ func TreeRunRels(runID string) (RunTreeRels, error) {
+ 	}, nil
+ }
+ 
+-// TreeRunFileRels returns the tree-relative paths of a run's seed.json and status.json.
+-// They are slash-separated, as a git tree read takes them.
++// TreeRunFileRels returns the paths of a run's seed.json and status.json, relative to a git tree's anchor.
++// They are slash-separated.
+ // It validates runID and applies no "self" alias:
+ // a tree read from git has no disk to resolve against.
+ func TreeRunFileRels(runID string) (seedRel, statusRel string, err error) {
+diff --git a/tools/retro/retro.sh b/tools/retro/retro.sh
+index 0644d0561..850828615 100755
+--- a/tools/retro/retro.sh
++++ b/tools/retro/retro.sh
+@@ -11,7 +11,7 @@
+ #   missing.jsonl   one object per run with no archive tag or no transcript: slug what
+ #   usage.jsonl     one object per usage record of a session: slug session row role model cost
+ #   figures.md      the tables figures.jq renders from the files above
+-# A run's records are read at its newest archive tag;
++# A run's records are read at its newest archive tag, under the shallowest _lym directory of its tree;
+ # its transcripts from its worktree's directory under every transcript root, merged.
+ # A transcript found under several roots is read once, as its most recently written copy.
+ # The transcript layout is Claude Code's:
+@@ -26,10 +26,10 @@
+ # RECORDS the records repository holding the archive tags (default: the prime worktree's path with -weft appended).
+ # Needs bash, jq, awk and git; writes only under <out-dir>.
+ set -euo pipefail
+-# The records' paths, inside an archive tag.
+-USAGE_DIR=_lym/usage
+-SHED_DIR=_lym/shed
+-REVIEWS_DIR=_lym/reviews
++# The records' paths, relative to the records directory of an archive tag.
++USAGE_DIR=usage
++SHED_DIR=shed
++REVIEWS_DIR=reviews
+ if [ $# -lt 2 ]; then
+   echo "usage: retro.sh <out-dir> <slug>..." >&2
+   exit 2
+@@ -100,11 +100,15 @@ for slug in "$@"; do
+   if [ -z "$tag" ]; then
+     jq -cn --arg slug "$slug" '{slug: $slug, what: "archive tag"}' >> "$out/missing.jsonl"
+   else
+-    git -C "$records" ls-tree -r --name-only "$tag" -- "$USAGE_DIR" | { grep -E '/session-[^/]*\.json$' || true; } |
+-      sed "s|^|$tag:|" | xargs -r git -C "$records" show |
++    # core.quotePath=false keeps git from quoting a path with a non-ASCII character.
++    lym_dir=$(git -C "$records" -c core.quotePath=false ls-tree -r -d --name-only "$tag" |
++      awk -F/ '$NF == "_lym" && (!depth || NF < depth) { depth = NF; dir = $0 } END { print (dir == "" ? "_lym" : dir) }')
++    git -C "$records" -c core.quotePath=false ls-tree -r --name-only "$tag" -- "$lym_dir/$USAGE_DIR" |
++      { grep -E '/session-[^/]*\.json$' || true; } |
++      while IFS= read -r path; do printf '%s\0' "$tag:$path"; done | xargs -0 -r git -C "$records" show |
+       jq -c --arg slug "$slug" '{slug: $slug, session: .session_id, row: (.row // ""), role: (.role // ""), model: (.model // ""), cost: .cost_usd}' \
+         >> "$out/usage.jsonl"
+-    if status=$(git -C "$records" show "$tag:$SHED_DIR/$slug/status.json" 2>/dev/null); then
++    if status=$(git -C "$records" show "$tag:$lym_dir/$SHED_DIR/$slug/status.json" 2>/dev/null); then
+       jq -c --arg slug "$slug" '
+         [.history[]? | select(.at != null)] | to_entries[] | .key as $i | .value as $r
+         | {slug: $slug, idx: $i, producer: $r.producer, outcome: $r.outcome, gate_attempts: ($r.gate_attempts // 0),
+@@ -113,7 +117,7 @@ for slug in "$@"; do
+            routed_to: ($r.routed_to // "")}' <<< "$status" >> "$out/rows.jsonl"
+     fi
+     # A facts file lists every round up to its own, so the newest file of a perch holds them all.
+-    git -C "$records" ls-tree -r --name-only "$tag" -- "$REVIEWS_DIR" | { grep -E '/round-[0-9]+-facts\.md$' || true; } |
++    git -C "$records" -c core.quotePath=false ls-tree -r --name-only "$tag" -- "$lym_dir/$REVIEWS_DIR" | { grep -E '/round-[0-9]+-facts\.md$' || true; } |
+       awk -F/ '{ dir = $0; sub(/\/[^\/]*$/, "", dir); n = $NF; gsub(/[^0-9]/, "", n); if (n + 0 >= best[dir] + 0) { best[dir] = n; path[dir] = $0 } } END { for (dir in path) print path[dir] }' |
+       while read -r path; do
+         perch=$(basename "$(dirname "$path")")
+diff --git a/tools/retro/retro_integration_test.go b/tools/retro/retro_integration_test.go
+index 5611736e1..05c7da996 100644
+--- a/tools/retro/retro_integration_test.go
++++ b/tools/retro/retro_integration_test.go
+@@ -71,27 +71,32 @@ func readLines(t *testing.T, path string) []string {
+ 
+ // buildRecords makes a records repository with an archive tag for run-a.
+ // The tag holds four usage records of one row, one of them unpriced, a shed status and two review facts files.
+-func buildRecords(t *testing.T, dir string) {
++// anchor is the directory of the repository its records directory lies in, "." for the root.
++func buildRecords(t *testing.T, dir, anchor string) {
+ 	t.Helper()
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		t.Fatal(err)
++	}
+ 	gitkit.Git(t, dir, "init", "-b", "main")
++	lymDir := filepath.Join(dir, anchor, lymdirs.LymDirName)
+ 	// s1 is an outlier on turns alone and s3 on cost alone, so the rule must be turns or cost.
+-	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "usage", "session-s1.json"),
++	writeFile(t, filepath.Join(lymDir, "usage", "session-s1.json"),
+ 		`{"session_id":"s1","row":"Darn-Write","role":"darn","model":"claude-opus-5-5","cost_usd":0.6}`)
+-	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "usage", "session-s2.json"),
++	writeFile(t, filepath.Join(lymDir, "usage", "session-s2.json"),
+ 		`{"session_id":"s2","row":"Darn-Write","role":"darn","model":"claude-opus-5-5","cost_usd":0.5}`)
+-	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "usage", "session-s3.json"),
++	writeFile(t, filepath.Join(lymDir, "usage", "session-s3.json"),
+ 		`{"session_id":"s3","row":"Darn-Write","role":"darn","model":"claude-opus-5-5","cost_usd":1.2}`)
+-	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "usage", "session-s5.json"),
++	writeFile(t, filepath.Join(lymDir, "usage", "session-s5.json"),
+ 		`{"session_id":"s5","row":"Darn-Write","role":"darn","model":"claude-new","cost_usd":null}`)
+-	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "shed", "run-a", "status.json"), `{"history":[
++	writeFile(t, filepath.Join(lymDir, "shed", "run-a", "status.json"), `{"history":[
+ 		{"producer":"Darn-Write","outcome":"done","at":"2026-11-10T11:00:00Z","gate_attempts":2,"gate_spans":[
+ 			{"gate":"verify","kind":"gate","start":"2026-11-10T10:00:00Z","end":"2026-11-10T10:05:00Z"},
+ 			{"gate":"verify","kind":"rework","start":"2026-11-10T10:05:00Z","end":"2026-11-10T10:20:00Z"},
+ 			{"gate":"verify","kind":"gate","start":"2026-11-10T10:20:00Z","end":"2026-11-10T10:25:00Z"}]},
+ 		{"producer":"Finalize","outcome":"done","at":"2026-11-10T12:00:00Z"}]}`)
+-	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "reviews", "code", "round-1-facts.md"), "# Round 1 facts\n\n"+
++	writeFile(t, filepath.Join(lymDir, "reviews", "code", "round-1-facts.md"), "# Round 1 facts\n\n"+
+ 		"| Round | Findings | BLOCKING | design | Gating |\n| --- | --- | --- | --- | --- |\n| 1 | 9 | 9 | 9 | 9 |\n")
+-	writeFile(t, filepath.Join(dir, lymdirs.LymDirName, "reviews", "code", "round-2-facts.md"), "# Round 2 facts\n\n"+
++	writeFile(t, filepath.Join(lymDir, "reviews", "code", "round-2-facts.md"), "# Round 2 facts\n\n"+
+ 		"| Round | Findings | BLOCKING | design | Gating |\n| --- | --- | --- | --- | --- |\n"+
+ 		"| 1 | 3 | 1 | 2 | 1 |\n| 2 | 1 | 0 | 1 | 0 |\n\n"+
+ 		"## Recurring keys (ledger rounds each key was open in)\n\n- `stale-doc`: rounds 1, 2\n\n"+
+@@ -133,10 +138,10 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 
+ 	root := t.TempDir()
+ 	records, home, hub, out := filepath.Join(root, "records"), filepath.Join(root, "home"), filepath.Join(root, "hub"), filepath.Join(root, "out")
+-	if err := os.MkdirAll(records, 0o755); err != nil {
+-		t.Fatal(err)
+-	}
+-	buildRecords(t, records)
++	buildRecords(t, records, ".")
++	anchored, anchoredOut := filepath.Join(root, "records-anchored"), filepath.Join(root, "out-anchored")
++	// The space and the non-ASCII letter make git quote the path and a shell split it, unless the script prevents both.
++	buildRecords(t, anchored, "back ände")
+ 	runDirName := strings.Map(func(r rune) rune {
+ 		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+ 			return r
+@@ -178,17 +183,20 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	retro := func(outDir string, slugs ...string) ([]byte, error) {
++	retro := func(recordsDir, outDir string, slugs ...string) ([]byte, error) {
+ 		cmd := execkit.Command("bash", append([]string{script, outDir}, slugs...)...)
+ 		cmd.Dir = root
+-		cmd.Env = append(os.Environ(), "HOME="+home, "PROJECTS=", "HUB="+hub, "RECORDS="+records)
++		cmd.Env = append(os.Environ(), "HOME="+home, "PROJECTS=", "HUB="+hub, "RECORDS="+recordsDir)
+ 		return cmd.CombinedOutput()
+ 	}
+-	if output, err := retro(out, "run-a", "run-gone"); err != nil {
++	if output, err := retro(records, out, "run-a", "run-gone"); err != nil {
+ 		t.Fatalf("retro.sh = %v; want success:\n%s", err, output)
+ 	}
++	if output, err := retro(anchored, anchoredOut, "run-a"); err != nil {
++		t.Fatalf("retro.sh over records anchored in a subdirectory = %v; want success:\n%s", err, output)
++	}
+ 	var exit *exec.ExitError
+-	if output, err := retro(filepath.Join(root, "out-gone"), "run-gone"); !errors.As(err, &exit) || exit.ExitCode() != 1 {
++	if output, err := retro(records, filepath.Join(root, "out-gone"), "run-gone"); !errors.As(err, &exit) || exit.ExitCode() != 1 {
+ 		t.Errorf("retro.sh over a run with no transcript = %v; want exit 1:\n%s", err, output)
+ 	}
+ 
+@@ -246,6 +254,12 @@ func TestRetroScript_WritesTheFiguresOfEachRun(t *testing.T) {
+ 		if got := readLines(t, filepath.Join(out, table.file)); !reflect.DeepEqual(got, table.want) {
+ 			t.Errorf("%s = %q; want %q", table.file, got, table.want)
+ 		}
++		switch table.file {
++		case "usage.jsonl", "rows.jsonl", "facts.jsonl", "keys.jsonl":
++			if got := readLines(t, filepath.Join(anchoredOut, table.file)); !reflect.DeepEqual(got, table.want) {
++				t.Errorf("anchored %s = %q; want %q", table.file, got, table.want)
++			}
++		}
+ 	}
+ 
+ 	figures := readLines(t, filepath.Join(out, "figures.md"))
+diff --git a/tools/tokencount/count_test.go b/tools/tokencount/count_test.go
+index aa4d009d9..dc563eb0a 100644
+--- a/tools/tokencount/count_test.go
++++ b/tools/tokencount/count_test.go
+@@ -484,7 +484,7 @@ func TestArchivedSlugs(t *testing.T) {
+ 	}
+ }
+ 
+-// fakeArchiveTrees is an in-memory set of archived trees, keyed by commit and tree-relative path.
++// fakeArchiveTrees is an in-memory set of archived trees, keyed by commit and anchor-relative path.
+ type fakeArchiveTrees map[[2]string]string
+ 
+ func (f fakeArchiveTrees) FileAtRevision(rev, relPath string) ([]byte, error) {
+diff --git a/tools/tokencount/landed.go b/tools/tokencount/landed.go
+index 9115ea994..b36f92008 100644
+--- a/tools/tokencount/landed.go
++++ b/tools/tokencount/landed.go
+@@ -30,7 +30,7 @@ const (
+ 	noShedRecord          = "no shed record read"
+ )
+ 
+-// summaryRel is the change description's slash-separated path in an archived tree.
++// summaryRel is the change description's slash-separated path, relative to an archived tree's anchor.
+ var summaryRel = path.Join(filepath.ToSlash(loomengine.LandingDirRel()), summaryparser.FileName)
+ 
+ // landingRepo is the code repository runs land on: its commits found by subject, and the lines a commit changed.
+diff --git a/tools/tokencount/main.go b/tools/tokencount/main.go
+index 17acfbfef..1c0a31d1c 100644
+--- a/tools/tokencount/main.go
++++ b/tools/tokencount/main.go
+@@ -22,7 +22,9 @@
+ // The runs of each counted recipe over one period then stand side by side.
+ // A run's pair is torn down when it ends, which leaves an archive/<slug>/<sha> tag in the prime's fabric repository.
+ // -weft names that repository and defaults to the current worktree's weft sibling.
+-// A torn-down run's seed.json and status.json are read at its newest tag.
++// A torn-down run's seed.json and status.json are read at its newest tag, under the anchor the tag's tree records.
++// A tree that records none is read at its root when -weft is given.
++// Otherwise it is read under the current worktree's anchor, or at its root when only the root holds a records directory.
+ // It is finished when they name the tapestry, arras or darn recipe and status.json holds a Finalize history entry.
+ // A run stopped partway, such as a bench pair parked after Discussion-Write, or a run of another recipe, is unfinished:
+ // counted as one, its later steps would show no cost.
+@@ -292,14 +294,15 @@ func run(args []string, stdout io.Writer, reads ReadSet) error {
+ 	}
+ 	readable, unreadable := reads.engines()
+ 	slugs := fs.Args()
++	anchor := "."
+ 	if *weft == "" {
+ 		loc, err := lymcwd.Resolve(wd)
+ 		if err != nil {
+ 			return err
+ 		}
+-		*weft = fabricengine.RecordsWorktree(loc)
++		*weft, anchor = fabricengine.RecordsWorktree(loc), loc.AnchorRel
+ 	}
+-	fabric := gitrepo.New(*weft)
++	fabric := fabricengine.NewAnchoredRecords(*weft, anchor)
+ 	finished, err := finishedRuns(*weft)
+ 	if err != nil {
+ 		return err
+diff --git a/tools/tokencount/shed.go b/tools/tokencount/shed.go
+index 22f21e11b..86a084268 100644
+--- a/tools/tokencount/shed.go
++++ b/tools/tokencount/shed.go
+@@ -22,7 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+-// ArchiveTrees reads a file as a commit's tree holds it.
++// ArchiveTrees reads a file as a commit's tree holds it, by its path relative to that tree's anchor.
+ type ArchiveTrees interface {
+ 	FileAtRevision(rev, relPath string) ([]byte, error)
+ }
+diff --git a/tools/tokencount/time_integration_test.go b/tools/tokencount/time_integration_test.go
+index e3c44258f..a8d5d9e42 100644
+--- a/tools/tokencount/time_integration_test.go
++++ b/tools/tokencount/time_integration_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -122,16 +123,19 @@ func TestRunReadsArchivedShedStatus(t *testing.T) {
+ 		doneStatus: `{"history":[` + entry("OldProducer", "2026-01-01T09:30:00Z") + `]}`,
+ 		liveStatus: `{"history":[` + entry("OldLive", "2026-01-01T09:30:00Z") + `]}`,
+ 	})
++	// The newest tree is anchored in a subdirectory and still holds the older records at its root.
++	const anchor = "backend"
+ 	newest := commit("2026-01-01T12:00:00Z", map[string]string{
+-		doneSeed:    `{"recipe":"tapestry","driver":"go","started_at":"2026-01-01T09:58:00Z"}`,
+-		doneStatus:  `{"history":[` + entry("Plan", "2026-01-01T10:03:00Z") + `,` + entry("Publish", "2026-01-01T10:12:00Z") + `]}`,
+-		liveStatus:  `{"history":[` + entry("Plan", "2026-01-01T10:03:00Z") + `]}`,
+-		fullSeed:    `{"recipe":"tapestry","driver":"go","started_at":"2026-01-01T10:58:00Z"}`,
+-		fullStatus:  `{"history":[` + entry("Plan", "2026-01-01T11:03:00Z") + `,` + entry("Finalize", "2026-01-01T11:12:00Z") + `]}`,
+-		earlySeed:   `{"recipe":"tapestry","driver":"go","started_at":"2026-01-01T08:30:00Z"}`,
+-		earlyStatus: `{"history":[` + entry("Plan", "2026-01-01T10:03:00Z") + `,` + entry("Publish", "2026-01-01T10:12:00Z") + `]}`,
++		lymcwd.AnchorFileName:      anchor + "\n",
++		anchor + "/" + doneSeed:    `{"recipe":"tapestry","driver":"go","started_at":"2026-01-01T09:58:00Z"}`,
++		anchor + "/" + doneStatus:  `{"history":[` + entry("Plan", "2026-01-01T10:03:00Z") + `,` + entry("Publish", "2026-01-01T10:12:00Z") + `]}`,
++		anchor + "/" + liveStatus:  `{"history":[` + entry("Plan", "2026-01-01T10:03:00Z") + `]}`,
++		anchor + "/" + fullSeed:    `{"recipe":"tapestry","driver":"go","started_at":"2026-01-01T10:58:00Z"}`,
++		anchor + "/" + fullStatus:  `{"history":[` + entry("Plan", "2026-01-01T11:03:00Z") + `,` + entry("Finalize", "2026-01-01T11:12:00Z") + `]}`,
++		anchor + "/" + earlySeed:   `{"recipe":"tapestry","driver":"go","started_at":"2026-01-01T08:30:00Z"}`,
++		anchor + "/" + earlyStatus: `{"history":[` + entry("Plan", "2026-01-01T10:03:00Z") + `,` + entry("Publish", "2026-01-01T10:12:00Z") + `]}`,
+ 		// Every slug tagged at this commit shares its change description; only the full run's span holds the landed commit.
+-		summaryRel: "# " + landedTitle + "\n\nWhat changed.\n",
++		anchor + "/" + summaryRel: "# " + landedTitle + "\n\nWhat changed.\n",
+ 	})
+ 	// Archive tags are lightweight.
+ 	gitkit.Git(t, records, "tag", "archive/done/aaaaaaa", older)
