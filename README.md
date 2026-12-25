@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 11:32 UTC; every age below is as of then.
+Rendered 2026-12-25 11:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,7 +49,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 18m<br>17m | testkit |
+| T1 | **DevServeKeepsItsOwnPortAndTheDevMarks fails when another process takes its port**<br>• The test frees a port and binds it again, and failed once on a busy farm | [`hubview-port-test-flake`](design-hubview-port-test-flake.md) | darn · light | Code-Bouncer | neve | `A [1]` | 20m<br>19m | testkit |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
@@ -63,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light | Darn-Write | neve | `A [1]` | 7m<br>1m | gate, testkit |
+| T2 | **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light | Darn-Write | neve | `A [1]` | 9m<br>3m | gate, testkit |
 
 ### Operator steps (1)
 
