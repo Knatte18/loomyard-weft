@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 11:13 UTC; every age below is as of then.
+Rendered 2026-12-25 11:14 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Six comment parts and two doc parts; one run at a time on each account
 
-## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (1)
+## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (2)
 
 `unattended-nights` · Age 8d · Lane `fast` · Owner `neve`
 
@@ -49,13 +49,19 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Measure the gate times on Septim at 32 threads**<br>• Same calls as the 16-thread round, added to its report | [`farm-32-threads-gate-times`](design-farm-32-threads-gate-times.md) | darn · research | landing · Finalize | neve | `A [1]` | 15m<br>15m | farm, gate |
+| T2 | **Measure the gate times on Septim at 32 threads**<br>• Same calls as the 16-thread round, added to its report | [`farm-32-threads-gate-times`](design-farm-32-threads-gate-times.md) | darn · research | landing · Finalize | neve | `A [1]` | 16m<br>16m | farm, gate |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Run the pair of gates on Septim again and find what holds gatecli up**<br>• Three pairs at 32 threads after the file-watch limit was raised, and where internal/gatecli spends its 38 s | [`farm-pair-watch-limit`](design-farm-pair-watch-limit.md) | darn · research | T2 |  |  | 19m<br>0m | farm, gate |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
 [`test-cut`](design-test-cut.md) · Age 5d · Owner `neve`
 
-## [P0 Root: entries under no project](project-root.md) (4)
+## [P0 Root: entries under no project](project-root.md) (2)
 
 Owner `neve`
 
@@ -70,10 +76,3 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>1d | codex, shuttle |
-
-### Features (2)
-
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide what follows the gate times on the new CPU**<br>• The time internal/gatecli takes and the slot count need a decision once 32 threads are measured | [`farm-new-cpu-ga-cab072-decisions`](design-farm-new-cpu-ga-cab072-decisions.md) | T2 |  | 19m<br>15m | farm, gate |
-| F2 |  | **Decide what follows the gate times at 32 threads**<br>• Two gates at once failed on Septim at 32 threads, probably on the file watch limit; also the slot count and internal/gatecli | [`farm-32-threads-632a75-decisions`](design-farm-32-threads-632a75-decisions.md) | T2 |  | 0m<br>0m | farm, gate |

@@ -188,28 +188,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 3333,
-      "handle": "F1",
-      "slug": "farm-new-cpu-ga-cab072-decisions",
-      "title": "Decide what follows the gate times on the new CPU",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [
-        "farm-32-threads-gate-times"
-      ],
-      "isolated": false,
-      "brief": "The time internal/gatecli takes and the slot count need a decision once 32 threads are measured",
-      "body": "The report is `docs/research/farm-new-cpu-gate-times.md`.\nThe operator raised WSL on Septim to 32 threads on 2026-12-25, and `farm-32-threads-gate-times` measures it.\n\nThese findings ask for a decision once its figures are in:\n\n- **`internal/gatecli`, 39 s of a 58 s gate at 16 threads.** It is the longest package, so more threads alone may not shorten a lone gate.\n  Decide whether to look into what it waits for.\n- **Two run slots.** At 16 threads two gates at once took 93 s, against about 116 s in a row.\n  Decide whether more slots pay off at 32 threads.\n",
-      "created": "2026-12-25T10:54:16Z",
-      "revised": "2026-12-25T10:57:46Z",
-      "filed_by": "farm-new-cpu-gate-times"
-    },
-    {
       "id": 3334,
       "handle": "T2",
       "slug": "farm-32-threads-gate-times",
@@ -237,12 +215,12 @@
     },
     {
       "id": 3335,
-      "handle": "F2",
-      "slug": "farm-32-threads-632a75-decisions",
-      "title": "Decide what follows the gate times at 32 threads",
-      "kind": "note",
+      "handle": "T3",
+      "slug": "farm-pair-watch-limit",
+      "title": "Run the pair of gates on Septim again and find what holds gatecli up",
+      "kind": "task",
       "labels": [
-        "feature",
+        "research",
         "farm",
         "gate"
       ],
@@ -250,12 +228,17 @@
       "depends_on": [
         "farm-32-threads-gate-times"
       ],
+      "touches": [
+        "docs/research"
+      ],
       "isolated": false,
-      "brief": "Two gates at once failed on Septim at 32 threads, probably on the file watch limit; also the slot count and internal/gatecli",
-      "body": "The report is `docs/research/farm-new-cpu-gate-times.md`, which now holds the round at 32 threads.\n\nThese findings ask for a decision:\n\n- **Two gates at once fail on Septim at 32 threads.**\n  Both gates of the one pair failed `tier2`, seven tests each, on commits whose pair passed at 16 threads.\n  The likely cause, not proven, is Septim's limit on file watches, `fs.inotify.max_user_instances`.\n  Decide whether to read and raise it and run a pair again, and whether Septim keeps two run slots at `-p=32` until a pair passes.\n- **More than two run slots.**\n  A lone gate's tests use about 11 of 32 threads, so there is room, but the figures do not speak for a third slot before a pair passes.\n- **`internal/gatecli`, 38 s of a 52 to 54 s gate.**\n  It gained under a second from 16 to 32 threads, so it bounds a lone gate.\n  Decide whether to look into what it waits for.\n- **`TestRun/DevServeKeepsItsOwnPortAndTheDevMarks` in `internal/hubview`** failed once in a lone gate, probably because another process took the port it frees and binds again.\n  Decide whether to fix the test.\n\n`farm-new-cpu-ga-cab072-decisions` asks about `internal/gatecli` and the slot count from the round at 16 threads; this note has the newer figures for both.\n",
-      "created": "2026-12-25T11:12:50Z",
-      "revised": "2026-12-25T11:12:52Z",
-      "filed_by": "farm-32-threads-gate-times"
+      "brief": "Three pairs at 32 threads after the file-watch limit was raised, and where internal/gatecli spends its 38 s",
+      "body": "At 32 threads both gates of the one pair on Septim failed `tier2`, on commits whose pair passed at 16 threads.\n13 of the 14 failures were in packages that open file watches.\nThe orch then read `fs.inotify.max_user_instances` on Septim: it was 128, against 512 on Neve.\nOn 2026-12-25 at about 12:15 +01:00 it was raised to 512, also in `/etc/sysctl.d/60-lym-farm-inotify.conf` there, with no restart of WSL.\n\nRun the pair again, find what bounds a lone gate, and add both to `docs/research/farm-new-cpu-gate-times.md`.\n\n## The pair\n\nTwo checkouts stand ready, each a plain detached git worktree and not a lym pair:\n\n- `/home/knatte/Code/loomyard-LYMHUB/gate-bench-a` at `07eeb1630`\n- `/home/knatte/Code/loomyard-LYMHUB/gate-bench-b` at `1087ffa43`\n\nChange nothing in them, and leave them standing: the orch removes them.\nThe writer runs from its own pane three pairs of `lym gate test --gate finalize --no-carry --host farm`, one call per commit,\neach call with its checkout as the working directory.\nBoth calls of a pair start from one foreground command that waits for both, such as with `xargs -P 2`.\nThat is 6 calls in all, plus at most 2 repeats for a call that ended with no verdict or ran on another host.\nThe calls run at once and wait for no quiet machine; the report states the load at each.\nOnly `tier2` is compared; `tier4` fails in every call, since its two GitHub tests have no DNS on the farm.\n\nReport the wall seconds, CPU seconds and failed tests of each pair beside the pair at 16 threads.\nSay whether the watch limit was the cause: the failures are gone, or they are named again.\nThree pairs with no failure support two run slots at 32 threads; they say nothing about a third.\n\n## What `internal/gatecli` waits for\n\n`internal/gatecli` runs for 38 of the 52 to 54 s of a lone gate and gained under a second from 16 more threads.\nFrom its code and the test times the gate already records, name the tests that take the most of it,\nand what each waits for: a real delay, a process it starts, a lock, or tests that do not run in parallel.\nRun no gate for this beyond the calls above.\nPropose at most three changes, each with the seconds it could save, and make none of them.\n\nChange no code, no config, no farm setting and nothing on Septim.\n",
+      "status": "draft",
+      "created": "2026-12-25T10:54:16Z",
+      "revised": "2026-12-25T11:14:08Z",
+      "profile": "research",
+      "project": "unattended-nights"
     }
   ],
   "prime_owner": "neve",
