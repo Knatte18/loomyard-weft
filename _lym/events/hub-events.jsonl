@@ -9987,3 +9987,4 @@
 {"time":"2026-12-25T17:31:20.542422693Z","id":"d9c3d2936b017262","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-25T17:31:20.728445619Z","id":"44c0149b31565fea","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 2 batched events to the orch: 3fb49c6c6208ae17, 2be279465ba2b27a","why":""}
 {"time":"2026-12-25T17:31:58.401420568Z","id":"fe8091aad1d93259","machine":"neve","actor":"operator","kind":"board-write","what":"removed U2 step-farm-explicit-star-2dd49603; removed U3 septim-farm-on-for-t1","why":""}
+{"time":"2026-12-25T17:31:59.893070587Z","id":"6327557cf99949d1","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
