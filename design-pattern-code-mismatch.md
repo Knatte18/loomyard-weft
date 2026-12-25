@@ -1,6 +1,6 @@
 # Settle the 18 places where the code seems to break a pattern rule
 
-`pattern-code-mismatch` · Task · enhancement, pattern · starting · Seed-Child
+`pattern-code-mismatch` · Task · enhancement, pattern · starting · Open-Window
 
 Depends on: [`auto-mode-names`](design-auto-mode-names.md)
 
