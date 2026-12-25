@@ -1,6 +1,6 @@
 # Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit
 
-`farm-gate-unrestored-local` · Task · bug, gate, farm, dotnet, process · draft
+`farm-gate-unrestored-local` · Task · bug, gate, farm, dotnet, process
 
 Depends on: [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md)
 
