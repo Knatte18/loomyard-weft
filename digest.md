@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:31:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:40:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## csharp-runs
+
+- 12-25 20:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T7 dotnet-all-targets-one-project
 
@@ -249,11 +255,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:32 run-start by ly:DOBBY: started the run's first pass
 - 12-25 17:12 board-write by ly:orch: changed T2 farm-gaming-mode: released, status draft → none, because The operator said on 2026-12-25 that we do it, as one general list
 - 12-25 17:12 board-write by ly:orch: created T2 farm-gaming-mode (task), because The operator chose a gaming mode with one general list per machine, on 2026-12-25
-
-## csharp-runs
-
-- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## peer-machines
 
