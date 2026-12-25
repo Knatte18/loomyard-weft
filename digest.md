@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T17:45:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T17:51:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P3 unattended-nights
+
+- 12-25 17:51 board-write by ly:orch: changed P3 unattended-nights: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
+- 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-25 11:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## farm-gaming-mode
 
@@ -49,11 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 step-farm-explicit-star-2dd49603
 
 - 12-25 16:43 board-write by ly:triage: changed U2 step-farm-explicit-star-2dd49603: triage_skip, because note step-farm-explicit-star-2dd49603 is type user, which lym board entry-types never makes a task, and it waits on a manual operator step
-
-## unattended-nights
-
-- 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 11:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## U2 septim-start-farm
 
