@@ -1,0 +1,590 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 3c9262b0a..2a7bd8230 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1811,10 +1811,12 @@ User-facing modules each get one `lym <module>` namespace:
+   an empty value resolves to identity, one card per batch.
+   It is its own standalone configreg module, separate from Weaver's (`internal/batcher`).
+ - **stencil** — the operator surface over the hub's producer-prompt stencils:
+-  `lym stencil list|validate|diff|sync|promote`, in `internal/stencilcli` and `internal/stencilstore`.
++  `lym stencil list|validate|diff|changed|sync|promote`, in `internal/stencilcli` and `internal/stencilstore`.
+   `list` reports every registered stencil's board-copy path and edit state.
+   `validate` reports marker mismatches between a board copy and its shipped default.
+   `diff` shows upstream changes not yet taken or, with `--all` or `--exit-code`, board edits not yet ported back.
++  `changed <slug>` lists the stencils whose board copies changed since that task's run started,
++  and tells a copy lym rewrote, as after an update, from one changed by hand.
+   `sync` force-refreshes every stencil against the shipped registry, even from a `-dev` or unstamped build.
+   It commits under its own `lym: sync <subtree> (...)` subject.
+   `promote` copies a board-copy edit back into the worktree's `contracts/stencils/` source tree.
+@@ -1822,7 +1824,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A hand-edited copy takes `promote`, and a source-ahead copy takes a production deploy.
+   A copy that is both takes a manual reconcile, and a copy that is neither takes `lym stencil sync`.
+   A behind copy, from a worktree whose HEAD lacks the binary's build commit, takes a sync of the worktree with main.
+-  `list` and `sync` also cover the deployed `contracts/specs` registry; `validate`, `diff` and `promote` do not:
++  `list` and `sync` also cover the deployed `contracts/specs` registry; the other verbs do not:
++  a run's start records no spec for `changed` to compare,
+   a spec declares no markers for `validate` to compare,
+   and `diff` and `promote` both need the worktree source directory a deployed spec does not have.
+   The root pre-run seeds both subtrees only when a write is due.
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index b1eecd507..f70dc2eac 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -162,9 +162,10 @@
+ // It moves a viewer only when the restore replaces the status strand whose window they are viewing.
+ // Waking a parked driver removes the park marker, and the envelope names the stop-report path.
+ // A start or resume that spawns or wakes a driver compares the run's stencil pins with the installed stencils.
+-// One notice to the run's parent orch names each changed or missing stencil,
+-// and the envelope lists them under `stencils_changed`.
+-// `lym stencil diff` compares each with its shipped default and its board copy.
++// The envelope lists each changed or missing stencil under `stencils_changed`.
++// When any was changed by hand, one notice to the run's parent orch gives the counts, never the names.
++// Changes that a lym update alone made send no notice.
++// `lym stencil changed <slug>` prints the list in either case.
+ // A failed compare never fails the verb.
+ // `lym loom circling continue` refuses at or past the perch's hard cap, naming `circling accept` or raising the cap.
+ // Its `--in-scope <finding-id>` rules in scope a finding of a decision escalation that the parent rules on:
+diff --git a/internal/loomcli/start.go b/internal/loomcli/start.go
+index 8a1225ead..cea6e86eb 100644
+--- a/internal/loomcli/start.go
++++ b/internal/loomcli/start.go
+@@ -513,9 +513,8 @@ func (c *loomCLI) spawnOrAwaitPark(ctx context.Context, out io.Writer, driver, b
+ }
+ 
+ // startSuccessFields returns the fields of `start`'s success envelope.
+-// Only when this start put a driver to work does it warn the parent orch of the stencils changed since the run started,
+-// so the parent gets no duplicate notice.
+-// It lists them in the envelope too.
++// Only when this start put a driver to work do they list the stencils changed since the run started.
++// Only then may it warn the parent orch of them, so the parent gets no duplicate notice.
+ func (c *loomCLI) startSuccessFields(driver, slug string, putDriverToWork bool) map[string]any {
+ 	fields := startEnvelopeFields(driver, slug, shedrun.ResolveRunID(c.location, c.runID), c.shedPaths.StatusPath)
+ 	if !putDriverToWork {
+diff --git a/internal/loomcli/stencilpins.go b/internal/loomcli/stencilpins.go
+index afc289f21..0f724a7d9 100644
+--- a/internal/loomcli/stencilpins.go
++++ b/internal/loomcli/stencilpins.go
+@@ -1,11 +1,11 @@
+ // stencilpins.go pins the stencils a run may render when the run is first seeded.
+-// A start or resume that puts a driver to work warns the run's parent orch.
+-// The warning names each pinned stencil whose installed board copy changed since.
++// A start or resume that puts a driver to work reports the pinned stencils whose installed board copies changed since.
++// It warns the run's parent orch when any of them was changed by hand.
+ 
+ package loomcli
+ 
+ import (
+-	"strings"
++	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/contracts/stencils"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -31,7 +31,8 @@ func (c *loomCLI) writeStencilPins() {
+ }
+ 
+ // warnChangedStencils returns the names of the run's pinned stencils whose installed board copies changed or are gone.
+-// When any did, it posts one notice to the run's parent orch naming them and `lym stencil diff`.
++// When any was changed by hand, it posts one notice to the run's parent orch.
++// Changes that a lym update alone made post none.
+ // A run with no pins returns none.
+ // A failure is only logged at Warn.
+ func (c *loomCLI) warnChangedStencils() []string {
+@@ -43,25 +44,36 @@ func (c *loomCLI) warnChangedStencils() []string {
+ 	if !found {
+ 		return nil
+ 	}
+-	changed, err := stencilstore.ChangedPins(c.runDeps.Geom.StencilsDir, pins.Stencils)
++	changes, err := stencilstore.ChangedPins(c.runDeps.Geom.StencilsDir, pins.Stencils)
+ 	if err != nil {
+ 		logger.Warn("loom: could not compare the installed stencils with the run's pins; no stencil change is reported", "error", err)
+ 		return nil
+ 	}
+-	if len(changed) == 0 {
+-		return nil
++	var names []string
++	byHand := 0
++	for _, change := range changes {
++		names = append(names, change.Name)
++		if change.ByHand {
++			byHand++
++		}
++	}
++	if byHand == 0 {
++		if len(names) > 0 {
++			logger.Info("loom: stencils lym wrote itself changed since the run started; the parent orch is not told", "changed", len(names))
++		}
++		return names
+ 	}
+-	if err := c.notifyParent(stencilsChangedNotice(seedSlug(c.location.WorktreeName), changed)); err != nil {
+-		logger.Warn("loom: could not tell the parent orch which stencils changed since the run started", "changed", changed, "error", err)
++	if err := c.notifyParent(stencilsChangedNotice(seedSlug(c.location.WorktreeName), len(names), byHand)); err != nil {
++		logger.Warn("loom: could not tell the parent orch that stencils changed since the run started", "changed", names, "error", err)
+ 	}
+-	return changed
++	return names
+ }
+ 
+-// stencilsChangedNotice returns the parent notice naming the stencils of the run slug that changed since it started.
+-func stencilsChangedNotice(slug string, changed []string) string {
+-	return "loom " + slug + ": the stencils " + strings.Join(changed, ", ") +
+-		` changed since the run started, so its later rows render prompts that differ from its earlier ones;` +
+-		` inspect each with "lym stencil diff <name>", which compares it with its shipped default and its board copy`
++// stencilsChangedNotice returns the parent notice that changed stencils of the run slug differ since it started.
++// byHand is how many of them were changed by hand.
++func stencilsChangedNotice(slug string, changed, byHand int) string {
++	return fmt.Sprintf(`loom %s: stencils changed since the run started: %d, by hand: %d; list them with "lym stencil changed %s"`,
++		slug, changed, byHand, slug)
+ }
+ 
+ // withChangedStencils adds changed to fields as the stencils_changed entry and returns fields.
+diff --git a/internal/loomcli/stencilpins_test.go b/internal/loomcli/stencilpins_test.go
+index 62aa5b0ed..72159f479 100644
+--- a/internal/loomcli/stencilpins_test.go
++++ b/internal/loomcli/stencilpins_test.go
+@@ -1,5 +1,5 @@
+-// stencilpins_test.go pins that a start or resume that puts a driver to work warns the parent orch.
+-// The warning names each pinned stencil changed since the run started.
++// stencilpins_test.go pins that a start or resume that puts a driver to work lists the stencils changed since the start.
++// It also pins that only a change made by hand warns the parent orch, in one line that names no stencil.
+ 
+ package loomcli
+ 
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"reflect"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -31,11 +32,21 @@ func editInstalledStencil(t *testing.T, stencilsDir, name string) {
+ 	}
+ }
+ 
++// refreshInstalledStencil rewrites name's board copy under stencilsDir with a new body and its matching stamp.
++func refreshInstalledStencil(t *testing.T, stencilsDir, name string) {
++	t.Helper()
++	body := []byte("refreshed after the run started\n")
++	if err := os.WriteFile(stencilstore.Path(stencilsDir, name), stencilstore.ApplyStamp(body, stencilstore.BodyHash(body)), 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
+ // assertParentNotices asserts the recorded parent notices.
+-// An empty want asserts none; otherwise exactly one notice that names every entry of want and the diff command.
+-func assertParentNotices(t *testing.T, notices []string, want []string) {
++// It wants none when wantCounts is empty.
++// Otherwise it wants exactly one, which holds wantCounts and the list command and does not name the stencil unnamed.
++func assertParentNotices(t *testing.T, notices []string, wantCounts, unnamed string) {
+ 	t.Helper()
+-	if len(want) == 0 {
++	if wantCounts == "" {
+ 		if len(notices) != 0 {
+ 			t.Errorf("parent notices = %q; want none", notices)
+ 		}
+@@ -44,33 +55,44 @@ func assertParentNotices(t *testing.T, notices []string, want []string) {
+ 	if len(notices) != 1 {
+ 		t.Fatalf("parent notices = %q; want one", notices)
+ 	}
+-	for _, name := range append(append([]string{}, want...), `"lym stencil diff <name>"`) {
+-		if !strings.Contains(notices[0], name) {
+-			t.Errorf("parent notice %q lacks %q", notices[0], name)
++	for _, part := range []string{wantCounts, `"lym stencil changed pair"`} {
++		if !strings.Contains(notices[0], part) {
++			t.Errorf("parent notice %q lacks %q", notices[0], part)
+ 		}
+ 	}
++	if strings.Contains(notices[0], unnamed) {
++		t.Errorf("parent notice %q names the stencil %q; want counts only", notices[0], unnamed)
++	}
+ }
+ 
+ func TestResumeVerb_NamesStencilsChangedSinceTheRunStarted(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	edited := stencils.Registry().Names()[0]
++	edited, refreshed := stencils.Registry().Names()[0], stencils.Registry().Names()[1]
++	both := []string{edited, refreshed}
++	slices.Sort(both)
++	const oneByHand = "changed since the run started: 1, by hand: 1"
+ 	tests := []struct {
+ 		name string
+ 		pin  bool
+-		edit bool
++		// edit changes one stencil by hand, and refresh rewrites another as a lym update does.
++		edit, refresh bool
+ 		// parked resumes a parked live driver instead of spawning a Go driver.
+ 		parked bool
+ 		// notifyErr is what the parent post returns.
+ 		notifyErr error
+ 		want      []string
++		// wantCounts is the part of the parent notice that gives the counts, empty for no notice.
++		wantCounts string
+ 	}{
+ 		{name: "RunWithoutPinsWarnsOfNothing", edit: true},
+ 		{name: "UnchangedStencilsWarnOfNothing", pin: true},
+-		{name: "EditedStencilIsNamedToTheParent", pin: true, edit: true, want: []string{edited}},
+-		{name: "ParkedDriverWakeNamesTheEditedStencil", pin: true, edit: true, parked: true, want: []string{edited}},
+-		{name: "FailedParentPostStillListsTheEditedStencil", pin: true, edit: true, notifyErr: errors.New("creel is down"), want: []string{edited}},
++		{name: "EditedStencilWarnsTheParent", pin: true, edit: true, want: []string{edited}, wantCounts: oneByHand},
++		{name: "StencilRefreshedByAnUpdateIsOnlyListed", pin: true, refresh: true, want: []string{refreshed}},
++		{name: "EditBesideAnUpdateCountsBoth", pin: true, edit: true, refresh: true, want: both, wantCounts: "changed since the run started: 2, by hand: 1"},
++		{name: "ParkedDriverWakeWarnsOfTheEditedStencil", pin: true, edit: true, parked: true, want: []string{edited}, wantCounts: oneByHand},
++		{name: "FailedParentPostStillListsTheEditedStencil", pin: true, edit: true, notifyErr: errors.New("creel is down"), want: []string{edited}, wantCounts: oneByHand},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -100,6 +122,9 @@ func TestResumeVerb_NamesStencilsChangedSinceTheRunStarted(t *testing.T) {
+ 			if tt.edit {
+ 				editInstalledStencil(t, c.runDeps.Geom.StencilsDir, edited)
+ 			}
++			if tt.refresh {
++				refreshInstalledStencil(t, c.runDeps.Geom.StencilsDir, refreshed)
++			}
+ 
+ 			env, code := runResume(t, c)
+ 
+@@ -109,7 +134,7 @@ func TestResumeVerb_NamesStencilsChangedSinceTheRunStarted(t *testing.T) {
+ 			if !reflect.DeepEqual(env.StencilsChanged, tt.want) {
+ 				t.Errorf("stencils_changed = %v; want %v", env.StencilsChanged, tt.want)
+ 			}
+-			assertParentNotices(t, notices, tt.want)
++			assertParentNotices(t, notices, tt.wantCounts, edited)
+ 		})
+ 	}
+ }
+@@ -124,10 +149,12 @@ func TestStartSuccessFields(t *testing.T) {
+ 		edit            bool
+ 		putDriverToWork bool
+ 		want            []string
++		// wantCounts is the part of the parent notice that gives the counts, empty for no notice.
++		wantCounts string
+ 	}{
+-		{"SpawnedDriverNamesTheEditedStencil", true, true, []string{edited}},
+-		{"SpawnedDriverWithUnchangedStencilsWarnsOfNothing", false, true, nil},
+-		{"WorkingDriverLeftAloneWarnsOfNothing", true, false, nil},
++		{"SpawnedDriverListsTheEditedStencil", true, true, []string{edited}, "changed since the run started: 1, by hand: 1"},
++		{"SpawnedDriverWithUnchangedStencilsWarnsOfNothing", false, true, nil, ""},
++		{"WorkingDriverLeftAloneWarnsOfNothing", true, false, nil, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -152,7 +179,7 @@ func TestStartSuccessFields(t *testing.T) {
+ 			if tt.want != nil && !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("stencils_changed = %v; want %v", got, tt.want)
+ 			}
+-			assertParentNotices(t, notices, tt.want)
++			assertParentNotices(t, notices, tt.wantCounts, edited)
+ 		})
+ 	}
+ }
+diff --git a/internal/stencilcli/changed.go b/internal/stencilcli/changed.go
+new file mode 100644
+index 000000000..9fd3cb82a
+--- /dev/null
++++ b/internal/stencilcli/changed.go
+@@ -0,0 +1,78 @@
++// changed.go declares the changed subcommand, which lists the stencils that changed since a run started.
++
++package stencilcli
++
++import (
++	"fmt"
++	"io"
++	"os"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
++)
++
++// changedStencil is one row of the changed listing.
++type changedStencil struct {
++	Name   string `json:"name"`
++	ByHand bool   `json:"by_hand"`
++}
++
++// newChangedCmd builds the changed subcommand.
++// loc returns the *lymcwd.Location the subcommand runs in.
++func newChangedCmd(loc func() *lymcwd.Location) *cobra.Command {
++	return &cobra.Command{
++		Use:         "changed <slug>",
++		Short:       "list the stencils whose board copies changed since a task's run started",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `changed lists each stencil whose board copy changed or went missing since the
++run of the named task worktree started. "by_hand" is false for a copy lym wrote
++itself, as after an update or when it seeds a removed copy again, and true for
++one that was edited away from the shipped default or is still missing.
++
++Example:
++  lym stencil changed <slug>`,
++		Args: cobra.ExactArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			clihelp.SetExit(cmd.Context(), runChanged(cmd.OutOrStdout(), loc(), args[0]))
++			return nil
++		},
++	}
++}
++
++// runChanged prints the stencils changed since the run of slug's worktree started, and returns the exit code.
++func runChanged(out io.Writer, l *lymcwd.Location, slug string) int {
++	root := fabricengine.WorktreePath(l, slug)
++	if _, err := os.Stat(root); err != nil {
++		return output.Err(out, fmt.Sprintf("stencil: no worktree for %q: %v; way forward: pass the slug of a task whose worktree is on this machine", slug, err))
++	}
++	target, err := lymcwd.ResolveWorktree(root)
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
++	pins, found, err := shedrun.ReadStencilPins(target, shedrun.SelfRunID)
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
++	if !found {
++		return output.Err(out, fmt.Sprintf("stencil: the run of %q recorded no stencils at its start; way forward: compare one stencil with \"lym stencil diff <name>\"", slug))
++	}
++	changes, err := stencilstore.ChangedPins(fabriclayout.StencilsDir(l.HubPath), pins.Stencils)
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
++	rows := make([]changedStencil, 0, len(changes))
++	for _, change := range changes {
++		rows = append(rows, changedStencil{Name: change.Name, ByHand: change.ByHand})
++	}
++	return output.Ok(out, map[string]any{"slug": slug, "changed": rows})
++}
+diff --git a/internal/stencilcli/cli.go b/internal/stencilcli/cli.go
+index 82f0b58a2..7f8e622f1 100644
+--- a/internal/stencilcli/cli.go
++++ b/internal/stencilcli/cli.go
+@@ -1,6 +1,6 @@
+-// cli.go exposes the cobra command tree for the stencil module: list, validate, diff, sync, and promote.
++// cli.go exposes the cobra command tree for the stencil module: list, validate, diff, changed, sync, and promote.
+ // A bare "lym stencil" listing never requires a git repo.
+-// list, validate, and sync are declared here; diff.go and promote.go each add their own subcommand.
++// list, validate, and sync are declared here; diff.go, changed.go and promote.go each add their own subcommand.
+ 
+ package stencilcli
+ 
+@@ -40,6 +40,7 @@ Examples:
+   lym stencil validate
+   lym stencil diff loom-template-plan
+   lym stencil diff --all --exit-code
++  lym stencil changed <slug>
+   lym stencil sync
+   lym stencil promote loom-template-plan`,
+ 		RunE: clihelp.GroupRunE,
+@@ -203,17 +204,18 @@ Examples:
+ 
+ 	loc := func() *lymcwd.Location { return l }
+ 
+-	cmd.AddCommand(listCmd, validateCmd, syncCmd, newDiffCmd(loc), newPromoteCmd(loc))
++	cmd.AddCommand(listCmd, validateCmd, syncCmd, newDiffCmd(loc), newChangedCmd(loc), newPromoteCmd(loc))
+ 	return cmd
+ }
+ 
+ // Kind labels distinguish list's two row classes:
+ // kindStencil marks a stencil's row, and kindSpec marks a deployed spec's row.
+ //
+-// validate, diff, and promote do not run a specs pass.
++// validate, diff, changed, and promote do not run a specs pass.
+ // validate compares top-level marker sets; a spec is not a template,
+ // so both sides are empty and the pass would be a guaranteed no-op that falsely implies a check ran.
+ // diff and promote both need a worktree sourceDir, which specs do not have.
++// changed compares what a run recorded at its start, which holds no spec.
+ const (
+ 	kindStencil = "stencil"
+ 	kindSpec    = "spec"
+diff --git a/internal/stencilcli/cli_integration_test.go b/internal/stencilcli/cli_integration_test.go
+index dc73745b0..79ed4ddf7 100644
+--- a/internal/stencilcli/cli_integration_test.go
++++ b/internal/stencilcli/cli_integration_test.go
+@@ -1,6 +1,6 @@
+ // cli_integration_test.go drives the stencil module through clihelp.ExecuteIn against one real fabric hub.
+ // internal/hubforge builds that hub.
+-// It exercises list, validate, diff (both modes), sync, and the promote round trip.
++// It exercises list, validate, diff (both modes), changed, sync, and the promote round trip.
+ // Its steps run end to end, serially, as TestStencilCLI_Scenario.
+ // It is Tier 2: it builds a real hub and spawns git.
+ // It needs gitkit.HermeticGitEnv() (see testmain_test.go) and the integration build tag.
+@@ -13,6 +13,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -24,6 +25,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/stencil"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -312,7 +315,7 @@ func stepUnstampedSyncRecordsNoWriter(t *testing.T, h *hubforge.Hub, worktree st
+ 	}
+ }
+ 
+-// stepDiffOne asserts both `diff <name>` outcomes.
++// stepDiffOne asserts both `diff <name>` outcomes, and that `changed` lists the one copy rewritten since the pins.
+ // A recoverable base, here a fabricated revision committed to board history,
+ // gives found:true and a non-empty diff against the real shipped default.
+ // An unrecoverable one, an on-disk stamp that matches no board history revision,
+@@ -323,6 +326,18 @@ func stepDiffOne(t *testing.T, h *hubforge.Hub, worktree string) {
+ 
+ 	names := stencils.Registry().Names()
+ 
++	prime, err := lymcwd.ResolveWorktree(worktree)
++	if err != nil {
++		t.Fatalf("lymcwd.ResolveWorktree(%s) error: %v", worktree, err)
++	}
++	pins, err := stencilstore.Pins(stencilsDir, stencils.Registry())
++	if err != nil {
++		t.Fatalf("stencilstore.Pins() error: %v", err)
++	}
++	if err := shedrun.WriteStencilPins(prime, shedrun.SelfRunID, shedrun.StencilPins{Stencils: pins}); err != nil {
++		t.Fatalf("shedrun.WriteStencilPins() error: %v", err)
++	}
++
+ 	recoverName := names[2]
+ 	recoverPath := stencilstore.Path(stencilsDir, recoverName)
+ 	fabricated := []byte("<!-- fabricated historical default for a diff test -->\n\nFABRICATED BODY V1\n")
+@@ -345,6 +360,12 @@ func stepDiffOne(t *testing.T, h *hubforge.Hub, worktree string) {
+ 		t.Errorf("stencil diff %s produced an empty diff against a seeded-then-changed default; want non-empty", recoverName)
+ 	}
+ 
++	env, code, raw = runCLI(t, worktree, "changed", filepath.Base(worktree))
++	wantChanged := []any{map[string]any{"name": recoverName, "by_hand": false}}
++	if code != 0 || !reflect.DeepEqual(env["changed"], wantChanged) {
++		t.Errorf("stencil changed = %d, %s; want 0 and changed = %v", code, raw, wantChanged)
++	}
++
+ 	unrecoverName := names[3]
+ 	unrecoverPath := stencilstore.Path(stencilsDir, unrecoverName)
+ 	onDisk, err := os.ReadFile(unrecoverPath)
+diff --git a/internal/stencilstore/doc.go b/internal/stencilstore/doc.go
+index c6faee9a3..8ec0897f8 100644
+--- a/internal/stencilstore/doc.go
++++ b/internal/stencilstore/doc.go
+@@ -24,6 +24,7 @@
+ //
+ // Pins hashes each installed board copy's body, so a caller can record what a run may render when it starts.
+ // ChangedPins reports the pinned stencils whose board copy changed or is gone since.
++// It tells a copy the store itself rewrote from one changed by hand.
+ //
+ // # Engine blocks
+ //
+diff --git a/internal/stencilstore/pins.go b/internal/stencilstore/pins.go
+index b318327c8..1ad9a2572 100644
+--- a/internal/stencilstore/pins.go
++++ b/internal/stencilstore/pins.go
+@@ -27,26 +27,36 @@ func Pins(baseDir string, registry Registry) (map[string]string, error) {
+ 	return pins, nil
+ }
+ 
+-// ChangedPins returns the names of the stencils in pins that changed, in name order.
++// ChangedPin is one pinned stencil that changed since the pins were taken.
++type ChangedPin struct {
++	Name string
++	// ByHand is false only for a copy whose body matches its own stamp, as every copy the store writes does.
++	ByHand bool
++}
++
++// ChangedPins returns the stencils in pins that changed, in name order.
+ // A stencil changed when its board copy under baseDir no longer has its pinned BodyHash.
+-// A pinned stencil whose board copy is gone counts as changed.
++// A pinned stencil whose board copy is gone counts as changed by hand.
+ // A stencil installed after the pins were taken is not in pins, so it is never reported.
+-func ChangedPins(baseDir string, pins map[string]string) ([]string, error) {
++func ChangedPins(baseDir string, pins map[string]string) ([]ChangedPin, error) {
+ 	names := make([]string, 0, len(pins))
+ 	for name := range pins {
+ 		names = append(names, name)
+ 	}
+ 	sort.Strings(names)
+ 
+-	var changed []string
++	var changed []ChangedPin
+ 	for _, name := range names {
+ 		content, found, err := readBoardCopy(baseDir, name)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if !found || BodyHash(content) != pins[name] {
+-			changed = append(changed, name)
++		hash := BodyHash(content)
++		if found && hash == pins[name] {
++			continue
+ 		}
++		stamp, stamped := ParseStamp(content)
++		changed = append(changed, ChangedPin{Name: name, ByHand: !stamped || stamp != hash})
+ 	}
+ 	return changed, nil
+ }
+diff --git a/internal/stencilstore/pins_test.go b/internal/stencilstore/pins_test.go
+index eecef9f0e..77aa7ed03 100644
+--- a/internal/stencilstore/pins_test.go
++++ b/internal/stencilstore/pins_test.go
+@@ -25,7 +25,7 @@ func TestChangedPins(t *testing.T) {
+ 	tests := []struct {
+ 		name   string
+ 		change func(t *testing.T, dir string)
+-		want   []string
++		want   []ChangedPin
+ 		// wantErrIn is a substring of the error ChangedPins must return;
+ 		// empty wants success.
+ 		wantErrIn string
+@@ -33,12 +33,16 @@ func TestChangedPins(t *testing.T) {
+ 		{"UntouchedCopiesReportNothing", func(*testing.T, string) {}, nil, ""},
+ 		{"EditedBodyIsReported", func(t *testing.T, dir string) {
+ 			writeBoardCopy(t, dir, "loom-two", []byte("body two edited\n"))
+-		}, []string{"loom-two"}, ""},
++		}, []ChangedPin{{Name: "loom-two", ByHand: true}}, ""},
++		{"CopyTheStoreRewroteIsNotByHand", func(t *testing.T, dir string) {
++			refreshed := []byte("body two refreshed\n")
++			writeBoardCopy(t, dir, "loom-two", ApplyStamp(refreshed, BodyHash(refreshed)))
++		}, []ChangedPin{{Name: "loom-two"}}, ""},
+ 		{"EveryEditedBodyIsReportedInNameOrder", func(t *testing.T, dir string) {
+ 			writeBoardCopy(t, dir, "loom-three", []byte("body three edited\n"))
+ 			writeBoardCopy(t, dir, "loom-two", []byte("body two edited\n"))
+ 			writeBoardCopy(t, dir, "loom-one", []byte("body one edited\n"))
+-		}, []string{"loom-one", "loom-three", "loom-two"}, ""},
++		}, []ChangedPin{{"loom-one", true}, {"loom-three", true}, {"loom-two", true}}, ""},
+ 		{"RestampedBannerIsNotReported", func(t *testing.T, dir string) {
+ 			writeBoardCopy(t, dir, "loom-one", []byte(StampPrefix+"0000"+StampSuffix+"\nbody one\n"))
+ 		}, nil, ""},
+@@ -46,7 +50,7 @@ func TestChangedPins(t *testing.T) {
+ 			if err := os.Remove(Path(dir, "loom-one")); err != nil {
+ 				t.Fatal(err)
+ 			}
+-		}, []string{"loom-one"}, ""},
++		}, []ChangedPin{{Name: "loom-one", ByHand: true}}, ""},
+ 		{"StencilInstalledAfterThePinsIsNotReported", func(t *testing.T, dir string) {
+ 			writeBoardCopy(t, dir, "loom-four", []byte("body four\n"))
+ 		}, nil, ""},
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index 05d6d08ad..011b07a02 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -64,7 +64,7 @@ Narrow and per-command, covering:
+ 
+ `<module>cli` imports `<module>engine`; an engine never imports cli or cobra.
+ Deviations:
+-- `stencilcli` uses `internal/stencilstore`.
++- `stencilcli` uses `internal/stencilstore`, and `internal/shedrun` for the stencils a run recorded at its start.
+ - `quarrycli` uses `internal/planglyph`, `internal/linemove`, `lymnet/lymrelease`,
+   `internal/lymtemp` and `internal/buildvcs`.
+ - `battencli` uses `internal/battenshed` and `internal/battenrecipe`, with no engine package of its own.
