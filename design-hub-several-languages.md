@@ -2,6 +2,8 @@
 
 `hub-several-languages` · Note · feature, gate, config, farm
 
+Depends on: [`several-languages-research`](design-several-languages-research.md)
+
 ## Operator decision (2026-12-25)
 
 A hub should support several languages. The operator already has such a hub on OSL46.

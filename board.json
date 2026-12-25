@@ -545,7 +545,9 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "several-languages-research"
+      ],
       "touches": [
         "internal/gateslot",
         "internal/gatecli",
@@ -555,7 +557,7 @@
       "brief": "Each test tier gets its own language and build, so a change runs only the tests it reaches in each language",
       "body": "## Operator decision (2026-12-25)\n\nA hub should support several languages. The operator already has such a hub on OSL46.\n\n## What exists\n\n- Each tier in `gate.tiers` has its own command, `dir`, counter and filter, so one hub can run tests of several languages.\n- `language.skills`, `language.rename_tools` and `language.rename_checks` are lists and can name several languages.\n- `gate.farm.toolchains` sends the farm the toolchains of more languages than the hub's own.\n\n## What is missing\n\n- `gate.scoper` names one language for the whole hub.\n  The scope of a change is computed for that language alone, so the tests of any other run whole or by targets named by hand.\n- `gate.build` is one command for the whole hub.\n\n## Proposal\n\n- A tier may name its own scoper and its own build; without them it takes the hub's, so a hub of one language changes nothing.\n- A change then runs, for each language, only the tests it reaches there, and none where it touches nothing of that language.\n\n## To find out first\n\n- What else reads `gate.scoper` as the hub's one language, such as the farm's toolchain and packages, test-first checks,\n  refused raw test commands, the shell guard and the cost baselines.\n- How the setup on OSL46 looks and what is awkward there today. Ask the operator; never read NORCE's code or data for it.\n",
       "created": "2026-12-25T20:07:27Z",
-      "revised": "2026-12-25T20:07:27Z",
+      "revised": "2026-12-25T20:08:03Z",
       "parked": "the study comes first, then it is planned with the operator (operator, 2026-12-25)"
     },
     {
