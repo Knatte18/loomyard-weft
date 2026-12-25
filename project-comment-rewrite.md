@@ -1,6 +1,6 @@
 # P2 Rewrite the comments and docs of the repository, two runs at a time
 
-Rendered 2026-12-25 06:48 UTC; every age below is as of then.
+Rendered 2026-12-25 06:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`comment-rewrite`](design-comment-rewrite.md) · Age 15h · Owner `neve`
@@ -27,14 +27,8 @@ The doc round is split in two the same way. All are released, and each starts by
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Rewrite docs/overview.md and the comments of the last four packages**<br>• The overview and four packages on Sonnet in one shot, on account A after rewrite-part-7<br>• `beam: land_notice on` | [`repo-rewrite-scribe`](design-repo-rewrite-scribe.md) | sampler | landing · Finalize | neve | `A [1]` | 16h<br>7h | docs |
-
-## Layer A (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light | T7 |  |  | 7h<br>7h | docs |
+| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light |  | 1 |  | 7h<br>7h | docs |
