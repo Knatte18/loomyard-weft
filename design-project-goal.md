@@ -2,7 +2,7 @@
 
 `project-goal` · Task · feature, orch, workspaces, board · draft
 
-Depends on: [`auto-button-inherit`](design-auto-button-inherit.md)
+Depends on: [`goal-driven-research`](design-goal-driven-research.md)
 
 ## Operator decision (2026-12-25)
 
