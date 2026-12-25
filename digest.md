@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:22:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:22:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## U4 septim-gaming-mode-setup
+## wsl-lan-announce
 
-- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
-
-## T4 wsl-lan-announce
-
+- 12-25 18:22 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: released, status draft → none, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 17:51 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 - 12-24 22:10 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
+
+## U4 septim-gaming-mode-setup
+
+- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
 
 ## csharp-run-trial
 
