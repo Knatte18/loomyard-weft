@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 11:53 UTC; every age below is as of then.
+Rendered 2026-12-25 11:56 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P2 Rewrite the comments and docs of the repository, two runs at a time](project-comment-rewrite.md) (0)
 
-[`comment-rewrite`](design-comment-rewrite.md) · Age 20h · Owner `neve`
+[`comment-rewrite`](design-comment-rewrite.md) · Age 21h · Owner `neve`
 
 Six comment parts and two doc parts; one run at a time on each account
 
@@ -57,13 +57,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light | Describe | neve | `A [1]` | 28m<br>22m | gate, testkit |
+| T2 | **Make the gatecli farm tests faster and fix a race in the shedverbs test**<br>• Fill the test farms toolchain directory in advance, and wait for the loop to end before the pid check | [`farm-pair-watch-limit-decisions`](design-farm-pair-watch-limit-decisions.md) | darn · light | PR-Review | neve | `A [1]` | 31m<br>25m | gate, testkit |
 
 ### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 1d<br>12m | farm |
+| U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 1d<br>16m | farm |
 
 ### Enhancements (1)
 
