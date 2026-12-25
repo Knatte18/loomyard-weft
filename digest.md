@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:31:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:32:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 project-goal
+
+- 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
 
 ## T10 weave-batch-gate-parent-merge
 
