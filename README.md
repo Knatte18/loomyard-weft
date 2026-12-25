@@ -45,12 +45,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
-### Draft (2)
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T7 | **Study what goal-driven agent work needs, and what lym lacks for it**<br>• What it takes to run agents by themselves to a goal, what lym has and what is missing | [`goal-driven-research`](design-goal-driven-research.md) | darn · research |  | 1 |  | 0m<br>0m | orch, workspaces |
+
+### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | `draft` **Give the auto button of a beam a third value, inherit**<br>• The auto button of a beam goes through off, on and inherit, where inherit follows the parent | [`auto-button-inherit`](design-auto-button-inherit.md) | darn · solid |  |  |  | 2m<br>0m | reed, workspaces |
-| T7 | `draft` **Study what goal-driven agent work needs, and what lym lacks for it**<br>• What it takes to run agents by themselves to a goal, what lym has and what is missing | [`goal-driven-research`](design-goal-driven-research.md) | darn · research |  |  |  | 0m<br>0m | orch, workspaces |
 
 ### Features (1)
 
@@ -68,7 +73,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **An intake start cut off midway leaves an idle agent nobody notices**<br>• The session opens before its task is sent, so a killed start leaves it live with nothing to do | [`intake-start-cut-off`](design-intake-start-cut-off.md) | darn · solid |  |  |  | 18m<br>18m | board, shuttle, dobby |
+| T1 | `draft` **An intake start cut off midway leaves an idle agent nobody notices**<br>• The session opens before its task is sent, so a killed start leaves it live with nothing to do | [`intake-start-cut-off`](design-intake-start-cut-off.md) | darn · solid |  |  |  | 19m<br>18m | board, shuttle, dobby |
 | T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | U1<br>T9<br>T10<br>T1 |  |  | 49m<br>8m | dobby, farm |
 | T5 | `draft` **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 49m<br>49m | farm, gate |
 
@@ -110,7 +115,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Changed-stencils mail to the orch lists every stencil name and wastes context** | [`stencil-mail-lists-all-names`](design-stencil-mail-lists-all-names.md) | darn · light | Darn-Write | neve | `A [1]` | 18m<br>15m | loom, stencil |
+| T8 | **Changed-stencils mail to the orch lists every stencil name and wastes context** | [`stencil-mail-lists-all-names`](design-stencil-mail-lists-all-names.md) | darn · light | Darn-Write | neve | `A [1]` | 18m<br>16m | loom, stencil |
 
 ### Layer A (1)
 
