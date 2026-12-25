@@ -1,6 +1,6 @@
 # Give a farm machine a gaming mode with its own list of programs
 
-`farm-gaming-mode` · Task · feature, farm · running · Drift-Verify
+`farm-gaming-mode` · Task · feature, farm · running · Code-Bouncer
 
 Depends on: [`farm-explicit-start`](design-farm-explicit-start.md)
 
