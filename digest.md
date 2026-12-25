@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:07:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:08:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 several-languages-research
 
+- 12-25 20:08 board-write by ly:orch: changed T9 several-languages-research: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
 - 12-25 20:07 board-write by ly:orch: created T9 several-languages-research (task), because The operator asked for research before hub-several-languages becomes a task (2026-12-25)
 
 ## F2 sandbox-repos-merge
