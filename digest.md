@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:54:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:54:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-watch-limit-decisions
 
+- 12-25 11:54 settle by ly:RELAY: relayed the answerer's answer to question #11617 to ly:farm-pair-watch-limit-decisions:describe, because the answerer answered within the run's records
 - 12-25 11:54 settle by ly:RELAY: started an answerer for question #11617 from ly:farm-pair-watch-limit-decisions:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-25 11:50 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
 - 12-25 11:50 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
