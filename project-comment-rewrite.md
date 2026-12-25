@@ -31,4 +31,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light | Code-Bouncer | neve | `A [1]` | 7h<br>7h | docs |
+| T2 | **Check the doc claims the code contradicts, and correct the docs**<br>• About 200 claims the doc rewrite reported, checked against the code; the old logging inventory goes | [`docs-claims-check`](design-docs-claims-check.md) | darn · light | Drift-Recheck | neve | `A [1]` | 7h<br>7h | docs |
