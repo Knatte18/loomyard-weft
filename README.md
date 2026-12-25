@@ -76,4 +76,4 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide what follows the gate times on the new CPU**<br>• The time internal/gatecli takes and the slot count need a decision once 32 threads are measured | [`farm-new-cpu-ga-cab072-decisions`](design-farm-new-cpu-ga-cab072-decisions.md) | T2 |  | 18m<br>15m | farm, gate |
-| F2 |  | **Decide what follows the gate times at 32 threads**<br>• Two gates at once failed on Septim at 32 threads, probably on the file watch limit; also the slot count and internal/gatecli | [`farm-32-threads-632a75-decisions`](design-farm-32-threads-632a75-decisions.md) |  |  | 0m<br>0m | farm, gate |
+| F2 |  | **Decide what follows the gate times at 32 threads**<br>• Two gates at once failed on Septim at 32 threads, probably on the file watch limit; also the slot count and internal/gatecli | [`farm-32-threads-632a75-decisions`](design-farm-32-threads-632a75-decisions.md) | T2 |  | 0m<br>0m | farm, gate |

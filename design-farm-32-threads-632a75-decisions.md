@@ -2,6 +2,8 @@
 
 `farm-32-threads-632a75-decisions` · Note · feature, farm, gate
 
+Depends on: [`farm-32-threads-gate-times`](design-farm-32-threads-gate-times.md)
+
 The report is `docs/research/farm-new-cpu-gate-times.md`, which now holds the round at 32 threads.
 
 These findings ask for a decision:
