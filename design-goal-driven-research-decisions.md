@@ -27,7 +27,8 @@ It finds that lym has the middle of goal-driven work, and lacks a goal with chec
 - A new beam has no dobby or orch of its own, so auto for that beam alone does nothing until it is adopted and started.
 - The request for the next task covers fast-lane projects only.
   `[beam drained]` is the better start of an evaluation, but it ignores open notes.
-- A note a run's agent files with no project takes the prime's level, so with auto off there it never becomes a task.
+- Built (`fcbd9f267`): a note a run's agent files with no project now goes into the run's project,
+  so it no longer takes the prime's level from the root.
 - The full version is about four to six tasks, not one.
 
 The report's section on the smallest first version describes a trial that needs almost no code.
