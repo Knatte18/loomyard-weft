@@ -1,0 +1,17 @@
+{
+  "slug": "run-note-default-project",
+  "handle": "T4",
+  "title": "Give a note from a run the project of its task",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fcbd9f26715225019da1e6f9c5fe07b640712081",
+  "landing_time": "2026-12-25T20:17:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
