@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-25T18:49:33Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-refusal-hides-guard-step/_lym/landing/summary.md",
+      "at": "2026-12-25T19:02:00Z",
+      "started_at": "2026-12-25T18:49:35Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-25T19:00:34.529274735Z",
+          "end": "2026-12-25T19:00:34.539517547Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-25T19:00:34.577319591Z",
+          "end": "2026-12-25T19:01:57.931190816Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-25T19:01:57.974933798Z",
+          "end": "2026-12-25T19:01:59.639224478Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-25T19:01:59.682145323Z",
+          "end": "2026-12-25T19:01:59.808390933Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-25T19:01:59.845460156Z",
+          "end": "2026-12-25T19:01:59.845626066Z"
+        }
+      ]
     }
   ],
   "product": {
