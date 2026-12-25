@@ -483,9 +483,9 @@
       "isolated": false,
       "brief": "",
       "body": "Two faults in how Weave stops on a failed gate or verify.\n\n## Manual parent merge when the branch lacks a cost baseline's commit (issue #545)\n\nA run halted `blocked` at Weave twice because its branch lacked the parent commit that set a package's test cost baseline:\n\n\u003e batch [name] stopped: run `lym fabric merge-in main` in the [task] worktree (HEAD still lacks [commit], which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card [card]`\n\u003e way forward: fix what the stop names, then re-step the Weave row\n\nThe run waits on an operator for a step lym can name exactly, and the landing gate already merges the parent branch itself.\nEither merge the parent branch in Weave when a budget finding says the branch lacks the baseline's landing\n(escalating only on a conflict), or judge the card against the baseline of the branch's own history.\n\n## Plan-level verify stop names no cause (issue #543)\n\nA run halted `blocked` at Weave twice, after 2 and later 3 verify fixers:\n\n\u003e the plan-level verify stopped: every verify fixer is spent (3 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test.\n\u003e way forward: fix what the stop names, then re-step the Weave row\n\nWhen the verify exits non-zero with no failing test, put the failing step\n(budget finding, vet, lint, build, host refusal) or the log tail into the stop reason.\nStart no fixer for a failure that no source edit can fix.\n",
-      "status": "draft",
       "created": "2026-12-25T18:22:48Z",
       "revised": "2026-12-25T18:25:24Z",
+      "released": "2026-12-25T18:25:26Z",
       "profile": "solid"
     }
   ],

@@ -1,6 +1,6 @@
 # Weave stops: merge the parent for a missing cost baseline, and name the failed verify step
 
-`weave-batch-gate-parent-merge` · Task · enhancement, bug, weaver, gate · draft
+`weave-batch-gate-parent-merge` · Task · enhancement, bug, weaver, gate
 
 Depends on: [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md)
 
