@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:31:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:31:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 farm-pair-watch-limit-decisions
+## farm-pair-watch-limit-decisions
 
+- 12-25 11:31 run-start by ly:DOBBY: started the run's first pass
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: released, status draft → none, because The operator said yes to both changes on 2026-12-25
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: body, brief, handle F1 → T2, kind note → task, labels, profile none → light, status none → draft, title, touches, because The operator said yes on 2026-12-25 to both changes and to keeping two run slots on Septim
 
