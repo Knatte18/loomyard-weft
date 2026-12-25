@@ -1,0 +1,1167 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 90c9c0495..36d5f7364 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -55,10 +55,17 @@ the path `lym peer start` prints.
+ Run it from Windows when `lym peer start` or `lym peer join` asks for it.
+ 
+ The script has two forms.
+-On a machine that joins with `--send` alone it holds only the status feed, which Peers below describes,
+-and the step that points the discovery port at WSL, at once and at every logon, and it ends with `lym peer start`.
+-It then creates no farm user and changes no memory, SSH port or window.
+-For a machine that runs tier runs it asks for administrator rights, and then:
++Both ask for administrator rights and first remove the scheduled tasks `lym farm logon` and `lym tailnet feed`
++of an earlier setup, which started WSL unasked.
++On a machine that joins with `--send` alone it then registers the task `lym tailnet feed` anew
++and ends with `lym peer start`.
++Each minute that task looks whether the distribution runs, and does nothing while it is stopped.
++While it runs, the task hands it the tailnet status, which Peers below describes,
++and points the discovery port, 42099, at WSL's address when that has changed.
++It appends an error, with its time, to `%ProgramData%\lymfarm\farm.log`,
++once until the same step fails in another way.
++This form creates no farm user and changes no memory, SSH port or window.
++For a machine that runs tier runs the script registers no task, and:
+ 
+ - in `%UserProfile%\.wslconfig`, under `[wsl2]`,
+   adds `networkingMode=nat`, `vmIdleTimeout=-1` and `swap=0` where the key is missing;
+@@ -80,21 +87,9 @@ For a machine that runs tier runs it asks for administrator rights, and then:
+ - removes what earlier setups left: every scheduled task whose action runs a `lymfarm-setup.cmd`,
+   the boot task `lymfarm SSH` with the keeper it ran, and the proxy and firewall rule of its ports,
+   and names each task it removed;
+-- registers the scheduled task `lym farm logon`, which runs at the operator's logon with the highest privileges.
+-  The task opens the window `lym farm - keep open`, which keeps the distribution running and shows the farm's state,
+-  see Watching what a machine runs for its peers below.
+-  It points the SSH port, on every Windows address, at WSL's current NAT address
+-  and allows it inbound in the Windows firewall,
+-  and points the discovery port, 42099, at that address too.
+-  The discovery port listens on the host's tailnet address alone, read from the host's `tailscale`,
+-  with its firewall rule scoped to that address.
+-  After the SSH port is up the task retries that read for up to ten minutes,
+-  and skips it on a host with no `tailscale`.
+-  The task runs nothing inside the distribution as root;
+-- runs the task's steps once itself;
+-- registers the scheduled task `lym tailnet feed` and starts it once.
+-  It runs at the operator's logon and then each minute, shows no window, and is stopped after one minute:
+-  it pipes the host's `tailscale status --json` into `lym farm tailnet-feed` in the distribution;
++- writes `%ProgramFiles%\lym-farm\farm.ps1` and makes the desktop shortcut `Farm on-off`, which runs it as administrator,
++  see Turning a WSL farm on and off below;
++- turns the farm on once itself;
+ - turns hibernation off, which also turns fast startup off;
+ - closes the windows `lymfarm SSH` and `lymfarm watch` of an earlier setup,
+   once the window that replaces both is open;
+@@ -108,16 +103,40 @@ and otherwise `Setup failed`, below the messages of the failed step.
+ It writes no SSH key, no sshd setting and no package:
+ the peer setup script, run inside the distribution, installs the packages and opens the login.
+ 
+-The farm comes back after a reboot once the operator signs in, through the `lym farm logon` task.
+-The task appends its errors, each with its time, to `%ProgramData%\lymfarm\logon.log`.
+-Should the farm not answer after a reboot, read that log.
+-A Windows farm that reboots to the sign-in screen serves nothing until the operator signs in.
+-Whether the task sets the port proxy with no prompt is unobserved:
+-where it cannot, a hub's farm call finds the farm unreachable that boot
+-until the operator runs `lym-farm-setup.cmd` again as administrator.
+-A machine whose disk asks for a PIN at boot needs someone at its keyboard to enter it before the task starts.
+ The scripts never hold the farm token, so they may be copied over any channel.
+ 
++### Turning a WSL farm on and off
++
++Double-click the desktop shortcut `Farm on-off` on the Windows host and accept the administrator prompt.
++Nothing else starts WSL or the farm: neither a logon, a start of Windows nor a timer does.
++After a reboot the farm is off until the operator turns it on.
++
++While the farm is off, the shortcut turns it on:
++
++- it starts the distribution and waits up to 30 seconds for its NAT address;
++- it points the SSH port, on every Windows address, at that address
++  and allows it inbound in the Windows firewall;
++- it points the discovery port, 42099, at WSL's address too.
++  That port listens on the host's tailnet address alone, with its firewall rule scoped to that address.
++  The shortcut waits up to 30 seconds for the host's `tailscale` to name it, and skips the port on a host with no `tailscale`;
++- once the SSH port is set, it opens the window `lym farm - keep open`,
++  which keeps the distribution running and shows the farm's state,
++  see Watching what a machine runs for its peers below;
++- it hands WSL the host's tailnet status each minute for as long as that window is open,
++  and points the discovery port at WSL's address again when that has changed.
++
++It runs nothing inside the distribution as root.
++Its own window closes once every step succeeded, and otherwise stays and shows the failed step.
++When the SSH port could not be set, the farm window does not open: mend the cause shown and double-click the shortcut again.
++When the discovery port could not be set, as while `tailscale` is not connected, the farm window opens all the same,
++and the port is set once `tailscale` names an address.
++It appends its errors, each with its time, to `%ProgramData%\lymfarm\farm.log`.
++
++While the farm is on, which is while the window `lym farm - keep open` is open,
++the shortcut asks and then runs `wsl --shutdown`.
++That stops every WSL distribution of the machine, and the farm stays off until the shortcut turns it on again.
++Starting the distribution another way, as with a WSL terminal, starts its peer service but points no port at it.
++
+ ### The farm machine's peer service keeps the server
+ 
+ While the machine has joined with `--farm-for`, its peer service keeps the farm server running.
+@@ -219,7 +238,9 @@ It dials that port on each online peer of the operator's own tailnet user, skips
+ and answers only a connection from an address the status lists for such a peer.
+ 
+ A WSL distribution with no `tailscale` of its own reads its Windows host's status from the feed,
+-which the `lym tailnet feed` task writes each minute, and dials its peers as any machine does.
++and dials its peers as any machine does.
++The host writes the feed each minute while the distribution runs, and never starts it for that:
++on a farm while the farm window is open, and on another machine through the task `lym tailnet feed`.
+ It listens behind the Windows host's port proxy, which hands it every connection from the host's address,
+ so no connection it accepts tells it who called:
+ it serves a caller whose key it holds, and over the tailnet learns a peer only by dialling it.
+@@ -378,9 +399,9 @@ The root steps run once per machine: for a new or changed peer they never run ag
+ since the script holds the packages of every accepted hub.
+ They run again only for a package a hub adds later, a changed SSH port, or a later `lym` whose root step changed:
+ `lym peer start` names the step as lacking then, and `--ssh-port <port>` changes the port.
+-After a reboot the peer service comes back through its user unit and has the farm server run again.
+-After `wsl --shutdown`, run `schtasks /run /tn "lym farm logon"` on the Windows host,
+-which holds WSL up again and points the ports at it.
++When the machine or its distribution starts, the peer service comes back through its user unit
++and has the farm server run again.
++A WSL farm's distribution starts only when the operator turns the farm on, see Turning a WSL farm on and off above.
+ The farm connections of a dropped peer end with its link.
+ 
+ In WSL, a distribution with neither a farm user nor a recorded mode records no mode:
+@@ -477,13 +498,13 @@ It redraws at most once a second and ends with Ctrl-C.
+ The hub view shows the same runs on every hub's page, as one group of its `gate-runs` panel,
+ and its `farm` panel lists this machine's peers, see [hub-view.md](hub-view.md).
+ 
+-On a WSL farm machine the `lym farm logon` task opens one window at every logon, titled `lym farm - keep open`.
++On a WSL farm machine, turning the farm on opens one window, titled `lym farm - keep open`.
+ It holds WSL up and shows the same view, and its first line also says that closing the window stops the farm.
+ While the farm does not run, the view names the step that is missing:
+ the join, the farm role or the setup script to run.
+ When the view fails, the window shows the cause and tries again, and it holds WSL up all the while.
+ Ctrl-C in it only draws the view anew.
+-After the window was closed, `schtasks /run /tn "lym farm logon"` on the Windows host opens it again.
++After the window was closed, the desktop shortcut `Farm on-off` opens it again.
+ The window runs `peers/farm-window.sh` under the per-user lym state directory,
+ which `lym peer start` writes, with the operator's `lym`.
+ On a machine set up by an earlier `lym`, `lym peer start` names the Windows script as lacking,
+@@ -705,7 +726,7 @@ The RAM root follows it and never goes below its least size.
+ `guiApplications=false` stays the operator's own too; it leaves out the GUI layer a farm never uses.
+ 
+ Run `wsl --shutdown` from Windows after a change, so the next start reads the file,
+-and then `schtasks /run /tn "lym farm logon"`, which holds WSL up again and points the ports at it.
++and then turn the farm on with the desktop shortcut `Farm on-off`.
+ 
+ A sleeping Windows host also suspends the VM, so the farm is unreachable until it wakes.
+ A farm machine that is shut down when not in use needs no other handling:
+@@ -1152,7 +1173,7 @@ The cause and its way forward print in the start's log, `/var/lib/lymfarm/start.
+ or `farm-own-user/start.log` under the per-user lym state directory on a machine that serves as your own user.
+ Fix each cause named there.
+ When the cause is a `.wslconfig` or `wsl.conf` setting, run `wsl --shutdown` from Windows
+-and then `schtasks /run /tn "lym farm logon"`.
++and then turn the farm on with the desktop shortcut `Farm on-off`.
+ On a machine outside WSL, turn swap off with `sudo swapoff -a`,
+ and remove what turns each swap on at boot: its line in `/etc/fstab`, or its systemd swap or zram unit.
+ Then run `lym peer start` on the farm machine, which has its peer service start the server at once.
+diff --git a/docs/overview.md b/docs/overview.md
+index 7fb4d60c5..43f84d7c7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1668,7 +1668,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A gate call in a hub with the farm on and a live peer creates the hub's farm token and starts the listener.
+   The farm machine's own `lym` writes both root steps:
+   `lym peer start` writes and prints the Windows script and the peer setup script.
+-  The Windows script creates the farm user and its RAM root and registers the logon task.
++  The Windows script creates the farm user and its RAM root and makes the desktop shortcut that turns the farm on and off;
++  nothing on the Windows host starts WSL or the farm by itself.
+   The peer setup script installs the base packages and writes the login, the keys command and sshd's settings.
+   The farm server runs as the farm user and refuses to start as root.
+   The farm machine's own peer service starts the farm server while the machine has a farm role,
+diff --git a/internal/peercli/join_test.go b/internal/peercli/join_test.go
+index 7df2a57d4..74a6c3b0e 100644
+--- a/internal/peercli/join_test.go
++++ b/internal/peercli/join_test.go
+@@ -607,8 +607,8 @@ func TestPeerJoin(t *testing.T) {
+ 					t.Errorf("join of an unread name = exit %d, %+v, questions %q; want no join and to join again", code, got, neve.asked)
+ 				}
+ 
+-				// The script of an earlier revision feeds no tailnet status.
+-				ranWindows(peerengine.WindowsSetupRevision - 1)
++				// The scripts below revision 4 feed no tailnet status.
++				ranWindows(3)
+ 				code, got = neve.join(t, tt.args...)
+ 
+ 				joined := neve.record(t)
+diff --git a/lymnet/farmserve/probe.go b/lymnet/farmserve/probe.go
+index 11290e3d5..c6fe3b4c4 100644
+--- a/lymnet/farmserve/probe.go
++++ b/lymnet/farmserve/probe.go
+@@ -30,8 +30,9 @@ import (
+ )
+ 
+ // restartWSLStep ends the way forward of a probe that a WSL setting failed.
+-// The shutdown has WSL read its settings anew, and nothing but the logon task starts the farm's distribution again.
+-const restartWSLStep = "run `wsl --shutdown` and then `schtasks /run /tn \"" + peerengine.FarmLogonTask + "\"` from Windows"
++// The shutdown has WSL read its settings anew, and nothing but the operator starts the farm's distribution again.
++const restartWSLStep = "run `wsl --shutdown` from Windows and then turn the farm on with the desktop shortcut `" +
++	peerengine.FarmShortcutName + "` there"
+ 
+ // The files the start probes read on a farm machine.
+ const (
+diff --git a/lymnet/netdirs/netdirs.go b/lymnet/netdirs/netdirs.go
+index 46c27f286..763b86eb0 100644
+--- a/lymnet/netdirs/netdirs.go
++++ b/lymnet/netdirs/netdirs.go
+@@ -101,7 +101,7 @@ const PeerSetupScriptName = "peer-setup.sh"
+ const WindowsSetupScriptName = "lym-farm-setup.cmd"
+ 
+ // FarmWindowScriptName is the shell script the farm window of a WSL farm machine runs, in the peers directory.
+-// The logon task opens that window, and `lym peer start` alone writes the script.
++// Turning the farm on opens that window, and `lym peer start` alone writes the script.
+ const FarmWindowScriptName = "farm-window.sh"
+ 
+ // PeerTailnetFeedName is the file in the peers directory of a WSL distribution that holds its host's tailnet status.
+@@ -127,7 +127,7 @@ const MemInfoFile = "/proc/meminfo"
+ const PeerKeyPrefix = "peer-"
+ 
+ // PeerDiscoveryPort is the port the peer discovery of a farm machine listens on.
+-// The Windows logon task proxies it on the host's tailnet address alone.
++// The Windows host of a WSL distribution proxies it on the host's tailnet address alone.
+ const PeerDiscoveryPort = 42099
+ 
+ // PeerLocalGroup is the multicast group joined machines announce themselves to on a local network.
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index 2c23237bd..4f57a8954 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -108,19 +108,24 @@
+ // It also makes the directory the farm user's server keeps its status record in.
+ // It makes the release share too, owned by the operator's user, for a copy of the machine's release.
+ // The Windows script serves a WSL distribution.
+-// It registers the task TailnetFeedTask, which hands the distribution the host's tailnet status each minute.
+-// The task goes through the farm mode TailnetFeedMode, into the file TailnetFeedPath names.
+-// It registers the logon task too, which points the discovery port at WSL.
++// It has the host hand the distribution the host's tailnet status each minute and point the discovery port at WSL.
++// The status goes through the farm mode TailnetFeedMode, into the file TailnetFeedPath names.
++// Nothing it leaves on the host starts WSL at a logon, at a start of Windows or on a timer,
++// and it removes the tasks by which an earlier revision did.
+ // It ends by running the start step in the distribution, which starts the peer service of a machine that has joined.
+-// Without RootSteps.Farm it does nothing more.
++// Without RootSteps.Farm it registers the task TailnetFeedTask for the status and the port, and does nothing more.
++// That task does nothing while the distribution is stopped.
++// For a farm it registers no task, and makes the desktop shortcut FarmShortcutName, which turns the farm on and off.
++// Turning it on starts WSL, points the SSH and discovery ports at it, and opens the farm window once the SSH port is set.
++// It hands over the status, and keeps the discovery port pointed, for as long as that window is open.
++// Turning it off shuts WSL down.
+ // For a farm it also creates the farm user and its directories, and installs no package.
+ // Where the operator set no memory for WSL, it raises that to the Windows host's memory less a reserve for Windows.
+ // That target is never under what the least RAM root, or the one the operator set, needs beside the slots.
+ // A memory the operator set stays,
+ // and the script names the target beside a smaller one.
+ // It sizes the RAM root from WSL's memory as it runs, writes its line in /etc/fstab and mounts it again at that size.
+-// Its logon task then also opens the farm window and points the SSH port at WSL.
+-// Its start step then takes up the farm user.
++// It turns the farm on once itself, and its start step then takes up the farm user.
+ // The farm window runs a script of its own, which WriteRootSteps writes beside a farm's Windows script.
+ // That script holds WSL up for as long as the window is open, and draws the farm's state in it with the operator's lym.
+ // A failure to draw the state is tried again and never ends the hold.
+@@ -130,7 +135,7 @@
+ // It also holds the release key the script wrote into the farm user's login.
+ // The Windows script's record holds its revision and the SSH port it set.
+ // For a farm it also holds that the script set one up, and the size of the RAM root it mounted.
+-// FeedsStatus reports whether that record is of a script that registers the status feed.
++// FeedsStatus reports whether that record is of a script that sets up the status feed.
+ // PeerSetupRevision and WindowsSetupRevision name the revisions, which rise only when a script itself changes.
+ //
+ // Start is a machine's start step.
+diff --git a/lymnet/peerengine/farmwindow.go b/lymnet/peerengine/farmwindow.go
+index 1a8e75df3..91bd517cf 100644
+--- a/lymnet/peerengine/farmwindow.go
++++ b/lymnet/peerengine/farmwindow.go
+@@ -41,7 +41,7 @@ func MissingFarmStep(dirs Dirs, farmUser bool, distro string) (string, error) {
+ // It shows the farm's state and never ends by itself, whatever becomes of the program that draws the state.
+ // Ctrl-C draws the window anew.
+ // {opening} and {lym} stand for shell words to fill in.
+-const farmWindowScript = `# Farm window script written by ` + "`lym peer start`" + `; the logon task opens the window that runs it.
++const farmWindowScript = `# Farm window script written by ` + "`lym peer start`" + `; turning the farm on opens the window that runs it.
+ # This shell is what holds WSL up, so it never ends by itself.
+ trap : INT QUIT
+ delay=5
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index 313933332..699ddb29c 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -100,27 +100,62 @@ func joinFarm(t *testing.T, dirs peerengine.Dirs) {
+ 	join(t, dirs, peerengine.JoinRequest{FarmFor: &peerengine.FarmFor{All: true}, FarmUser: true})
+ }
+ 
+-// decodeCommands returns the PowerShell commands the Windows script hands -EncodedCommand, in order:
+-// the logon command and then the registration of the status feed.
+-func decodeCommands(t *testing.T, windows string) (logon, feed string) {
++// decodeHostScript returns the PowerShell script the Windows script puts on the host, and the command that puts it there.
++func decodeHostScript(t *testing.T, windows string) (script, install string) {
+ 	t.Helper()
+-	matches := regexp.MustCompile(`-EncodedCommand ([A-Za-z0-9+/=]+)`).FindAllStringSubmatch(windows, -1)
+-	if len(matches) != 2 {
+-		t.Fatalf("the Windows script holds %d encoded commands; want the logon steps and the feed's registration", len(matches))
+-	}
+-	var commands [2]string
+-	for at, match := range matches {
+-		raw, err := base64.StdEncoding.DecodeString(match[1])
++	decode := func(pattern string) []byte {
++		t.Helper()
++		matches := regexp.MustCompile(pattern).FindAllStringSubmatch(windows, -1)
++		if len(matches) != 1 {
++			t.Fatalf("the Windows script matches %q %d times; want once", pattern, len(matches))
++		}
++		raw, err := base64.StdEncoding.DecodeString(strings.Join(matches[0][1:], ""))
+ 		if err != nil {
+-			t.Fatalf("decode an encoded command: %v", err)
++			t.Fatalf("decode the match of %q: %v", pattern, err)
++		}
++		return raw
++	}
++	script = string(decode(`set "lymscript1=([A-Za-z0-9+/=]+)"\r\nset "lymscript2=([A-Za-z0-9+/=]+)"`))
++	raw := decode(`-EncodedCommand ([A-Za-z0-9+/=]+)`)
++	units := make([]uint16, len(raw)/2)
++	for i := range units {
++		units[i] = binary.LittleEndian.Uint16(raw[2*i:])
++	}
++	return script, string(utf16.Decode(units))
++}
++
++// checkHostStartsNoWSLUnasked fails the test when what the Windows script leaves on the host can start WSL unasked.
++// It also fails when the script keeps a task of an earlier setup, or a wsl.exe call runs as another user than operator.
++func checkHostStartsNoWSLUnasked(t *testing.T, windows, script, install, distro, operator string) {
++	t.Helper()
++	for _, trigger := range []string{"-AtLogOn", "-AtStartup"} {
++		if strings.Contains(windows+script+install, trigger) {
++			t.Errorf("the Windows script registers a task with the trigger %s; want none", trigger)
+ 		}
+-		units := make([]uint16, len(raw)/2)
+-		for i := range units {
+-			units[i] = binary.LittleEndian.Uint16(raw[2*i:])
++	}
++	removal := strings.Index(windows, "Get-ScheduledTask -TaskName 'lym farm logon','lym tailnet feed'")
++	if put := strings.Index(windows, "-EncodedCommand"); removal < 0 || removal > put {
++		t.Errorf("the earlier tasks are removed at %d and the host script put in place at %d; want the removal first", removal, put)
++	}
++	if want := "if(-not (Test-Running)){return}\r\n$feed=Start-Process cmd.exe"; !strings.Contains(script, want) {
++		t.Errorf("the host script lacks %q, which keeps the feed from starting a stopped distribution", want)
++	}
++	for _, call := range strings.Split(script, "wsl.exe")[1:] {
++		if !strings.HasPrefix(call, " -d "+distro+" -u "+operator+" ") &&
++			!strings.HasPrefix(call, " --list --running --quiet") && !strings.HasPrefix(call, " --shutdown") {
++			t.Errorf("a wsl.exe call of the host script continues %q; want it to run as the operator's user %s", call[:min(len(call), 40)], operator)
+ 		}
+-		commands[at] = string(utf16.Decode(units))
+ 	}
+-	return commands[0], commands[1]
++	fed := `tailscale status --json | wsl.exe -d ` + distro + ` -u ` + operator + ` --exec "/opt/operator''s/lym" farm tailnet-feed`
++	if !strings.Contains(script, fed) {
++		t.Errorf("the host script lacks %q", fed)
++	}
++	// Every placeholder has three letters or more, and a variable of the shell steps, such as ${s}, has one.
++	// {return} is a PowerShell block of that shape.
++	filled := strings.ReplaceAll(windows+script+install, "{return}", "")
++	if match := regexp.MustCompile(`\{[a-z]{3,}[0-9]?\}`).FindString(filled); match != "" {
++		t.Errorf("the Windows script or what it puts on the host still holds the placeholder %s", match)
++	}
+ }
+ 
+ func TestSeveralSendersShareTheMachinesOnePool(t *testing.T) {
+@@ -297,17 +332,16 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 		if regexp.MustCompile(`\bgit\b`).MatchString(windows) {
+ 			t.Error("the Windows script names the package git; want no package")
+ 		}
+-		logon, feed := decodeCommands(t, windows)
+-		if got := strings.Count(windows+feed, "Register-ScheduledTask"); got != 2 ||
+-			!strings.Contains(windows, "-TaskName 'lym farm logon'") || !strings.Contains(feed, "-TaskName 'lym tailnet feed'") {
+-			t.Errorf("the Windows script registers %d tasks; want 'lym farm logon' and 'lym tailnet feed'", got)
++		script, install := decodeHostScript(t, windows)
++		checkHostStartsNoWSLUnasked(t, windows, script, install, distro, operator)
++		if strings.Contains(windows+script+install, "Register-ScheduledTask ") {
++			t.Error("the script of a farm registers a scheduled task; want none")
+ 		}
+-		fed := `tailscale status --json | wsl.exe -d ` + distro + ` -u ` + operator + ` --exec "/opt/operator''s/lym" farm tailnet-feed`
+-		if !strings.Contains(feed, fed) {
+-			t.Errorf("the feed's registration %q lacks %q", feed, fed)
++		if want := `Join-Path ([Environment]::GetFolderPath('Desktop')) 'Farm on-off.lnk'`; !strings.Contains(install, want) {
++			t.Errorf("the command that puts the farm's script in place lacks %q, the desktop shortcut", want)
+ 		}
+ 		for _, want := range []string{
+-			"Unregister-ScheduledTask", "lymfarm-setup.cmd", "lymfarm SSH", "-LogonType Interactive", "-RunLevel Highest",
++			"Unregister-ScheduledTask", "lymfarm-setup.cmd", "lymfarm SSH", `"%ProgramFiles%\lym-farm\farm.ps1" on`,
+ 			// A RAM root of the least 16384 MB beside 4 slots of 2048 MB and 4096 MB for the distribution: 28 GB.
+ 			// Windows keeps 8192 MB of the host's memory.
+ 			"$gb=[Math]::Max([int64]28,[int64][Math]::Floor(($hostmb-8192)/1024))", "'vmIdleTimeout=-1','swap=0'",
+@@ -338,11 +372,27 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 
+ 		for _, want := range []string{
+ 			"tailscale ip -4", "listenport=42099 listenaddress=$tail", "listenport=2222 listenaddress=0.0.0.0",
++			"try{Send-Status}finally{Update-DiscoveryPort}",
+ 			"'/c title lym farm - keep open & wsl.exe -d " + distro + " -u " + operator + ` -e sh "` + dirs.FarmWindowScriptPath() + `"'`,
+ 		} {
+-			if !strings.Contains(logon, want) {
+-				t.Errorf("the logon command lacks %q", want)
++			if !strings.Contains(script, want) {
++				t.Errorf("the farm's host script lacks %q", want)
++			}
++		}
++		// Right after a start of Windows neither address may be there yet,
++		// and a window opened before the SSH port is set would pass an unreachable farm for a running one.
++		// The discovery port does not hold the window back, so the gate is read before that port's step.
++		from := 0
++		for _, step := range []string{
++			"AddSeconds(30)", "Wait-Address 'WSL' {Get-Address}", "listenport=2222 listenaddress=0.0.0.0 connectport=2222",
++			"$ready=-not $global:failed", "Wait-Address 'tailscale' {Get-TailnetAddress}", "Set-DiscoveryPort $tail $global:ip",
++			"if($ready){", "Start-Process cmd.exe -ArgumentList '/c title lym farm - keep open",
++		} {
++			at := strings.Index(script[from:], step)
++			if at < 0 {
++				t.Fatalf("the farm's host script lacks %q after the steps before it", step)
+ 			}
++			from += at + len(step)
+ 		}
+ 		// The windows an earlier script opened are closed,
+ 		// and the one window that replaces them is not.
+@@ -350,25 +400,8 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 		if !strings.Contains(windows, "$_.CommandLine -match '"+earlier+"'") {
+ 			t.Errorf("the Windows script closes no window by %q", earlier)
+ 		}
+-		if match := regexp.MustCompile(earlier).FindString(logon); match != "" {
+-			t.Errorf("the logon command holds %q, by which the Windows script closes earlier windows; want its own window kept", match)
+-		}
+-		for _, name := range []string{"distro", "user", "farmuser", "port", "disc", "task", "log", "window", "windowscript",
+-			"minutes", "earlier", "keeper", "keeperhold", "logon", "earlierwindows", "install", "toolchains",
+-			"ramroot", "ramsize", "override", "least", "runsmb", "rootmb", "slots", "wslgb", "windowsreservemb", "meminfo",
+-			"recorddir", "recordfile", "revision", "lym", "feedtask", "feedregister", "logonpurpose", "mode"} {
+-			if placeholder := "{" + name + "}"; strings.Contains(windows, placeholder) || strings.Contains(logon, placeholder) {
+-				t.Errorf("the Windows script or its logon command still holds the placeholder %s", placeholder)
+-			}
+-		}
+-		calls := strings.Split(logon, "wsl.exe")[1:]
+-		if len(calls) == 0 {
+-			t.Error("the logon command calls no wsl.exe")
+-		}
+-		for _, call := range calls {
+-			if !strings.HasPrefix(call, " -d "+distro+" -u "+operator+" ") {
+-				t.Errorf("a wsl.exe call of the logon command continues %q; want it to run as the operator's user %s", call[:min(len(call), 40)], operator)
+-			}
++		if match := regexp.MustCompile(earlier).FindString(script); match != "" {
++			t.Errorf("the farm's host script holds %q, by which the Windows script closes earlier windows; want its own window kept", match)
+ 		}
+ 	})
+ 
+@@ -384,15 +417,18 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 		}
+ 		windows := readScript(t, written.Windows)
+ 
+-		logon, feed := decodeCommands(t, windows)
+-		if got := strings.Count(windows+feed, "Register-ScheduledTask"); got != 2 {
+-			t.Errorf("the script of no farm registers %d tasks; want both", got)
++		script, install := decodeHostScript(t, windows)
++		checkHostStartsNoWSLUnasked(t, windows, script, install, distro, operator)
++		if want := "Register-ScheduledTask -TaskName 'lym tailnet feed' -Action $action -Trigger $minutely "; !strings.Contains(install, want) ||
++			!strings.Contains(install, "-LogonType Interactive -RunLevel Highest") {
++			t.Errorf("the command that puts the feed's script in place = %q; want the elevated task by %q", install, want)
+ 		}
+-		if !strings.Contains(logon, "listenport=42099 listenaddress=$tail") {
+-			t.Error("the logon command of no farm points no discovery port")
++		if want := "if($tail -and (Test-Running)){\r\n$ip=Get-Address"; !strings.Contains(script, want) ||
++			!strings.Contains(script, "listenport=42099 listenaddress=$tail") || !strings.Contains(script, "try{Update-DiscoveryPort}") {
++			t.Errorf("the host script of no farm = %q; want the discovery port pointed behind %q", script, want)
+ 		}
+ 		for _, unwanted := range []string{"useradd", ".wslconfig", "powercfg", "listenport=2222", "farm window"} {
+-			if strings.Contains(windows+logon, unwanted) {
++			if strings.Contains(windows+script+install, unwanted) {
+ 				t.Errorf("the script of no farm holds %q; want no farm user, memory, SSH port or window step", unwanted)
+ 			}
+ 		}
+diff --git a/lymnet/peerengine/setuprecord.go b/lymnet/peerengine/setuprecord.go
+index b8b3c1e29..2a94d54b7 100644
+--- a/lymnet/peerengine/setuprecord.go
++++ b/lymnet/peerengine/setuprecord.go
+@@ -19,8 +19,8 @@ const (
+ 	PeerSetupRevision = 5
+ 	// WindowsSetupRevision is the revision the Windows script carries.
+ 	// It rises only when the script itself changes, never for a link, a block, a keep-off or a role.
+-	WindowsSetupRevision = 4
+-	// statusFeedRevision is the Windows script revision at which the script first registers the status feed.
++	WindowsSetupRevision = 5
++	// statusFeedRevision is the Windows script revision at which the script first sets up the status feed.
+ 	statusFeedRevision = 4
+ )
+ 
+@@ -49,7 +49,7 @@ type SetupRecords struct {
+ 	Windows *SetupRecord
+ }
+ 
+-// FeedsStatus reports whether the Windows script on record registered the feed of the host's tailnet status.
++// FeedsStatus reports whether the Windows script on record set up the feed of the host's tailnet status.
+ func (s SetupRecords) FeedsStatus() bool {
+ 	return s.Windows != nil && s.Windows.Revision >= statusFeedRevision
+ }
+diff --git a/lymnet/peerengine/sshwords.go b/lymnet/peerengine/sshwords.go
+index 9b86b184e..0923ddec8 100644
+--- a/lymnet/peerengine/sshwords.go
++++ b/lymnet/peerengine/sshwords.go
+@@ -16,7 +16,7 @@ const FarmWindowFlag = "-window"
+ const FarmWindowWarning = "Keep this window open: closing it stops the farm."
+ 
+ // TailnetFeedMode is the farm mode word by which a Windows host hands its WSL distribution the tailnet status.
+-// The host's scheduled task spells it and stays on that host across builds, so it never changes.
++// A script on the host spells it and stays there across builds, so it never changes.
+ const TailnetFeedMode = "tailnet-feed"
+ 
+ // FarmEntryMode is the farm mode word the farm user's login runs, as in `lym farm entry`.
+diff --git a/lymnet/peerengine/windowshost.go b/lymnet/peerengine/windowshost.go
+new file mode 100644
+index 000000000..f7a6fac84
+--- /dev/null
++++ b/lymnet/peerengine/windowshost.go
+@@ -0,0 +1,250 @@
++// windowshost.go renders the PowerShell scripts that stay on the Windows host of a WSL distribution.
++// One turns a farm on and off, and the other hands a distribution that is no farm the tailnet status.
++// It also renders the commands that put them there.
++
++package peerengine
++
++import (
++	"encoding/base64"
++	"encoding/binary"
++	"strconv"
++	"strings"
++	"unicode/utf16"
++
++	"github.com/Knatte18/lymnet/netdirs"
++)
++
++const (
++	// FarmShortcutName is the shortcut on the operator's Windows desktop that turns a farm on and off.
++	FarmShortcutName = "Farm on-off"
++	// TailnetFeedTask is the scheduled task that hands a distribution that is no farm the tailnet status while it runs.
++	TailnetFeedTask = "lym tailnet feed"
++	// hostScriptDir is the directory of the host scripts under the Windows Program Files directory.
++	// Only an administrator writes there, and both scripts run with an administrator's rights.
++	hostScriptDir = "lym-farm"
++	// farmHostScriptName is the file name of the script that turns a farm on and off.
++	farmHostScriptName = "farm.ps1"
++	// feedHostScriptName is the file name of the script TailnetFeedTask runs.
++	feedHostScriptName = "feed.ps1"
++	// hostScriptLog is the file the host scripts append their errors to, as a path under the Windows ProgramData directory.
++	hostScriptLog = netdirs.FarmUserName + "\\farm.log"
++	// sshRulePrefix opens the name of the firewall rule of the SSH port, which the port ends.
++	// Farm machines hold rules of this name, by which the rule of an earlier port is found, so it never changes.
++	sshRulePrefix = "lym farm logon"
++	// farmWindowTitle is the title of the window that holds WSL up and shows the farm's state.
++	// It differs from the title of every window an earlier build opened, so none of those passes for it.
++	farmWindowTitle = "lym farm - keep open"
++	// addressWaitSeconds bounds each wait of a farm's start: for WSL's address and for the host's tailnet address.
++	addressWaitSeconds = 30
++	// byteOrderMark has Windows PowerShell read a script file as UTF-8.
++	byteOrderMark = "\ufeff"
++)
++
++// farmHostScript is the script that turns a farm on and off.
++// With no argument it turns the farm on, or asks and turns it off when the farm window is open.
++// With `on` it turns the farm on or points the ports of a running one anew, and never asks.
++// With `feed` it hands WSL the tailnet status each minute for as long as the farm window is open.
++// It then keeps the discovery port pointed too.
++const farmHostScript = `param([ValidateSet('switch','on','feed')][string]$Mode='switch')
++` + hostFunctions + farmFunctions + farmFeedMode + farmOffMode + farmOnMode
++
++// feedHostScript is the script of a distribution that is no farm.
++// It does nothing while the distribution is stopped.
++// It exits 1 when a step failed, and logs a step's failure once until that step fails in another way.
++const feedHostScript = hostFunctions + `function Write-NewFault($name,$fault){
++$line=[string]$fault -replace '\s+',' '
++$previous=@(Get-Content $log -ea 0)|?{$_.Contains(' '+$name+': ')}|select -Last 1
++if(-not ($previous -and $previous.EndsWith(' '+$name+': '+$line))){Write-Fault $name $line}}
++if(-not (Get-Command tailscale -ea 0)){exit 0}
++$failed=$false
++try{Send-Status}catch{$failed=$true;Write-NewFault 'Hand WSL the tailnet status' $_}
++try{Update-DiscoveryPort}catch{$failed=$true;Write-NewFault 'Point the discovery port at WSL' $_}
++if($failed){exit 1}
++`
++
++// hostFunctions are the functions both host scripts hold.
++// Write-Fault appends an error to the scripts' log with its time.
++// Test-Running reads the list of running distributions, which starts none.
++// Update-DiscoveryPort points the discovery port of a running distribution anew when its row is missing.
++// Send-Status hands the status through cmd's own pipe, which leaves the bytes as they are.
++const hostFunctions = `$ErrorActionPreference='Stop'
++$env:WSL_UTF8='1'
++$log=Join-Path $env:ProgramData '{log}'
++function Write-Fault($name,$fault){
++New-Item -ItemType Directory -Force -Path (Split-Path $log) -ea 0|Out-Null
++Add-Content -Path $log -Value ((Get-Date -Format o)+' '+$name+': '+$fault) -ea 0}
++function Test-Running{@(wsl.exe --list --running --quiet|%{$_.Replace([string][char]0,'').Trim()}) -contains '{distro}'}
++function Get-Address{
++$ip=([string](wsl.exe -d {distro} -u {user} -e hostname -I)) -split '\s+'|?{$_ -match '^\d{1,3}(\.\d{1,3}){3}$'}|select -First 1
++if(-not $ip){throw 'WSL has no address'}
++$ip}
++function Get-TailnetAddress{
++try{([string](&{$ErrorActionPreference='Continue';tailscale ip -4 2>$null})) -split '\s+'|?{$_ -match '^\d{1,3}(\.\d{1,3}){3}$'}|select -First 1}catch{''}}
++function Set-DiscoveryPort($tail,$ip){
++netsh interface portproxy delete v4tov4 listenport={disc} listenaddress=$tail|Out-Null
++netsh interface portproxy add v4tov4 listenport={disc} listenaddress=$tail connectport={disc} connectaddress=$ip|Out-Null
++if($LASTEXITCODE -ne 0){throw 'netsh did not point port {disc} at WSL'}
++Get-NetFirewallRule -DisplayName 'lym farm discovery {disc}' -ea 0|Remove-NetFirewallRule
++New-NetFirewallRule -DisplayName 'lym farm discovery {disc}' -Direction Inbound -Protocol TCP -LocalPort {disc} -LocalAddress $tail -Action Allow|Out-Null}
++function Update-DiscoveryPort{
++$tail=Get-TailnetAddress
++if($tail -and (Test-Running)){
++$ip=Get-Address
++$row='^'+[regex]::Escape($tail)+'\s+{disc}\s+'+[regex]::Escape($ip)+'\s+{disc}\s*$'
++if(-not (@(netsh interface portproxy show v4tov4) -match $row)){Set-DiscoveryPort $tail $ip}}}
++function Send-Status{
++if(-not (Get-Command tailscale -ea 0)){return}
++if(-not (Test-Running)){return}
++$feed=Start-Process cmd.exe -NoNewWindow -PassThru -ArgumentList '/d /c "tailscale status --json | wsl.exe -d {distro} -u {user} --exec "{lym}" farm {mode}"'
++$null=$feed.Handle
++if(-not $feed.WaitForExit(50000)){taskkill.exe /T /F /PID $feed.Id|Out-Null;throw 'the tailnet status was not handed over within 50 seconds'}
++if($feed.ExitCode -ne 0){throw ('handing over the tailnet status failed with exit code '+$feed.ExitCode)}}
++`
++
++// farmFunctions are the functions only the farm's script holds.
++// Get-Window returns the farm window's process, and Stop-Feeder ends an earlier run of the feed mode.
++// Wait-Address reads an address until there is one: right after a start of Windows, WSL and tailscale may have none yet.
++const farmFunctions = `$global:failed=$false
++function Invoke-Step($name,$body){
++Write-Host $name
++try{& $body}catch{$global:failed=$true;Write-Host ('Failed: '+$_);Write-Fault $name $_}}
++function Wait-Address($source,$read){
++$deadline=(Get-Date).AddSeconds({seconds})
++while($true){
++try{$address=&$read}catch{$address=''}
++if($address){return $address}
++if((Get-Date) -ge $deadline){throw ($source+' gave no IPv4 address within {seconds} seconds')}
++Start-Sleep 2}}
++function Get-Window{Get-CimInstance Win32_Process -Filter "Name='cmd.exe'"|?{$_.CommandLine -match '{window}'}}
++function Stop-Feeder{Get-CimInstance Win32_Process -Filter "Name='powershell.exe'"|?{$_.ProcessId -ne $PID -and $_.CommandLine -match '{scriptfile}" feed'}|%{taskkill.exe /T /F /PID $_.ProcessId|Out-Null}}
++`
++
++// farmFeedMode feeds the status and keeps the discovery port pointed while the farm window is open.
++// It logs a failure once until another follows it.
++const farmFeedMode = `if($Mode -eq 'feed'){
++$last=''
++while($true){
++try{
++if(-not (Get-Window)){break;}
++try{Send-Status}finally{Update-DiscoveryPort}
++$last=''}catch{if([string]$_ -ne $last){$last=[string]$_;Write-Fault 'Feed the running farm' $last}}
++Start-Sleep 60}
++exit 0}
++`
++
++// farmOffMode turns off a farm whose window is open, once the operator agrees.
++// It ends the feed first, which could otherwise start WSL again.
++const farmOffMode = `if($Mode -eq 'switch' -and (Get-Window)){
++if((Read-Host 'The farm is on. Turn it off and stop WSL? (y/n)') -ne 'y'){exit 0}
++Stop-Feeder
++wsl.exe --shutdown
++if($LASTEXITCODE -ne 0){Read-Host 'WSL did not stop, and the farm gets no tailnet status now. Press Enter to close, and double-click the shortcut to try again'|Out-Null;exit 1}
++exit 0}
++`
++
++// farmOnMode turns the farm on.
++// Each step records its error, and the script exits 1 when a step failed.
++// The farm window opens only once WSL has an address and the SSH port points at it,
++// so a farm whose window is open can be reached over SSH, and a run after one that opened none tries the start again.
++// A failure to point the discovery port does not hold the window back.
++// The address read after the window opens holds the feed back until the distribution runs.
++const farmOnMode = `Invoke-Step 'Read the WSL address' {$global:ip=Wait-Address 'WSL' {Get-Address}}
++Invoke-Step 'Point the SSH port at WSL' {
++if(-not $global:ip){throw 'no WSL address to point at'}
++Get-NetFirewallRule -DisplayName '{rule} *' -ea 0|?{$_.DisplayName -ne '{rule} {port}'}|%{$stale=$_.DisplayName.Substring('{rule} '.Length);netsh interface portproxy delete v4tov4 listenport=$stale listenaddress=0.0.0.0|Out-Null;Remove-NetFirewallRule -Name $_.Name}
++netsh interface portproxy delete v4tov4 listenport={port} listenaddress=0.0.0.0|Out-Null
++netsh interface portproxy add v4tov4 listenport={port} listenaddress=0.0.0.0 connectport={port} connectaddress=$global:ip|Out-Null
++if($LASTEXITCODE -ne 0){throw 'netsh did not point port {port} at WSL'}
++if(-not (Get-NetFirewallRule -DisplayName '{rule} {port}' -ea 0)){New-NetFirewallRule -DisplayName '{rule} {port}' -Direction Inbound -Protocol TCP -LocalPort {port} -Action Allow|Out-Null}}
++$ready=-not $global:failed
++Invoke-Step 'Point the discovery port at WSL' {
++if(-not (Get-Command tailscale -ea 0)){return}
++if(-not $global:ip){throw 'no WSL address to point at'}
++$tail=Wait-Address 'tailscale' {Get-TailnetAddress}
++Set-DiscoveryPort $tail $global:ip}
++if($ready){
++Invoke-Step 'Open the farm window' {
++if(-not (Get-Window)){Start-Process cmd.exe -ArgumentList '/c title {window} & wsl.exe -d {distro} -u {user} -e sh "{windowscript}"'}
++$null=Wait-Address 'WSL' {Get-Address}}
++Invoke-Step 'Start handing WSL the tailnet status' {
++Stop-Feeder
++Start-Process powershell.exe -WindowStyle Hidden -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "'+$PSCommandPath+'" feed')}}
++if($global:failed){
++if($Mode -eq 'switch'){Read-Host 'A step failed, see above. Press Enter to close'|Out-Null}
++exit 1}
++`
++
++// writeHostScriptCommand is the PowerShell command that writes the host script to its file.
++// The script comes in the variables lymscript1 and lymscript2.
++const writeHostScriptCommand = `$ErrorActionPreference='Stop'
++$dir=Join-Path $env:ProgramFiles '{hostdir}'
++New-Item -ItemType Directory -Force -Path $dir|Out-Null
++$script=Join-Path $dir '{scriptfile}'
++[IO.File]::WriteAllBytes($script,[Convert]::FromBase64String($env:lymscript1+$env:lymscript2))
++`
++
++// farmInstallCommand writes the farm's host script and makes the desktop shortcut that runs it.
++// Bit 0x20 of a shortcut file's byte 0x15 has Windows run it as administrator.
++const farmInstallCommand = writeHostScriptCommand + `$link=Join-Path ([Environment]::GetFolderPath('Desktop')) '{shortcut}.lnk'
++$shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut($link)
++$shortcut.TargetPath=Join-Path $PSHOME 'powershell.exe'
++$shortcut.Arguments='-NoProfile -ExecutionPolicy Bypass -File "'+$script+'"'
++$shortcut.Save()
++$bytes=[IO.File]::ReadAllBytes($link)
++$bytes[0x15]=$bytes[0x15] -bor 0x20
++[IO.File]::WriteAllBytes($link,$bytes)
++Write-Host 'Made the desktop shortcut {shortcut}, which turns the farm on and off'`
++
++// feedInstallCommand writes the feed's host script, registers the task that runs it and starts the task once.
++// The task runs in a console that shows no window, and with the rights netsh needs.
++const feedInstallCommand = writeHostScriptCommand + `$user=[Security.Principal.WindowsIdentity]::GetCurrent().Name
++$action=New-ScheduledTaskAction -Execute 'conhost.exe' -Argument ('--headless powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$script+'"')
++$minutely=New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 1)
++$principal=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
++$settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
++Register-ScheduledTask -TaskName '{feedtask}' -Action $action -Trigger $minutely -Principal $principal -Settings $settings -Force|Out-Null
++Start-ScheduledTask -TaskName '{feedtask}'
++Write-Host 'Registered the task {feedtask}, which hands WSL the tailnet status each minute while WSL runs'`
++
++// hostScript is a rendered host script with the command that puts it in place.
++type hostScript struct {
++	// file is the script's file name.
++	file string
++	// content is the script as standard base64 of its UTF-8 bytes.
++	content string
++	// install is the command that puts it in place, as PowerShell's -EncodedCommand takes it.
++	install string
++}
++
++// renderHostScript returns the host script of the machine: the farm's when steps.Farm says so, else the feed's.
++func renderHostScript(dirs Dirs, steps RootSteps) hostScript {
++	file, script, install := feedHostScriptName, feedHostScript, feedInstallCommand
++	if steps.Farm {
++		file, script, install = farmHostScriptName, farmHostScript, farmInstallCommand
++	}
++	// A path stands in a single-quoted PowerShell string, where a quote is written twice.
++	quoted := func(path string) string { return strings.ReplaceAll(path, "'", "''") }
++	values := strings.NewReplacer(
++		"{distro}", steps.Distro, "{user}", steps.User, "{port}", steps.Port, "{disc}", strconv.Itoa(netdirs.PeerDiscoveryPort),
++		"{lym}", quoted(dirs.Lym), "{mode}", TailnetFeedMode, "{windowscript}", quoted(dirs.FarmWindowScriptPath()),
++		"{window}", farmWindowTitle, "{rule}", sshRulePrefix, "{log}", hostScriptLog, "{seconds}", strconv.Itoa(addressWaitSeconds),
++		"{hostdir}", hostScriptDir, "{scriptfile}", file, "{shortcut}", FarmShortcutName, "{feedtask}", TailnetFeedTask,
++	)
++	content := byteOrderMark + strings.ReplaceAll(values.Replace(script), "\n", "\r\n")
++	return hostScript{
++		file:    file,
++		content: base64.StdEncoding.EncodeToString([]byte(content)),
++		install: encodePowerShellCommand(values.Replace(install)),
++	}
++}
++
++// encodePowerShellCommand returns command as PowerShell's -EncodedCommand takes it: the base64 of its UTF-16LE bytes.
++// The encoding carries the command through the quoting of a batch line unchanged.
++func encodePowerShellCommand(command string) string {
++	units := utf16.Encode([]rune(command))
++	encoded := make([]byte, 0, 2*len(units))
++	for _, unit := range units {
++		encoded = binary.LittleEndian.AppendUint16(encoded, unit)
++	}
++	return base64.StdEncoding.EncodeToString(encoded)
++}
+diff --git a/lymnet/peerengine/windowssetup.go b/lymnet/peerengine/windowssetup.go
+index fceb60cda..706df6e24 100644
+--- a/lymnet/peerengine/windowssetup.go
++++ b/lymnet/peerengine/windowssetup.go
+@@ -1,16 +1,13 @@
+ // windowssetup.go renders the Windows script of a WSL distribution.
+-// The script sets up the logon task and the tailnet status feed, and for a farm the farm user.
++// The script sets up the tailnet status feed, and for a farm the farm user and the way to turn the farm on and off.
+ 
+ package peerengine
+ 
+ import (
+-	"encoding/base64"
+-	"encoding/binary"
+ 	"fmt"
+ 	"path"
+ 	"strconv"
+ 	"strings"
+-	"unicode/utf16"
+ 
+ 	"github.com/Knatte18/lymnet/netdirs"
+ )
+@@ -18,13 +15,8 @@ import (
+ const (
+ 	// windowsScriptMode lets the Windows host read the script, which holds no secret, through the distribution's file share.
+ 	windowsScriptMode = 0o644
+-	// FarmLogonTask is the scheduled task the Windows script registers for the logon steps.
+-	// It runs them at the operator's logon: they point the ports at WSL and, on a farm, hold it up.
+-	FarmLogonTask = "lym farm logon"
+-	// TailnetFeedTask is the scheduled task the Windows script registers to hand the distribution the tailnet status.
+-	TailnetFeedTask = "lym tailnet feed"
+-	// farmLogonLog is the file the logon steps append their errors to, as a path under the Windows ProgramData directory.
+-	farmLogonLog = netdirs.FarmUserName + "\\logon.log"
++	// earlierLogonTask is the task by which an earlier build's script started WSL at the operator's logon.
++	earlierLogonTask = "lym farm logon"
+ 	// earlierSetupScriptName is the file name of the setup script an earlier build wrote.
+ 	// The Windows script removes the scheduled tasks that run it.
+ 	earlierSetupScriptName = "lymfarm-setup.cmd"
+@@ -34,113 +26,39 @@ const (
+ 	earlierHoldCommand = "sleep infinity"
+ 	// earlierKeeperHoldArgs are the wsl.exe arguments by which an earlier keeper held WSL up as root.
+ 	earlierKeeperHoldArgs = "-u root -e " + earlierHoldCommand
+-	// farmWindowTitle is the title of the window that holds WSL up and shows the farm's state.
+-	// It differs from the title of every window an earlier build opened, so none of those passes for it.
+-	farmWindowTitle = "lym farm - keep open"
+-	// tailnetWaitMinutes bounds how long the logon steps wait for the host's tailnet address.
+-	tailnetWaitMinutes = 10
+ )
+ 
+-// farmLogonCommand is the PowerShell command the logon task of a farm runs,
+-// and the Windows script runs once itself.
+-// Each step records its error in the log and leaves the later steps running, and the command exits 1 when a step failed.
+-// Every wsl.exe call names the operator's user, since a call without one runs as the distribution's default user.
+-// {distro}, {user}, {port}, {disc}, {task}, {log}, {window}, {windowscript} and {minutes} stand for the script's values.
+-const farmLogonCommand = logonOpening + openWindowStep + readAddressStep + pointSSHStep + pointDiscoveryStep + logonExit
+-
+-// feedLogonCommand is the logon command of a distribution that is no farm: it points the discovery port alone.
+-const feedLogonCommand = logonOpening + readAddressStep + pointDiscoveryStep + logonExit
+-
+-// logonOpening declares how a logon step runs and records its failure.
+-const logonOpening = `$ErrorActionPreference='Stop'
+-$global:failed=$false
+-function Invoke-Step($name,$body){try{& $body}catch{$global:failed=$true;$log=Join-Path $env:ProgramData '{log}';New-Item -ItemType Directory -Force -Path (Split-Path $log) -ea 0|Out-Null;Add-Content -Path $log -Value ((Get-Date -Format o)+' '+$name+': '+$_) -ea 0}}
+-`
+-
+-// openWindowStep opens the farm window unless it is open.
+-const openWindowStep = `Invoke-Step 'open the farm window' {
+-$open=Get-CimInstance Win32_Process -Filter "Name='cmd.exe'"|?{$_.CommandLine -match '{window}'}
+-if(-not $open){Start-Process cmd.exe -ArgumentList '/c title {window} & wsl.exe -d {distro} -u {user} -e sh "{windowscript}"'}}
+-`
+-
+-// readAddressStep reads WSL's address.
+-const readAddressStep = `Invoke-Step 'read the WSL address' {
+-$global:ip=([string](wsl.exe -d {distro} -u {user} -e hostname -I)).Trim().Split(' ')[0]
+-if(-not $global:ip){throw 'WSL has no address'}}
+-`
+-
+-// pointSSHStep points the SSH port on every Windows address at WSL.
+-const pointSSHStep = `Invoke-Step 'point the SSH port at WSL' {
+-if(-not $global:ip){throw 'no WSL address to point at'}
+-Get-NetFirewallRule -DisplayName '{task} *' -ea 0|?{$_.DisplayName -ne '{task} {port}'}|%{$stale=$_.DisplayName.Substring('{task} '.Length);netsh interface portproxy delete v4tov4 listenport=$stale listenaddress=0.0.0.0|Out-Null;Remove-NetFirewallRule -Name $_.Name}
+-netsh interface portproxy delete v4tov4 listenport={port} listenaddress=0.0.0.0|Out-Null
+-netsh interface portproxy add v4tov4 listenport={port} listenaddress=0.0.0.0 connectport={port} connectaddress=$global:ip
+-if($LASTEXITCODE -ne 0){throw 'netsh did not point port {port} at WSL'}
+-if(-not (Get-NetFirewallRule -DisplayName '{task} {port}' -ea 0)){New-NetFirewallRule -DisplayName '{task} {port}' -Direction Inbound -Protocol TCP -LocalPort {port} -Action Allow|Out-Null}}
+-`
+-
+-// pointDiscoveryStep points the discovery port on the host's tailnet address at WSL.
+-const pointDiscoveryStep = `Invoke-Step 'point the discovery port at WSL' {
+-if(-not (Get-Command tailscale -ea 0)){return}
+-if(-not $global:ip){throw 'no WSL address to point at'}
+-$deadline=(Get-Date).AddMinutes({minutes});$wait=5;$tail=''
+-while($true){
+-try{$tail=([string](&{$ErrorActionPreference='Continue';tailscale ip -4 2>$null})) -split '\s+'|?{$_}|select -First 1}catch{$tail=''}
+-if($tail -match '^\d{1,3}(\.\d{1,3}){3}$'){break}
+-if((Get-Date) -ge $deadline){throw 'tailscale gave no IPv4 address within {minutes} minutes'}
+-Start-Sleep $wait;$wait=[Math]::Min($wait*2,60)}
+-netsh interface portproxy delete v4tov4 listenport={disc} listenaddress=$tail|Out-Null
+-netsh interface portproxy add v4tov4 listenport={disc} listenaddress=$tail connectport={disc} connectaddress=$global:ip
+-if($LASTEXITCODE -ne 0){throw 'netsh did not point port {disc} at WSL'}
+-Get-NetFirewallRule -DisplayName 'lym farm discovery {disc}' -ea 0|Remove-NetFirewallRule
+-New-NetFirewallRule -DisplayName 'lym farm discovery {disc}' -Direction Inbound -Protocol TCP -LocalPort {disc} -LocalAddress $tail -Action Allow|Out-Null}
+-`
+-
+-// logonExit ends a logon command, exiting 1 when a step failed.
+-const logonExit = `if($global:failed){exit 1}`
+-
+-// feedRegisterCommand is the PowerShell command that registers the status feed task and starts it once.
+-// The task hands the distribution the host's status through cmd's own pipe, which leaves the bytes as they are.
+-// It runs in a console that shows no window.
+-// {distro}, {user}, {lym}, {mode} and {feedtask} stand for the script's values.
+-const feedRegisterCommand = `$ErrorActionPreference='Stop'
+-$user=[Security.Principal.WindowsIdentity]::GetCurrent().Name
+-$action=New-ScheduledTaskAction -Execute 'conhost.exe' -Argument '--headless cmd.exe /d /c "tailscale status --json | wsl.exe -d {distro} -u {user} --exec "{lym}" farm {mode}"'
+-$logon=New-ScheduledTaskTrigger -AtLogOn -User $user
+-$minutely=New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 1)
+-$principal=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive
+-$settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+-Register-ScheduledTask -TaskName '{feedtask}' -Action $action -Trigger $logon,$minutely -Principal $principal -Settings $settings -Force|Out-Null
+-Start-ScheduledTask -TaskName '{feedtask}'
+-Write-Host 'Registered the task {feedtask}, which hands WSL the tailnet status each minute'`
+-
+ // windowsSetupScript is the Windows batch script of a WSL farm machine.
+ // It readies the distribution for the farm's server, which runs as the unprivileged farm user.
+ // It asks for administrator rights, and it holds no hub, peer or package data.
+ // Run from a network path, such as the distribution's file share, it first copies itself to %TEMP% and runs the copy:
+ // it shuts WSL down while it runs, and cmd reads a batch file anew at each line.
++// It registers no scheduled task, so WSL and the farm start only when the operator starts them.
+ // The words in braces stand for the values the script fills in.
+-const windowsSetupScript = farmScriptIntroduction + scriptElevation + farmPreparationSteps + logonTaskSteps + feedTaskStep +
+-	farmHostSteps + farmRecordStep + farmScriptEnding
++const windowsSetupScript = farmScriptIntroduction + scriptElevation + taskRemovalStep + farmPreparationSteps + hostScriptStep +
++	farmStartStep + farmHostSteps + farmRecordStep + farmScriptEnding
+ 
+ // windowsFeedScript is the Windows batch script of a WSL distribution that is no farm.
+-// It hands the distribution the host's tailnet status, points the discovery port at it and runs the start step there.
+-const windowsFeedScript = feedScriptIntroduction + scriptElevation + logonTaskSteps + feedTaskStep +
++// It has the host hand a running distribution the tailnet status and point the discovery port at it,
++// and it runs the start step there.
++const windowsFeedScript = feedScriptIntroduction + scriptElevation + taskRemovalStep + hostScriptStep +
+ 	feedRecordStep + feedScriptEnding
+ 
+ // farmScriptIntroduction says what the farm's script does.
+ const farmScriptIntroduction = `@echo off
+ rem Readies this Windows machine as a gate farm in its WSL distribution {distro}: SSH on port {port}, the farm user {farmuser}.
+ rem lym peer start writes this script. It holds no hub or peer and installs no package: the peer setup script, run inside the distribution, does both.
+-rem Its scheduled task "{task}" runs at the operator's logon: it opens the window "{window}", which holds WSL up and shows
+-rem the farm's state, and it points the ports at WSL's address. Its task "{feedtask}" hands WSL the tailnet status.
++rem It makes the desktop shortcut "{shortcut}", which turns the farm on and off. Turning it on opens the window "{window}",
++rem which holds WSL up and shows the farm's state, points the ports at WSL's address and hands WSL the tailnet status.
++rem It registers no scheduled task: nothing starts WSL or the farm at a logon, at a start of Windows or on a timer.
+ `
+ 
+ // feedScriptIntroduction says what the script of a distribution that is no farm does.
+ const feedScriptIntroduction = `@echo off
+ rem Hands the WSL distribution {distro} this machine's tailnet status, so that it can link with other machines.
+ rem lym writes this script. It holds no hub or peer and installs no package.
+-rem Its task "{feedtask}" hands WSL the status each minute, and its task "{task}" points the discovery port at WSL's address.
++rem Its task "{feedtask}" does so each minute while the distribution runs, and points the discovery port at WSL's address.
++rem The task never starts a stopped distribution.
+ `
+ 
+ // scriptElevation copies a script run from a network path and asks for administrator rights.
+@@ -153,6 +71,30 @@ net session >nul 2>&1 || (powershell -NoProfile -Command "Start-Process -Verb Ru
+ set failed=
+ `
+ 
++// taskRemovalStep removes the scheduled tasks by which an earlier build's script started WSL.
++const taskRemovalStep = `
++rem Remove the scheduled tasks "{logontask}" and "{feedtask}" of an earlier setup, which started WSL unasked.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; foreach ($task in @(Get-ScheduledTask -TaskName '{logontask}','{feedtask}' -ErrorAction SilentlyContinue)) { Stop-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -Confirm:$false; Write-Host ('Removed the scheduled task ' + $task.TaskPath + $task.TaskName) }"
++if %errorlevel% neq 0 set failed=1
++`
++
++// hostScriptStep puts the machine's host script in place, with the shortcut or the task that runs it.
++const hostScriptStep = `
++rem Write {scriptfile} under Program Files, and {hostscriptpurpose}.
++rem    The script passes through two variables, since it may exceed the length cmd reads of a line.
++set "lymscript1={hostscript1}"
++set "lymscript2={hostscript2}"
++powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand {hostinstall}
++if %errorlevel% neq 0 set failed=1
++`
++
++// farmStartStep turns the farm on, or points the ports of a running one anew.
++const farmStartStep = `
++rem Turn the farm on now.
++powershell -NoProfile -ExecutionPolicy Bypass -File "%ProgramFiles%\{hostdir}\{scriptfile}" on
++if %errorlevel% neq 0 set failed=1
++`
++
+ // farmPreparationSteps sets up WSL and the farm user and removes what earlier setups left.
+ const farmPreparationSteps = `
+ rem Keep the WSL VM up when no console holds it, under NAT networking, with no swap and with memory for the farm.
+@@ -184,26 +126,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='
+ if %errorlevel% neq 0 set failed=1
+ `
+ 
+-// logonTaskSteps registers the logon task and runs its steps once.
+-const logonTaskSteps = `
+-rem Register the task "{task}", which runs the logon steps at the operator's logon.
+-rem    The encoded steps pass through a variable: they and the registration together exceed the length cmd reads of a line.
+-set "lymlogon={logon}"
+-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $user=[Security.Principal.WindowsIdentity]::GetCurrent().Name; $action=New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand ' + $env:lymlogon); $trigger=New-ScheduledTaskTrigger -AtLogOn -User $user; $principal=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest; $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries; Register-ScheduledTask -TaskName '{task}' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null; Write-Host 'Registered the task {task}, which {logonpurpose} at every logon'"
+-if %errorlevel% neq 0 set failed=1
+-
+-rem Run the task's steps once now.
+-powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand {logon}
+-if %errorlevel% neq 0 set failed=1
+-`
+-
+-// feedTaskStep registers the status feed task and starts it once.
+-const feedTaskStep = `
+-rem Register the task "{feedtask}" and start it once: it hands WSL this machine's tailnet status each minute.
+-powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand {feedregister}
+-if %errorlevel% neq 0 set failed=1
+-`
+-
+ // farmHostSteps readies the Windows host of a farm itself.
+ const farmHostSteps = `
+ rem Keep Windows from writing the VM's memory to disk; turning hibernation off also turns fast startup off.
+@@ -211,7 +133,7 @@ powercfg /hibernate off
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem Close the windows an earlier setup opened, one that held WSL up and one that showed the farm's runs.
+-rem    The window "{window}" that the logon steps opened does both, and while it is not open the earlier ones stay.
++rem    The window "{window}" of the farm turned on above does both, and while it is not open the earlier ones stay.
+ powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $all=@(Get-CimInstance Win32_Process); if (-not ($all | Where-Object { $_.Name -eq 'cmd.exe' -and $_.CommandLine -match '{window}' })) { throw 'The window {window} is not open, so the windows of an earlier setup stay open' }; $all | Where-Object { $_.ProcessId -ne $PID -and @('cmd.exe','powershell.exe','wsl.exe') -contains $_.Name -and $_.CommandLine -match '{earlierwindows}' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Write-Host ('Closed the earlier window process ' + $_.ProcessId) }"
+ if %errorlevel% neq 0 set failed=1
+ `
+@@ -235,7 +157,7 @@ if %errorlevel% neq 0 set failed=1
+ 
+ // farmScriptEnding says how the farm's script went and takes up the farm user.
+ const farmScriptEnding = `
+-if defined failed (echo Setup failed; see the messages above.) else (echo Ready: at every logon the task {task} points port {port} at WSL and opens the window {window}, which must stay open.)
++if defined failed (echo Setup failed; see the messages above.) else (echo Ready: the farm is on while the window {window} is open. The desktop shortcut {shortcut} turns it off and on.)
+ 
+ rem Take up the farm user this script made, as the operator's user, and print the peer setup script to run.
+ wsl.exe -d {distro} -u {user} -e "{lym}" peer start & pause
+@@ -243,7 +165,7 @@ wsl.exe -d {distro} -u {user} -e "{lym}" peer start & pause
+ 
+ // feedScriptEnding says how the script of a distribution that is no farm went and starts the peer service.
+ const feedScriptEnding = `
+-if defined failed (echo Setup failed; see the messages above.) else (echo Ready: WSL gets the tailnet status each minute.)
++if defined failed (echo Setup failed; see the messages above.) else (echo Ready: WSL gets the tailnet status each minute while it runs.)
+ 
+ rem Start the peer service of a distribution that has joined, as the operator's user.
+ wsl.exe -d {distro} -u {user} -e "{lym}" peer start & pause
+@@ -263,7 +185,7 @@ func checkWindowsSteps(dirs Dirs, steps RootSteps) error {
+ 			return fmt.Errorf("write the root steps: Dirs.%s %q holds a quote or a line break the Windows script cannot carry, a wiring fault", path.name, path.value)
+ 		}
+ 	}
+-	// The feed task hands lym's path to cmd, which reads '%' as a variable even between quotes.
++	// The feed hands lym's path to cmd, which reads '%' as a variable even between quotes.
+ 	if strings.Contains(dirs.Lym, "%") {
+ 		return fmt.Errorf("write the root steps: Dirs.Lym %q holds a '%%' the Windows script cannot carry, a wiring fault", dirs.Lym)
+ 	}
+@@ -279,21 +201,12 @@ func windowsHostPath(distro, linuxPath string) string {
+ // that of a farm when steps.Farm says so, else the one that only feeds the tailnet status.
+ // The caller has checked the fields checkWindowsSteps names.
+ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+-	template, logonTemplate, logonPurpose := windowsFeedScript, feedLogonCommand, "points the discovery port at WSL"
++	template, hostScriptPurpose := windowsFeedScript, `register the task "`+TailnetFeedTask+`" that runs it`
+ 	if steps.Farm {
+-		template, logonTemplate, logonPurpose = windowsSetupScript, farmLogonCommand, "holds WSL up and points the ports at it"
++		template, hostScriptPurpose = windowsSetupScript, `make the desktop shortcut "`+FarmShortcutName+`" that runs it`
+ 	}
+-	feedRegister := strings.NewReplacer(
+-		"{distro}", steps.Distro, "{user}", steps.User, "{mode}", TailnetFeedMode, "{feedtask}", TailnetFeedTask,
+-		// The path stands in a single-quoted PowerShell string, where a quote is written twice.
+-		"{lym}", strings.ReplaceAll(dirs.Lym, "'", "''"),
+-	).Replace(feedRegisterCommand)
+-	logon := strings.NewReplacer(
+-		"{distro}", steps.Distro, "{user}", steps.User, "{port}", steps.Port, "{disc}", strconv.Itoa(netdirs.PeerDiscoveryPort),
+-		"{task}", FarmLogonTask, "{log}", farmLogonLog, "{minutes}", strconv.Itoa(tailnetWaitMinutes),
+-		// The path stands in a single-quoted PowerShell string, where a quote is written twice.
+-		"{window}", farmWindowTitle, "{windowscript}", strings.ReplaceAll(dirs.FarmWindowScriptPath(), "'", "''"),
+-	).Replace(logonTemplate)
++	host := renderHostScript(dirs, steps)
++	half := len(host.content) / 2
+ 
+ 	earlierWatch := strings.Join([]string{path.Join(netdirs.FarmInstallDir, netdirs.FarmServerName), farmVerb, FarmWatchMode}, " ")
+ 	earlierWindows := "-d " + steps.Distro + " -u " + steps.User + " -e " + earlierHoldCommand +
+@@ -308,8 +221,10 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 	needMB := MemoryNeedMB(rootMB, steps.Slots)
+ 	script := strings.NewReplacer(
+ 		"{distro}", steps.Distro, "{user}", steps.User, "{farmuser}", netdirs.FarmUserName, "{port}", steps.Port,
+-		"{task}", FarmLogonTask, "{earlier}", earlierSetupScriptName, "{keeper}", earlierKeeperTask,
+-		"{keeperhold}", earlierKeeperHoldArgs, "{logon}", encodePowerShellCommand(logon),
++		"{logontask}", earlierLogonTask, "{feedtask}", TailnetFeedTask,
++		"{earlier}", earlierSetupScriptName, "{keeper}", earlierKeeperTask, "{keeperhold}", earlierKeeperHoldArgs,
++		"{hostdir}", hostScriptDir, "{scriptfile}", host.file, "{hostinstall}", host.install,
++		"{hostscript1}", host.content[:half], "{hostscript2}", host.content[half:], "{hostscriptpurpose}", hostScriptPurpose, "{shortcut}", FarmShortcutName,
+ 		"{window}", farmWindowTitle, "{earlierwindows}", earlierWindows,
+ 		"{install}", netdirs.FarmInstallDir, "{toolchains}", netdirs.FarmToolchainParent,
+ 		"{ramroot}", netdirs.FarmRAMRootDir, "{ramsize}", strconv.FormatInt(steps.RAMRootMB, 10),
+@@ -318,20 +233,7 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 		"{wslgb}", strconv.FormatInt((needMB+1023)/1024, 10), "{windowsreservemb}", strconv.Itoa(windowsReserveMB),
+ 		"{meminfo}", netdirs.MemInfoFile,
+ 		"{recorddir}", netdirs.FarmSetupRecordDir, "{recordfile}", netdirs.WindowsSetupRecordName,
+-		"{revision}", strconv.Itoa(WindowsSetupRevision),
+-		"{feedtask}", TailnetFeedTask, "{feedregister}", encodePowerShellCommand(feedRegister),
+-		"{logonpurpose}", logonPurpose, "{lym}", dirs.Lym,
++		"{revision}", strconv.Itoa(WindowsSetupRevision), "{lym}", dirs.Lym,
+ 	).Replace(template)
+ 	return strings.ReplaceAll(script, "\n", "\r\n")
+ }
+-
+-// encodePowerShellCommand returns command as PowerShell's -EncodedCommand takes it: the base64 of its UTF-16LE bytes.
+-// The encoding carries the command through the quoting of a batch line and a scheduled task's arguments unchanged.
+-func encodePowerShellCommand(command string) string {
+-	units := utf16.Encode([]rune(command))
+-	encoded := make([]byte, 0, 2*len(units))
+-	for _, unit := range units {
+-		encoded = binary.LittleEndian.AppendUint16(encoded, unit)
+-	}
+-	return base64.StdEncoding.EncodeToString(encoded)
+-}
+diff --git a/lymnet/peerservice/discovery.go b/lymnet/peerservice/discovery.go
+index 9094a1221..259602648 100644
+--- a/lymnet/peerservice/discovery.go
++++ b/lymnet/peerservice/discovery.go
+@@ -402,8 +402,9 @@ func FeedWayForward(ownUser bool) string {
+ 		return "way forward: the operator, from a shell outside any lym session, runs `lym peer join --ssh <destination>`, " +
+ 			"or installs tailscale in this distribution and runs `systemctl --user restart " + netdirs.PeerServiceUnitName + "`"
+ 	}
+-	return "way forward: on the Windows host run `schtasks /run /tn \"" + peerengine.TailnetFeedTask + "\"`, " +
+-		"and when that task is missing or does not help, run the Windows script, which `lym peer start` writes"
++	return "way forward: on the Windows host of a farm turn the farm on with the desktop shortcut `" + peerengine.FarmShortcutName + "`, " +
++		"on another run `schtasks /run /tn \"" + peerengine.TailnetFeedTask + "\"`, " +
++		"and when that is missing or does not help, run the Windows script, which `lym peer start` writes"
+ }
+ 
+ // bind closes the listeners on addresses that are no longer wanted and listens on each wanted address that has none.
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 9b432ce35..0a3c86339 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -215,10 +215,13 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   it runs `lym farm watch` again after each failure, from 5 seconds doubling to 60 seconds,
+   and a second after a watch that Ctrl-C ended;
+   it spawns one `lym` and one `sleep` per try,
+-- the logon task's read of the host's tailnet address
+-  in the Windows script that `lymnet/peerengine/windowssetup.go` renders:
+-  it tries again after each failure for up to ten minutes, from 5 seconds doubling to 60 seconds,
+-  and spawns one `tailscale` per try,
++- the status feed of a Windows host, in the host scripts that `lymnet/peerengine/windowshost.go` renders:
++  on a farm it wakes once a minute while the farm window is open and ends with it,
++  and on another machine a scheduled task runs it once a minute;
++  a round spawns `wsl.exe` to list the running distributions,
++  and `cmd.exe`, `tailscale` and `wsl.exe` for the status only while the distribution runs;
++  a round also spawns `tailscale` to read the host's address,
++  and `netsh` and `wsl.exe` to check the discovery port while the distribution runs,
+ - the wait for a replaced farm listener's drain in `internal/gatecli/farmlistenerstart.go`:
+   it wakes only while that listener drains,
+   from one second doubling to eight seconds while the listener's lock stays held;
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index e70963e28..5ee2c5c38 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -45,6 +45,10 @@ forced-command logins; home masked; own-user: subuids. (test)
+   what needs root is a step of one of them,
+   such as installing OS packages, creating the farm user, mounting its RAM root and writing sshd's settings.
+   The operator runs that script on the farm machine; held by review alone.
++- Started by the operator alone on a Windows host: nothing the Windows script leaves there starts WSL or the farm
++  at a logon, at a start of Windows or on a timer.
++  A farm gets no scheduled task, and the feed task of another machine acts only on a running distribution.
++  `TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot` in `lymnet/peerengine` holds it.
+ - Carried by the two peer services: the listener and the server serve no TCP port and dial no other machine.
+   The server's start probe alone touches TCP:
+   it binds a free loopback port, closes it at once and checks that a connect to it is refused.
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index e0c464a22..756d615f7 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -155,9 +155,9 @@ A fact every hub on the machine shares lives once, outside every hub, so no hub
+   which the operator runs as root.
+   On any WSL machine that gets the Windows script it also holds that script, `netdirs.WindowsSetupScriptName`,
+   which the operator runs from Windows,
+-  and the status feed `netdirs.PeerTailnetFeedName`, the host's tailnet status a scheduled task of the host hands it.
++  and the status feed `netdirs.PeerTailnetFeedName`, the host's tailnet status a script on the host hands it.
+   On a farm machine in WSL it holds the farm window's script `netdirs.FarmWindowScriptName` too,
+-  which the window the logon task opens runs as the operator's user.
++  which the window that turning the farm on opens runs as the operator's user.
+   The peer setup script's last step writes `netdirs.PeerSetupRecordName` into the root-owned `netdirs.FarmSetupRecordDir`,
+   with the script's revision, its SSH port and the release key it wrote.
+   The Windows host script records itself there as `netdirs.WindowsSetupRecordName`.
+diff --git a/pattern/PATTERN-peer-join.md b/pattern/PATTERN-peer-join.md
+index ac685939c..54cab1dd0 100644
+--- a/pattern/PATTERN-peer-join.md
++++ b/pattern/PATTERN-peer-join.md
+@@ -37,7 +37,8 @@ In a WSL distribution with no `tailscale` of its own,
+ the Windows host's port proxy hands every connection to the service from the host's address,
+ so the user check on the connecting address does not hold there.
+ The service listens on the distribution's address
+-and reads its host's status from a file a scheduled task writes each minute.
++and reads its host's status from a file that a script on the host writes each minute
++while the distribution runs and, on a farm, while the farm window is open.
+ Over the tailnet it learns a peer only by dialling it: a connection it accepts there never vouches for its caller.
+ A connection through a relay is learned on either side, on the relay's introduction.
+ There a proven key the record holds is served, a blocked key is told of its block,
