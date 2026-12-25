@@ -3,13 +3,9 @@
 The important events of the 24 hours up to 2026-12-25T10:56:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## U2 step-farm-new-cpu-gate-45e14ae7
-
-- 12-25 10:56 board-write by operator: removed U2 step-farm-new-cpu-gate-45e14ae7
-- 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
-
 ## farm-new-cpu-gate-times
 
+- 12-25 10:56 landing by ly:DOBBY: farm-new-cpu-gate-times: landed as 1dd28a628094
 - 12-25 10:56 settle by ly:RELAY: closed the user note step-farm-new-cpu-gate-45e14ae7, because the run moved on from where its agent asked for the operator's step
 - 12-25 10:55 settle by ly:RELAY: batched the held-turn notice #11588 of ly:farm-new-cpu-gate-times:darn, because its last question was answered at 2026-12-25T10:55:27Z and it has posted nothing since
 - 12-25 10:55 settle by ly:RELAY: relayed ly:orch's answer to question #11585 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
@@ -38,6 +34,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:28 run-start by ly:DOBBY: started the run's first pass
 - 12-25 10:28 board-write by ly:orch: changed T1 farm-new-cpu-gate-times: released, status draft → none, because The operator asked for this check on 2026-12-25
 - 12-25 10:28 board-write by ly:orch: created T1 farm-new-cpu-gate-times (task), because The operator asked on 2026-12-25 whether the new CPU in Septim gives faster gates
+
+## U2 step-farm-new-cpu-gate-45e14ae7
+
+- 12-25 10:56 board-write by operator: removed U2 step-farm-new-cpu-gate-45e14ae7
+- 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
 
 ## pattern-code-mismatch
 
