@@ -1,12 +1,12 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
+  "state": "done",
   "error": "",
   "entered_row": "Finalize",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
-    "last": "Finalize → goto",
+    "last": "Finalize → done",
     "wait": ""
   },
   "history": [
@@ -272,6 +272,13 @@
       "output": "",
       "at": "2026-12-25T20:10:44Z",
       "by": "orch"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-25T20:20:17Z",
+      "started_at": "2026-12-25T20:10:51Z"
     }
   ],
   "product": {
