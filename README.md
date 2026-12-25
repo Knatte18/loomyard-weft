@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 17:49 UTC; every age below is as of then.
+Rendered 2026-12-25 17:51 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -41,7 +41,7 @@ Six comment parts and two doc parts; one run at a time on each account
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (1)
 
-`unattended-nights` · Age 8d · Lane `fast` · Owner `neve`
+[`unattended-nights`](design-unattended-nights.md) · Age 8d · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour
 
@@ -49,7 +49,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Give a farm machine a gaming mode with its own list of programs**<br>• While a listed program runs, the farm on that machine keeps to chosen CPUs and fewer run slots | [`farm-gaming-mode`](design-farm-gaming-mode.md) | darn | Code-Burler-Review | neve | `A [1]` | 36m<br>36m | farm |
+| T2 | **Give a farm machine a gaming mode with its own list of programs**<br>• While a listed program runs, the farm on that machine keeps to chosen CPUs and fewer run slots | [`farm-gaming-mode`](design-farm-gaming-mode.md) | darn | Code-Burler-Review | neve | `A [1]` | 38m<br>38m | farm |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
