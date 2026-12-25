@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T11:34:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T11:37:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 hubview-port-test-flake
+
+- 12-25 11:37 board-write by operator: removed T1 hubview-port-test-flake
+- 12-25 11:26 run-start by ly:DOBBY: started the run's first pass
+- 12-25 11:26 board-write by ly:orch: changed T1 hubview-port-test-flake: released, status draft → none, because Draft offer for unattended-nights: the body holds no operator hold, nothing overlaps internal/hubview, and the pair measurement has landed
+- 12-25 11:14 board-write by ly:triage: changed T1 hubview-port-test-flake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note B1: a bug note becomes a darn task of profile light under the by-type rule, a group of one
+- 12-25 11:14 board-write by ly:orch: created B1 hubview-port-test-flake (note), because Seen in the 32-thread measurement on Septim
 
 ## farm-pair-watch-limit-decisions
 
@@ -10,13 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:31 run-start by ly:DOBBY: started the run's first pass
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: released, status draft → none, because The operator said yes to both changes on 2026-12-25
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: body, brief, handle F1 → T2, kind note → task, labels, profile none → light, status none → draft, title, touches, because The operator said yes on 2026-12-25 to both changes and to keeping two run slots on Septim
-
-## hubview-port-test-flake
-
-- 12-25 11:26 run-start by ly:DOBBY: started the run's first pass
-- 12-25 11:26 board-write by ly:orch: changed T1 hubview-port-test-flake: released, status draft → none, because Draft offer for unattended-nights: the body holds no operator hold, nothing overlaps internal/hubview, and the pair measurement has landed
-- 12-25 11:14 board-write by ly:triage: changed T1 hubview-port-test-flake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note B1: a bug note becomes a darn task of profile light under the by-type rule, a group of one
-- 12-25 11:14 board-write by ly:orch: created B1 hubview-port-test-flake (note), because Seen in the 32-thread measurement on Septim
 
 ## unattended-nights
 
