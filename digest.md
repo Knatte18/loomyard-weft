@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T20:47:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T20:47:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-unrestored-local
@@ -612,6 +612,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-25 20:47 board-write by operator: changed T4 farm-gate-unrestored-local: depends_on; changed T7 dotnet-all-targets-one-project: depends_on; removed T6 dotnet-gate-several-projects
 - 12-25 20:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 20:29 settle by ly:triage: the triage agent settled its line: tasks made: `dotnet-all-targets-one-project` (`dotnet-all-targets-one-project`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone bug note a draft darn task with profile solid, since splitting the whole run changes the green record; it stays a draft with no depends_on because it is in the open project csharp-runs, so set its wait on dotnet-gate-several-projects when the draft offer releases it.
 - 12-25 20:29 settle by ly:AUTONOMY: started the triage agent ly:triage over dotnet-all-targets-one-project, because the note-to-task row gives the module the line's notes
