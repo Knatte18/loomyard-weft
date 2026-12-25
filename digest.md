@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T18:33:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T18:36:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 project-goal
+
+- 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
+- 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
 
 ## T3 run-fault-trial
 
 - 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
 - 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
 - 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## T11 project-goal
-
-- 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
 
 ## T10 weave-batch-gate-parent-merge
 
