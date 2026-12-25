@@ -187,6 +187,24 @@
       "released": "2026-12-25T11:31:20Z",
       "profile": "light",
       "filed_by": "farm-pair-watch-limit"
+    },
+    {
+      "id": 3338,
+      "handle": "U2",
+      "slug": "septim-start-farm",
+      "title": "On Septim: turn the machine on and start the farm",
+      "kind": "note",
+      "labels": [
+        "user",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The landing of farm-pair-watch-limit-decisions waits for the farm, and Septim is off the network",
+      "body": "Septim has been off the tailnet since about 13:00 on 2026-12-25, and only someone at the machine can turn it on.\nThe landing gate of `farm-pair-watch-limit-decisions` needs the farm there and holds the lock on `main` meanwhile.\n\nTurn Septim on, sign in and double-click `Start farm` on the desktop.\nThe landing then goes on by itself.\nClose this note once `lym peer list` on Neve shows `septim` linked.\n",
+      "created": "2026-12-25T15:33:05Z",
+      "revised": "2026-12-25T15:33:05Z"
     }
   ],
   "prime_owner": "neve",
