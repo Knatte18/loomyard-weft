@@ -4,7 +4,7 @@
 
 ## Operator decision (2026-12-25)
 
-Filed on the operator's order. It stays a draft until the operator says it starts.
+The operator said to start it, with the rest of the work that needs no step of theirs.
 
 ## Question
 
