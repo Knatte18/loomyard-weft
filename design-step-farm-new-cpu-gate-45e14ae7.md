@@ -1,6 +1,6 @@
 # Operator step for farm-new-cpu-gate-times, asked in question #11566
 
-`step-farm-new-cpu-gate-45e14ae7` · Note · user
+`step-farm-new-cpu-gate-45e14ae7` · Note · user · done
 
 Agent `ly:farm-new-cpu-gate-times:darn` of run `farm-new-cpu-gate-times` asked, in its question #11566, for a step only the operator can take.
 
