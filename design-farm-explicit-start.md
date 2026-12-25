@@ -7,6 +7,18 @@
 The operator turns the farm on a Windows machine on by hand.
 Nothing lym registers in Windows may start the farm, or WSL, at a logon, at a start of Windows or on a timer.
 A disabled logon trigger is not enough: the operator had the task `lym farm logon` deleted for it.
+One script starts WSL and the farm, and the operator turns the farm on and off with it.
+
+## In place on Septim by hand (2026-12-25)
+
+- `C:\Users\henri\lym-farm\farm.ps1`, which the desktop shortcut `Farm on-off` runs as administrator.
+  It starts WSL, points both ports at it, shows the farm window and feeds the tailnet status while the window is open.
+  Run while the farm is on, it asks and then runs `wsl --shutdown`.
+- Both scheduled tasks are deleted.
+- The farm connected to Neve about 8 seconds after a start, and the second run stopped WSL.
+  Both were run over SSH; the shortcut, the administrator prompt and closing the window with its X were not tried there.
+
+lym's setup script should make this itself, and a run of it must not bring the tasks back.
 
 ## What is wrong
 
