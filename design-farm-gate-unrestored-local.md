@@ -2,8 +2,6 @@
 
 `farm-gate-unrestored-local` · Task · bug, gate, farm, dotnet, process
 
-Depends on: [`dotnet-gate-several-projects`](design-dotnet-gate-several-projects.md)
-
 Four faults in how `lym gate test` runs a .NET hub, from the C# farm trial (`docs/research/csharp-farm-trial.md`).
 
 ## A gate pinned to the farm runs locally when a .NET project is not restored (fault 2)
