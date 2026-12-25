@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T10:57:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-25T10:57:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 farm-new-cpu-ga-cab072-decisions
+
+- 12-25 10:57 board-write by ly:orch: changed F1 farm-new-cpu-ga-cab072-decisions: body, brief, depends_on, because The thread limit is decided; the other two wait for the 32-thread figures
 
 ## T2 farm-32-threads-gate-times
 
