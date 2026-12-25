@@ -5,7 +5,7 @@
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
-    "last": "Open-IDE → skipped",
+    "last": "Run-Shed → bounced to Run-Shed",
     "wait": ""
   },
   "history": [
@@ -47,6 +47,50 @@
       "output": "",
       "at": "2026-12-25T19:29:36Z",
       "reason": "batten.open_ide = false",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Darn-Write",
+      "at": "2026-12-25T19:35:01Z",
+      "started_at": "2026-12-25T19:35:01Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Darn-Write",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Darn-Write",
+      "at": "2026-12-25T19:35:03Z",
+      "started_at": "2026-12-25T19:35:03Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Darn-Write",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Finalize",
+      "at": "2026-12-25T20:07:00Z",
+      "started_at": "2026-12-25T20:07:00Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Finalize",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Finalize",
+      "at": "2026-12-25T20:07:02Z",
+      "started_at": "2026-12-25T20:07:02Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Finalize",
       "machine": "neve"
     }
   ]
