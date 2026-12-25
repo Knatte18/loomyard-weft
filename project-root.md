@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-25 18:22 UTC; every age below is as of then.
+Rendered 2026-12-25 18:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>6h | farm |
 
-## Bugs (5)
+## Bugs (6)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B3 |  | **Farm placement refusal names tier0, not its guard or vet step**<br>• The attempts spent on a no-peer refusal are fixed by 2952f3fa8. Left: a placement refusal names the tier alone, so a guard or vet step of a covered tier0 reads as tier0 itself needing a peer. | [`farm-refusal-hides-guard-step`](design-farm-refusal-hides-guard-step.md) |  | 0m<br>0m | gate, farm |
 | B4 |  | **Gate fails a package on sampled sleep seconds that vary run to run on the same tree** | [`sleep-seconds-noise-fails-gate`](design-sleep-seconds-noise-fails-gate.md) |  | 0m<br>0m | gate |
 | B5 |  | **Weave plan-level verify stop names no failing test and no other cause** | [`weave-verify-stop-no-cause`](design-weave-verify-stop-no-cause.md) |  | 0m<br>0m | weaver |
+| B6 |  | **Farm build mismatch or listener drain fails the gate instead of falling back to another host** | [`farm-build-mismatch-fails-gate`](design-farm-build-mismatch-fails-gate.md) |  | 0m<br>0m | farm, gate |
 
 ## Enhancements (4)
 
