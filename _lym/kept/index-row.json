@@ -1,0 +1,16 @@
+{
+  "slug": "weave-batch-gate-parent-merge",
+  "handle": "T10",
+  "title": "Weave stops: merge the parent for a missing cost baseline, and name the failed verify step",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d7b5a4c8e6ced9dd6ab540c8504123fcb02def01",
+  "landing_time": "2026-12-25T20:23:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
