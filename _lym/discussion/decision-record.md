@@ -57,3 +57,9 @@ The Windows setup script in `lymnet/peerengine/windowssetup.go` registers two sc
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a16bc9 -->
+- Ruled by arbiter on 2026-12-25, on finding F8, at round 1 at Code-Bouncer of run farm-explicit-start: Keep the code: the reading of WSL's source is the check the entry asks for, confirmed at microsoft/WSL commit 0629695b, where \`wsl.exe --list --running\` only enumerates registrations and running instances and starts neither a distribution nor the VM; it was not tried on Windows.
+<!-- /lym:ruling arbiter-r1-a16bc9 -->
