@@ -531,6 +531,137 @@
       "revised": "2026-12-25T20:07:57Z",
       "released": "2026-12-25T20:07:59Z",
       "profile": "research"
+    },
+    {
+      "id": 3364,
+      "handle": "B1",
+      "slug": "batch-gate-lock-file-halt",
+      "title": "A landing gate that rewrites packages.lock.json halts the run",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "landing",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The batch gate's restore changes tracked lock files, so the worktree cannot go back on its branch",
+      "body": "## What was seen\n\nIn the C# farm trial (`docs/research/csharp-farm-trial.md`, fault 1) four runs met in one landing batch, one of which turned on `RestorePackagesWithLockFile`.\nThe batch gate's restore rewrote five tracked `packages.lock.json` files, and the run halted in Finalize with \"the task worktree could not be put back on its branch from the chain commit\".\nThe hub's orch restored the files and resumed the run.\n\n- `gateChainCommit` halts when the worktree is dirty after its gate (`internal/landingshed/finalize_batch.go`).\n- The files were rewritten on the farm and copied back; a gate on the hub's machine restores in the worktree itself, so it should do the same, which was not tried.\n\n## Idea\n\nThe worktree is clean before the batch gate starts, so every change to a tracked file after it is the gate's own. Discard those changes before the worktree goes back on its branch.\n",
+      "created": "2026-12-25T20:20:23Z",
+      "revised": "2026-12-25T20:20:23Z",
+      "project": "csharp-runs",
+      "filed_by": "csharp-farm-trial"
+    },
+    {
+      "id": 3365,
+      "handle": "B2",
+      "slug": "farm-gate-unrestored-local",
+      "title": "A gate pinned to the farm runs locally when a .NET project is not restored",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "--host farm and beam.gate_host farm fall back to this machine, exit 0, for want of a dotnet restore",
+      "body": "## What was seen\n\nIn the C# farm trial (`docs/research/csharp-farm-trial.md`, fault 2) a direct call with `--host farm` and the first gate of two of four runs under `beam.gate_host: farm` ran on Neve.\nEach had a project with no lock file and no restore result as new as its project file. A fresh worktree is always so, and so is one whose writer built only some projects.\nThe gate prints the reason and exits 0, while a package missing from this machine's folder refuses the call.\n\n- `worktreePackages` returns the error (`lymnet/farmcaller/dependencies.go`).\n- `placeTier` turns it into a local placement without asking whether the call is pinned to the farm (`internal/gatecli/farmchoice.go`).\n\n## Idea\n\nRun `dotnet restore` in the worktree before the placement when a project lacks a current restore result. That also fetches a package this machine lacks. If the restore fails, a pinned call refuses instead of running here.\n",
+      "created": "2026-12-25T20:20:23Z",
+      "revised": "2026-12-25T20:20:23Z",
+      "project": "csharp-runs",
+      "filed_by": "csharp-farm-trial"
+    },
+    {
+      "id": 3366,
+      "handle": "B3",
+      "slug": "dotnet-workload-check-local-gate",
+      "title": "Local .NET gates leave on the workload check tied to the CLR crash",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "dotnet",
+        "process"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "dotnet test aborted with 0x80131506 in a gate on Neve; the farm turns the check off, a local gate does not",
+      "body": "## What was seen\n\nIn the C# farm trial (`docs/research/csharp-farm-trial.md`, fault 3) `dotnet test --no-build` in a gate on Neve ended with `Internal CLR error. (0x80131506)`, exit 134. The gate's one rerun passed.\n`docs/research/dotnet-clr-crash-cause.md` names the SDK's background workload update check as the likely cause.\n\n- The farm's .NET row sets `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true` (`internal/langtable/languages.yaml`).\n- A gate on the hub's machine gets only the switches of `BuildServerOffEnv` (`internal/proc/buildserver.go`).\n\nThat the check caused this crash is not shown: a gate on Neve writes no crash report.\n\n## Idea\n\nSet the same switch for every .NET build and tier a gate runs on the hub's machine.\n",
+      "created": "2026-12-25T20:20:23Z",
+      "revised": "2026-12-25T20:20:23Z",
+      "project": "csharp-runs",
+      "filed_by": "csharp-farm-trial"
+    },
+    {
+      "id": 3367,
+      "handle": "B4",
+      "slug": "farm-nuget-audit-offline",
+      "title": "Each NuGet restore on the farm spends about 6 s on an audit it cannot make",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The vulnerability audit asks nuget.org, which a farm run cannot reach, and leaves NU1900 warnings",
+      "body": "## What was seen\n\nIn the C# farm trial (`docs/research/csharp-farm-trial.md`, fault 4) every restore on Septim took 5.7 to 6.9 s for a project with packages, against 0.2 to 0.4 s on Neve, and gave two `NU1900` warnings per such project.\nThe audit is the likely cause; no run was made with it off.\nA solution that treats warnings as errors would probably fail on the farm for this alone.\n\n- The farm's .NET settings do not turn it off (`run_settings` of the dotnet row in `internal/langtable/languages.yaml`).\n\n## Idea\n\nSet `NuGetAudit=false` among those settings, since MSBuild reads an environment variable as a property. A project that sets the property itself still wins. Measure one restore before and after.\n",
+      "created": "2026-12-25T20:20:23Z",
+      "revised": "2026-12-25T20:20:23Z",
+      "project": "csharp-runs",
+      "filed_by": "csharp-farm-trial"
+    },
+    {
+      "id": 3368,
+      "handle": "B5",
+      "slug": "farm-build-errors-last-only",
+      "title": "A failed build on the farm reports only its last error",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Three NU1008 errors in three projects, and the failure report named one per tier",
+      "body": "## What was seen\n\nIn the C# farm trial (`docs/research/csharp-farm-trial.md`, fault 5) a landing gate failed on three `NU1008` errors, one per project. The failure report named one for tier0 and another for tier1; the third stood only in the log.\n\n- `tierFailedRun` keeps `lastErrorLine` alone for a farm run that read no test (`internal/gatecli/failurereport.go`).\n- On the hub's machine the shared build is a step of its own, whose report keeps its last lines.\n\nThe task `dotnet-gate-several-projects` changes the same function, so that a tier that fails before any test shows its error line on every machine.\n\n## Idea\n\nList the distinct error lines of such a run up to a cap, not the last one.\n",
+      "created": "2026-12-25T20:20:23Z",
+      "revised": "2026-12-25T20:20:23Z",
+      "project": "csharp-runs",
+      "filed_by": "csharp-farm-trial"
+    },
+    {
+      "id": 3369,
+      "handle": "F5",
+      "slug": "csharp-farm-trial-decisions",
+      "title": "Decide what follows from the C# farm trial",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "farm",
+        "dotnet"
+      ],
+      "issues": [],
+      "depends_on": [
+        "csharp-farm-trial"
+      ],
+      "isolated": false,
+      "brief": "C# gates work on the farm with new packages; which hosts C# runs should use, and which faults come first",
+      "body": "## The result\n\nThe report is `docs/research/csharp-farm-trial.md`.\nC# gates work on Septim, also when a run adds or changes NuGet packages, and all four runs landed.\n\n## To decide\n\n- **Where C# gates run.** A tier that takes 2 s on Neve took 14 to 41 s on Septim, after a slot wait of up to 218 s. For a solution this small, `beam.gate_host: auto` looks better than `farm`.\n- **What a gate pinned to the farm does when the worktree is not restored:** restore first, refuse, or run on this machine as now (`farm-gate-unrestored-local`).\n- **Whether the farm's cache bound fits two hubs.** New runs wait while the caches exceed 8192 MB, until a trim.\n- **Whether a verb should report the time spent sending and the packages sent.** Both stand only in the gate's run records, which a run may not read, so the report lacks them.\n- **Whether a trial may make a worktree in a sandbox hub.** `lym fabric add` and `lym fabric remove` refuse a task session there, whatever the task's body allows.\n\nThe halt on rewritten lock files comes first among the faults (`batch-gate-lock-file-halt`): it stops a run.\n",
+      "created": "2026-12-25T20:20:23Z",
+      "revised": "2026-12-25T20:20:23Z",
+      "project": "csharp-runs",
+      "filed_by": "csharp-farm-trial"
     }
   ],
   "prime_owner": "neve",
