@@ -1,21 +1,33 @@
-# Fix farm placement, sleep budget and fixer reports in gate test
+# Fix six faults in `lym gate test` and its farm placement
 
-Six faults made a gate call fail, or say too little, for a reason outside the code under test.
+Calls to `lym gate test` could fail, or report too little, for reasons unrelated to the code under test.
+This fixes what was left of six such faults.
 
-- A placement message names the step it is about, such as `guard tier0`, where it named `tier0` alone.
-  A run whose packages hold no test of its tier has no command to run, so it asks for no peer.
-- The sleep-seconds allowance is wider near small baselines: three times the square root of the baseline plus four.
-  A package with a baseline of zero may read up to 6 seconds before it is measured again,
-  so a few stray samples no longer fail it.
-- The file length guard runs in the card and batch gates when the change touches a Go file.
-  A production file past the cap fails the card that wrote it instead of the landing.
-- A run whose lease a draining listener withdrew goes to another connected peer or waits for the new listener.
-  Before, a drain of the only peer failed the call.
-  A peer that refuses runs, as after a build mismatch, is passed over, and a line names it and the cause.
-- A compiler panic on a farm machine counts as a crash of that host, so no fixer runs on it.
-  The run is repeated on another peer while one is up, and the line on the crash names the machine and its toolchain.
-- The report of a card gate names every file the cold fixer changed, committed or not, read from the worktree.
-  It no longer depends on what the fixer's reply says.
+Farm placement:
+
+- A placement message names the step that needs a peer, such as `guard tier0` or `vet tier0`, and no longer the tier alone.
+  A run whose command takes only the packages with tests of its tier asks for no peer when its packages hold none.
+- In a call that keeps off the hub's machine, or a `farm-first` one, a lease that a draining listener withdrew
+  no longer fails the run at once: it goes to another peer, or waits for the same one.
+  Each peer gets this second chance once per placement of the run.
+- A peer that refuses runs, as after a build mismatch, is passed over,
+  and the output names it and the cause while another host can take the run.
+- A crash of a Go toolchain program on a farm machine, such as a compiler panic, judges no code.
+  The run is repeated before any cold fixer starts, and the output names the machine and its toolchain.
+
+A call that keeps off the hub's machine still never falls back to it.
+Its rerun prefers another peer and takes the machine that failed it only when no other is up.
+There, a repeated crash is a farm fault.
+A crash that a second farm machine repeats is a failure of the code.
+
+Verdicts and reports:
+
+- The sleep-seconds allowance is `3·√(base+4)`, up from `3·√(base+1)`: 6 seconds at a baseline of 0, where it was 3.
+  Sleep time is sampled, and runs of an unchanged tree differed by more than the old allowance.
+- The file length guard also runs under the `card` and `batch` gate keys, for a change that touches a Go file,
+  so a file over the cap fails where it is written and not first at landing.
+- The report names every file a cold fixer changed, committed or not, read from the worktree rather than the fixer's reply.
+  This includes a fixer an earlier run left.
 
 Closes #549
 Closes #548
@@ -24,29 +36,15 @@ Closes #540
 Closes #539
 Closes #538
 
-## Design decisions
+## To check
 
-- No change brings back a fallback to the hub's machine for a call that is kept off it.
-  Such a call's retry goes to a connected peer, and to the machine that failed only while no other is up.
-  Any other call still repeats a failed farm attempt on the hub's machine.
-- A toolchain crash that a second farm machine repeats counts as a failure of the code, since the code is what both share.
-- An internal compiler error that names no panic is still a failure of the code.
-- A draining peer stays a candidate once per run.
-  A second withdrawn lease marks it as failed, so a call cannot wait on it forever.
-- A draining listener already finishes each run whose files have all arrived.
-  A run it cuts before that never started, so it is placed again and the listener itself is unchanged.
-- The files a fixer changed are read before the gate formats them, so the formatter's own edits are not listed.
-  For a fixer an earlier call left running, the line lists what changed since that fixer started,
-  which can include edits by others.
-
-## To check by hand
-
-- The new and changed tests were compiled and vetted, not run.
-- The file length guard's change is to its marker lines and has no test of its own.
-  To check it, run a card gate on a change that takes a production Go file past the cap.
-- The move to another peer is tested with scripted peers, not with two real farm machines.
+- A fast listener restart, where the new listener is up before the call reads the refusal.
+  `handOver` in `internal/gatecli/farmroute.go` keeps a peer whose connection is newer than the farm attempt.
+  Its `TestPlacement` row uses a simulated farm, so compare it with how a real listener restart behaves.
+- `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` in `cmd/lym`, whose markers this changes, was not run.
+  Run it with `lym gate test --tier 0 ./cmd/lym -- -run '^(TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet)$'`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gate
+**Blast radius:** gatecli
