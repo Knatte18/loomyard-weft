@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-25 17:29 UTC; every age below is as of then.
+Rendered 2026-12-25 17:31 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -55,7 +55,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Give a farm machine a gaming mode with its own list of programs**<br>• While a listed program runs, the farm on that machine keeps to chosen CPUs and fewer run slots | [`farm-gaming-mode`](design-farm-gaming-mode.md) | darn | T1 |  |  | 16m<br>16m | farm |
+| T2 | **Give a farm machine a gaming mode with its own list of programs**<br>• While a listed program runs, the farm on that machine keeps to chosen CPUs and fewer run slots | [`farm-gaming-mode`](design-farm-gaming-mode.md) | darn | T1 |  |  | 19m<br>19m | farm |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (0)
 
