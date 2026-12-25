@@ -1,6 +1,6 @@
 # Settle the 18 places where the code seems to break a pattern rule
 
-`pattern-code-mismatch` · Task · enhancement, pattern · running · Drift-Expect
+`pattern-code-mismatch` · Task · enhancement, pattern · running · Darn-Write
 
 Depends on: [`auto-mode-names`](design-auto-mode-names.md)
 
