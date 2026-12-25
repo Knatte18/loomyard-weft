@@ -1,6 +1,6 @@
 # Start the farm on Windows only when the operator starts it
 
-`farm-explicit-start` · Task · bug, farm · running · Preflight
+`farm-explicit-start` · Task · bug, farm · running · Record-Write
 
 ## Operator decision (2026-12-25)
 
