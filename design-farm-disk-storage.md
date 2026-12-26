@@ -1,6 +1,6 @@
 # Let the farm keep a hub's files on disk, by default
 
-`farm-disk-storage` · Task · feature, farm, gate · running · Drift-Recheck
+`farm-disk-storage` · Task · feature, farm, gate · running · Describe
 
 Decided by the operator on 2026-12-26.
 
