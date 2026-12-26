@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:53:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:53:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E5 describe-reads-earlier-text
@@ -635,6 +635,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:53 settle by ly:AUTONOMY: started the triage agent ly:triage over describe-reads-earlier-text, because the note-to-task row gives the module the line's notes
 - 12-26 10:51 board-write by operator: changed T2 wake-notice-flood: depends_on; changed T7 goal-interview: depends_on; changed T10 goal-project-start: depends_on; changed F1 changed-symbols-6b5229-decisions: depends_on; removed T6 project-goal-and-budget; removed T8 changed-symbols-review-check
 - 12-26 10:46 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 10:45 board-write by operator: changed T12 goal-evaluation: depends_on; removed T13 darn-prompt-fitting-passages
