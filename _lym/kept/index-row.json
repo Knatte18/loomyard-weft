@@ -1,0 +1,16 @@
+{
+  "slug": "goal-evaluation-followup-0364af",
+  "handle": "T8",
+  "title": "Halt an evaluation run whose branch changes a repository path",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "19ea7029ce3fcfe0652f693b7d3bd3c31dc55039",
+  "landing_time": "2026-12-26T13:12:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
