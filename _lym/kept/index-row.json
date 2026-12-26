@@ -1,0 +1,16 @@
+{
+  "slug": "darn-prompt-fitting-passages",
+  "handle": "T13",
+  "title": "Leave out darn prompt passages that cannot apply to the run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ab51919900751840416d30df22b71ef7c73feb9d",
+  "landing_time": "2026-12-26T10:44:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
