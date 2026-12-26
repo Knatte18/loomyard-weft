@@ -16,4 +16,4 @@ The operator chose that design on 2026-12-26.
 How a change's scope is computed for each language is `gate-scope-per-language`'s.
 Until that lands, a tier whose scoper is not the hub's runs whole.
 
-Operator decision (2026-12-26): it must hold for any combination of the languages lym supports, more than two in one hub included, whichever of them `gate.scoper` names.
+Operator decision (2026-12-26): it must hold for any combination of languages, more than two in one hub included, whichever of them `gate.scoper` names, and for every language lym is extended with later. Read the languages and what differs between them from the language table in `internal/langtable`, and name no language in the code that chooses between them, so that a new language works beside the others once its row and its own scope derivation exist. Prove it with a test that goes over every row of the table, so a new row is covered with no edit.
