@@ -1,0 +1,16 @@
+{
+  "slug": "fixture-kill-wait-flake",
+  "handle": "T16",
+  "title": "Give a killed fixture process its own bound to disappear",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7db784ac31127d8cc12b95137c11ebd81ef1a648",
+  "landing_time": "2026-12-26T12:11:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
