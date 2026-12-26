@@ -1,6 +1,6 @@
 # Study how the creator of Claude Code works today for ideas lym can use
 
-`cherny-workflow-study` · Task · research, claude, orch · running · PR-Review
+`cherny-workflow-study` · Task · research, claude, orch · landing · Finalize
 
 ## Operator order (2026-12-26)
 
