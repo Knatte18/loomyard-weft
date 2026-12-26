@@ -1,6 +1,6 @@
 # Choose the tests of a change per language
 
-`gate-scope-per-language` · Task · feature, gate · starting · Worktree-Create
+`gate-scope-per-language` · Task · feature, gate · starting · Seed-Child
 
 Read `docs/research/hub-several-languages.md` first: tasks 1, 3 and 5 of its list are this task.
 
