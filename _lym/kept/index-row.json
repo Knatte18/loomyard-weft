@@ -1,0 +1,16 @@
+{
+  "slug": "bisect-test-fixer-fake",
+  "handle": "T1",
+  "title": "The failed-batch landing test fakes the seat engine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8774a25e20d68d33dd9aebab3e8e1c8d7d065b50",
+  "landing_time": "2026-12-26T12:32:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
