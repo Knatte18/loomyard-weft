@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:43:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:43:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 bisect-test-fixer-fake
 
+- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: depends_on, because Waits named on bisect-test-fixer-fake by its triage listing
 - 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Lone bug note bisect-test-fixer-fake; entry-types makes a bug a darn task, profile light for a test-only change
 
 ## pattern-code-disagreements
