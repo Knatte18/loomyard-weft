@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 10:21 UTC; every age below is as of then.
+Rendered 2026-12-26 10:22 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -56,7 +56,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | T10<br>T13 |  |  | 1h<br>4m | dobby, orch, stencil |
+| T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | T10<br>T13 |  |  | 1h<br>5m | dobby, orch, stencil |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (5)
 
@@ -68,7 +68,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings**<br>• Gaming mode holds the farm in Windows alone; hold it in Linux too, and judge no CPU cost under a limit | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 14h<br>13h | gate, farm |
+| T8 | **A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings**<br>• Gaming mode holds the farm in Windows alone; hold it in Linux too, and judge no CPU cost under a limit | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 14h<br>13h | gate, farm |
 
 ### Layer A (1)
 
@@ -92,7 +92,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 15h<br>14h | farm |
+| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 16h<br>14h | farm |
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (0)
 
@@ -140,7 +140,7 @@ Owner `neve`
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>2d | codex, shuttle |
 | E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 5m<br>5m | testkit, gate |
 | E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 5m<br>5m | docs |
-| E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 4m<br>4m | docs |
+| E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 5m<br>5m | docs |
 
 ### Features (2)
 

@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto whenever the operator is away, day or night
 
-Rendered 2026-12-26 10:21 UTC; every age below is as of then.
+Rendered 2026-12-26 10:22 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`unattended-nights`](design-unattended-nights.md) · Age 9d · Lane `fast` · Owner `neve`
@@ -33,7 +33,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings**<br>• Gaming mode holds the farm in Windows alone; hold it in Linux too, and judge no CPU cost under a limit | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 14h<br>13h | gate, farm |
+| T8 | **A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings**<br>• Gaming mode holds the farm in Windows alone; hold it in Linux too, and judge no CPU cost under a limit | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 14h<br>13h | gate, farm |
 
 ## Layer A (1)
 
@@ -57,4 +57,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 15h<br>14h | farm |
+| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 16h<br>14h | farm |
