@@ -1,0 +1,265 @@
+diff --git a/internal/slackcli/wiring.go b/internal/slackcli/wiring.go
+index 2af3703a5..410f88208 100644
+--- a/internal/slackcli/wiring.go
++++ b/internal/slackcli/wiring.go
+@@ -32,6 +32,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/netstate"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+@@ -395,6 +396,7 @@ func runRelay(ctx context.Context, hubPath, primeName string) error {
+ 			OpenKnockOffs: func() ([]slackengine.OpenKnockOff, error) { return openKnockOffs(prime) },
+ 		},
+ 		LiveHubs:       liveHubGeometries,
++		PeerDirs:       netstate.PeerDirs,
+ 		Clock:          slackengine.SystemClock{},
+ 		PID:            os.Getpid,
+ 		ReexecLockWait: relayReexecLockWait,
+diff --git a/internal/slackengine/bridgeout.go b/internal/slackengine/bridgeout.go
+index fcac8df1c..a49eb5e24 100644
+--- a/internal/slackengine/bridgeout.go
++++ b/internal/slackengine/bridgeout.go
+@@ -16,7 +16,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+-	"github.com/Knatte18/loomyard/internal/netstate"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/peerservice"
+ )
+@@ -55,10 +54,12 @@ type bridgeSender struct {
+ 	held map[string]bool
+ }
+ 
+-// newBridgeSender returns a sender of machine mail for the current user's peer link.
+-func newBridgeSender(geom Geometry, mailbox Mailbox, slack SlackClient, clock Clock, keeper *channelKeeper) *bridgeSender {
++// newBridgeSender returns a sender of machine mail that reads the peer link at the directories peerDirs returns.
++func newBridgeSender(
++	geom Geometry, mailbox Mailbox, slack SlackClient, clock Clock, keeper *channelKeeper, peerDirs func() (peerengine.Dirs, error),
++) *bridgeSender {
+ 	return &bridgeSender{
+-		geom: geom, mailbox: mailbox, slack: slack, clock: clock, keeper: keeper, peerDirs: netstate.PeerDirs, held: map[string]bool{},
++		geom: geom, mailbox: mailbox, slack: slack, clock: clock, keeper: keeper, peerDirs: peerDirs, held: map[string]bool{},
+ 	}
+ }
+ 
+diff --git a/internal/slackengine/bridgeout_test.go b/internal/slackengine/bridgeout_test.go
+index 0a62111a9..eb190d168 100644
+--- a/internal/slackengine/bridgeout_test.go
++++ b/internal/slackengine/bridgeout_test.go
+@@ -749,10 +749,14 @@ func TestBridgeSend(t *testing.T) {
+ 		eventually(t, "the woken round to run", func() bool { return rounds.Load() == 2 })
+ 	})
+ 
+-	t.Run("RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRest", func(t *testing.T) {
++	t.Run("RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRestButWhatItsPeerLinkCarries", func(t *testing.T) {
+ 		t.Parallel()
+ 		r := newRelayRun(t)
+ 		approvePeer(t, r.geom, r.harness.clock.Now())
++		meeting := peerservice.Meeting{Machine: "kiel", PublicKey: "kiel-key", Met: r.clock.Now(), Linked: true, Mail: true}
++		if err := peerservice.RecordMeeting(r.peerDirs, meeting); err != nil {
++			t.Fatal(err)
++		}
+ 		if err := os.MkdirAll(r.geom.Dir, 0o700); err != nil {
+ 			t.Fatalf("MkdirAll = %v", err)
+ 		}
+@@ -761,7 +765,8 @@ func TestBridgeSend(t *testing.T) {
+ 		}
+ 		accepted := creelengine.MachineOutbound{ID: 9, From: primeOrch, To: peerOrch, ReceivingMachine: "osl", Body: "old", Posted: r.harness.clock.Now()}
+ 		fresh := creelengine.MachineOutbound{ID: 10, From: primeOrch, To: peerOrch, ReceivingMachine: "osl", Body: "new", Posted: r.harness.clock.Now()}
+-		r.mailbox.setPending(accepted, fresh)
++		carried := creelengine.MachineOutbound{ID: 8, From: primeOrch, To: "kiel::ly:orch", ReceivingMachine: "kiel", Body: "linked", Posted: r.clock.Now()}
++		r.mailbox.setPending(carried, accepted, fresh)
+ 		r.start()
+ 		eventually(t, "the relay to post the fresh message", func() bool { return len(r.slack.logged("PostTimestamped")) == 1 })
+ 		eventually(t, "both messages to be settled", func() bool { return len(r.mailbox.machineLog("SettleDelivered")) == 2 })
+@@ -772,5 +777,8 @@ func TestBridgeSend(t *testing.T) {
+ 		if posts := r.slack.logged("PostTimestamped"); posts[0].Arg != envelopeText(10, "new") {
+ 			t.Errorf("post = %q; want the fresh message", posts[0].Arg)
+ 		}
++		if reports := r.mailbox.machineLog("Report"); len(reports) != 0 {
++			t.Errorf("reports = %+v; want the message the peer link carries left alone", reports)
++		}
+ 	})
+ }
+diff --git a/internal/slackengine/export_test.go b/internal/slackengine/export_test.go
+index cb2c1c2d8..3c4378985 100644
+--- a/internal/slackengine/export_test.go
++++ b/internal/slackengine/export_test.go
+@@ -50,11 +50,11 @@ func (out *outbound) Read(ctx context.Context) (time.Duration, error) { return o
+ type BridgeSender = bridgeSender
+ 
+ // NewBridgeSender builds a bridge sender over the seams.
+-// Until a peer link is set, it reads an empty one, never the user's own.
++// Until a peer link is set, it reads an empty one.
+ func NewBridgeSender(geom Geometry, mailbox Mailbox, slack SlackClient, clock Clock, keeper *ChannelKeeper) *BridgeSender {
+-	sender := newBridgeSender(geom, mailbox, slack, clock, keeper)
+-	sender.SetPeerDirs(peerengine.UserDirs(filepath.Join(filepath.Dir(geom.BridgePostsPath), "empty-peer-link")))
+-	return sender
++	return newBridgeSender(geom, mailbox, slack, clock, keeper, func() (peerengine.Dirs, error) {
++		return peerengine.UserDirs(filepath.Join(filepath.Dir(geom.BridgePostsPath), "empty-peer-link")), nil
++	})
+ }
+ 
+ // SetPeerDirs makes the sender read the peer link at dirs.
+diff --git a/internal/slackengine/relay.go b/internal/slackengine/relay.go
+index f213fa1b7..4dc877c8a 100644
+--- a/internal/slackengine/relay.go
++++ b/internal/slackengine/relay.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/lymnet/peerengine"
+ )
+ 
+ // wakeFloor is the shortest time between the starts of two wakes of the wake loop.
+@@ -49,6 +50,8 @@ type RelayDeps struct {
+ 	Hub Hub
+ 	// LiveHubs lists the machine's live hubs.
+ 	LiveHubs LiveHubs
++	// PeerDirs returns the directories of this machine's peer link.
++	PeerDirs func() (peerengine.Dirs, error)
+ 	// Clock is the relay's source of time.
+ 	Clock Clock
+ 	// Watch opens a file watch on dir for the entries called names, or for every entry when names is empty.
+@@ -237,7 +240,7 @@ func RunRelay(ctx context.Context, geom Geometry, deps RelayDeps) error {
+ 		stampLastHealthy()
+ 		wake.askOutboundWake(readCtx)
+ 	}
+-	sender := newBridgeSender(geom, deps.Mailbox, deps.Slack, deps.Clock, keeper)
++	sender := newBridgeSender(geom, deps.Mailbox, deps.Slack, deps.Clock, keeper, deps.PeerDirs)
+ 	if err := sender.settleAccepted(); err != nil {
+ 		log.fail("bridge-settle", err)
+ 	} else {
+diff --git a/internal/slackengine/relay_test.go b/internal/slackengine/relay_test.go
+index 9062c701b..19ae1cabf 100644
+--- a/internal/slackengine/relay_test.go
++++ b/internal/slackengine/relay_test.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/slackengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/lymnet/peerengine"
+ )
+ 
+ const (
+@@ -118,8 +119,10 @@ type relayRun struct {
+ 	// bridgeClock holds the waits of the bridge poll, which only a row that drives the poll advances.
+ 	bridgeClock *manualClock
+ 	// dialer is the relay's Socket Mode dial; with no scripted step a dial blocks until the relay ends.
+-	dialer       *fakeDialer
+-	deps         slackengine.RelayDeps
++	dialer *fakeDialer
++	deps   slackengine.RelayDeps
++	// peerDirs is where the relay reads the peer link, which holds no meeting until a row records one.
++	peerDirs     peerengine.Dirs
+ 	registered   atomic.Int32
+ 	binaryChecks atomic.Int32
+ 	beamReads    atomic.Int32
+@@ -128,6 +131,8 @@ type relayRun struct {
+ 	cancel context.CancelFunc
+ 	done   chan struct{}
+ 	err    error
++	// returnedByItself is true when the latest run had returned before the test ended it.
++	returnedByItself bool
+ }
+ 
+ // newRelayRun returns a relay whose outbound read answers at once with no mail, as a read that timed out does.
+@@ -136,7 +141,9 @@ func newRelayRun(t *testing.T) *relayRun {
+ 	t.Helper()
+ 	h := newHarness(t)
+ 	h.hub.set(func(hub *fakeHub) { hub.beams = []string{"payments"} })
+-	r := &relayRun{harness: h, clock: newManualClock(), bridgeClock: newManualClock(), dialer: &fakeDialer{}}
++	r := &relayRun{
++		harness: h, clock: newManualClock(), bridgeClock: newManualClock(), dialer: &fakeDialer{}, peerDirs: peerengine.UserDirs(t.TempDir()),
++	}
+ 	hub := h.hub.hub()
+ 	r.deps = slackengine.RelayDeps{
+ 		Mailbox: h.mailbox,
+@@ -153,16 +160,53 @@ func newRelayRun(t *testing.T) *relayRun {
+ 			MachineNames: hub.MachineNames,
+ 		},
+ 		LiveHubs:      func() ([]slackengine.Geometry, error) { return []slackengine.Geometry{h.geom}, nil },
++		PeerDirs:      func() (peerengine.Dirs, error) { return r.peerDirs, nil },
+ 		Clock:         bridgePollClock{main: r.clock, bridge: r.bridgeClock},
+ 		PID:           func() int { return fakePID },
+ 		CheckBinary:   func(func(), func(error)) { r.binaryChecks.Add(1) },
+ 		ReapInherited: func() error { return nil },
+ 		Register:      func() error { r.registered.Add(1); return nil },
+ 	}
+-	t.Cleanup(r.end)
++	t.Cleanup(func() {
++		r.end()
++		if t.Failed() {
++			r.logRun()
++		}
++	})
+ 	return r
+ }
+ 
++// hasReturned reports whether the latest run has returned.
++func (r *relayRun) hasReturned() bool {
++	r.mu.Lock()
++	done := r.done
++	r.mu.Unlock()
++	select {
++	case <-done:
++		return true
++	default:
++		return false
++	}
++}
++
++// logRun logs the relay log and, for the latest run, what it returned and whether it did so by itself.
++// When that run has not returned, it logs that instead.
++func (r *relayRun) logRun() {
++	r.t.Helper()
++	content, err := os.ReadFile(r.geom.LogPath)
++	if err != nil && !errors.Is(err, os.ErrNotExist) {
++		r.t.Logf("read the relay log = %v", err)
++	}
++	outcome := "no result, since the latest run, if any, has not returned"
++	if r.hasReturned() {
++		r.mu.Lock()
++		byItself := r.returnedByItself
++		r.mu.Unlock()
++		outcome = fmt.Sprintf("RunRelay returned by itself: %v, with: %v", byItself, r.result())
++	}
++	r.t.Logf("%s; the relay log:\n%s", outcome, content)
++}
++
+ // setPID makes the relay of each later start report pid as its process id.
+ func (r *relayRun) setPID(pid int) { r.deps.PID = func() int { return pid } }
+ 
+@@ -172,7 +216,7 @@ func (r *relayRun) start() {
+ 	ctx, cancel := context.WithCancel(context.Background())
+ 	done := make(chan struct{})
+ 	r.mu.Lock()
+-	r.cancel, r.done, r.err = cancel, done, nil
++	r.cancel, r.done, r.err, r.returnedByItself = cancel, done, nil, false
+ 	r.mu.Unlock()
+ 	go func() {
+ 		defer close(done)
+@@ -187,10 +231,18 @@ func (r *relayRun) start() {
+ func (r *relayRun) end() {
+ 	r.mu.Lock()
+ 	cancel, done := r.cancel, r.done
++	r.cancel = nil
+ 	r.mu.Unlock()
+ 	if cancel == nil {
+ 		return
+ 	}
++	select {
++	case <-done:
++		r.mu.Lock()
++		r.returnedByItself = true
++		r.mu.Unlock()
++	default:
++	}
+ 	cancel()
+ 	select {
+ 	case <-done:
