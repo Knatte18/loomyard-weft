@@ -2,7 +2,7 @@
 
 `goal-evaluation` · Task · feature, dobby, orch, stencil
 
-Depends on: [`goal-project-start`](design-goal-project-start.md)
+Depends on: [`goal-project-start`](design-goal-project-start.md), [`darn-prompt-fitting-passages`](design-darn-prompt-fitting-passages.md)
 
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
