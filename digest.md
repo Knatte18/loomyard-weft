@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:34:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:37:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## goal-evaluation
+
+- 12-26 11:37 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: depends_on, because both change contracts/stencils
+- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
+- 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
+- 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
 
 ## T6 goal-project-sta-followup-808d44
 
@@ -161,13 +169,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:03 board-write by ly:orch: changed U5 energy-analyzer-followup: body; merged F1 energy-analyzer-study-decisions into energy-analyzer-followup, because tidy 11742: both notes cover the same walk with the operator; the list of choices moves into the user note the operator ordered
 - 12-26 09:39 board-write by ly:triage: changed U5 energy-analyzer-followup: triage_skip, because board entry-types: user is never a task; the step needs the operator's input
 - 12-26 09:39 board-write by ly:orch: created U5 energy-analyzer-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
-
-## T12 goal-evaluation
-
-- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: depends_on, because both change contracts/stencils
-- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
-- 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
-- 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
 
 ## E4 open-studies-monthly
 
@@ -603,8 +604,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:39 settle by ly:RELAY: handed question #11603 on to ly:orch, because the answerer escalated: The run's records do not grant a further timed call. The board entry asks only to "Say in the change description what `internal/gatecli` took before and after, from the gate's own test times", and the decision record has no decision, constraint or added entry that allows calls beyond the two the asker says are used. `lym gate timed-host-rule` says "A repeat counts among the calls the run is allowed to make, and one that would pass that limit is reported to the parent instead", so this goes to the parent. The request to hold other runs off the farm also needs a view across runs. If the repeat is granted, the rule gives `--host farm`, and times compare only between summary lines naming the same farm machine and the same `farm-throttled` mark. If it is refused, the asker proposes to report 27.6 s before and 44.5 s after, say the after run shared the machine, and claim no saving.
 - 12-25 11:39 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 11:38 settle by ly:RELAY: started an answerer for question #11603 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 11:34 settle by ly:RELAY: relayed the answerer's answer to question #11601 to ly:farm-pair-watch-limit-decisions:darn, because the answerer answered within the run's records
-- 12-25 11:34 settle by ly:RELAY: started an answerer for question #11601 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## U1 septim-memory-test
 
