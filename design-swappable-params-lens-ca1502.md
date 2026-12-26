@@ -17,3 +17,11 @@ Grounds: `docs/research/energy-analyzer-study.md`, ideas 1 and 3. The operator l
    Ideas 4, 5 and 6 are turned down for now: the figures do not justify the check, and nobody needs the ranking or the duplicate search yet.
 
 No lym code changes.
+
+## Where a C# repository runs its gates
+
+`docs/dotnet-hub.md` also says how to choose `beam.gate_host`, from `docs/research/csharp-farm-trial.md`:
+`auto` for a small solution, whose tier takes seconds on the caller's own machine, and `farm` for a large one.
+The trial report's `status` and `outcome` say what was decided on 2026-12-26:
+this choice; the farm's cache bound stays as it is until two hubs meet it; no verb reports the sending time for now;
+and a trial that needs a worktree in a sandbox hub has the orch make it.
