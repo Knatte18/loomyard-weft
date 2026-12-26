@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:46:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:46:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 codex-engine-parity
+
+- 12-26 10:46 board-write by ly:orch: changed E1 codex-engine-parity: body, because the report settled in 3ef975368 names this note as holding the question
 
 ## T1 bisect-test-fixer-fake
 
