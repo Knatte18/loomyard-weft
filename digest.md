@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:31:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:31:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 pattern-code-disagreements
+
+- 12-26 10:31 board-write by ly:orch: created T11 pattern-code-disagreements (task), because left open by pattern-shorten e779db993; waits over PATTERN.md
 
 ## T8 changed-symbols-review-check
 
