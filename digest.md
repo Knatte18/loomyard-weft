@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:43:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:43:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-fixer-commit-unannounced
+
+- 12-26 14:43 landing by ly:DOBBY: gate-fixer-commit-unannounced: landed as 6f69a7e1fd33
+- 12-26 14:25 run-start by ly:DOBBY: started the run's first pass
+- 12-26 13:32 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: released, status draft → none, because Triage 11844: waits are set, no operator hold in the body
+- 12-26 13:32 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: depends_on, because All change internal/gatecli
+- 12-26 13:31 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
+- 12-26 13:30 board-write by ly:triage: changed T4 gate-fixer-commit-unannounced: body, handle B3 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E7 report-gate-send-figures into gate-fixer-commit-unannounced; merged B8 vet-toolchain-crash-unseen into gate-fixer-commit-unannounced, because notes gate-fixer-commit-unannounced, report-gate-send-figures and vet-toolchain-crash-unseen all change lym gate test; bundled by package, darn solid for a bundle
 
 ## P4 hub-several-languages
 
@@ -75,14 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 14:26 board-write by operator: changed E3 docs-check-weekly: recur_filed, because recurring note docs-check-weekly owes a task for the period at 2026-12-26T14:26:51Z
 - 12-26 14:26 board-write by ly:orch: changed E3 docs-check-weekly: recur, because operator 2026-12-26: once a month is too seldom
 - 12-26 14:26 board-write by ly:orch: renamed docs-check-monthly to docs-check-weekly, because operator 2026-12-26: weekly in place of monthly
-
-## gate-fixer-commit-unannounced
-
-- 12-26 14:25 run-start by ly:DOBBY: started the run's first pass
-- 12-26 13:32 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: released, status draft → none, because Triage 11844: waits are set, no operator hold in the body
-- 12-26 13:32 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: depends_on, because All change internal/gatecli
-- 12-26 13:31 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
-- 12-26 13:30 board-write by ly:triage: changed T4 gate-fixer-commit-unannounced: body, handle B3 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E7 report-gate-send-figures into gate-fixer-commit-unannounced; merged B8 vet-toolchain-crash-unseen into gate-fixer-commit-unannounced, because notes gate-fixer-commit-unannounced, report-gate-send-figures and vet-toolchain-crash-unseen all change lym gate test; bundled by package, darn solid for a bundle
 
 ## farm-no-verdict-wait
 
