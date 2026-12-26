@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:38:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:39:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U5 energy-analyzer-followup
+
+- 12-26 09:39 board-write by ly:orch: created U5 energy-analyzer-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
 
 ## cherny-workflow-study
 
