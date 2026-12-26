@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:16:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:16:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 run-fault-trial
+
+- 12-26 15:16 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because Both trials use the hub lyt
+- 12-26 12:22 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because operator 2026-12-26: the memory of Septim is not faulty, no memory test
+- 12-26 09:35 board-write by ly:orch: changed T3 run-fault-trial: body, parked, because the operator settled the details of P3 on 2026-12-26; it stays a draft until the memory test and the deploy
+- 12-25 19:04 board-write by ly:orch: changed T3 run-fault-trial: parked, because the operator asked to park it so that auto does not offer it
+- 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
+- 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
+- 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## P2 goal-driven-projects
 
@@ -309,15 +319,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 septim-memory-test
 
 - 12-26 12:22 board-write by ly:orch: removed U1 septim-memory-test, because operator 2026-12-26: the RAM is absolutely not faulty, they play much on that machine and would have noticed
-
-## T3 run-fault-trial
-
-- 12-26 12:22 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because operator 2026-12-26: the memory of Septim is not faulty, no memory test
-- 12-26 09:35 board-write by ly:orch: changed T3 run-fault-trial: body, parked, because the operator settled the details of P3 on 2026-12-26; it stays a draft until the memory test and the deploy
-- 12-25 19:04 board-write by ly:orch: changed T3 run-fault-trial: parked, because the operator asked to park it so that auto does not offer it
-- 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
-- 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
-- 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T7 landing-gate-fallback
 
