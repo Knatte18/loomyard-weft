@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:31:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:31:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 gate-fixer-commit-unannounced
+
+- 12-26 13:31 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
+- 12-26 13:30 board-write by ly:triage: changed T4 gate-fixer-commit-unannounced: body, handle B3 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E7 report-gate-send-figures into gate-fixer-commit-unannounced; merged B8 vet-toolchain-crash-unseen into gate-fixer-commit-unannounced, because notes gate-fixer-commit-unannounced, report-gate-send-figures and vet-toolchain-crash-unseen all change lym gate test; bundled by package, darn solid for a bundle
 
 ## T2 farm-no-verdict-wait
 
@@ -19,10 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T5 tackler-detached-chain-head
 
 - 12-26 13:30 board-write by ly:triage: changed T5 tackler-detached-chain-head: body, handle B6 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note tackler-detached-chain-head, a bug, is a darn task of its own; 54a7eba4d fixed only the rewrite part
-
-## T4 gate-fixer-commit-unannounced
-
-- 12-26 13:30 board-write by ly:triage: changed T4 gate-fixer-commit-unannounced: body, handle B3 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E7 report-gate-send-figures into gate-fixer-commit-unannounced; merged B8 vet-toolchain-crash-unseen into gate-fixer-commit-unannounced, because notes gate-fixer-commit-unannounced, report-gate-send-figures and vet-toolchain-crash-unseen all change lym gate test; bundled by package, darn solid for a bundle
 
 ## B4 cold-fixer-false-all-fixed
 
