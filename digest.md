@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:47:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:48:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 farm-disk-measure
+
+- 12-26 12:48 board-write by ly:orch: changed R1 farm-disk-measure: body; merged F1 septim-six-gates-decisions into farm-disk-measure, because The three questions of septim-six-gates rest on files held in RAM, and farm-disk-storage makes disk the default, so they are decided from the disk figures
+- 12-26 12:44 board-write by ly:orch: created R1 farm-disk-measure (note), because operator decision in chat 2026-12-26: the disk is measured against RAM
 
 ## goal-evaluation-followup-0364af
 
@@ -64,10 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 12:44 run-start by ly:DOBBY: started the run's first pass
 - 12-26 12:44 board-write by ly:orch: changed T1 farm-disk-storage: released, status draft → none, because the operator settled the design in chat 2026-12-26
 - 12-26 12:44 board-write by ly:orch: created T1 farm-disk-storage (task), because operator decision in chat 2026-12-26: disk by default, RAM per hub, one day, 200 GB
-
-## R1 farm-disk-measure
-
-- 12-26 12:44 board-write by ly:orch: created R1 farm-disk-measure (note), because operator decision in chat 2026-12-26: the disk is measured against RAM
 
 ## wake-notice-flood
 
