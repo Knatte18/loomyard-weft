@@ -77,24 +77,6 @@
       "lane": "fast"
     },
     {
-      "id": 3335,
-      "handle": "P5",
-      "slug": "csharp-runs",
-      "title": "A run in a C# repository goes from start to landing without help",
-      "kind": "project",
-      "labels": [
-        "enhancement",
-        "dotnet"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Real tasks in the sandbox hub cs, then a fix for each fault they show",
-      "body": "## Aim\n\nC# is the operator's most important language: a run in a C# repository goes from start to landing without help, as a run in a Go repository does.\n\n## Plan\n\n`csharp-run-trial` runs real tasks in the sandbox hub `cs` and lists what failed.\nEach fault it finds that needs a fix becomes a task of this project.\n",
-      "created": "2026-12-25T17:51:31Z",
-      "revised": "2026-12-25T17:51:31Z"
-    },
-    {
       "id": 3336,
       "handle": "P6",
       "slug": "hub-view-daily-use",
