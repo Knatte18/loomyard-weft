@@ -1,55 +1,56 @@
-# Make a project with an approved goal run by itself in one step
+# beam: add start-goal to run a project with an approved goal by itself
 
-A new beam is root-driven, so it had no dobby or orch before `lym adopt <slug>` and `lym beam start <slug>`,
-and auto set for that beam alone did nothing until then.
-`lym beam start-goal <slug>` now makes a project whose goal the operator has approved ready to run by itself.
+`lym beam start-goal <slug>` makes a project whose goal the operator has approved a self-driven beam,
+with its own dobby and orch and with auto on for that beam alone, whatever the rest of the hub has set.
+Without it, a new beam gets no dobby or orch until `lym adopt` and `lym beam start`,
+so auto set for that beam alone does nothing until then.
 
-## What changes
+The verb takes the steps of `lym beam create` and can be run again after a stop halfway.
+It refuses what `create` refuses, and also a goal that is not approved and a budget at its limit.
+A new beam's Beam-Up turns auto on and starts the dobby and orch; for a beam that is up already, the verb does both.
 
-- **`lym beam start-goal <slug>`** takes the steps of `lym beam create`, but the beam is self-driven from the start,
-  so its own run brings up its dobby and orch.
-  A root-driven beam is made self-driven, and one that is up already gets auto on and its dobby and orch from the verb itself.
-  Each step whose result stands is skipped, so a second run finishes one that stopped halfway.
-- **Refusals.** The verb refuses a goal the operator has not approved and a budget that has reached a limit.
-  From an agent session it also refuses a beam whose own level has auto off.
-- **Auto on.** A new self-driven beam under an approved goal gets `autonomy: on` in its own `beam.yaml`, whatever the hub has set.
-  Every other new beam still starts with no level of its own.
-- **Auto off.** The beam's dobby sets `autonomy: off` on the beam when a limit of the budget is reached or the approval is withdrawn.
-  The budget notice and the operator's note then name `lym beam start-goal` as the way to turn it on again.
-- **`end_pull_request`** is a new field on a project.
-  With `true`, the beam's own landing reads `beam.pull_request` as `review`, so it waits for the operator's approval on GitHub.
-  Without it, the beam's `beam.pull_request` decides, as before.
-  Once the goal is approved, only the operator changes the field.
+A project also gets an `end_pull_request` field.
+With it, the beam's own landing reads `beam.pull_request` as `review`; the beam's tasks never read it.
+After the approval only the operator changes it.
+With the field or without, the beam lands only on the operator's word, and the verb flags nothing ready.
 
-## Decisions to know
+The beam's dobby turns auto off once when a limit of the budget is reached,
+the approval is withdrawn or the project is done.
 
-- The approval is what turns auto on. After auto was turned off, by the operator or at a limit,
-  only the operator's shell turns it on again, so no agent can undo that off by running the verb once more.
-- The dobby acts once per end of the work. A level the operator sets by hand afterwards stands.
-- `end_pull_request` is a board field and not a value in the beam's `beam.yaml`, since the beam's tasks fork that file
-  and would then each wait for a review. It is the one value a beam's landing reads from its board entry,
-  and `pattern/PATTERN-config-layers.md` says so.
-- The verb flags nothing ready. A beam still lands only through `lym beam ready` or `lym beam land` on the operator's word.
-- The owner write has a new `SelfDriven` request beside `Takeover`:
-  it makes a root-driven beam self-driven and never takes a beam another machine owns.
+## Design decisions
 
-## Not covered
+- The approval is the operator's yes to auto.
+  lym turns it on only through `start-goal` and through Beam-Up of a self-driven beam under an approved goal.
+  The orch rules name `start-goal` as their one exception to the operator setting the level.
+- Reaching the goal does not turn auto off, because nothing records that a goal is reached.
+  Auto stays on until a budget limit, a withdrawn approval or the project being done.
 
-Nothing on the board records that a goal is reached, so auto does not go off for that yet.
-`goalWorkOf` in `internal/dobbyengine/goalautonomy.go` is the one place that decides when the work has ended, and where that case belongs.
+## To check
 
-## To check by hand
-
-No test was run on this change; the packages it touches pass `go vet`.
-
-- `TestStartGoal` in `internal/beamcli` is a new test, since none covered the verb; it runs the steps over fakes.
-- No test brings up a real dobby and orch through the verb.
-  To see that, run `lym beam start-goal <slug>` on a project with an approved goal,
-  and read `lym beam status` and `lym beam autonomy` in the beam's worktree once its Beam-Up row is done.
-- An older binary keeps `end_pull_request` on the board but does not act on it:
-  a beam landed by one follows its `beam.pull_request`.
+- From a lym session, `start-goal` refuses a beam that is up and has auto off by its own level,
+  or reads an inherited off while the dobby's record holds work under the goal.
+  Check that an off the operator set, also by going back to inherit, cannot be undone this way
+  (`SetOff` in `internal/beamcli/startgoal.go`).
+- The same rule stops an orch's first `start-goal` on a self-driven beam that is up,
+  once its dobby has read the approval, though nobody turned auto off.
+  Decide whether erring toward refusal is right.
+- Check that the same verb refuses an agent session when the autonomy level does not read.
+- No end-to-end run of the verb was made:
+  `TestStartGoal` records the run start, account lookup, auto write and bring-up instead of performing them.
+- No test reaches these paths:
+  the auto write in `turnOnMissedAuto` for a board write that came after the start settings (`internal/loomcli/pawlwiring.go`),
+  the halted-run message in `unmarkedNextStep` and the real auto-off write in `beamAutoOff`
+  (both under `internal/beamcli/startgoal.go`),
+  and in `internal/boardengine/goalapproval.go` the refusal of `end_pull_request` on an entry that is no project
+  and a replayed approval that differs only in that field.
+- Check that `start-goal` run while Beam-Up is in progress does not leave auto off (`internal/loomcli/pawlwiring.go`).
+- Check that the new subtest in `internal/loomcli/recordsfamily_beam_test.go` and `TestStartGoal`
+  in `internal/beamcli/startgoal_test.go` use other modules' real writers and reads, with no stand-in for them.
+- Check that the board files show `review` for a beam with `end_pull_request` (`internal/hubgeom/beammodes.go`).
+- Check that the autonomy rules in `contracts/orchrole/orch-role.md`, `internal/stopclass/actions.go`
+  and `docs/overview.md` match the new behavior.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** beams
+**Blast radius:** beam
