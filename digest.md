@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:16:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:16:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 darn-prompt-fitting-passages
+
+- 12-26 10:16 board-write by ly:orch: created T13 darn-prompt-fitting-passages (task), because operator left the choices of U6 to the orch 2026-12-26; choice 5 taken without its bench
 
 ## T9 security-threat-model-page
 
