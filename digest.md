@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:51:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:53:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-kill-wait-flake
 
+- 12-26 11:53 settle by ly:RELAY: started an answerer for question #11772 from ly:fixture-kill-wait-flake:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 11:51 run-start by ly:DOBBY: started the run's first pass
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: released, status draft → none, because Release of the task from note fixture-kill-wait-flake: no feature label and no operator hold (triage-rules, releasing a task)
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: depends_on, because The triage line names a wait of note fixture-kill-wait-flake on goal-interview, which touches internal/loomcli
