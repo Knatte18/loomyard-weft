@@ -3,6 +3,7 @@
 `septim-gaming-mode-setup` · Note · user, farm
 
 `main` holds a new Windows script for the farm machine: the farm starts only by hand, and gaming mode keeps the farm away from the CPUs a game uses.
+Gaming mode also holds the farm user's processes to as many CPUs in Linux, through `AllowedCPUs` on that user's systemd slice, so an `AllowedCPUs` limit set on the slice by hand is replaced.
 The same script also announces the machine on the local network and listens there for others,
 so it adds the firewall rule `lym local network` for UDP port 42100 from the local subnet.
 None of it is in use before these steps.
@@ -17,12 +18,14 @@ None of it is in use before these steps.
 6. Remove the rule on `vmmemwsl` in Process Lasso, since it overrides gaming mode.
 7. Start a listed game. The farm window should name it, and the farm should keep to CPUs 16-31.
    Stop the game, and the farm should have every CPU back.
-
-8. Check the local network part, whose Windows scripts have never been run:
+8. Check the Linux hold, whose PowerShell and systemd steps have never been run on a Windows machine.
+   While a listed game runs, `systemctl show -p AllowedCPUs user-$(id -u).slice` in Ubuntu, as the farm user, should name 16 CPUs, and after the game stops it should name none.
+   Then close the farm window while a game holds the farm, stop the game and start the farm again: the hold should be gone.
+9. Check the local network part, whose Windows scripts have never been run:
    `lym peer list` in Ubuntu on Septim should show the other lym machines on the same network.
    Then stop Ubuntu with `wsl --terminate Ubuntu` while no gate runs there, with the farm turned off,
    and see after some minutes that `wsl --list --running` still does not list it.
-9. When a laptop is on the same network, run `lym peer join henri@septim` there with no tailnet or relay, while the farm window is open.
-   It should link by name.
+10. When a laptop is on the same network, run `lym peer join henri@septim` there with no tailnet or relay, while the farm window is open.
+    It should link by name.
 
-The orch can check steps 3 to 8 from Neve while the admin link is open.
+The orch can check steps 3 to 9 from Neve while the admin link is open.

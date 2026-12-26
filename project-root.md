@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 10:29 UTC; every age below is as of then.
+Rendered 2026-12-26 10:30 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -26,7 +26,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>22h | farm |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 6m<br>0m | docs |
-| U6 |  | **Say yes or no to what eight old studies propose**<br>• Eight choices left by the oldest open studies, each with a recommendation; answer the orch per number | [`open-studies-choices-202612`](design-open-studies-choices-202612.md) |  | 5m<br>5m | docs |
+| U6 |  | **Say yes or no to what eight old studies propose**<br>• Eight choices left by the oldest open studies, each with a recommendation; answer the orch per number | [`open-studies-choices-202612`](design-open-studies-choices-202612.md) |  | 6m<br>6m | docs |
 
 ## Enhancements (4)
 
