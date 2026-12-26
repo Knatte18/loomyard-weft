@@ -1,43 +1,47 @@
 # Run the finalize gate on this machine when the farm is gone
 
-A `lym gate test --gate finalize` call with no `--host` was pinned to the farm under every `beam.gate_host` but `local`.
-A farm that was down therefore held the lock on the parent branch, and nothing could land until it came back.
+A `--gate finalize` call with no `--host` waited on farm peers alone unless `beam.gate_host` was `local`.
+With the farm down, the landing gate failed with a farm fault and nothing could land until the farm was back.
+A farm that is down must not stop the gates,
+so under `auto` or `farm-first` such a call now falls back to the caller's machine, waiting two minutes at most.
 
 ## What changes
 
-- Under `beam.gate_host` `auto` or `farm-first`, such a call now places its tier runs farm-first:
-  a peer with free slots takes the run, and otherwise the machines are weighed.
-- It waits for a peer expected back at most `farmcore.FarmFirstWait`, two minutes, over all its tier runs together.
-  Then the runs go to this machine's slots.
-- A run the farm fails or loses midway is rerun on a connected peer within that same bound, or else here.
-  When the rerun on a peer is a farm fault too, the run goes here once more.
-- A run whose lease ran nothing tries the next connected peer, and then runs here.
-- A package budget re-run that the farm cannot do now runs here for these calls, instead of being left unconfirmed.
-- The line saying that a farm-first run stays here now says that the farm is gone or takes no run,
-  how long the wait for a peer was, and why no peer took it.
-  This holds for every farm-first call.
+- Under `beam.gate_host: auto` or `farm-first`, a finalize call with no `--host` places its tier runs as `farm-first` does.
+  It prefers a farm with a free slot, under `auto` too.
+- The whole call waits at most `farmcore.FarmFirstWait` (two minutes) for a peer expected back, and then runs here.
+  All its tier runs and their reruns count against that one bound.
+- A farm attempt that ran nothing, or that the farm failed, goes to a connected peer first, and here when none takes it.
+- A rerun on a peer that is itself a farm fault is run once more here.
+  So is a passing rerun whose skipped tests cannot be selected on their own.
+- Every `farm-first` run that stays here because no peer takes it, finalize or not,
+  now says that the farm is gone or takes no run, how long it waited for a peer, and why.
+- A finalize call under `auto` or `farm-first` is no longer refused when the .NET restore on the caller's machine fails,
+  or a lock or assets file of the worktree cannot be read.
+  It runs here and prints the errors, as other calls with those settings do.
 
-Under `beam.gate_host: farm` and `--host farm`, a call still waits on peers alone and never falls back.
-Nor does a run of a language this machine is kept off.
+Unchanged: a call placed by `--host farm` or `beam.gate_host: farm` waits on peers alone and never runs here,
+and a language row this machine keeps off never runs here.
 
-## Design decisions
+A farm fault is still no verdict on the code.
+The landing code is not changed: it keeps its lock and retries for a farm fault the fallback does not settle.
 
-- A farm fault is still no verdict on the code, and blames no run of a landing batch.
-  The landing code is unchanged: its held lock and its own retry now meet only the faults this fallback leaves,
-  such as those under `beam.gate_host: farm`.
-- Only the finalize call shares one wait over its runs.
-  Any other farm-first call keeps its bound per run.
-- During a deploy, a finalize call no longer waits up to 30 minutes for a peer to take the new release.
-  It runs here after the two minutes.
-- When a peer is up but has no free slot, the finalize call can choose this machine, as any farm-first call does.
+The new logic is mostly in `internal/gatecli/farmfallback.go` and `internal/gatecli/farmroute.go`.
+`rerunOnPeer` can now end in a rerun on this machine,
+and `rerunAfterFarm` can take over slots that the placement already holds.
 
 ## To check
 
-- The tests cover the fallback with scripted farms.
-  Turning off a real farm during a landing was not tried.
-- The changed and new test rows have been compiled and vetted, and not run by the author.
+- A farm lost in the middle of a finalize run, with no peer left, should end in a rerun on this machine
+  (`rerunOnPeer` in `internal/gatecli/farmroute.go`).
+  The added test scripts a farm that is gone with no wait.
+  Check by hand the case of a peer expected back, where the rerun waits out what is left of the bound and then runs here.
+- A finalize rerun on a peer that passes but skipped tests that cannot be selected
+  should be rerun here, not reported as a failure of the code (`runFarm` in `internal/gatecli/farmroute.go`).
+  No added test covers this case.
+- No run against a real farm that is switched off is recorded.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** landing
+**Blast radius:** gate
