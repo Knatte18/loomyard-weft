@@ -368,7 +368,7 @@
       "isolated": false,
       "brief": "The prompt lists no earlier description, so the agent stops to ask for it",
       "body": "On 2026-12-26 the Describe agents of `pattern-shorten` and `flaky-tests-weekly-2026w52` each stopped to ask whether they may read the earlier description, archived as `_lym/landing/summary-\u003ctime\u003e.md`.\nBoth tasks wanted facts in the change description that the diff cannot show: which places disagreed, and each flaky test's count and cause.\nBoth questions passed the relay's answerer and ended with the orch, which said yes.\n\n`contracts/stencils/landing/landing-template-describe.md` says \"Read only these sources\" and does not list that file, though a later passage speaks of what \"an earlier description\" names.\n\n## The idea\n\n- List the latest archived description as a source, when the run has one, and the board notes the run filed.\n- It is a source for facts the diff cannot show, such as findings, causes and counts.\n  Each fact is checked against the current diff before it is used, and the text itself is not copied.\n- Sizes, test results and other figures come from the current tree and the run records.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-26T10:53:49Z",
       "revised": "2026-12-26T10:54:17Z",
       "released": "2026-12-26T10:54:19Z",
