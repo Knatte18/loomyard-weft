@@ -115,7 +115,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Record the operator's answer to each open risk in the threat model**<br>• Eleven risks move to Accepted risks in docs/security.md, four stay open as refused | [`accepted-risks-on-page`](design-accepted-risks-on-page.md) | darn · docs | Describe | neve | `A [1]` | 3m<br>3m | docs |
+| T4 | **Record the operator's answer to each open risk in the threat model**<br>• Eleven risks move to Accepted risks in docs/security.md, four stay open as refused | [`accepted-risks-on-page`](design-accepted-risks-on-page.md) | darn · docs | PR-Review | neve | `A [1]` | 3m<br>3m | docs |
 
 ### Layer A (1)
 
