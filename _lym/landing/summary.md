@@ -1,72 +1,56 @@
-# Start a goal project with an interview the operator approves
+# Hold a goal project's interview and take the operator's approval there
 
-A goal project can now start with a `motif` run that interviews the operator about the whole project.
-The operator approves the result in the run's pane, and that writes the goal to the project.
-After that they can leave, so the run asks for as much as it can before then.
+A goal project starts with a `motif` run, after which the rest of the project runs without the operator.
+This change makes the interactive Discussion of that run draw out what the operator wants,
+and lets them approve the goal in the same pane.
+It is turned on per run with `motif.discussion.goal_interview`, beside `motif.discussion.interactive`;
+every other `motif` run passes over what follows.
 
-The new key `motif.discussion.goal_interview` turns this on, set in a task's `run_settings` beside `motif.discussion.interactive`.
-The task must stand in the project the interview is for.
-Every other run behaves as before and passes over the new row.
+## What changes
 
-## What changes in such a run
-
-- **Discussion-Write** gets an extra section in its prompt.
-  The lead reads the project and every dossier it names before its first question, and makes no study of its own.
-  It asks what the operator pictures, which examples they like and what would disappoint them.
-- **The record** also holds `## Checks` and `## Budget`, in the form `lym board policy goal` gives.
-  The discussion check reports what does not fit the form as a `goal-form` finding.
-- **Discussion-Bouncer** never waits for the run's parent.
-  Where it would escalate, the round passes and the open findings stay in the record's `## Open risks`.
-- **Goal-Approval** is a new last row of the motif recipe.
-  Its interactive session settles the open findings with the operator and shows them the goal, the checks and the budget.
-  The operator approves by typing `approve goal` as a message of its own.
-
-`lym loom goal-propose` checks the record and notes it as the one shown to the operator.
-`lym loom goal-approve` then writes the goal, the checks, the budget and the approval to the project in one board write.
-The run's entry gets the record, and becomes a Sketch for `raddle` to split, only after that.
+- **The interview** reads the project and every dossier it names before its first question, in place of a study of its own.
+  It asks what the operator pictures, the examples they like and what would disappoint them.
+  Its record also holds `## Checks` and `## Budget`, and the discussion check reports a malformed goal, check or budget
+  as `goal-form`.
+- **The review** escalates nothing to the run's parent.
+  It files what it leaves open under `## Open risks`, for the operator.
+- **A new `Goal-Approval` row** ends `motif-recipe.yaml`.
+  Its interactive session settles the open points with the operator, then presents the goal, checks and budget.
+  The record is stored on the run's board entry only after the approval.
+  The tapestry recipe runs these rows through its `Motif` block, so every tapestry run holds the row too,
+  passes over it unless `goal_interview` is set, and numbers each later stage one higher.
+- **Two role verbs.** `lym loom goal-propose` checks the record and notes the version put to the operator.
+  `lym loom goal-approve` writes the goal, checks, budget and approval to the project.
+- The run is refused without `motif.discussion.interactive`, for a task in no project,
+  and for a project whose goal is already approved.
 
 ## Design decisions
 
-- **Only the operator's own typing approves.**
-  `goal-approve` reads the session's newest turn and takes it only when the operator typed the phrase,
-  after `goal-propose`, over an unchanged record.
-  Mail from another session, a longer message or an older turn is refused.
-- **The approval is tied to the record's hash.**
-  A record edited after the approval stops the row, and `lym loom resume` puts it to the operator again.
-- **Goal-Approval is a new session in the same window**, not the Discussion session resumed.
-  It reads the record and the interview's log instead of the earlier conversation.
-- **The board copy waits for the approval.**
-  For a goal interview the review's approval stores nothing on the entry.
-- `lym loom decision add` and `decision replace` are refused while Goal-Approval runs, as they are for Discussion-Write.
-- The parent gets one notice when a new approval session starts, saying that the operator is awaited in the pane.
+- **What counts as approval.** `goal-approve` takes only `approve goal` as a whole message,
+  typed by the operator in that session after the last `goal-propose`, over an unchanged record.
+  The new `shuttleengine.ReadNewestTurn` reads who started the turn, so mail or the session's own word does not count.
+- **A second way to approve a goal.** `Board.ApproveInterviewedGoal` is open to every session,
+  unlike `lym board approve-goal`.
+  It does not check the operator's consent itself: its caller, `goal-approve`, does.
+- **`operator_settles_setting` on a `Bouncer` row** accepts an escalated round at once and carries its open findings on.
+  A recipe that sets it without `carry_over` is refused.
+  A round with a `decision` finding or a handed-over `design` finding is first re-judged or run on while it can be.
+- `lym loom decision add` and `decision replace` are refused while `Goal-Approval` runs, as during `Discussion-Write`.
 
-The two raddle verbs now share their row check and error text with the goal verbs, in `internal/loomcli/rowverbs.go`.
+## To check
 
-## New tests
-
-- `TestReadNewestTurn_TellsTheOperatorsTextFromEveryOther` (`internal/shuttleengine/newestturn_test.go`):
-  who typed a session's newest turn, which nothing read before.
-- `TestGoalApproveVerb_TakesOnlyWhatTheOperatorTypedOverTheProposedRecord` (`internal/loomcli/goalverbs_test.go`):
-  when an approval is taken or refused.
-- `TestRecordGoalApproved` (same file): when a stored approval still stands.
-- `TestGoalApproval_IsDoneOnlyOnTheOperatorsApproval` (`internal/loomshed/goalapproval_test.go`):
-  how the new row ends.
-
-`TestWithProjectDirective` is now `TestWithDiscussionDirectives`, and also covers the goal interview's section of the prompt.
-The test count baselines of `internal/shuttleengine`, `internal/loomcli` and `internal/loomshed` are raised for these.
-Other cases are rows in existing tables.
-
-## To check by hand
-
-No goal interview has been run from start to end with a live agent.
-Run one in a hub with a test project that names a dossier, and check these:
-
-- The lead reads the dossier before its first question.
-- An open review finding reaches the operator in the Goal-Approval pane.
-- `approve goal` typed there writes the goal, checks and budget to the project, and `lym board goal <slug>` shows them.
-- The same words sent by mail from another session are refused.
+- Whether the automatic accept skips a check it needs.
+  `holdBeforeOperator` re-judges or runs on a round only on the `decision` route;
+  an escalation for another cause passes through `acceptForOperator` at once, both in `internal/shedadapters`.
+- That a handed-over `design` finding of low severity reaches `## Open risks`:
+  `addDecisionAcceptFindings` in `internal/shedadapters/bouncercarryover.go` now takes handed findings at any severity.
+- That `lym loom decision store` at `Goal-Approval` sends the reader round in no loop:
+  `storeBeforeApprovalRefusal` in `internal/loomcli/goalapproval.go` now names only the way through that session.
+- `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` in `cmd/lym` is edited here and was not run:
+  `go test ./cmd/lym -run '^TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet$'`.
+- Run one goal interview end to end in a live pane, through typing `approve goal`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** motif
+**Blast radius:** loom
