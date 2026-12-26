@@ -1,6 +1,6 @@
 # Measure three and six whole gates at once on Septim
 
-`septim-six-gates` · Task · research, farm, gate · draft
+`septim-six-gates` · Task · research, farm, gate
 
 Depends on: [`septim-memory-test`](design-septim-memory-test.md)
 
