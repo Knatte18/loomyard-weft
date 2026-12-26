@@ -1,0 +1,16 @@
+{
+  "slug": "goal-project-start",
+  "handle": "T10",
+  "title": "Start a goal project in one step once its goal is approved",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bfe57f8c0ef14095a75dfb9d6ddc0326fe6dcefc",
+  "landing_time": "2026-12-26T11:37:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
