@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:19:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:28:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trust-screen-enter-unchecked
+
+- 12-26 18:28 run-start by ly:DOBBY: started the run's first pass
+- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: released, status draft → none, because triage release of the darn task made from note trust-screen-enter-unchecked: no feature label and no operator hold
+- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note trust-screen-enter-unchecked: a bug becomes a darn task, one ordinary change so profile light
+- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## dev-build-spares-other-hubs
 
@@ -11,12 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
 - 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
 - 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
-
-## T6 trust-screen-enter-unchecked
-
-- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: released, status draft → none, because triage release of the darn task made from note trust-screen-enter-unchecked: no feature label and no operator hold
-- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note trust-screen-enter-unchecked: a bug becomes a darn task, one ordinary change so profile light
-- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## ask-state-outlives-dialog
 
@@ -242,8 +243,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:54 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, brief, title, because farm-window-levels landed as 1c01750a9d4c: the farm window now sets a remembered thread count, 24 as the operator settled on 2026-12-26
 - 12-26 14:45 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because operator 2026-12-26: this game runs fine beside the farm
 - 12-25 19:28 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because The landed wsl-lan-announce lists hand checks no note asked for; board tidy 20261225T192651Z
-- 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
-- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
 
 ## farm-window-levels
 
@@ -786,9 +785,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 20:24 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-25 19:28 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: released, status draft → none, because triage release of the weaver bundle
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: depends_on, because the listed waits of weave-batch-gate-parent-merge on the tasks from the gate notes, now one bundle
-- 12-25 18:25 board-write by ly:triage: changed T10 weave-batch-gate-parent-merge: body, handle E4 → T10, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B5 weave-verify-stop-no-cause into weave-batch-gate-parent-merge, because triage bundle of the two weaver notes, whose fixes share weaverengine: darn solid
 
 ## dotnet-gate-several-projects
 
@@ -876,15 +872,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 18:52 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:52 board-write by ly:orch: changed T1 intake-start-cut-off: released, status draft → none, because draft offer 30bc27ec5f47: no operator hold in its body; the other drafts of its project are held by the operator, so it is released alone
-- 12-25 18:22 board-write by ly:triage: changed T1 intake-start-cut-off: handle B1 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because B1 intake-start-cut-off alone, a bug note, so a darn task by lym board entry-types; solid since the fault may lie in the shared agent start
-- 12-25 18:22 board-write by ly:orch: created B1 intake-start-cut-off (note), because found when the operator stopped the call; worked around by hand
 
 ## farm-refusal-hides-guard-step
 
 - 12-25 18:48 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:25 board-write by ly:triage: changed T9 farm-refusal-hides-guard-step: released, status draft → none, because triage release of the gate bundle
-- 12-25 18:25 board-write by ly:triage: changed T9 farm-refusal-hides-guard-step: depends_on, because the listed wait of the farm notes on wsl-lan-announce; waits on the weaver bundle would close a cycle
-- 12-25 18:24 board-write by ly:triage: changed T9 farm-refusal-hides-guard-step: body, handle B3 → T9, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B4 sleep-seconds-noise-fails-gate into farm-refusal-hides-guard-step; merged B1 card-gate-skips-file-length into farm-refusal-hides-guard-step; merged B6 farm-build-mismatch-fails-gate into farm-refusal-hides-guard-step; merged B7 cold-fixer-edits-unreported into farm-refusal-hides-guard-step; merged B8 farm-compiler-panic-fails-gate into farm-refusal-hides-guard-step, because triage bundle of the six gate notes, whose fixes share the gate packages: darn solid
 
 ## goal-driven-research
 
@@ -895,32 +886,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stencil-mail-lists-all-names
 
 - 12-25 18:37 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:25 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: released, status draft → none, because triage release of the darn task from stencil-mail-lists-all-names
-- 12-25 18:25 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: depends_on, because the listed waits of stencil-mail-lists-all-names on the tasks from edit-trailing-space and burler-fix-halt-no-cause
-- 12-25 18:24 board-write by ly:triage: changed T8 stencil-mail-lists-all-names: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of stencil-mail-lists-all-names: a lone enhancement note becomes a darn light task
-
-## T7 burler-fix-halt-no-cause
-
-- 12-25 18:25 board-write by ly:triage: changed T7 burler-fix-halt-no-cause: released, status draft → none, because triage release of the darn task from burler-fix-halt-no-cause: no waits
-- 12-25 18:24 board-write by ly:triage: changed T7 burler-fix-halt-no-cause: handle B2 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of burler-fix-halt-no-cause: a lone bug note becomes a darn light task
-
-## edit-trailing-space
-
-- 12-25 18:25 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:25 board-write by ly:triage: changed T2 edit-trailing-space: released, status draft → none, because triage release of the darn task from edit-trailing-space: no waits
-- 12-25 18:24 board-write by ly:triage: changed T2 edit-trailing-space: handle E2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of edit-trailing-space: a lone enhancement note becomes a darn light task
-
-## wsl-lan-announce
-
-- 12-25 18:22 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: released, status draft → none, because operator 2026-12-25: do the rest, what needs no manual step of theirs
-- 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
-
-## csharp-run-trial
-
-- 12-25 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:21 board-write by ly:orch: changed T6 csharp-run-trial: released, status draft → none, because operator 2026-12-25: do the rest, what needs no manual step of theirs
-- 12-25 18:21 board-write by ly:orch: changed T6 csharp-run-trial: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 
 ## Events with no entry
 
@@ -1076,11 +1041,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:38 board-write by operator: changed T8 stencil-mail-lists-all-names: depends_on; removed T2 edit-trailing-space
 - 12-25 18:36 board-write by operator: changed T3 run-fault-trial: depends_on; changed T8 stencil-mail-lists-all-names: depends_on; removed T7 burler-fix-halt-no-cause
 - 12-25 18:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-25 18:25 settle by ly:triage: the triage agent settled its line: tasks made: `edit-trailing-space` (`edit-trailing-space`), `burler-fix-halt-no-cause` (`burler-fix-halt-no-cause`), `farm-refusal-hides-guard-step` (`farm-refusal-hides-guard-step`, `sleep-seconds-noise-fails-gate`, `card-gate-skips-file-length`, `farm-build-mismatch-fails-gate`, `cold-fixer-edits-unreported`, `farm-compiler-panic-fails-gate`), `stencil-mail-lists-all-names` (`stencil-mail-lists-all-names`), `weave-batch-gate-parent-merge` (`weave-batch-gate-parent-merge`, `weave-verify-stop-no-cause`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `edit-trailing-space`, `burler-fix-halt-no-cause`, `farm-refusal-hides-guard-step`, `stencil-mail-lists-all-names`, `weave-batch-gate-parent-merge`, because Made and released five darn tasks from the eleven notes: three lone notes as light tasks, and two solid bundles by shared packages (six gate notes, two weaver notes); the gate bundle waits on wsl-lan-announce and the weaver bundle on the gate bundle, with the reverse waits dropped to avoid a cycle. The gate bundle keeps the brief of its kept note, which covers only one of its six faults, since a create write may not change a brief.
-- 12-25 18:23 settle by ly:AUTONOMY: started the triage agent ly:triage over edit-trailing-space, burler-fix-halt-no-cause, farm-refusal-hides-guard-step, sleep-seconds-noise-fails-gate, stencil-mail-lists-all-names, weave-batch-gate-parent-merge, weave-verify-stop-no-cause, card-gate-skips-file-length, farm-build-mismatch-fails-gate, cold-fixer-edits-unreported, farm-compiler-panic-fails-gate, because the note-to-task row gives the module the line's notes
-- 12-25 18:23 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:23 settle by ly:triage: the triage agent settled its line: tasks made: `intake-start-cut-off` (`intake-start-cut-off`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made intake-start-cut-off (B1, now T1) a draft darn task with profile solid, since the fault may lie in the shared agent start. It is left a draft with no depends_on set, because it stays in project unattended-nights, so the draft offer releases it with its project.
-- 12-25 18:22 settle by ly:AUTONOMY: started the triage agent ly:triage over intake-start-cut-off, because the note-to-task row gives the module the line's notes
-- 12-25 18:22 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-gaming-mode-setup`; notes waiting: none; notes gone: none; tasks released: none, because U4 septim-gaming-mode-setup is a user note, which is never a task, and its deploy and steps are the operator's manual work, so I set a triage_skip on it and made no task.
-- 12-25 18:22 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-gaming-mode-setup, because the note-to-task row gives the module the line's notes
 
