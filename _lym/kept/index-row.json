@@ -1,0 +1,17 @@
+{
+  "slug": "dev-build-spares-other-hubs",
+  "handle": "T7",
+  "title": "Refuse a dev build that would rewrite a hub it was not meant for",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "dfb243845205467abddc0e8b8051083848ffb072",
+  "landing_time": "2026-12-26T18:58:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
