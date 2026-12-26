@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:59:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:04:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## risk-edit-after-vetting
+
+- 12-26 17:04 run-start by ly:DOBBY: started the run's first pass
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: handle E6 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E6: an enhancement note becomes a darn task, solid for its security data risk
+- 12-26 16:31 board-write by ly:orch: created E6 risk-edit-after-vetting (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## T13 ask-state-outlives-dialog
 
@@ -92,13 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:32 board-write by ly:triage: changed T11 risk-secret-content: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
 - 12-26 16:32 board-write by ly:triage: changed T11 risk-secret-content: handle E7 → T11, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E7: an enhancement note becomes a darn task, solid for its security data risk
 - 12-26 16:31 board-write by ly:orch: created E7 risk-secret-content (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## T8 risk-edit-after-vetting
-
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: handle E6 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E6: an enhancement note becomes a darn task, solid for its security data risk
-- 12-26 16:31 board-write by ly:orch: created E6 risk-edit-after-vetting (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## accepted-risks-on-page
 
