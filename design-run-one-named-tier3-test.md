@@ -2,8 +2,6 @@
 
 `run-one-named-tier3-test` · Task · enhancement, gate · running · Code-Burler-Fix
 
-Depends on: [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md)
-
 Imported from [issue #561](https://github.com/Knatte18/loomyard/issues/561).
 
 ## What happens
