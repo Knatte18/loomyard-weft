@@ -4,27 +4,30 @@ The landing commits on `main` since 2026-12-12 list tests that failed and then p
 This change fixes nine of them.
 Two of the causes are faults in production code.
 
-The lists hold no failure text, and every test passed when run once before the change.
-Each cause is therefore read from the code, not reproduced.
+The lists hold no failure text, so each cause is read from the code, not reproduced.
 
 ## Faults in production code
 
 - **`internal/slackengine`, `TestSocketHolder/ABlockedHintWriterStallsNeitherTheAckNorThePing`, listed twice.**
   The socket holder wrote a hub's resync hint and only then stopped owing it.
-  A resync owed during the write was dropped with the old one, so the hub's relay read its channels late.
+  A resync owed during the write was dropped with the old one.
   `payOwed` now drops the debt before the write and owes it again when the write fails.
   The test now holds the first write open, so it meets the race on every run.
 - **`internal/battencli`, `TestHubCatchUpFlow_PushesTheScopeAndHandsOwedPushesToThePusher`,
   case "An unreachable prime origin hands the prime to the pusher and still pushes the pair", listed once.**
   The case waits 5 ms for a lock.
-  `AcquireWriteWithin` in `internal/lock/oslock` made no attempt when that wait ran out first, and reported a free lock as held.
+  `AcquireWriteWithin` in `internal/lock/oslock` made no attempt when that wait ran out first,
+  and reported a free lock as held.
   It now tries once before it starts to wait.
   A new row in `TestAcquireWriteLockWithin` takes a free lock with no wait left.
+  `AcquireWithin` in `lymnet/internal/filelock` had the same fault and is fixed the same way,
+  though no listed test traces to it.
 
 ## Races in tests, each listed once
 
 - **`internal/creelengine`, `TestScheduler_Injects/PersistingStallIsToldOnceToALaterWaiterAndEachChangeOnce`.**
-  The queued inject wakes the delivery worker, whose own reading could reach the waiter before the test looked for an early note.
+  The queued inject wakes the delivery worker, whose own reading could reach the waiter
+  before the test looked for an early note.
   The pane read now waits until the test has looked.
 - **`internal/gatecli`, `TestRunBuild/ABuildThatOutlivesItsTimeout`.**
   A real 200 ms timeout could end the build before its shell had counted the run.
@@ -32,29 +35,39 @@ Each cause is therefore read from the code, not reproduced.
   Production leaves the field nil and keeps its clock.
 - **`internal/gatecli`, `TestFallbacksOverAScriptedFarm`,
   case "a kept-off row whose rerun on the farm still skips a test it cannot select fails".**
-  The test expected the second request to name one second, which holds only while the first attempt runs for at most a second of real time.
-  It now expects the time the first attempt's record holds, in whole seconds rounded up.
+  The test expected the second request to name one second,
+  which holds only while the first attempt runs for at most a second of real time.
+  It now expects the time the first attempt's record holds, in whole seconds rounded up,
+  and requires that time to be above zero and within the duration of the call.
 - **`internal/gitexec`, `TestRun_RemoteBounds`,
   case "a deadline at or under the stall bound kills a silent remote once, at the deadline".**
   The deadline fired once the count file existed, which is before the shell writes the count into it.
   It now fires once the count is written.
 - **`internal/testkit/testmain`, `TestSnapshotProcesses_NamesAChildWorkingInTheDirectoryAndLeavesOutThisBinary`.**
-  A new child's command line reads empty for a moment after the start returns, and the snapshot skips such a process.
+  A new child's command line reads empty for a moment after the start returns,
+  and the snapshot skips such a process.
   The test now waits for the child's command line first.
 - **`lymnet/peerservice`, `TestJoinedMachinesLinkAndNoOtherDoes/AKnownNameUnderANewKeyIsRefusedFromTheSameNode`
-  and `TestJoinedMachinesLinkAndNoOtherDoes/ARelayThatReplaysAProofAndIsRefused`, both in the same landing.**
-  `freePort` let go of its port before the service bound it.
-  Another parallel test or a connection could take the port, and the service then listened on nothing.
+  and `TestJoinedMachinesLinkAndNoOtherDoes/ARelayThatReplaysAProofAndIsRefused`.**
+  `freePort` let go of its port before the service bound it,
+  so another parallel test or a connection could take the port.
   It now picks a port below Linux's default range for connections, free at all three loopback addresses,
   and never returns the same port twice in a process.
 
 ## Still open
 
-- **`internal/loomcli`, `TestWaitForFixtureProcessesToExit_KillsWhatOutlivesItsPatienceAndAPusherAtOnce/APlainProcessAfterItsPatience/fixture`, listed once.**
+- **`internal/loomcli`,
+  `TestWaitForFixtureProcessesToExit_KillsWhatOutlivesItsPatienceAndAPusherAtOnce/APlainProcessAfterItsPatience/fixture`,
+  listed once.**
   A killed process gets 100 ms to disappear, which a loaded machine can exceed.
-  The fix found raises that limit, so it is left for a decision.
+  The fix raises that time limit, which this change does not do.
+  Filed as note `fixture-kill-wait-flake`.
 - **`internal/slackengine`, `TestBridgeSend/RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRest`, listed once.**
-  No cause was found in the current code.
+  No cause was found.
+  The relay makes one bridge round at its start and the test never advances the clock to a later one,
+  so any error in that round leaves the test waiting until its 10 s bound.
+  The test also reads the machine's own peer links.
+  Filed as note `bridge-first-send-flake`.
 
 ## Already fixed or removed on `main`
 
@@ -76,17 +89,20 @@ Each cause is therefore read from the code, not reproduced.
 | `lymnet/peerservice` `TestTwoPeerServicesMeet…/RecordsOffersThatNeedApprovalAndGrantsNothing` | 1 |
 | `lymnet/peerservice` `TestARelayConnectsTwoPeersThatReachOnlyIt/AnIntroductionOfABlockedMachineIsRefused` | 1 |
 
-For `TestViewHalts_HeaderSwitchesAndInboxActionsAct` the match is the likely one:
-6c65d596b stopped its replaced binary from failing to start with "text file busy".
+For `TestViewHalts_HeaderSwitchesAndInboxActionsAct` the fix is the likely one, since the list holds no failure text:
+6c65d596b stopped the binary that its header check replaces from failing to start with "text file busy".
 
 ## To check by hand
 
 - `AcquireWriteWithin` now takes a free lock even when the wait is zero.
-  `HoldRecordsWriteLock` documented the old behaviour, that a zero wait never tries, and its comment is corrected.
-  No caller was found that passes zero for that meaning.
+  `HoldRecordsWriteLock` documented that a zero wait never tries, and its comment is corrected.
 - `payOwed`: a failed write owes the hub again even when a read has meanwhile dropped the hub.
   The next read of the live hubs drops it once more.
-- The changed tests were compiled but not run after the edits.
+- Not every commit that fixes `AcquireWriteWithin` in `internal/lock/oslock` or `payOwed` in `internal/slackengine`
+  carries a `Root-Cause:` trailer.
+- The kept-off case in `internal/gatecli/farmroute_integration_linux_test.go` takes its expected lease seconds
+  from the record that the code under test writes.
+  Check that bounding the recorded time by the duration of the call is enough.
 
 ## Merge danger
 
