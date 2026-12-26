@@ -1,6 +1,6 @@
 # Check the docs against the code
 
-`docs-check-monthly-202612` · Task · enhancement, docs · starting · Worktree-Create
+`docs-check-monthly-202612` · Task · enhancement, docs · starting · Seed-Child
 
 Correct what the docs say wrongly about the code.
 
