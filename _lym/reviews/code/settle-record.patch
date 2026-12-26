@@ -1,0 +1,1332 @@
+diff --git a/contracts/specs/board-intake-spec.md b/contracts/specs/board-intake-spec.md
+index 84b444ce0..35e8e349b 100644
+--- a/contracts/specs/board-intake-spec.md
++++ b/contracts/specs/board-intake-spec.md
+@@ -19,7 +19,8 @@
+ 
+ ## For the orch
+ 
+-- Tell the operator the number of each issue that waits for the vetting, and that it waits.
++- Tell the operator the number of each issue that waits for the vetting, that it waits,
++  and that a reading from before you told them does not count.
+   When a report gives a count with the first numbers, tell the operator the count and the numbers it names,
+   and that the rest stand open on GitHub among the issues an account the hub does not trust wrote to.
+ - Ask the operator to give, with the vetting, the number of comments the issue held when they read it.
+@@ -29,8 +30,12 @@
+   import it with `lym board intake import '{"issue":<n>,"slug":"<slug>","vetted_comments":<comments>}'`,
+   its `labels` naming one type label when the issue carries none.
+   It is then an ordinary note, which triage covers.
+-- A refusal saying the issue now holds another number of comments goes to the operator, who reads the issue again:
+-  import it again only with the number the operator then gives.
++- A refusal saying the vetting is outdated goes to the operator with the changes it names, and the operator reads the issue again:
++  import it again only once the operator has done so, with the number the operator then gives.
++  A refusal for an edit prints a `reread_since` value, and the same import stays refused without it.
++  Add it to the payload only once the operator has read the issue again after you told them of that refusal:
++  passed on your own, it lets unread text through as vetted.
++  An edit from between the first naming of the issue and the reading is refused too, since lym cannot tell it from a later one.
+ - When the operator says the account is their own, its login belongs in `board.intake_trusted_logins`,
+   and intake then takes its issues with no vetting.
+   A run's PR-Review session then also acts on that login's pull request comments.
+diff --git a/docs/overview.md b/docs/overview.md
+index 66a008d04..78540cefb 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -326,8 +326,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/hubboard/            a hub's board config: the `board` module's config with the layout and foreign-hub seams set, shared by the board and view CLIs
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone with digest.md, the rendered last day of important events, pruned by age, replayed by line id, and read by span; it owns the importance mark, and the web log beside the record, one line per web search or page fetch an agent asked for
+-├── internal/hubissues/           the GitHub issues of the hub's own repository that `lym board intake` lists, reads, comments on and closes, with each issue's trust verdict from its authors
+-├── internal/intakeagent/         the intake agent, which takes the hub repository's open issues onto the board in its own window, and its record of the strand and the issues it works
++├── internal/hubissues/           the GitHub issues of the hub's own repository that `lym board intake` lists, reads, comments on and closes, with each issue's trust verdict from its authors and when each of its texts was last edited
++├── internal/intakeagent/         the intake agent, which takes the hub repository's open issues onto the board in its own window, its record of the strand and the issues it works, and the record of the issues waiting for vetting
+ ├── internal/triageagent/         the triage agent, which bundles a triage line's notes into tasks in its own window, its start, and the triage record its dobby concludes it from
+ ├── internal/pullrequest/         the run's pull-request record and its GitHub calls, for PR-Review, Finalize and pair teardown
+ ├── internal/reviewcli/           the review CLI command (`lym review <branch|pull request number>`, which files and releases a review task)
+@@ -555,6 +555,9 @@ User-facing modules each get one `lym <module>` namespace:
+   Once the operator has vetted it, the operator or the orch imports it as an ordinary note,
+   with `"vetted_comments"` set to the number of comments the operator read.
+   The import is refused when the issue now holds another number, so a comment added after the vetting is read first.
++  It is refused too when a text of the issue was edited since the issue was first named as waiting,
++  After such a refusal the operator's own import counts edits from it,
++  and an agent's does so only when it passes the refusal's time as `"reread_since"`.
+   While the prime's `beam.autonomy` is on, the prime's dobby lists the open issues every `beam.intake_interval_min`
+   and starts the agent when one was written wholly by trusted accounts; at every level it concludes the agent.
+   A listing with more untrusted open issues than one intake takes, those already named included, is a flood:
+@@ -3513,6 +3516,7 @@ Seeded files carry production's hash stamp.
+ through `reedengine.NewOver`.
+ `internal/testkit/ghrec` replays recorded GitHub answers below `pullrequest.Client`,
+ through the go-github client its replay hands `pullrequest.NewWithClient`.
++`internal/testkit/issuerec` holds recorded GitHub answers to the read of an issue's edits.
+ `internal/testkit/kdekit` answers `kwinplace`'s placement checks from a recorded KDE Plasma session.
+ `internal/testkit/promptrec` holds recorded Claude Code transcript entries that tell where a prompt came from.
+ `internal/testkit/ptykit` opens a pseudo-terminal, on Linux only, for a test whose subject must see a terminal.
+diff --git a/docs/security.md b/docs/security.md
+index 913113b63..ca9bcce78 100644
+--- a/docs/security.md
++++ b/docs/security.md
+@@ -22,8 +22,9 @@ Its agents are trusted to mean well and expected to make mistakes.
+ 
+ **Text from strangers**
+ 
+-- An issue that an account the hub does not trust wrote or commented on stays off the board until the operator has vetted it:
+-  `internal/hubissues`, `internal/intakeagent`.
++- An issue that an account the hub does not trust wrote or commented on stays off the board until the operator has vetted it,
++  and a comment added or a text edited after the operator's reading needs a new vetting:
++  `internal/hubissues`, `internal/intakeagent`, `internal/boardcli/doc.go`.
+ - A comment on a run's pull request reaches the review session sorted by its author:
+   one by an account the hub does not trust comes as data, with the author named (`internal/loomcli/prcomments.go`),
+   and a raw `gh` read of comments is refused there (`internal/shellguard/publish.go`).
+@@ -111,7 +112,15 @@ of the risk from a Windows port proxy, the refused part is the key files without
+   A comment is trusted by the account that posted it,
+   so nothing in code tells a stranger's words quoted there from that account's own.
+ - **Edits after vetting.**
+-  A vetted issue is bound to its number of comments, so an edit of its text after the vetting goes unseen (`16a933a1f`).
++  An edit is judged against the time lym first named the issue as waiting.
++  After a refusal for an edit, the operator's own import, and an agent's that passes `reread_since`,
++  are judged against that refusal's time instead.
++  An operator who read the issue before the time judged against has not seen an edit made in between,
++  and it passes as vetted.
++  So does an edit when an orch passes `reread_since` with no new reading by the operator,
++  or when the operator runs an import at a terminal, with no new reading, after an agent's was refused for it.
++  A comment deleted and replaced by a new one keeps the number of comments,
++  and is seen only when GitHub's timeline of the issue lists the deletion.
+ - **Secrets by name only.**
+   The secret check reads file names, never content.
+   A secret in a file of any other name is pushed, a run's records included, and a records repository may be public.
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 7f0de9a6e..f4da532e4 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -78,7 +78,12 @@
+ // An outsider's issue waits until the payload's `vetted_comments` gives the number of comments the operator read.
+ // Only the operator or an orch's session gives it.
+ // A comment added after the vetting needs vetting again.
+-// Edits to an issue body or to an existing comment are not seen.
++// So does an edit of the title, the body or a comment since the operator can have read them.
++// That time is when the issue was first named as waiting.
++// After an import refused for an edit, the operator's own import counts from that refusal,
++// and an agent session's does so only when its payload's `reread_since` gives the refusal's time.
++// An edit made after the naming but before the reading is refused too.
++// The times are GitHub's and lie in the prime, and with no time recorded every edit is refused.
+ //
+ // `intake start` starts the intake agent over every open issue that no entry records.
+ // It never starts while another machine owns the prime, or while an intake strand is live.
+diff --git a/internal/boardcli/intake.go b/internal/boardcli/intake.go
+index aea668e8e..9b60f7a23 100644
+--- a/internal/boardcli/intake.go
++++ b/internal/boardcli/intake.go
+@@ -6,6 +6,7 @@ package boardcli
+ 
+ import (
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"regexp"
+@@ -25,7 +26,7 @@ import (
+ // intakeImportPayload is the payload of `intake import`.
+ var intakeImportPayload = payloadKeys{
+ 	required:  []string{"issue"},
+-	optional:  []string{"title", "brief", "labels", "vetted_comments"},
++	optional:  []string{"title", "brief", "labels", "vetted_comments", "reread_since"},
+ 	exclusive: [][]string{{"slug", "into"}},
+ }
+ 
+@@ -57,7 +58,7 @@ start starts the intake agent, which triages every open issue in its own window.
+ 		if err != nil {
+ 			return intakeCaller{}, err
+ 		}
+-		strand.recordPath = places.recordPath
++		strand.recordPath, strand.waitingPath = places.recordPath, places.waitingPath
+ 		return strand, nil
+ 	}
+ 
+@@ -99,7 +100,7 @@ Examples:
+ 	listCmd.Flags().BoolVar(&listFull, "full", false, "print body, labels, url, the comments and created_at too")
+ 
+ 	importCmd := &cobra.Command{
+-		Use:         "import {issue, slug|into, title?, brief?, labels?, vetted_comments?}",
++		Use:         "import {issue, slug|into, title?, brief?, labels?, vetted_comments?, reread_since?}",
+ 		Short:       "import a hub repository issue as a note or fold it into an entry, then close it",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Record an open issue of the hub's repository on the board, then comment on it and close it as completed.
+@@ -112,6 +113,7 @@ Fields:
+   "labels" array   — note labels replacing the carried-over ones (with slug only)
+   "into"   string  — fold the issue into this existing entry instead
+   "vetted_comments" integer — comments the operator vetted, 0 for none
++  "reread_since"    string  — the time a refusal for an edit printed
+ 
+ A new note carries the issue's configured labels and needs exactly one type label. A fold appends the
+ issue to the entry's body and issues list. Either way the issue's comments, oldest first and without
+@@ -123,7 +125,10 @@ An issue whose body is blank adds "empty_body": true, and one that names files u
+ "local_paths"; the entry body carries an import note for each.
+ An issue or comment by an account neither the hub's own nor in ` + boardKeyName(boardengine.IntakeTrustedLoginsKey) + ` is refused until the
+ operator vets it: then "vetted_comments", the number of comments the operator read, imports it. Only the operator,
+-or an orch on their word, passes it. Another number of comments on the issue refuses the import.
++or an orch on their word, passes it. Another number of comments, or an edit since the
++issue was named as waiting, refuses it.
++After a refusal for an edit, an agent's session stays refused until it passes the time that refusal printed as
++"reread_since", which it does only once the operator has read the issue again. The operator at a terminal passes none.
+ From the intake agent's strand only an issue of the strand's listing is imported, into a note.
+ 
+ Examples:
+@@ -142,6 +147,11 @@ Examples:
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
++			places, err := geometry()
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			session.waitingPath = places.waitingPath
+ 			return intakeImport(out, board(), repo, args[0], session)
+ 		}),
+ 	}
+@@ -362,7 +372,11 @@ func strandListing(repo *hubissues.Repo, caller intakeCaller, recorded map[int][
+ 		return nil, nil, err
+ 	}
+ 	reads, waiting, verdicts := splitStrandListing(open, record.Listed, recorded, record.Untrusted())
+-	if err := caller.recordVerdicts(verdicts); err != nil {
++	var readAt time.Time
++	if len(open) > 0 {
++		readAt = open[0].ReadAt
++	}
++	if err := caller.recordVerdicts(verdicts, readAt); err != nil {
+ 		return nil, nil, err
+ 	}
+ 	return reads, waiting, nil
+@@ -496,6 +510,9 @@ func closeRefusal(number int, issue hubissues.Issue) string {
+ // An issue an entry already records is only answered with the recording entries, and GitHub is left untouched.
+ // For an issue an outsider wrote to, the payload must carry the number of comments the operator vetted.
+ // A number the payload carries must be the issue's number of comments as freshly read.
++// No text of a vetted issue may have been edited since the operator can have read it.
++// After an import refused for an edit, the operator's own import counts edits from that refusal,
++// and another session's does so only when its payload's reread_since gives the refusal's time.
+ // For an intake strand the issue must be in its listing,
+ // and its trust verdict is written into the intake record before the board is written.
+ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, payload string, caller intakeCaller) int {
+@@ -508,9 +525,10 @@ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, pay
+ 		return outputError(out, err.Error())
+ 	}
+ 	req := boardengine.ImportRequest{}
++	var rereadSince, latestEdit time.Time
+ 	for key, target := range map[string]any{
+ 		"slug": &req.Slug, "title": &req.Title, "brief": &req.Brief, "labels": &req.Labels, "into": &req.Into,
+-		"vetted_comments": &req.VettedComments,
++		"vetted_comments": &req.VettedComments, "reread_since": &rereadSince,
+ 	} {
+ 		if err := decodeIntakeField(fields, key, target); err != nil {
+ 			return outputError(out, err.Error())
+@@ -526,15 +544,24 @@ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, pay
+ 	if err != nil {
+ 		return outputError(out, fmt.Sprintf("issue #%d was not read, so nothing is written: %v; way forward: retry the import", number, err))
+ 	}
+-	if caller.isIntakeStrand() {
+-		if err := caller.recordVerdicts(map[int]bool{number: read.Untrusted}); err != nil {
+-			return outputError(out, err.Error())
+-		}
++	switch {
++	case caller.isIntakeStrand():
++		err = caller.recordVerdicts(map[int]bool{number: read.Untrusted}, read.ReadAt)
++	case read.Untrusted && req.VettedComments == nil:
++		err = nameWaiting(caller.waitingPath, []int{number}, read.ReadAt)
++	case read.Untrusted && !read.Issue.PullRequest:
++		req.EditedSinceReading, latestEdit, err = editsSinceReading(repo, caller, number, rereadSince)
++	}
++	if err != nil {
++		return outputError(out, err.Error())
+ 	}
+ 	req.Issue = inboxIssue(read.Issue, read.Comments)
+ 	req.Untrusted = read.Untrusted
+ 
+ 	result, err := b.ImportIssue(req)
++	if errors.Is(err, boardengine.ErrVettingOutdated) && len(req.EditedSinceReading) > 0 {
++		err = recordEditRefusal(err, caller, number, read.ReadAt, latestEdit)
++	}
+ 	if err != nil {
+ 		return outputError(out, err.Error())
+ 	}
+@@ -569,6 +596,52 @@ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, pay
+ 	return output.Ok(out, short)
+ }
+ 
++// editsSinceReading names each text of issue number of repo edited since the operator can have read it, with its time.
++// It also returns the time of the latest of those edits.
++// The caller's waiting record tells since when that is, and with no time there every edit is named.
++// The time of a refusal counts instead for the operator, and for a session whose rereadSince equals it.
++func editsSinceReading(repo *hubissues.Repo, caller intakeCaller, number int, rereadSince time.Time) (named []string, latest time.Time, err error) {
++	since, refusedAt, err := intakeagent.ReadingTimes(caller.waitingPath, number)
++	if err != nil {
++		return nil, latest, fmt.Errorf("the record of the issues waiting for vetting at %s does not read, so nothing is written: %v; way forward: %s",
++			caller.waitingPath, err, waitingRecordWayForward(caller.waitingPath, err))
++	}
++	if !refusedAt.IsZero() && (caller.strandName == "" || rereadSince.Equal(refusedAt)) {
++		since = refusedAt
++	}
++	edits, err := repo.IssueEdits(number)
++	if err != nil {
++		return nil, latest, fmt.Errorf("the edits of issue #%d were not read, so nothing is written: %v; way forward: retry the import", number, err)
++	}
++	for _, edit := range edits {
++		// GitHub's times are whole seconds, so an edit in the second of the naming may have come after it.
++		if edit.At.Before(since) {
++			continue
++		}
++		named = append(named, fmt.Sprintf("%s (%s)", edit.Text, edit.At.UTC().Format(time.RFC3339)))
++		if edit.At.After(latest) {
++			latest = edit.At
++		}
++	}
++	return named, latest, nil
++}
++
++// recordEditRefusal records that caller's import of issue number was refused for an edit.
++// The issue was read at readAt, and its latest edit was made at latestEdit.
++// It returns refusal, with the value an agent's session passes after a new reading, or with why nothing was recorded.
++func recordEditRefusal(refusal error, caller intakeCaller, number int, readAt, latestEdit time.Time) error {
++	standing, err := intakeagent.RecordRefusal(caller.waitingPath, number, readAt, latestEdit)
++	switch {
++	case err != nil:
++		return fmt.Errorf("%w; this refusal was not recorded at %s, so the next import is refused for the same edits: %v; way forward: %s",
++			refusal, caller.waitingPath, err, waitingRecordWayForward(caller.waitingPath, err))
++	case caller.strandName != "":
++		return fmt.Errorf("%w; from an agent's session that import also carries \"reread_since\":%q, "+
++			"and only once the operator has read the issue again after being told of this refusal", refusal, standing.UTC().Format(time.RFC3339Nano))
++	}
++	return refusal
++}
++
+ // intakeClose comments on the open issue of repo named by payload with the reason and closes it.
+ // For an intake strand the issue must be in its listing and wait for no vetting.
+ // A close records one event in the hub's event record of b's board, with the reason as its why.
+@@ -622,7 +695,7 @@ func issueToClose(repo *hubissues.Repo, number int, caller intakeCaller) (hubiss
+ 	if err != nil {
+ 		return hubissues.Issue{}, err
+ 	}
+-	if err := caller.recordVerdicts(map[int]bool{number: read.Untrusted}); err != nil {
++	if err := caller.recordVerdicts(map[int]bool{number: read.Untrusted}, read.ReadAt); err != nil {
+ 		return hubissues.Issue{}, err
+ 	}
+ 	if read.Untrusted {
+diff --git a/internal/boardcli/intake_test.go b/internal/boardcli/intake_test.go
+index 8b714bc64..67bc199a5 100644
+--- a/internal/boardcli/intake_test.go
++++ b/internal/boardcli/intake_test.go
+@@ -13,17 +13,22 @@ import (
+ 	"net/http/httptest"
+ 	"net/url"
+ 	"os"
++	"path/filepath"
+ 	"reflect"
++	"regexp"
+ 	"strconv"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/google/go-github/v75/github"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/hubissues"
++	"github.com/Knatte18/loomyard/internal/intakeagent"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/testkit/issuerec"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -55,6 +60,10 @@ type fakeIssue struct {
+ 	threadAuthors []string
+ 	// failThread makes the comments endpoint answer with a server error.
+ 	failThread bool
++	// edited serves the recorded edits of an edited issue in place of those of an unedited one.
++	edited bool
++	// editsMissing answers the read of the issue's edits with the recorded answer for an issue that does not exist.
++	editsMissing bool
+ }
+ 
+ // fakeInbox is a fake GitHub hub repository that records every mutation it receives.
+@@ -125,6 +134,24 @@ func (f *fakeInbox) handle(w http.ResponseWriter, r *http.Request) {
+ 		_ = json.NewEncoder(w).Encode(map[string]string{"login": fakeLogin})
+ 		return
+ 	}
++	if r.URL.Path == "/graphql" {
++		var body struct {
++			Variables struct {
++				Number int `json:"number"`
++			} `json:"variables"`
++		}
++		_ = json.NewDecoder(r.Body).Decode(&body)
++		recording := issuerec.Unedited
++		issue, _ := f.find(body.Variables.Number)
++		switch {
++		case issue.editsMissing:
++			recording = issuerec.Missing
++		case issue.edited:
++			recording = issuerec.Edited
++		}
++		_, _ = w.Write(recording)
++		return
++	}
+ 	rest := strings.TrimPrefix(r.URL.Path, fakeIssuesPath)
+ 	switch {
+ 	case rest == "" && r.Method == http.MethodGet:
+@@ -291,11 +318,48 @@ func closeRun(payload string) intakeRun {
+ // Use it only where no agent is started.
+ func startRun(t *testing.T, leave intakeLeaveOut) intakeRun {
+ 	places := intakeGeometry{prime: &lymcwd.Location{HubPath: t.TempDir()}}
+-	return func(out *bytes.Buffer, b *boardengine.Board, repo *hubissues.Repo, _ intakeCaller) int {
++	return func(out *bytes.Buffer, b *boardengine.Board, repo *hubissues.Repo, caller intakeCaller) int {
++		places := places
++		places.waitingPath = caller.waitingPath
+ 		return intakeStart(out, b, repo, places, leave)
+ 	}
+ }
+ 
++// inTurn returns the run of first and then last, which gives the output and the exit code.
++func inTurn(first, last intakeRun) intakeRun {
++	return func(out *bytes.Buffer, b *boardengine.Board, repo *hubissues.Repo, caller intakeCaller) int {
++		first(&bytes.Buffer{}, b, repo, caller)
++		return last(out, b, repo, caller)
++	}
++}
++
++// asSession returns the run of run for a caller whose agent name is name.
++func asSession(name string, run intakeRun) intakeRun {
++	return func(out *bytes.Buffer, b *boardengine.Board, repo *hubissues.Repo, caller intakeCaller) int {
++		caller.strandName = name
++		return run(out, b, repo, caller)
++	}
++}
++
++// rereadSincePattern matches the reread_since value a refusal prints.
++var rereadSincePattern = regexp.MustCompile(`"reread_since":"([^"]+)"`)
++
++// importRereading returns the run that imports payload, a JSON object, twice.
++// The second import also carries the reread_since value that the first one's refusal printed.
++func importRereading(t *testing.T, payload string) intakeRun {
++	return func(out *bytes.Buffer, b *boardengine.Board, repo *hubissues.Repo, caller intakeCaller) int {
++		var refusal bytes.Buffer
++		intakeImport(&refusal, b, repo, payload, caller)
++		message, _ := decodeEnvelope(t, &refusal)["error"].(string)
++		printed := rereadSincePattern.FindStringSubmatch(message)
++		if printed == nil {
++			t.Errorf("error = %q, want it to print a reread_since value", message)
++			return 1
++		}
++		return intakeImport(out, b, repo, strings.TrimSuffix(payload, "}")+`,"reread_since":"`+printed[1]+`"}`, caller)
++	}
++}
++
+ // unresolvedRun returns the run of the command line args with a hub repository that does not open.
+ func unresolvedRun(args ...string) intakeRun {
+ 	return func(out *bytes.Buffer, b *boardengine.Board, _ *hubissues.Repo, _ intakeCaller) int {
+@@ -329,7 +393,9 @@ type intakeRow struct {
+ 	// nil runs it for the operator.
+ 	listing          []int
+ 	unwritableRecord bool
+-	run              intakeRun
++	// namedAt, when set, is when each of issues was named as waiting for vetting.
++	namedAt time.Time
++	run     intakeRun
+ 
+ 	wantCode int
+ 	// wantNumbers, when set, holds the issue numbers printed,
+@@ -392,6 +458,23 @@ func TestIntakeFlow(t *testing.T) {
+ 	outsider := []fakeIssue{{number: 19, state: "open", labels: []string{"bug"}, thread: []string{"Mine too."}, threadAuthors: []string{"stranger"}}}
+ 	outsiderAddedTo := []fakeIssue{{number: 19, state: "open", labels: []string{"bug"},
+ 		thread: []string{"Mine too.", "Added later."}, threadAuthors: []string{"stranger", "stranger"}}}
++	outsiderEdited := []fakeIssue{{number: 19, state: "open", labels: []string{"bug"}, author: "stranger", edited: true}}
++	vettedPayload := `{"issue":19,"slug":"theirs","vetted_comments":0}`
++	importEdited := importRun(vettedPayload)
++	editsUnread := []fakeIssue{{number: 19, state: "open", labels: []string{"bug"}, author: "stranger", editsMissing: true}}
++	// The recorded issue got its title before this time, and its text and a comment were edited after it.
++	betweenTheEdits := time.Date(2019, 11, 22, 19, 1, 0, 0, time.UTC)
++	editedImported := func(name string, namedAt time.Time, run intakeRun) intakeRow {
++		return intakeRow{name: name, issues: outsiderEdited, namedAt: namedAt, run: run,
++			want:          `{"ok":true,"slug":"theirs","issue":19,"labels":["bug"],"dropped":[]}`,
++			wantMutations: "[19: Imported into the board as `theirs`. 19: completed]", wantWritten: true}
++	}
++	editedRefused := func(name string, namedAt time.Time, run intakeRun, wantErr ...string) intakeRow {
++		return intakeRow{name: name, issues: outsiderEdited, namedAt: namedAt, run: run,
++			wantCode: 1, want: `{"ok":false}`, wantErr: append(wantErr, "the issue's own text (2019-11-22T19:02:00Z)", "issuecomment-557635957", "way forward: the operator reads")}
++	}
++	keptNaming := editedRefused("ALaterNamingDoesNotMoveTheReading", betweenTheEdits, inTurn(startRun(t, intakeLeaveOut{}), importEdited))
++	keptNaming.notPrinted = []string{"the title"}
+ 	var flood []fakeIssue
+ 	for number := 1; number <= 21; number++ {
+ 		flood = append(flood, fakeIssue{number: number, state: "open", author: "stranger", thread: []string{"Me too."}})
+@@ -508,6 +591,21 @@ func TestIntakeFlow(t *testing.T) {
+ 					t.Errorf("entry = %+v; want an unmarked note holding both comments", entry)
+ 				}
+ 			}},
++		editedRefused("EditOfAnIssueNeverNamedRefused", time.Time{}, importEdited, "the title (2019-11-22T19:00:00Z)"),
++		keptNaming,
++		editedImported("EditBeforeTheNamingImports", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), importEdited),
++		editedImported("EditReadAgainAfterTheRefusalImports", betweenTheEdits, inTurn(importEdited, importEdited)),
++		editedRefused("AgentRepeatOfARefusedImportStaysRefused", betweenTheEdits,
++			asSession("ly:orch", inTurn(importEdited, importEdited)), `"reread_since"`),
++		editedImported("AgentImportAfterANewReadingImports", betweenTheEdits, asSession("ly:orch", importRereading(t, vettedPayload))),
++		editedRefused("ANamingAfterARefusalDoesNotCountAsAReading", time.Time{},
++			asSession("ly:orch", inTurn(inTurn(importEdited, startRun(t, intakeLeaveOut{})), importEdited)), "the title"),
++		editedRefused("ATimedStartDoesNotNameAnIssueNamedBefore", time.Time{},
++			inTurn(startRun(t, intakeLeaveOut{NamedWaiting: []int{19}}), importEdited), "the title (2019-11-22T19:00:00Z)"),
++		{name: "VettedImportWhoseEditsAreNotReadWritesNothing", issues: editsUnread, run: importEdited,
++			wantCode: 1, want: `{"ok":false}`, wantErr: []string{"were not read"}},
++		editedImported("StartNamesTheIssue", time.Time{}, inTurn(startRun(t, intakeLeaveOut{}), importEdited)),
++		editedImported("UnvettedImportNamesTheIssue", time.Time{}, inTurn(importRun(`{"issue":19,"slug":"theirs"}`), importEdited)),
+ 		{name: "StartLeavesOutATrustedIssueAndSkipsARecordedOne",
+ 			issues: []fakeIssue{outsider[0], {number: 20, state: "open"}},
+ 			seed:   []map[string]any{{"slug": "theirs", "labels": []string{"bug"}, "issues": []int{19}}},
+@@ -569,6 +667,7 @@ func TestIntakeFlow(t *testing.T) {
+ 			var path string
+ 			if row.listing == nil {
+ 				b, path = newIntakeBoard(t)
++				caller.waitingPath = filepath.Join(t.TempDir(), "intake-waiting.json")
+ 			} else {
+ 				var beamDir string
+ 				caller, beamDir = newIntakeStrand(t, row.listing...)
+@@ -582,6 +681,13 @@ func TestIntakeFlow(t *testing.T) {
+ 					t.Fatalf("seed: %v", err)
+ 				}
+ 			}
++			if !row.namedAt.IsZero() {
++				for _, issue := range row.issues {
++					if err := intakeagent.NameWaiting(caller.waitingPath, []int{issue.number}, row.namedAt); err != nil {
++						t.Fatalf("name issue #%d as waiting: %v", issue.number, err)
++					}
++				}
++			}
+ 			if row.corruptBoard {
+ 				if err := os.WriteFile(path, []byte("{"), 0o644); err != nil {
+ 					t.Fatalf("corrupt board.json: %v", err)
+diff --git a/internal/boardcli/intakestart.go b/internal/boardcli/intakestart.go
+index cc360f570..22cad2237 100644
+--- a/internal/boardcli/intakestart.go
++++ b/internal/boardcli/intakestart.go
+@@ -26,13 +26,16 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+ // intakeGeometry is where the intake agent's files lie, in the prime's `.lym/beam/` directory.
+ type intakeGeometry struct {
+ 	prime      *lymcwd.Location
+ 	recordPath string
+-	reportDir  string
++	// waitingPath is the path of the record of the issues waiting for vetting.
++	waitingPath string
++	reportDir   string
+ }
+ 
+ // resolveIntakeGeometry returns where the intake agent's files lie under the prime of location's hub.
+@@ -46,9 +49,10 @@ func resolveIntakeGeometry(location *lymcwd.Location) (intakeGeometry, error) {
+ 		return intakeGeometry{}, err
+ 	}
+ 	return intakeGeometry{
+-		prime:      prime,
+-		recordPath: recordPath,
+-		reportDir:  hubgeom.IntakeReportDir(prime),
++		prime:       prime,
++		recordPath:  recordPath,
++		waitingPath: hubgeom.IntakeWaitingPath(prime),
++		reportDir:   hubgeom.IntakeReportDir(prime),
+ 	}, nil
+ }
+ 
+@@ -58,6 +62,8 @@ type intakeCaller struct {
+ 	strandName string
+ 	// recordPath is the intake record's path, set for an intake strand alone.
+ 	recordPath string
++	// waitingPath is the waiting record's path, set for an intake strand and for an import.
++	waitingPath string
+ }
+ 
+ // isIntakeStrand reports whether the caller is a session of the intake agent's role.
+@@ -100,8 +106,9 @@ func (c intakeCaller) checkListed(number int) error {
+ 	return nil
+ }
+ 
+-// recordVerdicts writes one read's trust verdicts into the intake record.
+-func (c intakeCaller) recordVerdicts(verdicts map[int]bool) error {
++// recordVerdicts writes the trust verdicts of one read, made at readAt, into the intake record.
++// It records each untrusted issue as named waiting then.
++func (c intakeCaller) recordVerdicts(verdicts map[int]bool, readAt time.Time) error {
+ 	err := intakeagent.RecordVerdicts(c.recordPath, c.strandName, verdicts)
+ 	switch {
+ 	case errors.Is(err, intakeagent.ErrNotNamed):
+@@ -110,9 +117,36 @@ func (c intakeCaller) recordVerdicts(verdicts map[int]bool) error {
+ 		return fmt.Errorf("the read's trust verdicts were not written into the intake record, so no issue text is shown or written: %v; "+
+ 			"way forward: retry", err)
+ 	}
++	var untrusted []int
++	for number, isUntrusted := range verdicts {
++		if isUntrusted {
++			untrusted = append(untrusted, number)
++		}
++	}
++	return nameWaiting(c.waitingPath, untrusted, readAt)
++}
++
++// nameWaiting records in the waiting record at path that the issues numbered numbers wait for vetting as read at readAt.
++func nameWaiting(path string, numbers []int, readAt time.Time) error {
++	if len(numbers) == 0 {
++		return nil
++	}
++	if err := intakeagent.NameWaiting(path, numbers, readAt); err != nil {
++		return fmt.Errorf("the issues waiting for vetting were not recorded at %s, so a later edit of them could not be told: %v; way forward: %s",
++			path, err, waitingRecordWayForward(path, err))
++	}
+ 	return nil
+ }
+ 
++// waitingRecordWayForward returns the step that clears err, a failure to read or write the waiting record at path.
++func waitingRecordWayForward(path string, err error) string {
++	if errors.Is(err, state.ErrDecode) {
++		return fmt.Sprintf("delete %s and retry, then have the operator read each waiting issue again, "+
++			"since no reading from before that retry counts", path)
++	}
++	return "retry"
++}
++
+ // intakeStartPayload is the optional payload of `intake start`.
+ var intakeStartPayload = payloadKeys{optional: []string{"leave_out", "named_waiting"}}
+ 
+@@ -158,6 +192,8 @@ func readIntakeLeaveOut(args []string) (intakeLeaveOut, error) {
+ // With more untrusted open issues than the flood threshold it starts no agent, trusted issues included.
+ // Left-out issues count toward that threshold.
+ // In a flood it prints the first untrusted issues and a summary of all of them.
++// It records as named waiting every untrusted open issue that leave.NamedWaiting does not hold.
++// Left-out issues are among them.
+ // It never runs while another machine owns the prime, or while the intake record names a live strand.
+ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, places intakeGeometry, leave intakeLeaveOut) int {
+ 	if err := refuseOffPrimeOwner(places.prime); err != nil {
+@@ -172,7 +208,8 @@ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, plac
+ 		return outputError(out, err.Error())
+ 	}
+ 	var issues []intakeagent.ListedIssue
+-	var untrustedOpen []int
++	var untrustedOpen, newlyNamed []int
++	var readAt time.Time
+ 	trusted, waiting, leftOut := []int{}, []int{}, []leftOutIssue{}
+ 	for _, read := range reads {
+ 		number := read.Issue.Number
+@@ -181,6 +218,10 @@ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, plac
+ 		}
+ 		if read.Untrusted {
+ 			untrustedOpen = append(untrustedOpen, number)
++			readAt = read.ReadAt
++			if !slices.Contains(leave.NamedWaiting, number) {
++				newlyNamed = append(newlyNamed, number)
++			}
+ 		}
+ 		if slices.Contains(leave.LeaveOut, number) || (read.Untrusted && slices.Contains(leave.NamedWaiting, number)) {
+ 			leftOut = append(leftOut, leftOutIssue{Number: number, Untrusted: read.Untrusted})
+@@ -193,6 +234,9 @@ func intakeStart(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, plac
+ 			trusted = append(trusted, number)
+ 		}
+ 	}
++	if err := nameWaiting(places.waitingPath, newlyNamed, readAt); err != nil {
++		return outputError(out, err.Error())
++	}
+ 	if len(untrustedOpen) > intakeagent.FloodThreshold {
+ 		return output.Ok(out, map[string]any{
+ 			"issues": []int{}, "flood": true, "waiting": untrustedOpen[:intakeagent.WaitingNamedFirst],
+diff --git a/internal/boardcli/rig_test.go b/internal/boardcli/rig_test.go
+index b9cf5f7f6..02fe1c85f 100644
+--- a/internal/boardcli/rig_test.go
++++ b/internal/boardcli/rig_test.go
+@@ -60,7 +60,7 @@ func newIntakeStrand(t *testing.T, issues ...int) (intakeCaller, string) {
+ 	if err != nil {
+ 		t.Fatalf("start the intake record: %v", err)
+ 	}
+-	return intakeCaller{strandName: record.AgentName, recordPath: recordPath}, beamDir
++	return intakeCaller{strandName: record.AgentName, recordPath: recordPath, waitingPath: filepath.Join(beamDir, "intake-waiting.json")}, beamDir
+ }
+ 
+ // newStrandBoard returns a Board that writes as the intake strand of caller, judged against its record,
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f3f031847..612b1fbdb 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -341,7 +341,9 @@
+ // Only the operator's or an orch's session may pass ImportRequest.VettedComments, and the import is then an ordinary one.
+ // It is the number of comments the operator read, and an issue that now holds another number is refused,
+ // so a comment added after the vetting never reaches the board unread.
+-// An edit of the issue's body or of an existing comment goes unseen.
++// The caller names in ImportRequest.EditedSinceReading each text changed since the operator can have read it,
++// and any such text refuses the import too.
++// Both refusals wrap ErrVettingOutdated.
+ // ImportResult reports an issue with a blank body and an issue naming paths under a worktree's `.lym` directory,
+ // so the caller can flag them.
+ //
+diff --git a/internal/boardengine/intake.go b/internal/boardengine/intake.go
+index 056351ad1..112539e67 100644
+--- a/internal/boardengine/intake.go
++++ b/internal/boardengine/intake.go
+@@ -4,6 +4,7 @@
+ package boardengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"regexp"
+ 	"slices"
+@@ -53,8 +54,14 @@ type ImportRequest struct {
+ 	// Only the operator's or an orch's session may set it.
+ 	// A count other than Issue's own refuses the import, since the operator then read another thread than the one written.
+ 	VettedComments *int
++	// EditedSinceReading names each text of Issue changed at a time the operator may already have read it.
++	// Any refuses an import with VettedComments, since the operator may have read another text than the one written.
++	EditedSinceReading []string
+ }
+ 
++// ErrVettingOutdated is wrapped by the refusal of an import whose issue changed since the operator read it.
++var ErrVettingOutdated = errors.New("the vetting is outdated")
++
+ // ImportResult reports what an import did.
+ type ImportResult struct {
+ 	Entry Task
+@@ -134,20 +141,35 @@ func (b *Board) ImportIssue(req ImportRequest) (ImportResult, error) {
+ func WaitsForVetting(number int) error {
+ 	return fmt.Errorf("issue #%d holds text from an account that is neither the hub's own GitHub account nor one %s lists, "+
+ 		"so it stays open and off the board until the operator vets it; "+
+-		"way forward: leave it open and report it `waiting`, and once the operator has vetted it, "+
++		"way forward: leave it open and report it `waiting`; a reading from before it was first named as waiting does not count, "+
++		"so the operator reads the issue as it now stands, and once the operator has vetted it, "+
+ 		"the operator or an orch runs `lym board intake import` with \"vetted_comments\" set to the number of comments the operator read", number, intakeTrustedLoginsName())
+ }
+ 
+-// vettingOutdated returns the error refusing an import of issue, whose comment count has changed since the operator vetted it.
+-func vettingOutdated(issue InboxIssue, vetted int) error {
+-	change, reread := "some were deleted since the vetting", "the issue again"
+-	if added := issue.CommentCount - vetted; added > 0 {
+-		change, reread = fmt.Sprintf("at least the newest %d came after the vetting", added), "the new comments"
++// vettingChanges describes how issue differs from what the operator vetted, or returns nil when the vetting holds.
++// vetted is the number of comments the operator read, and edited names the texts changed since.
++func vettingChanges(issue InboxIssue, vetted int, edited []string) []string {
++	var changes []string
++	if issue.CommentCount != vetted {
++		change := "some were deleted since the vetting"
++		if added := issue.CommentCount - vetted; added > 0 {
++			change = fmt.Sprintf("at least the newest %d came after the vetting", added)
++		}
++		changes = append(changes, fmt.Sprintf("it holds %d comments and the operator vetted it with %d, so %s", issue.CommentCount, vetted, change))
++	}
++	if len(edited) > 0 {
++		changes = append(changes, "changed since the operator can have read it: "+strings.Join(edited, ", "))
+ 	}
+-	return fmt.Errorf("issue #%d holds %d comments and the operator vetted it with %d, so %s and nothing is written; "+
+-		"way forward: the operator reads %s, and once the operator has vetted the issue as it now stands, "+
++	return changes
++}
++
++// vettingOutdated returns the error refusing an import of issue number.
++// changes says how the issue differs from what the operator vetted.
++func vettingOutdated(number int, changes []string) error {
++	return fmt.Errorf("%w for issue #%d, and nothing is written: %s; "+
++		"way forward: the operator reads the issue again, and once the operator has vetted it as it now stands, "+
+ 		"the operator or an orch runs the import again with \"vetted_comments\" set to the number of comments the operator then read",
+-		issue.Number, issue.CommentCount, vetted, change, reread)
++		ErrVettingOutdated, number, strings.Join(changes, "; "))
+ }
+ 
+ // importIssue applies req to the store and returns the import's result.
+@@ -165,8 +187,10 @@ func (s *Store) importIssue(req ImportRequest) (ImportResult, error) {
+ 	if req.Untrusted && req.VettedComments == nil {
+ 		return ImportResult{}, WaitsForVetting(issue.Number)
+ 	}
+-	if req.VettedComments != nil && *req.VettedComments != issue.CommentCount {
+-		return ImportResult{}, vettingOutdated(issue, *req.VettedComments)
++	if req.VettedComments != nil {
++		if changes := vettingChanges(issue, *req.VettedComments, req.EditedSinceReading); len(changes) > 0 {
++			return ImportResult{}, vettingOutdated(issue.Number, changes)
++		}
+ 	}
+ 
+ 	var res ImportResult
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index 6b0589486..ce5d38f8f 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -159,6 +159,12 @@ func IntakeReportDir(prime *lymcwd.Location) string {
+ 	return filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeReportDirName)
+ }
+ 
++// IntakeWaitingPath returns the path of the record of the issues waiting for the operator's vetting.
++// It lies in the `.lym/beam/` directory of prime.
++func IntakeWaitingPath(prime *lymcwd.Location) string {
++	return filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeWaitingName)
++}
++
+ // PawlPaths returns the pawl paths of the beam whose pair is at beam.
+ // They are the land request, dobby-stop, await, hand-off and drain markers.
+ // They all lie directly in the `.lym/beam/` directory of the beam worktree, at its own anchor.
+diff --git a/internal/hubissues/doc.go b/internal/hubissues/doc.go
+index 4d4debf30..ccc6b96d9 100644
+--- a/internal/hubissues/doc.go
++++ b/internal/hubissues/doc.go
+@@ -8,6 +8,8 @@
+ // The verdict always comes from the read that fetched the text.
+ // A read of all open issues fetches no comments of an issue an untrusted account opened,
+ // since that issue reads untrusted whatever they say.
++// Such a read is dated by GitHub's clock.
++// IssueEdits tells when the title, the body and each comment of an issue were last edited, by the same clock.
+ //
+ // The package never files an issue.
+ package hubissues
+diff --git a/internal/hubissues/hubissues.go b/internal/hubissues/hubissues.go
+index d9e375bb8..738d78410 100644
+--- a/internal/hubissues/hubissues.go
++++ b/internal/hubissues/hubissues.go
+@@ -6,6 +6,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"net/http"
+ 	"slices"
+ 	"strings"
+ 	"time"
+@@ -67,6 +68,10 @@ type IssueRead struct {
+ 	// Untrusted reports whether the issue or a comment has an author that is neither the token's own login nor a trusted one.
+ 	// An author GitHub does not name is never trusted.
+ 	Untrusted bool
++	// ReadAt is when GitHub answered with the issue, by its own clock and in whole seconds.
++	// A change of the issue's text the read misses is no earlier.
++	// It is zero when the answer carries no date.
++	ReadAt time.Time
+ }
+ 
+ // Open returns the Repo of the GitHub repository remoteURL names, reached through an authenticated client.
+@@ -98,17 +103,26 @@ func (r *Repo) FullName() string {
+ // ListOpenIssues returns every open issue of the repository.
+ // Pull requests are excluded, although GitHub's issue list includes them.
+ func (r *Repo) ListOpenIssues() ([]Issue, error) {
++	issues, _, err := r.listOpenIssues()
++	return issues, err
++}
++
++// listOpenIssues returns every open issue of the repository, pull requests excluded.
++// readAt is when GitHub answered with the first page of them.
++func (r *Repo) listOpenIssues() (issues []Issue, readAt time.Time, err error) {
+ 	opts := &github.IssueListByRepoOptions{
+ 		State:       "open",
+ 		ListOptions: github.ListOptions{PerPage: listPageSize},
+ 	}
+-	var issues []Issue
+ 	for {
+ 		ctx, cancel := context.WithTimeout(context.Background(), r.perRequest)
+ 		page, resp, err := r.client.Issues.ListByRepo(ctx, r.owner, r.name, opts)
+ 		cancel()
+ 		if err != nil {
+-			return nil, r.classifyCallError("list issues", "github issue list failed", err)
++			return nil, time.Time{}, r.classifyCallError("list issues", "github issue list failed", err)
++		}
++		if opts.ListOptions.Page == 0 {
++			readAt = answeredAt(resp)
+ 		}
+ 		for _, raw := range page {
+ 			if raw.IsPullRequest() {
+@@ -117,7 +131,7 @@ func (r *Repo) ListOpenIssues() ([]Issue, error) {
+ 			issues = append(issues, toIssue(raw))
+ 		}
+ 		if resp.NextPage == 0 {
+-			return issues, nil
++			return issues, readAt, nil
+ 		}
+ 		opts.ListOptions.Page = resp.NextPage
+ 	}
+@@ -125,14 +139,29 @@ func (r *Repo) ListOpenIssues() ([]Issue, error) {
+ 
+ // GetIssue returns one issue or pull request of the repository, open or closed.
+ func (r *Repo) GetIssue(number int) (Issue, error) {
++	issue, _, err := r.getIssue(number)
++	return issue, err
++}
++
++// getIssue returns one issue or pull request of the repository, open or closed, and when GitHub answered with it.
++func (r *Repo) getIssue(number int) (Issue, time.Time, error) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), r.perRequest)
+ 	defer cancel()
+ 
+-	raw, _, err := r.client.Issues.Get(ctx, r.owner, r.name, number)
++	raw, resp, err := r.client.Issues.Get(ctx, r.owner, r.name, number)
++	if err != nil {
++		return Issue{}, time.Time{}, r.classifyCallError("get issue", "github issue get failed", err)
++	}
++	return toIssue(raw), answeredAt(resp), nil
++}
++
++// answeredAt returns the time GitHub dated resp with, or the zero time when resp carries no readable date.
++func answeredAt(resp *github.Response) time.Time {
++	at, err := http.ParseTime(resp.Header.Get("Date"))
+ 	if err != nil {
+-		return Issue{}, r.classifyCallError("get issue", "github issue get failed", err)
++		return time.Time{}
+ 	}
+-	return toIssue(raw), nil
++	return at
+ }
+ 
+ // ListIssueComments returns every comment on the issue numbered number, oldest first.
+@@ -180,7 +209,7 @@ func (r *Repo) ReadIssue(number int) (IssueRead, error) {
+ 	if err != nil {
+ 		return IssueRead{}, err
+ 	}
+-	issue, err := r.GetIssue(number)
++	issue, readAt, err := r.getIssue(number)
+ 	if err != nil {
+ 		return IssueRead{}, err
+ 	}
+@@ -188,7 +217,7 @@ func (r *Repo) ReadIssue(number int) (IssueRead, error) {
+ 	if err != nil {
+ 		return IssueRead{}, err
+ 	}
+-	return IssueRead{Issue: issue, Comments: comments, Untrusted: r.untrusted(login, issue, comments)}, nil
++	return IssueRead{Issue: issue, Comments: comments, Untrusted: r.untrusted(login, issue, comments), ReadAt: readAt}, nil
+ }
+ 
+ // ReadOpenIssues reads every open issue with its comments fresh, pull requests excluded.
+@@ -200,7 +229,7 @@ func (r *Repo) ReadOpenIssues() ([]IssueRead, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	issues, err := r.ListOpenIssues()
++	issues, readAt, err := r.listOpenIssues()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -212,7 +241,7 @@ func (r *Repo) ReadOpenIssues() ([]IssueRead, error) {
+ 				return nil, fmt.Errorf("issue #%d: %w", issue.Number, err)
+ 			}
+ 		}
+-		reads = append(reads, IssueRead{Issue: issue, Comments: comments, Untrusted: r.untrusted(login, issue, comments)})
++		reads = append(reads, IssueRead{Issue: issue, Comments: comments, Untrusted: r.untrusted(login, issue, comments), ReadAt: readAt})
+ 	}
+ 	return reads, nil
+ }
+diff --git a/internal/hubissues/hubissues_realgithub_test.go b/internal/hubissues/hubissues_realgithub_test.go
+index f59c44e53..840caac43 100644
+--- a/internal/hubissues/hubissues_realgithub_test.go
++++ b/internal/hubissues/hubissues_realgithub_test.go
+@@ -1,4 +1,5 @@
+ // hubissues_realgithub_test.go reads pull requests of a public repository on real GitHub through Repo's issue calls.
++// It also reads the edits of one issue of the public repository cli/cli and compares them with the recording.
+ // A change in how GitHub answers those reads fails it.
+ // It needs the network.
+ // A GitHub token in GH_TOKEN or GITHUB_TOKEN is used when set.
+@@ -147,5 +148,17 @@ func TestRepo_ReadsRealGitHub(t *testing.T) {
+ 		if !slices.Equal(readNumbers, openNumbers) {
+ 			t.Errorf("ReadOpenIssues() issues = %v; want the listing's, %v", readNumbers, openNumbers)
+ 		}
++		if read.ReadAt.IsZero() {
++			t.Errorf("ReadIssue(%d).ReadAt is zero; want the date of GitHub's answer", realClosedPull)
++		}
++
++		edited, err := hubissues.Open("https://github.com/cli/cli.git")
++		if err != nil {
++			t.Fatalf("Open(cli/cli) error = %v", err)
++		}
++		edits, err := edited.IssueEdits(68)
++		if err != nil || !reflect.DeepEqual(edits, recordedEdits) {
++			t.Errorf("IssueEdits(68) of cli/cli = %+v, %v; want what the recording reads as, %+v", edits, err, recordedEdits)
++		}
+ 	})
+ }
+diff --git a/internal/hubissues/hubissues_test.go b/internal/hubissues/hubissues_test.go
+index 6e4c0445c..257e037ae 100644
+--- a/internal/hubissues/hubissues_test.go
++++ b/internal/hubissues/hubissues_test.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/githubclient"
+ 	"github.com/Knatte18/loomyard/internal/hubissues"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/testkit/issuerec"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -392,6 +393,50 @@ func TestCommentAndClose_FailedCloseNamesPostedComment(t *testing.T) {
+ 	}
+ }
+ 
++// recordedEdits is what the issue behind the recording of an edited issue reads as.
++var recordedEdits = []hubissues.Edit{
++	{Text: "the title", At: time.Date(2019, 11, 22, 19, 0, 0, 0, time.UTC)},
++	{Text: "the issue's own text", At: time.Date(2019, 11, 22, 19, 2, 0, 0, time.UTC)},
++	{Text: "the comment https://github.com/cli/cli/issues/68#issuecomment-557635957", At: time.Date(2019, 12, 3, 20, 57, 49, 0, time.UTC)},
++}
++
++func TestIssueEdits_NamesEachEditedTextWithItsTime(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name      string
++		recording []byte
++		want      []hubissues.Edit
++	}{
++		{"Edited", issuerec.Edited, recordedEdits},
++		{"Unedited", issuerec.Unedited, nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			log := &captureLog{}
++			server := newIssueServer(t, http.StatusOK, string(tt.recording), log)
++
++			got, err := newRepo(t, server).IssueEdits(5)
++			if err != nil {
++				t.Fatalf("IssueEdits(5) error = %v; want nil", err)
++			}
++
++			if !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("IssueEdits(5) = %+v; want %+v", got, tt.want)
++			}
++			captured := log.all()
++			if len(captured) != 1 || captured[0].path != "/graphql" {
++				t.Fatalf("requests = %+v; want one to /graphql", captured)
++			}
++			wantVariables := map[string]any{"owner": repoOwner, "name": repoName, "number": 5.0, "after": nil}
++			if variables := captured[0].body["variables"]; !reflect.DeepEqual(variables, wantVariables) {
++				t.Errorf("variables = %v; want %v", variables, wantVariables)
++			}
++		})
++	}
++}
++
+ // failingTransport fails every request with err, standing in for a transport that resolves no token.
+ type failingTransport struct{ err error }
+ 
+@@ -409,8 +454,9 @@ func TestCalls_TokenNotResolvable(t *testing.T) {
+ 	_, commentsErr := repo.ListIssueComments(1)
+ 	closeErr := repo.CommentAndClose(1, "c", true)
+ 	_, readErr := repo.ReadIssue(1)
++	_, editsErr := repo.IssueEdits(1)
+ 
+-	for name, err := range map[string]error{"ListOpenIssues": listErr, "GetIssue": getErr, "ListIssueComments": commentsErr, "CommentAndClose": closeErr, "ReadIssue": readErr} {
++	for name, err := range map[string]error{"IssueEdits": editsErr, "ListOpenIssues": listErr, "GetIssue": getErr, "ListIssueComments": commentsErr, "CommentAndClose": closeErr, "ReadIssue": readErr} {
+ 		if !errors.Is(err, githubclient.ErrTokenUnresolvable) || !strings.Contains(err.Error(), "github token not resolvable") {
+ 			t.Errorf("%s() error = %v; want the token-not-resolvable error", name, err)
+ 		}
+diff --git a/internal/hubissues/issueedits.go b/internal/hubissues/issueedits.go
+new file mode 100644
+index 000000000..c36ee5114
+--- /dev/null
++++ b/internal/hubissues/issueedits.go
+@@ -0,0 +1,127 @@
++// issueedits.go reads when the texts of an issue were last edited, which only GitHub's GraphQL API tells.
++
++package hubissues
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"net/http"
++	"time"
++)
++
++// Edit is the last change made to one text of an issue after it was written.
++type Edit struct {
++	// Text names what changed, a comment by its URL, and quotes nothing of it.
++	Text string
++	// At is when it changed, by GitHub's clock and in whole seconds.
++	At time.Time
++}
++
++// issueEditsQuery asks for the last edit of an issue's title, body and comments, and for its last deleted comment.
++const issueEditsQuery = `query($owner: String!, $name: String!, $number: Int!, $after: String) {
++  repository(owner: $owner, name: $name) {
++    issue(number: $number) {
++      lastEditedAt
++      renames: timelineItems(last: 1, itemTypes: [RENAMED_TITLE_EVENT]) { nodes { ... on RenamedTitleEvent { createdAt } } }
++      deletions: timelineItems(last: 1, itemTypes: [COMMENT_DELETED_EVENT]) { nodes { ... on CommentDeletedEvent { createdAt } } }
++      comments(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { url lastEditedAt } }
++    }
++  }
++}`
++
++// timelineEvents is one kind of event on an issue's timeline.
++type timelineEvents struct {
++	Nodes []struct {
++		CreatedAt time.Time `json:"createdAt"`
++	} `json:"nodes"`
++}
++
++// issueEditsPage is an issue as issueEditsQuery answers it, with one page of its comments.
++// A nil time means the text was never edited.
++type issueEditsPage struct {
++	LastEditedAt *time.Time     `json:"lastEditedAt"`
++	Renames      timelineEvents `json:"renames"`
++	Deletions    timelineEvents `json:"deletions"`
++	Comments     struct {
++		PageInfo struct {
++			HasNextPage bool   `json:"hasNextPage"`
++			EndCursor   string `json:"endCursor"`
++		} `json:"pageInfo"`
++		Nodes []struct {
++			URL          string     `json:"url"`
++			LastEditedAt *time.Time `json:"lastEditedAt"`
++		} `json:"nodes"`
++	} `json:"comments"`
++}
++
++// IssueEdits returns the last edit of each text of the issue numbered number:
++// its title, its body and its comments, oldest first, then the last deletion of a comment.
++// A text never edited is left out.
++func (r *Repo) IssueEdits(number int) ([]Edit, error) {
++	var edits []Edit
++	var after *string
++	for {
++		page, err := r.issueEditsPage(number, after)
++		if err != nil {
++			return nil, err
++		}
++		if after == nil {
++			for _, rename := range page.Renames.Nodes {
++				edits = append(edits, Edit{Text: "the title", At: rename.CreatedAt})
++			}
++			if page.LastEditedAt != nil {
++				edits = append(edits, Edit{Text: "the issue's own text", At: *page.LastEditedAt})
++			}
++		}
++		for _, comment := range page.Comments.Nodes {
++			if comment.LastEditedAt != nil {
++				edits = append(edits, Edit{Text: "the comment " + comment.URL, At: *comment.LastEditedAt})
++			}
++		}
++		if !page.Comments.PageInfo.HasNextPage {
++			for _, deletion := range page.Deletions.Nodes {
++				edits = append(edits, Edit{Text: "a comment now deleted", At: deletion.CreatedAt})
++			}
++			return edits, nil
++		}
++		after = &page.Comments.PageInfo.EndCursor
++	}
++}
++
++// issueEditsPage reads the edits of the issue numbered number with one page of its comments.
++// The page is the one after the cursor after, or the first when after is nil.
++func (r *Repo) issueEditsPage(number int, after *string) (issueEditsPage, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), r.perRequest)
++	defer cancel()
++
++	variables := map[string]any{"owner": r.owner, "name": r.name, "number": number, "after": after}
++	req, err := r.client.NewRequest(http.MethodPost, "graphql", map[string]any{"query": issueEditsQuery, "variables": variables})
++	if err != nil {
++		return issueEditsPage{}, fmt.Errorf("build the read of issue #%d's edits: %w", number, err)
++	}
++	var answer struct {
++		Data struct {
++			Repository struct {
++				Issue *issueEditsPage `json:"issue"`
++			} `json:"repository"`
++		} `json:"data"`
++		Errors []struct {
++			Message string `json:"message"`
++		} `json:"errors"`
++	}
++	if _, err := r.client.Do(ctx, req, &answer); err != nil {
++		return issueEditsPage{}, r.classifyCallError("read issue edits", "github issue edit read failed", err)
++	}
++	var refusals []error
++	for _, refusal := range answer.Errors {
++		refusals = append(refusals, errors.New(refusal.Message))
++	}
++	if err := errors.Join(refusals...); err != nil {
++		return issueEditsPage{}, fmt.Errorf("github issue edit read failed on %s: %w", r.FullName(), err)
++	}
++	if answer.Data.Repository.Issue == nil {
++		return issueEditsPage{}, fmt.Errorf("github issue edit read failed on %s: the answer holds no issue #%d", r.FullName(), number)
++	}
++	return *answer.Data.Repository.Issue, nil
++}
+diff --git a/internal/intakeagent/doc.go b/internal/intakeagent/doc.go
+index 113cedf83..f06cd17b8 100644
+--- a/internal/intakeagent/doc.go
++++ b/internal/intakeagent/doc.go
+@@ -1,4 +1,4 @@
+-// Package intakeagent starts the intake agent and keeps its record.
++// Package intakeagent starts the intake agent and keeps its record and that of the issues waiting for vetting.
+ // The agent is one cold session in its own window that takes the hub repository's open issues onto the board.
+ //
+ // Start launches the agent in the role `intake`, with its own stencil, one report file,
+@@ -16,7 +16,15 @@
+ // It bounds the strand's board writes and keeps an issue that waits for vetting out of them.
+ // Every read the strand makes writes its verdicts into it through RecordVerdicts before the strand sees any issue text.
+ //
+-// The caller tells every path, the record's and the report directory's, and builds the Shuttle the agent runs through.
++// The waiting record outlives the agent.
++// It holds, for each issue that waits for vetting, the earliest time a reading by the operator counts from,
++// and the time an import of it was refused for an edit.
++// NameWaiting sets the first when the issue is first named as waiting.
++// RecordRefusal sets the second, and ReadingTimes reads both.
++// A text edited since a reading's time may differ from the one the operator read.
++// The record is a cache: with none, no time is known, and any edit counts as later than the reading.
++//
++// The caller tells every path, the records' and the report directory's, and builds the Shuttle the agent runs through.
+ // IsStrand reports whether a session is the intake agent's,
+ // and BoardListing gives a reader of the record's listing that bounds the strand's board writes.
+ //
+diff --git a/internal/intakeagent/waitingrecord.go b/internal/intakeagent/waitingrecord.go
+new file mode 100644
+index 000000000..184659f68
+--- /dev/null
++++ b/internal/intakeagent/waitingrecord.go
+@@ -0,0 +1,72 @@
++// waitingrecord.go holds the waiting record of the issues that wait for the operator's vetting.
++// It tells since when the operator can have read each one, and when an import of it was refused for an edit.
++
++package intakeagent
++
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// waitingRecord is the record of the issues named as waiting for the operator's vetting.
++type waitingRecord struct {
++	// ReadableSince maps an issue number to the earliest time a reading by the operator counts from.
++	ReadableSince map[int]time.Time `json:"readable_since"`
++	// RefusedAt maps an issue number to the time of the standing refusal of its import for an edit.
++	RefusedAt map[int]time.Time `json:"refused_at"`
++}
++
++// NameWaiting records in the waiting record at path that the issues numbered numbers were named as waiting at at.
++// An issue named before keeps its earlier time, since the operator may have read it since then.
++// An issue whose import was refused is not named anew, since its edits would then count as read.
++func NameWaiting(path string, numbers []int, at time.Time) error {
++	return updateWaiting(path, func(record *waitingRecord) {
++		for _, number := range numbers {
++			_, named := record.ReadableSince[number]
++			_, refused := record.RefusedAt[number]
++			if !named && !refused {
++				record.ReadableSince[number] = at
++			}
++		}
++	})
++}
++
++// RecordRefusal records in the waiting record at path that an import of issue number was refused at at for edits.
++// The latest of those edits was made at latestEdit.
++// It returns the time the issue's refusal then stands at.
++// A standing time later than latestEdit is kept, since that refusal already named every such edit.
++func RecordRefusal(path string, number int, at, latestEdit time.Time) (time.Time, error) {
++	var standing time.Time
++	err := updateWaiting(path, func(record *waitingRecord) {
++		earlier, refused := record.RefusedAt[number]
++		if !refused || !latestEdit.Before(earlier) {
++			record.RefusedAt[number] = at
++		}
++		standing = record.RefusedAt[number]
++	})
++	return standing, err
++}
++
++// ReadingTimes returns two times of issue number by the waiting record at path.
++// readableSince is the earliest time a reading counts from, and refusedAt the time its import's refusal stands at.
++// Each is zero when the record holds none.
++func ReadingTimes(path string, number int) (readableSince, refusedAt time.Time, err error) {
++	record, _, err := state.ReadJSON[waitingRecord](path, lockPath(path))
++	return record.ReadableSince[number], record.RefusedAt[number], err
++}
++
++// updateWaiting rewrites the waiting record at path with change applied to it, its maps never nil.
++// It creates the record when none stands.
++func updateWaiting(path string, change func(record *waitingRecord)) error {
++	return state.UpdateJSON(path, lockPath(path), func(record waitingRecord, _ bool) (waitingRecord, error) {
++		if record.ReadableSince == nil {
++			record.ReadableSince = map[int]time.Time{}
++		}
++		if record.RefusedAt == nil {
++			record.RefusedAt = map[int]time.Time{}
++		}
++		change(&record)
++		return record, nil
++	})
++}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index f3fa766b7..6738327ce 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -203,6 +203,10 @@ const ReportMarkName = "report-mark.json"
+ // It names the agent's strand and the issues it works, and stands only while the agent does.
+ const IntakeRecordName = "intake.json"
+ 
++// IntakeWaitingName is the record of the issues waiting for vetting, in the prime's `.lym/beam/` directory.
++// It is a never-tracked cache, and a machine without it takes every edit of such an issue as unread.
++const IntakeWaitingName = "intake-waiting.json"
++
+ // TriageRecordName is the triage agent's record in the `.lym/beam/` directory of the worktree whose dobby starts it.
+ // It names the agent's strand and the notes it works, and stands only while the agent does.
+ const TriageRecordName = "triage.json"
+diff --git a/internal/testkit/issuerec/issuerec.go b/internal/testkit/issuerec/issuerec.go
+new file mode 100644
+index 000000000..36f295f48
+--- /dev/null
++++ b/internal/testkit/issuerec/issuerec.go
+@@ -0,0 +1,24 @@
++// Package issuerec holds recordings of what GitHub answers a read of an issue's edits.
++//
++// Each is the whole body of one GraphQL answer, as GitHub sent it.
++// testdata/README.md names the issue, the command and the date of each.
++package issuerec
++
++import _ "embed"
++
++// Edited is the answer for an issue with an edited title, body and second comment.
++// The title was changed at 2019-11-22T19:00:00Z and the body at 2019-11-22T19:02:00Z.
++// The comment was changed at 2019-12-03T20:57:49Z.
++//
++//go:embed testdata/edited.json
++var Edited []byte
++
++// Unedited is the answer for an issue with two comments and no edit.
++//
++//go:embed testdata/unedited.json
++var Unedited []byte
++
++// Missing is the answer for an issue number that does not exist: a null issue with an error of type NOT_FOUND.
++//
++//go:embed testdata/missing.json
++var Missing []byte
+diff --git a/internal/testkit/issuerec/testdata/README.md b/internal/testkit/issuerec/testdata/README.md
+new file mode 100644
+index 000000000..d40297581
+--- /dev/null
++++ b/internal/testkit/issuerec/testdata/README.md
+@@ -0,0 +1,11 @@
++# issuerec recordings
++
++Each JSON file here is GitHub's answer to `issueEditsQuery` of `internal/hubissues/issueedits.go`, unchanged.
++All were recorded on 2026-12-26 from GitHub's GraphQL API, which has no version, with
++`gh api graphql -f query='<issueEditsQuery>' -f owner=<owner> -f name=<name> -F number=<number>`.
++
++- `edited.json`: `cli/cli` issue 68.
++- `unedited.json`: `Knatte18/lym-test` issue 5.
++- `missing.json`: `cli/cli` issue 99999999, which does not exist.
++
++`TestRepo_ReadsRealGitHub` in `internal/hubissues` compares what the package reads from `cli/cli` issue 68 with the recording.
+diff --git a/internal/testkit/issuerec/testdata/edited.json b/internal/testkit/issuerec/testdata/edited.json
+new file mode 100644
+index 000000000..c72be483d
+--- /dev/null
++++ b/internal/testkit/issuerec/testdata/edited.json
+@@ -0,0 +1 @@
++{"data":{"repository":{"issue":{"lastEditedAt":"2019-11-22T19:02:00Z","renames":{"nodes":[{"createdAt":"2019-11-22T19:00:00Z"}]},"deletions":{"nodes":[]},"comments":{"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHOIXWTeA=="},"nodes":[{"url":"https://github.com/cli/cli/issues/68#issuecomment-555272541","lastEditedAt":null},{"url":"https://github.com/cli/cli/issues/68#issuecomment-557635957","lastEditedAt":"2019-12-03T20:57:49Z"},{"url":"https://github.com/cli/cli/issues/68#issuecomment-557652285","lastEditedAt":null},{"url":"https://github.com/cli/cli/issues/68#issuecomment-561353592","lastEditedAt":null}]}}}}}
+diff --git a/internal/testkit/issuerec/testdata/missing.json b/internal/testkit/issuerec/testdata/missing.json
+new file mode 100644
+index 000000000..b90d7b2c6
+--- /dev/null
++++ b/internal/testkit/issuerec/testdata/missing.json
+@@ -0,0 +1 @@
++{"data":{"repository":{"issue":null}},"errors":[{"type":"NOT_FOUND","path":["repository","issue"],"locations":[{"line":3,"column":5}],"message":"Could not resolve to an Issue with the number of 99999999."}]}
+diff --git a/internal/testkit/issuerec/testdata/unedited.json b/internal/testkit/issuerec/testdata/unedited.json
+new file mode 100644
+index 000000000..35eb9b400
+--- /dev/null
++++ b/internal/testkit/issuerec/testdata/unedited.json
+@@ -0,0 +1 @@
++{"data":{"repository":{"issue":{"lastEditedAt":null,"renames":{"nodes":[]},"deletions":{"nodes":[]},"comments":{"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAc02Jr0="},"nodes":[{"url":"https://github.com/Knatte18/lym-test/issues/5#issuecomment-7410974116","lastEditedAt":null},{"url":"https://github.com/Knatte18/lym-test/issues/5#issuecomment-7737845437","lastEditedAt":null}]}}}}}
