@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:38:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:38:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P4 hub-several-languages
+
+- 12-26 14:38 board-write by ly:orch: changed P4 hub-several-languages: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: changed P4 hub-several-languages: body, handle F4 → P4, kind note → project, parked, touches, because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
+- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: depends_on, because The study comes first
+- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: parked, because Parked on the operator's order
+- 12-25 20:07 board-write by ly:orch: created F4 hub-several-languages (note), because The operator said yes in chat on 2026-12-25 to a note of its own that sandbox-repos-merge waits on
 
 ## T10 second-language-setup
 
@@ -22,13 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T5 tier-names-its-language
 
 - 12-26 14:38 board-write by ly:orch: created T5 tier-names-its-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-
-## P4 hub-several-languages
-
-- 12-26 14:38 board-write by ly:orch: changed P4 hub-several-languages: body, handle F4 → P4, kind note → project, parked, touches, because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: depends_on, because The study comes first
-- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: parked, because Parked on the operator's order
-- 12-25 20:07 board-write by ly:orch: created F4 hub-several-languages (note), because The operator said yes in chat on 2026-12-25 to a note of its own that sandbox-repos-merge waits on
 
 ## chore-note-type
 
