@@ -1,6 +1,6 @@
 # A whole run of a .NET tier whose all_targets names two projects fails with MSB1008
 
-`dotnet-all-targets-one-project` · Task · bug, dotnet, gate · starting · Open-Window
+`dotnet-all-targets-one-project` · Task · bug, dotnet, gate · starting · Seed-IDE
 
 A whole run puts every word of `gate.tiers.<tier>.all_targets` into one invocation (`scopeInvocations` in `internal/gatecli/tiers.go`), and `dotnet test` takes one project.
 The example tier in `docs/dotnet-hub.md` names two projects there, so by the code its whole run fails with MSB1008. This was read from the code, not run.
