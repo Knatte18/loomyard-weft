@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "The record asks to find first what gave the refusal (gate, shell guard or the texts a run reads). Did the two commits identify it, and can a run's agent on an unbilled hub now make the filter-only call `lym gate test --tier 3 -- --filter FullyQualifiedName=<name>` end to end, through shell guard, detached front and in-process refusals, permission or prompt texts, and any test-selection rule downstream of `runAgentRefusal`?"
+  - "`internal/gatecli/onetest.go`: for each counter kind (go-json, vstest, pytest, vitest, nextest), can a call accepted as naming one test still run several or all? Check words the matcher ignores or reads differently from the real runner (repeated or alternate filter spellings, response files, settings or property args, option values taken as positional words, escapes in `anchoredLiteral` and `vstestFullName`, a command without `{targets}`), and the call's own flags that widen the run (`--upto` with other tiers, `--all`, `--card`, `--gate`, `--copies`, `--tag`)."
+  - "`internal/gatecli/onetest.go` in the other direction: is any ordinary one-test call in a form the refusal, docs or prompts recommend rejected, for example a name with spaces, parameters or parentheses, or a common extra option whose value is a word of its own?"
+  - "`RefusesRunAgentCall` in `internal/gatecli/cli.go`: find its callers and how they split words. Does stripping quotes from targets and args judge a written call the same way the real run does, above all for quoted values holding spaces, `&` or `|` (the nextest and vitest forms)?"
+  - "`billed: false` makes tier3 ordinary: does every behaviour that keyed on tier 3 being billed now follow the setting (carry, test cache, covers, copies, harden-live, manual, farm, defaults), and does a hub without the key keep exactly its old behaviour? Check too that the template.yaml, `doc.go` and docs statements about it match the code."
+  - "Are the run-facing texts consistent with the gate: the darn fragment, `loom-fragment-run-limits.md` and `docs/dotnet-hub.md` against what is refused for run agents, subagents, orch and operator? Does any other stencil or prompt path (a writer with no cold fixer, other roles) still tell a run to ask leave on an unbilled hub, or lack the one-test form?"
+---
+
+Seeded from the decision record and the diff `6f69a7e1fd33..HEAD` (two commits). Entries are questions to settle, not findings.
