@@ -1,47 +1,44 @@
 # End the asking state when the call that asked ends
 
-A Claude session read as asking from the moment a permission dialog opened until its turn ended.
-An agent that worked on after the dialog, whether it was allowed, denied or timed out, was therefore taken for one that waits on a person.
-The session state now stops reading asking once the call that raised the dialog has ended.
+A Claude session read as asking from a permission dialog until its turn ended, also while the agent worked on.
+A sender or a watcher then took a working agent for one that waits on a person.
+The session now stops reading as asking once every open ask has ended.
 
 ## What changes
 
-- Claude's `PostToolUse` and `PostToolUseFailure` hooks end the ask of the one call they name.
-  `PostToolBatch` ends every ask of its agent, since a denied call reaches neither of the other two.
-- The end is written to the run's events file as a short record by a new hidden verb, `hook-ask-end`,
-  and read back as a new session signal, `SessionSignalAskEnd`.
-- The verb starts only while the marker file `open-ask` stands in the run directory.
-  The hooks that can raise an ask create it, so an ordinary tool call costs one file test and no process.
-- An ask names its agent and its call.
-  A session with several open asks reads asking until the last of them has ended.
-- When the asks end, the session reads as a running turn again,
-  or as its last turn end when a background subagent raised the ask after that turn end.
-- A question the agent asks through `AskUserQuestion` in an interactive session ends the same way.
+- `PostToolUse`, `PostToolUseFailure` and `PostToolBatch` record the end of an ask through the hidden verb
+  `lym shuttle hook-ask-end`.
+  The hooks that can raise an ask touch an `open-ask` marker in the run directory,
+  and with no marker the end-of-call hooks start no `lym shuttle hook-ask-end` run.
+- The session state tracks each open ask by agent and call (`OpenAsks`).
+  Once none is left, it reads as a running turn again, or as the turn end that the first ask came after.
+- An elicitation dialog is an ask of its own, which the `elicitation_response` notification ends.
+- An interrupt ends every ask that is not newer than it.
+- An idle notice right after an ask's end, in a turn that was not interrupted, reads unknown with a contradiction.
 
 ## Design decisions
 
-- An ask does not end on the agent's next `PreToolUse`.
-  Another call of the same batch can start while the dialog still stands, and the state would then hide a waiting dialog.
-  `PostToolBatch` fires before the agent's next model request, so the ask still ends before the next call of a later batch.
-- No hook fires at the moment a dialog is approved.
-  An approved call that runs for long therefore reads asking until the call itself ends.
-- A notification that names no call counts as a second notice of an ask that is already open.
-  When it stands alone, it ends with its agent's batch.
-- Codex sessions keep their old reading: their launch line cannot raise a permission dialog.
+- A call is identified by a hash of its tool name and input.
+- No ask ends on `PreToolUse`: another call of the same batch can start while the dialog still stands.
+- A denied or timed-out call reaches neither `PostToolUse` nor `PostToolUseFailure`,
+  so its ask ends only with `PostToolBatch`.
+  No second source is built for a denial:
+  the delay makes a session read as asking too long, and never hides a waiting dialog.
+- `AskEndRecorder` is an optional engine capability.
+  Codex does not implement it, so its sessions behave as before.
 
-## Checks
+## To check by hand
 
-`TestSmokeTurnsHookCapture` was extended with a denied write and run once against a real Claude session, and the test passed.
-In that run `PostToolBatch` fired after the denial, and the raw hook input of the approved and of the denied call each ended its ask.
-The denial came from a hook, not from a dialog that timed out.
-The package's run was still reported as failed, because a background mail daemon of the test's hub was alive when the package ended.
-It had exited shortly after.
-Whether that also happens without this change was not checked.
-
-The recorded `hook-capture` corpus case was not replaced with this run's recording.
-
-No new top-level test function was added.
-The new cases are rows in `TestSessionFold` and `TestHookCommands_RunUnderTheirShell`.
+- The ask of a denied or timed-out call stands while another call of the same batch still runs,
+  so the session reads as asking although that dialog is gone
+  (`RecordAskEnd` in `internal/shuttleengine/claudeengine/askend.go`).
+- No live session has been observed running the new verb from its hooks.
+  The `hook-capture` corpus was recorded with a `lym` that lacked `hook-ask-end`,
+  so its events file holds no ask end.
+  Its `call-ends.jsonl` holds the raw hook inputs, which the tests pass to `RecordAskEnd`.
+  With the new binary installed, deny or approve a permission dialog in a Claude run
+  and check that the session stops reading as asking while the turn goes on.
+- No recording shows an elicitation notification, so how Claude Code writes one is covered by constructed input only.
 
 ## Merge danger
 
