@@ -1,46 +1,42 @@
-# Add the groundwork profile, whose report becomes a dossier on the board
+# Add the groundwork profile, whose run ends as a dossier note
 
-A study that answers whether something can and should be built had to commit its report to the code repository.
-The new darn-only profile `groundwork` runs such a study without landing anything.
-When the run is done, its board entry is a note of the new built-in type `dossier`, handle letter D, whose body is the whole report.
+A study of whether something can and should be built now has its report stored on the board, and lands no code.
+`research` stays the profile for a report that keeps its value after the decision, and is the choice when in doubt.
 
-What changes:
+## What changes
 
-- **Board.** `dossier` is a built-in note type that only lym writes, through `Board.MakeDossier`.
-  A dossier never runs, and a write that makes it a task or a project is refused.
-  The README gives dossiers a section of their own after the Sketches.
-- **Run.** The new key `darn.dossier`, off by default, has the writer write its report to `_lym/landing/dossier.md` and commit nothing.
-  A new row without an agent, `Dossier-File`, then makes that report the entry's body.
-  `PR-Review` and `Finalize` are skipped for such a run, and `Dossier-File` is skipped for every other darn run.
-- **Report.** It states whether the idea can be built and what that rests on, what the work needs, the largest risks,
-  and whether the idea suits a goal project.
-  The instructions on how to run a study are now one fragment that `research`, `driver` and `groundwork` share.
-- **Notice.** The orch gets one line that the run left its entry a dossier, whatever `beam.land_notice` reads, as for a Sketch.
-- **Triage and tidying.** Triage, its sweep lines and the autonomy module's removal of finished notes leave a dossier alone.
-- **Rules.** `lym board entry-types` holds the line between `research` and `groundwork`, with `research` when in doubt,
-  and what the operator's yes or no leads to.
+- A new darn-only profile, `groundwork`, turns on a new `darn.dossier` config key and turns code review off.
+- The darn writer of such a run writes its report to `_lym/landing/dossier.md` and commits nothing on the task branch.
+  The rules on how to run a study moved to `darn-fragment-study.md`, which `research` runs get too.
+- A new darn recipe row, `Dossier-File`, makes the run's entry a note of the new built-in type `dossier`,
+  handle letter D, whose body is the whole report. `PR-Review` and `Finalize` are skipped for such a run.
+  The row halts the run when the report is missing or blank, the task branch changes a path, or the board refuses.
+- A dossier never runs: `lym batten run` refuses it, it takes no run status, and it cannot carry `recur`.
+  Triage, the sweep and the board tidy leave it alone, so only the operator judges it.
+- The orch gets a line when a run leaves a dossier, whatever `beam.land_notice` reads.
+  `lym board entry-types` says what to do on a yes or a no.
+- A `groundwork` writer may make its own bench pairs, as a `research` writer may.
 
-Design decisions:
+## Design decisions
 
-- `Dossier-File` halts the run when the report is missing or blank, when the task branch changes any path, or when the board refuses the write.
-  The report stays in the run's records, and running the row again with the same report writes nothing.
-- The profile turns Code-Review off, since there is no diff to review and the operator judges the report.
-- With both `darn.dossier` and `darn.report_dir` set, `darn.dossier` wins.
-- A task that depends on a groundwork task keeps waiting until the dossier is closed or removed, as with a Sketch.
-- A groundwork run's writer may make bench pairs on the real hub, as a research run's writer may.
+- With `darn.dossier` on, the red-first check and the writer's bug passage are off, even for an entry labelled `bug`:
+  the run lands no fix.
+- A dependency on a dossier holds until the dossier is off the board.
+  Closing it done ends the wait only once a prune removes it.
 
-A hub whose own `board.yaml` lists a type starting with `d` has a clash with the handle letter D, and its config is refused until that type is renamed.
-Check the hubs for one, such as `docs`, before the new binary reaches them.
+## To check
 
-New tests: `TestDossierFile_FilesTheWholeReportOrHaltsWithItKept` in the new `internal/loomshed/dossierfile_test.go`,
-since no test of that package covered the new row, and a mistake there loses a study's report.
-The other cases are rows and assertions in existing tests.
-The test helper `dossierPair` is new in `internal/boardcli/verbs_test.go`.
-
-Not run: a whole `groundwork` run on a real hub.
-Try one to see that the writer follows the new prompt passage and that the notice reaches the orch.
+- A dossier can still become a task in two writes.
+  `checkDossierLabel` in `internal/boardengine/dossier.go` refuses one write that does it, label swap included,
+  but a write that only relabels the note is accepted, and a later write can then make it a task.
+- `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` in `cmd/lym`, whose ratchet entry this change lowers,
+  was not run. Run it with `go test ./cmd/lym -run TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet`.
+- No whole `groundwork` run was driven end to end.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** board
+
+A revert leaves behind any dossier already on the board, whose type the reverted code does not know,
+and the new keys written into a hub's config.
