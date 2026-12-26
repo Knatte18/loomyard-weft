@@ -2,8 +2,6 @@
 
 `risk-secret-content` · Task · enhancement, fabric · running · Darn-Write
 
-Depends on: [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md)
-
 The operator refused this risk on 2026-12-26: it is to be closed, not accepted.
 
 ## Seen
