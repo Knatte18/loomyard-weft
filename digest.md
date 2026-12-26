@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:15:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:15:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 trust-screen-enter-unchecked
 
+- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: released, status draft → none, because triage release of the darn task made from note trust-screen-enter-unchecked: no feature label and no operator hold
 - 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note trust-screen-enter-unchecked: a bug becomes a darn task, one ordinary change so profile light
 - 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
