@@ -1,0 +1,14 @@
+# Read every language of a hub outside the gate
+
+`hub-languages-around-gate` · Task · feature, config, lenses, process · draft
+
+Depends on: [`tier-names-its-language`](design-tier-names-its-language.md)
+
+Read `docs/research/hub-several-languages.md` first: tasks 6 and 9 of its list are this task, without the Go extras of `internal/gatecli`, which `gate-scope-per-language` holds.
+These places read the language of `gate.scoper` alone today. Let each read every language of the hub:
+
+- the shell guard, so a run may start the interpreters of each hub language, `shuttle.deny_python` still respected;
+- the exported session settings, merged over the languages;
+- the trimming of build caches, and the machine setup report;
+- `lenses.lens_set`, which becomes a list, each lens used only on files of its language; a single name still reads;
+- a plan's glyphs, each judged by its file's language, so a plan over two languages needs no `language: none`.
