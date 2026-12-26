@@ -2,7 +2,7 @@
 
 `gate-fixer-commit-unannounced` · Task · bug, enhancement, gate, farm, stencil
 
-Depends on: [`farm-disk-storage`](design-farm-disk-storage.md), [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md)
+Depends on: [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md)
 
 Three faults of `lym gate test`, each checked against `main` at `744b87345`.
 Imported from issues [#557](https://github.com/Knatte18/loomyard/issues/557), [#564](https://github.com/Knatte18/loomyard/issues/564) and [#565](https://github.com/Knatte18/loomyard/issues/565).

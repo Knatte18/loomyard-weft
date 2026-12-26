@@ -2,8 +2,6 @@
 
 `farm-disk-measure` · Note · research, farm, gate
 
-Depends on: [`farm-disk-storage`](design-farm-disk-storage.md)
-
 How much time does a gate on the farm take with its files on disk, against RAM, and how many whole gates fit at once?
 
 It starts once `farm-disk-storage` has landed and the operator has deployed it to Neve and Septim.

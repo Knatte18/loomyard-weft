@@ -2,8 +2,6 @@
 
 `farm-no-verdict-wait` · Task · bug, gate, loom, darn, farm · starting · Worktree-Create
 
-Depends on: [`farm-disk-storage`](design-farm-disk-storage.md)
-
 Two faults in how a run halts on its gate, each checked against `main` at `744b87345`.
 Imported from issues [#555](https://github.com/Knatte18/loomyard/issues/555) and [#562](https://github.com/Knatte18/loomyard/issues/562).
 
