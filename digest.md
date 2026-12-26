@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:07:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:07:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 drop-changed-symbol-list
+
+- 12-26 11:07 board-write by ly:orch: created T6 drop-changed-symbol-list (task), because operator left every choice to the orch 2026-12-26; the study says no
 
 ## T11 pattern-code-disagreements
 
