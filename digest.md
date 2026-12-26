@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:26:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:27:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 docs-check-weekly-2026w52
+
+- 12-26 14:27 board-write by ly:orch: removed T5 docs-check-weekly-2026w52, because placeholder has served: week 52 is stamped
+- 12-26 14:26 board-write by ly:orch: created T5 docs-check-weekly-2026w52 (task), because the monthly round landed 2026-12-26, so week 52 needs no second one
 
 ## chore-note-type
 
@@ -24,10 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T6 open-studies-weekly-2026w52
 
 - 12-26 14:26 board-write by ly:orch: created T6 open-studies-weekly-2026w52 (task), because the monthly round landed 2026-12-26, so week 52 needs no second one
-
-## T5 docs-check-weekly-2026w52
-
-- 12-26 14:26 board-write by ly:orch: created T5 docs-check-weekly-2026w52 (task), because the monthly round landed 2026-12-26, so week 52 needs no second one
 
 ## gate-fixer-commit-unannounced
 
