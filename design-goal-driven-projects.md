@@ -31,5 +31,5 @@ Tenter, which is being rewritten in its own repository, comes in later.
 ## After the parts
 
 The first real use is the game Snake, chosen by the operator on 2026-12-26: a demo of a project that runs from a goal.
-It starts only once all parts are in place in the installed lym.
+The operator decided the same day that it runs in the sandbox hub `lyt` on a dev build of `main`, in the task `snake-goal-trial`, without waiting for a deploy.
 Each time the operator has to step in is a fault to fix.
