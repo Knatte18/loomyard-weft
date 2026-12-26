@@ -2,7 +2,7 @@
 
 `wake-notice-flood` · Task · bug, dobby, orch
 
-Depends on: [`goal-evaluation`](design-goal-evaluation.md)
+Depends on: [`goal-evaluation`](design-goal-evaluation.md), [`landing-gate-fallback`](design-landing-gate-fallback.md)
 
 ## Seen
 
