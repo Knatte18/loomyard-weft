@@ -1,0 +1,16 @@
+{
+  "slug": "energy-analyzer-study",
+  "handle": "T13",
+  "title": "Study energy-state-analyzer for ideas lym or scribe can use",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "768d2dee429005e140fd2243e77a6258d347be58",
+  "landing_time": "2026-12-26T09:44:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
