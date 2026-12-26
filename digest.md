@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:52:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:52:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 goal-project-visible
+## goal-project-visible
 
+- 12-26 18:52 run-start by ly:DOBBY: started the run's first pass
 - 12-26 18:52 board-write by ly:orch: changed T4 goal-project-visible: released, status draft → none, because The operator asked for it, and no running task touches its paths
 - 12-26 18:52 board-write by ly:orch: created T4 goal-project-visible (task), because The operator asked that a goal project is marked clearly as one and that its goal shows clearly
 
