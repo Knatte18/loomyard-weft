@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:31:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:32:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## goal-project-start
+
+- 12-26 11:32 settle by arbiter: circling accept: Code-Bouncer round 1, because F6 ruled: accept the gap. No record says a goal is reached, and the entry goal-evaluation owns the rule that settles it, so auto off on a reached goal is follow-up work. F1 and F2 are verified fixed, no BLOCKING finding is open and the gate is not red.
+- 12-26 10:51 run-start by ly:DOBBY: started the run's first pass
+- 12-26 09:14 board-write by ly:orch: changed T10 goal-project-start: released, status draft → none, because The operator approved the task and its release on 2026-12-26
+- 12-26 09:14 board-write by ly:orch: created T10 goal-project-start (task), because Fourth of the five goal project tasks the operator approved on 2026-12-26
 
 ## F1 changed-symbols-6b5229-decisions
 
@@ -49,12 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 10:53 settle by ly:RELAY: started an answerer for question #11758 from ly:flaky-tests-weekly-2026w52:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
-
-## goal-project-start
-
-- 12-26 10:51 run-start by ly:DOBBY: started the run's first pass
-- 12-26 09:14 board-write by ly:orch: changed T10 goal-project-start: released, status draft → none, because The operator approved the task and its release on 2026-12-26
-- 12-26 09:14 board-write by ly:orch: created T10 goal-project-start (task), because Fourth of the five goal project tasks the operator approved on 2026-12-26
 
 ## goal-interview
 
@@ -597,8 +598,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:38 settle by ly:RELAY: started an answerer for question #11603 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 11:34 settle by ly:RELAY: relayed the answerer's answer to question #11601 to ly:farm-pair-watch-limit-decisions:darn, because the answerer answered within the run's records
 - 12-25 11:34 settle by ly:RELAY: started an answerer for question #11601 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 11:31 run-start by ly:DOBBY: started the run's first pass
-- 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: released, status draft → none, because The operator said yes to both changes on 2026-12-25
 
 ## U1 septim-memory-test
 
