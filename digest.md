@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:28:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:32:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## unattended-nights
@@ -850,12 +850,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 15:33 board-write by ly:triage: changed U2 septim-start-farm: triage_skip, because septim-start-farm is type user, which lym board entry-types never makes a task, and its work waits on another machine
 - 12-25 15:33 board-write by ly:orch: created U2 septim-start-farm (note), because Only the operator can turn Septim on, and a landing waits for it
 
-## farm-pair-watch-limit-decisions
-
-- 12-25 15:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
 ## Events with no entry
 
+- 12-26 15:32 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 15:24 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 15:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-snake-goal-trial-q-f218c3f3`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note is of type user, which is never a task, and its step is the operator's to take, so I set a triage_skip on it and made no task.
 - 12-26 15:23 settle by ly:AUTONOMY: started the triage agent ly:triage over step-snake-goal-trial-q-f218c3f3, because the note-to-task row gives the module the line's notes
