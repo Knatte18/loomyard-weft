@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 12:05 UTC; every age below is as of then.
+Rendered 2026-12-26 12:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -14,7 +14,7 @@ As read on `neve`.
 | Hub setting | Value |
 | --- | --- |
 | Gate slots | `2` |
-| Farm | **farm** |
+| Farm | **farm-first** |
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
@@ -49,7 +49,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light | T12<br>T2 |  |  | 32m<br>20m | dobby |
+| T6 | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light | T12<br>T2 |  |  | 35m<br>22m | dobby |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
 
@@ -136,5 +136,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | `parked` **Clean up the sandbox repositories, best as one**<br>• **Parked**: not now (operator, 2026-12-25)<br>• Several sandbox hubs hold trials today; clean them up and merge them into one where that works | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | F4 |  | 16h<br>15h | testkit |
-| F4 |  | `parked` **One hub supports several languages**<br>• **Parked**: the study comes first, then it is planned with the operator (operator, 2026-12-25)<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  |  | 15h<br>15h | gate, config, farm |
+| F2 |  | `parked` **Clean up the sandbox repositories, best as one**<br>• **Parked**: not now (operator, 2026-12-25)<br>• Several sandbox hubs hold trials today; clean them up and merge them into one where that works | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | F4 |  | 16h<br>16h | testkit |
+| F4 |  | `parked` **One hub supports several languages**<br>• **Parked**: the study comes first, then it is planned with the operator (operator, 2026-12-25)<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  |  | 16h<br>15h | gate, config, farm |
