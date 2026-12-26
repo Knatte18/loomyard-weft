@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 09:50 UTC; every age below is as of then.
+Rendered 2026-12-26 09:54 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,15 +14,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Shorten the pattern background files and rewrite them to the scribe rules**<br>• Keep rule, reason, exceptions and enforcing test; cut the rest, and cap the size of a background file | [`pattern-shorten`](design-pattern-shorten.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 14m<br>14m | pattern, docs |
+| T1 | **Shorten the pattern background files and rewrite them to the scribe rules**<br>• Keep rule, reason, exceptions and enforcing test; cut the rest, and cap the size of a background file | [`pattern-shorten`](design-pattern-shorten.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 18m<br>18m | pattern, docs |
 
 ## Operator steps (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>22h | farm |
-| U5 |  | **Go through the energy-state-analyzer study and choose what to take over**<br>• Read the findings with the orch, and say yes or no to each idea | [`energy-analyzer-followup`](design-energy-analyzer-followup.md) |  | 11m<br>11m | dotnet, gate |
-| U6 |  | **Go through the study of Boris Cherny's way of working and choose what to take over**<br>• Read the findings with the orch, and say yes or no to each idea | [`cherny-workflow-followup`](design-cherny-workflow-followup.md) |  | 11m<br>11m | claude, orch |
+| U5 |  | **Go through the energy-state-analyzer study and choose what to take over**<br>• Read the findings with the orch, and say yes or no to each idea | [`energy-analyzer-followup`](design-energy-analyzer-followup.md) |  | 15m<br>15m | dotnet, gate |
+| U6 |  | **Go through the study of Boris Cherny's way of working and choose what to take over**<br>• Read the findings with the orch, and say yes or no to each idea | [`cherny-workflow-followup`](design-cherny-workflow-followup.md) |  | 15m<br>15m | claude, orch |
 
 ## Enhancements (1)
 
@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide which ideas from the energy-state-analyzer study to take over**<br>• Six ideas for lym, scribe and C# repositories, two of them only lines in a skill or a lens | [`energy-analyzer-study-decisions`](design-energy-analyzer-study-decisions.md) |  |  | 7m<br>7m | dotnet, lint |
+| F1 |  | **Decide which ideas from the energy-state-analyzer study to take over**<br>• Six ideas for lym, scribe and C# repositories, two of them only lines in a skill or a lens | [`energy-analyzer-study-decisions`](design-energy-analyzer-study-decisions.md) |  |  | 11m<br>11m | dotnet, lint |
 | F2 |  | `parked` **Clean up the sandbox repositories, best as one**<br>• **Parked**: not now (operator, 2026-12-25)<br>• Several sandbox hubs hold trials today; clean them up and merge them into one where that works | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | F4 |  | 13h<br>13h | testkit |
-| F3 |  | **Decide what to take over from the study of Boris Cherny's way of working**<br>• Five habits need a yes or no: a flaky-test job, a verify recipe, a threat model page, monthly checks and a shorter writer prompt | [`cherny-workflow-study-decisions`](design-cherny-workflow-study-decisions.md) |  |  | 6m<br>6m | claude, orch |
+| F3 |  | **Decide what to take over from the study of Boris Cherny's way of working**<br>• Five habits need a yes or no: a flaky-test job, a verify recipe, a threat model page, monthly checks and a shorter writer prompt | [`cherny-workflow-study-decisions`](design-cherny-workflow-study-decisions.md) |  |  | 10m<br>10m | claude, orch |
 | F4 |  | `parked` **One hub supports several languages**<br>• **Parked**: the study comes first, then it is planned with the operator (operator, 2026-12-25)<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  |  | 13h<br>13h | gate, config, farm |
