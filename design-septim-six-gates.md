@@ -2,8 +2,6 @@
 
 `septim-six-gates` · Task · research, farm, gate
 
-Depends on: [`septim-memory-test`](design-septim-memory-test.md)
-
 ## Operator decision (2026-12-25, changed 2026-12-26)
 
 Filed on the operator's order.
