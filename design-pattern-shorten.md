@@ -1,6 +1,6 @@
 # Shorten the pattern background files and rewrite them to the scribe rules
 
-`pattern-shorten` · Task · enhancement, pattern, docs · starting · Seed-IDE
+`pattern-shorten` · Task · enhancement, pattern, docs · starting · Open-IDE
 
 ## Operator decision (2026-12-26)
 
