@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:58:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:05:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 pattern-code-disagreements
+
+- 12-26 11:05 board-write by operator: removed T11 pattern-code-disagreements
+- 12-26 10:36 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:32 board-write by ly:orch: changed T11 pattern-code-disagreements: released, status draft → none, because operator left the choices to the orch 2026-12-26
+- 12-26 10:31 board-write by ly:orch: created T11 pattern-code-disagreements (task), because left open by pattern-shorten e779db993; waits over PATTERN.md
 
 ## bridge-first-send-flake
 
@@ -54,12 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: released, status draft → none, because Release of the darn task made from bug note bisect-test-fixer-fake; no hold, not a feature
 - 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: depends_on, because Waits named on bisect-test-fixer-fake by its triage listing
 - 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Lone bug note bisect-test-fixer-fake; entry-types makes a bug a darn task, profile light for a test-only change
-
-## pattern-code-disagreements
-
-- 12-26 10:36 run-start by ly:DOBBY: started the run's first pass
-- 12-26 10:32 board-write by ly:orch: changed T11 pattern-code-disagreements: released, status draft → none, because operator left the choices to the orch 2026-12-26
-- 12-26 10:31 board-write by ly:orch: created T11 pattern-code-disagreements (task), because left open by pattern-shorten e779db993; waits over PATTERN.md
 
 ## T4 swappable-params-lens-ca1502
 
@@ -613,9 +614,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 11:14 landing by ly:DOBBY: farm-32-threads-gate-times: landed as e3c39d5057cc
 - 12-25 11:13 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 10:59 settle by ly:RELAY: relayed the answerer's answer to question #11592 to ly:farm-32-threads-gate-times:darn, because the answerer answered within the run's records
-- 12-25 10:59 settle by ly:RELAY: batched the held-turn notice #11593 of ly:farm-32-threads-gate-times:darn, because an answerer works on its question #11592
-- 12-25 10:59 settle by ly:RELAY: started an answerer for question #11592 from ly:farm-32-threads-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## T1 farm-new-cpu-gate-times
 
