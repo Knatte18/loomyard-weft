@@ -23,6 +23,19 @@ Operator decision (2026-12-26): it must hold for any combination of languages, m
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class design, severity BLOCKING, open in rounds 1)
+  - F5 (class decision, severity MEDIUM, open in rounds 1)
+  - dotted-unit-taken-for-source-file (class design, severity MEDIUM, open in rounds 1)
+  - hubsetupneeds-untested-over-rows (class scope, severity MEDIUM, open in rounds 1)
+  - none-tier-lifts-script-guard (class decision, severity MEDIUM, open in rounds 1)
+  - python-refusal-texts-old-rule (class consistency, severity MEDIUM, open in rounds 1)
+  - resign-arrow-one-reading (class design, severity MEDIUM, open in rounds 1)
+  - self-glyph-read-in-plan-language-only (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
