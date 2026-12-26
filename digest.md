@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:54:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:54:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 view-reexec-port-gap
+
+- 12-26 10:54 board-write by operator: removed T18 view-reexec-port-gap
+- 12-26 10:34 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:34 board-write by ly:triage: changed T18 view-reexec-port-gap: released, status draft → none, because triage: release of the darn task made from note view-reexec-port-gap, no feature label and no operator hold
+- 12-26 10:33 board-write by ly:triage: changed T18 view-reexec-port-gap: handle B3 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note view-reexec-port-gap: a bug note alone in its packages becomes a darn task of profile light
 
 ## T4 describe-reads-earlier-text
 
@@ -52,12 +59,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: released, status draft → none, because operator left the choices to the orch 2026-12-26
 - 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: body, touches, because operator left the choices to the orch 2026-12-26; F5 settled here
 - 12-26 10:16 board-write by ly:orch: created T4 swappable-params-lens-ca1502 (task), because operator left the choices of U5 to the orch 2026-12-26; choices 1 and 3 taken
-
-## view-reexec-port-gap
-
-- 12-26 10:34 run-start by ly:DOBBY: started the run's first pass
-- 12-26 10:34 board-write by ly:triage: changed T18 view-reexec-port-gap: released, status draft → none, because triage: release of the darn task made from note view-reexec-port-gap, no feature label and no operator hold
-- 12-26 10:33 board-write by ly:triage: changed T18 view-reexec-port-gap: handle B3 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note view-reexec-port-gap: a bug note alone in its packages becomes a darn task of profile light
 
 ## T17 bridge-first-send-flake
 
