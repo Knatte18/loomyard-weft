@@ -1,0 +1,17 @@
+# Let a tier name its own scoper and build
+
+`tier-names-its-language` · Task · feature, gate, config · draft
+
+Depends on: [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md)
+
+Read `docs/research/hub-several-languages.md` first: its design A, and tasks 2 and 4 of its list, are this task.
+The operator chose that design on 2026-12-26.
+
+- A tier in `gate.yaml` may set `scoper` and `build`. Without them it takes `gate.scoper` and `gate.build`, so a hub of one language changes nothing.
+- The hub's languages are derived: `gate.scoper` first, then each other language a tier names. `covers` joins only tiers of one language.
+- A tier's build runs once per distinct command and directory, also in the green record, the red-first checkout and the unused-imports check.
+- Each tier line that writers are given names the tier's language.
+- `pattern/PATTERN-language-table.md` says a hub names its row through `gate.scoper`: change it to match.
+
+How a change's scope is computed for each language is `gate-scope-per-language`'s.
+Until that lands, a tier whose scoper is not the hub's runs whole.
