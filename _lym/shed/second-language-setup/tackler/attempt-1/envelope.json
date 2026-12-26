@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The stop is blocked at Code-Burler-Fix after round 1's verify gate (lym gate test --wait --gate code-burler-fix, exit 1) failed on a budget finding only. The verify log names one package, github.com/Knatte18/loomyard/internal/configcli: tier1 ran it past its cost baseline (verify-5.log:13721), and the re-run measured the same rise again (CPU seconds 8.8 against an allowance of 8.5 from a baseline of 5.0; verify-5.log:15057). The budget line states that the change edits configcli's test files (verify-5.log:15061), and there are no other failures. The stop's own reason says neither a rerun nor a fixer mends this. The named ways forward are two: cut configcli's tests to fewer, broader ones under PATTERN-test-speed, or state a cost raise with `lym gate baseline raise`. Choosing between them is a design decision about this change, so it goes to the run's parent. No goto is given, since the only permitted row is Code-Burler-Fix and a plain resume would rerun the same gate.",
+  "question": "The verify gate failed on one budget finding: github.com/Knatte18/loomyard/internal/configcli rose past its tier1 cost baseline (CPU 8.8s against an allowance of 8.5s from a baseline of 5.0s), and the change edits that package's test files. Which way should the run take? Recommended first: cut configcli's tests to a few broader ones under PATTERN-test-speed, or fold the new cases into an existing table-driven test or flow, then resume with `lym loom resume`; the accepted review is kept. Alternative: if the cost rise is intended, record it with `lym gate baseline raise github.com/Knatte18/loomyard/internal/configcli --reason \u003cwhy\u003e`, then resume. Recommending the first because the change adds test cost that the gate is designed to catch, and a baseline raise should be a deliberate, stated decision.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/second-language-setup/_lym/shed/second-language-setup/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/second-language-setup/_lym/shed/second-language-setup/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

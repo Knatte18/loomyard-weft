@@ -1,0 +1,23 @@
+verdict: resume
+reason: |-
+  I took the tackler's recommended option, cutting the test cost, and made it myself in commit 253983b6f. No baseline was raised.
+
+  The stop was a budget finding alone: configcli cost 8.8 CPU seconds in its re-run on septim, against 8.5 allowed. The rise came from checkPresetsBeside in internal/configcli/preset_test.go, which this change added. It built the same new one-language hub again for every hub row, and loaded the hub's config after each preset although it compared only the last load.
+
+  The commit touches that test file alone. Each new hub is built once, and a run of presets loads the config once. The test still goes over every row of the language table. The checks on a preset written again are kept with one difference: the hub's own row's preset is now written again first, and the added languages' presets are then written again together and compared once, where each was compared by itself before. With the reuse of a language's tier broken on purpose, TestApplyPreset failed at that check; the break was edited back and not committed.
+
+  Measured alone on septim before the commit, the same test code cost 7.5 CPU seconds. "lym gate test --gate code-burler-fix" on the commit then exited 0. There configcli's first run, beside the other packages, was still past the allowance at 10.5, and its re-run alone came in within it, so the gate printed a budget notice and passed. On this machine the margin is thin: 7.1 in a re-run, against 7.2 allowed.
+
+  The goto names the stopped row. Its round 1 review and fixer report are kept, so by the row's code it hands the finished fix to judgment without running its gate again. That is why I ran the row's gate on the commit myself. The gate of a later fix round, if one runs, and Finalize check the commit after that.
+
+  I recorded no decision: the scope closed at the first Code-Review round, and the fix leaves nothing for the row's next session to carry out. Finding F5, of class decision, is still open and is left to the judgment that follows.
+verbs:
+  - |-
+    lym gate test --tier 1 ./internal/configcli
+  - |-
+    lym gate test --tier 1 --host farm --no-carry ./internal/configcli
+  - |-
+    lym gate test --tier 0 ./internal/configcli -- -run TestApplyPreset
+  - |-
+    lym gate test --gate code-burler-fix
+goto: Code-Burler-Fix
