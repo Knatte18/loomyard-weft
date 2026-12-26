@@ -618,6 +618,33 @@
       "created": "2026-12-26T09:39:05Z",
       "revised": "2026-12-26T10:03:39Z",
       "triage_skip": "triage agent 2026-12-26: a user note, never a task; it is the operator saying yes or no to each idea of the Cherny study with the orch"
+    },
+    {
+      "id": 3386,
+      "handle": "T4",
+      "slug": "swappable-params-lens-ca1502",
+      "title": "Name swappable parameters in the C# numerics lens and describe CA1502",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "lenses",
+        "dotnet",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "touches": [
+        "internal/lenses/sets/csharp.yaml",
+        "docs/dotnet-hub.md",
+        "docs/research/energy-analyzer-study.md"
+      ],
+      "isolated": false,
+      "brief": "A lens line on arguments that can change places, and a doc section on .NET's complexity rule",
+      "body": "Grounds: `docs/research/energy-analyzer-study.md`, ideas 1 and 3. The operator left the choice to the orch on 2026-12-26.\n\n## The change\n\n1. The `numerics` lens in `internal/lenses/sets/csharp.yaml` also asks for neighbouring parameters of the same primitive type that a caller could swap,\n   such as two `double` values of different meaning or unit, where a swap compiles and gives a plausible wrong number.\n   It asks for judgement: a harmless pair such as `(int x, int y)` is no finding.\n2. `docs/dotnet-hub.md` gets a short section on CA1502, .NET's own complexity limit:\n   how a repository turns it on in `.editorconfig` with severity `error`, how it sets the threshold in `CodeMetricsConfig.txt`,\n   that the first threshold is the highest value already in the repository, and that a mere warning reaches no agent.\n   Turning it on is the choice of each repository's owner. Check each claim against Microsoft's documentation.\n3. The report's `status` and `outcome` say what was taken over: ideas 1 and 2 (the skill lines went to the scribe repository by mail), and idea 3 as documentation.\n   Ideas 4, 5 and 6 are turned down for now: the figures do not justify the check, and nobody needs the ranking or the duplicate search yet.\n\nNo lym code changes.\n",
+      "status": "draft",
+      "created": "2026-12-26T10:16:47Z",
+      "revised": "2026-12-26T10:16:47Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
