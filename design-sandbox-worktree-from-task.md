@@ -1,18 +1,13 @@
 # A task session cannot add or remove a throwaway worktree in the sandbox hub
 
-`sandbox-worktree-from-task` · Note · enhancement, fabric, board
+`sandbox-worktree-from-task` · Task · enhancement, fabric, board · draft
 
 Imported from [issue #563](https://github.com/Knatte18/loomyard/issues/563).
 
 A run whose task was a trial in the sandbox hub needed a throwaway worktree there.
-`lym fabric add` refuses a task session in the sandbox hub, and so does `lym fabric remove`.
-The note says:
+`lym fabric add` and `lym fabric remove` refuse a task session in the sandbox hub.
+The task's entry expected the writer to make the worktree, so the run found the limit only at run time and waited for the orch.
 
-> The trial waited for the orch to make the worktree.
-
-The task's board entry expected the writer to make the worktree itself, so the refusal was found only at run time and the run stalled on its parent.
-
-What to do: either let a task session add and remove a throwaway worktree in a sandbox hub,
-or state the limit where a board entry is written, so that an entry does not ask a run for it.
-
-Provenance: csharp-farm-trial/Darn-Write.md
+To do: state the limit where a board entry is written, so that no entry asks a run for it.
+`internal/boardengine/outsidesteps.go` already tells an entry's writer what a run may do on a sandbox hub.
+Letting a task session add and remove sandbox worktrees widens what a run may do, so it is not part of this task.
