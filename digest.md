@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:48:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:13:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## R1 farm-disk-measure
@@ -682,6 +682,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 13:13 board-write by operator: removed T5 septim-six-gates; removed T8 goal-evaluation-followup-0364af
 - 12-26 12:46 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 12:45 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 12:44 settle by ly:RELAY: dropped ly:septim-six-gates:darn's reply #11828, because its forward has no entry in the relay record
