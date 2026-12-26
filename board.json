@@ -517,6 +517,25 @@
       "status": "draft",
       "created": "2026-12-26T14:26:35Z",
       "revised": "2026-12-26T14:26:35Z"
+    },
+    {
+      "id": 3420,
+      "handle": "T6",
+      "slug": "open-studies-weekly-2026w52",
+      "title": "Placeholder: this week's round already ran",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Holds the slug for a minute so no second round is filed today",
+      "body": "",
+      "status": "draft",
+      "created": "2026-12-26T14:26:37Z",
+      "revised": "2026-12-26T14:26:37Z"
     }
   ],
   "prime_owner": "neve",

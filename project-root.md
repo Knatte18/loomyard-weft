@@ -10,12 +10,13 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (2)
+## Draft (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` **Give recurring notes a type of their own, chore, with handle letter C**<br>• Show recurring notes apart from ordinary notes, with their period, last filing and next filing | [`chore-note-type`](design-chore-note-type.md) | darn · solid |  |  |  | 0m<br>0m | board |
 | T5 | `draft` **Placeholder: this week's round already ran**<br>• Holds the slug for a minute so no second round is filed today | `docs-check-weekly-2026w52` | darn |  |  |  | 0m<br>0m | docs |
+| T6 | `draft` **Placeholder: this week's round already ran**<br>• Holds the slug for a minute so no second round is filed today | `open-studies-weekly-2026w52` | darn |  |  |  | 0m<br>0m | docs |
 
 ## Operator steps (1)
 
