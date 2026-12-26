@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:24:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:24:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U6 open-studies-choices-202612
+
+- 12-26 10:24 board-write by ly:triage: changed U6 open-studies-choices-202612: triage_skip, because open-studies-choices-202612 is type user, which lym board entry-types never makes a task, and its work waits on the operator answering
 
 ## U5 accept-open-security-risks
 
