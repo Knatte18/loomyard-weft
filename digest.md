@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:17:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:17:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U6 cherny-workflow-followup
+
+- 12-26 10:17 board-write by ly:orch: changed U6 cherny-workflow-followup: status none → done, because operator left every choice to the orch 2026-12-26; each is filed, mailed or turned down
+- 12-26 10:03 board-write by ly:orch: changed U6 cherny-workflow-followup: body; merged F3 cherny-workflow-study-decisions into cherny-workflow-followup, because tidy 11742: both notes cover the same walk with the operator; the list of choices moves into the user note the operator ordered
+- 12-26 09:39 board-write by ly:triage: changed U6 cherny-workflow-followup: triage_skip, because cherny-workflow-followup is of type user, which lym board entry-types never makes a task, and it needs the operator for each idea
+- 12-26 09:39 board-write by ly:orch: created U6 cherny-workflow-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
 
 ## U5 energy-analyzer-followup
 
@@ -58,12 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:35 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:35 board-write by ly:orch: changed T1 pattern-shorten: released, status draft → none, because the operator approved making and releasing it, 2026-12-26
 - 12-26 09:35 board-write by ly:orch: created T1 pattern-shorten (task), because the operator ordered the task in chat on 2026-12-26
-
-## U6 cherny-workflow-followup
-
-- 12-26 10:03 board-write by ly:orch: changed U6 cherny-workflow-followup: body; merged F3 cherny-workflow-study-decisions into cherny-workflow-followup, because tidy 11742: both notes cover the same walk with the operator; the list of choices moves into the user note the operator ordered
-- 12-26 09:39 board-write by ly:triage: changed U6 cherny-workflow-followup: triage_skip, because cherny-workflow-followup is of type user, which lym board entry-types never makes a task, and it needs the operator for each idea
-- 12-26 09:39 board-write by ly:orch: created U6 cherny-workflow-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
 
 ## tackler-empty-trace-markers
 
