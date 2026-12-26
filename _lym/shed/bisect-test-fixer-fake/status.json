@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-26T12:12:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/bisect-test-fixer-fake/_lym/landing/summary.md",
+      "at": "2026-12-26T12:16:34Z",
+      "started_at": "2026-12-26T12:12:54Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-26T12:15:33.756966779Z",
+          "end": "2026-12-26T12:15:33.769297044Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-26T12:15:33.81854677Z",
+          "end": "2026-12-26T12:16:32.768718688Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-26T12:16:32.820345297Z",
+          "end": "2026-12-26T12:16:32.824089198Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-26T12:16:32.874363789Z",
+          "end": "2026-12-26T12:16:33.059638753Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-26T12:16:33.11134962Z",
+          "end": "2026-12-26T12:16:33.111607111Z"
+        }
+      ]
     }
   ],
   "product": {
