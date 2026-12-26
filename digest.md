@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:44:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:44:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 farm-disk-measure
+
+- 12-26 12:44 board-write by ly:orch: created R1 farm-disk-measure (note), because operator decision in chat 2026-12-26: the disk is measured against RAM
 
 ## T1 farm-disk-storage
 
