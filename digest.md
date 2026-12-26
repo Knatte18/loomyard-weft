@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:09:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:10:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
 
+- 12-26 16:10 settle by ly:RELAY: batched the held-turn notice #11898 of ly:snake-goal-trial:darn, because an answerer works on its question #11896
 - 12-26 16:09 settle by ly:RELAY: started an answerer for question #11896 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 16:08 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 16:08 settle by ly:RELAY: settled question #11871 unanswered, because the orch left its forward unanswered
