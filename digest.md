@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:39:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:40:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U6 cherny-workflow-followup
@@ -523,6 +523,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 09:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `cherny-workflow-followup`; notes waiting: none; notes gone: none; tasks released: none, because cherny-workflow-followup is a user note, which is never a task, and it needs the operator's yes or no on each idea, so I set a triage_skip on it and made no task.
 - 12-26 09:39 settle by ly:AUTONOMY: started the triage agent ly:triage over cherny-workflow-followup, because the note-to-task row gives the module the line's notes
 - 12-26 09:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `energy-analyzer-followup`; notes waiting: none; notes gone: none; tasks released: none, because U5 is a `user` note, which is never a task, and its step is the operator's yes or no on each study idea, so I set a `triage_skip` on it and made no task.
 - 12-26 09:39 settle by ly:AUTONOMY: started the triage agent ly:triage over energy-analyzer-followup, because the note-to-task row gives the module the line's notes
