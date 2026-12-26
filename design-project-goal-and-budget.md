@@ -2,8 +2,6 @@
 
 `project-goal-and-budget` · Task · feature, board, dobby, orch
 
-Depends on: [`groundwork-dossier`](design-groundwork-dossier.md)
-
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
 
