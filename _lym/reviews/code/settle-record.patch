@@ -1,0 +1,329 @@
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index d884ccb29..a2c6eaa0c 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -107,6 +107,14 @@ For each card above, in the order listed, under the rules for every card below:
+ {{template "loom-fragment-worktree-root"}}
+ Follow the gate rule in {{template "engine-standing-instructions"}} for every gate call.
+ You never run a Bash call in the background.
++
++A card's gate or the batch gate that fails may hand its failures to a cold fixer, a separate agent, and then answers with the result of a second run.
++The fixer commits on your branch before the call answers, with the subject `fix: <summary>` and never a card's subject;
++a commit that only formats the files it changed may follow.
++The output then ends with a section `## Cold fixer reply`, which the gate writes, and names every file the fixer changed.
++Keep those commits.
++A fix in a file your uncommitted card work already touched stays uncommitted: read it and commit it with the card.
++
+ The hub's tiers and gate lists follow:
+ 
+ {{.gate_tiers}}
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 8f81f9121..2d7f55116 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -1034,7 +1034,7 @@ A run whose lease a draining listener withdrew waits for the new listener, or go
+ A peer that refuses runs, as after a build mismatch, is passed over, and the call's output names the peer and the cause.
+ A refusal names the step no peer could take, such as `guard tier0` or `vet tier0`.
+ 
+-A crash of a Go toolchain program on a farm machine, such as a compiler panic, judges no code.
++A crash of a Go toolchain program on a farm machine, such as a compiler panic or a fault of `go vet`, judges no code.
+ The run is repeated before any fixer runs, and the output names the machine and its toolchain.
+ The repeat goes to another host, or to the same farm machine when no other peer is up
+ and the call keeps off the hub's machine or is a `--gate finalize` call that prefers the farm.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index baee3c5a4..3c35f8fc8 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -97,12 +97,11 @@ Scope card needs --card <id> per card, all runs every tier whole bar --diff, --t
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+ <targets> beside --gate replace the scope, or narrow scope marked.
+---tier N or tierN names a tier and may repeat; default tier0 without --upto or --gate.
+---upto N adds every declared tier from 0 through N, bar a manual one, which --tier alone runs.
+ Each tier takes the gate slots it asks for, bounded by its ` + tierKeyName("<tier>", tierTimeoutMinLeaf) + `.
+ Without --wait, an agent strand's call runs in a detached runner it starts or joins and answers done false with exit 75 once its keep-warm cap passes:
+ run the same command again in a turn that does nothing else; it then prints the result.
+ After an edit a running run is joined, its result for the earlier tree, unless --restart; an ended one starts over.
++A red --gate card call of an agent may run a cold fixer, which commits on your branch as "fix: <summary>" before the call answers.
+ The exit code is the first failing run's own, or 0.
+ Without --gate the scope is the explicit <targets>, --all, --card <id>, --base <rev>, or the diff from the parent merge base.
+ Arguments after "--" fill each tier's {args}.
+@@ -142,7 +141,7 @@ Examples:
+ 	testCmd.Flags().StringVarP(&dir, "dir", "C", "", "directory the tiers run in, with explicit targets only; defaults to each tier's own dir, where a target path that names nothing is read from the worktree root")
+ 	testCmd.Flags().StringVar(&tags, "tags", "", "refused: name the tier that compiles the tags with --tier")
+ 	testCmd.Flags().StringVar(&gate, "gate", "", "key of "+keyName(gatesKey)+" whose tiers and scope the call runs; goes with none of --tier, --upto, --all and --base")
+-	testCmd.Flags().Var(&tierFlagValue{numbers: &tiers}, "tier", "tier to run, by number or name, such as 3 or tier3; repeatable, default 0")
++	testCmd.Flags().Var(&tierFlagValue{numbers: &tiers}, "tier", "tier to run, by number or name, such as 3 or tier3; repeatable, default 0 without --upto or --gate")
+ 	testCmd.Flags().IntVar(&upto, "upto", 0, "run every declared tier numbered 0 through N but the manual ones")
+ 	testCmd.Flags().StringArrayVar(&cards, "card", nil, "plan card id whose packages, and the packages that depend on them, are the scope; under --gate card every tier runs the cards' packages alone, and the guard step only the guard tests of the tiers the key lists or they cover; under --gate batch a tier above tier0 that does not cover tier0 runs the cards' packages alone; repeatable")
+ 	testCmd.Flags().BoolVar(&mainPackages, gateslot.MainPackagesFlag, false, "with --card under the go scoper, add every package main of tier0's module to the scope")
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 64527ea66..26b86afd3 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -30,8 +30,8 @@
+ //
+ // `--tier` names a tier and may repeat; the default is tier0 when neither `--tier` nor `--upto` is given.
+ // A tier another listed tier covers is dropped and named as covered on stderr.
+-// `--upto N` adds every declared tier numbered 0 through N, skipping a tier marked `manual` unless `--tier` names it.
+-// A manual tier runs only when `--tier` names it, so a tier that spends tokens never starts from a range.
++// `--upto N` adds every declared tier numbered 0 through N, skipping a tier marked `manual` unless `--tier` names it,
++// so a tier that spends tokens never starts from a range.
+ // `--tags` is refused, naming `--tier`; a tier's own command sets its build tags.
+ // The words after `--` fill each tier's `{args}`.
+ //
+@@ -838,6 +838,7 @@
+ // A line below it names every file the fixer changed, committed or not, as the worktree shows them and not the reply.
+ // `fixer-start.json` holds the worktree's content from before the fixer, which that line compares with.
+ // The fixer commits its edits outside the caller's uncommitted card work, so the card's commit holds only the card.
++// Such a commit's subject is `fix: <summary>`, which the verb's help states.
+ // An edit it left uncommitted there, a path dirty after it that the red run's tree had clean, fails the call:
+ // a line names the paths and the way forward, and the exit is the re-run's or 1 when the re-run passed.
+ // A pass, an abandoned exit, a `card-verify` request and a refusal end with the first run's result.
+@@ -863,8 +864,8 @@
+ // `fixer_findings` lists the undecodable fixer records files and the fixer directories of no run row.
+ // A row holds the tier runs, the carried tiers, the partly carried tiers, the summed wall time and slot wait,
+ // and the launch time with its share.
+-// A record with no verdict counts only in `no_verdict_runs`,
+-// so a farm attempt that judged no code adds nothing to a host's figures.
++// Of a row's totals, a record with no verdict counts only in `no_verdict_runs`,
++// so a farm attempt that judged no code adds nothing to a host's totals.
+ // One in which a Go toolchain program crashed counts in `toolchain_crashes` too, so repeated faults of one machine show.
+ // A tier is partly carried when its record names earlier passes and it ran the rest.
+ // Such a tier counts in `partly_carried` and not among the tier runs.
+@@ -879,10 +880,16 @@
+ // Its test counts include those tests.
+ // `droppable_exemptions` lists each package whose exemption a kept record noticed can go, with its newest such time.
+ // `tier_runs` lists, in record order, each run a row counts in `tier_runs` or `partly_carried`.
++// It also lists each recorded farm attempt with no verdict that sent something, marked `no_verdict`.
++// An attempt that falls back to this machine leaves no record, so what it sent is not listed.
++// A run recorded after its call was cancelled is not listed.
+ // Each row gives the run's tier, scope form, host, start and wall seconds, so one tier's time reads per host.
+ // Its `cpu_seconds` sums the CPU time of the record's `package_costs`;
+ // it leaves out builds, `go vet` and packages that print no cost line, and a record with no package cost has none.
+ // Its `skipped_rerun_start` is when the first local run of the tests the farm skips started, absent without one.
++// A farm run's `transfer_seconds` is how long sending the worktree and the dependencies the farm lacked took,
++// and its `sent_dependencies` names those dependencies as `<name>@<version>`, absent when it sent none.
++// `transfer_seconds` leaves out the send of a budget re-run.
+ // `slowest_tests` lists per tier the slowest top-level tests of the newest whole-tree run that measured each package.
+ // Each test names that run's host and start.
+ // A whole-tree run is a record of scope form `all` that is no guard step and reuses no earlier pass.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 89b23d6af..8bd93649b 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -838,14 +838,19 @@ var goFaultMarkers = []string{
+ // An internal compiler error that names no panic is the compiler's own refusal of the code.
+ var compilerPanic = regexp.MustCompile(`internal compiler error: [^\n]*\bpanic\b`)
+ 
+-// toolchainFrames are fragments of the stack frames of the Go compiler, linker and assembler.
++// toolchainFrames are fragments of the stack frames of the Go compiler, linker, assembler and vet tool.
+ // Their packages are internal to the Go distribution, so no frame of the code under test holds one.
+-var toolchainFrames = []string{"cmd/compile/internal/", "cmd/link/internal/", "cmd/asm/internal/", "cmd/internal/obj"}
++// The vet tool's is the distribution's vendored copy of the analysis packages:
++// code under test may import `go/types` and the analysis module itself, whose frames lack the `cmd/vendor/` prefix.
++var toolchainFrames = []string{
++	"cmd/compile/internal/", "cmd/link/internal/", "cmd/asm/internal/", "cmd/internal/obj",
++	"cmd/vendor/golang.org/x/tools/go/analysis/",
++}
+ 
+ // toolchainCrash returns the fault marker of a run that failed because a Go toolchain program crashed.
+ // Such a run failed without timing out and failed no test,
+ // and its log holds a panic the compiler reports of itself,
+-// or a Go runtime fault or panic line whose own trace holds a stack frame of the compiler, linker or assembler.
++// or a Go runtime fault or panic line whose own trace holds a stack frame of the compiler, linker, assembler or vet tool.
+ // Such a crash on one machine says nothing of the code under test.
+ // It returns "" for any other result, a test binary's own fault included.
+ func toolchainCrash(result tierResult) string {
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 1d37562de..82f8ddd4d 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -457,6 +457,15 @@ func TestToolchainCrash(t *testing.T) {
+ 			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte("panic: runtime error: index out of range [5] with length 3\n\n" +
+ 				"goroutine 1 [running]:\ncmd/compile/internal/noder.LoadPackage(...)\n")},
+ 			"panic: "},
++		{"a vet tool's fault in go/types is a toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte("# example.com/m/a\nfatal error: fault\n" +
++				"[signal SIGSEGV: segmentation violation code=0x80 addr=0x0 pc=0x5d1c2a]\n\ngoroutine 1 [running]:\n" +
++				"go/types.(*PkgName).Pkg(...)\ncmd/vendor/golang.org/x/tools/go/analysis/unitchecker.run(...)\n")},
++			"fatal error: fault"},
++		{"a test binary's fault in go/types under its own analysis module is no toolchain crash",
++			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte("fatal error: fault\n" +
++				"[signal SIGSEGV: segmentation violation code=0x80 addr=0x0 pc=0x5d1c2a]\n\ngoroutine 1 [running]:\n" +
++				"go/types.(*PkgName).Pkg(...)\ngolang.org/x/tools/go/analysis/unitchecker.run(...)\nFAIL\texample.com/m/a\t0.01s\n")}, ""},
+ 		{"a test binary's own fault is no toolchain crash",
+ 			tierResult{record: gateslot.RunRecord{ExitCode: 1}, log: []byte(testBinaryFault)}, ""},
+ 		{"a compile error that names a toolchain frame but no fault is no toolchain crash",
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index 3ed4608c6..98f41cdab 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -47,6 +47,10 @@ A row holds the tier runs, carried and partly carried tiers, slot wait, wall tim
+ Runs with no verdict, cancelled calls and build steps count apart from those totals.
+ calls gives each gate call's test counts, oldest first.
+ tier_runs gives each tier run's host, start, wall_seconds and cpu_seconds, and in skipped_rerun_start when the tests the farm skips started on this machine.
++A farm run's row adds transfer_seconds, the time spent sending the worktree and packages, and sent_dependencies, the packages sent because the farm lacked them.
++A recorded farm attempt with no verdict that sent something has a row marked no_verdict.
++A run recorded after its call was cancelled has no row.
++transfer_seconds leaves out the send of a budget re-run.
+ cpu_seconds sums the record's package_costs, so it leaves out builds, vet and packages that print no cost line.
+ slowest_tests gives per tier the slowest top-level tests of the newest whole-tree run that measured each package, one of scope all that reuses no earlier pass.
+ droppable_exemptions lists each gate.package_budget_exempt package that a whole-tree finalize call measured within gate.package_budget_sec.
+@@ -228,7 +232,7 @@ func recordLabel(record gateslot.RunRecord) string {
+ // runReport prints to out an ok envelope holding one row per slug, gate key and host of records, sorted in that order,
+ // and returns the exit code.
+ // caller is this machine's name, the host of a record that names none.
+-// A run that ended with no verdict counts in the row's no_verdict_runs alone.
++// Of a row's totals, a run that ended with no verdict counts in no_verdict_runs alone.
+ // One in which a Go toolchain program crashed also counts in toolchain_crashes.
+ // A non-empty slug keeps that slug's records only, and a record started before since is dropped when since is set.
+ // A row carries the tier runs, the carried tiers and the partly carried tiers.
+@@ -244,6 +248,8 @@ func recordLabel(record gateslot.RunRecord) string {
+ // A rerun that counts so replaces its first attempt in the call, while the row counts both.
+ // A call also counts apart the tests and test binaries of its local runs of the tests a farm run skipped.
+ // tier_runs lists, in record order, the figures of each run a row counts among its tier runs or partly carried tiers.
++// It also lists each recorded farm attempt with no verdict that sent something, marked no_verdict.
++// A run recorded after its call was cancelled is not listed, and transfer_seconds leaves out the send of a budget re-run.
+ // slowest_tests lists per tier the slowest tests of the newest whole-tree run of each package, up to a fixed cap.
+ // A whole-tree run is one of scope form all that is no guard step and reuses no earlier pass.
+ // droppable_exemptions lists each package whose exemption a kept record noticed can go.
+@@ -293,6 +299,11 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 			if record.ToolchainCrash {
+ 				group.toolchainCrashes++
+ 			}
++			if record.TransferSec > 0 || len(record.SentDependencies) > 0 {
++				figures := tierRunFiguresOf(record, label, host)
++				figures.NoVerdict = true
++				tierRuns = append(tierRuns, figures)
++			}
+ 			continue
+ 		}
+ 		if record.Build {
+@@ -417,20 +428,26 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 
+ // tierRunFigures is one row of a report's tier_runs: the figures of one tier run.
+ type tierRunFigures struct {
+-	Slug          string  `json:"slug"`
+-	GateKey       string  `json:"gate_key"`
+-	CallID        string  `json:"call_id,omitempty"`
+-	Tier          int     `json:"tier"`
+-	ScopeForm     string  `json:"scope_form"`
+-	GuardStep     bool    `json:"guard_step,omitempty"`
+-	PartlyCarried bool    `json:"partly_carried,omitempty"`
+-	Host          string  `json:"host"`
+-	Start         string  `json:"start"`
+-	WallSeconds   float64 `json:"wall_seconds"`
++	Slug          string `json:"slug"`
++	GateKey       string `json:"gate_key"`
++	CallID        string `json:"call_id,omitempty"`
++	Tier          int    `json:"tier"`
++	ScopeForm     string `json:"scope_form"`
++	GuardStep     bool   `json:"guard_step,omitempty"`
++	PartlyCarried bool   `json:"partly_carried,omitempty"`
++	// NoVerdict is set for a run that judged no code.
++	NoVerdict   bool    `json:"no_verdict,omitempty"`
++	Host        string  `json:"host"`
++	Start       string  `json:"start"`
++	WallSeconds float64 `json:"wall_seconds"`
+ 	// CPUSeconds sums the user and system time of the package costs the record holds; it is nil when it holds none.
+ 	CPUSeconds *float64 `json:"cpu_seconds,omitempty"`
+ 	// SkippedRerunStart is when the first local run of the tests a farm skips started; it is empty for a run with none.
+ 	SkippedRerunStart string `json:"skipped_rerun_start,omitempty"`
++	// TransferSeconds is how long a farm run spent sending the worktree and the dependencies the farm lacked.
++	TransferSeconds float64 `json:"transfer_seconds,omitempty"`
++	// SentDependencies names each dependency a farm run sent, as `<name>@<version>`.
++	SentDependencies []string `json:"sent_dependencies,omitempty"`
+ }
+ 
+ // tierRunFiguresOf returns the figures of the tier run of record, which groups under label and ran on host.
+@@ -439,6 +456,7 @@ func tierRunFiguresOf(record gateslot.RunRecord, label, host string) tierRunFigu
+ 		Slug: record.Slug, GateKey: label, CallID: record.CallID, Tier: record.Tier, ScopeForm: record.ScopeForm,
+ 		GuardStep: record.GuardStep, PartlyCarried: len(record.ReusedFrom) > 0, Host: host,
+ 		Start: record.Start.Format(time.RFC3339), WallSeconds: record.WallSec,
++		TransferSeconds: record.TransferSec, SentDependencies: record.SentDependencies,
+ 	}
+ 	if len(record.PackageCosts) > 0 {
+ 		var cpu float64
+diff --git a/internal/gatecli/report_test.go b/internal/gatecli/report_test.go
+index 343d99d2e..7662348c5 100644
+--- a/internal/gatecli/report_test.go
++++ b/internal/gatecli/report_test.go
+@@ -78,9 +78,10 @@ func TestGateReport(t *testing.T) {
+ 		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 2,
+ 			Placement: &gateslot.PlacementRecord{Machine: "local", Choice: &gateslot.ChoiceRecord{Machine: "local"}}},
+ 		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 3, Host: "septim",
++			TransferSec: 1.5, SentDependencies: []string{"example.com/x@v1.0.0", "example.com/y@v2.0.0"},
+ 			Placement:    &gateslot.PlacementRecord{Machine: "farm", Choice: &gateslot.ChoiceRecord{Machine: "farm", FarmFirst: true}},
+ 			SlowestTests: []gateslot.PackageTests{{Package: "m/d", Tests: []gateslot.TestTime{{Test: "TestD", Seconds: 4}}}}},
+-		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", WaitStart: at.Add(-time.Second), Start: at, WallSec: 9, Host: "septim", Outcome: gateslot.OutcomeNoVerdict,
++		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", WaitStart: at.Add(-time.Second), Start: at, WallSec: 9, Host: "septim", Outcome: gateslot.OutcomeNoVerdict, TransferSec: 2.5,
+ 			Launches: []gateslot.PackageLaunch{{Package: "a", LaunchSeconds: 1, ElapsedSeconds: 1}}, CallID: "c5", Discovered: 4, Passed: 4},
+ 		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 4, Host: "septim", ExitCode: 1, Outcome: gateslot.OutcomeNoVerdict, ToolchainCrash: true},
+ 		// A tier's rerun replaces its first attempt in the call,
+@@ -189,7 +190,8 @@ func TestGateReport(t *testing.T) {
+ 		Latest   *latest                  `json:"latest"`
+ 	}
+ 	// Each run a row's tier runs or partly carried tiers count gives its own figures, in record order;
+-	// a carried tier, a build, an abandoned run and a run with no verdict give none.
++	// a carried tier, a build and an abandoned run give none,
++	// and a run with no verdict gives one, marked no_verdict, only when it sent something.
+ 	// cpu_seconds sums the user and system time of the record's package costs,
+ 	// and a record with none has none.
+ 	// skipped_rerun_start is when the run's local run of the tests a farm skips started.
+@@ -201,11 +203,14 @@ func TestGateReport(t *testing.T) {
+ 		ScopeForm         string   `json:"scope_form"`
+ 		GuardStep         bool     `json:"guard_step"`
+ 		PartlyCarried     bool     `json:"partly_carried"`
++		NoVerdict         bool     `json:"no_verdict"`
+ 		Host              string   `json:"host"`
+ 		Start             string   `json:"start"`
+ 		WallSeconds       float64  `json:"wall_seconds"`
+ 		CPUSeconds        *float64 `json:"cpu_seconds"`
+ 		SkippedRerunStart string   `json:"skipped_rerun_start"`
++		TransferSeconds   float64  `json:"transfer_seconds"`
++		SentDependencies  []string `json:"sent_dependencies"`
+ 	}
+ 	const atText, atNewerText = "2026-10-20T12:00:00Z", "2026-10-20T12:00:02Z"
+ 	fixRun := tierRunRow{Slug: "s1", GateKey: "code-burler-fix", CallID: "c1", ScopeForm: "computed", Host: "neve", Start: atNewerText, WallSeconds: 10}
+@@ -214,7 +219,9 @@ func TestGateReport(t *testing.T) {
+ 	newerFinalizeRun := tierRunRow{Slug: "s2", GateKey: "finalize", CallID: "c4", ScopeForm: "all", Host: "neve", Start: atText, WallSeconds: 5, CPUSeconds: ptr(2)}
+ 	olderFinalizeRun := tierRunRow{Slug: "s2", GateKey: "finalize", CallID: "c0", ScopeForm: "all", Host: "neve", Start: "2026-10-17T12:00:00Z", WallSeconds: 7, CPUSeconds: ptr(6)}
+ 	localCardRun := tierRunRow{Slug: "s4", GateKey: "card", ScopeForm: "all", Host: "neve", Start: atText, WallSeconds: 2}
+-	farmCardRun := tierRunRow{Slug: "s4", GateKey: "card", ScopeForm: "all", Host: "septim", Start: atText, WallSeconds: 3}
++	farmCardRun := tierRunRow{Slug: "s4", GateKey: "card", ScopeForm: "all", Host: "septim", Start: atText, WallSeconds: 3,
++		TransferSeconds: 1.5, SentDependencies: []string{"example.com/x@v1.0.0", "example.com/y@v2.0.0"}}
++	unjudgedCardRun := tierRunRow{Slug: "s4", GateKey: "card", CallID: "c5", ScopeForm: "all", NoVerdict: true, Host: "septim", Start: atText, WallSeconds: 9, TransferSeconds: 2.5}
+ 	crashedCardRun := tierRunRow{Slug: "s4", GateKey: "card", CallID: "c6", Tier: 1, ScopeForm: "all", Host: "neve", Start: "2026-10-20T11:59:00Z"}
+ 	rerunCardRun := tierRunRow{Slug: "s4", GateKey: "card", CallID: "c6", Tier: 1, ScopeForm: "all", Host: "neve", Start: atText, SkippedRerunStart: atNewerText}
+ 	guardCardRun := tierRunRow{Slug: "s4", GateKey: "card", CallID: "c6", Tier: 1, ScopeForm: "guard", GuardStep: true, Host: "neve", Start: atText}
+@@ -254,14 +261,14 @@ func TestGateReport(t *testing.T) {
+ 		{"every group in slug, key then host order, and every call by start then id", "", time.Time{},
+ 			[]row{keyed, unkeyed, finalize, build, local, farm}, []call{olderFinalize, rerunCard, fix, newerFinalize}, []droppable{newestA, onlyB},
+ 			[]costRow{costsA, costsB, raisedZ},
+-			[]tierRunRow{fixRun, fixRest, unkeyedRun, newerFinalizeRun, olderFinalizeRun, localCardRun, farmCardRun, crashedCardRun, rerunCardRun, guardCardRun},
++			[]tierRunRow{fixRun, fixRest, unkeyedRun, newerFinalizeRun, olderFinalizeRun, localCardRun, farmCardRun, unjudgedCardRun, crashedCardRun, rerunCardRun, guardCardRun},
+ 			[]slowRow{slowD, slowA1, slowB, slowA2, slowE}},
+ 		{"a slug keeps only that slug's groups and calls", "s2", time.Time{}, []row{finalize}, []call{olderFinalize, newerFinalize}, []droppable{newestA, onlyB},
+ 			[]costRow{costsA, costsB, raisedZ}, []tierRunRow{newerFinalizeRun, olderFinalizeRun}, []slowRow{slowA1, slowB, slowA2}},
+ 		{"a since drops a record started before it", "", at.Add(-24 * time.Hour),
+ 			[]row{keyed, unkeyed, {Slug: "s2", GateKey: "finalize", Host: "neve", TierRuns: 1, WaitSeconds: 1, WallSeconds: 5}, build, local, farm},
+ 			[]call{rerunCard, fix, newerFinalize}, []droppable{newestA}, []costRow{costsA, raisedZ},
+-			[]tierRunRow{fixRun, fixRest, unkeyedRun, newerFinalizeRun, localCardRun, farmCardRun, crashedCardRun, rerunCardRun, guardCardRun},
++			[]tierRunRow{fixRun, fixRest, unkeyedRun, newerFinalizeRun, localCardRun, farmCardRun, unjudgedCardRun, crashedCardRun, rerunCardRun, guardCardRun},
+ 			[]slowRow{slowD, slowA1, slowA2, slowE}},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 2215a91e7..9edc803da 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -105,7 +105,7 @@ type RunRecord struct {
+ 	// FarmCPUs are the CPUs the farm named for a farm attempt, by which its CPU time is judged.
+ 	// It is absent from any other record and from one of a farm that names none.
+ 	FarmCPUs farmwire.CPUs `json:"farm_cpus,omitzero"`
+-	// TransferSec is the seconds a farm attempt spent sending the tree.
++	// TransferSec is the seconds a farm attempt spent sending the tree and the dependencies the farm's cache lacked.
+ 	TransferSec float64 `json:"transfer_seconds,omitempty"`
+ 	// SentDependencies lists, as `<name>@<version>`, the dependencies a farm attempt sent since the farm's cache lacked them.
+ 	SentDependencies []string `json:"sent_dependencies,omitempty"`
