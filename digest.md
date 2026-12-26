@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:48:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:54:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dotnet-all-targets-one-project
+
+- 12-26 08:54 run-start by ly:DOBBY: started the run's first pass
+- 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
+- 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: depends_on, because Draft offer 59d736028901: all three change internal/gatecli
+- 12-25 20:29 board-write by ly:triage: changed T7 dotnet-all-targets-one-project: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note dotnet-all-targets-one-project made a darn task by lym board entry-types; solid since a whole run split per project changes the green record
 
 ## F3 goal-driven-research-decisions
 
@@ -47,12 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
 - 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
 - 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
-
-## T7 dotnet-all-targets-one-project
-
-- 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
-- 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: depends_on, because Draft offer 59d736028901: all three change internal/gatecli
-- 12-25 20:29 board-write by ly:triage: changed T7 dotnet-all-targets-one-project: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note dotnet-all-targets-one-project made a darn task by lym board entry-types; solid since a whole run split per project changes the green record
 
 ## csharp-runs
 
