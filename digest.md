@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-disk-storage
 
+- 12-26 13:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 13:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 13:41 settle by arbiter: circling continue: Code-Bouncer round 1, because F9 ruled in scope: the entry says nothing stays on disk longer than one day after its last use and that an unlinked peer's files go, so a server whose machine drops its farm role empties its disk root before the peer service stops it; lym peer leave keeps ending the server at once, and its answer and docs/gate-farm.md name the step. F15 ruled as no change: no step or statement of the setup scripts is made wrong by the disk root, and a comment-only edit would have every WSL farm machine run its Windows script again.
 - 12-26 12:44 run-start by ly:DOBBY: started the run's first pass
