@@ -2,7 +2,7 @@
 
 `farm-run-tier-language` · Task · feature, gate, farm
 
-Depends on: [`tier-names-its-language`](design-tier-names-its-language.md), [`farm-window-levels`](design-farm-window-levels.md)
+Depends on: [`tier-names-its-language`](design-tier-names-its-language.md)
 
 Read `docs/research/hub-several-languages.md` first: task 8 of its list is this task.
 
