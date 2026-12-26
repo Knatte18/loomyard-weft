@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:08:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:08:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ask-state-outlives-dialog
 
+- 12-26 18:08 settle by ly:orch: resume, because The parent settled F1 and F4 of Code-Review round 1
 - 12-26 18:08 settle by ly:orch: circling continue: Code-Bouncer round 1, because Both findings are ruled: one tier3 recording for F1, the gap accepted with a doc correction for F4
 - 12-26 18:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 18:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
