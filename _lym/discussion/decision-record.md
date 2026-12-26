@@ -60,3 +60,10 @@ Decided by the orch on 2026-12-26, on the operator's word to take the choice.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-0364af -->
+- Ruled by arbiter on 2026-12-26, on finding F9, at round 1 at Code-Bouncer of run goal-evaluation: Accept the gap: the shipped instruction to change no file and commit nothing is the only guard in this task, and the evaluation profile stays as it is.
+  Follow-up work outside the run, filed as the board note goal-evaluation-followup-0364af (Halt an evaluation run whose branch changes a repository path).
+<!-- /lym:ruling arbiter-r1-0364af -->
