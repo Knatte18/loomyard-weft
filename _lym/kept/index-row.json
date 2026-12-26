@@ -1,0 +1,16 @@
+{
+  "slug": "changed-symbols-review-check",
+  "handle": "T8",
+  "title": "Check whether a list of changed symbols would have caught missed defects",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a9802feb8e8a238224eaa24c8576360193476457",
+  "landing_time": "2026-12-26T10:45:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
