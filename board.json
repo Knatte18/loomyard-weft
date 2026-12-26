@@ -563,7 +563,7 @@
       "isolated": false,
       "brief": "Eleven risks move to Accepted risks in docs/security.md, four stay open as refused",
       "body": "The operator answered the fifteen open risks in `docs/security.md` on 2026-12-26: eleven accepted, four refused.\nThe page still lists all fifteen as open.\n\n## Change\n\nIn `docs/security.md`, move these eleven from Open risks to Accepted risks, each with its text and links kept,\nand with the operator's decision of 2026-12-26 on the board note `accept-open-security-risks` as its source:\n\n- Landing with no human reader\n- Credentials an agent can read\n- Acting as the operator\n- Action scripts\n- The word of a relay\n- Readable files on an own-user farm\n- Announcements on a local network\n- The orch's config writes\n- A hostile dependency\n- Trusted providers\n- Script in a dev-mode hub view\n\nState the shared source once for the group, not on every item.\n\nThese four stay under Open risks, and the section's opening says the operator refused them on that date and wants them closed:\n\n- Unmarked text\n- Edits after vetting\n- Secrets by name only\n- Peers behind a Windows port proxy, its part on key files without limit\n\nRewrite the opening sentences of both sections to match, and any sentence elsewhere on the page that the move makes wrong.\nName no board entry for the four: the entries go once their work lands.\n",
-      "status": "running · Drift-Expect",
+      "status": "running · Darn-Write",
       "created": "2026-12-26T16:31:49Z",
       "revised": "2026-12-26T16:31:49Z",
       "released": "2026-12-26T16:32:00Z",
