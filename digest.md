@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:31:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:31:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 changed-symbols-review-check
+
+- 12-26 10:31 board-write by ly:orch: created T8 changed-symbols-review-check (task), because operator left every choice to the orch 2026-12-26; U6 point 1
 
 ## T1 settle-eight-open-studies
 
@@ -584,7 +588,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:34 settle by ly:RELAY: filed the user note step-farm-new-cpu-gate-45e14ae7 for farm-new-cpu-gate-times, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-25 10:33 settle by ly:RELAY: started an answerer for question #11566 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 10:31 settle by ly:RELAY: relayed ly:orch's answer to question #11558 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
 
 ## F1 farm-new-cpu-ga-cab072-decisions
 
