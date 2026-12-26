@@ -10,6 +10,6 @@
     "class": "review-escalation",
     "facts": {}
   },
-  "open": true,
+  "open": false,
   "opened": 1
 }
