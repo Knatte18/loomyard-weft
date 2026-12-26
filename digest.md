@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:32:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:32:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## septim-six-gates
 
+- 12-26 12:32 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 12:32 settle by ly:RELAY: started an answerer for question #11811 from ly:septim-six-gates:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 12:22 settle by ly:orch: decision add: Septim's memory counts as sound, because Operator, 2026-12-26: the RAM is not faulty; they play much on that machine and would have noticed.
 - 12-26 12:21 settle by ly:RELAY: batched the held-turn notice #11806 of ly:septim-six-gates:darn, because its last question was answered at 2026-12-26T12:21:31Z and it has posted nothing since
