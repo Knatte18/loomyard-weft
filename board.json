@@ -478,66 +478,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 3415,
-      "handle": "T6",
-      "slug": "quarry-move-scratch-destination",
-      "title": "quarry move refuses a destination under .scratch",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "quarry"
-      ],
-      "issues": [
-        559
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/quarrycli",
-        "internal/linemove"
-      ],
-      "isolated": false,
-      "brief": "lym quarry move refuses a destination under the .scratch link, so a dropped span goes through a throwaway file in a package",
-      "body": "Imported from [issue #559](https://github.com/Knatte18/loomyard/issues/559).\n\n`lym quarry move` refuses a destination under `.scratch`:\n\n\u003e `lym quarry move` refuses a destination under `.scratch` with \"path escapes from parent\", so a span to be dropped went through a throwaway file inside the package.\n\nThis is abnormal because `.scratch` is where lym tells agents to put scratch files, and it is a link to a directory kept for the task.\nThe likely cause is that the path check resolves the link and finds it outside the worktree.\nThe workaround puts a throwaway file in a source package, where it can be committed by mistake.\n\nWhat to do: let `lym quarry move` accept a destination under the worktree's `.scratch` link, or give it a way to delete a span.\n\nProvenance: peer-join-and-roles/weaver-07-peers-learned-a1.md\n",
-      "status": "done",
-      "created": "2026-12-26T13:27:06Z",
-      "revised": "2026-12-26T13:31:54Z",
-      "released": "2026-12-26T13:32:07Z",
-      "profile": "light",
-      "project": "unattended-nights"
-    },
-    {
-      "id": 3416,
-      "handle": "T5",
-      "slug": "tackler-detached-chain-head",
-      "title": "Tackler cannot judge a stop at a detached chain commit",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "landing",
-        "shed"
-      ],
-      "issues": [
-        560
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/sheddriver",
-        "internal/loomcli",
-        "internal/gitrepo"
-      ],
-      "isolated": false,
-      "brief": "The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached",
-      "body": "Imported from [issue #560](https://github.com/Knatte18/loomyard/issues/560), seen on build `eee484f0cee9` in a .NET hub.\n\nA landing batch's gate runs in the leader's task worktree, detached at the chain commit.\nA restore rewrote `packages.lock.json` there, Finalize could not put the worktree back on its branch, and the tackler could not judge the stop:\n\n```\ntackler: the worktree snapshot: gitrepo: HEAD is detached at \u003csha\u003e, not on a branch\n```\n\n`54a7eba4d` discards what the batch gate changes in tracked files, so that halt no longer arises from the gate's own writes.\n\nStill open: the tackler refuses any stop whose HEAD is detached (`settleFresh` in `internal/sheddriver/tackler.go`),\nsuch as a leader killed during the batch gate after a rewrite, which still halts on resume.\n\nTo do: let the tackler judge a stop whose HEAD is detached at a chain commit.\n",
-      "status": "done",
-      "created": "2026-12-26T13:27:10Z",
-      "revised": "2026-12-26T13:31:52Z",
-      "released": "2026-12-26T13:32:05Z",
-      "profile": "light",
-      "project": "unattended-nights"
-    },
-    {
       "id": 3417,
       "handle": "T8",
       "slug": "run-one-named-tier3-test",
@@ -569,36 +509,6 @@
       "revised": "2026-12-26T13:32:51Z",
       "released": "2026-12-26T13:32:53Z",
       "profile": "solid",
-      "project": "unattended-nights"
-    },
-    {
-      "id": 3419,
-      "handle": "T7",
-      "slug": "sandbox-worktree-from-task",
-      "title": "A task session cannot add or remove a throwaway worktree in the sandbox hub",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "board"
-      ],
-      "issues": [
-        563
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/boardengine",
-        "internal/fabriccli"
-      ],
-      "isolated": false,
-      "brief": "A task session cannot add or remove a throwaway worktree in a sandbox hub, and entries do not learn of the limit",
-      "body": "Imported from [issue #563](https://github.com/Knatte18/loomyard/issues/563).\n\nA run whose task was a trial in the sandbox hub needed a throwaway worktree there.\n`lym fabric add` and `lym fabric remove` refuse a task session in the sandbox hub.\nThe task's entry expected the writer to make the worktree, so the run found the limit only at run time and waited for the orch.\n\nTo do: state the limit where a board entry is written, so that no entry asks a run for it.\n`internal/boardengine/outsidesteps.go` already tells an entry's writer what a run may do on a sandbox hub.\nLetting a task session add and remove sandbox worktrees widens what a run may do, so it is not part of this task.\n",
-      "status": "done",
-      "created": "2026-12-26T13:27:22Z",
-      "revised": "2026-12-26T13:31:56Z",
-      "released": "2026-12-26T13:32:09Z",
-      "profile": "light",
       "project": "unattended-nights"
     }
   ],
