@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:14:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:14:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pattern-shorten
@@ -540,6 +540,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:14 settle by ly:RELAY: dropped ly:pattern-shorten:describe's reply #11751, because its forward has no entry in the relay record
 - 12-26 10:03 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 10:02 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 10:01 board-write by operator: changed T11 tackler-empty-trace-markers: depends_on; changed T2 wake-notice-flood: depends_on; changed T6 project-goal-and-budget: depends_on; removed T4 groundwork-dossier
