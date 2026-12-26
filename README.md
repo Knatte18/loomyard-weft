@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 18:52 UTC; every age below is as of then.
+Rendered 2026-12-26 18:53 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -44,7 +44,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 3h<br>3h | workspaces, dobby |
-| T4 | **Mark a goal project clearly and show its goal and progress**<br>• The board shows a goal project as any other beam and hides the goal in the body; mark it, and show the goal and how far it has come | [`goal-project-visible`](design-goal-project-visible.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | board, report |
+| T4 | **Mark a goal project clearly and show its goal and progress**<br>• The board shows a goal project as any other beam and hides the goal in the body; mark it, and show the goal and how far it has come | [`goal-project-visible`](design-goal-project-visible.md) | darn · solid | starting · Seed-Child | neve |  | 0m<br>0m | board, report |
 
 ### Draft (1)
 
@@ -102,7 +102,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 56m<br>56m | config, dobby |
+| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 57m<br>57m | config, dobby |
 | T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | farm |
 
 ### Enhancements (4)
