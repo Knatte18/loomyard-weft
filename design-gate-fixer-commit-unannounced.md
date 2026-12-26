@@ -1,6 +1,6 @@
 # Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict
 
-`gate-fixer-commit-unannounced` · Task · bug, enhancement, gate, farm, stencil
+`gate-fixer-commit-unannounced` · Task · bug, enhancement, gate, farm, stencil · starting · Worktree-Create
 
 Depends on: [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md)
 
