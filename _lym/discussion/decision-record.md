@@ -34,6 +34,21 @@ so auto set for that beam alone does nothing until then.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class consistency, severity BLOCKING, open in rounds 1)
+  - F2 (class consistency, severity BLOCKING, open in rounds 1)
+  - F6 (class decision, severity MEDIUM, open in rounds 1)
+  - agent-reenables-auto-after-inherit-off (class design, severity MEDIUM, open in rounds 1)
+  - auto-not-off-on-goal-reached (class decision, severity MEDIUM, open in rounds 1)
+  - beam-up-race-leaves-auto-off (class design, severity MEDIUM, open in rounds 1)
+  - board-files-show-wrong-pull-request (class design, severity MEDIUM, open in rounds 1)
+  - orch-rules-forbid-start-goal-auto (class consistency, severity MEDIUM, open in rounds 1)
+  - overview-states-ended-autonomy-rules (class consistency, severity MEDIUM, open in rounds 1)
+  - session-guard-passes-on-unreadable-level (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
