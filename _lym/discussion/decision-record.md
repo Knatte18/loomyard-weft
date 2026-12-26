@@ -22,4 +22,14 @@ Operator decision (2026-12-26): it must hold for any combination of languages, m
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - frame-cap-depends-on-language-order (class design, severity MEDIUM, open in rounds 1)
+  - gate-status-hides-row-refusal (class design, severity MEDIUM, open in rounds 1)
+  - other-language-slow-fetch-ends-farm-attempt (class design, severity MEDIUM, open in rounds 1)
+  - per-row-test-skips-dependency-choice (class scope, severity MEDIUM, open in rounds 1)
+  - unkeepable-toolchain-downs-whole-farm (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
