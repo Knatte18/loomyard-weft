@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 11:32 UTC; every age below is as of then.
+Rendered 2026-12-26 11:33 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -52,11 +52,11 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | T10 |  |  | 2h<br>1h | dobby, orch, stencil |
 
-### Enhancements (1)
+### Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) |  | 0m<br>0m | dobby |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | `draft` **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light |  |  |  | 0m<br>0m | dobby |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
 
@@ -120,13 +120,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | T16 |  |  | 50m<br>49m | testkit |
+| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | T16 |  |  | 50m<br>50m | testkit |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Let Describe read the earlier description it replaces**<br>• The prompt lists no earlier description, so the agent stops to ask for it | [`describe-reads-earlier-text`](design-describe-reads-earlier-text.md) | darn · light | T7<br>T12<br>T2 |  |  | 39m<br>38m | landing, stencil |
+| T4 | **Let Describe read the earlier description it replaces**<br>• The prompt lists no earlier description, so the agent stops to ask for it | [`describe-reads-earlier-text`](design-describe-reads-earlier-text.md) | darn · light | T7<br>T12<br>T2 |  |  | 39m<br>39m | landing, stencil |
 
 ### Operator steps (2)
 
