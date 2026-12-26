@@ -2,8 +2,6 @@
 
 `describe-reads-earlier-text` · Task · enhancement, landing, stencil
 
-Depends on: [`wake-notice-flood`](design-wake-notice-flood.md)
-
 On 2026-12-26 the Describe agents of `pattern-shorten` and `flaky-tests-weekly-2026w52` each stopped to ask whether they may read the earlier description, archived as `_lym/landing/summary-<time>.md`.
 Both tasks wanted facts in the change description that the diff cannot show: which places disagreed, and each flaky test's count and cause.
 Both questions passed the relay's answerer and ended with the orch, which said yes.
