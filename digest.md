@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:32:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:32:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
 
+- 12-26 16:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:32 settle by ly:RELAY: handed question #11930 on to ly:orch, because the answerer escalated: ly:snake-goal-trial:darn is not asking anything the records answer: it is waiting to be told that the Snake goal is reached, a limit stops the project, or it stands still. The decision record says: 'While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll.' Telling when that has happened needs the state of the snake project in the hub lyt, which is another run's state and a view across runs. The orch should reply to darn when one of the three happens.
 - 12-26 16:32 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:31 settle by ly:RELAY: started an answerer for question #11930 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
