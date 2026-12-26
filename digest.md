@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-window-levels
 
+- 12-26 15:54 landing by ly:DOBBY: farm-window-levels: landed as 1c01750a9d4c
 - 12-26 15:41 settle by ly:RELAY: dropped the run-watch item of farm-window-levels, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-26 15:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 15:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
