@@ -1,0 +1,17 @@
+{
+  "slug": "risk-peer-key-files",
+  "handle": "T12",
+  "title": "Bound the key files an unknown caller can leave",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e29a1370525989ccba62693199216ee862b72c00",
+  "landing_time": "2026-12-26T18:58:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
