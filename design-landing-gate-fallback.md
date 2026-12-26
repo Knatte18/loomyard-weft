@@ -2,6 +2,8 @@
 
 `landing-gate-fallback` · Task · enhancement, gate, farm
 
+Depends on: [`goal-evaluation`](design-goal-evaluation.md)
+
 Operator decision (2026-12-26): a farm that is down must not stop the gates.
 The farm may go down at any time, and the gate then runs on this machine instead.
 A short wait first is fine, in case the loss is only a hiccup in the network.
