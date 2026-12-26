@@ -35,3 +35,10 @@ so auto set for that beam alone does nothing until then.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-808d44 -->
+- Ruled by arbiter on 2026-12-26, on finding F6, at round 1 at Code-Bouncer of run goal-project-start: Accept the gap: this task does not turn auto off on a reached goal, since no record says a goal is reached; leave goalWorkOf as it is.
+  Follow-up work outside the run, filed as the board note goal-project-sta-followup-808d44 (Turn auto off for a goal beam when its goal is reached).
+<!-- /lym:ruling arbiter-r1-808d44 -->
