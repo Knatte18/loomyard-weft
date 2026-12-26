@@ -1,6 +1,6 @@
 # Check the docs against the code
 
-`docs-check-monthly-202612` · Task · enhancement, docs · starting · Seed-Child
+`docs-check-monthly-202612` · Task · enhancement, docs · starting · Open-Window
 
 Correct what the docs say wrongly about the code.
 
