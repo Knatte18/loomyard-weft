@@ -1,6 +1,6 @@
 # Check the caret before Enter at the folder-trust screen
 
-`trust-screen-enter-unchecked` · Task · bug, claude, shuttle · starting · Open-IDE
+`trust-screen-enter-unchecked` · Task · bug, claude, shuttle · running · Preflight
 
 ## What was seen
 
