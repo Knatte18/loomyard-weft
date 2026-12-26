@@ -2,8 +2,6 @@
 
 `second-language-setup` · Task · feature, gate, config, docs · running · Darn-Write
 
-Depends on: [`gate-scope-per-language`](design-gate-scope-per-language.md)
-
 Read `docs/research/hub-several-languages.md` first: tasks 7 and 10 of its list are this task.
 
 - The test-first check runs once per language of the changed tests. Today a fix tested in the hub's second language counts as having no test.
