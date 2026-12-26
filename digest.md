@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:14:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:14:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 groundwork-dossier
+
+- 12-26 09:14 board-write by ly:orch: changed T4 groundwork-dossier: released, status draft → none, because The operator approved the task and its release on 2026-12-26
+- 12-26 09:14 board-write by ly:orch: created T4 groundwork-dossier (task), because First of the five goal project tasks the operator approved on 2026-12-26
 
 ## P2 goal-driven-projects
 
@@ -25,10 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T6 project-goal-and-budget
 
 - 12-26 09:14 board-write by ly:orch: created T6 project-goal-and-budget (task), because Second of the five goal project tasks the operator approved on 2026-12-26; it waits on the first since both change internal/boardengine
-
-## T4 groundwork-dossier
-
-- 12-26 09:14 board-write by ly:orch: created T4 groundwork-dossier (task), because First of the five goal project tasks the operator approved on 2026-12-26
 
 ## B1 gate-go-module-no-package
 
