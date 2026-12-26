@@ -493,6 +493,26 @@
       "body": "Imported from [issue #557](https://github.com/Knatte18/loomyard/issues/557).\n\n`lym gate test --gate card` answered with a cold fixer's reply, and the fixer had committed on the calling agent's branch.\n\nFrom two agents of one run:\n\n\u003e the branch then held commits this session had not made [...] Neither the spawn prompt nor the gate's help I read says that the gate commits, so the section first read as text to distrust.\n\n\u003e `lym gate test --gate card` answered with a fixer's reply: the fixer had committed [...] not the card's subject with ` (fix)`.\n\nThis is abnormal because a test verb changes the branch without the caller having been told it may, so the caller can take the \"Cold fixer reply\" section for untrustworthy text.\nThe fixer's commit subject was also not the card's subject with ` (fix)`, which the agent expected.\n\nWhat to do:\n\n- State in the spawn prompt and in the gate's help that the gate may run a fixer that commits.\n- Make the fixer's commit subject follow the card's subject with ` (fix)`, or document the subject it uses.\n\nProvenance: peer-join-and-roles/weaver-05-role-decides-runs-a1.md, peer-join-and-roles/weaver-07-peers-learned-a1.md\n",
       "created": "2026-12-26T13:26:58Z",
       "revised": "2026-12-26T13:26:58Z"
+    },
+    {
+      "id": 3414,
+      "handle": "B4",
+      "slug": "cold-fixer-false-all-fixed",
+      "title": "Cold fixer reply claims every failure fixed when some were not",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [
+        558
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A cold fixer reply claimed every failure fixed when some were not; the gate labels the reply as older than its re-run but does not check the claim",
+      "body": "Imported from [issue #558](https://github.com/Knatte18/loomyard/issues/558).\n\nThe cold fixer that `lym gate test --gate card` ran reported success for failures it had not fixed.\n\n\u003e The first reply of that fixer said every listed failure was fixed while the tier1 failures of `lymnet/peerservice` in the same report were not.\n\nThis is abnormal because the calling agent relies on the reply, and a false \"all fixed\" costs another gate round or lets the agent stop checking.\n\nWhat to do:\n\n- Have the gate check the fixer's claim against a run of the failed tiers before it passes the reply on, or label the reply as unverified.\n- Tell the fixer to name each failure of the report it did not fix or did not re-run.\n\nProvenance: peer-join-and-roles/weaver-07-peers-learned-a1.md\n",
+      "created": "2026-12-26T13:27:02Z",
+      "revised": "2026-12-26T13:27:02Z"
     }
   ],
   "prime_owner": "neve",
