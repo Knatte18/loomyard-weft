@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## snake-goal-trial
 
+- 12-26 16:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:30 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:30 settle by ly:RELAY: batched the held-turn notice #11922 of ly:snake-goal-trial:darn, because an answerer works on its question #11921
 - 12-26 16:30 settle by ly:RELAY: started an answerer for question #11921 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
