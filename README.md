@@ -85,9 +85,9 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 ### Features (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide how many whole gates Septim runs at once**<br>• Three whole gates fit on Septim, six do not: set the limit, and decide whether more are worth the memory | [`septim-six-gates-decisions`](design-septim-six-gates-decisions.md) |  | 0m<br>0m |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide how many whole gates Septim runs at once**<br>• Three whole gates fit on Septim, six do not: set the limit, and decide whether more are worth the memory | [`septim-six-gates-decisions`](design-septim-six-gates-decisions.md) | T5 |  | 0m<br>0m |  |
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (0)
 

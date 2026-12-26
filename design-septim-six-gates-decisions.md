@@ -2,6 +2,8 @@
 
 `septim-six-gates-decisions` · Note · feature
 
+Depends on: [`septim-six-gates`](design-septim-six-gates.md)
+
 The report `docs/research/farm-new-cpu-gate-times.md`, section "Three, four and six at once", finds that Septim holds three whole gates at once, not the six its run slots offer.
 Two rounds of three passed in 121 to 124 s. Six at once filled the farm's 16,384 MB RAM root, and so did four with one `tier1` run of another task beside them.
 
