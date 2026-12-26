@@ -1,38 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:41:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:41:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## risk-unmarked-outside-text
-
-- 12-26 16:35 run-start by ly:DOBBY: started the run's first pass
-- 12-26 16:32 board-write by ly:triage: changed T5 risk-unmarked-outside-text: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
-- 12-26 16:32 board-write by ly:triage: changed T5 risk-unmarked-outside-text: handle E5 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E5: an enhancement note becomes a darn task, solid for its security data risk
-- 12-26 16:31 board-write by ly:orch: created E5 risk-unmarked-outside-text (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## T12 risk-peer-key-files
-
-- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: released, status draft → none, because triage of note risk-peer-key-files: enhancement darn task with no operator hold
-- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: depends_on, because triage of note risk-peer-key-files: its own wait, the wait the triage line names, and the end of the docs/security.md chain
-- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: handle E8 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note risk-peer-key-files: an enhancement note becomes a darn task, profile solid for a security bound that deletes key files
-- 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## T11 risk-secret-content
-
-- 12-26 16:33 board-write by ly:triage: changed T11 risk-secret-content: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
-- 12-26 16:32 board-write by ly:triage: changed T11 risk-secret-content: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
-- 12-26 16:32 board-write by ly:triage: changed T11 risk-secret-content: handle E7 → T11, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E7: an enhancement note becomes a darn task, solid for its security data risk
-- 12-26 16:31 board-write by ly:orch: created E7 risk-secret-content (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## T8 risk-edit-after-vetting
-
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: handle E6 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E6: an enhancement note becomes a darn task, solid for its security data risk
-- 12-26 16:31 board-write by ly:orch: created E6 risk-edit-after-vetting (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## snake-goal-trial
 
+- 12-26 16:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:32 settle by ly:RELAY: handed question #11930 on to ly:orch, because the answerer escalated: ly:snake-goal-trial:darn is not asking anything the records answer: it is waiting to be told that the Snake goal is reached, a limit stops the project, or it stands still. The decision record says: 'While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll.' Telling when that has happened needs the state of the snake project in the hub lyt, which is another run's state and a view across runs. The orch should reply to darn when one of the three happens.
 - 12-26 16:32 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -67,6 +40,34 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
+## risk-unmarked-outside-text
+
+- 12-26 16:35 run-start by ly:DOBBY: started the run's first pass
+- 12-26 16:32 board-write by ly:triage: changed T5 risk-unmarked-outside-text: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
+- 12-26 16:32 board-write by ly:triage: changed T5 risk-unmarked-outside-text: handle E5 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E5: an enhancement note becomes a darn task, solid for its security data risk
+- 12-26 16:31 board-write by ly:orch: created E5 risk-unmarked-outside-text (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+
+## T12 risk-peer-key-files
+
+- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: released, status draft → none, because triage of note risk-peer-key-files: enhancement darn task with no operator hold
+- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: depends_on, because triage of note risk-peer-key-files: its own wait, the wait the triage line names, and the end of the docs/security.md chain
+- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: handle E8 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note risk-peer-key-files: an enhancement note becomes a darn task, profile solid for a security bound that deletes key files
+- 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+
+## T11 risk-secret-content
+
+- 12-26 16:33 board-write by ly:triage: changed T11 risk-secret-content: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
+- 12-26 16:32 board-write by ly:triage: changed T11 risk-secret-content: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
+- 12-26 16:32 board-write by ly:triage: changed T11 risk-secret-content: handle E7 → T11, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E7: an enhancement note becomes a darn task, solid for its security data risk
+- 12-26 16:31 board-write by ly:orch: created E7 risk-secret-content (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+
+## T8 risk-edit-after-vetting
+
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: handle E6 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E6: an enhancement note becomes a darn task, solid for its security data risk
+- 12-26 16:31 board-write by ly:orch: created E6 risk-edit-after-vetting (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## accepted-risks-on-page
 
