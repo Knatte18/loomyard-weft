@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:44:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:54:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-window-levels
@@ -848,12 +848,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 16:43 board-write by ly:triage: changed U2 step-farm-explicit-star-2dd49603: triage_skip, because note step-farm-explicit-star-2dd49603 is type user, which lym board entry-types never makes a task, and it waits on a manual operator step
 
-## U2 septim-start-farm
-
-- 12-25 15:50 board-write by ly:orch: changed U2 septim-start-farm: status none → done, because The operator started the farm, and lym gate status shows septim up with 6 slots
-
 ## Events with no entry
 
+- 12-26 15:54 board-write by operator: changed T9 farm-run-tier-language: depends_on; removed T2 farm-window-levels
 - 12-26 15:32 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 15:24 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 15:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-snake-goal-trial-q-f218c3f3`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note is of type user, which is never a task, and its step is the operator's to take, so I set a triage_skip on it and made no task.
