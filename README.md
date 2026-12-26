@@ -44,7 +44,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 2h<br>2h | workspaces, dobby |
-| T13 | **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid | starting · Worktree-Create | neve |  | 43m<br>32m | shuttle, claude |
+| T13 | **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid | starting · Worktree-Create | neve |  | 44m<br>32m | shuttle, claude |
 
 ### Draft (1)
 
@@ -114,7 +114,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Refuse an issue edited after the operator vetted it**<br>• A vetting is bound to the comment count, so an edited text passes as vetted | [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md) | darn · solid | landing · Finalize | neve | `A [1]` | 59m<br>58m | board |
+| T8 | **Refuse an issue edited after the operator vetted it**<br>• A vetting is bound to the comment count, so an edited text passes as vetted | [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md) | darn · solid | landing · Finalize | neve | `A [1]` | 59m<br>59m | board |
 
 ### Layer A (1)
 
