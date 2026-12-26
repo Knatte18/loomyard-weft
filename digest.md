@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:39:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:39:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U6 cherny-workflow-followup
@@ -521,6 +521,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 09:39 settle by ly:AUTONOMY: started the triage agent ly:triage over energy-analyzer-followup, because the note-to-task row gives the module the line's notes
 - 12-26 09:30 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 09:13 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-26 09:12 settle by ly:AUTONOMY: started the triage agent ly:triage over gate-go-module-no-package, because the note-to-task row gives the module the line's notes
