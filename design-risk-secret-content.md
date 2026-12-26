@@ -1,6 +1,6 @@
 # Refuse a push whose content holds a secret
 
-`risk-secret-content` · Note · enhancement, fabric
+`risk-secret-content` · Task · enhancement, fabric · draft
 
 Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md)
 

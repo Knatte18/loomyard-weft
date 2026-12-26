@@ -630,23 +630,33 @@
     },
     {
       "id": 3431,
-      "handle": "E7",
+      "handle": "T11",
       "slug": "risk-secret-content",
       "title": "Refuse a push whose content holds a secret",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "fabric"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "accepted-risks-on-page"
+      ],
+      "touches": [
+        "internal/fabriccore",
+        "internal/fabricengine",
+        "internal/shellguard",
+        "pattern/PATTERN-fabric-boundary.md",
+        "docs/security.md"
       ],
       "isolated": false,
       "brief": "The check reads file names only, and a raw push by the orch passes none",
       "body": "The operator refused this risk on 2026-12-26: it is to be closed, not accepted.\n\n## Seen\n\nThe secret check before a push reads file names, never content (`internal/fabriccore/secretpush.go`).\nA token or a private key in a file of any other name is pushed, a run's records included, and a records repository may be public.\nA raw `git push` passes no secret check at all, and two sessions are exempt from the guard that refuses it:\nthe orch's, and that of a `lym shuttle run` that an orch or the operator starts.\n\n## Idea\n\n- Read the content of the lines each unpushed commit adds, in the same check, and refuse a push that holds a known form of secret,\n  such as a private key block or a GitHub, Slack or Anthropic token.\n  Keep to forms that are certain, since a false refusal stops a run.\n- The refusal names the commit, the file, the line and the form, and never prints the secret.\n- A fixture that only looks like a secret has a way through that the repository records.\n- Give the orch and the exempt sessions a way to push that passes the check, or run the check on their raw push too.\n\nThe operator does not like git commit hooks, so use none.\n\n`docs/security.md` lists this risk under Open risks: rewrite its item to what is left once this lands.\n",
+      "status": "draft",
       "created": "2026-12-26T16:31:56Z",
-      "revised": "2026-12-26T16:31:56Z"
+      "revised": "2026-12-26T16:32:38Z",
+      "profile": "solid"
     },
     {
       "id": 3432,
