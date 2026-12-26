@@ -1,0 +1,16 @@
+{
+  "slug": "risk-unmarked-outside-text",
+  "handle": "T5",
+  "title": "Treat text from outside as data in every agent that reads it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3869e0bd5bf08c3e2556979d61d13a73f31fdd08",
+  "landing_time": "2026-12-26T17:04:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
