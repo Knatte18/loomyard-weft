@@ -1,0 +1,16 @@
+{
+  "slug": "usage-drop-within-window",
+  "handle": "T4",
+  "title": "Take in an account usage that falls before its reset",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "48dd8c9e47d88960cabbc609391219783c0743a0",
+  "landing_time": "2026-12-26T18:02:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
