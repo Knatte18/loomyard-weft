@@ -1,0 +1,940 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 683c4e77b..2a1cffe2d 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -271,6 +271,8 @@ No MSBuild worker node or MSBuild server then outlives the build that started it
+ Otherwise idle reuse nodes from parallel agents' builds pile up until the user's task limit refuses every fork.
+ What calls still save is the one build per call and the `--no-build` test runs, not warmth across calls.
+ The shared compiler server is left at the SDK's default.
++Every gate run also gets `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true`,
++since the SDK's background workload update check is the likely cause of an `Internal CLR error` that aborts `dotnet`.
+ A warm node holds none of the child's output pipe, so a call ends when the build or test process does.
+ Set neither `MSBUILDENSURESTDOUTFORTASKPROCESSES` nor `MSBUILDNODEWINDOW` in a `build` or tier `env`:
+ on a later SDK either leaves a Unix node's output unredirected,
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 186518f0a..6adccf5aa 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -947,7 +947,19 @@ A package the farm needs and the hub's folder lacks fails the gate call with a r
+ until `dotnet restore` fetches it there.
+ For a package that restore does not fetch, remove the `obj` directory whose assets file still names it,
+ then restore again.
+-A .NET project with no lock file and no restore result as new as its project file keeps the run on the hub.
++A .NET project with neither a lock file nor a successful restore result as new as its project file
++is first restored in the worktree, which also fetches a package the hub's folder lacks.
++When that restore fails, some calls are refused with the restore's errors:
++a call whose host is `farm`,
++a `--gate finalize` call that never falls back to the hub's machine,
++and a run of a language this machine is kept off.
++Any other call runs on the hub's machine and prints them.
++The same calls are refused when a lock or assets file of the worktree cannot be read.
++A restore that writes its result outside the project's own `obj` directory,
++as under `UseArtifactsOutput`, counts as failed unless it leaves a `packages.lock.json` beside the project;
++set `RestorePackagesWithLockFile` to `true` for such a project.
++A restore on the farm makes no NuGet vulnerability audit, since the farm reaches no feed;
++a project that sets `NuGetAudit` itself still gets what it sets.
+ 
+ For a .NET hub the farm machine needs the libraries the .NET runtime loads: `libunwind8`,
+ and `libicu-dev`, which brings the release's ICU.
+@@ -990,8 +1002,9 @@ It places its tier runs as `beam.gate_host: farm` does.
+ A farm attempt of it that ran nothing, or that the farm failed, goes to another peer,
+ and the call fails with none left.
+ A run a bar keeps on the hub's machine still runs there, on a hub with the farm off or no peer too.
+-So does a run that cannot be sent to any farm, the skipped tests of a passing farm run
+-and the tests the farm is expected to skip.
++So does a run that cannot be sent to any farm,
++except a .NET run whose restore failed, and a run that meets an unreadable .NET lock or assets file or Go `go.sum`.
++So do the skipped tests of a passing farm run and the tests the farm is expected to skip.
+ A call placed by `--host farm` or `beam.gate_host: farm` keeps off the hub's machine the same way.
+ Its rerun of a failed farm attempt goes to another peer than the one that failed it while one is up.
+ A run whose lease a draining listener withdrew waits for the new listener, or goes to another peer.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 3e25f94b1..576f0da7f 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -325,7 +325,7 @@ and leaves the rest of the report as it was.
+ - [csharp-run-trial](csharp-run-trial.md) — five real C# tasks on the sandbox hub `cs` from start to landing: time, cost and gate calls per run, and the faults they showed.
+   Outcome: every report over landed runs now reads the runs of a hub anchored in a subdirectory; a gate call naming several .NET test projects now runs each of them, and a tier run that fails before any test runs names its log's last error line.
+ - [csharp-farm-trial](csharp-farm-trial.md) — the gates of four C# runs that add or change NuGet packages, and five direct gate calls, on Septim's farm: every kind of package tried works there, and the five faults they showed.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: faults 2 to 5 are acted on (`farm-gate-unrestored-local`): a gate restores an unrestored .NET project before it places the run, and a call pinned to the farm is refused when that fails; every gate run turns the workload update check off; a restore on the farm makes no audit; and a run that fails before any test lists each distinct error line.
+ - [typescript-hub-trial](typescript-hub-trial.md) — a darn task on a new TypeScript hub: what its gate, test reach, landing and farm did, and one note per gap.
+   Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on, since a new hub's clone now marks every config reinterpretation without applying it; the `hub-language-setup-by-hand` finding was acted on, since `lym config preset typescript` writes the guide's scoper, build step, tier, inert paths, refused raw runs and lens set into the hub's config; the `trial-writer-cannot-wire-hub` finding was acted on, since filing a task whose body asks its run to clone a hub, write hub-wide config or file tasks on another hub now warns that those steps are taken before the run; the `ts-farm-node-toolchain` finding was acted on (`ts-farm-node-toolchain`), since the hub was paired and its vitest tier passed on the farm with fnm's Node, with no change to lym; the `ts-language-skills-missing` finding was acted on, since the scribe plugin now ships TypeScript comment, testing and build skills and `lym config preset typescript` names them in `language.skills`; the other findings wait on their own notes.
+ 
+diff --git a/docs/research/csharp-farm-trial.md b/docs/research/csharp-farm-trial.md
+index 74ab828cf..b9299e62d 100644
+--- a/docs/research/csharp-farm-trial.md
++++ b/docs/research/csharp-farm-trial.md
+@@ -4,9 +4,13 @@
+ date: 2026-12-25
+ commit: 120dc8ecb
+ by: csharp-farm-trial, darn writer on claude-opus-5-6
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  faults 2 to 5 are acted on (`farm-gate-unrestored-local`):
++  a gate restores an unrestored .NET project before it places the run, and a call pinned to the farm is refused when that fails;
++  every gate run turns the workload update check off; a restore on the farm makes no audit;
++  and a run that fails before any test lists each distinct error line.
++  The effect of the audit switch is not measured.
+ ```
+ 
+ Yes, the gates of real C# runs work on the farm, also when the run adds or changes NuGet packages.
+diff --git a/internal/envconfig/doc.go b/internal/envconfig/doc.go
+index cca3cc7d5..5499e3935 100644
+--- a/internal/envconfig/doc.go
++++ b/internal/envconfig/doc.go
+@@ -12,6 +12,7 @@
+ // A strand pane exports this module's variables over the session settings of the hub's language row.
+ // The .NET build-server switches lym forces stay lym's own in gate runs and strand panes.
+ // A module variable of such a name is dropped there.
++// A gate run also forces the switch that turns off the .NET SDK's workload update check, and a strand pane does not.
+ //
+ // A hub that holds no env.yaml is no error, so a hub not yet reconciled exports nothing.
+ // LoadConfig never resolves cwd itself: the caller hands it the directories (see PATTERN-cwd-resolution).
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index 2f08b8f10..0668da65c 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -97,7 +97,7 @@ type counter interface {
+ 	Failures() []runFailure
+ 	// Unparsed returns the first non-empty lines of output that no test event carried, at most unparsedLines of them.
+ 	// Such lines include a `go build` or `go vet` step's errors.
+-	// A counter that reads no events but tells its invocations apart returns the last error line of one that ran no test.
++	// A counter that reads no events but tells its invocations apart returns the error lines of one that ran no test.
+ 	// It is nil for any other counter.
+ 	Unparsed() []string
+ 	// Unfinished returns, per package, the tests that sent a run event and no pass, fail or skip event, in name order.
+@@ -744,18 +744,18 @@ type vstestCounter struct {
+ 	// Its results file replaces whatever its console output added past them.
+ 	invocationCounts   tierCounts
+ 	invocationFailures int
+-	// invocationError is the last line of the invocation in progress that states an error, trimmed.
+-	invocationError string
++	// invocationErrors are the distinct lines of the invocation in progress that state an error, at most unparsedLines.
++	invocationErrors []string
+ 	// runMessages holds the run-level messages of every results file read, in order.
+ 	runMessages []string
+ }
+ 
+ // startInvocation marks the counts and failures so far as those before the invocation about to run.
+-// It forgets the error line of the invocation before it.
++// It forgets the error lines of the invocation before it.
+ func (c *vstestCounter) startInvocation() {
+ 	c.lines.mu.Lock()
+ 	defer c.lines.mu.Unlock()
+-	c.invocationCounts, c.invocationFailures, c.invocationError = c.counts, len(c.failures), ""
++	c.invocationCounts, c.invocationFailures, c.invocationErrors = c.counts, len(c.failures), nil
+ 	c.inFailure, c.inTotals = false, false
+ }
+ 
+@@ -814,15 +814,15 @@ func (c *vstestCounter) Failures() []runFailure {
+ 	return slices.Clone(c.failures)
+ }
+ 
+-// Unparsed returns the last error line of the invocation in progress when that invocation counted no test, else nil.
++// Unparsed returns the error lines of the invocation in progress when that invocation counted no test, else nil.
+ // An invocation that fails before its tests run, as on a compile error, so shows why after others ran theirs.
+ func (c *vstestCounter) Unparsed() []string {
+ 	c.lines.mu.Lock()
+ 	defer c.lines.mu.Unlock()
+-	if c.invocationError == "" || c.counts.discovered > c.invocationCounts.discovered {
++	if c.counts.discovered > c.invocationCounts.discovered {
+ 		return nil
+ 	}
+-	return []string{c.invocationError}
++	return slices.Clone(c.invocationErrors)
+ }
+ 
+ // Unfinished returns nil: a VSTest run reports no start event of a test.
+@@ -837,9 +837,7 @@ func (c *vstestCounter) Outcomes() map[testKey]tierCounts { return nil }
+ // handle counts what line reports and passes it through.
+ // The caller must hold the line reader's lock.
+ func (c *vstestCounter) handle(line []byte, terminated bool) error {
+-	if text := lastErrorLine(line); text != "" {
+-		c.invocationError = text
+-	}
++	c.invocationErrors = addErrorLine(c.invocationErrors, string(line))
+ 	c.observeFailure(string(line))
+ 	c.observeSummary(line)
+ 	return c.lines.passThrough(line, terminated)
+diff --git a/internal/gatecli/counters_test.go b/internal/gatecli/counters_test.go
+index bca880534..93002db45 100644
+--- a/internal/gatecli/counters_test.go
++++ b/internal/gatecli/counters_test.go
+@@ -484,14 +484,18 @@ func TestCounters(t *testing.T) {
+ 			wantCounts: tierCounts{discovered: 9},
+ 		},
+ 		{
+-			name:         "a VSTest invocation that counted no test gives its error line after one that ran tests",
+-			kind:         "vstest",
+-			opening:      []string{vstestPassed},
+-			boundary:     func(c *vstestCounter) { c.startInvocation() },
+-			writes:       []string{"A.cs(3,5): error CS1002: ; expected [/r/A.csproj]\n    1 Error(s)\n"},
+-			wantOut:      vstestPassed + "A.cs(3,5): error CS1002: ; expected [/r/A.csproj]\n    1 Error(s)\n",
++			name:     "a VSTest invocation that counted no test gives each of its error lines once after one that ran tests",
++			kind:     "vstest",
++			opening:  []string{vstestPassed},
++			boundary: func(c *vstestCounter) { c.startInvocation() },
++			writes: []string{
++				"/r/A.csproj : error NU1008: Serilog\n/r/B.csproj : error NU1008: NUnit\n",
++				"  /r/A.csproj : error NU1008: Serilog\n    2 Error(s)\n",
++			},
++			wantOut: vstestPassed + "/r/A.csproj : error NU1008: Serilog\n/r/B.csproj : error NU1008: NUnit\n" +
++				"  /r/A.csproj : error NU1008: Serilog\n    2 Error(s)\n",
+ 			wantCounts:   tierCounts{discovered: 12, passed: 12},
+-			wantUnparsed: []string{"A.cs(3,5): error CS1002: ; expected [/r/A.csproj]"},
++			wantUnparsed: []string{"/r/A.csproj : error NU1008: Serilog", "/r/B.csproj : error NU1008: NUnit"},
+ 		},
+ 		{
+ 			name:       "a results file that replaces a VSTest invocation closes its open Total tests summary",
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 7416bd38e..cdc6362ef 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -136,6 +136,7 @@
+ // An inherited `gateslot.PrebuiltLymEnv` is dropped too.
+ // A value of the `env` config module then replaces an inherited value.
+ // `proc.BuildServerOffEnv` replaces an env module value, and the tier's `env` replaces an env module value.
++// The switch that turns off the .NET SDK's workload update check replaces one too.
+ // A tier run first prints and logs one line naming each `env` variable the session sets to another value.
+ // It names the tier's value only, never the session's, which may be a secret.
+ // A tier with `prebuilt_lym` first builds `lym` inside its slots and timeout, where the worktree root holds `cmd/lym`.
+@@ -618,8 +619,9 @@
+ // A run on the farm also names the farm machine and `--host farm`, which repeats the run there.
+ // Under a run each failure follows: a failed test as its package and test path, a package that failed outside any test,
+ // and a lint finding as its `file:line`, each with the lines it printed.
+-// A run that read no test and printed no line the report reads lists its log's last error line instead.
+-// So does a `vstest` run whose last invocation read none, with that invocation's last error line.
++// A run that read no test and printed no line the report reads lists its log's distinct error lines instead.
++// So does a `vstest` run whose last invocation read none, with that invocation's error lines.
++// Only the last few are listed when there are many.
+ // Each failure shows all of them while every failure shown whole fits the report's bound, else only its first few;
+ // a line then counts the lines it does not show and points at the log.
+ // The report holds a bounded number of lines and names the lines each run lost.
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index 96afa2c3a..80cdeed31 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -92,14 +92,14 @@ type failedRun struct {
+ 	// causes are the lines the gate states the run's failure with, such as a timeout, listed even without a read failure.
+ 	causes []string
+ 	// unparsed are the lines of the run's output its counter kept outside any test, listed when no failure was read.
+-	// A silent run that read no test lists its log's last error line instead.
++	// A silent run that read no test lists its log's error lines instead.
+ 	unparsed []string
+ }
+ 
+ // tierFailedRun returns the failed run of the tier, vet or guard run that ended as result.
+ // logPath is the run's log, and root is the worktree root.
+ // language is the hub's row, which decides whether the run's module path is read from its go.mod.
+-// A run that read no test, and gave no failure or output line, gets its log's last error line as its output.
++// A run that read no test, and gave no failure or output line, gets its log's error lines as its output.
+ func tierFailedRun(run tierRun, result tierResult, logPath, root string, language langtable.Row) failedRun {
+ 	outcome := fmt.Sprintf("exit %d", result.record.ExitCode)
+ 	if result.record.TimedOut {
+@@ -116,22 +116,30 @@ func tierFailedRun(run tierRun, result tierResult, logPath, root string, languag
+ 	}
+ 	silent := len(failed.failures) == 0 && len(failed.unparsed) == 0
+ 	if result.record.Discovered == 0 && silent {
+-		if line := lastErrorLine(result.log); line != "" {
+-			failed.unparsed = []string{line}
+-		}
++		failed.unparsed = errorLines(result.log)
+ 	}
+ 	return failed
+ }
+ 
+-// lastErrorLine returns the last line of log that states an error, trimmed, or "" when no line does.
+-func lastErrorLine(log []byte) string {
+-	last := ""
++// errorLines returns the distinct lines of log that state an error, trimmed and in order, or nil when none does.
++// It returns the last unparsedLines of them when there are more.
++func errorLines(log []byte) []string {
++	var lines []string
+ 	for line := range strings.Lines(string(log)) {
+-		if text := strings.TrimSpace(line); errorWord.MatchString(text) {
+-			last = text
+-		}
++		lines = addErrorLine(lines, line)
+ 	}
+-	return last
++	return lines
++}
++
++// addErrorLine returns lines with line added, trimmed, when it states an error and lines does not hold it.
++// The first of more than unparsedLines lines is dropped.
++func addErrorLine(lines []string, line string) []string {
++	text := strings.TrimSpace(line)
++	if !errorWord.MatchString(text) || slices.Contains(lines, text) {
++		return lines
++	}
++	lines = append(lines, text)
++	return lines[max(0, len(lines)-unparsedLines):]
+ }
+ 
+ // buildFailedRun returns the failed run of the build step that exited with code, or timed out.
+@@ -317,7 +325,7 @@ func touchedFiles(ctx context.Context, location *lymcwd.Location, root string, i
+ // A Go file path that opens a failure's line is made relative to the worktree root where its directory can be told.
+ // A run lists its cause lines, such as a timeout.
+ // With no failure read, a run lists the output lines kept outside any test.
+-// A silent run that read no test lists its log's last error line instead.
++// A silent run that read no test lists its log's error lines instead.
+ // With no such lines and no cause, it says that its log holds the cause.
+ // The lines a failure does not show are counted, with where to read them.
+ // Past the line limit, a line counts the lines each run lost and says where to read them.
+diff --git a/internal/gatecli/failurereport_test.go b/internal/gatecli/failurereport_test.go
+index 1b6f55dd9..55c32a10c 100644
+--- a/internal/gatecli/failurereport_test.go
++++ b/internal/gatecli/failurereport_test.go
+@@ -312,7 +312,9 @@ func TestTierFailedRun(t *testing.T) {
+ 	const compileError = "Foo.cs(3,5): error CS1002: ; expected"
+ 	const hostError = "A fatal error occurred. The required library libhostfxr.so could not be found."
+ 	const exceptionError = "E   ModuleNotFoundError: No module named 'module_that_does_not_exist'"
+-	log := []byte("  Determining projects to restore...\nerror: an earlier error\n" + loadError + "\n\n")
++	const earlierError = "error: an earlier error"
++	// A build states each error as it meets it and again in its closing summary.
++	log := []byte("  Determining projects to restore...\n" + earlierError + "\n" + loadError + "\n\n  " + earlierError + "\n")
+ 	tests := []struct {
+ 		name string
+ 		// module makes the run's directory a Go module at `sub` under the root.
+@@ -338,21 +340,21 @@ func TestTierFailedRun(t *testing.T) {
+ 		{name: "ADotnetRunReadsNoGoMod", module: true, dotnet: true,
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 1}},
+ 			want:   failedRun{outcome: "exit 1", moduleDir: "sub"}},
+-		{name: "AFarmRunListsTheLastErrorLine",
++		{name: "AFarmRunListsEachErrorLineOnce",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 137, Host: "septim"}, log: log},
+-			want:   failedRun{outcome: "exit 137", host: "septim", unparsed: []string{loadError}}},
+-		{name: "ALocalRunListsTheLastErrorLine",
++			want:   failedRun{outcome: "exit 137", host: "septim", unparsed: []string{earlierError, loadError}}},
++		{name: "ALocalRunListsEachErrorLineOnce",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 137}, log: log},
+-			want:   failedRun{outcome: "exit 137", unparsed: []string{loadError}}},
++			want:   failedRun{outcome: "exit 137", unparsed: []string{earlierError, loadError}}},
+ 		{name: "ALocalRunListsAnExceptionLine",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 4}, log: []byte(exceptionError + "\n")},
+ 			want:   failedRun{outcome: "exit 4", unparsed: []string{exceptionError}}},
+ 		{name: "AFarmRunThatReadATestListsNone",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 1, Host: "septim", Discovered: 1}, log: log},
+ 			want:   failedRun{outcome: "exit 1", host: "septim"}},
+-		{name: "AFarmRunWithACauseListsTheLastErrorLine",
++		{name: "AFarmRunWithACauseListsItsErrorLines",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 1, Host: "septim"}, log: log, causes: []string{"timed out"}},
+-			want:   failedRun{outcome: "exit 1", host: "septim", causes: []string{"timed out"}, unparsed: []string{loadError}}},
++			want:   failedRun{outcome: "exit 1", host: "septim", causes: []string{"timed out"}, unparsed: []string{earlierError, loadError}}},
+ 		{name: "AFarmRunWithNoErrorLineListsNone",
+ 			result: tierResult{record: gateslot.RunRecord{ExitCode: 137, Host: "septim"}, log: []byte("Killed\n")},
+ 			want:   failedRun{outcome: "exit 137", host: "septim"}},
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index ab990beed..97679e9b7 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -28,7 +28,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+-	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/lymnet/farmcaller"
+ 	"github.com/Knatte18/lymnet/farmcore"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+@@ -437,12 +436,12 @@ func pathOnFarm(root, treeDir, file string) (string, bool) {
+ }
+ 
+ // gateSetEnvNames returns the names of the variables the gate sets for a command itself.
+-// They are those of hubEnv, the hub env module's entries, of ownEnv, the command's own, and the build-server switches.
++// They are those of hubEnv, the hub env module's entries, of ownEnv, the command's own, and the .NET switches.
+ // They are also the `GOFLAGS` a tier's test cache rewrites, the run marker and the prebuilt binary's.
+ func gateSetEnvNames(hubEnv, ownEnv []string) []string {
+ 	names := []string{"GOFLAGS", enclosingGateEnv, gateslot.PrebuiltLymEnv}
+-	for _, switchOff := range proc.BuildServerOffEnv {
+-		names = append(names, switchOff.Name)
++	for _, dotnetSwitch := range dotnetSwitches {
++		names = append(names, dotnetSwitch.Name)
+ 	}
+ 	for _, entry := range slices.Concat(hubEnv, ownEnv) {
+ 		name, _, _ := strings.Cut(entry, "=")
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 1e7063325..37c36c012 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -29,6 +29,9 @@ import (
+ 	"github.com/Knatte18/lymnet/farmwire"
+ )
+ 
++// errOverFrameCap marks a lease request that is too large to send to a farm.
++var errOverFrameCap = errors.New("over the farm's cap")
++
+ // choiceInterval is how often a run that waits for slots weighs the two machines again.
+ const choiceInterval = time.Second
+ 
+@@ -121,6 +124,8 @@ func (g machineGrant) granted() bool {
+ // failed names the peers whose farms already failed the run, each with its cause, and gains the peers that fail it here.
+ // spent holds the run's earlier waits for peers and gains those made here.
+ // A placement with neither slots nor an exit code leaves the run to take slots on this machine, with nothing held.
++// A run whose dependencies cannot be sent gets such a placement,
++// or an exit code when this machine is no candidate for it and its request is within the frame cap.
+ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time.Duration) placement {
+ 	farms := e.peerFarms()
+ 	failedAt := map[string]time.Time{}
+@@ -140,9 +145,9 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 		return placement{cause: cause}
+ 	}
+ 	e.namePassedOver(run, farms, decision)
+-	dependencies, cause := e.farmDependencies(run)
+-	if cause != "" {
+-		return placement{cause: cause}
++	dependencies, err := e.farmDependencies(run)
++	if err != nil {
++		return e.placeUnsendable(run, err)
+ 	}
+ 	records, err := gateslot.ReadRunRecords(e.runLogDir)
+ 	if err != nil {
+@@ -252,6 +257,27 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 	}
+ }
+ 
++// placeUnsendable returns the placement of run, whose dependencies cannot be sent to a farm for err.
++// A cancelled call gets exit code 1.
++// A call with no local candidate gets the exit code of its refusal, unless the request is over the frame cap.
++// Any other call gets err as the cause it runs here.
++func (e *execution) placeUnsendable(run tierRun, err error) placement {
++	switch {
++	case e.ctx.Err() != nil:
++		return placement{code: 1}
++	case !e.noLocalCandidate() || errors.Is(err, errOverFrameCap):
++		return placement{cause: err.Error()}
++	}
++	// A restore's own errors name their way forward.
++	way := ""
++	var unrestored *farmcaller.UnrestoredError
++	if !errors.As(err, &unrestored) && !errors.Is(err, farmcaller.ErrRestoreElsewhere) {
++		way = "; way forward: repair or remove the file the error names, and restore again where it is an assets file"
++	}
++	return placement{code: output.Err(e.out, fmt.Sprintf("gate test: %s cannot run on the farm, and the call never falls back to this machine: %v%s; "+
++		"then re-run the same command", runLabel(run), err, way))}
++}
++
+ // namePassedOver prints one line for each peer of farms that refuses run, as run goes to another host.
+ // A peer of another build is one such.
+ // A peer is named only while decision holds another host that can take the run.
+@@ -688,16 +714,30 @@ func (e *execution) localQueue() (gateslot.LocalQueue, error) {
+ }
+ 
+ // farmDependencies returns the dependencies of the hub's language that the worktree names, which a farm request carries.
+-// It adds those of each other language whose toolchain the farm config names, each naming its language.
+-// A non-empty cause says why the run cannot go to the farm: a file naming the hub language's that cannot be read,
+-// or a request that would not fit in one frame.
++// It first restores the projects of the worktree whose dependencies no file names yet.
++// It adds the dependencies of each other language whose toolchain the farm config names, each naming its language.
++// An error says why the run cannot go to the farm.
++// It holds a *farmcaller.UnrestoredError when the worktree still lacks a restore.
++// It wraps farmcaller.ErrRestoreElsewhere when a restore wrote its result away from its project.
++// It wraps errOverFrameCap when the request naming the dependencies is over the frame cap.
+ // Another language's that cannot be read are left out with a warning.
+-func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, string) {
++func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, error) {
+ 	language := farmLanguage(e.cfg)
+ 	facts := gateslot.FarmFacts(e.cfg.Languages)
+ 	dependencies, err := farmcaller.WorktreeDependencies(facts, language, e.request.root, e.worktreeToolchain)
++	var unrestored *farmcaller.UnrestoredError
++	if errors.As(err, &unrestored) {
++		if restoreErr := e.restoreProjects(run, unrestored.Projects); restoreErr != nil {
++			// Nothing stops such a restore, so the advice to run it again would not help.
++			if errors.Is(restoreErr, farmcaller.ErrRestoreElsewhere) {
++				return nil, restoreErr
++			}
++			return nil, fmt.Errorf("%w, and fix what stops it: %w", unrestored, restoreErr)
++		}
++		dependencies, err = farmcaller.WorktreeDependencies(facts, language, e.request.root, e.worktreeToolchain)
++	}
+ 	if err != nil {
+-		return nil, err.Error()
++		return nil, err
+ 	}
+ 	for _, name := range e.cfg.Farm.Toolchains {
+ 		extra := farmwire.Language(name)
+@@ -723,10 +763,38 @@ func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, string
+ 	}
+ 	// The listener relays the request to the farm as one frame.
+ 	if len(encoded) > farmwire.MaxFrameBytes {
+-		return nil, fmt.Sprintf("the lease request naming the %d dependencies of the worktree takes %d bytes, over the farm's cap of %d bytes",
+-			len(dependencies), len(encoded), farmwire.MaxFrameBytes)
+-	}
+-	return dependencies, ""
++		return nil, fmt.Errorf("the lease request naming the %d dependencies of the worktree takes %d bytes, %w of %d bytes",
++			len(dependencies), len(encoded), errOverFrameCap, farmwire.MaxFrameBytes)
++	}
++	return dependencies, nil
++}
++
++// restoreProjects restores projects, project files of the hub's language, on this machine and says so for run.
++// It is bounded as the gathering of the dependencies the farm lacks is.
++// Once a restore of the call has failed, it returns that failure and restores nothing.
++func (e *execution) restoreProjects(run tierRun, projects []string) error {
++	if e.restoreErr != nil {
++		return e.restoreErr
++	}
++	printLine(e.request.stderr, fmt.Sprintf("gate test: %s first restores the projects whose packages no file names yet: %s",
++		runLabel(run), strings.Join(projects, ", ")))
++	bound := cmp.Or(e.request.farmDependencies, defaultFarmDependencies)
++	ctx, cancel := context.WithTimeout(e.ctx, bound)
++	defer cancel()
++	language, facts := farmLanguage(e.cfg), gateslot.FarmFacts(e.cfg.Languages)
++	source := farmcaller.DependencySource{
++		Language: language, Languages: facts, Program: farmcaller.DependencyProgram(facts, language, e.request.goBinary), Env: e.env,
++	}
++	err := source.RestoreProjects(ctx, projects)
++	// A cancelled call says nothing of the restore.
++	if err == nil || e.ctx.Err() != nil {
++		return err
++	}
++	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
++		err = fmt.Errorf("the restore took longer than %s: %w", bound, err)
++	}
++	e.restoreErr = err
++	return err
+ }
+ 
+ // worktreeToolchain returns this machine's toolchain of the hub's farm language as it resolves in the worktree.
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index 9d66af3cf..c1de3c2d4 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -800,8 +800,12 @@ func TestFarmDependencies(t *testing.T) {
+ 			}
+ 			e := &execution{request: testRequest{root: root}, cfg: gateslot.Config{Scoper: tt.scoper, Languages: langtable.Shipped()}}
+ 
+-			dependencies, cause := e.farmDependencies(tierRun{number: 1})
++			dependencies, err := e.farmDependencies(tierRun{number: 1})
+ 
++			cause := ""
++			if err != nil {
++				cause = err.Error()
++			}
+ 			if len(dependencies) != tt.wantModules || (tt.wantCause == "") != (cause == "") || !strings.Contains(cause, tt.wantCause) {
+ 				t.Errorf("farmDependencies() = %d dependencies, cause %q; want %d dependencies and a cause holding %q",
+ 					len(dependencies), cause, tt.wantModules, tt.wantCause)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 8a0b541eb..17cab4402 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -106,8 +106,11 @@
+ // it prints why only when the call asks for the farm or the worktree resolves no toolchain of the farm language.
+ // A granted run that cannot be sent to any farm, such as one whose request is over the frame cap,
+ // runs here and prints the cause.
++// A .NET run first restores each project that has no lock file and no current restore result.
++// It does so on this machine and in no slot.
++// When the restore fails, a call that waits on peers alone is refused, and any other run goes here and prints the cause.
+ // A .NET run whose global packages folder lacks a package the farm needs is refused.
+-// Any other failure to send a run prints its cause, and the run goes here unless its call never falls back here.
++// Any other failure to send a run prints its cause, and the run goes here unless the call waits on peers alone.
+ // A run the weighing keeps here prints the figures it compared;
+ // a farm-first run records that no peer had free slots.
+ // Each placement is recorded.
+diff --git a/internal/gatecli/farmdotnet_integration_linux_test.go b/internal/gatecli/farmdotnet_integration_linux_test.go
+index 859434b94..4132ebd08 100644
+--- a/internal/gatecli/farmdotnet_integration_linux_test.go
++++ b/internal/gatecli/farmdotnet_integration_linux_test.go
+@@ -223,14 +223,33 @@ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 		if got := len(rig.records(t)); got != recorded {
+ 			t.Errorf("the hub holds %d run records after the refusal; want the %d it held before", got, recorded)
+ 		}
++
++		// With no file naming Library's packages the call restores it, which cannot find the package either.
++		library := filepath.Join(rig.prime, farmDotnetDir, "Library")
++		if err := os.RemoveAll(filepath.Join(library, "obj")); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Remove(filepath.Join(library, "packages.lock.json")); err != nil {
++			t.Fatal(err)
++		}
++
++		out, _ = rig.gate(t, 1, farmHost...)
++
++		for _, want := range []string{"Library.csproj; way forward: run `dotnet restore` in the worktree, and fix what stops it", "error NU"} {
++			if !strings.Contains(out, want) {
++				t.Errorf("gate test of an unrestored project = %s; want it to hold %q", out, want)
++			}
++		}
++		if got := len(rig.records(t)); got != recorded {
++			t.Errorf("the hub holds %d run records after the failed restore; want the %d it held before", got, recorded)
++		}
+ 	})
+ 
+ 	t.Run("TheFarmGetsWhatItLacksOnceAndPassesBothTests", func(t *testing.T) {
+-		// A restore's obj directories name the packages too; without them the lock files alone name what is sent.
+-		for _, project := range []string{"Library", "Library.Tests"} {
+-			if err := os.RemoveAll(filepath.Join(rig.prime, farmDotnetDir, project, "obj")); err != nil {
+-				t.Fatal(err)
+-			}
++		// A restore's obj directory names the packages too; without it the lock file alone names what is sent.
++		// Library has no lock file and at most the result of a failed restore, so the first call restores it.
++		if err := os.RemoveAll(filepath.Join(rig.prime, farmDotnetDir, "Library.Tests", "obj")); err != nil {
++			t.Fatal(err)
+ 		}
+ 
+ 		for run, wantSent := range [][]string{farmDotnetPackages, nil} {
+diff --git a/internal/gatecli/gateenv.go b/internal/gatecli/gateenv.go
+index edd14e71c..72d1054aa 100644
+--- a/internal/gatecli/gateenv.go
++++ b/internal/gatecli/gateenv.go
+@@ -19,22 +19,29 @@ import (
+ // Without the strand name a test driving `lym fabric` never meets a role guard that reads it.
+ // The trace id is new at every run, and it would change the test cache key of every package that reads it.
+ // A variable of hubEnv replaces an inherited one of the same name.
+-// The build-server switches replace a variable of the same name from base or hubEnv.
++// The .NET switches replace a variable of the same name from base or hubEnv.
+ func gateEnv(base []string, hubEnv envconfig.Config) []string {
+ 	env := slices.DeleteFunc(slices.Clone(base), func(entry string) bool {
+ 		return strings.HasPrefix(entry, agentname.StrandNameEnv+"=") || strings.HasPrefix(entry, logger.TraceIDEnv+"=")
+ 	})
+ 	env = append(gateslot.StripPrebuilt(env), hubEnv.Entries()...)
+-	return withBuildServerOff(env)
++	return withDotnetSwitches(env)
+ }
+ 
+-// withBuildServerOff returns env with every build-server switch set to its value,
++// dotnetSwitches are the variables every .NET build and test a gate call starts gets:
++// the build-server switches, and the one that turns off the SDK's background workload update check.
++// That check is the likely cause of an internal CLR error that aborts `dotnet`.
++// The SDK reads its switch as a boolean word and ignores `1`.
++var dotnetSwitches = append(slices.Clone(proc.BuildServerOffEnv),
++	proc.EnvVar{Name: "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE", Value: "true"})
++
++// withDotnetSwitches returns env with every .NET switch set to its value,
+ // replacing any inherited value of the same name.
+-func withBuildServerOff(env []string) []string {
++func withDotnetSwitches(env []string) []string {
+ 	env = slices.DeleteFunc(env, func(entry string) bool {
+-		return slices.ContainsFunc(proc.BuildServerOffEnv, func(v proc.EnvVar) bool { return strings.HasPrefix(entry, v.Name+"=") })
++		return slices.ContainsFunc(dotnetSwitches, func(v proc.EnvVar) bool { return strings.HasPrefix(entry, v.Name+"=") })
+ 	})
+-	for _, v := range proc.BuildServerOffEnv {
++	for _, v := range dotnetSwitches {
+ 		env = append(env, v.Name+"="+v.Value)
+ 	}
+ 	return env
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 300150738..65e415467 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -600,6 +600,8 @@ type execution struct {
+ 	// dependencyOnce guards the one read of why the worktree's dependencies cannot be sent, which dependencyBar keeps.
+ 	dependencyOnce sync.Once
+ 	dependencyBar  string
++	// restoreErr is why a restore of the call's projects failed, nil while none has.
++	restoreErr error
+ 	// throttleWarning guards the one warning of a farm machine's throttle that cannot be read.
+ 	throttleWarning sync.Once
+ }
+diff --git a/internal/gatecli/run_test.go b/internal/gatecli/run_test.go
+index 7b9132dcf..5330c40b8 100644
+--- a/internal/gatecli/run_test.go
++++ b/internal/gatecli/run_test.go
+@@ -294,7 +294,7 @@ func TestGateLoadRefusal_NamesTheStepAndTheWayForward(t *testing.T) {
+ 	}
+ }
+ 
+-func TestGateEnv_DropsTheSessionsIdentityAndLaysTheHubsVariablesBeforeTheBuildServerSwitches(t *testing.T) {
++func TestGateEnv_DropsTheSessionsIdentityAndLaysTheHubsVariablesBeforeTheDotnetSwitches(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -307,6 +307,7 @@ func TestGateEnv_DropsTheSessionsIdentityAndLaysTheHubsVariablesBeforeTheBuildSe
+ 		"BUILD_MARK=inherited",
+ 		"MSBUILDDISABLENODEREUSE=0",
+ 		"DOTNET_CLI_USE_MSBUILD_SERVER=1",
++		"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1",
+ 	}
+ 	got := gateEnv(base, envconfig.Config{Vars: map[string]string{"BUILD_MARK": "from-hub", "MSBUILDDISABLENODEREUSE": "0"}})
+ 
+@@ -317,6 +318,7 @@ func TestGateEnv_DropsTheSessionsIdentityAndLaysTheHubsVariablesBeforeTheBuildSe
+ 		"BUILD_MARK=from-hub",
+ 		"MSBUILDDISABLENODEREUSE=1",
+ 		"DOTNET_CLI_USE_MSBUILD_SERVER=0",
++		"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true",
+ 	}
+ 	if !slices.Equal(got, want) {
+ 		t.Errorf("gateEnv = %q; want %q", got, want)
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 4973eec8c..c2ad5752f 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -129,6 +129,8 @@ languages:
+       # The SDK parses the workload update switch as a boolean word and ignores `1`,
+       # so the background workload update check runs unless it is `true`.
+       # A build node ends with its build, so none outlives a command.
++      # A restore skips NuGet's vulnerability audit, whose source a farm run cannot reach;
++      # MSBuild reads the variable as a property, so a project that sets the property itself still wins.
+       run_settings:
+         - DOTNET_CLI_HOME={home}
+         - NUGET_HTTP_CACHE_PATH={temp}/nuget-http
+@@ -141,6 +143,7 @@ languages:
+         - DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
+         - DOTNET_MULTILEVEL_LOOKUP=0
+         - MSBUILDDISABLENODEREUSE=1
++        - NuGetAudit=false
+       go_flags: []
+       prebuilds: false
+       # The unwinder a runtime built from source links against, and ICU, which the runtime's globalization loads;
+diff --git a/lymnet/farmcaller/dependencies.go b/lymnet/farmcaller/dependencies.go
+index 91b5802cb..bf760d5b3 100644
+--- a/lymnet/farmcaller/dependencies.go
++++ b/lymnet/farmcaller/dependencies.go
+@@ -74,6 +74,7 @@ const globalPackagesPrefix = "global-packages:"
+ // An assets file of a project with no lock file beside it also names the lowest version each package dependency admits.
+ // A restore with no lock file reads that version while it resolves, even when a higher one wins.
+ // It names each package once, ordered by id and version.
++// Projects with neither a lock file nor a current restore result give an *UnrestoredError.
+ // A Python worktree names the registry packages of its uv.lock that an install on the farm reaches.
+ // That install runs on Linux, on this machine's architecture, with the CPython of the worktree's toolchain.
+ // toolchain returns that toolchain, and one with no version names no package.
+@@ -180,6 +181,7 @@ type projectAssets struct {
+ // With no lock file beside its project, it also names the lowest version each package range of its targets admits.
+ // Two names of one package that differ in case only are one package.
+ // A directory it may not read is left out.
++// Projects whose packages no such file names give an *UnrestoredError.
+ func worktreePackages(root string) ([]farmwire.Dependency, error) {
+ 	found := map[[2]string]farmwire.Dependency{}
+ 	add := func(name, version string) {
+@@ -271,11 +273,8 @@ func worktreePackages(root string) ([]farmwire.Dependency, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("farmlisten: read the worktree's NuGet packages: %w", err)
+ 	}
+-	for _, project := range projects {
+-		if !hasCurrentRestore(project) {
+-			return nil, fmt.Errorf("farmlisten: the project %s has no lock file and no restore result as new as itself, "+
+-				"so the packages it needs are unknown; way forward: run `dotnet restore` in the worktree", project)
+-		}
++	if unrestored := slices.DeleteFunc(projects, hasCurrentRestore); len(unrestored) > 0 {
++		return nil, &UnrestoredError{Projects: unrestored}
+ 	}
+ 	packages := slices.SortedFunc(maps.Values(found), func(a, b farmwire.Dependency) int {
+ 		return cmp.Or(cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)),
+@@ -286,6 +285,7 @@ func worktreePackages(root string) ([]farmwire.Dependency, error) {
+ 
+ // hasCurrentRestore reports whether the packages of the .NET project file at project are named:
+ // by a lock file beside it, or by an assets file in its obj directory that is not older than the project file.
++// An assets file that records an error of its restore names them not.
+ func hasCurrentRestore(project string) bool {
+ 	dir := filepath.Dir(project)
+ 	if isRegularFile(filepath.Join(dir, packagesLockName)) {
+@@ -295,8 +295,26 @@ func hasCurrentRestore(project string) bool {
+ 	if err != nil {
+ 		return false
+ 	}
+-	assetsInfo, err := os.Stat(filepath.Join(dir, objDirName, assetsFileName))
+-	return err == nil && !assetsInfo.ModTime().Before(projectInfo.ModTime())
++	assetsFile := filepath.Join(dir, objDirName, assetsFileName)
++	assetsInfo, err := os.Stat(assetsFile)
++	if err != nil || assetsInfo.ModTime().Before(projectInfo.ModTime()) {
++		return false
++	}
++	// A failed restore writes the assets file too, without the packages it could not find.
++	var result struct {
++		Logs []struct {
++			Level string `json:"level"`
++		} `json:"logs"`
++	}
++	if err := readJSON(assetsFile, &result); err != nil {
++		return false
++	}
++	for _, entry := range result.Logs {
++		if entry.Level == "Error" {
++			return false
++		}
++	}
++	return true
+ }
+ 
+ // readJSON decodes the JSON file at file into value.
+diff --git a/lymnet/farmcaller/doc.go b/lymnet/farmcaller/doc.go
+index fdb447cd9..091940354 100644
+--- a/lymnet/farmcaller/doc.go
++++ b/lymnet/farmcaller/doc.go
+@@ -47,6 +47,9 @@
+ // A targeting pack an assets file names for download is among them.
+ // So is the lowest version each package dependency of an assets file admits, if no lock file is beside its project.
+ // A restore with no lock file reads that version while it resolves, even when a higher one wins.
++// UnrestoredError names the projects with no lock file and no current restore result.
++// DependencySource's RestoreProjects restores them.
++// Its ErrRestoreElsewhere marks a restore whose result is not beside its project.
+ // A Python worktree names the registry packages of its uv.lock, of version 1, that an install on the farm reaches.
+ // The install starts from the lock's projects and follows each dependency edge whose marker holds on the farm.
+ // It follows every extra's and development group's edges of a lock's own project.
+diff --git a/lymnet/farmcaller/nugetrestore.go b/lymnet/farmcaller/nugetrestore.go
+new file mode 100644
+index 000000000..8b64a9cf3
+--- /dev/null
++++ b/lymnet/farmcaller/nugetrestore.go
+@@ -0,0 +1,131 @@
++// nugetrestore.go restores the .NET projects of a worktree whose NuGet packages no file names yet.
++
++package farmcaller
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/lymnet/spawn"
++)
++
++// restoreErrorLine matches an output line of a restore that states an error with its code, such as `error NU1101:`.
++var restoreErrorLine = regexp.MustCompile(`\berror\s+[A-Z]+[0-9]+\s*:`)
++
++// ErrRestoreElsewhere marks a restore that succeeds but leaves no restore result beside its project.
++var ErrRestoreElsewhere = errors.New("farmlisten: the restore succeeded but wrote its result elsewhere")
++
++// UnrestoredError says that the packages of some .NET projects of a worktree are unknown.
++// None of them has a lock file or a current restore result.
++type UnrestoredError struct {
++	// Projects are the paths of the project files, never empty.
++	Projects []string
++}
++
++// Error implements error, with the way forward.
++func (e *UnrestoredError) Error() string {
++	return fmt.Sprintf("farmlisten: no lock file and no current restore result names the packages of %s; "+
++		"way forward: run `dotnet restore` in the worktree", strings.Join(e.Projects, ", "))
++}
++
++// RestoreProjects restores the .NET project files at projects, so the worktree names their packages.
++// The restore also fetches the packages this machine lacks.
++// Each project is restored in its own directory, and one that already has a current restore result is left as it is.
++// The source needs only its program and environment.
++func (s DependencySource) RestoreProjects(ctx context.Context, projects []string) error {
++	for _, project := range projects {
++		// The restore of a project also restores the projects it references.
++		if hasCurrentRestore(project) {
++			continue
++		}
++		if err := s.restoreProject(ctx, project); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// restoreProject restores the .NET project file at project, so that a file beside the project names its packages.
++// A project file edited during the restore may still read as not restored.
++func (s DependencySource) restoreProject(ctx context.Context, project string) error {
++	program := s.Program
++	if program == "" {
++		program = string(s.Language)
++	}
++	before, err := os.Stat(project)
++	if err != nil {
++		return fmt.Errorf("farmlisten: read the project to restore: %w", err)
++	}
++	var printed bytes.Buffer
++	cmd := spawn.Command(ctx, program, "restore", project)
++	cmd.Dir, cmd.Env, cmd.WaitDelay = filepath.Dir(project), s.Env, toolchainWaitDelay
++	cmd.Stdout, cmd.Stderr = &printed, &printed
++	err = spawn.Run(cmd, "toolchain program "+program+" restore "+project)
++	if err != nil && !errors.Is(err, exec.ErrWaitDelay) {
++		return fmt.Errorf("farmlisten: run `dotnet restore %s`: %w: %s", project, err, restoreFailure(printed.String()))
++	}
++	// A lock file beside the project names the packages, wherever the restore wrote its result.
++	if isRegularFile(filepath.Join(filepath.Dir(project), packagesLockName)) {
++		return nil
++	}
++	// An assets file left beside the project by an earlier restore does not show where this one wrote.
++	s.Dir = filepath.Dir(project)
++	written, err := s.run(ctx, "msbuild", project, "-getProperty:ProjectAssetsFile")
++	if err != nil {
++		return err
++	}
++	assetsFile := filepath.Join(s.Dir, objDirName, assetsFileName)
++	if written = filepath.Clean(strings.TrimSpace(written)); written != assetsFile {
++		return fmt.Errorf("%w: `dotnet restore %s` writes %s, not %s; "+
++			"way forward: set RestorePackagesWithLockFile to true for the project and restore, so a %s stands beside it, "+
++			"or keep the project's %s directory beside it", ErrRestoreElsewhere, project, written, assetsFile, packagesLockName, objDirName)
++	}
++	if err := stampRestoreResult(assetsFile, project, before); err != nil {
++		return fmt.Errorf("farmlisten: stamp the restore result of %s: %w", project, err)
++	}
++	return nil
++}
++
++// stampRestoreResult sets the time of assetsFile, the restore result of project, so that it tells whether it is current.
++// before is the project file as it was when its restore started.
++// A project file edited since then reads as not restored, and any other as restored.
++func stampRestoreResult(assetsFile, project string, before fs.FileInfo) error {
++	assets, err := os.Stat(assetsFile)
++	if err != nil {
++		return err
++	}
++	after, err := os.Stat(project)
++	if err != nil {
++		return err
++	}
++	// NuGet leaves the assets file untouched when the restore changes nothing in it,
++	// so a project file that is only newer would still read as not restored.
++	if after.ModTime().Equal(before.ModTime()) && !assets.ModTime().Before(before.ModTime()) {
++		return nil
++	}
++	return os.Chtimes(assetsFile, before.ModTime(), before.ModTime())
++}
++
++// restoreFailure returns the distinct error lines of printed, the output of a failed restore, on one line.
++// It returns the whole output, trimmed, when no line of it states an error.
++func restoreFailure(printed string) string {
++	var stated []string
++	for line := range strings.Lines(printed) {
++		if text := strings.TrimSpace(line); restoreErrorLine.MatchString(text) && !slices.Contains(stated, text) {
++			stated = append(stated, text)
++		}
++	}
++	if len(stated) == 0 {
++		return strings.TrimSpace(printed)
++	}
++	return strings.Join(stated, "; ")
++}
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index 2fbb79b16..e4e8fcd74 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -552,6 +552,7 @@
+ // They put the CLI's home in the run's HOME and name the global packages folder as NUGET_PACKAGES.
+ // They keep NuGet's other caches in the run's temp directory.
+ // They also turn off telemetry, first-run notices, the developer certificate, workload notices and build node reuse.
++// They turn off NuGet's vulnerability audit too.
+ // A .NET runtime that crashes writes a crash report of its threads' stacks in the run's temp directory, and no dump.
+ // A .NET restore so takes its packages from the global packages folder alone, since the run reaches no feed.
+ // A Python run's settings make uv offline, with the run's interpreter and its cache in the run's temp directory.
+diff --git a/lymnet/farmserve/language_test.go b/lymnet/farmserve/language_test.go
+index cb2db8e9c..5eb99e0da 100644
+--- a/lymnet/farmserve/language_test.go
++++ b/lymnet/farmserve/language_test.go
+@@ -190,7 +190,7 @@ func TestRunSettings(t *testing.T) {
+ 					"NUGET_PACKAGES=" + filepath.Join(root, "nugetpackages"),
+ 					"DOTNET_DbgEnableMiniDump=1", "DOTNET_EnableCrashReportOnly=1",
+ 					"DOTNET_DbgMiniDumpName=" + filepath.Join(temp, "dotnet-crash-%p"),
+-					"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true",
++					"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true", "NuGetAudit=false",
+ 				}
+ 			}, nil},
+ 		{"DotnetRootIsTheDirectoryOfAProgramThatIsNoLink", "dotnet", false,
+diff --git a/lymnet/testkit/netkit/languages.go b/lymnet/testkit/netkit/languages.go
+index 82c4644aa..0662cea30 100644
+--- a/lymnet/testkit/netkit/languages.go
++++ b/lymnet/testkit/netkit/languages.go
+@@ -55,6 +55,7 @@ func ShippedFarmLanguages() farmlang.Table {
+ 				"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true",
+ 				"DOTNET_MULTILEVEL_LOOKUP=0",
+ 				"MSBUILDDISABLENODEREUSE=1",
++				"NuGetAudit=false",
+ 			},
+ 			GoFlags:        []string{},
+ 			SystemPackages: []string{"libunwind8", "libicu-dev"},
