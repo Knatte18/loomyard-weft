@@ -2,6 +2,8 @@
 
 `cherny-workflow-study-decisions` · Note · feature, claude, orch
 
+Depends on: [`cherny-workflow-study`](design-cherny-workflow-study.md)
+
 The report is `docs/research/cherny-workflow-study.md`.
 The user note `cherny-workflow-followup` is the walk through it with the operator; this note lists what needs a yes or no.
 
