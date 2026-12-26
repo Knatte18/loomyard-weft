@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto whenever the operator is away, day or night
 
-Rendered 2026-12-26 13:48 UTC; every age below is as of then.
+Rendered 2026-12-26 13:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`unattended-nights`](design-unattended-nights.md) · Age 9d · Lane `fast` · Owner `neve`
@@ -40,19 +40,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Gate halts: wait out a farm with no verdict, and give a budget halt a whole, single reason**<br>• A run halts for a human when the farm can give no verdict, instead of waiting for the farm and re-running the gate | [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md) | darn · solid | T1 |  |  | 21m<br>16m | gate, loom, darn, farm |
+| T2 | **Gate halts: wait out a farm with no verdict, and give a budget halt a whole, single reason**<br>• A run halts for a human when the farm can give no verdict, instead of waiting for the farm and re-running the gate | [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md) | darn · solid | T1 |  |  | 22m<br>17m | gate, loom, darn, farm |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict**<br>• The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says | [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md) | darn · solid | T1<br>T2 |  |  | 21m<br>16m | gate, farm, stencil |
+| T4 | **Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict**<br>• The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says | [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md) | darn · solid | T1<br>T2 |  |  | 22m<br>17m | gate, farm, stencil |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) | darn · solid | T1<br>T2<br>T4 |  |  | 21m<br>15m | gate |
+| T8 | **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) | darn · solid | T1<br>T2<br>T4 |  |  | 21m<br>16m | gate |
 
 ## Draft (1)
 
