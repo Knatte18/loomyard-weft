@@ -66,9 +66,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour",
-      "body": "## Aim\n\nNeve and Septim run full auto whenever the operator is away, and a fault in the farm, the network or an agent costs no run and no wait for the operator.\n\n## Operator decision (2026-12-25)\n\nThe next days have much spare capacity, and hardening goes first:\n\n1. the farm and gate faults, and the stops that name no cause, among the GitHub issues 538 to 554 are fixed;\n2. `run-fault-trial` then breaks runs on purpose in a sandbox hub, and what does not recover by itself becomes new tasks here.\n\n`septim-six-gates` measures whether the farm can take more runs at once.\n",
+      "body": "## Aim\n\nNeve and Septim run full auto whenever the operator is away, and a fault in the farm, the network or an agent costs no run and no wait for the operator.\n\n## Operator decision (2026-12-25)\n\nThe next days have much spare capacity, and hardening goes first:\n\n1. the farm and gate faults, and the stops that name no cause, among the GitHub issues 538 to 554 are fixed;\n2. `run-fault-trial` then breaks runs on purpose in a sandbox hub, and what does not recover by itself becomes new tasks here.\n\n`septim-six-gates` measures whether the farm can take more runs at once.\n\n## Operator decision (2026-12-26)\n\nThe project ends with a real night without the operator, once the fixes, `run-fault-trial` and `septim-six-gates` are done.\nAfterwards the orch goes through what stopped, what was settled and what waited, and each failure becomes a task here.\nThe project is finished when such a night costs no run and leaves nothing waiting on the operator that lym could have settled.\n",
       "created": "2026-12-17T09:56:29Z",
-      "revised": "2026-12-25T17:51:29Z",
+      "revised": "2026-12-26T09:35:59Z",
       "run_settings": {
         "beam": {
           "land_notice": "on"
