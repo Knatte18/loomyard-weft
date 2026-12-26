@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:34:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:35:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 wake-notice-flood
+
+- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## farm-gate-unrestored-local
 
