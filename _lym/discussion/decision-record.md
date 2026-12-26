@@ -38,4 +38,16 @@ A project with no goal works as today.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - changed-check-not-recorded-in-project-record (class scope, severity MEDIUM, open in rounds 1)
+  - done-project-lifts-reached-budget (class design, severity MEDIUM, open in rounds 1)
+  - goal-section-cut-at-fenced-heading-line (class design, severity MEDIUM, open in rounds 1)
+  - last-run-retry-refused-by-own-count (class design, severity MEDIUM, open in rounds 1)
+  - nested-goal-escapes-outer-budget (class design, severity MEDIUM, open in rounds 1)
+  - replay-merges-approval-over-unseen-goal (class design, severity MEDIUM, open in rounds 1)
+  - triage-prompt-forbids-feature-release (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
