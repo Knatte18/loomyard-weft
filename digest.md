@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:43:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:43:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## wake-notice-flood
+
+- 12-26 12:43 run-start by ly:DOBBY: started the run's first pass
+- 12-26 12:08 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because both change internal/dobbyengine; the gate fallback goes first, as the operator asked for it
+- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool
+- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
+- 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
+- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## septim-six-gates
 
@@ -96,14 +105,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
 - 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
 - 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## T2 wake-notice-flood
-
-- 12-26 12:08 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because both change internal/dobbyengine; the gate fallback goes first, as the operator asked for it
-- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool
-- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
-- 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
-- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## T7 landing-gate-fallback
 
