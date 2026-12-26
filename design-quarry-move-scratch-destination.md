@@ -1,6 +1,6 @@
 # quarry move refuses a destination under .scratch
 
-`quarry-move-scratch-destination` · Task · bug, quarry · running · Drift-Await
+`quarry-move-scratch-destination` · Task · bug, quarry · running · Drift-Expect
 
 Imported from [issue #559](https://github.com/Knatte18/loomyard/issues/559).
 
