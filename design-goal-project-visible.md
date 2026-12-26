@@ -1,6 +1,6 @@
 # Mark a goal project clearly and show its goal and progress
 
-`goal-project-visible` · Task · enhancement, board, report
+`goal-project-visible` · Task · enhancement, board, report · starting · Worktree-Create
 
 Operator decision (2026-12-26): a project driven by a goal is marked clearly as one, and what its goal is shows just as clearly.
 
