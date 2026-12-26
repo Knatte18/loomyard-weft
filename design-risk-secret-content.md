@@ -1,6 +1,6 @@
 # Refuse a push whose content holds a secret
 
-`risk-secret-content` · Task · enhancement, fabric · starting · Open-IDE
+`risk-secret-content` · Task · enhancement, fabric · running · Preflight
 
 Depends on: [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md)
 
