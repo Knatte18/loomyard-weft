@@ -9045,3 +9045,4 @@
 {"time":"2026-12-26T12:11:47.828726979Z","id":"2857a9fb6084f62b","machine":"neve","actor":"ly:DOBBY","slug":"bisect-test-fixer-fake","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-26T12:11:50.140597659Z","id":"8d686efdfe8dc49b","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"dropped ly:septim-six-gates:darn's reply #11784","why":"its forward has no entry in the relay record","class":"lym-settle"}
 {"time":"2026-12-26T12:11:51.721741075Z","id":"72ac73f802e33ff4","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-26T12:11:51.8982749Z","id":"fb0b2940974ae48a","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
