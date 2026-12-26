@@ -1,6 +1,6 @@
 # Read every language of a hub outside the gate
 
-`hub-languages-around-gate` · Task · feature, config, lenses, process · running · Drift-Recheck
+`hub-languages-around-gate` · Task · feature, config, lenses, process · running · Describe
 
 Read `docs/research/hub-several-languages.md` first: tasks 6 and 9 of its list are this task, without the Go extras of `internal/gatecli`, which `gate-scope-per-language` holds.
 These places read the language of `gate.scoper` alone today. Let each read every language of the hub:
