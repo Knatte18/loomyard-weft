@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:03:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:03:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 farm-run-tier-language
@@ -829,6 +829,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 15:03 board-write by operator: changed T8 run-one-named-tier3-test: depends_on; removed T4 gate-fixer-commit-unannounced; removed T1 chore-note-type
 - 12-26 14:43 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 14:43 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 14:43 board-write by operator: changed T4 gate-fixer-commit-unannounced: depends_on; changed T8 run-one-named-tier3-test: depends_on; removed T2 farm-no-verdict-wait
