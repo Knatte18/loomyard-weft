@@ -1,6 +1,6 @@
 # Test-first per language, and add a language to a hub
 
-`second-language-setup` · Task · feature, gate, config, docs · running · Drift-Expect
+`second-language-setup` · Task · feature, gate, config, docs · running · Darn-Write
 
 Depends on: [`gate-scope-per-language`](design-gate-scope-per-language.md)
 
