@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:07:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:08:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 goal-driven-research-decisions
+
+- 12-26 09:08 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because The operator settled the names, the dossier and the interview additions on 2026-12-26; the open points are closed and the tasks are proposed
+- 12-26 09:00 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because The operator likes the profile name feasibility; the note type name and the line to research are proposed
+- 12-26 08:57 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because The operator decided on 2026-12-26 that the study is stored as its own note type, and suggested a darn profile of its own
+- 12-26 08:54 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator settled the order of research and interview, and said ok to the five proposals, in chat on 2026-12-26
+- 12-26 08:48 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator said on 2026-12-26 that a dedicated research agent is more thorough than the research of a Discussion, and that the interactive Discussion should serve as the interview
+- 12-26 08:45 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator decided in chat on 2026-12-26 that the judge files notes, not tasks
+- 12-26 08:43 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, brief, because the operator answered the study questions in chat on 2026-12-26
 
 ## research-raw-data-cleanup
 
@@ -9,15 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:07 board-write by ly:triage: changed T1 research-raw-data-cleanup: released, status draft → none, because triage release of the darn task made from note research-raw-data-cleanup: no feature label, no operator hold
 - 12-26 09:07 board-write by ly:triage: changed T1 research-raw-data-cleanup: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note research-raw-data-cleanup: an enhancement note becomes a darn task; profile solid because it deletes many files and changes exception lists and a stencil
 - 12-26 09:06 board-write by ly:orch: created E2 research-raw-data-cleanup (note), because The operator asked for an E note on 2026-12-26 after finding the old audit tables in a search
-
-## F3 goal-driven-research-decisions
-
-- 12-26 09:00 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because The operator likes the profile name feasibility; the note type name and the line to research are proposed
-- 12-26 08:57 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because The operator decided on 2026-12-26 that the study is stored as its own note type, and suggested a darn profile of its own
-- 12-26 08:54 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator settled the order of research and interview, and said ok to the five proposals, in chat on 2026-12-26
-- 12-26 08:48 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator said on 2026-12-26 that a dedicated research agent is more thorough than the research of a Discussion, and that the interactive Discussion should serve as the interview
-- 12-26 08:45 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator decided in chat on 2026-12-26 that the judge files notes, not tasks
-- 12-26 08:43 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, brief, because the operator answered the study questions in chat on 2026-12-26
 
 ## dotnet-all-targets-one-project
 
