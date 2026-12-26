@@ -1,6 +1,6 @@
 # Give a killed fixture process its own bound to disappear
 
-`fixture-kill-wait-flake` · Task · bug, loom, testkit · running · Code-Burler-Fix
+`fixture-kill-wait-flake` · Task · bug, loom, testkit · running · Code-Bouncer
 
 ## What was seen
 
