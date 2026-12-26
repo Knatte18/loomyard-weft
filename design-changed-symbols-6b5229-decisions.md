@@ -1,6 +1,6 @@
 # Decide whether to drop the changed-symbol list for review prompts
 
-`changed-symbols-6b5229-decisions` · Note · feature, burler, quarry
+`changed-symbols-6b5229-decisions` · Note · feature, burler, quarry · done
 
 Report: `docs/research/changed-symbols-review-check.md`
 
