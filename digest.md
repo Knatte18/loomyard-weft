@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:32:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:32:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 tackler-detached-chain-head
+## tackler-detached-chain-head
 
+- 12-26 13:32 run-start by ly:DOBBY: started the run's first pass
 - 12-26 13:32 board-write by ly:orch: changed T5 tackler-detached-chain-head: released, status draft → none, because Triage 11844: waits are set, no operator hold in the body
 - 12-26 13:31 board-write by ly:orch: changed T5 tackler-detached-chain-head: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
 - 12-26 13:30 board-write by ly:triage: changed T5 tackler-detached-chain-head: body, handle B6 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note tackler-detached-chain-head, a bug, is a darn task of its own; 54a7eba4d fixed only the rewrite part
