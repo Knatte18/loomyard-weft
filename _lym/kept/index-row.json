@@ -1,0 +1,16 @@
+{
+  "slug": "batch-gate-lock-file-halt",
+  "handle": "T1",
+  "title": "A landing gate that rewrites packages.lock.json halts the run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "54a7eba4d7250271936254443df8c9f10a3235ef",
+  "landing_time": "2026-12-26T08:39:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
