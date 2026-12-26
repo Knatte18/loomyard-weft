@@ -461,24 +461,36 @@
     },
     {
       "id": 3413,
-      "handle": "B3",
+      "handle": "T4",
       "slug": "gate-fixer-commit-unannounced",
-      "title": "gate test's cold fixer commits on the caller's branch unannounced",
-      "kind": "note",
+      "title": "Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict",
+      "kind": "task",
       "labels": [
         "bug",
+        "enhancement",
         "gate",
+        "farm",
         "stencil"
       ],
       "issues": [
-        557
+        557,
+        564,
+        565
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/gatecli",
+        "internal/gateslot",
+        "contracts/stencils"
+      ],
       "isolated": false,
       "brief": "The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says",
-      "body": "Imported from [issue #557](https://github.com/Knatte18/loomyard/issues/557).\n\n`lym gate test --gate card` answered with a cold fixer's reply, and the fixer had committed on the calling agent's branch.\n\nFrom two agents of one run:\n\n\u003e the branch then held commits this session had not made [...] Neither the spawn prompt nor the gate's help I read says that the gate commits, so the section first read as text to distrust.\n\n\u003e `lym gate test --gate card` answered with a fixer's reply: the fixer had committed [...] not the card's subject with ` (fix)`.\n\nThis is abnormal because a test verb changes the branch without the caller having been told it may, so the caller can take the \"Cold fixer reply\" section for untrustworthy text.\nThe fixer's commit subject was also not the card's subject with ` (fix)`, which the agent expected.\n\nWhat to do:\n\n- State in the spawn prompt and in the gate's help that the gate may run a fixer that commits.\n- Make the fixer's commit subject follow the card's subject with ` (fix)`, or document the subject it uses.\n\nProvenance: peer-join-and-roles/weaver-05-role-decides-runs-a1.md, peer-join-and-roles/weaver-07-peers-learned-a1.md\n",
+      "body": "Three faults of `lym gate test`, each checked against `main` at `744b87345`.\nImported from issues [#557](https://github.com/Knatte18/loomyard/issues/557), [#564](https://github.com/Knatte18/loomyard/issues/564) and [#565](https://github.com/Knatte18/loomyard/issues/565).\n\n## The cold fixer commits unannounced (#557)\n\n`lym gate test --gate card` answered with a cold fixer's reply, and the fixer had committed on the calling agent's branch.\nNeither the spawn prompt nor the gate's help says that the gate may run a fixer that commits, so the agent read the \"Cold fixer reply\" section as text to distrust.\nThe agent also expected the fixer's subject to be the card's subject with ` (fix)`; `gatefix-fragment-commit-subject.md` says `fix: \u003csummary\u003e`.\n\nTo do:\n\n- State in the gate's help and in the spawn prompt that the gate may run a fixer that commits.\n- Document the fixer's commit subject where the caller reads it, or make it follow the card's subject with ` (fix)`.\n\n## No verb reports a gate call's send figures (#564)\n\nA run asked to report each gate call's send time and packages sent could not: the figures stand only in the run records, which a run may not read.\n`gateslot`'s run record holds `transfer_seconds` and `sent_dependencies`, and `internal/gatecli/report.go` reports neither.\n\nTo do: report both per tier run, through `lym gate report` or the gate's own output.\n\n## A `go vet` crash on a farm machine fails the call (#565)\n\n`go vet` crashed with `fatal error: fault`, a SIGSEGV in `go/types.(*PkgName).Pkg`, while checking a package the change did not touch; the next run passed.\n`toolchainCrash` in `internal/gatecli/farmattempt.go` matches only compiler, linker and assembler frames.\n\nTo do: recognise a crash of the vet tool, so that it is re-run once and reported with the machine's name, as a compiler crash is.\nA test binary's own fault in `go/types` must still fail.\n",
+      "status": "draft",
       "created": "2026-12-26T13:26:58Z",
-      "revised": "2026-12-26T13:26:58Z"
+      "revised": "2026-12-26T13:30:53Z",
+      "profile": "solid"
     },
     {
       "id": 3414,
@@ -582,48 +594,6 @@
       "body": "Imported from [issue #563](https://github.com/Knatte18/loomyard/issues/563).\n\nA run whose task was a trial in the sandbox hub needed a throwaway worktree there.\n`lym fabric add` refuses a task session in the sandbox hub, and so does `lym fabric remove`.\nThe note says:\n\n\u003e The trial waited for the orch to make the worktree.\n\nThe task's board entry expected the writer to make the worktree itself, so the refusal was found only at run time and the run stalled on its parent.\n\nWhat to do: either let a task session add and remove a throwaway worktree in a sandbox hub,\nor state the limit where a board entry is written, so that an entry does not ask a run for it.\n\nProvenance: csharp-farm-trial/Darn-Write.md\n",
       "created": "2026-12-26T13:27:22Z",
       "revised": "2026-12-26T13:27:22Z"
-    },
-    {
-      "id": 3420,
-      "handle": "E7",
-      "slug": "report-gate-send-figures",
-      "title": "No verb reports a gate call's send time or packages sent",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm"
-      ],
-      "issues": [
-        564
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "No verb reports the send time and packages sent of a gate call",
-      "body": "Imported from [issue #564](https://github.com/Knatte18/loomyard/issues/564).\n\nA run was asked to report, for each gate call, the time spent sending and the number of packages sent.\nThe note says:\n\n\u003e They stand only in the gate's run records, which a run may not read, and no verb reports them, so the report lacks both.\n\nA run that measures the farm cannot get these figures through any permitted path.\n\nWhat to do: have a lym verb, or the gate's own output, report the send time and the packages sent of each gate call.\n\nProvenance: csharp-farm-trial/Darn-Write.md\n",
-      "created": "2026-12-26T13:27:26Z",
-      "revised": "2026-12-26T13:27:26Z"
-    },
-    {
-      "id": 3421,
-      "handle": "B8",
-      "slug": "vet-toolchain-crash-unseen",
-      "title": "A Go toolchain crash on a farm machine fails the gate call",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "farm"
-      ],
-      "issues": [
-        565
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A go vet crash in go/types on a farm machine failed the call; the toolchain-crash check matches only compiler, linker and assembler frames",
-      "body": "Imported from [issue #565](https://github.com/Knatte18/loomyard/issues/565).\n\nA gate call failed because `go vet` itself crashed on a farm machine while compiling `internal/ideengine`, a package the change under test did not touch.\nThe note quotes `fatal error: fault`, a SIGSEGV in `go/types.(*PkgName).Pkg`.\nThe same call passed on the next run.\n\nA toolchain or machine crash says nothing about the change, yet it failed the call, and the agent had to diagnose it and run the gate again.\n\nWhat to do: have the gate recognise a crash of the Go toolchain, re-run that step once, and report the crash with the machine's name,\nso that repeated crashes on one machine show up as a machine fault.\n\nProvenance: wake-notice-flood/burler-code-r1.md\n",
-      "created": "2026-12-26T13:27:31Z",
-      "revised": "2026-12-26T13:27:31Z"
     }
   ],
   "prime_owner": "neve",
