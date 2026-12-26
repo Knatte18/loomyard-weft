@@ -1,6 +1,6 @@
 # Refuse an issue edited after the operator vetted it
 
-`risk-edit-after-vetting` · Task · enhancement, board
+`risk-edit-after-vetting` · Task · enhancement, board · starting · Worktree-Create
 
 Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md), [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md)
 
