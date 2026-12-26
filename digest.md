@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:54:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:54:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U4 septim-gaming-mode-setup
+
+- 12-26 15:54 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, brief, title, because farm-window-levels landed as 1c01750a9d4c: the farm window now sets a remembered thread count, 24 as the operator settled on 2026-12-26
+- 12-26 14:45 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because operator 2026-12-26: this game runs fine beside the farm
+- 12-25 19:28 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because The landed wsl-lan-announce lists hand checks no note asked for; board tidy 20261225T192651Z
+- 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
+- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
 
 ## farm-window-levels
 
@@ -94,13 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:07 board-write by ly:orch: changed F2 sandbox-repos-merge: body, because The question of several languages is its own note now
 - 12-25 20:07 board-write by ly:orch: changed F2 sandbox-repos-merge: depends_on, because One sandbox hub for several languages needs a hub that supports them; agreed by the operator on 2026-12-25
 - 12-25 19:59 board-write by ly:orch: created F2 sandbox-repos-merge (note), because The operator asked for the note and for it to be parked
-
-## U4 septim-gaming-mode-setup
-
-- 12-26 14:45 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because operator 2026-12-26: this game runs fine beside the farm
-- 12-25 19:28 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because The landed wsl-lan-announce lists hand checks no note asked for; board tidy 20261225T192651Z
-- 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
-- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
 
 ## run-one-named-tier3-test
 
