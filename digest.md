@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-no-verdict-wait
 
+- 12-26 14:25 landing by ly:DOBBY: farm-no-verdict-wait: landed as 78580f59559f
 - 12-26 13:58 run-start by ly:DOBBY: started the run's first pass
 - 12-26 13:32 board-write by ly:orch: changed T2 farm-no-verdict-wait: released, status draft → none, because Triage 11844: waits are set, no operator hold in the body
 - 12-26 13:31 board-write by ly:orch: changed T2 farm-no-verdict-wait: depends_on, because Both change internal/gatecli
