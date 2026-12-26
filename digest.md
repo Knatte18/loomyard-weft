@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:47:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:47:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 ask-state-outlives-dialog
-
-- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
 
 ## snake-goal-trial
 
+- 12-26 16:47 settle by ly:RELAY: relayed ly:orch's answer to question #11954 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
 - 12-26 16:47 settle by ly:RELAY: handed question #11956 on to ly:orch, because the answerer escalated: The message is a status report that ends by waiting for a reply when the goal is reached, a limit stops the project, or it stands still. The records give that reply to the orch: the decision record's "Who runs it" says "While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll." It depends on the live state of the lyt project, which is outside this run's records (a view across runs), and an answer now would not reach the asker at that later time. So the orch needs to tell ly:snake-goal-trial:darn when to go on. The reported fault (a PermissionRequest ask signal that nothing releases when the call ends) is for information; the record says each fault goes on this hub's board as a note in the project goal-driven-projects, and darn says it is listed.
 - 12-26 16:47 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -53,6 +50,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
+## B1 ask-state-outlives-dialog
+
+- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
 
 ## risk-unmarked-outside-text
 
