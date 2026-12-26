@@ -1,6 +1,6 @@
 # Give a killed fixture process its own bound to disappear
 
-`fixture-kill-wait-flake` · Task · bug, loom, testkit · running · Drift-Await
+`fixture-kill-wait-flake` · Task · bug, loom, testkit · running · Drift-Expect
 
 ## What was seen
 
