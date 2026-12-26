@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:43:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:45:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U4 septim-gaming-mode-setup
+
+- 12-26 14:45 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because operator 2026-12-26: this game runs fine beside the farm
+- 12-25 19:28 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because The landed wsl-lan-announce lists hand checks no note asked for; board tidy 20261225T192651Z
+- 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
+- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
 
 ## run-one-named-tier3-test
 
@@ -671,12 +678,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:54 run-start by ly:DOBBY: started the run's first pass
 - 12-25 19:54 board-write by ly:orch: changed T7 csharp-farm-trial: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
 - 12-25 19:54 board-write by ly:orch: created T7 csharp-farm-trial (task), because The operator asked for C# to be tested on the farm, preferably with NuGet packages (2026-12-25)
-
-## U4 septim-gaming-mode-setup
-
-- 12-25 19:28 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because The landed wsl-lan-announce lists hand checks no note asked for; board tidy 20261225T192651Z
-- 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
-- 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
 
 ## F2 csharp-run-trial-decisions
 
