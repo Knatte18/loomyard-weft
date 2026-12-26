@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:54:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:58:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
 
+- 12-26 15:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 15:54 knock-off by ly:DOBBY: knock-off snake-goal-trial question-11871: the question #11871 from ly:snake-goal-trial:darn is unanswered for 31 minutes; nothing settled it since its chase fell due at 2026-12-26T15:33:37Z; way forward: reply here with how to settle it
 - 12-26 15:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 15:23 settle by ly:RELAY: handed question #11871 on to ly:orch, because the answerer escalated: The message waits for the operator to hold the goal interview and approve the goal in its pane, a step only the operator can take from their own terminal (board entry snake-goal-trial, 'What to run' item 5: 'The interview is held by the agent in `lyt`, with the operator in that agent's pane' and 'Never answer for the operator, and never type into that pane'). The records hold no approval, and whether it has happened is state of another hub, so the orch has to see it through and tell darn when to go on.
