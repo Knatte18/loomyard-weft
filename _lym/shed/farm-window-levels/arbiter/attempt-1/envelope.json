@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated on one decision finding, F3: whether a thread count picked while a listed program runs also lifts gaming mode's slot limit.\nThe added decision on gaming mode lets \"a count picked in the window\" win until the program ends and says nothing of the slots, so the record leaves the reach open.\nI ruled the narrower reading: the pick stands in place of gaming mode's CPUs only, and its slot limit stays while the program runs.\nThe operator sets that limit for the time a listed program runs, and as the code stands a pick of fewer threads during a game gives the farm its whole slot pool, against the entry's goal of choosing how hard the farm is held back.\nThe ruling leaves the fixer a small change, so I continued with F3 in scope; round 1 is below the hard cap, has no open BLOCKING finding and names no refusal.\nThe next round also gives the fixes to F1 and F2, both MEDIUM, their first fresh review.\nI made no edit and no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-window-levels --in-scope F3 --why \"Ruling on F3: a thread count picked while a listed program runs stands in place of gaming mode's CPUs only; gaming mode's slot limit stays until the program ends. The record lets the picked count win and names no slots, and a pick that holds the farm back further must not give it more run slots.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-window-levels/_lym/shed/farm-window-levels/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-window-levels/_lym/shed/farm-window-levels/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-window-levels --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Keep gaming mode's slot limit while the listed program runs, also after a thread count was picked: the pick overrides gaming mode's CPUs only. Take the finding's second choice: `policyOf` in `lymnet/peerengine/policy.go` sets `policy.Gaming.Slots` whatever `Overridden` says, the `--threads 0` row with `game.exe` running in `internal/peercli/cli_test.go` wants a pool of 1, and every text that says a pick lifts the slot limit or that gaming mode then changes nothing is corrected, in `docs/gate-farm.md`, `lymnet/farmserve/doc.go`, the comment of `GamingState.Overridden`, `gamingLine` and its doc, and the description of `overridden` in `internal/peercli/doc.go` and the verb's help in `internal/peercli/cli.go`."
+    }
+  ]
+}
