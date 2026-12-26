@@ -1,0 +1,512 @@
+diff --git a/internal/creelengine/deliver_test.go b/internal/creelengine/deliver_test.go
+index 8aaccefdb..c6a0e2568 100644
+--- a/internal/creelengine/deliver_test.go
++++ b/internal/creelengine/deliver_test.go
+@@ -1221,6 +1221,12 @@ func TestScheduler_Injects(t *testing.T) {
+ 			holdAfterAReminderProbeReadTheDraft(t, e)
+ 			e.tickPastTheStallFreshness(t)
+ 			before := len(e.probeWaits(0))
++			// InjectWait wakes the worker before it returns, and the probe's own reading reaches the waiter too.
++			// The pane read therefore waits until the test has looked for a seeded note.
++			looked := make(chan struct{})
++			release := sync.OnceFunc(func() { close(looked) })
++			t.Cleanup(release)
++			e.del.SetIdleHook(func(string) { <-looked })
+ 			_, waiter, err := e.store.InjectWait(program(batten), alpha, "/clear", 0, false)
+ 			if err != nil {
+ 				t.Fatalf("InjectWait: %v", err)
+@@ -1230,6 +1236,7 @@ func TestScheduler_Injects(t *testing.T) {
+ 				t.Fatalf("seeded with %+v; want no note for a stall no probe read within 16 s", note)
+ 			default:
+ 			}
++			release()
+ 			e.probeWaits(before + 1)
+ 			// told drains what the last probe told the waiter:
+ 			// nothing for an empty want, else exactly that stall as it began at the probe.
+diff --git a/internal/fabricengine/recordsgit.go b/internal/fabricengine/recordsgit.go
+index 7760f63b9..5a57b9bcc 100644
+--- a/internal/fabricengine/recordsgit.go
++++ b/internal/fabricengine/recordsgit.go
+@@ -47,7 +47,7 @@ func ensureWeftLockDirAt(weft *gitrepo.Repo, weftPath string) (string, error) {
+ // HoldRecordsWriteLock takes the combined records write lock of the records worktree at recordsWorktreePath exclusively.
+ // Holding it keeps a records commit from running.
+ // It waits at most wait; when that runs out, it returns a nil release and held false.
+-// A wait of zero reports held false without trying.
++// A zero wait makes one try.
+ func HoldRecordsWriteLock(recordsWorktreePath string, wait time.Duration) (release func() error, held bool, err error) {
+ 	lockDir, err := ensureWeftLockDirAt(newSnapshotReader("", nil).repo(recordsWorktreePath), recordsWorktreePath)
+ 	if err != nil {
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index 459e60b4b..a4a3c2919 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -119,7 +119,11 @@ func (e *execution) attemptBuild(run tierRun, env []string, preface []byte) (bui
+ 	timeout := time.Duration(step.TimeoutMin) * e.request.timeoutUnit
+ 	started := time.Now()
+ 
+-	buildCtx, cancel := withTimeoutMin(e.ctx, timeout, elapsedSinceNow(), time.After)
++	elapsed, after := elapsedSinceNow(), time.After
++	if e.buildClock != nil {
++		elapsed, after = e.buildClock()
++	}
++	buildCtx, cancel := withTimeoutMin(e.ctx, timeout, elapsed, after)
+ 	defer cancel()
+ 
+ 	var logBuffer bytes.Buffer
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 1a736bab5..2110868ad 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"io"
++	"math"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -642,20 +643,14 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		}
+ 	}
+ 
++	callStart := time.Now()
+ 	end := exe.runGreenAware(run)
++	callWall := time.Since(callStart).Seconds()
+ 
+ 	if !tt.noFarm {
+ 		if waitHost != r.machine {
+ 			t.Errorf("wait record host = %q; want %s", waitHost, r.machine)
+ 		}
+-		want := farmwire.LeaseRequest{Slots: slots, Priority: 2, Worktree: r.prime, Tier: "tier6", Language: farmwire.LanguageGo}
+-		// The second request expects the second the first attempt's record says it ran.
+-		if tt.keptOff {
+-			want.ExpectedSeconds = 1
+-		}
+-		if !reflect.DeepEqual(leaser.requested, want) {
+-			t.Errorf("lease request = %+v; want %+v", leaser.requested, want)
+-		}
+ 	}
+ 	if !strings.Contains(stderr.String(), tt.wantLine) {
+ 		t.Errorf("stderr = %q; want a line holding %q", stderr.String(), tt.wantLine)
+@@ -704,6 +699,20 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		t.Fatalf("ReadRunRecords() = %+v, %v; want %d records after %d earlier ones, stderr %s", records, err, len(tt.wantRecords), earlier, stderr.String())
+ 	}
+ 	records = records[earlier:]
++	if !tt.noFarm {
++		want := farmwire.LeaseRequest{Slots: slots, Priority: 2, Worktree: r.prime, Tier: "tier6", Language: farmwire.LanguageGo}
++		// The second request expects the time the first attempt's record says it ran, in whole seconds rounded up.
++		// The attempt runs in real time, so a loaded machine can take it past one second.
++		if tt.keptOff {
++			if wall := records[0].WallSec; wall <= 0 || wall > callWall {
++				t.Errorf("first attempt's wall time = %v s; want it above 0 and within the call's %v s", wall, callWall)
++			}
++			want.ExpectedSeconds = int(math.Ceil(records[0].WallSec))
++		}
++		if !reflect.DeepEqual(leaser.requested, want) {
++			t.Errorf("lease request = %+v; want %+v", leaser.requested, want)
++		}
++	}
+ 	last := records[len(records)-1]
+ 	if got := (tierCounts{last.Discovered, last.Passed, last.Failed, last.Skipped}); tt.wantCounts != (tierCounts{}) && got != tt.wantCounts {
+ 		t.Errorf("last record's counts = %+v; want %+v", got, tt.wantCounts)
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 65e415467..3e9731ee6 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -562,6 +562,10 @@ type execution struct {
+ 	slotClock func() time.Time
+ 	// choiceClock reads the moment a weighing of the two machines counts the expected waits from; nil reads time.Now.
+ 	choiceClock func() time.Time
++	// buildClock starts the clock that one run of the build is timed out by.
++	// elapsed reads the time passed since the start, and after waits as time.After does.
++	// Nil starts the monotonic clock.
++	buildClock func() (elapsed func() time.Duration, after func(time.Duration) <-chan time.Time)
+ 	// executor runs each attempt of a tier run inside its slots; nil runs it locally.
+ 	executor executor
+ 	// farmLeaser asks for farm slots; nil asks the hub's farm listener.
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index cc6a3318d..7b2f6dc37 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -21,6 +21,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -249,6 +250,30 @@ func TestWithTimeoutMin(t *testing.T) {
+ 	}
+ }
+ 
++// clockOnceCounted returns a build clock that stands still until the file runs holds a counted run.
++// Each wait on it then passes at once.
++func clockOnceCounted(runs string) func() (func() time.Duration, func(time.Duration) <-chan time.Time) {
++	counted := func() bool {
++		content, err := os.ReadFile(runs)
++		return err == nil && strings.Contains(string(content), "run\n")
++	}
++	return func() (func() time.Duration, func(time.Duration) <-chan time.Time) {
++		var passed atomic.Int64
++		elapsed := func() time.Duration { return time.Duration(passed.Load()) }
++		after := func(wait time.Duration) <-chan time.Time {
++			fired := make(chan time.Time, 1)
++			go func() {
++				if pollkit.Until(time.Minute, time.Millisecond, counted) {
++					passed.Add(int64(wait))
++					fired <- time.Time{}
++				}
++			}()
++			return fired
++		}
++		return elapsed, after
++	}
++}
++
+ func TestRunBuild(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -256,9 +281,8 @@ func TestRunBuild(t *testing.T) {
+ 		t.Skip("the build command is a POSIX shell command")
+ 	}
+ 
+-	// A row that must time out takes a unit it outlives at once;
+-	// every other row takes one no loaded machine reaches.
+-	const timeoutUnit, unit = 200 * time.Millisecond, time.Minute
++	// No loaded machine reaches this unit, and the row that must time out takes a clock of its own.
++	const unit = time.Minute
+ 	const countRun = "echo run >> runs; "
+ 	abort := 128 + int(syscall.SIGABRT)
+ 	crashAnnounced := fmt.Sprintf("gate test: the build before tier0 crashed (exit %d, SIGABRT), which judges no code; running it once more in 0s", abort)
+@@ -286,10 +310,6 @@ func TestRunBuild(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			unit := unit
+-			if tt.wantTimedOut {
+-				unit = timeoutUnit
+-			}
+ 			dir := t.TempDir()
+ 			var stderr bytes.Buffer
+ 			e := &execution{
+@@ -299,6 +319,9 @@ func TestRunBuild(t *testing.T) {
+ 				cfg:       gateslot.Config{Build: gateslot.BuildStep{Command: tt.command, Dir: dir, TimeoutMin: 1}},
+ 				runLogDir: t.TempDir(),
+ 			}
++			if tt.wantTimedOut {
++				e.buildClock = clockOnceCounted(filepath.Join(dir, "runs"))
++			}
+ 
+ 			result, ok := e.runBuild(tierRun{number: 0}, []string{"PATH=" + os.Getenv("PATH")})
+ 
+diff --git a/internal/gitexec/gitexec_unix_test.go b/internal/gitexec/gitexec_unix_test.go
+index 52dc894c7..d313a5674 100644
+--- a/internal/gitexec/gitexec_unix_test.go
++++ b/internal/gitexec/gitexec_unix_test.go
+@@ -387,10 +387,11 @@ func TestRun_RemoteBounds(t *testing.T) {
+ 		// An always-ready check fires at once if armed, which the row's assertions would catch.
+ 		_ = gitexec.SetStallCheckForTest(t, func(int, string) bool { return true })
+ 		// The deadline ends the attempt once the ext script has counted its run.
++		// The shell creates the count file before it writes the count, so the file alone does not show that.
+ 		unarmedCount := filepath.Join(scriptDir, "unarmed.count")
+ 		armed := gitexec.SetDeadlineForTest(t, func() bool {
+-			_, err := os.Stat(unarmedCount)
+-			return err == nil
++			counted, err := os.ReadFile(unarmedCount)
++			return err == nil && strings.Contains(string(counted), "run\n")
+ 		})
+ 
+ 		runs, recorded, err := remoteAttempts(t, "unarmed", "")
+diff --git a/internal/lock/lock.go b/internal/lock/lock.go
+index 35262f74e..575678018 100644
+--- a/internal/lock/lock.go
++++ b/internal/lock/lock.go
+@@ -49,6 +49,7 @@ func TryAcquireWriteLock(lockPath string) (*FileLock, bool, error) {
+ // AcquireWriteLockWithin acquires an exclusive lock, waiting at most wait for it.
+ // It reports (lock, true, nil) on success.
+ // It reports (nil, false, nil) when the lock is still held once wait runs out, and that is not an error.
++// A free lock is acquired however short wait is.
+ func AcquireWriteLockWithin(lockPath string, wait time.Duration) (*FileLock, bool, error) {
+ 	if err := refuseTrackedTree(lockPath); err != nil {
+ 		return nil, false, err
+diff --git a/internal/lock/lock_test.go b/internal/lock/lock_test.go
+index 2581834f2..26d034020 100644
+--- a/internal/lock/lock_test.go
++++ b/internal/lock/lock_test.go
+@@ -223,6 +223,7 @@ func TestAcquireWriteLockWithin(t *testing.T) {
+ 		wantNotePrefix string
+ 	}{
+ 		{name: "free lock is acquired within the wait", wait: time.Minute, wantLocked: true},
++		{name: "free lock is acquired when the wait has already run out", wait: 0, wantLocked: true},
+ 		{name: "held lock expires without an error and names its holder", held: true, wait: 50 * time.Millisecond, wantLocked: false, wantNotePrefix: thisProcessNote},
+ 		{name: "lock released during the wait is acquired", held: true, releaseAfter: 20 * time.Millisecond, wait: 2 * time.Second, wantLocked: true},
+ 		{name: "a lock only a shared holder holds names no holder, once an exclusive holder released it", sharedHolder: true, wait: 50 * time.Millisecond, wantLocked: false, wantNotePrefix: "no holder is recorded"},
+diff --git a/internal/lock/oslock/oslock.go b/internal/lock/oslock/oslock.go
+index 633c642a8..8848ffdb7 100644
+--- a/internal/lock/oslock/oslock.go
++++ b/internal/lock/oslock/oslock.go
+@@ -133,12 +133,17 @@ func TryAcquireWrite(lockPath string) (*Lock, bool, error) {
+ // AcquireWriteWithin acquires an exclusive lock on the file at lockPath, waiting at most wait for it.
+ // It reports (lock, true, nil) on success.
+ // It reports (nil, false, nil) when the lock is still held once wait runs out, and that is not an error.
++// A free lock is acquired however short wait is.
+ func AcquireWriteWithin(lockPath string, wait time.Duration) (*Lock, bool, error) {
+-	ctx, cancel := context.WithTimeout(context.Background(), wait)
+-	defer cancel()
+-
+ 	fl := flock.New(lockPath)
+-	_, err := fl.TryLockContext(ctx, boundedWaitRetryDelay)
++	// TryLockContext makes no attempt under a context that has already ended.
++	// On a busy machine a short wait can run out before the first attempt.
++	locked, err := fl.TryLock()
++	if err == nil && !locked {
++		ctx, cancel := context.WithTimeout(context.Background(), wait)
++		defer cancel()
++		_, err = fl.TryLockContext(ctx, boundedWaitRetryDelay)
++	}
+ 	if errors.Is(err, context.DeadlineExceeded) {
+ 		return nil, false, nil
+ 	}
+diff --git a/internal/pairteardown/cancel_test.go b/internal/pairteardown/cancel_test.go
+index 2e025bf9c..5202088cb 100644
+--- a/internal/pairteardown/cancel_test.go
++++ b/internal/pairteardown/cancel_test.go
+@@ -101,7 +101,7 @@ func TestHoldRecordsWriteLocks(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	// A wait of zero reports busy before its first try, so the wait is a few milliseconds.
++	// Every lock this test finds held stays held, so a longer wait would only delay the answer.
+ 	const contendedWait = 20 * time.Millisecond
+ 	prime := locationkit.Location(t.TempDir(), "prime", ".")
+ 	primeRecords, pairRecords := fabricengine.RecordsWorktree(prime), fabricengine.RecordsWorktreePath(prime, "slug")
+diff --git a/internal/slackengine/holder.go b/internal/slackengine/holder.go
+index 274bc4534..07f38ad01 100644
+--- a/internal/slackengine/holder.go
++++ b/internal/slackengine/holder.go
+@@ -522,8 +522,9 @@ func (h *socketHolder) upkeep(resyncAll bool) {
+ 	h.payOwed()
+ }
+ 
+-// payOwed writes a resync hint into the inbox of each hub owed one, and stops owing a hub once its write stands.
+-// A hub whose write fails stays owed for a later run.
++// payOwed writes a resync hint into the inbox of each hub owed one.
++// A hub whose write fails is owed again for a later run.
++// A debt made while a hub's hint is being written stands for a later run too.
+ func (h *socketHolder) payOwed() {
+ 	h.mu.Lock()
+ 	targets := make([]Geometry, 0, len(h.owed))
+@@ -535,14 +536,19 @@ func (h *socketHolder) payOwed() {
+ 		if h.ctx.Err() != nil {
+ 			return
+ 		}
++		// The hub's relay may consume the hint before the write returns,
++		// so a debt made from here on is not paid by this write.
++		h.mu.Lock()
++		delete(h.owed, geom.HubPath)
++		h.mu.Unlock()
+ 		if err := h.write(geom, resyncHint); err != nil {
+ 			h.hintFailed(geom, err)
++			h.mu.Lock()
++			h.owed[geom.HubPath] = geom
++			h.mu.Unlock()
+ 			continue
+ 		}
+ 		h.endNotice(hintNoticeKey(geom))
+-		h.mu.Lock()
+-		delete(h.owed, geom.HubPath)
+-		h.mu.Unlock()
+ 	}
+ }
+ 
+diff --git a/internal/slackengine/holder_test.go b/internal/slackengine/holder_test.go
+index 645521fd7..d947e5f86 100644
+--- a/internal/slackengine/holder_test.go
++++ b/internal/slackengine/holder_test.go
+@@ -34,18 +34,19 @@ type hintWriter struct {
+ }
+ 
+ // write writes name as a hint into the hub's inbox, or returns the error set for that hub.
+-// When the hub is blocked, write returns only after the block is released.
++// When the hub is blocked, write returns only after the block is released, with its hint in the inbox before that.
+ func (w *hintWriter) write(geom slackengine.Geometry, name string) error {
+ 	w.mu.Lock()
+ 	failure, block, blockedHub := w.failures[geom.HubPath], w.block, w.blockedHub
+ 	w.mu.Unlock()
+-	if block != nil && geom.HubPath == blockedHub {
+-		<-block
+-	}
+ 	if failure != nil {
+ 		return failure
+ 	}
+-	return slackengine.WriteHint(geom, name)
++	err := slackengine.WriteHint(geom, name)
++	if block != nil && geom.HubPath == blockedHub {
++		<-block
++	}
++	return err
+ }
+ 
+ // failFor makes the writes into the hub's inbox fail with err.
+@@ -59,7 +60,7 @@ func (w *hintWriter) failFor(geom slackengine.Geometry, err error) {
+ 	w.failures[geom.HubPath] = err
+ }
+ 
+-// blockFor makes the writes into the hub's inbox wait until the returned release runs.
++// blockFor makes the writes into the hub's inbox return only once the returned release runs.
+ // The release also runs when the test ends.
+ func (w *hintWriter) blockFor(t *testing.T, geom slackengine.Geometry) (release func()) {
+ 	t.Helper()
+@@ -339,12 +340,15 @@ func TestSocketHolder(t *testing.T) {
+ 		t.Parallel()
+ 		r := newHolderRig(t)
+ 		writer := &hintWriter{}
++		// The first resync write is still under way when the event below owes the next one.
++		release := writer.blockFor(t, r.b)
+ 		dialer, socket := &fakeDialer{}, newFakeSocket(t)
+ 		dialer.hand(socket)
+ 		r.start(r.holder(r.a, dialer, writer))
+-		r.awaitResyncHints()
++		// Cleanups run last first, and the holder cannot stop while a write is blocked.
++		t.Cleanup(release)
++		awaitHint(t, r.b, slackengine.ResyncHint)
+ 
+-		release := writer.blockFor(t, r.b)
+ 		socket.send(eventsEnvelope("e1", "CB", "10.1"))
+ 		r.clock.awaitWait(t, envelopeLimit)
+ 		r.clock.Advance(envelopeLimit)
+diff --git a/internal/testkit/testmain/snapshot_linux_test.go b/internal/testkit/testmain/snapshot_linux_test.go
+index 47d112c69..4c217dbf1 100644
+--- a/internal/testkit/testmain/snapshot_linux_test.go
++++ b/internal/testkit/testmain/snapshot_linux_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/execkit"
++	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -28,6 +29,14 @@ func TestSnapshotProcesses_NamesAChildWorkingInTheDirectoryAndLeavesOutThisBinar
+ 		_ = child.Process.Kill()
+ 		_ = child.Wait()
+ 	})
++	// Start returns while the kernel still sets up the new program, whose command line reads empty until then.
++	argv := []string{"sleep", "60"}
++	if !pollkit.Until(10*time.Second, time.Millisecond, func() bool {
++		got, ok := ProcArgv(child.Process.Pid)
++		return ok && slices.Equal(got, argv)
++	}) {
++		t.Fatalf("the child %d never showed the command line %q", child.Process.Pid, argv)
++	}
+ 	at := time.Date(2026, 11, 19, 10, 0, 0, 0, time.UTC)
+ 
+ 	got := snapshotProcesses(dir, at)
+@@ -38,7 +47,7 @@ func TestSnapshotProcesses_NamesAChildWorkingInTheDirectoryAndLeavesOutThisBinar
+ 	if !got.ownInDir {
+ 		t.Errorf("snapshotProcesses(%q) ownInDir = false; want true for a child of this binary working there", dir)
+ 	}
+-	want := []string{fmt.Sprintf("pid %d %q", child.Process.Pid, []string{"sleep", "60"})}
++	want := []string{fmt.Sprintf("pid %d %q", child.Process.Pid, argv)}
+ 	if !slices.Equal(got.inDir, want) {
+ 		t.Errorf("snapshotProcesses(%q) inDir = %q; want %q", dir, got.inDir, want)
+ 	}
+diff --git a/lymnet/internal/filelock/filelock.go b/lymnet/internal/filelock/filelock.go
+index 1d17d78a1..50992f9bc 100644
+--- a/lymnet/internal/filelock/filelock.go
++++ b/lymnet/internal/filelock/filelock.go
+@@ -49,12 +49,17 @@ func TryAcquire(path string) (*Lock, bool, error) {
+ 
+ // AcquireWithin takes the exclusive lock on the file at path, waiting at most wait for it.
+ // It reports false with a nil lock and no error when the lock is still held once wait has passed.
++// A free lock is taken however short wait is.
+ func AcquireWithin(path string, wait time.Duration) (*Lock, bool, error) {
+-	ctx, cancel := context.WithTimeout(context.Background(), wait)
+-	defer cancel()
+-
+ 	fl := flock.New(path)
+-	_, err := fl.TryLockContext(ctx, retryDelay)
++	// TryLockContext makes no attempt under a context that has already ended.
++	// On a busy machine a short wait can run out before the first attempt.
++	locked, err := fl.TryLock()
++	if err == nil && !locked {
++		ctx, cancel := context.WithTimeout(context.Background(), wait)
++		defer cancel()
++		_, err = fl.TryLockContext(ctx, retryDelay)
++	}
+ 	if errors.Is(err, context.DeadlineExceeded) {
+ 		return nil, false, nil
+ 	}
+diff --git a/lymnet/internal/filelock/filelock_test.go b/lymnet/internal/filelock/filelock_test.go
+index 80496b8c4..2e7bfb3b3 100644
+--- a/lymnet/internal/filelock/filelock_test.go
++++ b/lymnet/internal/filelock/filelock_test.go
+@@ -61,6 +61,12 @@ func TestLocksExcludeEachOther(t *testing.T) {
+ 	release(t, within)
+ 	requireExclusive(true)
+ 
++	spent, taken, err := filelock.AcquireWithin(path, 0)
++	if err != nil || !taken {
++		t.Fatalf("AcquireWithin of a free lock with no wait left = %v, %v; want true, nil", taken, err)
++	}
++	release(t, spent)
++
+ 	var shared []*filelock.Lock
+ 	for range 2 {
+ 		lock, err := filelock.AcquireShared(path)
+diff --git a/lymnet/peerservice/discovery_test.go b/lymnet/peerservice/discovery_test.go
+index 7705ca81b..a0c86ed89 100644
+--- a/lymnet/peerservice/discovery_test.go
++++ b/lymnet/peerservice/discovery_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"encoding/json"
+ 	"errors"
+ 	"io"
++	mathrand "math/rand/v2"
+ 	"net"
+ 	"net/netip"
+ 	"os"
+@@ -79,15 +80,36 @@ func machineUnder(t *testing.T, base, name string) peerengine.Dirs {
+ 	return dirs
+ }
+ 
+-// freePort returns a TCP port no one listens on.
++// portsHandedOut holds each port freePort has tried in this process.
++var portsHandedOut sync.Map
++
++// freePort returns a TCP port that no one listens on at the loopback addresses the machines of these tests take.
++// No other call in this process returns the same port, so parallel tests never reach each other's machines.
+ func freePort(t *testing.T) int {
+ 	t.Helper()
+-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+-	if err != nil {
+-		t.Fatal(err)
++	// Linux by default gives a dialling socket a port above this range,
++	// so no connection takes the port before its machine binds it.
++	const first, count = 20000, 10000
++	for range count {
++		port := first + mathrand.IntN(count)
++		if _, tried := portsHandedOut.LoadOrStore(port, true); !tried && listensOnEveryMachine(port) {
++			return port
++		}
++	}
++	t.Fatalf("no free port from %d to %d", first, first+count-1)
++	return 0
++}
++
++// listensOnEveryMachine reports whether port can be listened on at the loopback address of every machine of these tests.
++func listensOnEveryMachine(port int) bool {
++	for _, host := range []string{"127.0.0.2", "127.0.0.3", "127.0.0.4"} {
++		listener, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(port)))
++		if err != nil {
++			return false
++		}
++		defer listener.Close()
+ 	}
+-	defer listener.Close()
+-	return listener.Addr().(*net.TCPAddr).Port
++	return true
+ }
+ 
+ // node returns an online node of user with the given tags and addresses.
