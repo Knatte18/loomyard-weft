@@ -1,60 +1,89 @@
 # Settle where the PATTERN texts and the code disagree
 
-`e779db993` shortened the background files under `pattern/` and listed the places where a text and the code disagreed without a plain right side.
-Each is now decided from the code, its history and the rule's reason.
-The peer-join background gets back the admission rules the shortening dropped.
-No production behaviour changes: apart from texts and comments, only one guard test is stricter.
+Shortening the background files under `pattern/` (`e779db993`) left some mismatches between text and code,
+because it was not plain which side was right.
+Each is now decided from the code, its history and the reason for the rule.
+The peer-join background also gets back rules on who a machine admits that the shortening lost,
+and gains two bounds on relay introductions.
+No allowlist is widened, and every background file stays within the size cap.
+
+## Mismatches and the side chosen
+
+The text follows the code, stating the exception and its bound, because the code does it on purpose:
+
+- `PATTERN-daemon-wakeups`, shuttle's `Wait`, `lym orch watch` and dobby's loop, which spawn at a fixed interval,
+  are exceptions to the backoff rule.
+  Each watches live work, where a doubled wait would delay noticing that it ended or stalled.
+  The cost is bounded: `Wait` asks reed's status only every few polls,
+  `lym orch watch` ends after a bounded run of failed ticks,
+  and dobby's loop backs off once no run is in flight.
+- `PATTERN-daemon-wakeups`, shuttle's load-turn hold, the peer service's discovery loop and the Windows host's status feed
+  are exceptions too.
+  The hold has to see an open load turn or a usage limit end, and it backs off after an API error.
+  Discovery already waits a minute, and peers come and go in between.
+  The feed has to stay fresh, since its readers treat a status older than three minutes as stale.
+- `PATTERN-config-layers`: code outside `configengine` may read a layer file to print, rewrite, compare or check it,
+  because that concerns the one file's own content and not the config in effect.
+  `dobbyengine` also reads it to look up `beam.autonomy_cells`,
+  which counts tracked files alone and reports an unreadable one instead of failing.
+  Only `configengine` stacks the layers.
+- `PATTERN-child-processes`: `lymnet/farmserve` calls `os.Executable` because it may import no lym package,
+  and `cmd/testtiming` calls it to run itself again under a memory cap.
+- `PATTERN-lym-files`: lym writes no ignore of a lock file's name,
+  but an older hub's exclude file may still hide the names in `earlierLayoutLockFiles`.
+- The guard step's description in `internal/gatecli/stepsdoc.go`:
+  a guard test's tier comes from its `tiergate.Require` or `tiercheck.Require` calls first,
+  and from its build tag only when it has none,
+  because those calls are where a test declares the tier it runs at.
+
+The text is brought in line with what the code enforces or holds:
+
+- `PATTERN-fabric-boundary`: `internal/configsync` loses its allowance to name the sides in strings and comments,
+  and `internal/weftname` imports are held to `weftnameImportOwners`, which is narrower than the owner set.
+  The test passes without the wider allowances, so keeping them would only have loosened the rule.
+- `PATTERN-cli-cobra`: the packages with no engine of their own now include `claudecli`, `gatecli` and `helpcli`,
+  because the list is meant to name them all and left out these.
+- `PATTERN-reed-panes`: the rule covers every option `internal/reedengine/doc.go` lists as display only,
+  not the wait mark alone, because that `doc.go` already declares them all display only.
+  It no longer presents its list of options that Go does read as complete, since Go reads others too.
+
+The rule is right, so the other side changed:
+
+- `buildinfo` must import nothing, and its test admitted the standard library.
+  The test now refuses every import.
+- `PATTERN-test-only-code` admits no entry for a function whose production caller is not written yet;
+  the comment on `testOnlyCodeAllowed` no longer does either.
+- A `tier0` test spawns no git, even a call expected to fail; `docs/benchmarks/running-tests.md` no longer allows one.
+- The `llmkit` package doc and a comment in `internal/shuttlecli/modelpin_test.go` named a retired `llm` build tag.
+- `internal/loomcli/finalize_queue_bisect_test.go` claimed an exception to `PATTERN-test-stand-ins` that does not exist.
+  Its comment now says the fake seat engine is not admitted; the fake itself stays, to be fixed separately.
 
 ## Who a machine admits
 
-`PATTERN-peer-join` was compared with the version before `e779db993` and with `lymnet/peerservice` and `lymnet/peerengine`.
-The relay section had lost nothing.
-These rules were lost elsewhere, still hold in the code, and are back:
+`PATTERN-peer-join` states again which machines run no tailnet discovery, the cap on recorded peers,
+what a peer may write about itself, the rules in a WSL distribution,
+and the bounds on announcements and on SSH links.
+It also gains two rules it did not hold before: an introduction over a relayed link is refused,
+and the far end must prove the name and key the relay introduced.
 
-- A tagged machine, one with no tailnet address and one with no `tailscale` run no discovery.
-- A record holds at most 64 peers, and what a peer says of itself never writes this machine's role.
-- Behind the port proxy of a Windows host, a peer is learned over the tailnet only by dialling it.
-  An accepted connection serves a recorded key, tells a blocked key of its block and learns no one else.
-  With a stale host status the machine dials no one and ends no link.
-- Announcements use interfaces with a private address alone, and one of a recorded host key gives only an address.
-- The forced command of an SSH link reaches the service through a socket only the operator's user reaches.
-
-Two rules the code holds and neither version stated are added to the relay section:
-the far end must prove the very name and key the relay introduced (`admitsProved`),
-and an introduction that comes over a relayed link is refused (`readIntroductions`).
-
-## Each mismatch
-
-| Text | Right side | Why |
-|---|---|---|
-| `PATTERN-daemon-wakeups`, shuttle's `Wait` and `lym orch watch` | Code | `8bee7b83f`, which introduced the rule, kept both on fixed polls by decision. The text states them as exceptions with their bounds. |
-| `PATTERN-daemon-wakeups`, the three exceptions the shortening added | Code | All three are exceptions: each spawns at a fixed interval. The load-turn hold is narrowed, since it does double its wait after an API error. |
-| `PATTERN-config-layers`, direct reads of layer files | Code | A rewrite needs the one file's own bytes, not the stack. The lookup of `beam.autonomy_cells` reads tracked files alone and reports one it cannot read. The text admits these two cases only. |
-| `PATTERN-fabric-boundary`, `configsync` and `weftname` | Code | `3d3b48127` took `configsync` out of the owner set, and it spells no side name now. The import list is narrower than the owner set, so the text names that list. Three test comments follow. |
-| `PATTERN-child-processes`, `os.Executable` in `lymnet/farmserve` | Code | The network module may not import `selfexec`. The text states the exception and what the path is used for. |
-| `PATTERN-cli-cobra`, packages with no engine | Code | `claudecli`, `gatecli` and `helpcli` have none and join the list. |
-| `PATTERN-leaf-packages`, `buildinfo` | Text | The package doc and the test's own header say it imports nothing. The test let the standard library through by accident, and now refuses it. |
-| `PATTERN-lym-files`, ignored lock files | Both | The code writes no such ignore, but an older hub's exclude file may still hold some. The text states that bound. |
-| `PATTERN-test-only-code`, functions with no caller yet | Text | No entry of `testOnlyCodeAllowed` is of that kind, so the comment that admitted it is cut. |
-| `PATTERN-reed-panes`, display-only options | Code | `internal/reedengine/doc.go` holds the full list and says the pattern states the rule. The rule now covers that list. |
-| `PATTERN-test-isolation`, who imports `llmkit` | Text | Tests name their tier in a call, so the kit's "`llm`-tagged" was out of date. |
-| `PATTERN-test-stand-ins`, the failed-batch landing test | Text | The fake seat engine came two days after the rule, and the exception its comment claimed was never stated. The comment is corrected. |
-| `internal/gatecli/stepsdoc.go`, a guard's tier | Code | `impactset.FileTier` reads the opening `Require` call first and the build tag only without one. |
-| `docs/benchmarks/running-tests.md`, a failing `git rev-parse` at `tier0` | Rule | `418276937` bars it by decision, since a refusal that stops working would start git unseen. |
-
-## Design decisions
-
-- The fake seat engine in `internal/loomcli/finalize_queue_bisect_test.go` still stands.
-  Replacing it is a larger change to the landing tests, and is filed on its own as the note `bisect-test-fixer-fake`.
-- `docs/benchmarks/test-suite-timing.md` still says a failing `git rev-parse` was permitted.
-  It records past measurements, which are not rewritten.
-- Every background file stays under the 10,240-byte cap; the longest one changed is `PATTERN-config-layers.md` at 9,890 bytes.
-- `TestLeafInvariant_ImportsNothing` in `internal/buildinfo` replaces `TestLeafInvariant_AllowlistOnly`, which allowed more.
+The old claim that a machine with a stale host status dials no one is wrong:
+only discovery rounds stop dialling the peers of that status.
+SSH peers with no direct link are still dialled, and farm and relay connections beside a held link still open.
+The text, `docs/gate-farm.md`, two comments and the stale-feed log message in `lymnet/peerservice` now say so.
 
 ## To check by hand
 
-- Read `pattern/PATTERN-peer-join.md` once more, since no test compares it with the code.
-- The tests were not run on this change; four of the six changed Go packages were checked with `go vet`, not `internal/loomcli` or `cmd/lym`, where only comments changed.
+- `pattern/PATTERN-peer-join.md`, the WSL bound: confirm that the stale-status rule names every dial that goes on,
+  including to SSH peers.
+- `pattern/PATTERN-peer-join.md`, the WSL bound: confirm that the listen address is stated as the code binds it.
+- `pattern/PATTERN-reed-panes.md` and `internal/reedengine/doc.go`:
+  confirm that neither claims a complete list of the options a Go decision reads.
+- `pattern/PATTERN-daemon-wakeups.md`, the backoff rule: confirm that the list of fixed-interval waits is complete.
+  Not every wait in the tree was checked.
+- `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` in `cmd/lym` was not run,
+  though the change edits a comment in its file.
+  Run it with
+  `lym gate test --tier 1 ./cmd/lym -- -run '^(TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain)$'`.
 
 ## Merge danger
 
