@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto whenever the operator is away, day or night
 
-Rendered 2026-12-26 09:38 UTC; every age below is as of then.
+Rendered 2026-12-26 09:39 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`unattended-nights`](design-unattended-nights.md) · Age 8d · Lane `fast` · Owner `neve`
