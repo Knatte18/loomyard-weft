@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:24:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:24:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U5 accept-open-security-risks
@@ -595,6 +595,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:24 settle by ly:AUTONOMY: started the triage agent ly:triage over open-studies-choices-202612, because the note-to-task row gives the module the line's notes
 - 12-26 10:23 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `accept-open-security-risks`; notes waiting: none; notes gone: none; tasks released: none, because accept-open-security-risks is a user note, which is never a task and needs the operator's accept or refuse on each open risk, so I set a triage_skip on it and made no task.
 - 12-26 10:23 settle by ly:AUTONOMY: started the triage agent ly:triage over accept-open-security-risks, because the note-to-task row gives the module the line's notes
 - 12-26 10:18 board-write by operator: changed T9 security-threat-model-page: depends_on; removed F5 csharp-farm-trial-decisions; removed T11 tackler-empty-trace-markers; removed T1 pattern-shorten; removed U5 energy-analyzer-followup; removed U6 cherny-workflow-followup
