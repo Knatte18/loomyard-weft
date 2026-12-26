@@ -1,31 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:44:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:48:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T4 usage-drop-within-window
-
-- 12-26 17:44 board-write by ly:orch: changed T4 usage-drop-within-window: released, because Operator wants it done quickly, 2026-12-26
-- 12-26 17:44 run-start by ly:DOBBY: started the run's first pass
-- 12-26 17:44 board-write by ly:orch: changed T4 usage-drop-within-window: released, status draft → none, because Operator said yes to the task, 2026-12-26
-- 12-26 17:44 board-write by ly:orch: created T4 usage-drop-within-window (task), because Operator asked for this fix and wants it done quickly, 2026-12-26
-
-## ask-state-outlives-dialog
-
-- 12-26 17:43 settle by ly:RELAY: relayed ly:orch's answer to question #11982 to ly:ask-state-outlives-dialog:darn, because the orch answered the forward of the question
-- 12-26 17:43 settle by ly:RELAY: handed question #11982 on to ly:orch, because the answerer escalated: The run's records grant no leave for a tier3 run, and the case "the answer is not stated in the entry or record" applies, so it is not mine to grant. The board entry's body holds only Seen, Cause and Idea; the decision record has that text under Goal, with Scope, Decisions, Constraints and every other section empty, and no Added after Discussion entry. `lym config gate --resolved` shows no tiers.tier3.billed: false, so tier3 is billed, and pattern/PATTERN-test-stand-ins.md says "Running `tier3` is the operator's call, so a run asks its parent for it." The darn writer's instruction (contracts/stencils/darn/darn-fragment-make-change-gated.md) says the same, and that without leave the writer makes the change without the run. Asked: one run of `lym gate test --tier tier3 ./internal/shuttlecli -- -run '^TestSmokeTurnsHookCapture$'` (one real Haiku session), to confirm that PostToolBatch fires after a denied permission dialog, which the committed fix relies on and the hooks reference does not state. The orch or the operator decides whether to give leave.
-- 12-26 17:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-26 17:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-26 17:43 settle by ly:RELAY: batched the held-turn notice #11983 of ly:ask-state-outlives-dialog:darn, because an answerer works on its question #11982
-- 12-26 17:42 settle by ly:RELAY: started an answerer for question #11982 from ly:ask-state-outlives-dialog:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-26 17:31 run-start by ly:DOBBY: started the run's first pass
-- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
-- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
-- 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
-- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
 
 ## snake-goal-trial
 
+- 12-26 17:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:43 settle by ly:RELAY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:33 settle by ly:RELAY: batched the held-turn notice #11977 of ly:snake-goal-trial:darn, because its last question was answered at 2026-12-26T16:47:54Z and it has posted nothing since
 - 12-26 17:32 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
@@ -77,6 +57,27 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
+## T4 usage-drop-within-window
+
+- 12-26 17:44 board-write by ly:orch: changed T4 usage-drop-within-window: released, because Operator wants it done quickly, 2026-12-26
+- 12-26 17:44 run-start by ly:DOBBY: started the run's first pass
+- 12-26 17:44 board-write by ly:orch: changed T4 usage-drop-within-window: released, status draft → none, because Operator said yes to the task, 2026-12-26
+- 12-26 17:44 board-write by ly:orch: created T4 usage-drop-within-window (task), because Operator asked for this fix and wants it done quickly, 2026-12-26
+
+## ask-state-outlives-dialog
+
+- 12-26 17:43 settle by ly:RELAY: relayed ly:orch's answer to question #11982 to ly:ask-state-outlives-dialog:darn, because the orch answered the forward of the question
+- 12-26 17:43 settle by ly:RELAY: handed question #11982 on to ly:orch, because the answerer escalated: The run's records grant no leave for a tier3 run, and the case "the answer is not stated in the entry or record" applies, so it is not mine to grant. The board entry's body holds only Seen, Cause and Idea; the decision record has that text under Goal, with Scope, Decisions, Constraints and every other section empty, and no Added after Discussion entry. `lym config gate --resolved` shows no tiers.tier3.billed: false, so tier3 is billed, and pattern/PATTERN-test-stand-ins.md says "Running `tier3` is the operator's call, so a run asks its parent for it." The darn writer's instruction (contracts/stencils/darn/darn-fragment-make-change-gated.md) says the same, and that without leave the writer makes the change without the run. Asked: one run of `lym gate test --tier tier3 ./internal/shuttlecli -- -run '^TestSmokeTurnsHookCapture$'` (one real Haiku session), to confirm that PostToolBatch fires after a denied permission dialog, which the committed fix relies on and the hooks reference does not state. The orch or the operator decides whether to give leave.
+- 12-26 17:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-26 17:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-26 17:43 settle by ly:RELAY: batched the held-turn notice #11983 of ly:ask-state-outlives-dialog:darn, because an answerer works on its question #11982
+- 12-26 17:42 settle by ly:RELAY: started an answerer for question #11982 from ly:ask-state-outlives-dialog:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-26 17:31 run-start by ly:DOBBY: started the run's first pass
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
+- 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
+- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
 
 ## risk-secret-content
 
@@ -896,11 +897,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T2 farm-gaming-mode
 
 - 12-25 18:08 board-write by operator: removed T2 farm-gaming-mode
-- 12-25 17:44 settle by ly:RELAY: relayed ly:orch's answer to question #11644 to ly:farm-gaming-mode:darn, because the orch answered the forward of the question
-- 12-25 17:44 settle by ly:RELAY: handed question #11644 on to ly:orch, because the answerer escalated: The darn asks for one more check on Septim, a PowerShell run it may not make itself. The entry's "Check first" section states: "Only the operator's machine Septim can show this. Ask the parent for it: the parent runs commands there, and a run may not." This needs another machine, so it is the parent's to run or refuse, not the answerer's. The request: copy /home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.scratch/farm.ps1 and /home/knatte/Code/loomyard-LYMHUB/farm-gaming-mode/.scratch/gaming-check.ps1 to one directory on Septim; with WSL running, run in an elevated Windows PowerShell 5.1 "powershell -NoProfile -ExecutionPolicy Bypass -File gaming-check.ps1"; send the darn (ly:farm-gaming-mode:darn) the whole output. farm.ps1 itself is not to be run. The change is committed as 98d4c0443, and the darn says none of its PowerShell has run on Windows. By the darn's account and the script's header, the check turns nothing on or off and calls no lym, but it sets the CPU preference of vmmemWSL and ends with it cleared, so Process Lasso's rule may need a moment, or a WSL restart, to take hold again.
-- 12-25 17:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 17:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 17:44 settle by ly:RELAY: batched the held-turn notice #11646 of ly:farm-gaming-mode:darn, because an answerer works on its question #11644
 
 ## peer-machines
 
@@ -1089,5 +1085,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:52 board-write by ly:orch: changed T2 farm-gaming-mode: depends_on; removed T1 farm-explicit-start
 - 12-25 17:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hub-view-walkthrough`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note, hub-view-walkthrough (U2), is typed user, which the entry types never make a task, so I set a triage_skip on it and made no task.
 - 12-25 17:51 settle by ly:AUTONOMY: started the triage agent ly:triage over hub-view-walkthrough, because the note-to-task row gives the module the line's notes
-- 12-25 17:45 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11652, because its forward has no entry in the relay record
 
