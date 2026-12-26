@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:27:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:28:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## chore-note-type
+
+- 12-26 14:28 settle by ly:orch: decision add: A chore's filing time can be chosen, and its line shows it, because The operator said in chat on 2026-12-26 that a chore must show when it is filed and that the time must be possible to choose. The forms, local time and the make-up rule are the orch's reading of that.
+- 12-26 14:26 run-start by ly:DOBBY: started the run's first pass
+- 12-26 14:26 board-write by ly:orch: changed T1 chore-note-type: released, status draft → none, because operator approved it in chat 2026-12-26
+- 12-26 14:26 board-write by ly:orch: created T1 chore-note-type (task), because operator approved the design in chat 2026-12-26
 
 ## T6 open-studies-weekly-2026w52
 
@@ -12,12 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-26 14:27 board-write by ly:orch: removed T5 docs-check-weekly-2026w52, because placeholder has served: week 52 is stamped
 - 12-26 14:26 board-write by ly:orch: created T5 docs-check-weekly-2026w52 (task), because the monthly round landed 2026-12-26, so week 52 needs no second one
-
-## chore-note-type
-
-- 12-26 14:26 run-start by ly:DOBBY: started the run's first pass
-- 12-26 14:26 board-write by ly:orch: changed T1 chore-note-type: released, status draft → none, because operator approved it in chat 2026-12-26
-- 12-26 14:26 board-write by ly:orch: created T1 chore-note-type (task), because operator approved the design in chat 2026-12-26
 
 ## E4 open-studies-weekly
 
