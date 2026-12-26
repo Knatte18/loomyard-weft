@@ -1,6 +1,6 @@
 # Name swappable parameters in the C# numerics lens and describe CA1502
 
-`swappable-params-lens-ca1502` · Task · enhancement, lenses, dotnet, docs · running · Preflight
+`swappable-params-lens-ca1502` · Task · enhancement, lenses, dotnet, docs · running · Record-Write
 
 Grounds: `docs/research/energy-analyzer-study.md`, ideas 1 and 3. The operator left the choice to the orch on 2026-12-26.
 
