@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:32:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:33:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## goal-project-start
@@ -615,6 +615,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 11:33 settle by ly:AUTONOMY: started the triage agent ly:triage over goal-project-sta-followup-808d44, because the note-to-task row gives the module the line's notes
 - 12-26 11:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 11:12 board-write by operator: removed T17 bridge-first-send-flake; removed F1 changed-symbols-6b5229-decisions; removed T6 drop-changed-symbol-list
 - 12-26 11:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
