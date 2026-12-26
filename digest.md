@@ -3,6 +3,23 @@
 The important events of the 24 hours up to 2026-12-26T15:54:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## snake-goal-trial
+
+- 12-26 15:54 knock-off by ly:DOBBY: knock-off snake-goal-trial question-11871: the question #11871 from ly:snake-goal-trial:darn is unanswered for 31 minutes; nothing settled it since its chase fell due at 2026-12-26T15:33:37Z; way forward: reply here with how to settle it
+- 12-26 15:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-26 15:23 settle by ly:RELAY: handed question #11871 on to ly:orch, because the answerer escalated: The message waits for the operator to hold the goal interview and approve the goal in its pane, a step only the operator can take from their own terminal (board entry snake-goal-trial, 'What to run' item 5: 'The interview is held by the agent in `lyt`, with the operator in that agent's pane' and 'Never answer for the operator, and never type into that pane'). The records hold no approval, and whether it has happened is state of another hub, so the orch has to see it through and tell darn when to go on.
+- 12-26 15:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-26 15:23 settle by ly:RELAY: filed the user note step-snake-goal-trial-q-f218c3f3 for snake-goal-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-26 15:23 settle by ly:RELAY: started an answerer for question #11871 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-26 15:22 settle by ly:RELAY: batched the held-turn notice #11867 of ly:snake-goal-trial:darn, because its last question was answered at 2026-12-26T15:22:22Z and it has posted nothing since
+- 12-26 15:22 settle by ly:RELAY: relayed ly:orch's answer to question #11863 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
+- 12-26 15:21 settle by ly:RELAY: handed question #11863 on to ly:orch, because the answerer escalated: This is for the orch: it needs a step in another hub, which the answerer cannot take. The entry's "Who runs it" section says a lym verb refused to a run's session "is asked of the orch, which runs it from the prime of `lyt`". The two commands (from /home/knatte/Code/lym-test-LYMHUB/lym-test, with D=/home/knatte/Code/loomyard-LYMHUB/snake-goal-trial/.dev-bin/lym) match step 5 of "What to run": a `motif` task with `motif.discussion.interactive` and `motif.discussion.goal_interview` on, made and released. The asker reports the run_settings write refused with "no orch of the entry's beam", so this hub's orch may be refused too; the asker says lyt's own orch or the operator may then run them. The interview needs the operator in the pane (step 5), so the orch should confirm the operator is there before running the second command, then tell the asker when to go on. Once the pane waits for the operator, step 5 has the asker send the orch the attach command.
+- 12-26 15:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-26 15:21 settle by ly:RELAY: started an answerer for question #11863 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
+- 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
+- 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
 ## U4 septim-gaming-mode-setup
 
 - 12-26 15:54 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, brief, title, because farm-window-levels landed as 1c01750a9d4c: the farm window now sets a remembered thread count, 24 as the operator settled on 2026-12-26
@@ -41,22 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 step-snake-goal-trial-q-f218c3f3
 
 - 12-26 15:24 board-write by ly:triage: changed U1 step-snake-goal-trial-q-f218c3f3: triage_skip, because note step-snake-goal-trial-q-f218c3f3: lym board entry-types makes a user note never a task, and its step needs the operator
-
-## snake-goal-trial
-
-- 12-26 15:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-26 15:23 settle by ly:RELAY: handed question #11871 on to ly:orch, because the answerer escalated: The message waits for the operator to hold the goal interview and approve the goal in its pane, a step only the operator can take from their own terminal (board entry snake-goal-trial, 'What to run' item 5: 'The interview is held by the agent in `lyt`, with the operator in that agent's pane' and 'Never answer for the operator, and never type into that pane'). The records hold no approval, and whether it has happened is state of another hub, so the orch has to see it through and tell darn when to go on.
-- 12-26 15:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-26 15:23 settle by ly:RELAY: filed the user note step-snake-goal-trial-q-f218c3f3 for snake-goal-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-26 15:23 settle by ly:RELAY: started an answerer for question #11871 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-26 15:22 settle by ly:RELAY: batched the held-turn notice #11867 of ly:snake-goal-trial:darn, because its last question was answered at 2026-12-26T15:22:22Z and it has posted nothing since
-- 12-26 15:22 settle by ly:RELAY: relayed ly:orch's answer to question #11863 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
-- 12-26 15:21 settle by ly:RELAY: handed question #11863 on to ly:orch, because the answerer escalated: This is for the orch: it needs a step in another hub, which the answerer cannot take. The entry's "Who runs it" section says a lym verb refused to a run's session "is asked of the orch, which runs it from the prime of `lyt`". The two commands (from /home/knatte/Code/lym-test-LYMHUB/lym-test, with D=/home/knatte/Code/loomyard-LYMHUB/snake-goal-trial/.dev-bin/lym) match step 5 of "What to run": a `motif` task with `motif.discussion.interactive` and `motif.discussion.goal_interview` on, made and released. The asker reports the run_settings write refused with "no orch of the entry's beam", so this hub's orch may be refused too; the asker says lyt's own orch or the operator may then run them. The interview needs the operator in the pane (step 5), so the orch should confirm the operator is there before running the second command, then tell the asker when to go on. Once the pane waits for the operator, step 5 has the asker send the orch the attach command.
-- 12-26 15:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-26 15:21 settle by ly:RELAY: started an answerer for question #11863 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
-- 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
-- 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
 
 ## tier-names-its-language
 
