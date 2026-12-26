@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:33:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:33:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 risk-peer-key-files
+
+- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: handle E8 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note risk-peer-key-files: an enhancement note becomes a darn task, profile solid for a security bound that deletes key files
+- 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## T11 risk-secret-content
 
@@ -70,10 +75,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-26 16:32 board-write by ly:orch: changed U5 accept-open-security-risks: status none → done, because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8. Filed as accepted-risks-on-page and four risk notes.
 - 12-26 10:23 board-write by ly:triage: changed U5 accept-open-security-risks: triage_skip, because accept-open-security-risks: board entry-types makes a user note no task, and triage-rules skips a note that needs much operator input
-
-## E8 risk-peer-key-files
-
-- 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## U1 step-snake-goal-trial-q-f218c3f3
 
@@ -896,9 +897,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 16:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 16:42 settle by ly:RELAY: filed the user note step-farm-explicit-star-2dd49603 for farm-explicit-start, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-25 16:42 settle by ly:RELAY: started an answerer for question #11624 from ly:farm-explicit-start:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 16:33 run-start by ly:DOBBY: started the run's first pass
-- 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: released, status draft → none, because Draft offer of unattended-nights: read the entry, no operator hold, and the operator chose the design on 2026-12-25
-- 12-25 16:33 board-write by ly:orch: changed T1 farm-explicit-start: touches, because Name the paths of the Windows setup script and its doc before the release
 
 ## U3 septim-farm-on-for-t1
 
@@ -1071,5 +1069,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-farm-on-for-t1, because the note-to-task row gives the module the line's notes
 - 12-25 16:43 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-explicit-star-2dd49603`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note has type user, which never becomes a task, and it records a manual operator step for run farm-explicit-start, so I set a triage_skip on it and made no task.
 - 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-explicit-star-2dd49603, because the note-to-task row gives the module the line's notes
-- 12-25 16:33 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
