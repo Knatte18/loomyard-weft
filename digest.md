@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:54:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:03:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-kill-wait-flake
 
+- 12-26 12:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 11:54 settle by ly:RELAY: relayed the answerer's answer to question #11772 to ly:fixture-kill-wait-flake:darn, because the answerer answered within the run's records
 - 12-26 11:54 settle by ly:RELAY: recorded the answerer's decision "No test seam: the defect and its fix are both in the test helper waitForFixtureProcessesToExit" on question #11772 from ly:fixture-kill-wait-flake:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry and record Goal: '`waitForFixtureProcessesToExit` in `internal/loomcli/smoke_helpers_test.go` uses its one `patience` for two waits' and 'Give the second wait its own bound, the `fixtureProcessPatience` every other caller already passes.'
 - 12-26 11:53 settle by ly:RELAY: started an answerer for question #11772 from ly:fixture-kill-wait-flake:darn, because an answerer reads the run's records before its question reaches the orch
@@ -600,7 +601,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-pair-watch-limit-decisions
 
 - 12-25 15:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 11:54 settle by ly:RELAY: relayed the answerer's answer to question #11617 to ly:farm-pair-watch-limit-decisions:describe, because the answerer answered within the run's records
 
 ## Events with no entry
 
