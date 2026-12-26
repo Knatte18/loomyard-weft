@@ -1,32 +1,34 @@
-# Run a whole .NET tier once per project its all_targets names
+# Run each all_targets project on its own in a whole .NET test run
 
-`dotnet test` takes one project, but a whole run put every word of `gate.tiers.<tier>.all_targets` into one command.
-A tier naming two projects there, as the example in `docs/dotnet-hub.md` does, would fail with `MSB1008` on every whole run.
+A whole run of a .NET test tier put every word of `gate.tiers.<tier>.all_targets` into one `dotnet test` command,
+which takes one project or solution file.
+A value naming two projects, as the example in `docs/dotnet-hub.md` does, therefore failed with `MSB1008`.
 
-## What changes
-
-- Under the `dotnet` scoper, a whole run of a tier whose command takes targets runs the command once per word of `all_targets`.
-  It reports them as one run and stops at the first project that fails, as a call naming several projects already does.
-- The green record judges the invocations of one module together.
-  A pass is whole when they ran exactly the targets of a whole run, so a run split over projects is recorded, reused and carried over inert files as before.
-  A pass of only some of the projects, or with one narrowed to some classes, is not recorded as whole.
-- The .NET hub guide says how `all_targets` is split.
+Under the `dotnet` scoper, a whole run of a tier whose command holds `{targets}` now runs once per word of `all_targets`,
+as a call naming several test projects already does.
+The run stops at the first project that fails.
+`docs/dotnet-hub.md` states this, and when such a run can go to the farm.
 
 ## Design decisions
 
-- The split follows the existing `oneTargetPerInvocation` property of the .NET scope kind, so other languages are unchanged.
-- A value of `all_targets` that holds a word starting with `-`, such as `All.sln -c Release`, still goes into one command:
-  split, the option would lose its project.
-  Such a value that names several projects still fails, and the guide says to put options in `command`.
-- A run over several projects stays on the calling machine, by the existing rule for `vstest` runs with more than one invocation.
-  The guide names a solution file as the way to a whole run that may go to the farm.
-- Call sites that name every project of `all_targets` explicitly, in the same order, now also record a whole pass.
+- **Options keep the value whole.**
+  An option belongs to the target beside it,
+  so a value holding a word that starts with `-`, or a slash switch such as `/p:Name=value`, still goes into one command.
+  Such a value naming several projects still fails.
+  An absolute path of one segment made of ASCII letters only, such as `/src`, reads as a slash switch too.
+- **The green record counts a module's invocations together.**
+  A pass is recorded as whole when the module's invocations together ran exactly `all_targets`, in order.
+  Carrying a pass over an inert-only diff uses the same rule, and one whole entry drops every invocation of its module.
+  The record's format is unchanged.
 
-## To check by hand
+## To check
 
-- The `MSB1008` failure was read from the code, and a whole run over two real .NET test projects was not tried with this change.
+- A whole run over two real .NET test projects was not run.
+- In `scopeInvocations` (`internal/gatecli/tiers.go`), check that `optionWord` catches every slash switch you use in `all_targets`.
+  A switch it misses is split off as a target of its own,
+  so the projects run without it and its own command can pass without running the intended tests.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gatecli
+**Blast radius:** gate
