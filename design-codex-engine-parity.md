@@ -32,3 +32,10 @@ If a hook sees it, build a Codex web hook and a `WebLookupParser` for Codex; if 
 ## Idea
 
 Take each gap above in turn: close it where Codex offers a way, and where it does not, record the seat as Claude-only with the reason.
+
+## Codex as the darn writer
+
+Whether Codex may write a darn run is decided here too.
+One small task gave the same fix as the landed one, in about 13 minutes against 6
+(`docs/research/codex/darn-writer/codex-darn-writer-bench-neve-2026-11-17/report.md`).
+That is too little to decide on, and its cost is unknown while lym has no Codex prices.
