@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:32:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:32:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 fixture-kill-wait-flake
+
+- 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: handle B1 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note fixture-kill-wait-flake: a lone bug note becomes a light darn task (board entry-types, by type)
 
 ## T11 pattern-code-disagreements
 
