@@ -49,7 +49,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Give a project a goal with checks and a budget that code holds**<br>• A project can carry checks, a budget and an approved goal; the approval covers its feature tasks, and a spent budget starts nothing new | [`project-goal-and-budget`](design-project-goal-and-budget.md) | darn · solid | T4 |  |  | 23m<br>23m | board, dobby, orch |
+| T6 | **Give a project a goal with checks and a budget that code holds**<br>• A project can carry checks, a budget and an approved goal; the approval covers its feature tasks, and a spent budget starts nothing new | [`project-goal-and-budget`](design-project-goal-and-budget.md) | darn · solid | T4 |  |  | 24m<br>24m | board, dobby, orch |
 
 ### Layer B (2)
 
@@ -120,18 +120,13 @@ The operator clicks through it once; the orch turns the list into a few tasks
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Shorten the pattern background files and rewrite them to the scribe rules**<br>• Keep rule, reason, exceptions and enforcing test; cut the rest, and cap the size of a background file | [`pattern-shorten`](design-pattern-shorten.md) | darn · solid | Darn-Write | neve | `A [1]` | 2m<br>2m | pattern, docs |
 | T13 | **Study energy-state-analyzer for ideas lym or scribe can use**<br>• Read the open source code quality analyzer for agents, and say what is worth taking over, and what is not | [`energy-analyzer-study`](design-energy-analyzer-study.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | dotnet, gate |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **Study how the creator of Claude Code works today for ideas lym can use**<br>• Read the article on Boris Cherny, compare his way of working with what lym does, and say what is worth taking over | [`cherny-workflow-study`](design-cherny-workflow-study.md) | darn · research |  | 1 |  | 0m<br>0m | claude, orch |
+| T14 | **Study how the creator of Claude Code works today for ideas lym can use**<br>• Read the article on Boris Cherny, compare his way of working with what lym does, and say what is worth taking over | [`cherny-workflow-study`](design-cherny-workflow-study.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | claude, orch |
 
 ### Operator steps (1)
 
