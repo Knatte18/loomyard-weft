@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T12:34:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E5 goal-evaluation-followup-0364af
-
-- 12-26 12:34 board-write by operator: created E5 goal-evaluation-followup-0364af (note)
-
 ## goal-evaluation
 
+- 12-26 12:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 12:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 12:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F9: the shipped instruction, which tells the evaluator to change no file and commit nothing, is the guard this task delivers; the profile stays as it is, and a halt on a changed path is follow-up work. No fixer work is left, F1 is verified fixed and the live gate is not red.
 - 12-26 11:37 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
 - 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
 - 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
+
+## E5 goal-evaluation-followup-0364af
+
+- 12-26 12:34 board-write by operator: created E5 goal-evaluation-followup-0364af (note)
 
 ## unattended-nights
 
