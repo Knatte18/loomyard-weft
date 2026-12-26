@@ -1,27 +1,31 @@
 # State the threat model on one page
 
-`docs/security.md` now says what lym defends against, what it does not, and which risks are accepted or open.
-The parts existed in package docs and `pattern/` files, but no page joined them,
-so a designer or reviewer had no one answer to how cautious to be.
-The need is greater since the tent around sessions was removed (`60beb0e38`).
+Adds `docs/security.md`, a short page on what lym defends against, what it does not, and which risks are accepted.
+It links to the rules and code behind each defence instead of restating the rules.
 
-- The page links to the rules and code that hold each defence and restates none of them.
-- `PATTERN-network-module` in `PATTERN.md` links to the page.
-- `docs/research/cherny-workflow-study.md`, which proposed the page, is marked as acted on, with what became of each of its five items.
-  Its index entry follows.
+- **Defences** cover mistakes by lym's own agents, text from strangers, and machines that are not approved peers.
+- **Not defended:** an agent that works against the user, another process of the same user,
+  a hostile dependency and a compromised provider.
+  The shell guards are described as guardrails and not a barrier.
+- **Accepted risks** holds only what has a recorded decision, with its source:
+  agents and what they build run with the user's own rights, for now.
+- **Open risks** holds every other risk found.
+  None of them is recorded as accepted, so each still needs a decision to accept or refuse it.
 
-## Design decisions
+The `PATTERN-network-module` line in `PATTERN.md` now links to the page.
+`docs/research/cherny-workflow-study.md` is marked acted on, and its outcome and the index line in `docs/research/README.md`
+say which of its proposals were taken over.
 
-- One risk stands as accepted: agents and what they build run with the user's own rights, for now.
-  Its source is the operator's design in the board project `goal-driven-projects`.
-- Every other risk stands as open, also where a package doc or an arbiter's or a parent's ruling calls it accepted,
-  since none of those records the operator's own word.
-- The user note `accept-open-security-risks` asks the operator to accept or refuse each open risk.
-- The page names no machine, address or account.
+The change is documentation only.
 
-## To check by hand
+## Check by hand
 
-- That the open risks are worded as the operator wants them to be read in a public repository.
+No test checks the page's claims, so these are for a reader to confirm in `docs/security.md`:
+
+- The config-write defence is not overstated (last bullet under "Mistakes by its own agents"),
+  measured against Guards in `internal/configcli/doc.go`.
+- "Open risks" leaves out no limit recorded in the documents the page links to.
+- Each entry under "What it does not defend against" is covered under "Accepted risks" or "Open risks".
 
 ## Merge danger
 
