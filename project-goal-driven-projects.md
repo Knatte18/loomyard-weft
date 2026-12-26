@@ -1,6 +1,6 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-26 12:48 UTC; every age below is as of then.
+Rendered 2026-12-26 12:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 18h · Owner `neve`
@@ -45,7 +45,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Halt an evaluation run whose branch changes a repository path** | [`goal-evaluation-followup-0364af`](design-goal-evaluation-followup-0364af.md) | darn · solid | Drift-Expect | neve |  | 14m<br>13m | darn, loom, profiles |
+| T8 | **Halt an evaluation run whose branch changes a repository path** | [`goal-evaluation-followup-0364af`](design-goal-evaluation-followup-0364af.md) | darn · solid | Darn-Write | neve |  | 14m<br>13m | darn, loom, profiles |
 
 ## Layer A (1)
 
