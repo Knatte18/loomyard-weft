@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 18:36 UTC; every age below is as of then.
+Rendered 2026-12-26 18:37 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -107,8 +107,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Check the caret before Enter at the folder-trust screen**<br>• A lost arrow key makes lym confirm "No, exit" at the trust screen, and the session dies at launch | [`trust-screen-enter-unchecked`](design-trust-screen-enter-unchecked.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 22m<br>21m | claude, shuttle |
-| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 40m<br>40m | config, dobby |
+| T6 | **Check the caret before Enter at the folder-trust screen**<br>• A lost arrow key makes lym confirm "No, exit" at the trust screen, and the session dies at launch | [`trust-screen-enter-unchecked`](design-trust-screen-enter-unchecked.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 22m<br>22m | claude, shuttle |
+| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 41m<br>41m | config, dobby |
 | T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>2h | farm |
 
 ### Enhancements (4)
