@@ -1,6 +1,6 @@
 # Settle the oldest studies that still stand open
 
-`open-studies-monthly-202612` · Task · enhancement, docs · running · Drift-Baseline
+`open-studies-monthly-202612` · Task · enhancement, docs · running · Drift-Await
 
 Reports under `docs/research/` whose `status` is `open` hold results nobody has said yes or no to.
 
