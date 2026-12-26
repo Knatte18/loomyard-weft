@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:08:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:08:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 septim-six-gates
+
+- 12-26 12:08 board-write by ly:orch: changed T5 septim-six-gates: body, because operator 2026-12-26: measure before the memory test; the farm is turned on for it
+- 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: released, status draft → none, because the operator approved it on 2026-12-26; its wait on the memory test holds it until then
+- 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
+- 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
+- 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T7 landing-gate-fallback
 
@@ -262,13 +270,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:37 board-write by ly:orch: changed T13 energy-analyzer-study: released, status draft → none, because the operator ordered this study to be done, 2026-12-26
 - 12-26 09:37 board-write by ly:orch: created T13 energy-analyzer-study (task), because the operator ordered the study in chat on 2026-12-26
-
-## T5 septim-six-gates
-
-- 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: released, status draft → none, because the operator approved it on 2026-12-26; its wait on the memory test holds it until then
-- 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
-- 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
-- 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T3 run-fault-trial
 
