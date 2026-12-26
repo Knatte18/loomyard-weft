@@ -496,7 +496,7 @@
       "isolated": false,
       "brief": "A vetting is bound to the comment count, so an edited text passes as vetted",
       "body": "The operator refused this risk on 2026-12-26: it is to be closed, not accepted.\n\n## Seen\n\n`lym board intake import` binds a vetting to the number of comments the operator read, in `vetted_comments` (`16a933a1f`).\nAn edit of the issue's text or of an existing comment after the vetting changes no count, so the edited text is taken in as vetted.\n`hubissues.Issue` and `hubissues.IssueComment` carry no time of last edit.\n\n## Idea\n\nRead the time of the last edit of the issue's text and of each comment from GitHub.\nRefuse the import when any of them is later than the operator's reading, as a new comment is refused now, and name what was edited.\nThe operator should not have to type more than today: find a way to know when the reading happened that asks nothing new of them.\n\n`docs/security.md` lists this risk under Open risks: remove its item, or rewrite it to what is left.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-26T16:31:54Z",
       "revised": "2026-12-26T16:32:50Z",
       "released": "2026-12-26T16:32:57Z",
