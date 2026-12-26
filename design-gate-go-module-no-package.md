@@ -17,9 +17,15 @@ A project that starts from an empty repository, as a goal project may, meets thi
 
 ## Expected
 
-A gate over a module that holds no package passes and says that it checked nothing.
-A module with packages that fails to load them must still fail.
-Check whether the same holds for the other languages lym gates.
+The operator's word, 2026-12-26: where a repository holds no code, there should be no gate.
+
+- A tier whose repository holds no code of its language is skipped: its command never runs, and one line says so.
+- lym sees this from the tree by itself, with no setting, so the gate runs from the first change that brings code, that change included.
+- A module with packages that fails to load them must still fail.
+- The same holds for each language lym gates.
+
+Today a hub gets no gate only with `gate.tiers: {}`, the default.
+That is no answer here: somebody has to remember to declare the tiers once code arrives, and until then code lands untested.
 
 ## Workaround
 
