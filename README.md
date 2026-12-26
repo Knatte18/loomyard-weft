@@ -51,7 +51,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | `draft` **Halt an evaluation run whose branch changes a repository path** | [`goal-evaluation-followup-0364af`](design-goal-evaluation-followup-0364af.md) | darn · solid |  |  |  | 9m<br>8m | darn, loom, profiles |
 
-## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
+## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (5)
 
 [`unattended-nights`](design-unattended-nights.md) · Age 9d · Lane `fast` · Owner `neve`
 
@@ -64,10 +64,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T2 | **After a wake from hibernation the orchs get notices that ask for nothing**<br>• The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same | [`wake-notice-flood`](design-wake-notice-flood.md) | darn · solid | starting · Open-Window | neve |  | 4h<br>36m | dobby, orch |
 | T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | Darn-Write | neve | `A [1]` | 18h<br>36m | farm, gate |
 
-### Draft (1)
+### Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Let the farm keep a hub's files on disk, by default**<br>• Disk by default, RAM for the hub that asks; one day unused and it goes | [`farm-disk-storage`](design-farm-disk-storage.md) | darn · solid |  |  |  | 0m<br>0m | farm, gate |
 | T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver |  |  |  | 18h<br>22m | dobby, farm |
 
 ### Operator steps (1)
