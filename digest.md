@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:41:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:45:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
 
+- 12-26 16:45 settle by ly:RELAY: relayed ly:orch's answer to question #11930 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
 - 12-26 16:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:32 settle by ly:RELAY: handed question #11930 on to ly:orch, because the answerer escalated: ly:snake-goal-trial:darn is not asking anything the records answer: it is waiting to be told that the Snake goal is reached, a limit stops the project, or it stands still. The decision record says: 'While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll.' Telling when that has happened needs the state of the snake project in the hub lyt, which is another run's state and a view across runs. The orch should reply to darn when one of the three happens.
@@ -897,20 +898,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:27 settle by arbiter: circling accept: Code-Bouncer round 1, because F8 ruled: the reading of WSL published source is the check the entry asks for. The arbiter read it again (microsoft/WSL at 0629695b): wsl.exe --list --running only enumerates the registered distributions and marks those already in the service running-instances table; it creates no instance and no VM. The code stays as it is. No fixer work is left, F1 is closed and the live gate is not red.
 - 12-25 17:11 settle by ly:RELAY: closed the user note step-farm-explicit-star-2dd49603, because the run moved on from where its agent asked for the operator's step
 - 12-25 17:06 settle by ly:RELAY: relayed ly:orch's answer to question #11624 to ly:farm-explicit-start:darn, because the orch answered the forward of the question
-- 12-25 16:42 settle by ly:RELAY: handed question #11624 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: turning the farm on at Septim by hand. The board entry farm-explicit-start states, under "Operator decision (2026-12-25)", that "The operator turns the farm on a Windows machine on by hand." The records name no other way to give the verify run a gate host, so settling the gate host another way is a choice for the orch or the operator. The asker waits for a reply once lym gate status shows a farm that takes runs, then hands off. The asker reports the change committed as 3461c36, lints clean and the change description valid, and only the verify run lacks a verdict.
-- 12-25 16:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 16:42 settle by ly:RELAY: filed the user note step-farm-explicit-star-2dd49603 for farm-explicit-start, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-25 16:42 settle by ly:RELAY: started an answerer for question #11624 from ly:farm-explicit-start:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## U3 septim-farm-on-for-t1
 
 - 12-25 17:06 board-write by ly:orch: changed U3 septim-farm-on-for-t1: status none → done, because The operator turned the farm on, and lym gate status shows septim up
-- 12-25 16:43 board-write by ly:triage: changed U3 septim-farm-on-for-t1: triage_skip, because U3 is a user-type note, which lym board entry-types never makes a task, and it waits on the operator acting on Septim
-- 12-25 16:43 board-write by ly:orch: created U3 septim-farm-on-for-t1 (note), because Only the operator turns the farm on, and a run waits for it
-
-## U2 step-farm-explicit-star-2dd49603
-
-- 12-25 16:43 board-write by ly:triage: changed U2 step-farm-explicit-star-2dd49603: triage_skip, because note step-farm-explicit-star-2dd49603 is type user, which lym board entry-types never makes a task, and it waits on a manual operator step
 
 ## Events with no entry
 
@@ -1071,8 +1062,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:31 board-write by operator: removed U2 step-farm-explicit-star-2dd49603; removed U3 septim-farm-on-for-t1
 - 12-25 17:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 17:08 settle by ly:RELAY: dropped ly:farm-explicit-start:darn's reply #11629, because its forward has no entry in the relay record
-- 12-25 16:44 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-farm-on-for-t1`; notes waiting: none; notes gone: none; tasks released: none, because U3 is a user-type note, which is never a task, and it is a step only the operator can take on Septim, so I set a triage_skip on it and made no task.
-- 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-farm-on-for-t1, because the note-to-task row gives the module the line's notes
-- 12-25 16:43 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-explicit-star-2dd49603`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note has type user, which never becomes a task, and it records a manual operator step for run farm-explicit-start, so I set a triage_skip on it and made no task.
-- 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-explicit-star-2dd49603, because the note-to-task row gives the module the line's notes
 
