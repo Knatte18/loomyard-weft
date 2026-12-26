@@ -1,6 +1,6 @@
 # Record the operator's answer to each open risk in the threat model
 
-`accepted-risks-on-page` · Task · enhancement, docs
+`accepted-risks-on-page` · Task · enhancement, docs · starting · Worktree-Create
 
 The operator answered the fifteen open risks in `docs/security.md` on 2026-12-26: eleven accepted, four refused.
 The page still lists all fifteen as open.
