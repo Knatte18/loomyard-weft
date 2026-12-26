@@ -124,7 +124,9 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "snake-goal-trial"
+      ],
       "touches": [
         "docs/research/run-fault-trial.md"
       ],
@@ -133,7 +135,7 @@
       "body": "## Operator decision (2026-12-25)\n\nTrial approved: break runs on purpose in the sandbox hub `lyt`, and see what recovers without a person.\n\nThe operator approved the eight faults below on 2026-12-26.\n\nIt stays a draft until both hold:\n\n- the fixes of the farm, gate and stop faults among the GitHub issues 538 to 554 have landed;\n- the operator has deployed them, since the hub `lyt` runs the installed `lym`.\n\n## Question\n\nWhich faults does a run at `full` recover from by itself, which stop it with a reason that names the cause, and which leave it stuck or blame the code?\n\n## What to run\n\nEight small tasks in `lyt` at most, on the default recipe and models, one fault each, no repeats:\n\n1. The farm is switched off for the hub during a gate, with `lym config gate --set farm.enabled=false` in `lyt`, and on again after ten minutes.\n2. The farm is off from the start of a run.\n3. A writer's session process is ended in the middle of its turn.\n4. The run's driver process is ended.\n5. The hub's dobby is ended while a run lands.\n6. The creel daemon is ended while an agent waits for a reply.\n7. The parent branch moves with a conflicting change right before the landing gate.\n8. A test in the task's package fails every other time.\n\nA fault may be left out when it cannot be made without breaking a rule below; the report says so.\n\n## Who runs it\n\nThe writer runs every command from its own pane, against the primes and worktrees of `lyt` only.\nFor this trial it may end processes, but only those it has first shown to belong to `lyt`.\nEvery other rule and shell guard of the writer holds.\n\n## Never\n\n- Touch a process, a config or a run of any other hub on this machine.\n- Touch Septim, its farm server or the machine's network settings; the farm is switched off only through the config of `lyt`.\n- Repair a broken run before the report has its state.\n\n## Report\n\nFor each fault: what was broken and when, what lym did, how long until the run went on, whether a person had to act, and the exact text of any stop.\nEnd with the faults that need a fix, the worst first, each with the place in the code that decides it.\nState the load during each run, and leave `lyt` with no run, no draft and its config as it was.\n",
       "status": "draft",
       "created": "2026-12-25T17:51:34Z",
-      "revised": "2026-12-26T12:22:23Z",
+      "revised": "2026-12-26T15:16:50Z",
       "profile": "driver",
       "project": "unattended-nights"
     },

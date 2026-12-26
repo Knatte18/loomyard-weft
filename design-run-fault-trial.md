@@ -2,6 +2,8 @@
 
 `run-fault-trial` · Task · research, dobby, farm · draft
 
+Depends on: [`snake-goal-trial`](design-snake-goal-trial.md)
+
 ## Operator decision (2026-12-25)
 
 Trial approved: break runs on purpose in the sandbox hub `lyt`, and see what recovers without a person.
