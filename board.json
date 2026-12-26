@@ -520,10 +520,10 @@
       ],
       "isolated": false,
       "brief": "Two new tier keys, and the hub's languages derived from the tiers",
-      "body": "Read `docs/research/hub-several-languages.md` first: its design A, and tasks 2 and 4 of its list, are this task.\nThe operator chose that design on 2026-12-26.\n\n- A tier in `gate.yaml` may set `scoper` and `build`. Without them it takes `gate.scoper` and `gate.build`, so a hub of one language changes nothing.\n- The hub's languages are derived: `gate.scoper` first, then each other language a tier names. `covers` joins only tiers of one language.\n- A tier's build runs once per distinct command and directory, also in the green record, the red-first checkout and the unused-imports check.\n- Each tier line that writers are given names the tier's language.\n- `pattern/PATTERN-language-table.md` says a hub names its row through `gate.scoper`: change it to match.\n\nHow a change's scope is computed for each language is `gate-scope-per-language`'s.\nUntil that lands, a tier whose scoper is not the hub's runs whole.\n",
+      "body": "Read `docs/research/hub-several-languages.md` first: its design A, and tasks 2 and 4 of its list, are this task.\nThe operator chose that design on 2026-12-26.\n\n- A tier in `gate.yaml` may set `scoper` and `build`. Without them it takes `gate.scoper` and `gate.build`, so a hub of one language changes nothing.\n- The hub's languages are derived: `gate.scoper` first, then each other language a tier names. `covers` joins only tiers of one language.\n- A tier's build runs once per distinct command and directory, also in the green record, the red-first checkout and the unused-imports check.\n- Each tier line that writers are given names the tier's language.\n- `pattern/PATTERN-language-table.md` says a hub names its row through `gate.scoper`: change it to match.\n\nHow a change's scope is computed for each language is `gate-scope-per-language`'s.\nUntil that lands, a tier whose scoper is not the hub's runs whole.\n\nOperator decision (2026-12-26): it must hold for any combination of the languages lym supports, more than two in one hub included, whichever of them `gate.scoper` names.\n",
       "status": "draft",
       "created": "2026-12-26T14:38:19Z",
-      "revised": "2026-12-26T14:38:19Z",
+      "revised": "2026-12-26T14:38:38Z",
       "profile": "solid",
       "project": "hub-several-languages"
     },

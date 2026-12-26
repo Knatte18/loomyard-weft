@@ -15,3 +15,5 @@ The operator chose that design on 2026-12-26.
 
 How a change's scope is computed for each language is `gate-scope-per-language`'s.
 Until that lands, a tier whose scoper is not the hub's runs whole.
+
+Operator decision (2026-12-26): it must hold for any combination of the languages lym supports, more than two in one hub included, whichever of them `gate.scoper` names.
