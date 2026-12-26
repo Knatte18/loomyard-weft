@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:14:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:15:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 trust-screen-enter-unchecked
+
+- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note trust-screen-enter-unchecked: a bug becomes a darn task, one ordinary change so profile light
+- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## ask-state-outlives-dialog
 
@@ -28,10 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
 - 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
 - 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
-
-## B1 trust-screen-enter-unchecked
-
-- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## snake-goal-trial
 
