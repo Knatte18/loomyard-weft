@@ -3,24 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T16:31:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E7 risk-secret-content
-
-- 12-26 16:31 board-write by ly:orch: created E7 risk-secret-content (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## E6 risk-edit-after-vetting
-
-- 12-26 16:31 board-write by ly:orch: created E6 risk-edit-after-vetting (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## E5 risk-unmarked-outside-text
-
-- 12-26 16:31 board-write by ly:orch: created E5 risk-unmarked-outside-text (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## T4 accepted-risks-on-page
-
-- 12-26 16:31 board-write by ly:orch: created T4 accepted-risks-on-page (task), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
 ## snake-goal-trial
 
+- 12-26 16:31 settle by ly:RELAY: started an answerer for question #11930 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 16:31 settle by ly:RELAY: relayed ly:orch's answer to question #11921 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
 - 12-26 16:30 settle by ly:RELAY: handed question #11921 on to ly:orch, because the answerer escalated: The records do not answer it, and it needs a view across runs and another hub's state. Two requests are for the orch. First, darn asks to be told when to go on (goal reached, a limit stops the project, or it stands still, and then before anyone repairs it); the decision record says "the writer asks the orch to say when to go on, and does not poll" (decision-record.md line 41) and "When it stands still, record the state before anyone repairs it" (line 32), so the orch has to watch lyt and tell darn. Second, darn asks who set lyt's tier0 gate command at 17:26:40, who added trusted_hubs to lyt's creel config at 17:11:08, and whether a person had to prompt either; neither the board entry nor the decision record states this, so it has to be traced in lyt's own state. Darn needs it for the report's list of every time a person had to step in (line 53), and the record counts setting up the project's gate by hand as such a step (lines 34-35).
 - 12-26 16:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -51,6 +36,22 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
+## E7 risk-secret-content
+
+- 12-26 16:31 board-write by ly:orch: created E7 risk-secret-content (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+
+## E6 risk-edit-after-vetting
+
+- 12-26 16:31 board-write by ly:orch: created E6 risk-edit-after-vetting (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+
+## E5 risk-unmarked-outside-text
+
+- 12-26 16:31 board-write by ly:orch: created E5 risk-unmarked-outside-text (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+
+## T4 accepted-risks-on-page
+
+- 12-26 16:31 board-write by ly:orch: created T4 accepted-risks-on-page (task), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## U1 step-snake-goal-trial-q-f218c3f3
 
