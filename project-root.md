@@ -10,13 +10,14 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (3)
+## Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | `draft` **Gate halts: wait out a farm with no verdict, and give a budget halt a whole, single reason**<br>• A run halts for a human when the farm can give no verdict, instead of waiting for the farm and re-running the gate | [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md) | darn · solid |  |  |  | 4m<br>0m | gate, loom, darn, farm |
 | T4 | `draft` **Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict**<br>• The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says | [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md) | darn · solid |  |  |  | 3m<br>0m | gate, farm, stencil |
 | T5 | `draft` **Tackler cannot judge a stop at a detached chain commit**<br>• The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached | [`tackler-detached-chain-head`](design-tackler-detached-chain-head.md) | darn · light |  |  |  | 3m<br>0m | landing, shed |
+| T6 | `draft` **quarry move refuses a destination under .scratch**<br>• lym quarry move refuses a destination under the .scratch link, so a dropped span goes through a throwaway file in a package | [`quarry-move-scratch-destination`](design-quarry-move-scratch-destination.md) | darn · light |  |  |  | 3m<br>0m | quarry |
 
 ## Operator steps (1)
 
@@ -24,13 +25,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 3h<br>2h | docs |
 
-## Bugs (3)
+## Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B2 |  | **Test budget finding stops runs on packages whose tests they did not edit**<br>• A noisy CPU figure on a package with unedited tests can stop a run; b8f664df9 covers only CPU-only rises on a WSL or unknown farm | [`cpu-budget-noise-halts-run`](design-cpu-budget-noise-halts-run.md) |  | 4m<br>4m | gate, farm |
 | B4 |  | **Cold fixer reply claims every failure fixed when some were not**<br>• A cold fixer reply claimed every failure fixed when some were not; the gate labels the reply as older than its re-run but does not check the claim | [`cold-fixer-false-all-fixed`](design-cold-fixer-false-all-fixed.md) |  | 3m<br>3m | gate |
-| B5 |  | **quarry move refuses a destination under .scratch**<br>• lym quarry move refuses a destination under the .scratch link, so a dropped span goes through a throwaway file in a package | [`quarry-move-scratch-destination`](design-quarry-move-scratch-destination.md) |  | 3m<br>3m | quarry |
 
 ## Enhancements (6)
 
