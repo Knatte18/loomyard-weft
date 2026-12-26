@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:38:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:38:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 hub-languages-around-gate
+
+- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T7 hub-languages-around-gate (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## T6 gate-scope-per-language
 
@@ -30,10 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 farm-run-tier-language
 
 - 12-26 14:38 board-write by ly:orch: created T9 farm-run-tier-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-
-## T7 hub-languages-around-gate
-
-- 12-26 14:38 board-write by ly:orch: created T7 hub-languages-around-gate (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## chore-note-type
 
