@@ -10,12 +10,6 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **A task session cannot add or remove a throwaway worktree in the sandbox hub**<br>• A task session cannot add or remove a throwaway worktree in a sandbox hub, and entries do not learn of the limit | [`sandbox-worktree-from-task`](design-sandbox-worktree-from-task.md) | darn · light |  |  |  | 4m<br>0m | fabric, board |
-
 ## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
