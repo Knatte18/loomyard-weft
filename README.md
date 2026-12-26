@@ -33,24 +33,23 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U3 |  | **Join a laptop outside the tailnet to the farm through Neve**<br>• The relay is deployed and never tried on real machines | [`laptop-join-through-neve`](design-laptop-join-through-neve.md) |  | 17h<br>17h | farm |
 
-## [P2 A project works by itself towards a goal](project-goal-driven-projects.md) (4)
+## [P2 A project works by itself towards a goal](project-goal-driven-projects.md) (3)
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 16h · Owner `neve`
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Let the interactive Discussion interview the operator for a goal project**<br>• For a goal project the interview asks what the operator pictures, writes checks and a budget, and the operator approves the record | [`goal-interview`](design-goal-interview.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | loom, stencil |
-| T10 | **Start a goal project in one step once its goal is approved**<br>• One step gives the project its own beam, dobby and orch, with auto on for that beam alone | [`goal-project-start`](design-goal-project-start.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | workspaces, dobby, orch |
 
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | T10 |  |  | 2h<br>1h | dobby, orch, stencil |
+| T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid |  | 1 |  | 2h<br>1h | dobby, orch, stencil |
 
 ### Draft (1)
 
@@ -64,17 +63,12 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop that comes while the operator is away, at any hour
 
-### Layer A (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 17h<br>2h | farm, gate |
-
-### Layer B (1)
+### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **After a wake from hibernation the orchs get notices that ask for nothing**<br>• The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same | [`wake-notice-flood`](design-wake-notice-flood.md) | darn · solid | T12 |  |  | 3h<br>1h | dobby, orch |
+| T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 17h<br>2h | farm, gate |
 
 ### Draft (1)
 
@@ -116,16 +110,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **Give a killed fixture process its own bound to disappear**<br>• A loomcli cleanup test allows a killed process only 100 ms to leave /proc, which a loaded machine exceeds | [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md) | darn · light | T7 |  |  | 1h<br>1h | loom, testkit |
 
-### Layer B (1)
+### Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | T16 |  |  | 54m<br>54m | testkit |
-
-### Layer C (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | T16 |  |  | 55m<br>54m | testkit |
 | T4 | **Let Describe read the earlier description it replaces**<br>• The prompt lists no earlier description, so the agent stops to ask for it | [`describe-reads-earlier-text`](design-describe-reads-earlier-text.md) | darn · light | T7<br>T12<br>T2 |  |  | 43m<br>43m | landing, stencil |
 
 ### Operator steps (2)
