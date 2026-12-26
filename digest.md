@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:39:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:39:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 gate-scope-per-language
+
+- 12-26 14:39 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T6 gate-scope-per-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## T5 tier-names-its-language
 
@@ -27,12 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
 - 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
 - 12-26 14:38 board-write by ly:orch: created T7 hub-languages-around-gate (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-
-## T6 gate-scope-per-language
-
-- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T6 gate-scope-per-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## P4 hub-several-languages
 
