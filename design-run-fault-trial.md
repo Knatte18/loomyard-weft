@@ -2,8 +2,6 @@
 
 `run-fault-trial` · Task · research, dobby, farm · draft
 
-Depends on: [`septim-memory-test`](design-septim-memory-test.md)
-
 ## Operator decision (2026-12-25)
 
 Trial approved: break runs on purpose in the sandbox hub `lyt`, and see what recovers without a person.
