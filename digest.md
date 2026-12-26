@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:06:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:06:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 research-raw-data-cleanup
@@ -450,6 +450,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 09:06 settle by ly:AUTONOMY: started the triage agent ly:triage over research-raw-data-cleanup, because the note-to-task row gives the module the line's notes
 - 12-26 08:56 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 08:54 board-write by operator: changed T7 dotnet-all-targets-one-project: depends_on; removed T4 farm-gate-unrestored-local
 - 12-26 08:35 settle by ly:triage: the triage agent settled its line: tasks made: `wake-notice-flood` (`wake-notice-flood`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made bug note wake-notice-flood a draft darn task (T2, profile solid for several bugs in one note), left a draft because it stays in project unattended-nights, which shows no beam; it touches internal/landingshed, as running task batch-gate-lock-file-halt does, so its release should wait on that one if still open.
