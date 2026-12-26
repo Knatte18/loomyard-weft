@@ -18,6 +18,8 @@ It finds that lym has the middle of goal-driven work, and lacks a goal with chec
 - **The end:** it waits for the operator's approval. Whether that goes through a pull request is set per project.
 - **The game** for the demo is chosen later. It is a demo once everything is ready.
 
+- **What the evaluation finds is filed as notes in the project**, never as tasks. The autonomy module with its agents, and the orch, make the tasks from them, as for any other note.
+
 ## Open
 
 - **Changing a check after approval.** A goal can turn out not to be reachable within reason. The operator sees two ways: allow small deviations, "as good as", or send a knock-off, which leaves everything standing still if they sleep.
