@@ -1,38 +1,23 @@
-# Hand the relay its peer link directories
+# slackengine: keep relay tests off the machine's own peer links
 
-`slackengine.RelayDeps` has a new field, `PeerDirs`, which returns the directories of this machine's peer link.
-Until now the relay's bridge sender called `netstate.PeerDirs` itself, so nothing that ran a relay could choose the peer link it read.
-`internal/slackcli` passes `netstate.PeerDirs`, so the production relay reads the same directories as before.
-`internal/slackengine` no longer imports `internal/netstate`.
+The relay now takes the function that locates its peer link from `RelayDeps.PeerDirs`.
+`runRelay` in `slackcli` passes `netstate.PeerDirs`, so production reads the same directories as before.
+The relay tests pass a temporary directory.
+Until now they read the links of the machine they ran on,
+where an open mail link to a machine named `osl` would hold back a message a test expects to be posted.
 
-## The test failure behind this change
+This came out of a single failure of `TestBridgeSend/RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRest`,
+which passed when run again.
+Its cause was not found.
+The machine-dependent read is newer than that failure, so it does not explain it, and this change is not a fix for it.
 
-`TestBridgeSend/RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRest` failed once on 2026-12-16 and passed when run again.
-No failure text was kept, and the failure was not reproduced, so this cause is read from the code:
+To help with a new failure, a failed test that uses the relay test harness now logs the relay log,
+and, if the latest relay run has returned, what it returned and whether it did so by itself.
 
-- A starting relay takes its lock with a wait of 250 ms.
-  At the time, `AcquireWriteLockWithin` made no attempt when that wait ran out before the first one, and reported a free lock as held.
-- The relay then returns without an error, as it does when another relay runs.
-  On a busy machine the test would so wait out its 10 s bound for a post that never comes.
-- d961a20dc fixed that lock fault, so this change holds no further fix for it.
-
-The peer link does not explain the failure.
-The read is newer than the failure, and the package's `TestMain` already points the per-user state directory at a temporary one.
-
-## Tests
-
-- Each relay under test gets a peer link directory of its own.
-- The test above is now `RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRestButWhatItsPeerLinkCarries`.
-  It also records an open mail link in that directory and checks that the relay leaves that machine's message to the link.
-- When a relay test fails, it now logs whether `RunRelay` had returned by itself, what it returned, and the relay log.
-  A new failure then tells a relay that exited early from a failed bridge round, which the log names `bridge-send`.
-
-## Design decisions
-
-- `PeerDirs` is required, like most fields of `RelayDeps`: a nil value has no fallback to the user's own directories.
-  A fallback would let a test read them again unnoticed.
+The test is renamed to `RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRestButWhatItsPeerLinkCarries`.
+It now also checks that the relay leaves alone a message the peer link carries.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** slackengine
+**Blast radius:** slack
