@@ -1,6 +1,6 @@
 # State the threat model on one page
 
-`security-threat-model-page` · Task · enhancement, docs, pattern · draft
+`security-threat-model-page` · Task · enhancement, docs, pattern
 
 Depends on: [`pattern-shorten`](design-pattern-shorten.md)
 
