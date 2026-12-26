@@ -1,30 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:02:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:02:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T7 dev-build-spares-other-hubs
-
-- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
-- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
-- 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
-
-## dev-build-leaves-launchers
-
-- 12-26 17:52 run-start by ly:DOBBY: started the run's first pass
-- 12-26 17:52 board-write by ly:orch: changed T5 dev-build-leaves-launchers: released, status draft → none, because A bug found by the orch with a plain fix; released under auto on
-- 12-26 17:52 board-write by ly:orch: created T5 dev-build-leaves-launchers (task), because The Snake trial build rewrote the launchers and a click let it change the scribe hub, 2026-12-26
-
-## second-language-setup
-
-- 12-26 17:49 run-start by ly:DOBBY: started the run's first pass
-- 12-26 14:39 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T10 second-language-setup (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## snake-goal-trial
 
+- 12-26 18:02 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:43 settle by ly:RELAY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:33 settle by ly:RELAY: batched the held-turn notice #11977 of ly:snake-goal-trial:darn, because its last question was answered at 2026-12-26T16:47:54Z and it has posted nothing since
@@ -77,6 +58,26 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
+## T7 dev-build-spares-other-hubs
+
+- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
+- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
+- 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
+
+## dev-build-leaves-launchers
+
+- 12-26 17:52 run-start by ly:DOBBY: started the run's first pass
+- 12-26 17:52 board-write by ly:orch: changed T5 dev-build-leaves-launchers: released, status draft → none, because A bug found by the orch with a plain fix; released under auto on
+- 12-26 17:52 board-write by ly:orch: created T5 dev-build-leaves-launchers (task), because The Snake trial build rewrote the launchers and a click let it change the scribe hub, 2026-12-26
+
+## second-language-setup
+
+- 12-26 17:49 run-start by ly:DOBBY: started the run's first pass
+- 12-26 14:39 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T10 second-language-setup (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## T4 usage-drop-within-window
 
@@ -197,7 +198,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-26 16:29 board-write by ly:orch: removed P5 csharp-runs, because The operator asked whether the finished project can go; the trial (6fec5e463) and the fixes of both its faults (f83775ec5, 47f2b2b06) have landed, and it has no member left.
 - 12-25 20:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## farm-run-tier-language
 
@@ -244,7 +244,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:36 board-write by ly:orch: changed P3 unattended-nights: body, because the operator decided how P3 ends, 2026-12-26
 - 12-25 19:03 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## tier-names-its-language
 
@@ -903,10 +902,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 18:08 board-write by operator: removed T2 farm-gaming-mode
 
-## peer-machines
-
-- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-
 ## Events with no entry
 
 - 12-26 18:02 board-write by operator: changed T10 second-language-setup: depends_on; removed T6 gate-scope-per-language
@@ -1064,5 +1059,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:22 settle by ly:AUTONOMY: started the triage agent ly:triage over intake-start-cut-off, because the note-to-task row gives the module the line's notes
 - 12-25 18:22 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-gaming-mode-setup`; notes waiting: none; notes gone: none; tasks released: none, because U4 septim-gaming-mode-setup is a user note, which is never a task, and its deploy and steps are the operator's manual work, so I set a triage_skip on it and made no task.
 - 12-25 18:22 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-gaming-mode-setup, because the note-to-task row gives the module the line's notes
-- 12-25 18:02 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
