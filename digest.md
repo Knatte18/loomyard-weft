@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:54:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:54:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 describe-reads-earlier-text
 
+- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: released, status draft → none, because triage release of the darn task made from note describe-reads-earlier-text
 - 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: chain after wake-notice-flood, which shares the goal-evaluation wait and internal/landingshed
 - 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: the waits the triage line names for note describe-reads-earlier-text
 - 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: handle E5 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note describe-reads-earlier-text: an enhancement note becomes a light darn task (lym board entry-types)
