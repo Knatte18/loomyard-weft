@@ -1,6 +1,6 @@
 # Run the landing gate on this machine when the farm is gone
 
-`landing-gate-fallback` · Task · enhancement, gate, farm · landing · Finalize
+`landing-gate-fallback` · Task · enhancement, gate, farm · done
 
 Operator decision (2026-12-26): a farm that is down must not stop the gates.
 The farm may go down at any time, and the gate then runs on this machine instead.
