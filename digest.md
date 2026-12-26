@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:11:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:11:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bisect-test-fixer-fake
+
+- 12-26 12:11 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: released, status draft → none, because Release of the darn task made from bug note bisect-test-fixer-fake; no hold, not a feature
+- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: depends_on, because Waits named on bisect-test-fixer-fake by its triage listing
+- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Lone bug note bisect-test-fixer-fake; entry-types makes a bug a darn task, profile light for a test-only change
 
 ## septim-six-gates
 
@@ -132,12 +139,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 codex-engine-parity
 
 - 12-26 10:46 board-write by ly:orch: changed E1 codex-engine-parity: body, because the report settled in 3ef975368 names this note as holding the question
-
-## T1 bisect-test-fixer-fake
-
-- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: released, status draft → none, because Release of the darn task made from bug note bisect-test-fixer-fake; no hold, not a feature
-- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: depends_on, because Waits named on bisect-test-fixer-fake by its triage listing
-- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Lone bug note bisect-test-fixer-fake; entry-types makes a bug a darn task, profile light for a test-only change
 
 ## T4 swappable-params-lens-ca1502
 
