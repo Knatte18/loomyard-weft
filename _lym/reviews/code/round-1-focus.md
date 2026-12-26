@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "internal/boardengine/goalview.go goalStateText: does each state it prints match what the goal machinery really does? Trace every way work towards a goal can stop or continue (limits from UsedUpLimits, stalled evaluations, own and inherited parks, done project, reached, runs or evaluations still in flight when a limit is used up, any other refusal of a start), and check the precedence between them."
+  - "Every place that shows a project to the operator, against the record's Goal: walk all renderers and views of a project (README and each project file, nested and parent sections, done listings, board.html including done and folded projects, `lym board list --text`, `lym board view`, the hub view panel's open, folded, nested and done rows, any other hub view widget). Does each carry the mark, and the goal and counts where the record asks for them?"
+  - "goalViewOf, sectionSpan and besides against ParseGoal: do the detection of a goal project, the text shown as the goal and the section removed from the body agree on what the goal section is (repeated `## Goal` headings, subheadings or other content under it, CRLF or trailing spaces, fences, an approved goal whose heading is gone)? Can any body content disappear from the project's page or show twice?"
+  - "A goal form that cannot be read: does every surface show the mark and the fault without breaking the render, including errors from StandingOf rather than ParseGoal, a missing budget, and a multi-line or markdown-bearing fault text?"
+  - "Markdown and HTML safety and layout of the goal and check text: goal.Text and each check's run and do strings in board files (heading shift, unclosed fences, multi-line values, list items), in board.html (markdownToHtml into innerHTML, compared with how bodies are already rendered there) and in the hub view (renderMarkdown, relative links)."
+  - "Progress, Checks and Used against the record: counts of passed checks before and after the first evaluation, accepted and regressed checks, each check's latest answer, hours, runs and evaluations used (before approval, after done), and whether the text is as of the render time on each surface, including whether a cached or live-refreshed hub view holds it current."
+  - "Tests and docs: do the new assertions in goal_test.go, goalevaluation_test.go, verbs_test.go and board_test.go check what their names and comments say, and which changed behavior (board.html, done and folded goal projects, parks in the mark) has no check? Do docs/overview.md, docs/hub-view.md, the package docs and the changed comments state what each surface really shows?"
+---
+
+Seed focus drawn from the single commit in range and the decision record's Goal section; the record's other sections are empty.
