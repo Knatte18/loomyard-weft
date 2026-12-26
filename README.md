@@ -49,7 +49,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid | T7 |  |  | 27m<br>15m | shuttle, claude |
+| T13 | **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid | T7 |  |  | 27m<br>16m | shuttle, claude |
 
 ### Draft (1)
 
@@ -79,7 +79,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 4h<br>2m | farm, gate |
+| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 4h<br>3m | farm, gate |
 
 ## [P4 One hub supports several languages](project-hub-several-languages.md) (3)
 
@@ -120,7 +120,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Refuse an issue edited after the operator vetted it**<br>• A vetting is bound to the comment count, so an edited text passes as vetted | [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 43m<br>42m | board |
+| T8 | **Refuse an issue edited after the operator vetted it**<br>• A vetting is bound to the comment count, so an edited text passes as vetted | [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 43m<br>42m | board |
 
 ### Layer A (1)
 
