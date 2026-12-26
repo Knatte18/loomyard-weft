@@ -712,6 +712,25 @@
       "revised": "2026-12-26T10:17:49Z",
       "released": "2026-12-26T10:17:49Z",
       "profile": "light"
+    },
+    {
+      "id": 3395,
+      "handle": "U5",
+      "slug": "accept-open-security-risks",
+      "title": "Accept or refuse each open risk in the threat model",
+      "kind": "note",
+      "labels": [
+        "user",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "docs/security.md lists eleven open risks; each needs your yes or no",
+      "body": "The threat model, `docs/security.md`, lists the risks below as open: no doc, commit or board entry records that you accept them.\nAnswer each with accept or refuse. Your word to the orch is enough.\n\n1. **Unmarked text.** Web pages, dependencies and command output reach an agent with no mark, and the pull request review session may act on any comment on the pull request.\n2. **Edits after vetting.** A vetted issue is bound to its number of comments, so an edit of its text after the vetting goes unseen.\n3. **Secrets by name only.** The secret check reads file names, never content, so a secret in a file of any other name is pushed.\n4. **Landing with no human reader.** With `beam.pull_request` set to `off`, only agents' reviews and the tests stand between a change and the main branch, and with `landing.deploy` also the next lym.\n5. **Credentials an agent can read.** The GitHub and Slack tokens and the release key lie unencrypted in your files, and the release key can sign a lym that linked machines install.\n6. **Acting as the operator.** A process of your user can use the hub view's token, or claim to be one of lym's programs in creel.\n7. **Action scripts.** Without `operator_release`, an orch can release a script that runs with your rights, even when agents change the code it calls.\n8. **Peers behind a Windows port proxy.** In WSL without its own Tailscale, lym cannot tell who connects; an unknown caller gets no link, but can leave key files without limit.\n9. **The word of a relay.** Two machines linked through a relay trust it for who the other one is.\n10. **Readable files on an own-user farm.** A peer's run can read files outside your home that every user may read.\n11. **Announcements on a local network.** They show that a machine runs lym, and a forged one can hide a machine from a join by name.\n\n## What the orch does with the answer\n\n- An accepted risk moves to Accepted risks in `docs/security.md`, with this note and the date as its source.\n- A refused risk becomes a note of its own about what would close it, and stays open on the page until that lands.\n",
+      "created": "2026-12-26T10:23:31Z",
+      "revised": "2026-12-26T10:23:31Z",
+      "filed_by": "security-threat-model-page"
     }
   ],
   "prime_owner": "neve",
