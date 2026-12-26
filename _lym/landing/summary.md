@@ -1,48 +1,52 @@
-# Delete finished studies' raw data and commit only reports
+# Delete studies' raw data and have new studies commit none
 
-`docs/research` goes from 55.5 MB in 1,871 files to 4.1 MB in 280.
-The raw tables, transcript extracts, captured prompts and reviews, and one-off scripts beside the reports are gone;
-every report stays.
-They took space in every worktree and filled text searches.
-Git's history keeps the files, so the repository itself does not get smaller.
+`docs/research` held mostly raw data and one-off scripts behind the studies' reports.
+They took space in every checkout and filled text searches.
+This change keeps the reports, deletes that material and tells the writer of a new study to commit none.
+It covers finished studies and open ones alike:
+an open study keeps a file only when its open question needs it.
+The tracked files under `docs/research` go from 1,871 files and 55.5 MB to 280 files and 4.0 MB.
+Git history still holds everything, so the repository's own size does not shrink.
 
-## The reports
+## The cleanup
 
-- About 115 reports pointed at a deleted file.
-  Each now reads whole by itself, says in words how its figures were measured,
-  and names `81f3798b9`, the commit that last held its data.
-- Two reports had findings that stood only in a deleted companion file, and now hold them:
-  `loom/plan-writer-audit-2026-10-24` (group means and the `relevant.md` coverage)
-  and `glyph/glyph-audit-2026-10-17` (the comparison of the three arms and the verdict).
-- No row of a result table was dropped.
-
-## The rule for new studies
-
-- The writer's report passage, `contracts/stencils/darn/darn-fragment-report.md`, now says that a study commits its report
-  with the figures it needs, and no raw data, extracted tables or one-off scripts.
-  A program the operator is to run is handed over by its path under `.scratch/` instead of being committed.
-- The retro task text told its writer to keep every generated table beside the report.
-  Its scripts now write to `.scratch/retro`, and the report copies the figures it uses.
-- The research index states the same rule.
-
-## Design decisions
-
-- Open studies lost their data too, since their reports hold the figures their open questions rest on.
-  The one exception is `reed/typing-lag`: its proposed fix is still to be measured, and that needs its test.
-- Markdown files that were captured output, such as reviews, judge verdicts, grading keys and token reports, count as raw data.
-  Reports the index does not list but other reports build on stay, such as the parts of `no-fake-other-modules`.
-- The allowlist entries for the deleted probes are gone from `cmd/lym/hermeticenv_test.go`,
+- The deleted files include tables, logs, captured prompts and reviewer output, scripts, probe programs and tests.
+  Some of them are markdown.
+- Reports that pointed at a deleted file have been reworded to stand without it,
+  many of them naming `81f3798b9`, the base of this change, as the last commit that held the data.
+- The only files left under `docs/research` that are not markdown are the `reed/typing-lag` tests,
+  which that open study still needs.
+- The allowlist entries for the deleted probe programs are removed from `cmd/lym/hermeticenv_test.go`,
   `internal/fslink/linkcalls_enforcement_test.go` and `internal/lymcwd/enforcement_test.go`.
-- The markdown link scan skipped files under a study's `data/` directory.
-  No such directory is left, so the exemption and its subtest are removed, and the scan covers every file under `docs/`.
-- Nothing checks mechanically that a new study commits no raw data; the rule is held by the instruction and by review.
+- `internal/lymcwd/docslink_test.go` no longer skips the links of markdown under a study's `data/` directory,
+  because no such directory is left.
 
-## Not run
+Loosened-Check: `TestEnforcement_MarkdownLinks` — its subtest
+`research study data at any depth is skipped while the report itself is scanned` is removed
+with the skip it covered, so more links are checked — no study `data/` directory is left under `docs/research`.
 
-The changed Go packages were vetted, and the links of the changed reports were checked with a script.
-The tests of the changed packages were not run while the change was written.
+## New studies
+
+- `darn-fragment-report.md` has the report carry its own figures and say how each was measured.
+  Raw data, extracted tables and one-off scripts stay under `.scratch/` and are not committed.
+- A program the operator runs that has to be built, such as a Go probe, cannot be built under `.scratch/`.
+  With a parent to ask, the writer commits it for the operator's run and deletes it once the output is in.
+  With no parent, the writer commits no program and the report names the runs as not yet made.
+- `retro-template-task.md` sends the retro scripts' output to `.scratch/retro`
+  and has the report copy the figures it uses.
+  The assertion in `internal/retroengine/retro_test.go` follows.
+
+## To check
+
+- `contracts/stencils/darn/darn-fragment-report.md`, the operator-run passage:
+  check that a program that needs a build is never sent to `.scratch/`, where building is banned.
+- `docs/research/codex/v2/codex-v2-p1-bench-2026-10-27/report.md`:
+  check that it quotes the text of reading block v2, which was otherwise lost with the deleted `block-v2.md` files,
+  and that the other bench reports that rely on the block link to it.
+- Not run: `TestHermeticGitEnv_GitSpawningPackagesHaveTestMain` in `cmd/lym`, whose allowlist this change edits.
+  Run it with `go test ./cmd/lym -run '^TestHermeticGitEnv_GitSpawningPackagesHaveTestMain$'`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** docs
+**Blast radius:** stencils
