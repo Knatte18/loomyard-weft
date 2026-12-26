@@ -1,0 +1,30 @@
+[
+  {
+    "strandGuid": "a454c5566f46711f9e94045a9625ab03",
+    "sessionId": "50e905e7-4343-4b38-b0bb-efd9457de9b2",
+    "engine": "claude",
+    "spawnedAt": "2026-12-26T18:29:43Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/.lym/shuttle/f4c1fd693451d012d1f1ba5c83c8ce33",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/.lym/shuttle/f4c1fd693451d012d1f1ba5c83c8ce33/events.jsonl",
+    "eventsOffset": 2236,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-26T18:31:39Z",
+    "verdict": "passed"
+  },
+  {
+    "strandGuid": "3c91516d6b99435384ed672645d3e88f",
+    "sessionId": "1132ed52-809b-4541-9418-feb18c777f35",
+    "engine": "claude",
+    "spawnedAt": "2026-12-26T18:33:53Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/.lym/shuttle/93bf4747f08c1f9361dc02de1cc66d63",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/.lym/shuttle/93bf4747f08c1f9361dc02de1cc66d63/events.jsonl",
+    "eventsOffset": 2237,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-26T18:35:38Z",
+    "verdict": "passed"
+  }
+]
