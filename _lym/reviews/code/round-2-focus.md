@@ -1,0 +1,12 @@
+---
+round: 2
+focus:
+  - "contracts/stencils/loom/loom-fragment-outside-text.md: read it against each prompt that renders it through the edit directive. Settle what it says about text by someone else that a lym verb prints (the `outside` list of `lym loom pr-comments`, issue text from `lym board intake list --full`, a pull request description in a review task's board entry, mail stamped untrusted), about GitHub text that lym names as trusted, and about pull request text and CI logs, and whether each reading role can still do its job."
+  - "contracts/stencils/beam/beam-template-intake.md and every other stencil that renders the fragment: settle whether each role carries the outside-text rule exactly once, with no restatement in other words, as PATTERN-one-job-text and pattern/PATTERN-stencil-ownership.md ask. The phrase scan in contracts/stencils/jobtexts_test.go matches only the phrases it pins."
+  - "internal/shellguard/publish.go (`scanFor`, `ghArgumentsPattern` and the shell -c scopes): settle whether a gh read of comments or reviews split over lines with a backslash is refused while a split read of other fields is allowed, and whether the rows in internal/shellguard/rows_integration_test.go and the limits stated in rows.go match."
+  - "internal/loomcli/prcomments.go and the refusal in internal/shellguard/publish.go: every session with `DenyPublish` set is bound by the guard, including the sampler session of internal/samplerengine/spec.go, which reviews another author's pull request in a run that writes no pull request record. Settle whether each bound session has a working way to the comments, and whether a pull request taken from the board entry lies in the repository the verb queries."
+  - "contracts/stencils/landing/landing-template-pr-review.md and the help of `pr-comments` in internal/loomcli/prcomments.go: the hub token's account posts the session's own comments and lym's, and a trusted comment can quote another account. Settle what the session is told to do with each."
+  - "Subagents and sessions outside the fragment: settle whether a fresh subagent that reads web pages, dependency code or command output gets the rule, and whether the Open risks item in docs/security.md names what stays uncovered, including the sessions without the publish guard and `lym shuttle run` in internal/shuttlecli/run.go."
+---
+
+The entries follow the areas the round 1 findings touched, where fixes are new text no fresh reviewer has seen.
