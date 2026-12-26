@@ -1,22 +1,27 @@
-# Warn when a task asks its run for a worktree on another hub
+# Warn when a task body asks a run for a worktree on another hub
 
-A task session is refused `lym fabric add` and `lym fabric remove` on another hub, a sandbox hub included.
-Nothing said so when the task was written, so a run met the limit only when it tried, and then waited for the orch.
+A run's session is refused `lym fabric add` and `lym fabric remove` on another hub, a sandbox hub included.
+The writer of a task learned of that limit nowhere,
+so a task could ask its run for a throwaway worktree that the run then could not make.
 
-The warning a board write gives on a task body that names steps a run is refused now also names
+A write that files such a task or edits its body now reports the steps warning for
 "adding or removing a worktree on another hub (a sandbox hub included)".
-It appears when one paragraph names another hub and either asks for a worktree to be made or removed, or names one of the two commands.
-As for the other steps, the warning tells the writer to move the step to those the operator or the hub orch takes before the run starts.
+As for the other steps, a retitle or relabel stays silent,
+so an open task that already names the step gets no warning from it.
+The warning refuses no write, and what a session may do is unchanged.
+The package docs in `internal/boardengine` state the limit too.
 
 Closes #563
 
-## Design decisions
+The step is found when one paragraph of the body names another hub and either
 
-- What a task session may do is unchanged: the guard on the `lym fabric` verbs still refuses both commands.
-- The step's name itself says that a sandbox hub is included,
-  because the same warning lists what a run may do on a sandbox hub its own hub lists.
-- The check reads wording, as it does for the other steps.
-  It can warn on a body that only describes such a step, it misses a hub given only by its short name, and it never refuses the write.
+- the word "worktree" together with a verb or phrase such as "make", "remove", "spin up" or "throwaway worktree", or
+- the `lym fabric add` or `lym fabric remove` command.
+
+To check by hand:
+
+- The worktree wording match in `internal/boardengine/outsidesteps.go` is a fixed list and can miss a request.
+  "Start a worktree in the sandbox hub" gives no warning, since a bare "start", "run" or "use" would match ordinary prose.
 
 ## Merge danger
 
