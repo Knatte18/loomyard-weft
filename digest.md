@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T19:02:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T19:13:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 goal-project-visible
+
+- 12-26 19:13 board-write by operator: removed T4 goal-project-visible
+- 12-26 18:52 run-start by ly:DOBBY: started the run's first pass
+- 12-26 18:52 board-write by ly:orch: changed T4 goal-project-visible: released, status draft → none, because The operator asked for it, and no running task touches its paths
+- 12-26 18:52 board-write by ly:orch: created T4 goal-project-visible (task), because The operator asked that a goal project is marked clearly as one and that its goal shows clearly
 
 ## T12 risk-peer-key-files
 
@@ -24,12 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
 - 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
 - 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
-
-## goal-project-visible
-
-- 12-26 18:52 run-start by ly:DOBBY: started the run's first pass
-- 12-26 18:52 board-write by ly:orch: changed T4 goal-project-visible: released, status draft → none, because The operator asked for it, and no running task touches its paths
-- 12-26 18:52 board-write by ly:orch: created T4 goal-project-visible (task), because The operator asked that a goal project is marked clearly as one and that its goal shows clearly
 
 ## T6 trust-screen-enter-unchecked
 
@@ -284,7 +285,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-26 09:47 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-26 09:36 board-write by ly:orch: changed P3 unattended-nights: body, because the operator decided how P3 ends, 2026-12-26
-- 12-25 19:03 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## tier-names-its-language
 
@@ -299,7 +299,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because Both trials use the hub lyt
 - 12-26 12:22 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because operator 2026-12-26: the memory of Septim is not faulty, no memory test
 - 12-26 09:35 board-write by ly:orch: changed T3 run-fault-trial: body, parked, because the operator settled the details of P3 on 2026-12-26; it stays a draft until the memory test and the deploy
-- 12-25 19:04 board-write by ly:orch: changed T3 run-fault-trial: parked, because the operator asked to park it so that auto does not offer it
 
 ## F2 sandbox-repos-merge
 
@@ -486,7 +485,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 12:08 board-write by ly:orch: changed T5 septim-six-gates: body, because operator 2026-12-26: measure before the memory test; the farm is turned on for it
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: released, status draft → none, because the operator approved it on 2026-12-26; its wait on the memory test holds it until then
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
-- 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
 
 ## goal-evaluation
 
