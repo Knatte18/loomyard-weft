@@ -1,0 +1,16 @@
+{
+  "slug": "goal-project-visible",
+  "handle": "T4",
+  "title": "Mark a goal project clearly and show its goal and progress",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "79fe2ae495e2c05a8d297a670e19483ba0c9d869",
+  "landing_time": "2026-12-26T19:12:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
