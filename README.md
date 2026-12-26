@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 15:40 UTC; every age below is as of then.
+Rendered 2026-12-26 15:41 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P2 A project works by itself towards a goal](project-goal-driven-projects.md) (1)
 
-[`goal-driven-projects`](design-goal-driven-projects.md) · Age 20h · Owner `neve`
+[`goal-driven-projects`](design-goal-driven-projects.md) · Age 21h · Owner `neve`
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
@@ -43,7 +43,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 23m<br>23m | workspaces, dobby |
+| T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 24m<br>24m | workspaces, dobby |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
 
@@ -55,19 +55,19 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Choose in the farm window how hard the farm is held back, and see the CPU share live**<br>• Levels per machine, picked by a key in the farm window, which shows the share of CPUs read back from the machine<br>• `beam: land_notice on` | [`farm-window-levels`](design-farm-window-levels.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 36m<br>36m | farm, cli, docs |
+| T2 | **Choose in the farm window how hard the farm is held back, and see the CPU share live**<br>• Levels per machine, picked by a key in the farm window, which shows the share of CPUs read back from the machine<br>• `beam: land_notice on` | [`farm-window-levels`](design-farm-window-levels.md) | darn · solid | halted · Code-Bouncer | neve | `A [1]` | 37m<br>37m | farm, cli, docs |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | T1 |  |  | 21h<br>23m | dobby, farm |
+| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | T1 |  |  | 21h<br>24m | dobby, farm |
 
 ### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, the Process Lasso rule removed, and checks of what never ran on Windows | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 21h<br>54m | farm |
+| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, the Process Lasso rule removed, and checks of what never ran on Windows | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 21h<br>55m | farm |
 
 ### Research (1)
 
@@ -93,7 +93,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Choose the tests of a change per language**<br>• Each tier derives its own targets, so no tier gets another language's targets | [`gate-scope-per-language`](design-gate-scope-per-language.md) | darn · wide | T5 |  |  | 1h<br>1h | gate |
 | T7 | **Read every language of a hub outside the gate**<br>• Shell guard, session settings, cache trimming, machine setup, lenses and glyphs | [`hub-languages-around-gate`](design-hub-languages-around-gate.md) | darn · solid | T5 |  |  | 1h<br>1h | config, lenses, process |
-| T9 | **Send a farm run in its tier's language**<br>• Toolchains, packages and the bar follow the tier and not the hub | [`farm-run-tier-language`](design-farm-run-tier-language.md) | darn · solid | T5<br>T2 |  |  | 1h<br>36m | gate, farm |
+| T9 | **Send a farm run in its tier's language**<br>• Toolchains, packages and the bar follow the tier and not the hub | [`farm-run-tier-language`](design-farm-run-tier-language.md) | darn · solid | T5<br>T2 |  |  | 1h<br>37m | gate, farm |
 
 ### Layer B (1)
 
@@ -127,7 +127,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Operator step for snake-goal-trial, asked in question #11871** | [`step-snake-goal-trial-q-f218c3f3`](design-step-snake-goal-trial-q-f218c3f3.md) |  | 16m<br>16m |  |
+| U1 |  | **Operator step for snake-goal-trial, asked in question #11871** | [`step-snake-goal-trial-q-f218c3f3`](design-step-snake-goal-trial-q-f218c3f3.md) |  | 17m<br>17m |  |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 5h<br>5h | docs |
 
 ### Enhancements (4)

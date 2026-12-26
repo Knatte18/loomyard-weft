@@ -1,9 +1,9 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-26 15:40 UTC; every age below is as of then.
+Rendered 2026-12-26 15:41 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`goal-driven-projects`](design-goal-driven-projects.md) · Age 20h · Owner `neve`
+[`goal-driven-projects`](design-goal-driven-projects.md) · Age 21h · Owner `neve`
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
@@ -46,4 +46,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 23m<br>23m | workspaces, dobby |
+| T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 24m<br>24m | workspaces, dobby |
