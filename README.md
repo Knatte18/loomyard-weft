@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
-## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (9)
+## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (10)
 
 [`unattended-nights`](design-unattended-nights.md) · Age 9d · Lane `fast` · Owner `neve`
 
@@ -89,6 +89,12 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) | T1 |  | 48m<br>44m | farm, gate |
 
+### Enhancements (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E5 |  | **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) |  | 5m<br>0m | gate |
+
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (0)
 
 [`csharp-runs`](design-csharp-runs.md) · Age 19h · Owner `neve`
@@ -107,7 +113,7 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 19h<br>19h | report |
 
-## [P0 Root: entries under no project](project-root.md) (8)
+## [P0 Root: entries under no project](project-root.md) (7)
 
 Owner `neve`
 
@@ -117,7 +123,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 3h<br>3h | docs |
 
-### Enhancements (5)
+### Enhancements (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -125,7 +131,6 @@ Owner `neve`
 | E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 3h<br>3h | testkit, gate |
 | E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 3h<br>3h | docs |
 | E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 3h<br>3h | docs |
-| E5 |  | **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) |  | 5m<br>5m | gate |
 
 ### Features (2)
 
