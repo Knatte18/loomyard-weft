@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:26:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:26:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 docs-check-weekly
+
+- 12-26 14:26 board-write by ly:orch: renamed docs-check-monthly to docs-check-weekly, because operator 2026-12-26: weekly in place of monthly
 
 ## T6 open-studies-weekly-2026w52
 
