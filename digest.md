@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gate-scope-per-language
 
+- 12-26 17:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 17:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 17:29 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: the entry lets a source file of another hub language be skipped only before landing, and says landing still runs every tier whole, so landing keeps its behaviour from before this change: take the finding's second choice
 - 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
