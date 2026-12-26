@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:00:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:06:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 research-raw-data-cleanup
+
+- 12-26 09:06 board-write by ly:orch: created E2 research-raw-data-cleanup (note), because The operator asked for an E note on 2026-12-26 after finding the old audit tables in a search
 
 ## F3 goal-driven-research-decisions
 
