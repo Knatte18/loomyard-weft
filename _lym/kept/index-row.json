@@ -1,0 +1,16 @@
+{
+  "slug": "gate-fixer-commit-unannounced",
+  "handle": "T4",
+  "title": "Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6f69a7e1fd33cc1dc953943ffff0766e9159a7d5",
+  "landing_time": "2026-12-26T14:43:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
