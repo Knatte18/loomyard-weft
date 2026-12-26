@@ -40,3 +40,13 @@ When no task runs or waits in the goal project and no note needed for the goal i
 The orch writes a final report for the operator: each check with its answer, each should accepted as good enough,
 the notes that can wait, and the hours, runs and evaluations used.
 The work then waits for the operator's approval.
+
+## How the evaluator learns to start and try the program
+
+Decided by the orch on 2026-12-26, on the operator's word to take the choice.
+
+- The goal project's own repository holds a `verify` skill under `.claude/skills/`:
+  how to build the program, start it, steer it, read what it shows and stop it.
+- The first task that makes the program runnable writes it, and a task that changes how the program starts or is steered updates it.
+- The evaluation's brief names the file, and the evaluator follows it.
+  When the file is missing or wrong, the evaluator finds the way itself and files a note needed for the goal.
