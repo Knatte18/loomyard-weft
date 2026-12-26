@@ -1,0 +1,36 @@
+verdict: resume
+reason: |-
+  The round escalated on one decision finding, F9: that an evaluation changes no source file rests on its instruction alone.
+  The board entry asks for an ordinary task with a brief lym ships, no new agent role yet, that changes no source file.
+  It does not say whether code must enforce that, so the narrower reading holds: the instruction is the guard this task delivers.
+  contracts/specs/board-policy-evaluation-spec.md says "Change no file of the repository and commit nothing.",
+  and that this holds over an instruction to make a change, test it and commit it.
+  The gap is real: a commit an evaluator makes against that instruction gets no Code-Review round, since the profile sets max_bounces 0.
+  By the review's own reading, closing it takes a new darn setting and a check on a row an evaluation runs, so it is named as follow-up work.
+  The ruling leaves no fixer work.
+  F1, the round's one BLOCKING finding, is confirmed fixed by the round's verification and resolved in the ledger.
+  The brief names no refusal and says live_red is false, so the round is accepted.
+  The accept means no further Code-Review round reads the fixes of round 1; the ledger still lists the findings below BLOCKING as open,
+  while the fixer's report gives each of them but F9 as fixed.
+  That report also defers a point that is no finding of the review: a halted run keeps a run status and so holds every evaluation back.
+  It is stated in the doc comment of workWaits, and I made no ruling on it.
+verbs:
+  - |-
+    lym loom circling accept goal-evaluation --why "Ruling on F9: the shipped instruction, which tells the evaluator to change no file and commit nothing, is the guard this task delivers; the profile stays as it is, and a halt on a changed path is follow-up work. No fixer work is left, F1 is verified fixed and the live gate is not red."
+rulings:
+  - finding: F9
+    call: |-
+      Accept the gap: the shipped instruction to change no file and commit nothing is the only guard in this task, and the evaluation profile stays as it is.
+    follow_up:
+      title: |-
+        Halt an evaluation run whose branch changes a repository path
+      body: |-
+        A run of the profile `evaluation` is told to change no file and commit nothing, and nothing checks it.
+        The profile runs no Code-Review round, so a commit the evaluator makes would land unreviewed.
+        A run with `darn.dossier` on already halts in that case, through `DossierFileDeps.ChangedPaths` in internal/loomshed/dossierfile.go.
+        That row does not run for an evaluation, so the same halt needs a darn setting of its own and a check on a row an evaluation runs.
+        It was left out of the task `goal-evaluation` because its entry asks for an ordinary task with a shipped brief and names no such check.
+      labels:
+        - darn
+        - loom
+        - profiles

@@ -1,0 +1,29 @@
+{
+  "verdict": "resume",
+  "reason": "The round escalated on one decision finding, F9: that an evaluation changes no source file rests on its instruction alone.\nThe board entry asks for an ordinary task with a brief lym ships, no new agent role yet, that changes no source file.\nIt does not say whether code must enforce that, so the narrower reading holds: the instruction is the guard this task delivers.\ncontracts/specs/board-policy-evaluation-spec.md says \"Change no file of the repository and commit nothing.\",\nand that this holds over an instruction to make a change, test it and commit it.\nThe gap is real: a commit an evaluator makes against that instruction gets no Code-Review round, since the profile sets max_bounces 0.\nBy the review's own reading, closing it takes a new darn setting and a check on a row an evaluation runs, so it is named as follow-up work.\nThe ruling leaves no fixer work.\nF1, the round's one BLOCKING finding, is confirmed fixed by the round's verification and resolved in the ledger.\nThe brief names no refusal and says live_red is false, so the round is accepted.\nThe accept means no further Code-Review round reads the fixes of round 1; the ledger still lists the findings below BLOCKING as open,\nwhile the fixer's report gives each of them but F9 as fixed.\nThat report also defers a point that is no finding of the review: a halted run keeps a run status and so holds every evaluation back.\nIt is stated in the doc comment of workWaits, and I made no ruling on it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept goal-evaluation --why \"Ruling on F9: the shipped instruction, which tells the evaluator to change no file and commit nothing, is the guard this task delivers; the profile stays as it is, and a halt on a changed path is follow-up work. No fixer work is left, F1 is verified fixed and the live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/goal-evaluation/_lym/shed/goal-evaluation/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/goal-evaluation/_lym/shed/goal-evaluation/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step goal-evaluation --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F9",
+      "call": "Accept the gap: the shipped instruction to change no file and commit nothing is the only guard in this task, and the evaluation profile stays as it is.",
+      "follow_up": {
+        "title": "Halt an evaluation run whose branch changes a repository path",
+        "body": "A run of the profile `evaluation` is told to change no file and commit nothing, and nothing checks it.\nThe profile runs no Code-Review round, so a commit the evaluator makes would land unreviewed.\nA run with `darn.dossier` on already halts in that case, through `DossierFileDeps.ChangedPaths` in internal/loomshed/dossierfile.go.\nThat row does not run for an evaluation, so the same halt needs a darn setting of its own and a check on a row an evaluation runs.\nIt was left out of the task `goal-evaluation` because its entry asks for an ordinary task with a shipped brief and names no such check.",
+        "labels": [
+          "darn",
+          "loom",
+          "profiles"
+        ]
+      }
+    }
+  ]
+}
