@@ -1,33 +1,27 @@
-# Let quarry move write under the worktree's .scratch link
+# Let `lym quarry move` write under the worktree's `.scratch` link
 
-`lym quarry move` refused a destination under `.scratch` with "path escapes from parent".
-The verb opened both files through an `os.Root` on the worktree,
-and `.scratch` is a link to a directory outside it.
-A block to be taken out of the code therefore went through a throwaway file in a source package,
+`lym quarry move` refused a destination under `.scratch` with "path escapes from parent",
+because the link's target lies outside the worktree and every destination was opened through an `os.Root` on it.
+Taking a block out of the code therefore meant moving it into a throwaway file inside a package,
 where it could be committed by mistake.
-
-A destination at or below the `.scratch` link at the worktree's anchor is now opened through an `os.Root` of its own,
-on the directory the link points to.
-The help text of the verb and `docs/overview.md` say so.
+A destination under the worktree's `.scratch` link is now accepted.
 
 Closes #559
 
-## Design decisions
+## Design
 
-- Only the `.scratch` link is let through.
-  Every other link out of the worktree is still refused, and so is a link inside `.scratch` that leads out of it.
-- The source must still lie in the worktree: a block is not moved back out of `.scratch` with this verb.
-- When `.scratch` is a plain directory or missing, the destination is handled as any other path in the worktree.
-- Outside a hub, a `.scratch` link in the working directory is accepted the same way.
-- `fabricengine.ScratchLinkPath` now takes the anchor's path instead of a `lymcwd.Location`,
-  since there is no location outside a hub.
-
-## To check by hand
-
-- No test covers a worktree whose anchor is a subdirectory.
-  There the destination is still relative to the worktree root, such as `<anchor>/.scratch/dropped.go`.
+- A destination at or below `.scratch`, when `.scratch` is a link, is opened through an `os.Root` on the link,
+  so it stays confined to the link's target.
+  Every other destination, and every source, stays confined to the repository.
+- The destination is named from the repository root, also when the worktree is anchored in a subdirectory,
+  as in `sub/.scratch/x.go`.
+- An error from reading or writing a destination that is another file than the source now starts with
+  `destination <path>:`,
+  and the refusal of a destination that is a link to a missing file names its full path.
+- `fabricengine.ScratchLinkPath` now takes the anchor path instead of a `lymcwd.Location`,
+  so that `quarrycli` can also use it in standalone mode, where there is no location.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** quarrycli
+**Blast radius:** quarry
