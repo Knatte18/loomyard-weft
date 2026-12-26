@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:29:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:29:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-scope-per-language
 
+- 12-26 17:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 17:29 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: the entry lets a source file of another hub language be skipped only before landing, and says landing still runs every tier whole, so landing keeps its behaviour from before this change: take the finding's second choice
 - 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
 - 12-26 14:39 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
