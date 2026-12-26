@@ -45,7 +45,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Halt an evaluation run whose branch changes a repository path** | [`goal-evaluation-followup-0364af`](design-goal-evaluation-followup-0364af.md) | darn · solid | Darn-Write | neve | `A [1]` | 18m<br>17m | darn, loom, profiles |
+| T8 | **Halt an evaluation run whose branch changes a repository path** | [`goal-evaluation-followup-0364af`](design-goal-evaluation-followup-0364af.md) | darn · solid | Darn-Write | neve | `A [1]` | 19m<br>18m | darn, loom, profiles |
 
 ## Layer A (1)
 
