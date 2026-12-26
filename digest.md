@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:33:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:33:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 goal-project-sta-followup-808d44
+
+- 12-26 11:33 board-write by ly:triage: changed T6 goal-project-sta-followup-808d44: handle E5 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note goal-project-sta-followup-808d44: an enhancement note alone in its group becomes a darn task, profile light
+- 12-26 11:32 board-write by operator: created E5 goal-project-sta-followup-808d44 (note)
 
 ## goal-project-start
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:51 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:14 board-write by ly:orch: changed T10 goal-project-start: released, status draft → none, because The operator approved the task and its release on 2026-12-26
 - 12-26 09:14 board-write by ly:orch: created T10 goal-project-start (task), because Fourth of the five goal project tasks the operator approved on 2026-12-26
-
-## E5 goal-project-sta-followup-808d44
-
-- 12-26 11:32 board-write by operator: created E5 goal-project-sta-followup-808d44 (note)
 
 ## F1 changed-symbols-6b5229-decisions
 
