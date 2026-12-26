@@ -1,6 +1,6 @@
 # Say yes or no to what eight old studies propose
 
-`open-studies-choices-202612` · Note · user, docs
+`open-studies-choices-202612` · Note · user, docs · done
 
 Eight of the ten oldest open studies under `docs/research/` still wait for a yes or no.
 Answer the orch per number, such as "1 no, 2 no, 3 keep Opus".
