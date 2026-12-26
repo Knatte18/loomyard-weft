@@ -1,6 +1,6 @@
 # Settle where PATTERN texts and the code disagree
 
-`pattern-code-disagreements` · Task · enhancement, pattern · draft
+`pattern-code-disagreements` · Task · enhancement, pattern
 
 Depends on: [`security-threat-model-page`](design-security-threat-model-page.md)
 
