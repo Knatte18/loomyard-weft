@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:54:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:58:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bridge-first-send-flake
+
+- 12-26 10:58 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:34 board-write by ly:triage: changed T17 bridge-first-send-flake: released, status draft → none, because triage: release of the darn task made from note bridge-first-send-flake, no feature label and no operator hold
+- 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: depends_on, because the triage line has note bridge-first-send-flake waiting on flaky-tests-weekly-2026w52
+- 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: handle B2 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note bridge-first-send-flake: a bug note alone in its packages becomes a darn task of profile light
 
 ## T4 describe-reads-earlier-text
 
@@ -61,12 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: released, status draft → none, because operator left the choices to the orch 2026-12-26
 - 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: body, touches, because operator left the choices to the orch 2026-12-26; F5 settled here
 - 12-26 10:16 board-write by ly:orch: created T4 swappable-params-lens-ca1502 (task), because operator left the choices of U5 to the orch 2026-12-26; choices 1 and 3 taken
-
-## T17 bridge-first-send-flake
-
-- 12-26 10:34 board-write by ly:triage: changed T17 bridge-first-send-flake: released, status draft → none, because triage: release of the darn task made from note bridge-first-send-flake, no feature label and no operator hold
-- 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: depends_on, because the triage line has note bridge-first-send-flake waiting on flaky-tests-weekly-2026w52
-- 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: handle B2 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note bridge-first-send-flake: a bug note alone in its packages becomes a darn task of profile light
 
 ## T16 fixture-kill-wait-flake
 
@@ -615,27 +616,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:59 settle by ly:RELAY: relayed the answerer's answer to question #11592 to ly:farm-32-threads-gate-times:darn, because the answerer answered within the run's records
 - 12-25 10:59 settle by ly:RELAY: batched the held-turn notice #11593 of ly:farm-32-threads-gate-times:darn, because an answerer works on its question #11592
 - 12-25 10:59 settle by ly:RELAY: started an answerer for question #11592 from ly:farm-32-threads-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 10:57 run-start by ly:DOBBY: started the run's first pass
-- 12-25 10:57 board-write by ly:orch: changed T2 farm-32-threads-gate-times: released, status draft → none, because The operator chose 32 threads and was told a new measurement follows
-- 12-25 10:57 board-write by ly:orch: created T2 farm-32-threads-gate-times (task), because The operator chose 32 threads for WSL on Septim on 2026-12-25 and wants to know what they give
 
 ## T1 farm-new-cpu-gate-times
 
 - 12-25 11:14 board-write by operator: removed T1 farm-new-cpu-gate-times
-- 12-25 10:56 landing by ly:DOBBY: farm-new-cpu-gate-times: landed as 1dd28a628094
-- 12-25 10:56 settle by ly:RELAY: closed the user note step-farm-new-cpu-gate-45e14ae7, because the run moved on from where its agent asked for the operator's step
-- 12-25 10:55 settle by ly:RELAY: batched the held-turn notice #11588 of ly:farm-new-cpu-gate-times:darn, because its last question was answered at 2026-12-25T10:55:27Z and it has posted nothing since
-- 12-25 10:55 settle by ly:RELAY: relayed ly:orch's answer to question #11585 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
-- 12-25 10:54 settle by ly:RELAY: handed question #11585 on to ly:orch, because the answerer escalated: The records do not say whether the 16-thread limit on Septim has been raised, and they leave that to the parent's word (decision record, "Septim gives WSL 16 of its 32 threads": "Only if the parent says it has, run the same calls once more as the 32-thread round"; "Run the 16-thread pair again, together": "the 32-thread round still waits for the parent's word that the limit is raised"). Answering needs a view outside the run (the farm machine's state, and the operator's decision to raise the limit). If the parent answers yes, the recorded terms apply: the same calls, at most 10 plus 2 repeats, with the pair started together from one foreground command. Otherwise the report goes out with the 16-thread round alone and the limit as the first next step.
-- 12-25 10:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-
-## F1 farm-new-cpu-ga-cab072-decisions
-
-- 12-25 10:57 board-write by ly:orch: changed F1 farm-new-cpu-ga-cab072-decisions: body, brief, depends_on, because The thread limit is decided; the other two wait for the 32-thread figures
-
-## U2 step-farm-new-cpu-gate-45e14ae7
-
-- 12-25 10:56 board-write by operator: removed U2 step-farm-new-cpu-gate-45e14ae7
 
 ## Events with no entry
 
@@ -748,6 +732,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 11:14 settle by ly:AUTONOMY: started the triage agent ly:triage over hubview-port-test-flake, because the note-to-task row gives the module the line's notes
 - 12-25 11:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 10:58 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 10:56 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
