@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T09:07:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 research-raw-data-cleanup
+## research-raw-data-cleanup
 
+- 12-26 09:07 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:07 board-write by ly:triage: changed T1 research-raw-data-cleanup: released, status draft → none, because triage release of the darn task made from note research-raw-data-cleanup: no feature label, no operator hold
 - 12-26 09:07 board-write by ly:triage: changed T1 research-raw-data-cleanup: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note research-raw-data-cleanup: an enhancement note becomes a darn task; profile solid because it deletes many files and changes exception lists and a stencil
 - 12-26 09:06 board-write by ly:orch: created E2 research-raw-data-cleanup (note), because The operator asked for an E note on 2026-12-26 after finding the old audit tables in a search
