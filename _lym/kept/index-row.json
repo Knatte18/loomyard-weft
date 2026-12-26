@@ -1,0 +1,17 @@
+{
+  "slug": "project-goal-and-budget",
+  "handle": "T6",
+  "title": "Give a project a goal with checks and a budget that code holds",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "aa98c5d66b49440272cf3ecc31ff3d125cfc8e59",
+  "landing_time": "2026-12-26T10:50:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
