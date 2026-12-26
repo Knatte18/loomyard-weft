@@ -1,6 +1,6 @@
 # Settle the oldest studies that still stand open
 
-`open-studies-monthly-202612` · Task · enhancement, docs · starting · Worktree-Create
+`open-studies-monthly-202612` · Task · enhancement, docs · starting · Seed-Child
 
 Reports under `docs/research/` whose `status` is `open` hold results nobody has said yes or no to.
 
