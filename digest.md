@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:32:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:34:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## goal-evaluation
+
+- 12-26 12:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F9: the shipped instruction, which tells the evaluator to change no file and commit nothing, is the guard this task delivers; the profile stays as it is, and a halt on a changed path is follow-up work. No fixer work is left, F1 is verified fixed and the live gate is not red.
+- 12-26 11:37 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: depends_on, because both change contracts/stencils
+- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
+- 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
+- 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
 
 ## septim-six-gates
 
@@ -103,14 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
-## goal-evaluation
-
-- 12-26 11:37 run-start by ly:DOBBY: started the run's first pass
-- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: depends_on, because both change contracts/stencils
-- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
-- 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
-- 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
 
 ## goal-project-start
 
