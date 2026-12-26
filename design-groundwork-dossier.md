@@ -1,6 +1,6 @@
 # Add the groundwork profile, whose run turns its entry into a dossier note
 
-`groundwork-dossier` · Task · feature, board, profiles, darn, dobby · starting · Seed-IDE
+`groundwork-dossier` · Task · feature, board, profiles, darn, dobby · starting · Open-IDE
 
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
