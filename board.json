@@ -628,33 +628,6 @@
       "filed_by": "flaky-tests-weekly-2026w52"
     },
     {
-      "id": 3402,
-      "handle": "T18",
-      "slug": "view-reexec-port-gap",
-      "title": "Keep the view server port open while it replaces itself",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "reconcile"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/hubview",
-        "internal/viewcli"
-      ],
-      "isolated": false,
-      "brief": "The server closes its listener before the re-exec, so another process can take the port and open pages lose it",
-      "body": "## What was seen\n\n`lym view serve` closes its listener before it replaces itself with a new binary, and the new process listens on the same port again.\nBetween the two, any connection or server on the machine can take the port.\n`listenLoopback` in `internal/hubview/run.go` then falls back to another port, and every open page points at the old one.\n\nThe tests of `internal/hubview` failed on this gap until they got a `Listen` that holds their ports.\n`TestViewHalts_HeaderSwitchesAndInboxActionsAct` in `internal/viewcli` runs the built binary, so its check that the server keeps its port still depends on the gap.\nThis is read from the code; no failure is known to come from it since that test's other fault was fixed.\n\n## Idea\n\nHand the listening socket to the new process: leave it open across the exec and name its descriptor in an environment variable beside `LYM_VIEW_REEXEC`.\nWindows replaces no process this way and keeps today's path.\n",
-      "status": "done",
-      "created": "2026-12-26T10:32:16Z",
-      "revised": "2026-12-26T10:33:51Z",
-      "released": "2026-12-26T10:34:11Z",
-      "profile": "light",
-      "filed_by": "flaky-tests-weekly-2026w52"
-    },
-    {
       "id": 3403,
       "handle": "T1",
       "slug": "bisect-test-fixer-fake",
