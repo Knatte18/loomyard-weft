@@ -1,0 +1,1491 @@
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index d37357f7a..a5525cca8 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -358,7 +358,8 @@ so a plan names no gate, tier list or target list.
+   It runs the packages that depend on the cards' packages and every `//lym:guard` test.
+   Weaver sends a failure that survives a rerun to a cold verify fixer and runs the gate again,
+   unless no source edit can fix it or only budget findings stand.
+-- Tier 3 tests drive a real LLM or a real desktop session; no gate runs them.
++- Tier 3 tests drive a real LLM or a real desktop session, and no gate runs them,
++  unless the hub sets `gate.tiers.tier3.billed` to false, which makes tier 3 an ordinary tier.
+ 
+ Finalize runs its own gate key whenever the tree differs from the last verified tree.
+ `internal/verifytree` records that tree.
+diff --git a/contracts/specs/loom-run-calls-spec.md b/contracts/specs/loom-run-calls-spec.md
+index 1db345b83..dc7d81d70 100644
+--- a/contracts/specs/loom-run-calls-spec.md
++++ b/contracts/specs/loom-run-calls-spec.md
+@@ -41,6 +41,8 @@ A design question is a choice between designs the board entry leaves open: answe
+ - No call is recorded, and no finding ruled in scope, that asks a run's agents for a whole run of the tmux tier
+   on a hub under the `go` scoper.
+   The run's parent asks the operator for that run, or names the package's or the one test's run that counts as the proof.
++  The same holds for a run of more than one test of `tier3` on a hub that sets `gate.tiers.tier3.billed` to false:
++  the run's parent makes that run itself, or names the one test that counts as the proof.
+ 
+ A recorded operator decision is one of:
+ 
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 88be92c6b..cfe7c7621 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -2,13 +2,15 @@
+      items 1 to 3, up to the measurement rule.
+      The writer and its subagents run no gate, except the writer's single run of the test a task's reported failure names
+      and its single measuring run of one test class, and the writer acts only on what the fixer leaves.
+-     No `tier3` test is the writer's to run unasked: it asks its parent for the operator's leave first.
++     Where `tier3` is billed, none of its tests is the writer's to run unasked: it asks its parent for the operator's leave first.
+      The writer asks its parent for the measurement calls of an entry whose deliverable is gate measurements, before it runs any.
+      internal/darnengine's makeChangeList reads it for the writer's engine,
+      joins darn-fragment-measurements and darn-fragment-docs-and-commits after it,
+      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
+      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
+      or blank on a hub that declares no test tier, where item 3 says no run exists,
++     fills the {{.tier3_test_call}} marker with the call that runs one `tier3` test,
++     or blank on a hub whose `tier3` is billed or not declared,
+      sets names_empty_invocations on a hub whose gate report may name a project that ran no test,
+      then fills the result whole into darn-template-write's make_change marker. -->
+ 
+@@ -16,12 +18,17 @@
+    before you diagnose it or make any edit:
+    run `lym gate test --tier <its tier> <its package> -- <the args by which its tier's runner selects that one test>`
+    in the foreground, in this session.
++{{- if .tier3_test_call}}
++   When the named test is a `tier3` test, run it through `{{.tier3_test_call}}`, with no leave asked:
++   the gate takes a run's `tier3` call only when it names exactly one test in full.
++{{- else}}
+    When the named test is a `tier3` test, run nothing yet, since running `tier3` is the operator's call:
+    ask your parent for the operator's leave to run it with `lym creel post --parent --expect-reply "<text>"`,
+    naming the test exactly and its tier, and end your turn to wait.
+    When the answer gives leave, make the run; when it reports a run's result, read it as your own run's.
+    With no such result or leave, with no parent, or when the post is refused and no strand answers,
+    diagnose the failure without the run.
++{{- end}}
+    When the run's report shows the named test ran and passed,
+    the failure no longer reproduces on your base: the entry is one that landed work overtook, and Step 3 settles it.
+    When the report does not show the named test ran, because it was skipped for another tier or matched no test,
+@@ -47,8 +54,12 @@
+    A test that call does not reach, one of a tier the key does not run or one a `//lym:only` marker holds for another key,
+    runs through `lym gate test --tier <its tier> <its package> -- <the args by which its tier's runner selects that one test>`,
+    with no `--gate`, which holds no test back.
++{{- if .tier3_test_call}}
++   A `tier3` test runs through the call item 1 names for one, one test a call, with no leave asked.
++{{- else}}
+    A `tier3` test is not yours to run unasked here either: first ask your parent for the operator's leave, as item 1 does,
+    and without leave make the change without the run.
++{{- end}}
+ {{- if .names_empty_invocations}}
+    When that report says a project ran no test, the property that makes it run is the one its project file's `IsTestProject` condition names.
+    When the tier's command holds `{args}`, run the same gate call once more with `-p:<property>=true` among the args after `--`,
+diff --git a/contracts/stencils/gatefix/gatefix-body-card.md b/contracts/stencils/gatefix/gatefix-body-card.md
+index fddda7ada..f84eb2128 100644
+--- a/contracts/stencils/gatefix/gatefix-body-card.md
++++ b/contracts/stencils/gatefix/gatefix-body-card.md
+@@ -51,6 +51,10 @@ Read such a commit with `git show <commit>` before you change the code it touche
+     A `lint tiers` failure: `lym loom lint-tiers`.
+   - A package of a nested module, one whose `go.mod` lies below the worktree root, is given relative to that module.
+     Its call takes `-C <the module's worktree-relative directory>` right after `lym gate test` or `go vet`.
++- When the gate refuses a `tier3` re-run because it names no single test in full,
++  re-run each failed test alone through the call form the refusal gives, with the test's full name.
++  A `tier3` failure outside any test, or a build failure whose only tier is `tier3`, has no such call:
++  leave its check to the gate run that follows you.
+ - Never run the whole card gate call `{{.gate_call}}`: it runs again over your tree after you end, and that run judges the fix.
+ 
+ {{template "gatefix-fragment-stale-allowlist"}}
+diff --git a/contracts/stencils/loom/loom-fragment-run-limits.md b/contracts/stencils/loom/loom-fragment-run-limits.md
+index da38f3a24..7aeb1dce9 100644
+--- a/contracts/stencils/loom/loom-fragment-run-limits.md
++++ b/contracts/stencils/loom/loom-fragment-run-limits.md
+@@ -1,5 +1,6 @@
+ <!-- This is the one text of what a run's session is refused, and who acts in its place:
+      a change of the task's own board entry, a task filed or promoted, a hub-wide config write, a whole run of the tmux tier,
++     a run of more than one test of a `tier3` that is not billed,
+      and a script in another language than the repository's or a read of lym's record files in place of its verb.
+      The writers of a design, a plan or code include it with the bare {{template "loom-fragment-run-limits"}},
+      and so do the rubrics that review them, the review-file format and the arbiter.
+@@ -35,6 +36,11 @@ A step, decision, card or fix that crosses one is refused, and the one who acts
+   when the call names no package, on the farm too.
+   Proof from that tier is a run of one named package or of one test;
+   a run of the whole tier is the operator's to ask for, never the run's.
++- **More than one test of a `tier3` that is not billed.**
++  On a hub that sets `gate.tiers.tier3.billed` to false, `lym gate test` refuses a run agent's `--tier` or `--upto` call of `tier3`
++  unless the call names exactly one test in full.
++  A run agent runs such a test itself, with no leave asked; a wider run of the tier is its parent's to make.
++  On any other hub every run of `tier3` is the operator's call.
+ - **A script in another language, or a read of lym's records.**
+   A run's session analyses with lym's own verbs, with jq, grep or awk, or with a helper in its repository's own language.
+   It never writes or runs an ad hoc script in another language, such as a Python script in a Go repository,
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index b3e9e0bc8..d43485556 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -72,7 +72,8 @@ var DarnFragmentMakeChange []byte
+ // The writer and its subagents run no gate in it, bar two single runs of the writer's own.
+ // One is of the test a task's reported failure names, before the writer diagnoses it;
+ // the other measures one test class.
+-// No `tier3` test is the writer's to run unasked: it asks its parent for the operator's leave first.
++// Where `tier3` is billed, the writer asks its parent for the operator's leave before it runs a test there.
++// Elsewhere the tier3_test_call marker holds the call that runs one such test.
+ // The measuring run's call fills its measure_call marker, rendered from the hub's gate config.
+ // The writer asks its parent before the measurement calls of an entry whose deliverable is gate measurements.
+ //
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index f3d426d5f..e415282c3 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -333,6 +333,27 @@ These still skip or narrow a `carry: false` tier:
+ 
+ So keep the tier out of darn's gate keys and out of every tier's `covers`, and never run it through a verify site.
+ 
++## A slow tier numbered 3
++
++lym takes `tier3` for the tier that drives a billed LLM session, so a run asks for the operator's leave before any test there.
++A hub whose `tier3` only holds slow tests says so:
++
++```
++lym config gate --set tiers.tier3.billed=false
++```
++
++A run's agent may then run one test of the tier by itself, named in full:
++
++```
++lym gate test --tier 3 --all -- --filter FullyQualifiedName=<Namespace.Class.Method>
++```
++
++When the tier's command holds `{targets}`, name the test project before `--` in place of `--all`.
++The gate refuses a run agent's `--tier` or `--upto` call of `tier3` that names no test or several,
++such as one with `FullyQualifiedName~`, `|` or `&` in its filter.
++The hub's orch and the operator may still run more of the tier.
++The tier's command must hold `{args}`.
++
+ ## Refusing raw test runs
+ 
+ ```yaml
+diff --git a/docs/rust-hub.md b/docs/rust-hub.md
+index 050ec7897..e47e246cb 100644
+--- a/docs/rust-hub.md
++++ b/docs/rust-hub.md
+@@ -105,6 +105,9 @@ and a tier command that names a profile of its own makes cargo-nextest refuse th
+ The gate reads the run's counts and failed tests from the JUnit file.
+ cargo-nextest's exit code 4, no test selected, reads as a pass with zero tests when the file holds none.
+ A tier chooses its tests with a filterset in its command, such as `-E 'not test(slow)'`.
++The gate refuses a call whose own filterset would join such a tier's,
++since cargo-nextest runs the union of the two,
++so keep the filterset out of the command of a tier whose tests a call selects by name.
+ 
+ Bound: cargo-nextest writes no skipped test into its JUnit file by default,
+ so an `#[ignore]` test counts nowhere.
+diff --git a/internal/boardengine/outsidesteps.go b/internal/boardengine/outsidesteps.go
+index 792c5039d..d4df52aaf 100644
+--- a/internal/boardengine/outsidesteps.go
++++ b/internal/boardengine/outsidesteps.go
+@@ -27,6 +27,9 @@ var gateTestCall = regexp.MustCompile("\\blym\\s+gate\\s+test\\b([^`\\n]*)")
+ // gateValueFlags holds the flags of `lym gate test` that take the next word as their value.
+ var gateValueFlags = []string{"-C", "--dir", "--tags", "--gate", "--tier", "--upto", "--card", "--base", "--tier0-base", "--copies", "--host"}
+ 
++// gateCallWord matches one word of a call, keeping a quoted span in it whole, spaces included.
++var gateCallWord = regexp.MustCompile(`(?:'[^']*'|"[^"]*"|\S)+`)
++
+ // lineContinuation matches the backslash that carries a command onto the next line, with that line's indent.
+ var lineContinuation = regexp.MustCompile(`\\\r?\n[ \t]*`)
+ 
+@@ -141,11 +144,12 @@ func refusedGateCallsWarning(task Task, refused func(words []string) bool) strin
+ // inCode reports that the call stands in a code span or a fenced block.
+ // Outside code the call also ends before the first word that reads as prose:
+ // one that is no flag, no path and not the value of the flag before it.
++// From a `--` word on, the word after any word that opens with a dash counts as its value.
+ // A bare word holding a slash is a path only while the call names no `...` pattern.
+ // Punctuation closing a word there ends the call after that word.
+ func gateCallWords(rest string, inCode bool) []string {
+ 	var words []string
+-	for _, word := range strings.Fields(rest) {
++	for _, word := range gateCallWord.FindAllString(rest, -1) {
+ 		if strings.HasPrefix(word, "#") {
+ 			break
+ 		}
+@@ -154,7 +158,12 @@ func gateCallWords(rest string, inCode bool) []string {
+ 			continue
+ 		}
+ 		trimmed := trimSentencePunctuation(word)
+-		isFlagValue := len(words) > 0 && slices.Contains(gateValueFlags, words[len(words)-1])
++		previous := ""
++		if len(words) > 0 {
++			previous = words[len(words)-1]
++		}
++		isRunnerFlagValue := slices.Contains(words, "--") && strings.HasPrefix(previous, "-")
++		isFlagValue := slices.Contains(gateValueFlags, previous) || isRunnerFlagValue
+ 		namesPattern := slices.ContainsFunc(words, func(earlier string) bool { return strings.Contains(earlier, "...") })
+ 		isPath := strings.HasPrefix(trimmed, ".") || strings.HasPrefix(trimmed, "/") || strings.Contains(trimmed, "/") && !namesPattern
+ 		if !isFlagValue && !isPath && !strings.HasPrefix(trimmed, "-") {
+diff --git a/internal/boardengine/outsidesteps_test.go b/internal/boardengine/outsidesteps_test.go
+index e013a0751..d46245d20 100644
+--- a/internal/boardengine/outsidesteps_test.go
++++ b/internal/boardengine/outsidesteps_test.go
+@@ -178,6 +178,14 @@ func TestStepsWarningNamesAGateCallTheGateRefusesARun(t *testing.T) {
+ 			"ContinuedCallNamingAPackageIsSilent", nil,
+ 			map[string]any{"kind": "task", "body": "```\nlym gate test --tier 2 \\\n  ./internal/reedengine\n```"}, "",
+ 		},
++		{
++			"QuotedNextestFiltersetInCodeIsSilent", nil,
++			map[string]any{"kind": "task", "body": "Run `lym gate test --tier 3 --all -- -E 'package(=rig) & test(=scores::holds)'` once."}, "",
++		},
++		{
++			"VSTestFilterInProseIsSilent", nil,
++			map[string]any{"kind": "task", "body": "Run lym gate test --tier 3 --all -- --filter FullyQualifiedName=Rig.Scores.Holds once."}, "",
++		},
+ 		{"NoteIsSilent", nil, map[string]any{"kind": "note", "body": wholeTierBody}, ""},
+ 		{
+ 			"KindNewToAnUnchangedBodyWarns",
+@@ -188,13 +196,25 @@ func TestStepsWarningNamesAGateCallTheGateRefusesARun(t *testing.T) {
+ 				"if its run is meant to take a refused step, move it into the steps the operator or the hub orch takes before the run starts",
+ 		},
+ 	}
++	// The rows named here are judged over a hub whose tier3 is not billed.
++	slowTier3Hub := func(command, counter string) gateslot.Config {
++		return gateslot.Config{Scoper: "none", Languages: langtable.Shipped(), Tiers: map[string]gateslot.Tier{"tier3": {Command: command, Counter: counter, Unbilled: true}}}
++	}
++	slowHubs := map[string]gateslot.Config{
++		"QuotedNextestFiltersetInCodeIsSilent": slowTier3Hub("cargo nextest run {args}", "nextest"),
++		"VSTestFilterInProseIsSilent":          slowTier3Hub("dotnet test All.sln {filter} {args}", "vstest"),
++	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
++			hub, slow := slowHubs[tt.name]
++			if !slow {
++				hub = goHub
++			}
+ 			b := boardengine.New(boardengine.Config{
+ 				Path: t.TempDir(), Readme: "Home.md", DesignPrefix: "proposal-",
+ 				Types: append([]boardengine.Label{{Name: boardengine.SketchType}}, testTypes...), Labels: []boardengine.Label{{Name: "board"}}, SkipGit: true,
+-				GateCallRefused: func(words []string) bool { return gatecli.RefusesRunAgentCall(goHub, words) },
++				GateCallRefused: func(words []string) bool { return gatecli.RefusesRunAgentCall(hub, words) },
+ 			})
+ 			if tt.prior != nil {
+ 				mustUpsertEntry(t, b, withEntryIdentity(tt.prior))
+diff --git a/internal/darnengine/spec.go b/internal/darnengine/spec.go
+index b63611328..ff7ce0fed 100644
+--- a/internal/darnengine/spec.go
++++ b/internal/darnengine/spec.go
+@@ -120,8 +120,11 @@ type DarnInputs struct {
+ 	// GateFixed reports that a cold fixer clears the writer's verify gate,
+ 	// so the writer and its subagents run no gate.
+ 	// The exceptions are the writer's one run of a reported failure's test and its one measuring run of a test class.
+-	// No `tier3` test is the writer's to run unasked: it asks its parent for the operator's leave first.
+ 	GateFixed bool
++	// Tier3TestCall is the call the writer runs one `tier3` test by, on a hub whose `tier3` is not billed.
++	// Only the Step 4 list of a writer whose verify gate has a cold fixer names it.
++	// Empty has that list tell the writer to ask its parent for the operator's leave before it runs such a test.
++	Tier3TestCall string
+ 	// MeasureCall is the gate call the writer runs to measure one test class, in a form the hub's gate config can run.
+ 	// Only the Step 4 list of a writer whose verify gate has a cold fixer names it.
+ 	// Empty means the hub declares no test tier.
+@@ -267,7 +270,8 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 
+ // makeChangeList returns the writer prompt's Step 4 list from in.StencilsDir,
+ // worded for engine, the engine the writer launches on.
+-// The list names in.SubagentModel only in the Claude wording, and in.MeasureCall only when in.GateFixed is set.
++// The list names in.SubagentModel only in the Claude wording.
++// It names in.MeasureCall and in.Tier3TestCall only when in.GateFixed is set.
+ // It opens with the test items for a writer whose verify gate has a cold fixer when in.GateFixed is set,
+ // and with those for a writer that runs the gate itself otherwise.
+ func makeChangeList(in DarnInputs, engine string) (string, error) {
+@@ -286,6 +290,7 @@ func makeChangeList(in DarnInputs, engine string) (string, error) {
+ 	filled, err := stencil.Fill([]byte(strings.Join(parts, "\n")), map[string]string{
+ 		"subagent_model":          in.SubagentModel,
+ 		"measure_call":            in.MeasureCall,
++		"tier3_test_call":         in.Tier3TestCall,
+ 		"names_empty_invocations": conditionValue(in.NamesEmptyInvocations),
+ 	})
+ 	if err != nil {
+diff --git a/internal/gatecli/cardtiers.go b/internal/gatecli/cardtiers.go
+index f185888c5..01542c2b3 100644
+--- a/internal/gatecli/cardtiers.go
++++ b/internal/gatecli/cardtiers.go
+@@ -249,7 +249,11 @@ func dirWithin(dir, base string) bool {
+ // They are tests of the package target in the module at moduleDir.
+ // A tier whose command takes no targets cannot narrow to them, so the call runs the tier whole.
+ // One whose command takes targets but no {args} narrows to the package alone.
++// A tier3 that is not billed gets the call that runs one of them at a time.
+ func tierTestsCall(cfg gateslot.Config, number int, moduleDir, target string, names []string) string {
++	if call := oneTestCallFor(cfg, number); call != "" {
++		return call + oneTestAtATime
++	}
+ 	tier := cfg.Tiers[tierName(number)]
+ 	if !gateslot.HoldsTargets(tier.Command) {
+ 		return fmt.Sprintf("lym gate test --tier %d", number)
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 3c35f8fc8..b818f1ef8 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -126,10 +126,13 @@ Examples:
+ 				stderr: cmd.ErrOrStderr(), dir: dir, tags: tags, gate: gate, tiers: tiers, cards: cards, mainPackages: mainPackages, base: base, all: all, guards: guards, targets: args,
+ 				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry, diff: diff, tier0Base: tier0Base, host: host, restart: restart,
+ 				phase: phaseFrom(cmd.Context()), frontTree: frontTreeFrom(cmd.Context()), runAgent: os.Getenv(agentname.StrandNameEnv) != "",
++				orch: strandRole(os.Getenv(agentname.StrandNameEnv)) == agentname.RoleOrch,
+ 			}
+ 			if dash := cmd.ArgsLenAtDash(); dash >= 0 {
+ 				request.targets, request.args = args[:dash], args[dash:]
+ 			}
++			// A detached runner gets no strand name, so the scope a run agent's call takes is set here, in its words.
++			request = overWholeTier(cmd.Context(), request)
+ 			if call, capped := cappedCall(cmd.Context(), request, wait, seams); capped {
+ 				clihelp.SetExit(cmd.Context(), runFront(cmd.Context(), cmd.OutOrStdout(), cmd.ErrOrStderr(), call, seams))
+ 				return nil
+@@ -208,8 +211,8 @@ func (v *tierFlagValue) Type() string {
+ }
+ 
+ // RefusesRunAgentCall reports whether cfg's gate refuses a run agent's `lym gate test` call of words.
+-// Such a call is refused for starting every tmux test of its scope.
+-// words are the call's words after `test`, flags and targets as typed.
++// Such a call would start every tmux test of its scope, or names no single test of a tier3 that is not billed.
++// words are the call's words after `test`, flags and targets as typed; a word may keep its shell quotes.
+ // words that do not parse as the verb's flags refuse nothing.
+ func RefusesRunAgentCall(cfg gateslot.Config, words []string) bool {
+ 	testCmd, _, err := Command().Find([]string{"test"})
+@@ -220,13 +223,17 @@ func RefusesRunAgentCall(cfg gateslot.Config, words []string) bool {
+ 		return false
+ 	}
+ 	flags := testCmd.Flags()
+-	request := testRequest{runAgent: true, targets: flags.Args(), uptoGiven: flags.Changed("upto")}
++	request := testRequest{runAgent: true, uptoGiven: flags.Changed("upto")}
++	unquote := strings.NewReplacer("'", "", `"`, "")
++	for _, word := range flags.Args() {
++		request.targets = append(request.targets, unquote.Replace(word))
++	}
+ 	if dash := flags.ArgsLenAtDash(); dash >= 0 {
+-		request.targets = request.targets[:dash]
++		request.targets, request.args = request.targets[:dash], request.targets[dash:]
+ 	}
+ 	request.tiers = *flags.Lookup("tier").Value.(*tierFlagValue).numbers
+ 	request.upto, _ = flags.GetInt("upto")
+-	return tmuxTierRefusal(cfg, request) != ""
++	return runAgentRefusal(cfg, request) != ""
+ }
+ 
+ // tierNumberRefusal returns the refusal for a --tier word that is neither a tier number nor a tier's name.
+@@ -320,6 +327,8 @@ type testRequest struct {
+ 	// runAgent is true when the call comes from a run agent's session, which the strand name in its environment shows.
+ 	// Only the verb's flag parsing sets it.
+ 	runAgent bool
++	// orch is true when that session is an orch's, which may run more than one test of a tier3 that is not billed.
++	orch bool
+ 	// targets are the arguments before `--`.
+ 	targets []string
+ 	// siteNote, when set, ends the site label of the call's slot waits and holder records.
+diff --git a/internal/gatecli/cli_test.go b/internal/gatecli/cli_test.go
+index cd2293c5d..00374d6d1 100644
+--- a/internal/gatecli/cli_test.go
++++ b/internal/gatecli/cli_test.go
+@@ -33,6 +33,27 @@ func TestCallRefusals(t *testing.T) {
+ 	goHubWholeTier := gateslot.Config{Scoper: "go", Languages: languages, Tiers: map[string]gateslot.Tier{"tier2": {Command: "make tmux-tests {args}"}}}
+ 	dotnetHub := gateslot.Config{Scoper: "dotnet", Languages: languages, Tiers: map[string]gateslot.Tier{"tier2": {Command: "dotnet test {targets} {filter} {args}"}}}
+ 
++	tier3Hub := func(command, counter string, unbilled bool) gateslot.Config {
++		return gateslot.Config{Scoper: "none", Languages: languages, Tiers: map[string]gateslot.Tier{"tier3": {Command: command, Counter: counter, Unbilled: unbilled}}}
++	}
++	slowHub := tier3Hub("dotnet test All.sln {filter} {args}", "vstest", true)
++	slowGoHub := tier3Hub("go test {targets} {args}", "go-json", true)
++	slowPytestHub := tier3Hub("pytest {targets} {args}", "pytest", true)
++	slowVitestHub := tier3Hub("vitest run {targets} {args}", "vitest", true)
++	slowNextestHub := tier3Hub("cargo nextest run {targets} {args}", "nextest", true)
++	wantOneTest := func(form string) string {
++		return "gate test: a run agent's call of tier3 names no single test in full, and a run agent runs one test there at a time; way forward: run the one test with lym gate test --tier 3 " + form + ", and when a wider run of the tier is needed, ask your parent for it"
++	}
++	wantOneVSTest := wantOneTest("--all -- --filter 'FullyQualifiedName=<Namespace.Class.Method>'")
++	// The runners that read a bare word as a test name also say how to write another option's value.
++	wantOneWordTest := func(form string) string {
++		return strings.Replace(wantOneTest(form), form, form+", writing any other option's value in the option's own word, such as `--run-ignored=all`", 1)
++	}
++	wantOneNextest := wantOneWordTest("--all -- -E 'package(=<crate>) & test(=<module::path::test>)'")
++	tier3Call := func(targets []string, args ...string) testRequest {
++		return testRequest{runAgent: true, tiers: []int{3}, targets: targets, args: args}
++	}
++
+ 	cwd, err := os.Getwd()
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -72,6 +93,27 @@ func TestCallRefusals(t *testing.T) {
+ 		{name: "dotnet_hub_filter_alone", cfg: dotnetHub, request: testRequest{runAgent: true, tiers: []int{2}, args: []string{"--filter", "FullyQualifiedName~HookloadDetection"}}},
+ 		{name: "dotnet_hub_upto_reaching_the_tier", cfg: dotnetHub, request: testRequest{runAgent: true, upto: 2, uptoGiven: true}},
+ 
++		{name: "unbilled_tier3_one_full_name", cfg: slowHub, request: tier3Call(nil, "--filter", "FullyQualifiedName=Rig.Scores.Holds")},
++		{name: "unbilled_tier3_one_full_name_with_escaped_arguments", cfg: slowHub, request: tier3Call(nil, `--filter=FullyQualifiedName=Rig.Scores.Holds\(1\)`, "--logger", "console;verbosity=detailed")},
++		{name: "unbilled_tier3_no_test", cfg: slowHub, request: tier3Call(nil), want: wantOneVSTest},
++		{name: "unbilled_tier3_two_names", cfg: slowHub, request: tier3Call(nil, "--filter", "FullyQualifiedName=Rig.Scores.Holds|FullyQualifiedName=Rig.Scores.Drops"), want: wantOneVSTest},
++		{name: "unbilled_tier3_name_part", cfg: slowHub, request: tier3Call(nil, "--filter", "FullyQualifiedName~Rig.Scores"), want: wantOneVSTest},
++		{name: "unbilled_tier3_reached_by_upto", cfg: slowHub, request: testRequest{runAgent: true, upto: 3, uptoGiven: true}, want: wantOneVSTest},
++		{name: "unbilled_tier3_whole_run_of_an_orch", cfg: slowHub, request: testRequest{runAgent: true, orch: true, tiers: []int{3}}},
++		{name: "billed_tier3_no_test", cfg: tier3Hub("dotnet test All.sln {filter} {args}", "vstest", false), request: tier3Call(nil)},
++		{name: "unbilled_go_tier3_one_anchored_name", cfg: slowGoHub, request: tier3Call([]string{"./rig"}, "-run", "^TestHolds$/^deep$")},
++		{name: "unbilled_go_tier3_open_pattern", cfg: slowGoHub, request: tier3Call([]string{"./rig"}, "-run", "TestHolds"), want: wantOneTest("<the package that holds the test> -- -run '^<TestName>$'")},
++		{name: "unbilled_go_tier3_no_package", cfg: slowGoHub, request: tier3Call(nil, "-run", "^TestHolds$"), want: wantOneTest("<the package that holds the test> -- -run '^<TestName>$'")},
++		{name: "unbilled_pytest_tier3_one_node", cfg: slowPytestHub, request: tier3Call([]string{"tests/test_rig.py::TestScores::test_holds[1-2]"})},
++		{name: "unbilled_pytest_tier3_class_node", cfg: slowPytestHub, request: tier3Call([]string{"tests/test_rig.py::TestScores"}), want: wantOneWordTest("'<test file>.py::<test_name>'")},
++		{name: "unbilled_vitest_tier3_one_name", cfg: slowVitestHub, request: tier3Call([]string{"src/rig.test.ts"}, "-t", "^scores holds$")},
++		{name: "unbilled_vitest_tier3_whole_file", cfg: slowVitestHub, request: tier3Call([]string{"src/rig.test.ts"}), want: wantOneWordTest("<its test file> -- -t '^<full test name>$'")},
++		{name: "unbilled_nextest_tier3_one_name", cfg: slowNextestHub, request: tier3Call(nil, "-E", "package(=rig) & test(=scores::holds)")},
++		{name: "unbilled_nextest_tier3_name_part", cfg: slowNextestHub, request: tier3Call(nil, "-E", "test(holds)"), want: wantOneNextest},
++		{name: "unbilled_nextest_tier3_second_filterset_attached", cfg: slowNextestHub, request: tier3Call(nil, "-E", "package(=rig) & test(=scores::holds)", "-Etest(drops)"), want: wantOneNextest},
++
++		{name: "quoted_full_name_of_an_unbilled_tier3", cfg: slowHub, words: []string{"--tier", "3", "--", "--filter", "'FullyQualifiedName=Rig.Scores.Holds'"}},
++		{name: "unbilled_tier3_with_no_filter", cfg: slowHub, words: []string{"--tier", "3"}, yes: true},
+ 		{name: "host_value_is_no_target", words: []string{"--tier", "2", "--host", "farm", "./..."}, yes: true},
+ 		{name: "word_after_dashes_is_no_target", words: []string{"--tier", "2", "--", "./internal/reedengine"}, yes: true},
+ 		{name: "tier_list_reaching_the_tier", words: []string{"--tier", "0,2"}, yes: true},
+@@ -121,7 +163,11 @@ func TestCallRefusals(t *testing.T) {
+ 			t.Parallel()
+ 			switch {
+ 			case tt.words != nil:
+-				if got := RefusesRunAgentCall(goHub, tt.words); got != tt.yes {
++				cfg := tt.cfg
++				if len(cfg.Tiers) == 0 {
++					cfg = goHub
++				}
++				if got := RefusesRunAgentCall(cfg, tt.words); got != tt.yes {
+ 					t.Errorf("RefusesRunAgentCall(%q) = %t; want %t", tt.words, got, tt.yes)
+ 				}
+ 			case tt.args != nil:
+@@ -138,8 +184,8 @@ func TestCallRefusals(t *testing.T) {
+ 					t.Errorf("ExecuteIn(%v) = %d, %+v; want exit 1, ok false and an error holding %q and a way forward", tt.args, code, envelope, tt.want)
+ 				}
+ 			default:
+-				if got := tmuxTierRefusal(tt.cfg, tt.request); got != tt.want {
+-					t.Errorf("tmuxTierRefusal() = %q; want %q", got, tt.want)
++				if got := runAgentRefusal(tt.cfg, tt.request); got != tt.want {
++					t.Errorf("runAgentRefusal() = %q; want %q", got, tt.want)
+ 				}
+ 			}
+ 		})
+diff --git a/internal/gatecli/copies_test.go b/internal/gatecli/copies_test.go
+index 09131c656..acb822410 100644
+--- a/internal/gatecli/copies_test.go
++++ b/internal/gatecli/copies_test.go
+@@ -146,10 +146,12 @@ func TestRunTierCopies(t *testing.T) {
+ 		name        string
+ 		tiers       []int
+ 		scope       string
++		unbilled    bool
+ 		wantRefusal string
+ 	}{
+-		{name: "KeyNamingTwoTiersIsRefused", tiers: []int{0, 1}, scope: "diff", wantRefusal: "set the key to one tier below tier3 with lym config gate --set from the prime"},
+-		{name: "KeyNamingTheBilledTierIsRefused", tiers: []int{3}, scope: "diff", wantRefusal: "set the key to one tier below tier3 with lym config gate --set from the prime"},
++		{name: "KeyNamingTwoTiersIsRefused", tiers: []int{0, 1}, scope: "diff", wantRefusal: "set the key to one tier that is not billed with lym config gate --set from the prime"},
++		{name: "KeyNamingTheBilledTierIsRefused", tiers: []int{3}, scope: "diff", wantRefusal: "set the key to one tier that is not billed with lym config gate --set from the prime"},
++		{name: "KeyNamingATier3ThatIsNotBilledPasses", tiers: []int{3}, scope: "diff", unbilled: true},
+ 		{name: "KeyOfScopeMarkedIsRefused", tiers: []int{1}, scope: gateslot.ScopeMarked, wantRefusal: "drop --copies, or name a key of scope diff, own or all"},
+ 		{name: "KeyNamingOneLowerTierPasses", tiers: []int{1}, scope: "diff"},
+ 	}
+@@ -157,7 +159,7 @@ func TestRunTierCopies(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			cfg := gateslot.Config{
+-				Tiers: map[string]gateslot.Tier{"tier0": {}, "tier1": {}, "tier3": {}},
++				Tiers: map[string]gateslot.Tier{"tier0": {}, "tier1": {}, "tier3": {Unbilled: tt.unbilled}},
+ 				Gates: map[string]gateslot.GateKey{"live": {Tiers: tt.tiers, Scope: tt.scope}},
+ 			}
+ 			got := gateKeyRefusal(cfg, testRequest{gate: "live", copies: 2})
+diff --git a/internal/gatecli/counterkinds.go b/internal/gatecli/counterkinds.go
+index b3e664c76..08bda45a0 100644
+--- a/internal/gatecli/counterkinds.go
++++ b/internal/gatecli/counterkinds.go
+@@ -51,6 +51,12 @@ type counterKind struct {
+ 	// passingOutputWords are the shell words that, among a call's words after `--`, print a passing test's own output.
+ 	// It is empty for a kind that needs none or for which the gate knows none.
+ 	passingOutputWords string
++	// oneTest is how a call names one test of the kind by its full name.
++	oneTest oneTest
++	// holdsFilterset reports whether words select tests by a filterset.
++	// The runner runs the union of the filtersets it is given.
++	// It is nil for a kind whose runner takes none.
++	holdsFilterset func(words []string) bool
+ }
+ 
+ // counterKinds holds the gate's code for every counter kind.
+@@ -62,6 +68,7 @@ var counterKinds = map[langtable.CounterKind]counterKind{
+ 			return c
+ 		},
+ 		selectTests: goTestSelection,
++		oneTest:     goOneTest,
+ 	},
+ 	langtable.CounterVSTest: {
+ 		build: func(out io.Writer) counter {
+@@ -89,9 +96,10 @@ var counterKinds = map[langtable.CounterKind]counterKind{
+ 			return lines
+ 		},
+ 		passingOutputWords: `--logger "console;verbosity=detailed"`,
++		oneTest:            vstestOneTest,
+ 	},
+-	langtable.CounterPytest:  junitCounterKind(pytestRunner, func(file string) []string { return []string{pytestJUnitArg + file} }, pytestOwnedResultsWord, nil),
+-	langtable.CounterVitest:  junitCounterKind(vitestRunner, vitestResultsWords, vitestOwnedResultsWord, []string{vitestPassWithNoTests}),
++	langtable.CounterPytest:  junitCounterKind(pytestRunner, func(file string) []string { return []string{pytestJUnitArg + file} }, pytestOwnedResultsWord, nil, pytestOneTest),
++	langtable.CounterVitest:  junitCounterKind(vitestRunner, vitestResultsWords, vitestOwnedResultsWord, []string{vitestPassWithNoTests}, vitestOneTest),
+ 	langtable.CounterNextest: nextestCounterKind(),
+ }
+ 
+@@ -126,8 +134,10 @@ func isSubtestOf(name, parent string) bool {
+ 
+ // junitCounterKind returns the code of a counter kind that reads the JUnit XML file a test run writes.
+ // resultsWords and ownedResultsWord are the test run's own words, and shareWords those of a narrowed share.
+-func junitCounterKind(runner junitRunner, resultsWords func(string) []string, ownedResultsWord func([]string) string, shareWords []string) counterKind {
++// one is how a call names one test of the kind.
++func junitCounterKind(runner junitRunner, resultsWords func(string) []string, ownedResultsWord func([]string) string, shareWords []string, one oneTest) counterKind {
+ 	return counterKind{
++		oneTest:          one,
+ 		build:            func(out io.Writer) counter { return newJUnitCounter(runner, out) },
+ 		resultsWords:     resultsWords,
+ 		shareWords:       shareWords,
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index af454b37b..4bdebbf80 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -259,8 +259,9 @@ func (p runPhase) String() string {
+ // cappedCall decides whether request is a capped call.
+ // When it is, the call comes back with its verb, words and directory filled.
+ // A call whose flags are malformed is never capped, so that it is refused in this process.
+-// A run agent's call of the tmux tier that names no package is never capped either,
+-// since only this process, which has the strand name, can refuse it.
++// A run agent's call of the tmux tier that names no package is never capped either.
++// Nor is its call of a tier3 that is not billed when that call names no single test.
++// Only this process, which has the strand name, can refuse the two.
+ func cappedCall(ctx context.Context, request testRequest, wait bool, seams detachSeams) (frontCall, bool) {
+ 	cwd, err := lymcwd.CwdFrom(ctx)
+ 	var dir string
+@@ -269,10 +270,10 @@ func cappedCall(ctx context.Context, request testRequest, wait bool, seams detac
+ 	}
+ 	entry := callEntry(wait)
+ 	entry.FlagShapeRefused = flagShapeRefusal(request) != ""
+-	entry.TmuxTierWithoutPackage = request.runAgent && runsTmuxTier(request) && !namesPackage(request)
++	entry.TmuxTierWithoutPackage = request.runAgent && runsTier(request, gateslot.TmuxTier) && !namesPackage(request)
+ 	entry.DirUnresolved = err != nil
+ 	call, capped := frontDecision(dir, entry, seams)
+-	if !capped {
++	if !capped || refusedInProcess(dir, request) {
+ 		return frontCall{}, false
+ 	}
+ 	call.verb, call.words, call.cwd, call.gateKey, call.restart = verbTest, request.words(), cwd, request.gate, request.restart
+diff --git a/internal/gatecli/detachfront_integration_test.go b/internal/gatecli/detachfront_integration_test.go
+index b108526a4..3fde49a6c 100644
+--- a/internal/gatecli/detachfront_integration_test.go
++++ b/internal/gatecli/detachfront_integration_test.go
+@@ -550,6 +550,17 @@ func TestGateTest_DetachedRun_FrontLifeCycle(t *testing.T) {
+ 		}
+ 	})
+ 
++	rig.step("a run agent's call of a whole tier3 that is not billed is refused and runs no tier", func(t *testing.T) {
++		before := len(rig.invocations())
++		refused := rig.call(longCap, nil, "--tier", "3", "./pkg")
++		if code := refused.wait(t); code != 1 || !strings.Contains(refused.stdout.String(), "lym gate test --tier 3") {
++			t.Errorf("call = exit %d, stdout %q; want 1 and a refusal naming the one-test call", code, refused.stdout.String())
++		}
++		if got := len(rig.invocations()) - before; got != 0 {
++			t.Errorf("tier invocations = %d; want none", got)
++		}
++	})
++
+ 	rig.step("a pair's runner is registered under its slug with the gate role and the sparing teardown ends it", func(t *testing.T) {
+ 		runProcDir := fabriclayout.RunProcDir(rig.h.Location.HubPath)
+ 		// A call from the prime registers nothing.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 26b86afd3..3224e26e0 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -68,7 +68,7 @@
+ // `--gate` opens no flag combination the manual flags lack, except the key's lint steps.
+ //
+ // `--copies N` runs N copies of one tier side by side, each the tier's own command over the same explicit targets.
+-// It needs `--gate` and explicit targets, the key must name one tier below `gateslot.BilledTier`,
++// It needs `--gate` and explicit targets, the key must name one tier that is not billed,
+ // and it is refused inside a slot an enclosing gate run holds.
+ // The call takes one lease of N times the tier's slots, and a count above the pool's slots runs one copy per share held.
+ // Each copy runs under the tier's own counter, timeout and guards.
+@@ -120,6 +120,8 @@
+ // Planning refuses a `--filter` after `--` for a command that holds a `--filter` of its own.
+ // That refusal names the tier's `gate.tiers.<tier>.filter` key.
+ // It also refuses words after `--` that end in `--filter`, which has no expression to take.
++// It refuses a nextest filterset after `--` for a command that holds one of its own.
++// cargo-nextest would run the union of the two.
+ // `{test_targets}` stands where the targets reach `go test`.
+ // It renders each invocation's targets narrowed to the packages that hold a test function the tier runs,
+ // so a pass starts no test binary that would find no test of its tier.
+@@ -181,16 +183,27 @@
+ // `-C` without explicit targets; `--gate` beside `--tier`, `--upto`, `--all` or `--base`;
+ // more than one scope form; and `--main-packages` without `--card`.
+ // A run agent is a call whose environment names a strand through `agentname.StrandNameEnv`.
+-// Under the `go` scoper, once the config is loaded, its call is refused in one case:
++// Once the config is loaded, its call is refused in two cases.
++// The first is under the `go` scoper alone:
+ // `--tier` or a reaching `--upto` lists `gateslot.TmuxTier`, that tier's command takes targets,
+ // and the call names no explicit target free of `...`; a filter after `--` alone does not open the call.
+ // The refusal names `lym gate test --tier <n> <package> -- <filter>` as the way forward.
+ // For a whole run of the tier it names the agent's parent.
+-// `RefusesRunAgentCall` judges a call's words by the same rule, so a call written into text is judged early.
+ // `--host farm` does not open the call:
+ // tests a passing farm run skipped for what the farm lacks still run on this machine.
+ // Under any other scoper that tier is an ordinary tier, so a run agent selects one of its tests by a filter alone.
+-// A `--gate` key that lists the tier is not refused, since `gate.yaml` sets its scope.
++// The second is on a hub that sets `gate.tiers.tier3.billed` false:
++// `--tier` or a reaching `--upto` lists tier3, and the call does not name exactly one test in full.
++// Each counter kind says how its runner names one, such as `--filter FullyQualifiedName=<name>` for `vstest`,
++// and the refusal names that form.
++// An orch's call is not refused so.
++// A call that passes with no target, `--base` or `--card` runs as `--all` does.
++// Its diff scope could leave the named test out.
++// On a hub whose tier3 is billed the gate refuses no such call, and the agents' prompts leave the tier to the operator.
++// `RefusesRunAgentCall` judges a call's words by the same two rules, so a call written into text is judged early.
++// Bound: both read only the call's words,
++// so a name that several files, packages or test binaries share counts as one test.
++// A `--gate` key that lists either tier is not refused, since `gate.yaml` sets its scope.
+ //
+ // # Scoper
+ //
+@@ -556,7 +569,7 @@
+ // For a tier carried whole, a line before its summary line says it is carried and ran no test.
+ // That line names those logs, and `--no-carry` as the way to run its tests again.
+ // A tier with `carry: false` is never carried and writes no entry.
+-// Neither `gateslot.BilledTier` nor a manual tier is carried, since such a tier runs only when a call names it.
++// Neither the billed tier nor a manual tier is carried, since such a tier runs only when a call names it.
+ // Nor is any tier of a `--gate` call whose key sets `gate.gates.<key>.reuse` to false;
+ // that call still writes its passes, so a later call of another key can carry them.
+ //
+diff --git a/internal/gatecli/dotnetscope.go b/internal/gatecli/dotnetscope.go
+index 3b4ba5f38..d6f47b736 100644
+--- a/internal/gatecli/dotnetscope.go
++++ b/internal/gatecli/dotnetscope.go
+@@ -172,6 +172,7 @@ var (
+ // It considers only the projects selected for runs whose command takes no targets.
+ // Each line says the pass is not green for its project, and names the way forward:
+ // running the lowest declared tier, not manual, whose command reaches the project.
++// When that is a tier3 that is not billed, the call named is the one that runs one test at a time.
+ // With no such tier, the way forward is to add `{targets}` to a tier's command with `lym config gate`.
+ func unrunProjectLines(cfg gateslot.Config, runs []tierRun, sc scope) []string {
+ 	var projects []string
+@@ -195,6 +196,9 @@ func unrunProjectLines(cfg gateslot.Config, runs []tierRun, sc scope) []string {
+ 				call += " " + project
+ 			}
+ 			wayForward = "run \"" + call + "\""
++			if one := oneTestCallFor(cfg, number); one != "" {
++				wayForward = "run \"" + one + "\"" + oneTestAtATime
++			}
+ 		}
+ 		lines = append(lines, fmt.Sprintf("gate test: the scope selected tests in %s, and no tier this call runs reaches that project, so this pass is not green for it; way forward: %s", project, wayForward))
+ 	}
+diff --git a/internal/gatecli/nextest.go b/internal/gatecli/nextest.go
+index 2406dcf11..868b33f7e 100644
+--- a/internal/gatecli/nextest.go
++++ b/internal/gatecli/nextest.go
+@@ -8,6 +8,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"unicode"
+ 
+@@ -34,12 +35,21 @@ const nextestToolConfigName = "nextest-tool.toml"
+ // the JUnit counter, with a tool config file written before each invocation.
+ // On a farm run, the farm writes that file, from the text the run's request carries.
+ func nextestCounterKind() counterKind {
+-	kind := junitCounterKind(nextestRunner, nextestResultsWords, nextestOwnedResultsWord, nil)
++	kind := junitCounterKind(nextestRunner, nextestResultsWords, nextestOwnedResultsWord, nil, nextestOneTest)
+ 	kind.prepareResults = writeNextestToolConfig
+ 	kind.farmResults = nextestFarmResults
++	kind.holdsFilterset = nextestHoldsFilterset
+ 	return kind
+ }
+ 
++// nextestHoldsFilterset reports whether words hold an option that selects tests by a filterset, in any of its spellings.
++func nextestHoldsFilterset(words []string) bool {
++	return slices.ContainsFunc(words, func(word string) bool {
++		name, _, _ := strings.Cut(word, "=")
++		return strings.HasPrefix(word, "-E") || name == "--filterset" || name == "--filter-expr"
++	})
++}
++
+ // nextestToolConfigPath returns the path of the tool config file that names file as the JUnit file.
+ func nextestToolConfigPath(file string) string {
+ 	return filepath.Join(filepath.Dir(file), nextestToolConfigName)
+diff --git a/internal/gatecli/onetest.go b/internal/gatecli/onetest.go
+new file mode 100644
+index 000000000..9b221da90
+--- /dev/null
++++ b/internal/gatecli/onetest.go
+@@ -0,0 +1,257 @@
++// onetest.go holds the rule that a run agent's call of a tier3 that is not billed names exactly one test.
++// It reads that name in the words each counter kind's test runner takes.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++	"path"
++	"regexp"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// oneTest is how a counter kind's test runner is asked for one test by its full name.
++type oneTest struct {
++	// words returns the targets and the words after them that select one test, with placeholders for its name.
++	// takesTargets says the tier's command takes a call's targets.
++	words func(takesTargets bool) string
++	// named reports whether a call's targets, and its args after `--`, name exactly one test in full.
++	named func(takesTargets bool, targets, args []string) bool
++	// readsBareWords says a word that opens with no dash counts as a test's name, an option's separate value included.
++	readsBareWords bool
++}
++
++// runAgentRefusal returns the refusal for a call that a run's agent may not make, or "" for any other call.
++func runAgentRefusal(cfg gateslot.Config, request testRequest) string {
++	if refusal := tmuxTierRefusal(cfg, request); refusal != "" {
++		return refusal
++	}
++	return oneTestRefusal(cfg, request)
++}
++
++// oneTestRefusal returns the refusal for a run agent's call of a tier3 that is not billed and that names no single test.
++// It returns "" for any other call: an orch's or the operator's, and every call on a hub whose tier3 is billed or absent.
++func oneTestRefusal(cfg gateslot.Config, request testRequest) string {
++	if !mustNameOneTest(cfg, request) {
++		return ""
++	}
++	tier := cfg.Tiers[tierName(gateslot.BilledTier)]
++	one := counterKindOf(tier).oneTest
++	if one.named(gateslot.HoldsTargets(tier.Command), request.targets, request.args) {
++		return ""
++	}
++	call := OneTestCall(cfg)
++	if one.readsBareWords {
++		call += ", writing any other option's value in the option's own word, such as `--run-ignored=all`"
++	}
++	return fmt.Sprintf("gate test: a run agent's call of %s names no single test in full, and a run agent runs one test there at a time; way forward: run the one test with %s, and when a wider run of the tier is needed, ask your parent for it", tierName(gateslot.BilledTier), call)
++}
++
++// mustNameOneTest reports whether request has to name one test.
++// Such a call is a run agent's, and it runs a tier3 that is not billed.
++// An orch's call never has to, and neither does an --upto range that passes over a manual tier3.
++func mustNameOneTest(cfg gateslot.Config, request testRequest) bool {
++	if OneTestCall(cfg) == "" || !request.runAgent || request.orch || !runsTier(request, gateslot.BilledTier) {
++		return false
++	}
++	return !cfg.Tiers[tierName(gateslot.BilledTier)].Manual || slices.Contains(request.tiers, gateslot.BilledTier)
++}
++
++// overWholeTier returns request, a call run under ctx, with the whole scope set when two things hold.
++// The call has to name one test, and it takes no target and no other scope form.
++// The diff scope of such a call can select no test, and the named test would then not run.
++// It reads the gate config only for a run agent's call that lists tier3, and a config that does not load changes nothing.
++func overWholeTier(ctx context.Context, request testRequest) testRequest {
++	if !request.runAgent || !runsTier(request, gateslot.BilledTier) || len(request.targets) > 0 || request.base != "" || len(request.cards) > 0 {
++		return request
++	}
++	cwd, err := lymcwd.CwdFrom(ctx)
++	if err != nil {
++		return request
++	}
++	if _, _, _, cfg, refusal, _ := loadGate(cwd); refusal == "" && mustNameOneTest(cfg, request) {
++		request.all = true
++	}
++	return request
++}
++
++// oneTestCallFor returns OneTestCall for the tier numbered number when that call runs its tests, and "" otherwise.
++func oneTestCallFor(cfg gateslot.Config, number int) string {
++	if number != gateslot.BilledTier {
++		return ""
++	}
++	return OneTestCall(cfg)
++}
++
++// oneTestAtATime follows a call of oneTestCallFor on a line that names more tests than one.
++const oneTestAtATime = ", which runs one test at a time"
++
++// OneTestCall returns the call by which a run's agent runs one test of tier3, with placeholders for the test's name.
++// It returns "" on a hub whose tier3 is billed or not declared, where no run's agent runs such a test on its own.
++func OneTestCall(cfg gateslot.Config) string {
++	tier, declared := cfg.Tiers[tierName(gateslot.BilledTier)]
++	if !declared || cfg.BillsTier(gateslot.BilledTier) {
++		return ""
++	}
++	words := counterKindOf(tier).oneTest.words(gateslot.HoldsTargets(tier.Command))
++	// A call that names no target runs whole, so that the diff leaves the named test in its scope.
++	if strings.HasPrefix(words, "-- ") {
++		words = "--all " + words
++	}
++	return fmt.Sprintf("lym gate test --tier %d %s", gateslot.BilledTier, words)
++}
++
++// refusedInProcess reports whether request, a call run in dir, is one that runAgentRefusal refuses for its tier3.
++// It reads the gate config only for a run agent's call that lists tier3.
++// A config that does not load refuses nothing here.
++func refusedInProcess(dir string, request testRequest) bool {
++	if !request.runAgent || !runsTier(request, gateslot.BilledTier) {
++		return false
++	}
++	_, _, _, cfg, refusal, _ := loadGate(dir)
++	return refusal == "" && oneTestRefusal(cfg, request) != ""
++}
++
++// anchoredLiteral matches a regular expression that is anchored at both ends and matches one text alone.
++var anchoredLiteral = regexp.MustCompile(`^\^(?:[^\\.+*?()|\[\]{}^$]|\\[^\pL\pN])+\$$`)
++
++// goOneTest names a Go test by its package and a `-run` pattern whose every level is an anchored literal.
++var goOneTest = oneTest{
++	words: func(takesTargets bool) string {
++		return targetWord(takesTargets, "<the package that holds the test>") + "-- -run '^<TestName>$'"
++	},
++	named: func(takesTargets bool, targets, args []string) bool {
++		// `all` is the go command's pattern for every package.
++		if takesTargets && (len(targets) != 1 || targets[0] == "all" || strings.Contains(targets[0], "...")) {
++			return false
++		}
++		var patterns []string
++		for i, arg := range args {
++			if !isFilterFlag(arg) {
++				continue
++			}
++			if testFlagName(arg) != "run" {
++				return false
++			}
++			_, pattern, joined := strings.Cut(arg, "=")
++			if !joined && i+1 < len(args) {
++				pattern = args[i+1]
++			}
++			patterns = append(patterns, pattern)
++		}
++		return len(patterns) == 1 && !slices.ContainsFunc(strings.Split(patterns[0], "/"), func(level string) bool {
++			return !anchoredLiteral.MatchString(level)
++		})
++	},
++}
++
++// vstestFullName matches a filter expression that is one equality on a fully qualified test name.
++// An operator character inside the name is escaped with a backslash.
++var vstestFullName = regexp.MustCompile(`^\s*(?i:FullyQualifiedName)\s*=\s*(?:[^\\|&()!=~]|\\.)+\.(?:[^\\|&()!=~]|\\.)+$`)
++
++// vstestOneTest names a .NET test by its fully qualified name, which needs no target beside it.
++var vstestOneTest = oneTest{
++	words: func(takesTargets bool) string {
++		return targetWord(takesTargets, "<its test project>") + "-- --filter 'FullyQualifiedName=<Namespace.Class.Method>'"
++	},
++	named: func(_ bool, _, args []string) bool {
++		rest, filters := takeCallerFilters(args)
++		return len(filters) == 1 && vstestFullName.MatchString(filters[0]) && !holdsCallerFilter(rest)
++	},
++}
++
++// pytestNodeID matches the node id of one test function, a parameter set in brackets included.
++var pytestNodeID = regexp.MustCompile(`^[^:]+\.py(?:::\w+)*::test\w*(?:\[.*\])?$`)
++
++// pytestOneTest names a pytest test by its node id, which is a target.
++// Its command takes targets, since a tier3 that is not billed loads with no other pytest command.
++var pytestOneTest = oneTest{
++	words: func(bool) string { return "'<test file>.py::<test_name>'" },
++	named: func(_ bool, targets, args []string) bool {
++		node, sole := soleTarget(true, targets, args)
++		return sole && pytestNodeID.MatchString(node)
++	},
++	readsBareWords: true,
++}
++
++// vitestOneTest names a vitest test by its file and an anchored literal of its full name.
++var vitestOneTest = oneTest{
++	words: func(takesTargets bool) string {
++		if takesTargets {
++			return "<its test file> -- -t '^<full test name>$'"
++		}
++		return "-- <its test file> -t '^<full test name>$'"
++	},
++	named: func(takesTargets bool, targets, args []string) bool {
++		rest, names := takeOption(args, "-t", "--testNamePattern")
++		file, sole := soleTarget(takesTargets, targets, rest)
++		// vitest matches a file word as part of a path, so a bare extension such as `.ts` matches every test file.
++		isFileName := path.Ext(file) != "" && !strings.HasPrefix(path.Base(file), ".")
++		return sole && isFileName && len(names) == 1 && anchoredLiteral.MatchString(names[0])
++	},
++	readsBareWords: true,
++}
++
++// nextestFullName matches a filterset that is one crate and one test of it, each by an exact name.
++var nextestFullName = regexp.MustCompile(`^\s*package\(=[\w-]+\)\s*(?:&|and)\s*test\(=[\w:]+\)\s*$`)
++
++// nextestOneTest names a Rust test by its crate and its path in the crate.
++var nextestOneTest = oneTest{
++	words: func(bool) string { return "-- -E 'package(=<crate>) & test(=<module::path::test>)'" },
++	named: func(_ bool, _, args []string) bool {
++		rest, filters := takeOption(args, "-E", "--filterset", "--filter-expr")
++		// A filterset joined to its short option stays in rest, and would add its tests to the named one.
++		return len(filters) == 1 && nextestFullName.MatchString(filters[0]) && !nextestHoldsFilterset(rest) && len(positionalWords(rest)) == 0
++	},
++	readsBareWords: true,
++}
++
++// targetWord returns target and a space for a command that takes targets, and "" for one that takes none.
++func targetWord(takesTargets bool, target string) string {
++	if !takesTargets {
++		return ""
++	}
++	return target + " "
++}
++
++// soleTarget returns the one file or test that a call names, and whether it names exactly one.
++// A command that takes targets reads it from targets, with no positional word in args; any other reads it from args.
++func soleTarget(takesTargets bool, targets, args []string) (string, bool) {
++	named := positionalWords(args)
++	if takesTargets {
++		named = slices.Concat(targets, named)
++	}
++	if len(named) != 1 || (takesTargets && len(targets) != 1) {
++		return "", false
++	}
++	return named[0], true
++}
++
++// positionalWords returns the words of args that open with no dash.
++// The value of an option written as a word of its own counts as one.
++func positionalWords(args []string) []string {
++	return slices.DeleteFunc(slices.Clone(args), func(arg string) bool { return strings.HasPrefix(arg, "-") })
++}
++
++// takeOption returns args without the option that any of names spells, and the value each use of it carried.
++// It reads `<name> <value>` and `<name>=<value>`.
++func takeOption(args []string, names ...string) (rest, values []string) {
++	for i := 0; i < len(args); i++ {
++		name, value, joined := strings.Cut(args[i], "=")
++		switch {
++		case !slices.Contains(names, name):
++			rest = append(rest, args[i])
++		case joined:
++			values = append(values, value)
++		case i+1 < len(args):
++			i++
++			values = append(values, args[i])
++		}
++	}
++	return rest, values
++}
+diff --git a/internal/gatecli/rig_test.go b/internal/gatecli/rig_test.go
+index daacdea05..0b07ff26b 100644
+--- a/internal/gatecli/rig_test.go
++++ b/internal/gatecli/rig_test.go
+@@ -787,6 +787,7 @@ type detachRig struct {
+ 
+ // newDetachRig builds a hub whose gate.yaml declares the scenario tiers and a `finalize` key over tier0.
+ // Its tier0 is never carried, so a step's call over a tree an earlier step passed on still starts a runner.
++// Its tier3 is not billed.
+ // It settles every runner its calls started when the test ends.
+ func newDetachRig(t *testing.T) *detachRig {
+ 	t.Helper()
+@@ -797,6 +798,7 @@ func newDetachRig(t *testing.T) *detachRig {
+ 	config := scenarioConfig(t, func(cfg map[string]any) {
+ 		cfg["gates"] = map[string]any{"finalize": map[string]any{"tiers": []int{0}, "scope": "all"}}
+ 		cfg["tiers"].(map[string]any)["tier0"].(map[string]any)["carry"] = false
++		cfg["tiers"].(map[string]any)["tier3"].(map[string]any)["billed"] = false
+ 	})
+ 	if err := os.WriteFile(configengine.ConfigFile(h.BoardDir(), "gate"), config, 0o644); err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index e03d96258..640e467ab 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -95,7 +95,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if refusal := gateKeyRefusal(cfg, request); refusal != "" {
+ 		return output.Err(out, refusal)
+ 	}
+-	if refusal := tmuxTierRefusal(cfg, request); refusal != "" {
++	if refusal := runAgentRefusal(cfg, request); refusal != "" {
+ 		return output.Err(out, refusal)
+ 	}
+ 	if kind == gatecore.CallKeyLintsOnly {
+@@ -427,7 +427,7 @@ func flagShapeRefusal(request testRequest) string {
+ // so an agent that needs one hands it on instead of stalling.
+ // A tier the hub does not declare is not refused here.
+ func tmuxTierRefusal(cfg gateslot.Config, request testRequest) string {
+-	if !request.runAgent || !cfg.GoExtras() || !runsTmuxTier(request) || namesPackage(request) {
++	if !request.runAgent || !cfg.GoExtras() || !runsTier(request, gateslot.TmuxTier) || namesPackage(request) {
+ 		return ""
+ 	}
+ 	tier, err := cfg.Tier(gateslot.TmuxTier)
+@@ -437,9 +437,9 @@ func tmuxTierRefusal(cfg gateslot.Config, request testRequest) string {
+ 	return fmt.Sprintf("gate test: a run agent's call of tier%d, the tmux tier, names no package, so it would start every tmux test of its scope, and a run agent's call of this form is refused on this machine and the farm alike; way forward: run one test with lym gate test --tier %d <the package that holds the test> -- <a filter selecting one test>, and when a whole run of the tier is needed, ask your parent for it", gateslot.TmuxTier, gateslot.TmuxTier)
+ }
+ 
+-// runsTmuxTier reports whether the call's flags list the tmux tier, through --tier or an --upto range that reaches it.
+-func runsTmuxTier(request testRequest) bool {
+-	return slices.Contains(request.tiers, gateslot.TmuxTier) || (request.uptoGiven && request.upto >= gateslot.TmuxTier)
++// runsTier reports whether the call's flags list tier number, through --tier or an --upto range that reaches it.
++func runsTier(request testRequest, number int) bool {
++	return slices.Contains(request.tiers, number) || (request.uptoGiven && request.upto >= number)
+ }
+ 
+ // namesPackage reports whether the call's explicit targets include one that is no wildcard.
+@@ -472,8 +472,8 @@ func gateKeyRefusal(cfg gateslot.Config, request testRequest) string {
+ 	if request.copies > 0 && key.Scope == gateslot.ScopeMarked {
+ 		return fmt.Sprintf("gate test: --copies runs copies of a listed tier's run, and --gate %q has scope marked, whose tests run only in the guard step, which runs no copies; way forward: drop --copies, or name a key of scope diff, own or all, then re-run the same command", request.gate)
+ 	}
+-	if request.copies > 0 && (len(key.Tiers) > 1 || slices.Contains(key.Tiers, gateslot.BilledTier)) {
+-		return fmt.Sprintf("gate test: --copies runs one tier below tier%d, and --gate %q names tiers %v; way forward: set the key to one tier below tier3 with lym config gate --set from the prime%s", gateslot.BilledTier, request.gate, key.Tiers, roleClause)
++	if request.copies > 0 && (len(key.Tiers) > 1 || slices.ContainsFunc(key.Tiers, cfg.BillsTier)) {
++		return fmt.Sprintf("gate test: --copies runs one tier that is not billed, and --gate %q names tiers %v; way forward: set the key to one tier that is not billed with lym config gate --set from the prime%s", request.gate, key.Tiers, roleClause)
+ 	}
+ 	return ""
+ }
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index d0ba42b40..0cc9b9be9 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -130,6 +131,16 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		f.requireFree(t)
+ 	})
+ 
++	f.step(t, "a run agent's one-test call of a tier3 that is not billed runs it over an empty diff", func(t *testing.T) {
++		f.writeConfig(t, "go", func(cfg map[string]any) {
++			tier3 := cfg["tiers"].(map[string]any)["tier3"].(map[string]any)
++			tier3["command"], tier3["billed"] = "'"+os.Args[0]+"' {args}", false
++			delete(tier3, "prebuilt_lym")
++		})
++		g := f.gate(t, f.pair, []string{agentname.StrandNameEnv + "=lym:implementer"}, "--tier", "3", "--", "-run", "^TestOne$")
++		f.wantArgs(t, g, []string{"-run", "^TestOne$"})
++	})
++
+ 	f.step(t, "a key of scope all runs no command in a repository with no code, and runs whole over the removal of the last package, a first package and a named target", func(t *testing.T) {
+ 		f.writeGates(t, "go", nil)
+ 		gitkit.Git(t, f.pair, "rm", "-r", "-q", "lib", "user", "other", "guardpkg", "watched", "nested")
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 1979640be..8352d405c 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -320,7 +320,7 @@ func mustStartTests(number int, tier gateslot.Tier, request testRequest) bool {
+ 
+ // tierDeclaration returns what tier number declares that decides whether its runs start their tests or reuse a pass.
+ func tierDeclaration(number int, tier gateslot.Tier) gatecore.TierDeclaration {
+-	return gatecore.TierDeclaration{NoCarry: tier.NoCarry, Manual: tier.Manual, Billed: number == gateslot.BilledTier}
++	return gatecore.TierDeclaration{NoCarry: tier.NoCarry, Manual: tier.Manual, Billed: tier.Billed(number)}
+ }
+ 
+ // cachedCoveredTiers returns the tiers run's tier covers whose runs keep the `go test` result cache, ascending.
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index 5275695c3..8dc44536f 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -201,6 +201,10 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 			return nil, configRefusal("the words after \"--\" carry %s, and the command of %s holds a %s of its own, so dotnet test would get two and refuse the call; "+
+ 				"move the command's filter expression into %s and put {filter} in its place, so the gate ANDs the two", vstestFilterFlag, tierName(number), vstestFilterFlag, tierKeyName(tierName(number), tierFilterLeaf))
+ 		}
++		if holds := counterKindOf(tier).holdsFilterset; holds != nil && holds(request.args) && holds(strings.Fields(tier.Command)) {
++			return nil, configRefusal("the words after \"--\" carry a filterset, and the command of %s holds one of its own, so cargo-nextest would run every test either one selects; "+
++				"take the filterset out of the tier's command", tierName(number))
++		}
+ 		// The call fails here, before the tier takes its slots and the shared build runs.
+ 		if refusal := resultsArgsRefusal(number, tier, request.args); refusal != "" {
+ 			return nil, errors.New(refusal)
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index 7324f8445..53759453f 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -831,6 +831,17 @@ func TestPlanTierRuns(t *testing.T) {
+ 			exact: `gate test: the words after "--" carry --filter, and the command of tier0 holds a --filter of its own, so dotnet test would get two and refuse the call; ` +
+ 				`move the command's filter expression into gate.tiers.tier0.filter and put {filter} in its place, so the gate ANDs the two; way forward: fix it with "lym config gate" from the prime` + roleClause,
+ 		},
++		{
++			name: "a filterset after -- for a nextest tier whose command holds its own",
++			mutate: func(cfg *gateslot.Config) {
++				t0 := cfg.Tiers["tier0"]
++				t0.Command, t0.Counter = "cargo nextest run -E 'not test(slow)' {targets} {args}", "nextest"
++				cfg.Tiers["tier0"] = t0
++			},
++			request: testRequest{args: []string{"-E", "test(parse)"}},
++			exact: `gate test: the words after "--" carry a filterset, and the command of tier0 holds one of its own, so cargo-nextest would run every test either one selects; ` +
++				`take the filterset out of the tier's command; way forward: fix it with "lym config gate" from the prime` + roleClause,
++		},
+ 		{
+ 			name:    "words after -- that end in --filter with no expression",
+ 			request: testRequest{args: []string{"-v", "--filter"}},
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index d8e49bcfe..18575e23b 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -543,6 +543,16 @@ inert_paths: ["*.md", "docs/*"]
+ 				c.Tiers["tier5"] = Tier{Command: "x", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1, Manual: true, WatchPaths: []string{"lymnet/farm*/*", "*.sum"}}
+ 			}), "",
+ 		},
++		{
++			"billed false loads on tier3", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: vstest}, tier3: {command: "x {args}", billed: false, timeout_min: 5, counter: vstest}}`,
++			hubWith(func(c *Config) {
++				c.Tiers["tier0"] = Tier{Command: "x", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1}
++				c.Tiers["tier3"] = Tier{Command: "x {args}", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1, Unbilled: true}
++			}), "",
++		},
++		{"billed on another tier than tier3", baseKeys + `tiers: {tier0: {command: "x {args}", billed: false, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.billed": set; want it on tier3 alone, the one tier that may drive a billed LLM session` + fixIt},
++		{"billed false on a command with no {args}", baseKeys + `tiers: {tier3: {command: x, billed: false, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier3.billed": false, but the command holds no {args}; want {args} in the command, where a call puts the words that select one test` + fixIt},
++		{"billed false on a pytest command with no {targets}", baseKeys + `tiers: {tier3: {command: "pytest {args}", billed: false, timeout_min: 5, counter: pytest, results: junit}}`, Config{}, `config key "gate.tiers.tier3.billed": false, but the counter "pytest" names one test only through a target, and the command holds no {targets}; want {targets} in the command` + fixIt},
+ 		{"a malformed watch_paths pattern", baseKeys + `tiers: {tier0: {command: x, watch_paths: ["lymnet/["], timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.watch_paths": "lymnet/[" is malformed: syntax error in pattern; want path.Match patterns` + fixIt},
+ 		{"filter on a command with no {filter}", baseKeys + `tiers: {tier0: {command: x, filter: "A", timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.filter": set, but the command holds no {filter}; want {filter} in the command or no filter` + fixIt},
+ 		{
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 262af1319..b6d29913f 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -37,7 +37,7 @@
+ // Such a file of any rank is removed with its description once it is a minute old.
+ // A Holder record carries the gate key of its call, so a holder's expected run time is that of its own tier and key.
+ //
+-// A `lym gate test --copies` call never runs BilledTier, the tier that drives a billed LLM session.
++// A `lym gate test --copies` call never runs BilledTier while that tier drives a billed LLM session.
+ // On a hub whose language row takes Go's extras, every tier run prints a started line built by FormatStartedLine.
+ // ParseStartedLines alone reads it back.
+ //
+@@ -192,6 +192,10 @@
+ // A Tier's `gate.tiers.<tier>.diff_only: true` makes a gate key of scope all run it over the tests its change reaches.
+ // A tier may not set it beside `gate.tiers.<tier>.carry: false`.
+ // A Tier's `gate.tiers.<tier>.watch_paths` lists the paths whose change runs it at a key of scope card, diff or own.
++// `gate.tiers.tier3.billed: false` says BilledTier drives no billed LLM session on the hub.
++// The tier is then an ordinary one: a green run is carried, and a run's agent may run one named test of it.
++// Its command holds `{args}`, and `{targets}` too under a counter kind that names one test through a target alone.
++// A hub that leaves the key out has a billed tier3, and no other tier may set it.
+ // ReleaseGateKey names the key a signing production deploy runs before any install, which the template leaves out.
+ // A Tier's `carry: false` keeps a green run from being carried over an unchanged tree.
+ // A Tier's `gate.tiers.<tier>.counter` names a counter kind `internal/langtable` declares,
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 8fde0eb3b..51c884257 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -34,6 +34,9 @@ const TierDiffOnlyLeaf = "diff_only"
+ // TierWatchPathsLeaf is the key of one tier's mapping that lists the paths whose change runs the tier at a task gate.
+ const TierWatchPathsLeaf = "watch_paths"
+ 
++// tierBilledLeaf is the key of the mapping of the tier numbered BilledTier that says whether it is billed.
++const tierBilledLeaf = "billed"
++
+ // tierCommandLeaf is the key of one tier's mapping that holds the tier's command.
+ const tierCommandLeaf = "command"
+ 
+diff --git a/internal/gateslot/startedlines.go b/internal/gateslot/startedlines.go
+index 2bae3fefe..fe8181b36 100644
+--- a/internal/gateslot/startedlines.go
++++ b/internal/gateslot/startedlines.go
+@@ -10,8 +10,8 @@ import (
+ 	"strings"
+ )
+ 
+-// BilledTier is the number of the tier that drives a billed LLM session.
+-// A `lym gate test --copies` call never runs it.
++// BilledTier is the number of the tier that drives a billed LLM session, unless the hub's gate config says it does not.
++// A `lym gate test --copies` call never runs it while it is billed.
+ const BilledTier = 3
+ 
+ // TmuxTier is the number of the tier whose tests drive a real tmux server and start no LLM session.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index a0da9dfc8..dda77a943 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -26,6 +26,7 @@ package_budget_exempt: []
+ # More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with a counter that may keep a test cache, which is go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
+ # A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, the Cargo workspace crates, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply, and a tier whose gate.tiers.<tier>.filter, or the call's own --filter, may select none of the test classes the change reaches runs no test; such a call runs it whole under the none scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
+ # A tier may hold gate.tiers.<tier>.watch_paths, glob patterns matched as inert_paths patterns match: a gate key of scope card, diff or own then runs the tier whole when the task's change, the diff from the merge base with the parent branch, touches a file a pattern matches, and runs none of it otherwise, and whole when that change cannot be read, under --no-carry or with the tier's carry false; a key of scope all and a call without --gate run it as any other tier; set manual and left off every key of scope all but release, it fits tests that matter only when the code they test changes, such as a release's tests; default none.
++# tier3 may hold gate.tiers.tier3.billed: false, which says its tests drive no billed LLM session: a run's agent may then run one test there without asking, named in full in the words after --, such as --filter FullyQualifiedName=<Namespace.Class.Method> for dotnet test, while its --tier or --upto call that names no test or several is refused, and the tier carries a green run and keeps a test cache as any other tier does; its command must hold {args}, and {targets} too under counter: pytest; default true, which leaves every run of tier3 to the operator; refused on any other tier.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # A tier with counter pytest must set results: junit and hold {args} in its command; the gate then puts --junit-xml=<file> at the front of {args} and takes the run's counts and failed tests, collection errors included, from that file; a call's own words after -- may then hold no --junit-xml or --junitxml option.
+ # A tier with counter vitest must set results: junit and hold {args} in its command; the gate then puts --reporter=default --reporter=junit --outputFile.junit=<file> at the front of {args}, adds --passWithNoTests on a narrowed share of the tier's test files, and takes the run's counts and failed tests from that file; a call's own words after -- may then hold no --outputFile option.
+@@ -40,7 +41,7 @@ tiers: {}
+ # A hub may also declare darn-guards, of scope marked, which the template leaves out: each time Darn-Write's verify gate passes, the row runs the key's call, and a failure goes to its cold gate fixer alone, never to the writer; Weave runs the same call once its implementer is done, before Code-Review, with its failure going to a cold gate fixer the same way; a hub without the key runs no such pass.
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+-# The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, since the run's concurrent copies call runs that same key.
++# The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, or at a tier3 whose gate.tiers.tier3.billed is false, since the run's concurrent copies call runs that same key.
+ # The scope card is only for the card and batch keys.
+ # The darn-write key's scope is not card and its tiers all hold {args} in their command, since the darn writer's measuring call passes the words that select one test class there.
+ # A key may also hold lints, the lint steps its call runs after the tiers: comments (fixed-column-wrapped breaks and over-long lines in // comments, read in the source files of a hub whose language row takes Go's gate extras and in none on any other hub), pattern (PATTERN.md grown past its headroom line) and tiers (a changed Go test file whose test functions do not each open with tiergate.Require naming one tier for the whole file, or whose build constraint names a tier tag; for a repository whose tests select their tier through tiergate, so no template key lists it). Inside a hub comments and pattern lint from the merge base with the parent tip the run's merge record names, else with the pair's parent branch; with no parent, and outside a hub, they lint from HEAD. tiers lints against HEAD.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 119d46f46..c4366ce2d 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -85,6 +85,14 @@ type Tier struct {
+ 	// A key of scope all and a call without a gate key run it as any other tier.
+ 	// It fits a tier whose tests matter only when the code they test changes, such as a release's tests.
+ 	WatchPaths []string
++	// Unbilled says the tier numbered BilledTier drives no billed LLM session on this hub.
++	// The zero value keeps that tier billed, and no other tier sets it.
++	Unbilled bool
++}
++
++// Billed reports whether the tier, whose number is number, drives a billed LLM session.
++func (t Tier) Billed(number int) bool {
++	return number == BilledTier && !t.Unbilled
+ }
+ 
+ // WatchedChange returns the first of paths, worktree-relative slash paths, that a pattern of WatchPaths matches.
+@@ -147,6 +155,7 @@ type tierFile struct {
+ 	Farm           *bool             `yaml:"farm"`
+ 	DiffOnly       bool              `yaml:"diff_only"`
+ 	WatchPaths     []string          `yaml:"watch_paths"`
++	Billed         *bool             `yaml:"billed"`
+ }
+ 
+ // TestTimeoutPlaceholder is the tier command placeholder a run fills with the tier's TestTimeoutMin followed by `m`.
+@@ -317,6 +326,7 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 		NoFarm:      file.Farm != nil && !*file.Farm,
+ 		DiffOnly:    file.DiffOnly,
+ 		WatchPaths:  file.WatchPaths,
++		Unbilled:    file.Billed != nil && !*file.Billed,
+ 	}
+ 	if tier.Manual && number == 0 {
+ 		return Tier{}, refuse("manual", "true; want false, since tier0 is the tier a call with no tier flag runs")
+@@ -330,6 +340,12 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 	if tier.Filter != "" && !strings.Contains(tier.Command, "{filter}") {
+ 		return Tier{}, refuse("filter", "set, but the command holds no {filter}; want {filter} in the command or no filter")
+ 	}
++	if file.Billed != nil && number != BilledTier {
++		return Tier{}, refuse(tierBilledLeaf, fmt.Sprintf("set; want it on %s alone, the one tier that may drive a billed LLM session", tierKey(BilledTier)))
++	}
++	if tier.Unbilled && !strings.Contains(tier.Command, "{args}") {
++		return Tier{}, refuse(tierBilledLeaf, "false, but the command holds no {args}; want {args} in the command, where a call puts the words that select one test")
++	}
+ 	if file.TimeoutMin == nil {
+ 		return Tier{}, refuse("timeout_min", "missing; want at least 1")
+ 	}
+@@ -367,6 +383,9 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 	if err := checkTierCounter(tier, refuse); err != nil {
+ 		return Tier{}, err
+ 	}
++	if kind, _ := tier.CounterKind(); tier.Unbilled && kind.Declaration().NamesOneTestByTargetAlone && !HoldsTargets(tier.Command) {
++		return Tier{}, refuse(tierBilledLeaf, fmt.Sprintf("false, but the counter %q names one test only through a target, and the command holds no {targets}; want {targets} in the command", tier.Counter))
++	}
+ 	if tier.DiffOnly && tier.NoCarry {
+ 		return Tier{}, refuse("diff_only", "true beside "+keyName("tiers."+key+".carry")+" false, which runs the tier whole; want one of the two dropped")
+ 	}
+@@ -539,6 +558,12 @@ func (c Config) Tier(number int) (Tier, error) {
+ 	return tier, nil
+ }
+ 
++// BillsTier reports whether tier number drives a billed LLM session on the hub.
++// A tier the hub does not declare is judged by its number alone.
++func (c Config) BillsTier(number int) bool {
++	return c.Tiers[tierKey(number)].Billed(number)
++}
++
+ // RequireTier0 refuses a config that declares tiers but no tier0, naming the command that declares it.
+ // Every gate key and every lym gate test call without a tier flag runs tier0, so such a hub runs no test at all.
+ // A config that declares no tier passes, since a fresh hub with no tests yet runs its gates with lints alone.
+diff --git a/internal/hardenshed/campaign.go b/internal/hardenshed/campaign.go
+index 90039cc70..ec597b56e 100644
+--- a/internal/hardenshed/campaign.go
++++ b/internal/hardenshed/campaign.go
+@@ -6,7 +6,6 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+-	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -23,6 +22,8 @@ type LiveKey struct {
+ 	// Tested are the tiers a run of the key tests.
+ 	// They are Tiers with each tier's covers.
+ 	Tested []int
++	// Billed is set when one of Tiers drives a billed LLM session.
++	Billed bool
+ }
+ 
+ // CampaignCheck is the input of CheckCampaign.
+@@ -65,7 +66,7 @@ func CheckCampaign(in CampaignCheck) error {
+ 			return in.refuseKey("packages", fmt.Sprintf("the hardener config names package %q, which the worktree has no directory for", pkg))
+ 		}
+ 	}
+-	if slices.Contains(in.Live.Tiers, gateslot.BilledTier) {
++	if in.Live.Billed {
+ 		return refuse(fmt.Sprintf("gates.%s names tier%d, which drives a billed LLM session", LiveGateKey, gateslot.BilledTier), gateWrite())
+ 	}
+ 	if copiesRun(cfg.LLMDriving, cfg.Concurrency, cfg.Packages) && len(in.Live.Tiers) > 1 {
+diff --git a/internal/hardenshed/campaign_test.go b/internal/hardenshed/campaign_test.go
+index 9abe7da8d..a2261ae96 100644
+--- a/internal/hardenshed/campaign_test.go
++++ b/internal/hardenshed/campaign_test.go
+@@ -74,7 +74,7 @@ func TestCheckCampaign(t *testing.T) {
+ 		},
+ 		{
+ 			name:     "LiveKeyNamesTheBilledTier",
+-			mutate:   func(in *CampaignCheck) { in.Live.Tiers = []int{3} },
++			mutate:   func(in *CampaignCheck) { in.Live.Tiers, in.Live.Billed = []int{3}, true },
+ 			wantSubs: []string{"gates." + LiveGateKey + " names tier3", liveWrite},
+ 		},
+ 		{
+diff --git a/internal/langtable/counters.go b/internal/langtable/counters.go
+index 9708bda6c..6f81865e3 100644
+--- a/internal/langtable/counters.go
++++ b/internal/langtable/counters.go
+@@ -65,13 +65,16 @@ type Counter struct {
+ 	// NamesEmptyInvocation makes a passing invocation whose output reported no test print a line naming it.
+ 	// The kind's test run exits 0 over a project that skips its tests, so the gate's pass would cover none of them.
+ 	NamesEmptyInvocation bool
++	// NamesOneTestByTargetAlone says the kind's runner runs a path its command holds beside the test a later word names,
++	// so a call names one test alone only through a target.
++	NamesOneTestByTargetAlone bool
+ }
+ 
+ // counterDeclarations are the counter kinds' declarations, indexed by kind.
+ var counterDeclarations = []Counter{
+ 	CounterGoJSON:  {Results: ResultsNone, TestCache: true},
+ 	CounterVSTest:  {Results: ResultsTRX, ResultsOptional: true, CountsPerInvocation: true, ResultsFileStaysLocal: true, NamesEmptyInvocation: true},
+-	CounterPytest:  {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
++	CounterPytest:  {Results: ResultsJUnit, OneInvocationPerResultsFile: true, NamesOneTestByTargetAlone: true},
+ 	CounterVitest:  {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+ 	CounterNextest: {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+ }
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index 8176edcab..8f9a60c9b 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gatecli"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hardenshed"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+@@ -417,6 +418,7 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 			SubagentModel:      subagentModel,
+ 			GateFixed:          gateFixed,
+ 			MeasureCall:        measureCall,
++			Tier3TestCall:      gatecli.OneTestCall(gateCfg),
+ 			ExpectationSealed:  sealed,
+ 			BugEntry:           !cfg.Dossier && slices.Contains(labels, gateslot.BugLabel),
+ 			EntryLabels:        labels,
+diff --git a/internal/loomcli/decisioncmd.go b/internal/loomcli/decisioncmd.go
+index 6ea3aeba7..c27753e0f 100644
+--- a/internal/loomcli/decisioncmd.go
++++ b/internal/loomcli/decisioncmd.go
+@@ -67,6 +67,9 @@ refuses a run agent's --tier or --upto call of that tier that names no
+ package, on the farm too. Ask the operator for that run, or name the package's
+ or the one test's run that counts as the proof; with auto on, always
+ name that narrower run.
++The same holds for a run of more than one tier3 test on a hub that sets
++gate.tiers.tier3.billed to false: make that run yourself, or name the one test
++that counts as the proof.
+ 
+ From the first Code-Review round until Finalize only a bug's "No test seam" or
+ "No bug fixed" entry that changes nothing else is taken: record any other call
+diff --git a/internal/loomcli/hardenwiring.go b/internal/loomcli/hardenwiring.go
+index c7d1b2004..0053f791d 100644
+--- a/internal/loomcli/hardenwiring.go
++++ b/internal/loomcli/hardenwiring.go
+@@ -342,8 +342,8 @@ func hardenPreflight(location *lymcwd.Location, cfg hardenshed.Config, entry fun
+ 	}
+ }
+ 
+-// hardenLiveKey returns the tiers of the gate key name as gateCfg resolves it, template included,
+-// and the tiers a run of it tests, each tier's covers included.
++// hardenLiveKey returns the tiers of the gate key name as gateCfg resolves it, template included.
++// With them come the tiers a run of it tests, each tier's covers included, and whether one of its own tiers is billed.
+ func hardenLiveKey(gateCfg gateslot.Config, name string) hardenshed.LiveKey {
+ 	gate, found := gateCfg.Gates[name]
+ 	if !found {
+@@ -354,7 +354,7 @@ func hardenLiveKey(gateCfg gateslot.Config, name string) hardenshed.LiveKey {
+ 		tested = append(tested, gateCfg.Tiers[fmt.Sprintf("tier%d", tier)].Covers...)
+ 	}
+ 	slices.Sort(tested)
+-	return hardenshed.LiveKey{Tiers: gate.Tiers, Tested: slices.Compact(tested)}
++	return hardenshed.LiveKey{Tiers: gate.Tiers, Tested: slices.Compact(tested), Billed: slices.ContainsFunc(gate.Tiers, gateCfg.BillsTier)}
+ }
+ 
+ // wireHarden fills the Env fields a hardener run reads: the Harden-Review segment, the campaign and Preflight's check.
+diff --git a/internal/loomcli/hardenwiring_test.go b/internal/loomcli/hardenwiring_test.go
+index 843add238..2b37700f5 100644
+--- a/internal/loomcli/hardenwiring_test.go
++++ b/internal/loomcli/hardenwiring_test.go
+@@ -59,6 +59,7 @@ func TestHardenLiveGate(t *testing.T) {
+ 		gateCfg    gateslot.Config
+ 		wantTiers  []int
+ 		wantTested []int
++		wantBilled bool
+ 	}{
+ 		{
+ 			name: "EachTiersCoveredTiersJoinTheTestedOnes",
+@@ -69,14 +70,33 @@ func TestHardenLiveGate(t *testing.T) {
+ 			wantTiers:  []int{2},
+ 			wantTested: []int{0, 1, 2},
+ 		},
++		{
++			name: "Tier3IsBilledUnlessItsTierSaysNot",
++			gateCfg: gateslot.Config{
++				Tiers: map[string]gateslot.Tier{"tier3": {}},
++				Gates: map[string]gateslot.GateKey{hardenshed.LiveGateKey: {Tiers: []int{3}}},
++			},
++			wantTiers:  []int{3},
++			wantTested: []int{3},
++			wantBilled: true,
++		},
++		{
++			name: "Tier3ThatIsNotBilled",
++			gateCfg: gateslot.Config{
++				Tiers: map[string]gateslot.Tier{"tier3": {Unbilled: true}},
++				Gates: map[string]gateslot.GateKey{hardenshed.LiveGateKey: {Tiers: []int{3}}},
++			},
++			wantTiers:  []int{3},
++			wantTested: []int{3},
++		},
+ 		{name: "AbsentGateConfigTestsNoTier", gateCfg: gateslot.Config{}},
+ 	}
+ 	for _, tt := range keys {
+ 		t.Run("key/"+tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			key := hardenLiveKey(tt.gateCfg, hardenshed.LiveGateKey)
+-			if !slices.Equal(key.Tiers, tt.wantTiers) || !slices.Equal(key.Tested, tt.wantTested) {
+-				t.Errorf("hardenLiveKey() = %+v; want tiers %v and tested %v", key, tt.wantTiers, tt.wantTested)
++			if !slices.Equal(key.Tiers, tt.wantTiers) || !slices.Equal(key.Tested, tt.wantTested) || key.Billed != tt.wantBilled {
++				t.Errorf("hardenLiveKey() = %+v; want tiers %v, tested %v and billed %t", key, tt.wantTiers, tt.wantTested, tt.wantBilled)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 1a6908702..4b0f5e378 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -412,6 +412,20 @@ func TestWire_RecipeSeams(t *testing.T) {
+ 					`  tier0: {command: "dotnet test All.sln {args}", all_targets: ./..., timeout_min: 60, counter: vstest}`, 1),
+ 				wantInStep: []string{"`lym gate test --gate darn-write -- <args>`", "IsTestProject"},
+ 			},
++			{
++				name: "a tier3 that is not billed has the writer run one named test of it with no leave asked",
++				gateConfig: strings.Replace(gateConfigWithTwoTiers(), "tiers:\n  tier0:",
++					"tiers:\n  tier3: {command: \"dotnet test All.sln {filter} {args}\", timeout_min: 60, counter: vstest, billed: false}\n  tier0:", 1),
++				wantInStep:    []string{"`lym gate test --tier 3 --all -- --filter 'FullyQualifiedName=<Namespace.Class.Method>'`"},
++				wantNotInStep: []string{"operator's leave"},
++			},
++			{
++				name: "a tier3 the config says nothing of has the writer ask for leave",
++				gateConfig: strings.Replace(gateConfigWithTwoTiers(), "tiers:\n  tier0:",
++					"tiers:\n  tier3: {command: \"dotnet test All.sln {filter} {args}\", timeout_min: 60, counter: vstest}\n  tier0:", 1),
++				wantInStep:    []string{"operator's leave"},
++				wantNotInStep: []string{"lym gate test --tier 3"},
++			},
+ 			{
+ 				name:       "a darn-write key that lists an undeclared tier fails the table",
+ 				gateConfig: strings.Replace(gateConfigWithTwoTiers(), "  darn-write: {tiers: [0], scope: own}", "  darn-write: {tiers: [0, 7], scope: own}", 1),
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index eb3dccb6f..35f4163ac 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -31,7 +31,8 @@ Code a gate run builds never locates the module root from a `runtime.Caller` pat
+ 
+ A test tier is skipped as already green only on `lym gate test`'s own green record, and only over a clean tree.
+ The record never leaves the machine.
+-`gateslot.BilledTier`, a manual tier and every tier of a gate key whose `gate.gates.<key>.reuse` is false
++The billed tier, which is `gateslot.BilledTier` unless `gate.tiers.tier3.billed` is false,
++a manual tier and every tier of a gate key whose `gate.gates.<key>.reuse` is false
+ are never skipped so.
+ What the record holds and how it carries between worktrees is in `internal/gatecli`'s doc.
+ 
