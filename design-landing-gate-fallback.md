@@ -1,6 +1,6 @@
 # Run the landing gate on this machine when the farm is gone
 
-`landing-gate-fallback` · Task · enhancement, gate, farm · starting · Seed-IDE
+`landing-gate-fallback` · Task · enhancement, gate, farm · starting · Open-IDE
 
 Depends on: [`goal-evaluation`](design-goal-evaluation.md)
 
