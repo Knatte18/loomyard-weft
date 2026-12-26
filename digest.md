@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T10:31:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 settle-eight-open-studies
+## settle-eight-open-studies
 
+- 12-26 10:31 run-start by ly:DOBBY: started the run's first pass
 - 12-26 10:31 board-write by ly:orch: changed T1 settle-eight-open-studies: released, status draft → none, because operator left the choices to the orch 2026-12-26
 - 12-26 10:31 board-write by ly:orch: created T1 settle-eight-open-studies (task), because operator left every choice to the orch 2026-12-26; the recommendations of U6 taken
 
