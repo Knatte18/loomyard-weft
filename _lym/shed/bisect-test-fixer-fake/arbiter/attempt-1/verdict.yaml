@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  The round escalated on one decision finding, F1 (MEDIUM); its judge converged, no BLOCKING finding is open,
+  the brief names no refusal and the live gate is not red.
+  F1 asks for a ruling that accepts a worded reason in the Loosened-Check trailer of 717dad672 in place of a measured cause.
+  The board entry offers ending the phase before the fixer starts and dropping the fake,
+  and the decision record's added entry picks that route and accepts that the phase no longer shows a culprit leader going on to its fixer.
+  The trailer's reason is true of the diff: the count the old assertion read was the `runs` field of the deleted spentFixerSeats.
+  The three claims the board entry keeps are still asserted in the phase: nothing of the batch lands,
+  the merge record names the chain base, and the failure record names the first chain commit.
+  I found no other test in internal/landingshed that drives a culprit leader on to its fixer, so the gap is real, and it is the one the record accepts.
+  F2 (LOW) was fixed in 5e017f266, and the fixer reports TestFinalizeQueue_RunsLandOverOneHub passing at tier1 with that edit; I did not run it again.
+  The ruling leaves the fixer no work, so I accepted the round. I changed no file of the task.
+verbs:
+  - |-
+    lym loom circling accept bisect-test-fixer-fake --why "Ruling on F1: the worded reason in the Loosened-Check trailer of 717dad672 stands in place of a measured cause. The decision record's added entry asks for the removal and accepts its cost, and the count the old assertion read was a field of the deleted fake. F2 is fixed in 5e017f266. No BLOCKING finding is open and the live gate is not red, so no fixer work is left."
+rulings:
+  - finding: F1
+    call: |-
+      Keep the removal and accept the trailer's worded reason in place of a measured cause: the record asks for the removal and accepts the lost fixer hand-off, and the count read was the deleted fake's own field.

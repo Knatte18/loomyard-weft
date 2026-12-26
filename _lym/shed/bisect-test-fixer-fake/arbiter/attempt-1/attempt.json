@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-26T13:27:43.279490013+01:00",
+  "deadline": "2026-12-26T13:57:43.279490013+01:00",
+  "strand_guid": "df1b4f78afb39b0f711a4cd4793d9ff2",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/bisect-test-fixer-fake/_lym/shed/bisect-test-fixer-fake/drive-reports/drive-envelope-20261226-132742-e023.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/bisect-test-fixer-fake/_lym/shed/bisect-test-fixer-fake/drive-reports/drive-report-20261226-132742-c941.md",
+  "snapshot": {
+    "head": "5e017f2664a60a47dd8d99a9c4327d64ed4a91ff",
+    "branch": "bisect-test-fixer-fake",
+    "dirty": {}
+  }
+}
