@@ -2,8 +2,6 @@
 
 `trust-screen-enter-unchecked` · Task · bug, claude, shuttle · starting · Open-IDE
 
-Depends on: [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md)
-
 ## What was seen
 
 On 2026-12-26 19:12 local a real session of Claude Code 2.1.358 quit at start with "Claude Code didn't start because this folder isn't trusted.", in `TestSmokeTurnsHookCapture` under tier3.
