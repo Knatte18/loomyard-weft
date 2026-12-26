@@ -1,0 +1,17 @@
+{
+  "slug": "goal-evaluation",
+  "handle": "T12",
+  "title": "Evaluate a goal project when its work runs dry, until its goal is reached",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2cddf7803ea242b9d32044b85d67a35b3303f573",
+  "landing_time": "2026-12-26T12:39:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
