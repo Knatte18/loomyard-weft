@@ -1,53 +1,22 @@
 # One hub supports several languages
 
-`hub-several-languages` · Note · feature, gate, config, farm
+`hub-several-languages` · Project · feature, gate, config, farm
 
-## Operator decision (2026-12-25)
+A hub holds several languages, and a change runs only the tests it reaches in each of them.
+Languages may lie in separate folders or mixed in one, and a hub of one language notices nothing.
 
-A hub should support several languages. The operator already has such a hub on OSL46.
+## Operator decisions (2026-12-25 and 2026-12-26)
 
-## The study
+- A hub should support several languages.
+- Design A of `docs/research/hub-several-languages.md` is chosen: a tier may name its own `scoper` and `build`, and without them it takes the hub's.
+- A source file of another language of the hub is skipped before landing. Landing runs every tier whole.
+- The rest is left to the orch. The study's task 1 is therefore no task of its own: `gate-scope-per-language` carries its rule.
 
-`docs/research/hub-several-languages.md` holds the places that take a hub to have one language, what works today,
-three designs, the tasks with sizes, and what could not be found out.
+## How it ends
 
-## What it found
+A trial in a sandbox hub that holds two languages, C# one of them, on a lym that has every part installed:
+a task in each language and one across both, from start to landing.
+File it once the parts are deployed.
+The merge of the sandbox repositories, `sandbox-repos-merge`, comes after.
 
-- In a hub with `gate.scoper: go`, a pytest tier that takes `{targets}` is handed Go package directories.
-  It then passes without running the Python tests the change reaches; a trial showed it.
-- In a C# hub, a Python tier in its own `dir` runs whole on any C# or Python change.
-  In the same `dir` as the C# tier it is handed a `.csproj` path and fails.
-- Landing runs every tier whole, so it covers both languages today.
-
-## Recommendation
-
-- A tier may name its own `scoper` and `build`; without them it takes the hub's, so a hub of one language changes nothing.
-- The hub's languages are the set its tiers name, and what is chosen for the whole hub reads all of them.
-- Each tier derives its own targets and skips a source file of another hub language.
-  A file no language owns runs a tier whole, unless that tier's derivation places it or the file is inert.
-- A tier may declare further input files, for what no import shows.
-
-## Decisions for the operator
-
-1. Is this design chosen, over a list of languages in the hub config that tiers point at, or one gate config per folder?
-   Recommended: yes.
-2. May a source file of another hub language be skipped before landing?
-   A test that starts a program of the other language is then missed until landing, unless the tier declares the file.
-   Recommended: yes.
-3. Should a tier whose counter belongs to another language than `gate.scoper` run whole at once, as a small task of its own?
-   It stops the false pass above. Recommended: yes.
-
-## Questions about the hub on OSL46
-
-Ask the operator; never read NORCE's code or data for it.
-
-1. Which languages does it hold, and which one does `gate.scoper` name?
-2. Are the languages in separate folders, or mixed in one?
-3. Which tiers exist, in which `dir`, and do the second language's commands hold `{targets}`?
-   If they do and the scoper is `go`, that hub may have false passes now.
-4. Is `gate.inert_paths` or `watch_paths` used to steer the second language?
-5. Which files do both languages read, and where do they lie?
-6. Does a test in one language start a program of the other, or need its build output?
-7. What does each language need built first, and how long do the build and each whole tier take?
-8. Does it use a farm, and do its Python packages come from a private index?
-9. What is most awkward there today: slow gates, refused `python` commands, the test-first check, reviews or setup?
+The operator has such a hub on OSL46. Never read its code or data; ask them how it is set up where a part needs it.

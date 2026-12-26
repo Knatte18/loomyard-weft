@@ -1,0 +1,30 @@
+# P4 One hub supports several languages
+
+Rendered 2026-12-26 14:38 UTC; every age below is as of then.
+Under: [Board](README.md).
+
+[`hub-several-languages`](design-hub-several-languages.md) · Age 18h · Owner `neve`
+
+Each test tier gets its own language and build, so a change runs only the tests it reaches in each language
+
+A hub holds several languages, and a change runs only the tests it reaches in each of them.
+Languages may lie in separate folders or mixed in one, and a hub of one language notices nothing.
+
+## Operator decisions (2026-12-25 and 2026-12-26)
+
+- A hub should support several languages.
+- Design A of `docs/research/hub-several-languages.md` is chosen: a tier may name its own `scoper` and `build`, and without them it takes the hub's.
+- A source file of another language of the hub is skipped before landing. Landing runs every tier whole.
+- The rest is left to the orch. The study's task 1 is therefore no task of its own: `gate-scope-per-language` carries its rule.
+
+## How it ends
+
+A trial in a sandbox hub that holds two languages, C# one of them, on a lym that has every part installed:
+a task in each language and one across both, from start to landing.
+File it once the parts are deployed.
+The merge of the sandbox repositories, `sandbox-repos-merge`, comes after.
+
+The operator has such a hub on OSL46. Never read its code or data; ask them how it is set up where a part needs it.
+
+Tasks are grouped by dependency layer and notes by type.
+An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
