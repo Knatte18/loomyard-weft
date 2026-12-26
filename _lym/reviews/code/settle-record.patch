@@ -1,0 +1,221 @@
+diff --git a/contracts/stencils/loom/loom-fragment-arbiter-fix.md b/contracts/stencils/loom/loom-fragment-arbiter-fix.md
+index a1aee5661..e3eb8c34c 100644
+--- a/contracts/stencils/loom/loom-fragment-arbiter-fix.md
++++ b/contracts/stencils/loom/loom-fragment-arbiter-fix.md
+@@ -12,6 +12,8 @@ You may settle the stop with one fix of your own, made and committed in `{{.work
+ - Never edit under `_lym/` or `.lym/`, which hold the run's records and state, nor any file outside `{{.worktree}}`.
+ - Commit every edit on the branch you found, with a message whose last line is the trailer `Arbiter-Attempt: {{.run_id}}`.
+   Leave no uncommitted change behind, a new file included.
++- When you find HEAD detached, make no fix: no branch would hold your commit.
++  Name the state of the worktree in your verdict instead.
+ - The only git commands you run that change anything are `git add` and `git commit`, on the branch you found.
+   Never run another git command that changes the repository, its index, its refs or its worktree.
+ - A `resume` after a commit names a `goto` at or before the first row whose gate checks the change, so the run's own gates check your fix before the run goes on.
+@@ -20,6 +22,6 @@ You may settle the stop with one fix of your own, made and committed in `{{.work
+ - When you hand on after a commit, say in the question what the commit does; the run's parent keeps or reverts it.
+ 
+ The driver compares the worktree with the state it recorded when you spawned.
+-An uncommitted change, a switched branch or rewritten history hands the stop on.
++An uncommitted change, a switched branch, rewritten history or a commit on a detached HEAD hands the stop on.
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/internal/shedarbiter/call_test.go b/internal/shedarbiter/call_test.go
+index f567dcbf7..2d6b515cc 100644
+--- a/internal/shedarbiter/call_test.go
++++ b/internal/shedarbiter/call_test.go
+@@ -1073,6 +1073,8 @@ func TestCall_Edits(t *testing.T) {
+ 		name string
+ 		// noSeam leaves Deps.Worktree unset.
+ 		noSeam bool
++		// spawnDetached spawns the arbiter over a detached HEAD.
++		spawnDetached bool
+ 		// snapshotErr is what the seam's spawn read fails with.
+ 		snapshotErr error
+ 		// spawnChanges is the uncommitted paths and their content hashes at spawn;
+@@ -1175,6 +1177,12 @@ func TestCall_Edits(t *testing.T) {
+ 			name: "a resume over rewritten history hands on", after: moved, descends: false, verdict: gotoVerdict,
+ 			wantVerdict: loomengine.ArbiterVerdictHandOn, wantCause: sheddriver.CausePrecondition, wantReason: "rewrote the branch's history",
+ 		},
++		{
++			name: "a resume after a commit on a detached HEAD hands on", spawnDetached: true,
++			after: sheddriver.WorktreeSnapshot{Head: "bbb"}, descends: true, commits: []string{commit}, verdict: gotoVerdict,
++			wantVerdict: loomengine.ArbiterVerdictHandOn, wantCause: sheddriver.CausePrecondition,
++			wantReason: "moved the detached HEAD from aaa to bbb",
++		},
+ 		{
+ 			name: "a timeout after commits hands on naming them", after: moved, descends: true, commits: []string{commit},
+ 			waitResult:  shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout},
+@@ -1202,6 +1210,10 @@ func TestCall_Edits(t *testing.T) {
+ 				current: spawn, changes: tt.spawnChanges, changesErr: tt.spawnChangesErr, snapshotErr: tt.snapshotErr,
+ 				descends: tt.descends, commits: tt.commits, ancestorErr: tt.ancestorErr, logErr: tt.logErr,
+ 			}
++			if tt.spawnDetached {
++				worktree.current.Branch = ""
++			}
++			atSpawn := worktree.current
+ 			if !tt.noSeam {
+ 				f.worktree = worktree
+ 			}
+@@ -1265,13 +1277,13 @@ func TestCall_Edits(t *testing.T) {
+ 			switch {
+ 			case tt.noSeam && attempt.Snapshot != nil:
+ 				t.Errorf("attempt snapshot = %+v; want none with no worktree seam", attempt.Snapshot)
+-			case !tt.noSeam && (attempt.Snapshot == nil || !attempt.Snapshot.Equal(spawn)):
+-				t.Errorf("attempt snapshot = %+v; want the worktree at spawn, %+v", attempt.Snapshot, spawn)
++			case !tt.noSeam && (attempt.Snapshot == nil || !attempt.Snapshot.Equal(atSpawn)):
++				t.Errorf("attempt snapshot = %+v; want the worktree at spawn, %+v", attempt.Snapshot, atSpawn)
+ 			}
+ 			if !maps.Equal(attempt.Changes, tt.spawnChanges) {
+ 				t.Errorf("attempt changes = %q; want the uncommitted paths at spawn, %q", attempt.Changes, tt.spawnChanges)
+ 			}
+-			if tt.after.Head == moved.Head {
++			if !tt.spawnDetached && tt.after.Head == moved.Head {
+ 				wantPair := [2]string{spawn.Head, moved.Head}
+ 				if worktree.ancestorArgs != wantPair {
+ 					t.Errorf("IsAncestor(sha, ref) = %q; want the spawn HEAD and the current HEAD, %q", worktree.ancestorArgs, wantPair)
+diff --git a/internal/shedarbiter/doc.go b/internal/shedarbiter/doc.go
+index a371ebc36..9966e0a97 100644
+--- a/internal/shedarbiter/doc.go
++++ b/internal/shedarbiter/doc.go
+@@ -43,6 +43,7 @@
+ // The plan, the decision record and PATTERN entries still change only through the recipe's repair verbs.
+ // The arbiter must leave every change committed, on the branch and on top of the HEAD it found;
+ // otherwise a resume is handed on with cause `precondition`.
++// In a worktree whose HEAD it found detached it must make no commit, since no branch would hold it.
+ // A resume after commits needs a goto target.
+ // The run's own rows, and their gates, then check the fix before the run goes on.
+ // A hand-on's question names the commits for the run's parent to keep or revert.
+diff --git a/internal/shedarbiter/edits.go b/internal/shedarbiter/edits.go
+index fb9df9964..5c757f624 100644
+--- a/internal/shedarbiter/edits.go
++++ b/internal/shedarbiter/edits.go
+@@ -38,6 +38,7 @@ type attemptEdits struct {
+ // The arbiter must leave every change committed on the branch it found, on top of the HEAD it found.
+ // Each of these is a problem: a switched branch, an uncommitted change,
+ // and a HEAD that no longer descends from the spawn HEAD.
++// So is any move of a HEAD that was detached at spawn, since no branch holds a commit made there.
+ // An uncommitted change is any uncommitted path, tracked or untracked.
+ // It counts when it was absent at spawn or its content differs from the spawn's.
+ func (c *Call) readEdits(attempt loomengine.ArbiterAttempt) attemptEdits {
+@@ -50,7 +51,10 @@ func (c *Call) readEdits(attempt loomengine.ArbiterAttempt) attemptEdits {
+ 		return attemptEdits{problem: fmt.Sprintf("the worktree could not be read after the arbiter: %v", err)}
+ 	}
+ 	if current.Branch != spawned.Branch {
+-		return attemptEdits{problem: fmt.Sprintf("the arbiter left branch %q for %q", spawned.Branch, current.Branch)}
++		return attemptEdits{problem: fmt.Sprintf("the arbiter left %s for %s", headPlace(spawned.Branch), headPlace(current.Branch))}
++	}
++	if spawned.Branch == "" && current.Head != spawned.Head {
++		return attemptEdits{problem: fmt.Sprintf("the arbiter moved the detached HEAD from %s to %s, and no branch holds a commit it made there", spawned.Head, current.Head)}
+ 	}
+ 	var edits attemptEdits
+ 	if current.Head != spawned.Head {
+@@ -78,6 +82,15 @@ func (c *Call) readEdits(attempt loomengine.ArbiterAttempt) attemptEdits {
+ 	return edits
+ }
+ 
++// headPlace returns the words that name where HEAD stands, for a checked-out branch's name;
++// an empty name means a detached HEAD.
++func headPlace(branch string) string {
++	if branch == "" {
++		return "a detached HEAD"
++	}
++	return fmt.Sprintf("branch %q", branch)
++}
++
+ // appendTo returns question followed by what the parent must look at in the worktree:
+ // the arbiter's commits to keep or revert, and the problem it left.
+ // It returns question unchanged when there is neither.
+diff --git a/internal/sheddriver/tacklerrecords.go b/internal/sheddriver/tacklerrecords.go
+index 731ddd3e1..860056281 100644
+--- a/internal/sheddriver/tacklerrecords.go
++++ b/internal/sheddriver/tacklerrecords.go
+@@ -40,6 +40,7 @@ const (
+ 
+ // WorktreeSnapshot is the state of a worktree a tackler must leave as it found it:
+ // the HEAD commit, the branch, and the content hash of every dirty path.
++// Branch is empty when HEAD is detached.
+ type WorktreeSnapshot struct {
+ 	Head   string            `json:"head"`
+ 	Branch string            `json:"branch"`
+diff --git a/internal/shedworktree/shedworktree.go b/internal/shedworktree/shedworktree.go
+index 1c12c7aab..ec440cbaf 100644
+--- a/internal/shedworktree/shedworktree.go
++++ b/internal/shedworktree/shedworktree.go
+@@ -60,6 +60,8 @@ func ArbiterSeam(location *lymcwd.Location) *shedarbiter.WorktreeSeam {
+ 
+ // Snapshot reads the state a session must leave unchanged in the task's code worktree:
+ // HEAD, branch and the SHA-256 of each tracked dirty path.
++// A worktree whose HEAD is detached under a standing detach marker has an empty branch.
++// Any other worktree must be on a branch.
+ // The records side is left out, since the run's own records change under every step.
+ func Snapshot(location *lymcwd.Location) (sheddriver.WorktreeSnapshot, error) {
+ 	fab, err := fabricengine.Open(location)
+@@ -70,10 +72,16 @@ func Snapshot(location *lymcwd.Location) (sheddriver.WorktreeSnapshot, error) {
+ 	if err != nil {
+ 		return sheddriver.WorktreeSnapshot{}, err
+ 	}
+-	branch, err := fab.CurrentBranch()
++	detached, marked, err := fabricengine.ReadHeadDetached(location)
+ 	if err != nil {
+ 		return sheddriver.WorktreeSnapshot{}, err
+ 	}
++	var branch string
++	if !detached || !marked {
++		if branch, err = fab.CurrentBranch(); err != nil {
++			return sheddriver.WorktreeSnapshot{}, err
++		}
++	}
+ 	paths, err := fab.DirtyPaths()
+ 	if err != nil {
+ 		return sheddriver.WorktreeSnapshot{}, err
+diff --git a/internal/shedworktree/shedworktree_test.go b/internal/shedworktree/shedworktree_test.go
+index f824f4517..5fec17b43 100644
+--- a/internal/shedworktree/shedworktree_test.go
++++ b/internal/shedworktree/shedworktree_test.go
+@@ -8,13 +8,15 @@ import (
+ 	"path/filepath"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedworktree"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestArbiterSeam_Changes(t *testing.T) {
++func TestArbiterSeam_ReadsChangesAndSnapshot(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -56,4 +58,29 @@ func TestArbiterSeam_Changes(t *testing.T) {
+ 	if err != nil || !maps.Equal(got, want) {
+ 		t.Errorf("Changes() = %v, %v; want %v, nil", got, err, want)
+ 	}
++
++	branch := gitkit.CurrentBranch(t, worktree)
++	wantSnapshot := sheddriver.WorktreeSnapshot{
++		Head:   gitkit.RevParse(t, worktree, "HEAD"),
++		Branch: branch,
++		Dirty: map[string]string{
++			filepath.Join(worktree, "edited.go"):  hash("after"),
++			filepath.Join(worktree, "removed.go"): "deleted",
++		},
++	}
++	if snapshot, err := seam.Snapshot(); err != nil || !snapshot.Equal(wantSnapshot) {
++		t.Errorf("Snapshot() on a branch = %+v, %v; want %+v, nil", snapshot, err, wantSnapshot)
++	}
++
++	gitkit.Git(t, worktree, "checkout", "-q", "--detach")
++	if snapshot, err := seam.Snapshot(); err == nil {
++		t.Errorf("Snapshot() on a detached HEAD with no detach marker = %+v, nil; want an error", snapshot)
++	}
++	if err := fabricengine.WriteDetachMarker(hub.Location, branch); err != nil {
++		t.Fatal(err)
++	}
++	wantSnapshot.Branch = ""
++	if snapshot, err := seam.Snapshot(); err != nil || !snapshot.Equal(wantSnapshot) {
++		t.Errorf("Snapshot() on a marked detached HEAD = %+v, %v; want %+v, nil", snapshot, err, wantSnapshot)
++	}
+ }
