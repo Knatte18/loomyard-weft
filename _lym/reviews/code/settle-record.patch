@@ -1,0 +1,3303 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 0a0d62099..0846bf75e 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/wire.go":              1593,
+ 	"internal/battenshed/innerrun.go":         1145,
+ 	"internal/beamcli/dobbydeps.go":           1004,
+-	"internal/boardcli/cli.go":                1416,
++	"internal/boardcli/cli.go":                1415,
+ 	"internal/boardengine/render.go":          1044,
+ 	"internal/boardengine/store.go":           1081,
+ 	"internal/creelengine/verbs.go":           1324,
+diff --git a/contracts/specs/beam-triage-spec.md b/contracts/specs/beam-triage-spec.md
+index 323f4ce60..c9c12cf3f 100644
+--- a/contracts/specs/beam-triage-spec.md
++++ b/contracts/specs/beam-triage-spec.md
+@@ -75,7 +75,8 @@ The triage agent takes a line in place of the orch,
+ where the settlement table's `note-to-task` row gives the autonomy module the step.
+ Its prompt lists its notes and the board writes open to it, and the board refuses any other write.
+ 
+-- No `feature` note reaches its listing, and bug and enhancement notes are covered whatever `beam.triage_types` names.
++- A `feature` note reaches its listing only under an approved goal,
++  and bug and enhancement notes are covered whatever `beam.triage_types` names.
+ - It makes each task in one create write: `lym board upsert` of a lone note,
+   or `lym board merge` whose upsert makes the kept note the task.
+   Before that write it reads the kept entry for `outsider_text`, and leaves the group a note when the entry carries it.
+diff --git a/contracts/specs/board-policy-goal-spec.md b/contracts/specs/board-policy-goal-spec.md
+new file mode 100644
+index 000000000..a6fa24476
+--- /dev/null
++++ b/contracts/specs/board-policy-goal-spec.md
+@@ -0,0 +1,78 @@
++# Board policy — a project's goal
++
++> **Status: Contract — pinned.** This doc is the one statement of how a project states a goal, its checks and its budget, and of who may change them.
++> `lym board policy goal` prints it. Every other text points here and restates none of it.
++
++A project with no goal needs nothing of this.
++
++## The form
++
++The project's body holds these two headings, each once, beside whatever else the body says:
++
++```markdown
++## Goal
++
++A player finishes the first level with keyboard or gamepad.
++
++## Checks
++
++- M1 must
++  - run: `make check`
++  - expect: exit code 0
++- M2 must
++  - do: start the game, choose New Game and walk to the exit
++  - see: the level-complete screen with the time used
++- S1 should
++  - run: `go run ./cmd/bench`
++  - expect: at least 60 frames per second
++```
++
++- The goal is free text under its heading.
++- A check opens with its id and `must` or `should`.
++  An id starts with a letter, holds letters, digits and hyphens, and is never used twice.
++- A check holds either `run` with `expect`, a command and its result, or `do` with `see`,
++  something to do in the program and what then shows.
++- At least one check is a must.
++- A line that continues the one above it is indented.
++- A subheading under either heading is `###` or lower.
++
++`lym board goal <slug>` reads the body back, and refuses a form it cannot read with what is wrong.
++
++## The budget
++
++The project's `budget` field holds three limits, each a whole number above zero:
++`lym board upsert '{"slug":"<slug>","budget":{"hours":24,"runs":30,"evaluations":5}}'`.
++
++- `hours` counts from the approval.
++- `runs` counts each start of a task's run in the project, evaluations included.
++- `evaluations` counts the starts of tasks that carry `"evaluation":true`.
++  Set it on each task that evaluates the goal, and on no other.
++
++lym counts, and `lym board goal <slug>` shows what is used.
++Make as many tasks as the goal needs between two evaluations.
++Once a limit is reached, the running tasks land and no new one starts, whoever starts it.
++A front task is the exception: it still starts and is not counted, since a running task may need it to land.
++A done project's budget still holds the tasks left in it.
++The orch and the operator are told which limit it was.
++
++## The approval
++
++- Only the operator approves a goal, with `lym board approve-goal <slug>` in a shell outside any lym session.
++- While the approval stands, it is the operator's yes to each `feature` task and note in the project,
++  and the `feature-note` row of `lym beam autonomy` gives those to the orch.
++  It says nothing about an entry outside the project.
++- After it, only the operator changes the goal, a check or the budget.
++  Propose such a change to them; the rest of the body stays open to edits.
++- Once the project's beam has its project record,
++  the beam's orch also records the operator's change of the goal or a check there with `lym loom decision add <beam-slug>`,
++  since the runs in the beam read the record and not the board.
++- The approval ends when the operator withdraws it or the project is done.
++  Only its budget outlives a done project.
++
++## Good enough
++
++The orch may accept a should that is not met in full, never a must.
++Have an independent agent judge it first: one that did none of the work, told the check and what was measured,
++and not your view of it.
++Where it agrees, record it with `lym board accept-check`, its reason saying how far the check is met.
++Where it does not agree, the check stands as failed.
+diff --git a/contracts/specs/specs.go b/contracts/specs/specs.go
+index cfd36c94d..70a963c8c 100644
+--- a/contracts/specs/specs.go
++++ b/contracts/specs/specs.go
+@@ -112,6 +112,10 @@ var (
+ 	//
+ 	//go:embed board-policy-operator-word-spec.md
+ 	BoardPolicyOperatorWordSpec []byte
++	// BoardPolicyGoalSpec is how a project states its goal, checks and budget, and who may change them.
++	//
++	//go:embed board-policy-goal-spec.md
++	BoardPolicyGoalSpec []byte
+ 	// BoardPolicySessionSpec is how a session opened from the prime's board button does its work.
+ 	//
+ 	//go:embed board-policy-session-spec.md
+@@ -128,6 +132,8 @@ const (
+ 	BoardPolicyBenchesSpecName = "board-policy-benches-spec"
+ 	// BoardPolicyOperatorWordSpecName is the registered name of the board policy's operator-word topic.
+ 	BoardPolicyOperatorWordSpecName = "board-policy-operator-word-spec"
++	// BoardPolicyGoalSpecName is the registered name of the board policy's goal topic.
++	BoardPolicyGoalSpecName = "board-policy-goal-spec"
+ 	// BoardPolicySessionSpecName is the registered name of the board policy's session topic.
+ 	BoardPolicySessionSpecName = "board-policy-session-spec"
+ )
+@@ -196,6 +202,7 @@ var entries = []registryEntry{
+ 	{BoardPolicyTasksSpecName, &BoardPolicyTasksSpec},
+ 	{BoardPolicyBenchesSpecName, &BoardPolicyBenchesSpec},
+ 	{BoardPolicyOperatorWordSpecName, &BoardPolicyOperatorWordSpec},
++	{BoardPolicyGoalSpecName, &BoardPolicyGoalSpec},
+ 	{BoardPolicySessionSpecName, &BoardPolicySessionSpec},
+ 	{BoardIntakeSpecName, &BoardIntakeSpec},
+ 	{BeamTriageSpecName, &BeamTriageSpec},
+diff --git a/contracts/specs/specs_test.go b/contracts/specs/specs_test.go
+index ce71e7f3e..0815353c9 100644
+--- a/contracts/specs/specs_test.go
++++ b/contracts/specs/specs_test.go
+@@ -19,7 +19,7 @@ func TestRegistry_NamesAndDefaults(t *testing.T) {
+ 
+ 	// The exact order is pinned because `lym stencil list` prints the specs in it,
+ 	// and each name sets the spec's deployed family directory.
+-	want := []string{"loom-plan-spec", "loom-plan-checks-spec", "loom-plan-csharp-spec", "loom-parts-spec", "loom-final-summary-spec", "loom-run-calls-spec", "loom-discussion-spec", "landing-fixer-report-spec", "landing-fix-review-spec", "twill-lens-report-spec", "raddle-proposal-spec", "board-entry-types-spec", "board-policy-notes-spec", "board-policy-tasks-spec", "board-policy-benches-spec", "board-policy-operator-word-spec", "board-policy-session-spec", "board-intake-spec", "beam-triage-spec", "gate-timed-host-spec", "rewrite-coordinator-spec"}
++	want := []string{"loom-plan-spec", "loom-plan-checks-spec", "loom-plan-csharp-spec", "loom-parts-spec", "loom-final-summary-spec", "loom-run-calls-spec", "loom-discussion-spec", "landing-fixer-report-spec", "landing-fix-review-spec", "twill-lens-report-spec", "raddle-proposal-spec", "board-entry-types-spec", "board-policy-notes-spec", "board-policy-tasks-spec", "board-policy-benches-spec", "board-policy-operator-word-spec", "board-policy-goal-spec", "board-policy-session-spec", "board-intake-spec", "beam-triage-spec", "gate-timed-host-spec", "rewrite-coordinator-spec"}
+ 	got := reg.Names()
+ 	if len(got) != len(want) {
+ 		t.Fatalf("Registry().Names() = %v; want %v", got, want)
+@@ -68,6 +68,7 @@ func TestRegistry_RelPathPlacesBothUnderLoomFamily(t *testing.T) {
+ 		{"board-policy-tasks-spec", "board/board-policy-tasks-spec.md"},
+ 		{"board-policy-benches-spec", "board/board-policy-benches-spec.md"},
+ 		{"board-policy-operator-word-spec", "board/board-policy-operator-word-spec.md"},
++		{"board-policy-goal-spec", "board/board-policy-goal-spec.md"},
+ 		{"board-policy-session-spec", "board/board-policy-session-spec.md"},
+ 		{"board-intake-spec", "board/board-intake-spec.md"},
+ 		{"beam-triage-spec", "beam/beam-triage-spec.md"},
+diff --git a/docs/overview.md b/docs/overview.md
+index e57d6461c..30a40630b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -679,6 +679,11 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym board entry-types` prints the rule set for what each entry type becomes, with which recipe and profile,
+   and for when one task waits on another over the paths both change.
+   The board refuses a `bug` or `enhancement` task on recipe `motif` with no `motif_reason`.
++  A project may state a goal with checks in its body and carry a `budget` of hours, runs and evaluations,
++  in the form `lym board policy goal` prints; `lym board goal <slug>` shows them with what is used.
++  The operator approves the goal with `lym board approve-goal`, and from then on alone changes the goal, its checks or the budget.
++  The board counts each run started under an approved goal, and refuses a start once a limit is reached.
++  `lym board accept-check` records a should accepted as good enough, with the independent agent that agreed.
+   Agents use the board through the `ly:board` skill.
+   A session keeping it for the operator follows the `board-policy` skill:
+   every role that works on the board's entries, the orch among them,
+@@ -1314,8 +1319,9 @@ User-facing modules each get one `lym <module>` namespace:
+   or share a module label with it where either has none,
+   and the task made from each older note of the line that overlaps it the same way.
+   Otherwise each task stays a draft and reaches the orch as the autonomy module's draft offer.
+-  With auto on the triage also covers enhancement notes, and leaves out a note whose `triage_skip` holds a reason,
+-  a `feature` note, which the `feature-note` row keeps for the operator, and a note titled `Decision for <slug>:`.
++  With auto on the triage also covers enhancement notes and the `feature` notes under an approved goal,
++  and leaves out a note whose `triage_skip` holds a reason,
++  a `feature` note while the `feature-note` row keeps it for the operator, and a note titled `Decision for <slug>:`.
+   While the autonomy module runs, the line goes to it in place of the orch, as the Autonomy section says.
+   A line never walks up to an ancestor orch:
+   it fails while the dobby's own orch is not live, and the notes stay fresh for a later tick.
+@@ -1344,6 +1350,9 @@ User-facing modules each get one `lym <module>` namespace:
+   A fast-lane project left with no released task that can start, even while a run of it goes,
+   gets one dry notice to the orch, naming the member runs going and the released tasks waiting with what they wait on,
+   and the orch proposes its next task to the operator.
++  Once the budget of an approved goal reaches a limit, the dobby starts no further task of that project;
++  its runs in flight go on and land, and a front task still starts.
++  The orch gets one notice naming the limit, and the operator a user note, which lym closes once the limit is raised.
+   A front task's `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`,
+   from a closed action table and on the subject's owner machine only.
+   See the `internal/beamcli` package documentation.
+@@ -2974,7 +2983,8 @@ in the prime's dobby, which alone runs the intake.
+ No quiet period counts a waiting note, and `beam.triage_batch_min` still bounds its wait.
+ Once its filer ends, the filer's notes go to triage together on one line at once, whatever the quiet period.
+ 
+-With auto on, triage also covers bug and enhancement notes, whatever `beam.triage_types` holds.
++With auto on, triage also covers bug and enhancement notes, whatever `beam.triage_types` holds,
++and the `feature` notes of a project whose goal the operator has approved.
+ It leaves out a note whose `triage_skip` holds a reason,
+ a `feature` note while the table's `feature-note` row reads `operator`,
+ and a `research` note while the `research-note` row gives the orch its promotion.
+@@ -3073,7 +3083,7 @@ A note that waits on an open task is grouped like any other, and its task carrie
+ a note that waits on an open note stays out of every group.
+ Where the `release-draft` row gives the release for the line's notes, a release write opens too:
+ the agent sets each task's `depends_on`, the waits its notes name and the chains a write's notice asks for,
+-and releases it, bar a `feature` task.
++and releases it, bar a `feature` task under no approved goal.
+ While the module runs and no triage agent is in flight, the dobby also hands it
+ a sweep line over the notes triage did not take,
+ which starts one: a note triage does not cover, and a covered note still a note past `beam.triage_wait_h`.
+@@ -3248,7 +3258,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `note-to-task` | carry a triage line's notes to tasks: start the triage agent, which bundles them into darn or motif tasks and skips notes with a reason, and mail the orch what it hands on, with the instruction that gives the orch that step; the orch bundles, promotes or skips a note this row covers only on such a mail; a `feature` note is the `feature-note` row's | operator | module | code |
+ | `release-draft` | release a draft task the autonomy module offers or a triage line asks to release, when its body records no operator hold and it carries no `feature` label, or a draft action whose script does not leave the release to the operator; a triage agent that takes the line releases the tasks it makes itself | operator | orch, reports | text: contracts/specs/board-policy-operator-word-spec.md |
+ | `queue-move` | move a task in the start queue | orch, reports | orch, reports | text: contracts/orchrole/orch-role.md |
+-| `feature-note` | make a task of a `feature` note, by triage or by hand, or release a draft task labelled `feature` | operator | operator | text: contracts/specs/board-policy-tasks-spec.md |
++| `feature-note` | make a task of a `feature` note, by triage or by hand, or release a draft task labelled `feature`; for an entry `lym board goal` shows under an approved goal, both cells read `orch` | operator | operator | text: contracts/specs/board-policy-tasks-spec.md |
+ | `research-note` | promote a `research` note whose `depends_on` names no open entry to a task, and release that task | operator | orch, reports | text: contracts/specs/board-policy-tasks-spec.md |
+ | `note-remove-merge` | remove a note or an action, or merge notes into one entry | operator | orch, reports | text: contracts/specs/board-policy-operator-word-spec.md |
+ | `tidy-remove-note` | remove a note the board-tidy agent reports as done by a landed task's commit, with a why naming the commit | operator | module | code |
+diff --git a/internal/autonomyengine/release_test.go b/internal/autonomyengine/release_test.go
+index 9bf029e82..ce1d05fd9 100644
+--- a/internal/autonomyengine/release_test.go
++++ b/internal/autonomyengine/release_test.go
+@@ -114,6 +114,9 @@ func TestModule_OffersTheReleasableDraftTasksToTheOrchWithAutoOn(t *testing.T) {
+ 		`{"id":16,"slug":"novel","title":"Novel","kind":"task","labels":["feature"],"depends_on":[],"status":"draft"}`,
+ 		// standing is taken over as already offered, so it is never offered again.
+ 		`{"id":17,"slug":"standing","title":"Standing","kind":"task","labels":["bug"],"depends_on":[],"status":"draft"}`,
++		// The approved goal of game is the operator's yes for its draft feature, so game is offered with it.
++		`{"id":18,"slug":"game","title":"Game","kind":"project","labels":["feature"],"depends_on":[],"budget":{"hours":9,"runs":9,"evaluations":9},"goal_approved":"2026-12-06T09:00:00Z"}`,
++		`{"id":19,"slug":"wish","title":"Wish","kind":"task","labels":["feature"],"depends_on":[],"status":"draft","project":"game"}`,
+ 	)
+ 	storeDir := boardengine.RaddleStoreDir(boardDir, "sketch")
+ 	if err := os.MkdirAll(storeDir, 0o755); err != nil {
+@@ -282,7 +285,7 @@ func TestModule_OffersTheReleasableDraftTasksToTheOrchWithAutoOn(t *testing.T) {
+ 		offers = append(offers, offeredIn(string(raw)))
+ 	}
+ 	// keen has stood a window by gone's due tick, so it goes out then, alone.
+-	want := [][]string{{"draft", "blocked", "lone"}, {"draft", "proj", "slow"}, {"early", "late"}, {"calm"}, {"keen"}}
++	want := [][]string{{"draft", "blocked", "lone", "game"}, {"draft", "proj", "slow"}, {"early", "late"}, {"calm"}, {"keen"}}
+ 	if !slices.EqualFunc(offers, want, slices.Equal) {
+ 		t.Fatalf("draft offers to the orch name %v; want %v", offers, want)
+ 	}
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index c8642d3c8..1d5d8760e 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -97,6 +97,11 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 		`{"id":3,"slug":"beam-dep","title":"B","kind":"project","labels":["bug"],"beam":true,"status":"running · Beam-Await"}`,
+ 		`{"id":4,"slug":"beam-member","title":"M","kind":"task","labels":["bug"],"project":"beam-dep","status":"done"}`,
+ 		`{"id":5,"slug":"landed","title":"L","kind":"task","labels":["bug"],"status":"done"}`,
++		`{"id":6,"slug":"goal","title":"G","kind":"project","labels":["bug"],"project":"beam-dep","budget":{"hours":1000000,"runs":1,"evaluations":1},"goal_approved":"2026-10-01T08:00:00Z","goal_runs":[{"slug":"landed","at":"2026-10-01T09:00:00Z"}]}`,
++		`{"id":7,"slug":"spent","title":"S","kind":"task","labels":["bug"],"project":"goal"}`,
++		`{"id":8,"slug":"spent-front","title":"F","kind":"task","labels":["bug"],"project":"goal","front":true,"on_land":"rebase"}`,
++		`{"id":9,"slug":"closed","title":"C","kind":"project","labels":["bug"],"status":"done","budget":{"hours":1000000,"runs":1,"evaluations":1},"goal_approved":"2026-10-01T08:00:00Z","goal_runs":[{"slug":"landed","at":"2026-10-01T09:00:00Z"}]}`,
++		`{"id":10,"slug":"left","title":"T","kind":"task","labels":["bug"],"project":"closed"}`,
+ 	}, ",")
+ 	holds := `[{"kind":"adopt","machine":"oslo","at":"2026-11-17T09:00:00Z","subjects":[]}]`
+ 	content := `{"version":1,"holds":` + holds + `,"entries":[` + entries + `]}`
+@@ -106,6 +111,7 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 	prime := &lymcwd.Location{WorktreeName: "main"}
+ 	parents := NewDobbyParents(prime)
+ 	parents.known["released"] = "beam-a"
++	parents.known["spent"], parents.known["spent-front"], parents.known["left"] = "beam-dep", "beam-dep", "beam-dep"
+ 
+ 	views, err := DobbyTasks(prime, boardDir, parents)
+ 	if err != nil {
+@@ -128,6 +134,16 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 	if released.HeldBy != "oslo" || bySlug["open-dep"].HeldBy != "" {
+ 		t.Errorf("DobbyTasks() HeldBy = %q, %q; want the hold's machine for the released task and none for the draft", released.HeldBy, bySlug["open-dep"].HeldBy)
+ 	}
++	reached := []boardengine.ReachedLimit{{Name: "runs", Used: 1, Limit: 1}}
++	if goal := bySlug["goal"]; !slices.Equal(goal.BudgetReached, reached) || goal.GoalBeam != "beam-dep" {
++		t.Errorf("DobbyTasks() goal BudgetReached, GoalBeam = %v, %q; want %v, %q", goal.BudgetReached, goal.GoalBeam, reached, "beam-dep")
++	}
++	if spent, front := bySlug["spent"], bySlug["spent-front"]; !slices.Equal(spent.BudgetReached, reached) || front.BudgetReached != nil {
++		t.Errorf("DobbyTasks() BudgetReached of a task and a front task = %v, %v; want %v and none", spent.BudgetReached, front.BudgetReached, reached)
++	}
++	if closed := bySlug["closed"]; !slices.Equal(closed.BudgetReached, reached) {
++		t.Errorf("DobbyTasks() BudgetReached of a done project that holds a task = %v; want %v", closed.BudgetReached, reached)
++	}
+ 	if draft := bySlug["open-dep"]; draft.Parent != "" {
+ 		t.Errorf("DobbyTasks() draft Parent = %q; want none read for a task with a status", draft.Parent)
+ 	}
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 7f3c06345..987922acd 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -815,6 +815,8 @@ func laneBeam(tasks []boardengine.Task, project boardengine.Task) string {
+ // A dependency no longer on the board was pruned as done.
+ // A dependency on another hub's entry is pending until the board's record of those entries holds it done.
+ // A released task with a dependency pending also carries whether it may start ahead of them.
++// A released task carries the limits reached by a budget that holds its start.
++// A project carries those of its own budget, a done one only while that budget holds a released task.
+ // A project in a lane carries its lane and the beam whose dobby starts its member tasks.
+ // The views come in the board's release-queue order, the order tasks start in:
+ // the released tasks first, oldest release first, then every other entry.
+@@ -833,12 +835,15 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 	}
+ 	dependencies := boardengine.DependenciesAt(boardDir, tasks)
+ 	parks := boardengine.NewParks(tasks)
++	goals, now := boardengine.NewGoals(tasks), time.Now()
+ 	rootDriven := boardengine.RootDrivenBeams(tasks)
+ 	ahead := &planAheadReader{prime: prime, tasks: tasks, entryOf: make(map[string]boardengine.Task, len(tasks))}
+ 	for _, task := range tasks {
+ 		ahead.entryOf[task.Slug] = task
+ 	}
+ 	views := make([]dobbyengine.TaskView, 0, len(tasks))
++	// holding maps each project whose budget holds a released task to the limits it has reached.
++	holding := map[string][]boardengine.ReachedLimit{}
+ 	for _, task := range boardengine.QueueOrder(tasks) {
+ 		view := dobbyengine.TaskView{Slug: task.Slug, Kind: task.Kind, Status: task.Status, Front: task.Front, Review: task.OriginBranch != "", Project: task.Project}
+ 		view.BoardParent = boardengine.DrivingBeam(tasks, task.Slug)
+@@ -848,6 +853,9 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 		if task.Kind == boardengine.KindProject && task.Lane != "" {
+ 			view.Lane, view.LaneBeam = task.Lane, laneBeam(tasks, task)
+ 		}
++		if task.GoalStands() {
++			view.BudgetReached, view.GoalBeam = boardengine.ReachedLimits(task, now), laneBeam(tasks, task)
++		}
+ 		view.PendingDependencies = dependencies.Pending(task)
+ 		released := task.Kind == boardengine.KindTask && boardengine.IsEmptyStatus(task.Status)
+ 		if released {
+@@ -857,6 +865,10 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 			}
+ 			view.Parent, view.OwnedElsewhere = parent, ownedElsewhere
+ 			view.Parked, _ = parks.Of(task.Slug)
++			if refusal := goals.StartRefusal(task, now); refusal != nil {
++				view.BudgetReached = refusal.Reached
++				holding[refusal.Project] = refusal.Reached
++			}
+ 			if hold, held := owners.HoldOf(task.Slug); held {
+ 				view.HeldBy = hold.Machine
+ 			}
+@@ -893,6 +905,12 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 		view.Fingerprint = hex.EncodeToString(sum[:8])
+ 		views = append(views, view)
+ 	}
++	// A done project's goal stands no longer, so its budget is carried only now that the tasks it holds are known.
++	for i := range views {
++		if reached, held := holding[views[i].Slug]; held {
++			views[i].BudgetReached, views[i].GoalBeam = reached, laneBeam(tasks, ahead.entryOf[views[i].Slug])
++		}
++	}
+ 	for slug := range unreadablePlanAhead.Ticks() {
+ 		if _, onBoard := ahead.entryOf[slug]; !onBoard {
+ 			endPlanAheadEpisode(slug)
+diff --git a/internal/battencli/overviewdobby.go b/internal/battencli/overviewdobby.go
+index 0119c1518..b0904602a 100644
+--- a/internal/battencli/overviewdobby.go
++++ b/internal/battencli/overviewdobby.go
+@@ -170,6 +170,9 @@ func dobbyTaskWait(task dobbyengine.WaitingTask, maxRuns int, hubMaxRuns *int, n
+ 	if task.Paused {
+ 		reasons = append(reasons, "a pause")
+ 	}
++	if task.BudgetReached != "" {
++		reasons = append(reasons, "a reached budget: "+task.BudgetReached)
++	}
+ 	if task.StartRefusal != "" {
+ 		reasons = append(reasons, "a start batten refuses: "+firstLine(task.StartRefusal))
+ 	}
+diff --git a/internal/battencli/seedstatus.go b/internal/battencli/seedstatus.go
+index 67c5c34fc..7ae0c51d3 100644
+--- a/internal/battencli/seedstatus.go
++++ b/internal/battencli/seedstatus.go
+@@ -4,10 +4,12 @@
+ package battencli
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
+@@ -80,13 +82,17 @@ func (c *battenCLI) seedAbsentStatus(cur shedengine.Status, found bool) (shedeng
+ }
+ 
+ // claimFreshStart writes the starting run status on the run's board entry.
+-// It returns a preDriveRefusal, with the entry unchanged, when the entry is a draft task.
++// It returns a preDriveRefusal, with the entry unchanged, when the entry is a draft task or a reached budget holds it.
+ // A receiver with no claim seam claims nothing.
+ func (c *battenCLI) claimFreshStart() error {
+ 	if c.owner.ClaimStart == nil {
+ 		return nil
+ 	}
+ 	claimed, err := c.owner.ClaimStart(c.slug, worktreeCreateClaim())
++	var reached *boardengine.BudgetReachedError
++	if errors.As(err, &reached) {
++		return preDriveRefusal{fmt.Errorf("battencli: %w", err)}
++	}
+ 	if err != nil {
+ 		return fmt.Errorf("battencli: claim the board entry of %q for its start: %w; way forward: fix the cause it names, then run \"lym batten run %s\" again", c.slug, err, c.slug)
+ 	}
+diff --git a/internal/battencli/startguard.go b/internal/battencli/startguard.go
+index 253f6923f..5aefaab06 100644
+--- a/internal/battencli/startguard.go
++++ b/internal/battencli/startguard.go
+@@ -12,6 +12,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+@@ -57,6 +58,9 @@ type startGuard struct {
+ 	// boardengine.StatusDraft, and "" for any other entry.
+ 	// A nil Unreleased reads every entry as released.
+ 	Unreleased func() (string, error)
++	// Budget reads the refusal of a start past a budget of an approved goal above the slug, nil when none holds it.
++	// A nil Budget reads every entry as held by no budget.
++	Budget func() (*boardengine.BudgetReachedError, error)
+ 	// Raddle judges the start of a raddle entry.
+ 	// It returns a startRefusal when the entry cannot start;
+ 	// any other error is a failed probe, and nil means an entry of another recipe.
+@@ -145,6 +149,17 @@ func hubStartGuard(location *lymcwd.Location, slug string) startGuard {
+ 			}
+ 			return "", nil
+ 		},
++		Budget: func() (*boardengine.BudgetReachedError, error) {
++			tasks, err := boardengine.ReadTasks(fabriclayout.BoardDir(location.HubPath))
++			if err != nil {
++				return nil, err
++			}
++			index := slices.IndexFunc(tasks, func(task boardengine.Task) bool { return task.Slug == slug })
++			if index < 0 {
++				return nil, nil
++			}
++			return boardengine.NewGoals(tasks).StartRefusal(tasks[index], time.Now()), nil
++		},
+ 		PairParts: func() (fabriclayout.PairParts, error) {
+ 			cfg, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(location))
+ 			if err != nil {
+@@ -327,6 +342,7 @@ func raddleStartRefusal(entry boardengine.Task, recordStored bool, store boarden
+ // The refusal names that status and the release that makes it startable.
+ // A beam project skips that check.
+ // A beam's cancel leaves its entry draft, and `lym beam create` starts its run again from there.
++// A run or step with no status file refuses a task whose approved goal has reached a limit of its budget.
+ // A run or step with no status file of a raddle entry refuses when the entry holds no stored record.
+ // It also refuses when the entry's slug collides with the raddle store.
+ // A run or step with no status file also checks recipes that build only from a stored decision record.
+@@ -388,6 +404,16 @@ func (g startGuard) refuse(slug, verb string, status shedengine.Status, found, t
+ 		}
+ 	}
+ 
++	if !found && g.Budget != nil {
++		refusal, err := g.Budget()
++		if err != nil {
++			return probeRefusal("the budget of the project's goal", slug, rerun, err)
++		}
++		if refusal != nil {
++			return refusal
++		}
++	}
++
+ 	if !found && g.Raddle != nil {
+ 		if err := g.Raddle(); err != nil {
+ 			var refusal startRefusal
+diff --git a/internal/battencli/startguard_test.go b/internal/battencli/startguard_test.go
+index a5d0b8ab2..75c99778f 100644
+--- a/internal/battencli/startguard_test.go
++++ b/internal/battencli/startguard_test.go
+@@ -60,6 +60,8 @@ func TestStartGuard_Refuse(t *testing.T) {
+ 		// unreleased is the board status of a task no run starts; it is empty for a released entry.
+ 		unreleased    string
+ 		unreleasedErr error
++		// budget is what the Budget seam reads: the refusal of a start past a goal's budget.
++		budget *boardengine.BudgetReachedError
+ 		// raddle is the Raddle seam; nil leaves it unset.
+ 		raddle func() error
+ 		// storedRecord is the StoredRecord seam; nil leaves it unset.
+@@ -185,6 +187,19 @@ func TestStartGuard_Refuse(t *testing.T) {
+ 			unreleasedErr: errors.New("board unreadable"),
+ 			wantErrors:    []string{"the board entry's status", "board unreadable", `run "lym batten {verb} some-slug" again`},
+ 		},
++		{
++			name:       "AReachedBudgetRefusesAFreshStartNamingTheLimit",
++			verbs:      []string{"run", "step"},
++			budget:     &boardengine.BudgetReachedError{Slug: "some-slug", Project: "game", Reached: []boardengine.ReachedLimit{{Name: "runs", Used: 3, Limit: 3}}},
++			wantErrors: []string{"some-slug", `"game"`, "runs 3 of 3", "way forward"},
++		},
++		{
++			name:     "AReachedBudgetLetsAStartedRunGoOn",
++			verbs:    []string{"run", "step"},
++			budget:   &boardengine.BudgetReachedError{Slug: "some-slug", Project: "game", Reached: []boardengine.ReachedLimit{{Name: "runs", Used: 3, Limit: 3}}},
++			found:    true,
++			producer: battenrecipe.NameRunShed,
++		},
+ 		{
+ 			name:       "LeftRecordsWorktreeRefusesAStart",
+ 			verbs:      []string{"run", "step"},
+@@ -429,6 +444,7 @@ func TestStartGuard_Refuse(t *testing.T) {
+ 						Project:      func() (bool, bool, error) { return tt.project, tt.beam, tt.projectErr },
+ 						PairMark:     func() (bool, bool, error) { return tt.marked, !tt.unreadable, nil },
+ 						Unreleased:   func() (string, error) { return tt.unreleased, tt.unreleasedErr },
++						Budget:       func() (*boardengine.BudgetReachedError, error) { return tt.budget, nil },
+ 						Raddle:       tt.raddle,
+ 						StoredRecord: tt.storedRecord,
+ 					}
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index 59519002c..404ee4502 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -77,6 +77,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, vocabulary boardengine
+ 	parks := boardengine.NewParks(tasks)
+ 	inFlight := filingRunsInFlight(prime, tasks, isDriverRun, reads)
+ 	bundledReading := bundledFixesReading(prime, tasks, bundledFixes, reads)
++	goals := boardengine.NewGoals(tasks)
+ 	waitsOn := boardengine.NewDependencies(tasks).WaitEdges()
+ 	expectedPaths := expectedPathsReader(prime)
+ 	var notes []dobbyengine.NoteView
+@@ -132,6 +133,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, vocabulary boardengine
+ 			Dossier:      boardengine.IsDossier(task.Kind, task.Labels),
+ 			OutsiderText: task.OutsiderText,
+ 			Parked:       parkedBy != "",
++			GoalApproved: goals.Approved(task.Slug),
+ 			Level:        level,
+ 			Cells:        cells,
+ 			Triage:       triage,
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index a1f077762..9922613e7 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -28,7 +28,7 @@
+ // Each open note falls to the dobby of one self-driven beam.
+ // A covered note is one whose type label `beam.triage_types` names and whose `beam.triage_cadence` is not `off`.
+ // With auto on, a bug or enhancement note is covered whatever the key names,
+-// and a feature note is not covered while the feature-note row keeps it for the operator.
++// and a feature note is covered under an approved goal and not covered while the feature-note row reads operator for it.
+ // Nor is a research note the research-note row gives the orch.
+ // A note with a `triage_skip` reason is not covered.
+ // A recurring note, one carrying `recur`, is not listed.
+@@ -203,7 +203,8 @@
+ // Its token cell is unknown, since no transcripts are read.
+ // Each released task the dobby has not started shows what it waits on.
+ // That can be its open dependencies, unless it may start ahead of them.
+-// It can also be another machine's ownership, a pause, a start batten refuses, or a refused start and its retry.
++// It can also be another machine's ownership, a pause or a reached budget of an approved goal above it.
++// A start batten refuses, or a refused start and its retry, shows too.
+ // It may also wait on `beam.max_runs`, or on runs ahead of their dependencies at that cap or `beam.hub_max_runs`.
+ // A ready task shows its last refused start when one is recorded.
+ // A task starting ahead of its dependencies shows them on its ready line.
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 278175526..3766ffb64 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -507,7 +507,7 @@ Examples:
+ 		}
+ 		return listedAccountCells(location, listed)
+ 	}
+-	cmd.AddCommand(storeVerbs(board, checks, recordsBranchLive, accountCells)...)
++	cmd.AddCommand(append(storeVerbs(board, checks, recordsBranchLive, accountCells), goalCommands(board)...)...)
+ 	cmd.AddCommand(pickListCommands(&config, profiles, func() *lymcwd.Location { return location })...)
+ 	cmd.AddCommand(
+ 		promoteCmd,
+@@ -618,21 +618,19 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	accountCells func(listed []boardengine.BriefTask) map[string]string) []*cobra.Command {
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, script?, holds?, origin_branch?, review_pull_request?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, script?, holds?, origin_branch?, review_pull_request?, budget?, evaluation?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `Create or update the task its slug names.
+-A "notice" names siblings to chain or to give touches; a "warning" lists operator or orch steps.
++		Long: `A "notice" names siblings to chain or to give touches; a "warning" lists operator or orch steps.
+ 
+ Required field:
+   "slug"       string — unique task identifier
+ 
+ Optional fields:
+-  "title", "brief", "body" string — title, one-line summary, markdown body
++  "title", "brief", "body", "status" string — title, one-line summary, markdown body, status
+   "depends_on" array  — slugs waited on; <hub shortname>:<slug> for a hub in lym creel hubs
+   "touches"    array  — paths the change touches; [] clears
+   "isolated"   bool   — no dependencies by design
+-  "status"     string — its status
+   "kind"      string — "task", "note", "project" or "action", default "note"
+   "labels"     array  — replaces the list; a task needs a type label, a note exactly one
+   "recipe"    string — "darn", "tapestry", "hardener" or "motif"; default ` + boardKeyName("default_recipe") + `
+@@ -650,6 +648,7 @@ Optional fields:
+   "parked", "triage_skip", "motif_reason" string — each its reason; "" clears
+   "recur"      string — a note's "daily", "weekly" or "monthly"; "" clears
+   "script", "holds" — an action's script, slugs it holds back
++  "budget", "evaluation" — lym board policy goal
+ 
+ Example:
+   lym board upsert '{"slug":"my-task","title":"My Task","kind":"task","labels":["enhancement"]}'` + slugLimitNote(),
+diff --git a/internal/boardcli/cli_test.go b/internal/boardcli/cli_test.go
+index 7a21727b6..3beb450a0 100644
+--- a/internal/boardcli/cli_test.go
++++ b/internal/boardcli/cli_test.go
+@@ -142,6 +142,7 @@ func TestCLI(t *testing.T) {
+ 		{"Projects", stepProjects},
+ 		{"ProjectMembers", stepProjectMembers},
+ 		{"ProjectRelease", stepProjectRelease},
++		{"ProjectGoal", stepProjectGoal},
+ 	}
+ 	for _, step := range steps {
+ 		if !t.Run(step.name, func(t *testing.T) {
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index e80afdf01..6973d318f 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -33,6 +33,12 @@
+ // `lym review` files a task with them.
+ // `list` carries `recur` and `script`, and `--text` shows them.
+ //
++// `upsert` takes `budget` on a project, the limits its goal is worked under, and `evaluation` on a task.
++// `goal` prints the goal and checks a project's body states, what is used of the budget and what is accepted.
++// `approve-goal` records the operator's approval, and with `--withdraw` takes it back; it refuses every lym session.
++// Once the goal is approved, only the operator changes it, its checks or its budget.
++// `accept-check` records a should accepted as good enough, from the operator or an orch strand alone.
++//
+ // A payload's `run_settings` is checked before the store is written.
+ // `profile` names a run profile in the hub's `profiles.yaml`, and `""` clears it.
+ // `account` is `auto` or a hub letter, stored as text, and `""` clears it.
+diff --git a/internal/boardcli/goal.go b/internal/boardcli/goal.go
+new file mode 100644
+index 000000000..ae4354b24
+--- /dev/null
++++ b/internal/boardcli/goal.go
+@@ -0,0 +1,200 @@
++// goal.go holds the verbs over a project's goal.
++// `goal` prints it with its budget.
++// `approve-goal` records the operator's approval or takes it back.
++// `accept-check` accepts a should as good enough.
++
++package boardcli
++
++import (
++	"fmt"
++	"io"
++	"time"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/output"
++)
++
++// approveGoalPayload accepts the optional why and exactly one of the keys slug, id or handle.
++var approveGoalPayload = withWhy(lookupPayload)
++
++// acceptCheckPayload requires the keys check, reason and agreed_by and accepts the optional why.
++// It accepts exactly one of the keys slug, id or handle.
++var acceptCheckPayload = payloadKeys{
++	required:  []string{"check", "reason", "agreed_by"},
++	optional:  []string{whyKey},
++	exclusive: [][]string{entrySelector},
++}
++
++// goalCommands returns the verbs over a project's goal, for the board that board returns.
++func goalCommands(board func() *boardengine.Board) []*cobra.Command {
++	return []*cobra.Command{goalCommand(board), approveGoalCommand(board), acceptCheckCommand(board)}
++}
++
++// goalCommand returns the `goal` command.
++func goalCommand(board func() *boardengine.Board) *cobra.Command {
++	return &cobra.Command{
++		Use:         "goal {slug|id|handle}",
++		Short:       "print a project's goal, its checks and what is used of its budget",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Print the goal and the checks a project's body states, with its budget and its approval. Writes nothing.
++It is an error when the body states no goal in the form "lym board policy goal" gives, which makes it
++the check to run after writing one.
++For a task or a note it prints the approved goal the entry stands under, and is an error when there is none.
++
++Prints {"project", "goal", "checks", "budget", "approved", "used", "reached", "accepted"}.
++"approved" is the time of the operator's approval, null while none stands. "used" and "reached" count
++from it: "used" holds the hours, runs and evaluations, and "reached" names each limit that is used up.
++"accepted" lists the shoulds accepted as good enough, each with its reason and the agent that agreed.
++
++Example:
++  lym board goal my-project`,
++		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
++			if len(args) == 0 {
++				return outputError(out, "json payload required")
++			}
++			selector, _, err := resolveLookup([]byte(args[0]), lookupPayload)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			return printGoal(out, board(), selector)
++		}),
++	}
++}
++
++// printGoal prints the goal of the project selector names on board.
++// For an entry of another kind it prints the approved goal the entry stands under.
++func printGoal(out io.Writer, board *boardengine.Board, selector any) int {
++	project, found, err := board.GetTask(selector)
++	if err != nil {
++		return outputError(out, err.Error())
++	}
++	if !found {
++		return outputError(out, fmt.Sprintf("%v: %v", boardengine.ErrTaskNotFound, selector))
++	}
++	if project.Kind != boardengine.KindProject {
++		tasks, err := board.ListTasksFull()
++		if err != nil {
++			return outputError(out, err.Error())
++		}
++		entry := project.Slug
++		if project, found = boardengine.NewGoals(tasks).Of(entry); !found {
++			return outputError(out, fmt.Sprintf("entry %q stands under no approved goal; way forward: name a project to read a goal not approved yet", entry))
++		}
++	}
++	goal, err := boardengine.ParseGoal(project.Body)
++	if err != nil {
++		return outputError(out, err.Error())
++	}
++	envelope := map[string]any{
++		"project": project.Slug, "goal": goal.Text, "checks": goal.Checks, "budget": project.Budget,
++		"approved": nil, "used": boardengine.GoalUse{}, "reached": []string{}, "accepted": []boardengine.AcceptedCheck{},
++	}
++	if !project.GoalApproved.IsZero() {
++		now := time.Now()
++		reached := []string{}
++		for _, limit := range boardengine.UsedUpLimits(project, now) {
++			reached = append(reached, limit.Name)
++		}
++		envelope["approved"], envelope["used"], envelope["reached"] = project.GoalApproved, boardengine.GoalUseAt(project, now), reached
++	}
++	if len(project.GoalAccepted) > 0 {
++		envelope["accepted"] = project.GoalAccepted
++	}
++	return output.Ok(out, envelope)
++}
++
++// approveGoalCommand returns the `approve-goal` command.
++func approveGoalCommand(board func() *boardengine.Board) *cobra.Command {
++	var withdraw bool
++	cmd := &cobra.Command{
++		Use:         "approve-goal {slug|id|handle, why?}",
++		Short:       "record the operator's approval of a project's goal, checks and budget",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Record the operator's approval of the goal, the checks and the budget of a project.
++Only the operator gives it, in a shell outside any lym session; every lym session is refused.
++
++The project's body must state the goal in the form "lym board policy goal" gives, and its "budget" must be set.
++From the approval on, the budget counts, and only the operator changes the goal, its checks or the budget.
++While it stands, it is the operator's yes to each feature task and note in the project.
++--withdraw takes the approval back. An approval after that counts the budget from zero.
++Prints {"task"}, the project.
++
++Examples:
++  lym board approve-goal my-project
++  lym board approve-goal my-project --withdraw`,
++		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
++			if len(args) == 0 {
++				return outputError(out, "json payload required")
++			}
++			selector, fields, err := resolveLookup([]byte(args[0]), approveGoalPayload)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			why, err := takeWhy(fields)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			write := board().WithWhy(why).ApproveGoal
++			if withdraw {
++				write = board().WithWhy(why).WithdrawGoal
++			}
++			project, warning, err := write(selector)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			return outputOkWithNoticeAndWarning(out, map[string]any{"task": project}, "", warning)
++		}),
++	}
++	cmd.Flags().BoolVar(&withdraw, "withdraw", false, "take the approval back")
++	return cmd
++}
++
++// acceptCheckCommand returns the `accept-check` command.
++func acceptCheckCommand(board func() *boardengine.Board) *cobra.Command {
++	return &cobra.Command{
++		Use:         "accept-check {slug|id|handle, check, reason, agreed_by, why?}",
++		Short:       "accept a should of a project's approved goal as good enough",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Record that a should of a project's approved goal is good enough as it stands, for the final report.
++Only the operator or an orch may, and never on a must. "lym board goal" lists what is accepted.
++
++Fields, beside the project's slug, id or handle:
++  "check"     string — the check's id
++  "reason"    string — how far the check is met, and why that is good enough
++  "agreed_by" string — the independent agent that agreed, never an orch
++
++Prints {"task"}, the project.
++
++Example:
++  lym board accept-check '{"slug":"my-project","check":"S2","reason":"<reason>","agreed_by":"<agent>"}'`,
++		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
++			if len(args) == 0 {
++				return outputError(out, "json payload required")
++			}
++			selector, fields, err := resolveLookup([]byte(args[0]), acceptCheckPayload)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			why, err := takeWhy(fields)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			texts := map[string]string{}
++			for _, key := range acceptCheckPayload.required {
++				text, ok := fields[key].(string)
++				if !ok {
++					return outputError(out, key+" must be a string")
++				}
++				texts[key] = text
++			}
++			project, warning, err := board().WithWhy(why).AcceptCheck(selector, texts["check"], texts["reason"], texts["agreed_by"])
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			return outputOkWithNoticeAndWarning(out, map[string]any{"task": project}, "", warning)
++		}),
++	}
++}
+diff --git a/internal/boardcli/payload_test.go b/internal/boardcli/payload_test.go
+index 4bef3bdfc..a3689384c 100644
+--- a/internal/boardcli/payload_test.go
++++ b/internal/boardcli/payload_test.go
+@@ -40,6 +40,9 @@ func TestPayloadUse_MatchesDeclaredKeys(t *testing.T) {
+ 		{name: "intake close", path: []string{"intake", "close"}, declared: intakeClosePayload, wantMatch: true},
+ 		{name: "triage start", path: []string{"triage", "start"}, declared: triageStartPayload, wantMatch: true},
+ 		{name: "intake start", path: []string{"intake", "start"}, declared: intakeStartPayload, wantMatch: true},
++		{name: "goal", path: []string{"goal"}, declared: lookupPayload, wantMatch: true},
++		{name: "approve-goal", path: []string{"approve-goal"}, declared: approveGoalPayload, wantMatch: true},
++		{name: "accept-check", path: []string{"accept-check"}, declared: acceptCheckPayload, wantMatch: true},
+ 		{name: "a required key marked optional is a mismatch", use: "set-status {slug|id, status?}", declared: setStatusPayload, wantMatch: false},
+ 	}
+ 
+diff --git a/internal/boardcli/policy.go b/internal/boardcli/policy.go
+index 178ad52fb..552636f72 100644
+--- a/internal/boardcli/policy.go
++++ b/internal/boardcli/policy.go
+@@ -31,6 +31,7 @@ var boardPolicyTopics = []boardPolicyTopic{
+ 	{"tasks", "making, promoting, bundling and releasing a task", specs.BoardPolicyTasksSpecName},
+ 	{"benches", "the entry of a bench, spike, trial or measurement", specs.BoardPolicyBenchesSpecName},
+ 	{"operator-word", "what counts as the operator's go-ahead, and where a decision made in chat is written", specs.BoardPolicyOperatorWordSpecName},
++	{"goal", "a project's goal, its checks and its budget, and who may change them", specs.BoardPolicyGoalSpecName},
+ 	{"session", "a session the prime's board status-bar button opens", specs.BoardPolicySessionSpecName},
+ }
+ 
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index c880c996b..52ede9320 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -642,6 +642,34 @@ func stepProjectRelease(t *testing.T, f *cliFixture) {
+ 	}
+ }
+ 
++// stepProjectGoal pins that a goal is approved, read back with its accepted should, and withdrawn through the verbs.
++func stepProjectGoal(t *testing.T, f *cliFixture) {
++	mustUpsert(t, `{"slug":"game","title":"Game","kind":"project","labels":["bug"],"budget":{"hours":24,"runs":30,"evaluations":5},`+
++		`"body":"## Goal\n\nWin.\n\n## Checks\n\n- M1 must\n  - run: make\n  - expect: exit code 0\n- S1 should\n  - do: play\n  - see: a score\n"}`)
++	if got := runJSON(t, 0, "goal", "game"); got["approved"] != nil {
++		t.Errorf("goal before the approval: approved = %v; want null", got["approved"])
++	}
++
++	runJSON(t, 0, "approve-goal", "game")
++	runJSON(t, 0, "accept-check", `{"slug":"game","check":"S1","reason":"close","agreed_by":"judge"}`)
++	got := runJSON(t, 0, "goal", "game")
++	accepted, _ := got["accepted"].([]any)
++	if checks, _ := got["checks"].([]any); got["approved"] == nil || len(checks) != 2 || len(accepted) != 1 {
++		t.Errorf("goal after the approval = %v; want it approved, with two checks and one accepted", got)
++	}
++
++	mustUpsertBatch(t, `{"slug":"wish","title":"Wish","labels":["bug"],"project":"game"}`, `{"slug":"loose","title":"Loose","labels":["bug"]}`)
++	if got := runJSON(t, 0, "goal", "wish"); got["project"] != "game" {
++		t.Errorf("goal of the note wish: project = %v; want game", got["project"])
++	}
++	runJSON(t, 1, "goal", "loose")
++
++	runJSON(t, 0, "approve-goal", "game", "--withdraw")
++	if got := runJSON(t, 0, "goal", "game"); got["approved"] != nil {
++		t.Errorf("goal after the withdrawal: approved = %v; want null", got["approved"])
++	}
++}
++
+ // stepProjects pins the project kind on a seeded hub:
+ // list and get carry parent_beam.
+ // It is root under a grouping project, and it names the beam once the project is hand-marked a beam.
+diff --git a/internal/boardengine/actionentry.go b/internal/boardengine/actionentry.go
+index d3f0db048..6dbd37b08 100644
+--- a/internal/boardengine/actionentry.go
++++ b/internal/boardengine/actionentry.go
+@@ -65,6 +65,8 @@ func checkActionFields(t Task) error {
+ 		{"order", len(t.Order) > 0},
+ 		{"beam", t.Beam},
+ 		{"lane", t.Lane != ""},
++		{budgetKey, t.Budget != nil},
++		{evaluationKey, t.Evaluation},
+ 		{OriginBranchKey, t.OriginBranch != ""},
+ 		{ReviewPullRequestKey, t.ReviewPullRequest != 0},
+ 		{TriageSkipKey, t.TriageSkip != ""},
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index fe34e6deb..753f765e2 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -70,6 +70,9 @@ type Board struct {
+ 	// actionRunWrite marks the writes lym makes for the run of an action's script.
+ 	// The rules on who writes an action, on its status and on its release judge the writes of others.
+ 	actionRunWrite bool
++	// goalWrite marks the writes that set a project's goal facts: its approval, its counted starts, its accepted checks.
++	// Every other write leaves those facts as they stood.
++	goalWrite bool
+ 	// ownStatusWrite marks the status writes lym makes itself, such as the draft that ends a cancelled run.
+ 	// The refusal of a draft on an entry that has a run judges the writes of others.
+ 	ownStatusWrite bool
+@@ -161,6 +164,7 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It records what that hub's board holds of each new wait it passes.
+ // It refuses a change to a park from any session but the operator's or an orch's, and the release of a task under a park.
+ // It refuses the release of an arras task with no stored decision record.
++// It keeps the facts of each project's goal, and refuses every session but the operator's a change to an approved goal.
+ // It judges what the write does to the actions, and stamps the operator's release on them.
+ // From any such session it also refuses making a note recur, reopening a done recurring note and changing what one files.
+ // It refuses an intake strand's net change its listing does not allow.
+@@ -266,6 +270,9 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if !b.actionRunWrite {
+ 		stampReleases(loaded, store.tasks, now)
+ 	}
++	if !b.goalWrite {
++		keepGoalFacts(loaded, store.tasks)
++	}
+ 	stampDates(loaded, store.tasks, now, promotedSlug)
+ 	stampFiledBy(b.strandName, b.hubShortname, loaded, store.tasks)
+ 	assignHandles(store.tasks, store.vocab)
+@@ -336,6 +343,9 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkParkChanges(b.strandName, loaded, store.Tasks()); err != nil {
+ 		return nil, "", err
+ 	}
++	if err := checkGoalChanges(b.strandName, loaded, store.Tasks()); err != nil {
++		return nil, "", err
++	}
+ 	if err := checkRecurChanges(b.strandName, loaded, store.Tasks()); err != nil {
+ 		return nil, "", err
+ 	}
+@@ -549,32 +559,41 @@ func (b *Board) writePushed(ctx context.Context, message, what string, mutate fu
+ // It writes nothing when the entry is absent, done, a dossier, or already carries status.
+ // It makes no event in the hub's event record.
+ func (b *Board) SetRunStatus(slug, status string) error {
+-	return b.writeRunStatus(slug, status, func(Task) bool { return true })
++	return b.writeRunStatus(slug, status, func(*Store, Task) (bool, error) { return true, nil })
+ }
+ 
+ // ClaimRunStart sets the run status of a run about to start on the entry slug, as SetRunStatus does.
+ // A draft task is left as it is, and claimed is then false.
+ // The entry is judged and written under one hold of the write lock,
+ // so a draft set before the claim stands and one set after it meets a run status.
++// A task's start is counted as one on each project above it whose goal is approved, done or not.
++// It is left as it is, with a *BudgetReachedError, once one of those budgets has reached a limit.
+ func (b *Board) ClaimRunStart(slug, status string) (claimed bool, err error) {
++	counting := *b
++	counting.goalWrite = true
+ 	claimed = true
+-	err = b.writeRunStatus(slug, status, func(task Task) bool {
+-		claimed = !isDraftTask(task)
+-		return claimed
++	err = counting.writeRunStatus(slug, status, func(store *Store, task Task) (bool, error) {
++		if claimed = !isDraftTask(task); !claimed {
++			return false, nil
++		}
++		return true, store.countGoalRun(task, b.now())
+ 	})
+ 	return claimed && err == nil, err
+ }
+ 
+ // writeRunStatus sets status on the entry slug under the write lock when admits accepts the entry as it stands there.
+ // It writes nothing when the entry is absent, done, a dossier, or already carries status, and it makes no event.
+-func (b *Board) writeRunStatus(slug, status string, admits func(task Task) bool) error {
++func (b *Board) writeRunStatus(slug, status string, admits func(store *Store, task Task) (bool, error)) error {
+ 	silent := *b
+ 	silent.noEvent, silent.ownStatusWrite = true, true
+ 	_, _, err := silent.boardCriticalSection(func(store *Store) (any, error) {
+ 		task, found := store.GetTask(slug)
+-		if !found || isDone(task) || IsDossier(task.Kind, task.Labels) || (task.Status != nil && *task.Status == status) || !admits(task) {
++		if !found || isDone(task) || IsDossier(task.Kind, task.Labels) || (task.Status != nil && *task.Status == status) {
+ 			return noWrite{}, nil
+ 		}
++		if admitted, err := admits(store, task); err != nil || !admitted {
++			return noWrite{}, err
++		}
+ 		return nil, store.SetStatus(slug, &status)
+ 	}, nil)
+ 	return err
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f61e43bb0..5d1a3feaa 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -409,6 +409,32 @@
+ // Arras runs only after a motif run has discussed the work and stored its record, and the refusal names that run.
+ // For a bug or enhancement task with no motif reason, it names the darn recipe first and the motif run with a reason.
+ //
++// # Goal and budget
++//
++// A project's body may state a goal under `## Goal` and its checks under `## Checks`, which ParseGoal alone reads.
++// The `budget` field holds the limits it is worked under: hours since the approval, runs started and evaluations.
++// ApproveGoal records the operator's approval as `goal_approved`, and WithdrawGoal takes it back.
++// Both take only a board with no strand name, the operator's.
++// While `goal_approved` is set, the write critical section guards the goal, the checks and the budget:
++// it refuses every other session a change to them, and the removal of a project that is not done.
++// The rest of the body takes any edit.
++// The operator's own change keeps the approval.
++// AcceptCheck records in `goal_accepted` a should that is good enough, with its reason and the agent that agreed.
++// A check the operator then changes or removes is accepted no longer.
++//
++// Goals answers which approved goal an entry stands under:
++// that of the nearest project above it that has one and is not done.
++// A budget covers more: every project above a task with an approved goal, done or not, holds and counts its starts.
++// ClaimRunStart adds each start to the `goal_runs` of every such project.
++// The start is marked when the task carries `evaluation`, and an evaluation counts as a run too.
++// It judges each of those budgets under the same hold of the write lock,
++// so no number of starts at once passes a limit, and refuses a start past one with a *BudgetReachedError.
++// A front task is neither counted nor refused, since a running task may need it to land.
++// The replay joins the `goal_runs` two machines wrote.
++// It refuses a change that would leave an approval over a goal or a budget other than those it was given over.
++// It drops an acceptance whose check reads differently from the one it was made against.
++// A write that names none of these facts leaves them as they stood, a merge included.
++//
+ // # Park
+ //
+ // The parked field holds the operator's reason for parking an entry of any kind; empty means none.
+@@ -559,7 +585,7 @@
+ // A skip write sets triage_skip on a note of the listing that carries none, and changes nothing else.
+ // A release write is open while the record's Releases is set.
+ // It changes only the depends_on and touches of a draft task of the listing and that task's release from draft.
+-// A task labelled feature is never released.
++// A task labelled feature is released only under a project's approved goal.
+ // Every other change is refused naming its way forward.
+ // So is every write once the record no longer names the strand or marks it ended.
+ // A listed note the board no longer holds as a note is refused with the way forward to report it gone.
+diff --git a/internal/boardengine/events.go b/internal/boardengine/events.go
+index a54818757..7d1990637 100644
+--- a/internal/boardengine/events.go
++++ b/internal/boardengine/events.go
+@@ -18,7 +18,7 @@ import (
+ var eventUnstampedKeys = []string{"created", "revised", actionRunKey, actionMachineKey, actionSettledKey}
+ 
+ // eventValuedKeys are the entry keys an event names with their values before and after, not by name alone.
+-var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project", scriptKey, operatorReleaseKey, actionCommitKey, actionFailureKey}
++var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project", scriptKey, operatorReleaseKey, actionCommitKey, actionFailureKey, budgetKey, goalApprovedKey}
+ 
+ // The wording of a board write's event text: what separates its parts,
+ // and the words of the parts naming a rename and an entry a merge folded into another.
+diff --git a/internal/boardengine/goal.go b/internal/boardengine/goal.go
+new file mode 100644
+index 000000000..c1bb303d8
+--- /dev/null
++++ b/internal/boardengine/goal.go
+@@ -0,0 +1,162 @@
++// goal.go parses the goal and the checks a project's body states under its fixed headings.
++
++package boardengine
++
++import (
++	"fmt"
++	"regexp"
++	"slices"
++	"strings"
++)
++
++// The headings of a project's body that open its goal and its checks.
++const (
++	GoalHeading   = "## Goal"
++	ChecksHeading = "## Checks"
++)
++
++// goalFormatWayForward ends the refusal of a body that states no goal in the fixed form.
++const goalFormatWayForward = "way forward: write the goal and its checks in the form `lym board policy goal` gives"
++
++// Goal is what a project is to reach, with the checks that tell whether it is reached.
++type Goal struct {
++	// Text is the markdown under the goal's heading.
++	Text string `json:"goal"`
++	// Checks holds at least one must, and no two of them share an id.
++	Checks []Check `json:"checks"`
++}
++
++// Check is one check of a goal: a command with its expected result, or something to do in the program and see.
++// Run and Expect are set together, or Do and See are.
++type Check struct {
++	ID string `json:"id"`
++	// Must marks a check the goal is not reached without; the others are shoulds.
++	Must   bool   `json:"must"`
++	Run    string `json:"run,omitempty"`
++	Expect string `json:"expect,omitempty"`
++	Do     string `json:"do,omitempty"`
++	See    string `json:"see,omitempty"`
++}
++
++// The line forms of a check: the item that opens it, a field of it, and a line that continues a field.
++var (
++	checkOpening      = regexp.MustCompile(`^- ([A-Za-z][A-Za-z0-9-]*) (must|should)$`)
++	checkField        = regexp.MustCompile(`^\s+- (run|expect|do|see): (.+)$`)
++	checkContinuation = regexp.MustCompile(`^\s+([^\s-].*)$`)
++)
++
++// ParseGoal reads the goal and the checks a project's body states.
++func ParseGoal(body string) (Goal, error) {
++	text, err := bodySection(body, GoalHeading)
++	if err != nil {
++		return Goal{}, err
++	}
++	lines, err := bodySection(body, ChecksHeading)
++	if err != nil {
++		return Goal{}, err
++	}
++	goal := Goal{Text: strings.TrimSpace(strings.Join(text, "\n"))}
++	if goal.Text == "" {
++		return Goal{}, fmt.Errorf("nothing stands under %q; %s", GoalHeading, goalFormatWayForward)
++	}
++	if goal.Checks, err = parseChecks(lines); err != nil {
++		return Goal{}, err
++	}
++	if !slices.ContainsFunc(goal.Checks, func(check Check) bool { return check.Must }) {
++		return Goal{}, fmt.Errorf("no check under %q is a must; %s", ChecksHeading, goalFormatWayForward)
++	}
++	return goal, nil
++}
++
++// Check returns the check id names, and reports whether the goal holds it.
++func (g Goal) Check(id string) (Check, bool) {
++	index := slices.IndexFunc(g.Checks, func(check Check) bool { return check.ID == id })
++	if index < 0 {
++		return Check{}, false
++	}
++	return g.Checks[index], true
++}
++
++// bodySection returns the lines of body from below heading to the next heading of its level or above.
++// The heading must stand in body exactly once.
++// A line inside a fenced code block is never read as a heading.
++func bodySection(body, heading string) ([]string, error) {
++	var section []string
++	found, inside := false, false
++	openFence := ""
++	for line := range strings.Lines(body) {
++		line = strings.TrimRight(line, " \t\r\n")
++		outside := openFence == ""
++		openFence = openFenceAfter(openFence, line)
++		unfenced := outside && openFence == ""
++		switch {
++		case unfenced && line == heading:
++			if found {
++				return nil, fmt.Errorf("the body holds the heading %q twice; %s", heading, goalFormatWayForward)
++			}
++			found, inside = true, true
++		case unfenced && (strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## ")):
++			inside = false
++		case inside:
++			section = append(section, line)
++		}
++	}
++	if !found {
++		return nil, fmt.Errorf("the body holds no heading %q; %s", heading, goalFormatWayForward)
++	}
++	return section, nil
++}
++
++// parseChecks reads the checks lines hold, in order.
++func parseChecks(lines []string) ([]Check, error) {
++	var checks []Check
++	var field *string
++	for _, line := range lines {
++		if line == "" {
++			continue
++		}
++		if opening := checkOpening.FindStringSubmatch(line); opening != nil {
++			if slices.ContainsFunc(checks, func(check Check) bool { return check.ID == opening[1] }) {
++				return nil, fmt.Errorf("two checks have the id %s; %s", opening[1], goalFormatWayForward)
++			}
++			checks, field = append(checks, Check{ID: opening[1], Must: opening[2] == "must"}), nil
++			continue
++		}
++		if parts := checkField.FindStringSubmatch(line); parts != nil && len(checks) > 0 {
++			field = checks[len(checks)-1].field(parts[1])
++			if *field != "" {
++				return nil, fmt.Errorf("check %s holds %q twice; %s", checks[len(checks)-1].ID, parts[1], goalFormatWayForward)
++			}
++			*field = parts[2]
++			continue
++		}
++		if more := checkContinuation.FindStringSubmatch(line); more != nil && field != nil {
++			*field += " " + more[1]
++			continue
++		}
++		return nil, fmt.Errorf("the line %q under %q belongs to no check; %s", line, ChecksHeading, goalFormatWayForward)
++	}
++	for _, check := range checks {
++		command := check.Run != "" && check.Expect != "" && check.Do == "" && check.See == ""
++		step := check.Do != "" && check.See != "" && check.Run == "" && check.Expect == ""
++		if !command && !step {
++			return nil, fmt.Errorf("check %s holds neither \"run\" with \"expect\" alone nor \"do\" with \"see\" alone; %s", check.ID, goalFormatWayForward)
++		}
++	}
++	return checks, nil
++}
++
++// field returns the field of c that name, a field's name in the body, stands for.
++func (c *Check) field(name string) *string {
++	switch name {
++	case "run":
++		return &c.Run
++	case "expect":
++		return &c.Expect
++	case "do":
++		return &c.Do
++	case "see":
++		return &c.See
++	}
++	panic(fmt.Sprintf("boardengine: unknown field %q of a check", name))
++}
+diff --git a/internal/boardengine/goal_test.go b/internal/boardengine/goal_test.go
+new file mode 100644
+index 000000000..2e6203e25
+--- /dev/null
++++ b/internal/boardengine/goal_test.go
+@@ -0,0 +1,328 @@
++// goal_test.go covers a project's goal: the form its body states it in, who may change it once it is approved,
++// and the starts counted on its budget.
++
++package boardengine_test
++
++import (
++	"encoding/json"
++	"errors"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// goalBody is a project's body with a must that is a command and a should that is a step in the program.
++const goalBody = `# Game
++
++## Goal
++
++Finish the first level.
++
++## Checks
++
++- M1 must
++  - run: ` + "`go test ./game/...`" + `
++  - expect: exit code 0
++- S1 should
++  - do: start the game and walk
++    to the exit
++  - see: the level-complete screen
++
++## Notes
++
++Free text.
++`
++
++func TestParseGoal(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		body string
++		want boardengine.Goal
++		// refusal is a text the refusal holds, empty when the body parses.
++		refusal string
++	}{
++		{name: "AGoalWithBothFormsOfCheck", body: goalBody, want: boardengine.Goal{
++			Text: "Finish the first level.",
++			Checks: []boardengine.Check{
++				{ID: "M1", Must: true, Run: "`go test ./game/...`", Expect: "exit code 0"},
++				{ID: "S1", Do: "start the game and walk to the exit", See: "the level-complete screen"},
++			},
++		}},
++		{name: "AFencedCommentIsNoHeading", body: "## Goal\n\n```sh\n# build it\n```\n\nIt stays offline.\n\n## Checks\n\n- M1 must\n  - run: make\n  - expect: exit code 0\n",
++			want: boardengine.Goal{
++				Text:   "```sh\n# build it\n```\n\nIt stays offline.",
++				Checks: []boardengine.Check{{ID: "M1", Must: true, Run: "make", Expect: "exit code 0"}},
++			}},
++		{name: "NoChecksHeading", body: "## Goal\n\nWin.\n", refusal: "## Checks"},
++		{name: "NoMust", body: strings.Replace(goalBody, "M1 must", "M1 should", 1), refusal: "is a must"},
++		{name: "TwoChecksWithOneID", body: strings.Replace(goalBody, "S1 should", "M1 should", 1), refusal: "id M1"},
++		{name: "ACommandWithNoExpectedResult", body: strings.Replace(goalBody, "  - expect: exit code 0\n", "", 1), refusal: "check M1"},
++		{name: "ACheckWithAnUnknownStrength", body: strings.Replace(goalBody, "S1 should", "S1 could", 1), refusal: "S1 could"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := boardengine.ParseGoal(tt.body)
++			if tt.refusal != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.refusal) {
++					t.Errorf("ParseGoal() error = %v; want one naming %q", err, tt.refusal)
++				}
++				return
++			}
++			if err != nil || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("ParseGoal() = %+v, %v; want %+v", got, err, tt.want)
++			}
++		})
++	}
++}
++
++// newGoalBoard returns a board written by strandName, with its clock at 2026-10-01T08:00:00Z.
++// The project game holds goalBody and a budget of 10 hours, 2 runs and 1 evaluation.
++// It is approved at approvedAt, "" for never, and its check S1 is accepted while it is approved.
++// The project levels lies under game, and holds the released task deep.
++// The released tasks one, two and judge, an evaluation, and the front task fix belong to game.
++// The released task loose belongs to no project.
++// The project empty holds the same goal, budget and approval as game, and no member.
++func newGoalBoard(t *testing.T, strandName, approvedAt string) *boardengine.Board {
++	t.Helper()
++	var boardPath string
++	b := newProjectBoard(t, func(cfg *boardengine.Config) {
++		boardPath = cfg.Path
++		cfg.StrandName = strandName
++	})
++	body, err := json.Marshal(goalBody)
++	if err != nil {
++		t.Fatalf("marshal the body: %v", err)
++	}
++	approval := ""
++	if approvedAt != "" {
++		approval = `,"goal_approved":"` + approvedAt + `","goal_accepted":[{"check":"S1","reason":"close","agreed_by":"judge","at":"` + approvedAt + `"}]`
++	}
++	seedBoardJSON(t, boardPath,
++		`{"id":0,"slug":"game","title":"Game","kind":"project","labels":["bug"],"body":`+string(body)+
++			`,"budget":{"hours":10,"runs":2,"evaluations":1}`+approval+`}`,
++		`{"id":1,"slug":"levels","title":"Levels","kind":"project","labels":["bug"],"project":"game"}`,
++		`{"id":2,"slug":"deep","title":"Deep","kind":"task","labels":["bug"],"project":"levels"}`,
++		`{"id":3,"slug":"one","title":"One","kind":"task","labels":["bug"],"project":"game"}`,
++		`{"id":4,"slug":"two","title":"Two","kind":"task","labels":["bug"],"project":"game"}`,
++		`{"id":5,"slug":"judge","title":"Judge","kind":"task","labels":["bug"],"project":"game","evaluation":true}`,
++		`{"id":6,"slug":"fix","title":"Fix","kind":"task","labels":["bug"],"project":"game","front":true,"on_land":"rebase"}`,
++		`{"id":7,"slug":"loose","title":"Loose","kind":"task","labels":["bug"]}`,
++		`{"id":8,"slug":"empty","title":"Empty","kind":"project","labels":["bug"],"body":`+string(body)+
++			`,"budget":{"hours":10,"runs":2,"evaluations":1}`+approval+`}`,
++	)
++	return b
++}
++
++func TestGoalGuards(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		orch     = "ly:orch"
++		runAgent = "ly:other:darn"
++		earlier  = "2026-10-01T06:00:00Z"
++	)
++	upsert := func(fields map[string]any) func(b *boardengine.Board) error {
++		return func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(fields)
++			return err
++		}
++	}
++	approve := func(b *boardengine.Board) error {
++		_, _, err := b.ApproveGoal("game")
++		return err
++	}
++	accept := func(check, agreedBy string) func(b *boardengine.Board) error {
++		return func(b *boardengine.Board) error {
++			_, _, err := b.AcceptCheck("game", check, "57 of 60 frames", agreedBy)
++			return err
++		}
++	}
++	newLimit := map[string]any{"slug": "game", "budget": map[string]any{"hours": 20, "runs": 2, "evaluations": 1}}
++	looserCheck := strings.Replace(goalBody, "the level-complete screen", "any screen", 1)
++
++	tests := []struct {
++		name       string
++		strandName string
++		approvedAt string
++		act        func(b *boardengine.Board) error
++		// refusal lists the texts the refusal holds, nil when the write passes.
++		refusal []string
++		// wantApproved is the approval game holds after a write that passes, "" for none.
++		wantApproved string
++		// wantAccepted are the checks accepted after a write that passes.
++		wantAccepted []string
++	}{
++		{name: "TheOperatorApproves", act: approve, wantApproved: "2026-10-01T08:00:00Z"},
++		{name: "TheOrchApproves", strandName: orch, act: approve, refusal: []string{orch, "ask the operator", "lym board approve-goal"}},
++		{name: "ApprovalOfAProjectWithNoGoal", refusal: []string{"## Goal"},
++			act: func(b *boardengine.Board) error { _, _, err := b.ApproveGoal("levels"); return err }},
++		{name: "ApprovalWithNoBudget", refusal: []string{"budget"},
++			act: func(b *boardengine.Board) error {
++				return errors.Join(upsert(map[string]any{"slug": "game", "budget": nil})(b), approve(b))
++			}},
++		{name: "TheOrchWithdraws", strandName: orch, approvedAt: earlier, refusal: []string{orch},
++			act: func(b *boardengine.Board) error { _, _, err := b.WithdrawGoal("game"); return err }},
++		{name: "TheOrchWritesAGoalBeforeTheApproval", strandName: orch, act: upsert(map[string]any{"slug": "game", "body": looserCheck})},
++		{name: "TheOrchChangesACheck", strandName: orch, approvedAt: earlier,
++			act: upsert(map[string]any{"slug": "game", "body": looserCheck}), refusal: []string{orch, `"game"`, "ask the operator"}},
++		{name: "TheOrchRaisesALimit", strandName: orch, approvedAt: earlier, act: upsert(newLimit), refusal: []string{orch, "budget"}},
++		{name: "TheOrchRemovesTheProject", strandName: orch, approvedAt: earlier, refusal: []string{orch, "ask the operator"},
++			act: func(b *boardengine.Board) error { return b.RemoveTask("empty") }},
++		{name: "TheOrchEditsTheRestOfTheBody", strandName: orch, approvedAt: earlier, wantApproved: earlier, wantAccepted: []string{"S1"},
++			act: upsert(map[string]any{"slug": "game", "body": strings.Replace(goalBody, "Free text.", "More text.", 1)})},
++		{name: "APayloadNamesTheApproval", strandName: orch, refusal: []string{"goal_approved"},
++			act: upsert(map[string]any{"slug": "game", "goal_approved": earlier})},
++		{name: "TheOperatorRaisesALimit", approvedAt: earlier, act: upsert(newLimit), wantApproved: earlier, wantAccepted: []string{"S1"}},
++		{name: "TheOperatorChangesAnAcceptedCheck", approvedAt: earlier, wantApproved: earlier,
++			act: upsert(map[string]any{"slug": "game", "body": looserCheck})},
++		{name: "TheOperatorTakesTheGoalOut", approvedAt: earlier, act: upsert(map[string]any{"slug": "game", "body": "none"}), refusal: []string{"## Goal"}},
++		{name: "TheOrchAcceptsAShouldAnAgentAgreedOn", strandName: orch, approvedAt: earlier, wantApproved: earlier, wantAccepted: []string{"S1"},
++			act: accept("S1", "level-judge")},
++		{name: "TheOrchAcceptsAMust", strandName: orch, approvedAt: earlier, act: accept("M1", "level-judge"), refusal: []string{"M1", "must"}},
++		{name: "TheOrchAgreesWithItself", strandName: orch, approvedAt: earlier, act: accept("S1", orch), refusal: []string{"independent"}},
++		{name: "ARunAgentAcceptsAShould", strandName: runAgent, approvedAt: earlier, act: accept("S1", "level-judge"), refusal: []string{runAgent}},
++		{name: "AShouldOfAGoalNotApproved", strandName: orch, act: accept("S1", "level-judge"), refusal: []string{"no approved goal"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b := newGoalBoard(t, tt.strandName, tt.approvedAt)
++
++			err := tt.act(b)
++
++			if tt.refusal != nil {
++				if err == nil {
++					t.Fatal("write passed; want it refused")
++				}
++				for _, want := range tt.refusal {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("refusal %q lacks %q", err, want)
++					}
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("write refused: %v", err)
++			}
++			game, _, err := b.GetTask("game")
++			if err != nil {
++				t.Fatalf("GetTask(game) error = %v; want nil", err)
++			}
++			approved := ""
++			if !game.GoalApproved.IsZero() {
++				approved = game.GoalApproved.Format(time.RFC3339)
++			}
++			var accepted []string
++			for _, check := range game.GoalAccepted {
++				accepted = append(accepted, check.Check)
++			}
++			if approved != tt.wantApproved || !slices.Equal(accepted, tt.wantAccepted) {
++				t.Errorf("approved %q, accepted %v; want %q, %v", approved, accepted, tt.wantApproved, tt.wantAccepted)
++			}
++		})
++	}
++}
++
++func TestClaimRunStart_CountsOnTheBudgetOfTheApprovedGoal(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const starting = "starting · Worktree-Create"
++	// approveLevels gives the project under game an approved goal of its own, with room for more runs than game.
++	approveLevels := func(b *boardengine.Board) error {
++		_, upsertErr := b.UpsertTask(map[string]any{"slug": "levels", "body": goalBody, "budget": map[string]any{"hours": 10, "runs": 5, "evaluations": 1}})
++		_, _, approveErr := b.ApproveGoal("levels")
++		return errors.Join(upsertErr, approveErr)
++	}
++	finishGame := func(b *boardengine.Board) error {
++		_, err := b.UpsertTask(map[string]any{"slug": "game", "status": boardengine.StatusDone})
++		return err
++	}
++	tests := []struct {
++		name       string
++		approvedAt string
++		// arrange changes the board before the claims, nil for no change.
++		arrange func(b *boardengine.Board) error
++		claims  []string
++		// wantRefused names the claim the budget refuses, "" for none, and wantReached the limits it names.
++		wantRefused, wantReached string
++		wantUse                  boardengine.GoalUse
++	}{
++		{name: "RunsUpToTheLimitAndNoFurther", approvedAt: "2026-10-01T06:00:00Z", claims: []string{"one", "deep", "two"},
++			wantRefused: "two", wantReached: "runs 2 of 2", wantUse: boardengine.GoalUse{Hours: 2, Runs: 2}},
++		{name: "AnEvaluationIsARunToo", approvedAt: "2026-10-01T06:00:00Z", claims: []string{"judge", "one"},
++			wantRefused: "one", wantReached: "evaluations 1 of 1", wantUse: boardengine.GoalUse{Hours: 2, Runs: 1, Evaluations: 1}},
++		{name: "HoursPastTheLimit", approvedAt: "2026-09-30T22:00:00Z", claims: []string{"fix", "loose", "one"},
++			wantRefused: "one", wantReached: "hours 10 of 10", wantUse: boardengine.GoalUse{Hours: 10}},
++		{name: "ARunStartedAlreadyCountsOnce", approvedAt: "2026-10-01T06:00:00Z", claims: []string{"one", "one"},
++			wantUse: boardengine.GoalUse{Hours: 2, Runs: 1}},
++		{name: "AGoalNotApprovedCountsNothing", claims: []string{"one", "two", "deep", "judge"}},
++		{name: "ADoneProjectStillHoldsItsTasks", approvedAt: "2026-09-30T22:00:00Z", arrange: finishGame, claims: []string{"one"},
++			wantRefused: "one", wantReached: "hours 10 of 10", wantUse: boardengine.GoalUse{Hours: 10}},
++		{name: "AnOuterBudgetHoldsATaskUnderANestedGoal", approvedAt: "2026-10-01T06:00:00Z", arrange: approveLevels,
++			claims: []string{"one", "two", "deep"}, wantRefused: "deep", wantReached: "runs 2 of 2", wantUse: boardengine.GoalUse{Hours: 2, Runs: 2}},
++		{name: "AStartUnderANestedGoalCountsOnTheOuterBudget", approvedAt: "2026-10-01T06:00:00Z", arrange: approveLevels,
++			claims: []string{"deep", "one", "two"}, wantRefused: "two", wantReached: "runs 2 of 2", wantUse: boardengine.GoalUse{Hours: 2, Runs: 2}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b := newGoalBoard(t, "", tt.approvedAt)
++			if tt.arrange != nil {
++				if err := tt.arrange(b); err != nil {
++					t.Fatalf("arrange the board: %v", err)
++				}
++			}
++			for i, slug := range tt.claims {
++				status := starting
++				if i > 0 && tt.claims[i-1] == slug {
++					status = "running · Weave"
++				}
++				claimed, err := b.ClaimRunStart(slug, status)
++				var reached *boardengine.BudgetReachedError
++				switch {
++				case slug == tt.wantRefused:
++					if claimed || !errors.As(err, &reached) || reached.Project != "game" || boardengine.ReachedText(reached.Reached) != tt.wantReached {
++						t.Errorf("ClaimRunStart(%s) = %v, %v; want the budget of game refusing it at %s", slug, claimed, err, tt.wantReached)
++					}
++					if task, _, _ := b.GetTask(slug); task.Status != nil {
++						t.Errorf("status of %s = %q; want none", slug, *task.Status)
++					}
++				case err != nil || !claimed:
++					t.Errorf("ClaimRunStart(%s) = %v, %v; want it claimed", slug, claimed, err)
++				}
++			}
++			tasks, err := b.ListTasksFull()
++			if err != nil {
++				t.Fatalf("ListTasksFull() error = %v; want nil", err)
++			}
++			goals := boardengine.NewGoals(tasks)
++			for _, task := range tasks {
++				refusal := goals.StartRefusal(task, time.Date(2026, 10, 1, 8, 0, 0, 0, time.UTC))
++				if boardengine.IsRunStatus(task.Status) && refusal != nil {
++					t.Errorf("StartRefusal(%s), whose run has started = %v; want nil", task.Slug, refusal)
++				}
++			}
++			game, _, err := b.GetTask("game")
++			if err != nil {
++				t.Fatalf("GetTask(game) error = %v; want nil", err)
++			}
++			if tt.approvedAt == "" {
++				if len(game.GoalRuns) != 0 {
++					t.Errorf("goal_runs = %+v; want none", game.GoalRuns)
++				}
++				return
++			}
++			if got := boardengine.GoalUseAt(game, time.Date(2026, 10, 1, 8, 0, 0, 0, time.UTC)); got != tt.wantUse {
++				t.Errorf("GoalUseAt() = %+v; want %+v", got, tt.wantUse)
++			}
++		})
++	}
++}
+diff --git a/internal/boardengine/goalapproval.go b/internal/boardengine/goalapproval.go
+new file mode 100644
+index 000000000..52557a5fb
+--- /dev/null
++++ b/internal/boardengine/goalapproval.go
+@@ -0,0 +1,294 @@
++// goalapproval.go holds the operator's approval of a project's goal and the checks accepted as good enough under it.
++// It also refuses every other session's change to an approved goal, its checks and its budget.
++
++package boardengine
++
++import (
++	"fmt"
++	"reflect"
++	"slices"
++	"strings"
++	"time"
++)
++
++// The board.json keys of the fields a goal is worked under.
++const (
++	budgetKey       = "budget"
++	evaluationKey   = "evaluation"
++	goalApprovedKey = "goal_approved"
++	goalRunsKey     = "goal_runs"
++	goalAcceptedKey = "goal_accepted"
++)
++
++// operatorShell ends a way forward that names a command only the operator may run.
++const operatorShell = "in a shell outside any lym session"
++
++// AcceptedCheck is a should of an approved goal that was accepted as good enough.
++type AcceptedCheck struct {
++	// Check is the check's id.
++	Check string `json:"check"`
++	// Reason says how far the check is met and why that is good enough.
++	Reason string `json:"reason"`
++	// AgreedBy names the independent agent that agreed.
++	AgreedBy string    `json:"agreed_by"`
++	At       time.Time `json:"at"`
++}
++
++// normalizeGoalFields puts the goal fields of t into their stored form, or refuses those that do not fit its kind.
++// Only a project carries a budget, whose limits are above zero, and only a task is an evaluation.
++// An entry that is no project holds no approval, starts or accepted checks.
++func normalizeGoalFields(t *Task) error {
++	if t.Evaluation && t.Kind != KindTask {
++		return fmt.Errorf("%s %q has %s, and only a task evaluates a goal: drop the %s field", t.Kind, t.Slug, evaluationKey, evaluationKey)
++	}
++	if t.Kind != KindProject {
++		if t.Budget != nil {
++			return fmt.Errorf("%s %q has %s, and only a project carries a budget: drop the %s field, or set it on the entry's project",
++				t.Kind, t.Slug, budgetKey, budgetKey)
++		}
++		t.GoalApproved, t.GoalRuns, t.GoalAccepted = time.Time{}, nil, nil
++		return nil
++	}
++	if t.Budget != nil && min(t.Budget.Hours, t.Budget.Runs, t.Budget.Evaluations) <= 0 {
++		return fmt.Errorf("project %q has a %s with a limit missing or not above zero: give \"hours\", \"runs\" and \"evaluations\" each a whole number above zero, or set %s to null to clear it",
++			t.Slug, budgetKey, budgetKey)
++	}
++	t.GoalApproved = entryTime(t.GoalApproved)
++	return nil
++}
++
++// cloneBudget returns a copy of budget, nil for nil.
++func cloneBudget(budget *GoalBudget) *GoalBudget {
++	if budget == nil {
++		return nil
++	}
++	cloned := *budget
++	return &cloned
++}
++
++// ApproveGoal records the operator's approval of the goal, the checks and the budget of the project selector names.
++// The hours, the run starts and the evaluations count from it, and no check is accepted as good enough yet.
++// Only the operator's session, one with no strand name, may call it.
++// It returns the project and the warning of a render that failed after the save.
++func (b *Board) ApproveGoal(selector any) (Task, string, error) {
++	return b.writeGoal(selector, "approve", func(project *Task) error {
++		if !project.GoalApproved.IsZero() {
++			return fmt.Errorf("the goal of project %q is approved already, since %s; way forward: change its body or its budget with `lym board upsert`, "+
++				"which keeps the approval, or withdraw the approval first to count the budget afresh",
++				project.Slug, project.GoalApproved.Format(time.RFC3339))
++		}
++		if isDone(*project) {
++			return fmt.Errorf("project %q is done, so its goal takes no approval; way forward: reopen the project first", project.Slug)
++		}
++		if _, err := ParseGoal(project.Body); err != nil {
++			return fmt.Errorf("the goal of project %q cannot be approved: %w", project.Slug, err)
++		}
++		if project.Budget == nil {
++			return fmt.Errorf("the goal of project %q cannot be approved without a budget; "+
++				"way forward: set %s to {\"hours\":<n>,\"runs\":<n>,\"evaluations\":<n>} with `lym board upsert`", project.Slug, budgetKey)
++		}
++		project.GoalApproved, project.GoalRuns, project.GoalAccepted = entryTime(b.now()), nil, nil
++		return nil
++	})
++}
++
++// WithdrawGoal takes back the operator's approval of the goal of the project selector names.
++// Only the operator's session, one with no strand name, may call it.
++// It returns the project and the warning of a render that failed after the save.
++func (b *Board) WithdrawGoal(selector any) (Task, string, error) {
++	return b.writeGoal(selector, "withdraw the approval of", func(project *Task) error {
++		if project.GoalApproved.IsZero() {
++			return fmt.Errorf("the goal of project %q is not approved, so there is no approval to withdraw", project.Slug)
++		}
++		project.GoalApproved = time.Time{}
++		return nil
++	})
++}
++
++// writeGoal runs change over the project selector names as the operator's own write.
++// verb says in the refusal of any other session what the write does to the goal.
++func (b *Board) writeGoal(selector any, verb string, change func(project *Task) error) (Task, string, error) {
++	if b.strandName != "" {
++		return Task{}, "", fmt.Errorf("the session %s cannot %s a project's goal, since only the operator does; "+
++			"way forward: ask the operator to run `lym board approve-goal` %s", b.strandName, verb, operatorShell)
++	}
++	return b.changeProject(selector, change)
++}
++
++// AcceptCheck records that the should check of the project selector names is good enough as it stands.
++// reason says how far it is met, and agreedBy names the independent agent that agreed.
++// Only the operator or an orch may call it, on a project whose approved goal stands.
++// A check accepted before takes the new acceptance.
++// It returns the project and the warning of a render that failed after the save.
++func (b *Board) AcceptCheck(selector any, check, reason, agreedBy string) (Task, string, error) {
++	if !isOperatorOrOrchSession(b.strandName) {
++		return Task{}, "", fmt.Errorf("the session %s cannot accept a check as good enough, since only the operator or an orch does; "+
++			"way forward: report the check as failed, with how far it is met", b.strandName)
++	}
++	reason, agreedBy = strings.TrimSpace(reason), strings.TrimSpace(agreedBy)
++	if reason == "" {
++		return Task{}, "", fmt.Errorf("the acceptance of check %s gives no reason; way forward: say how far the check is met and why that is good enough", check)
++	}
++	if agreedBy == b.strandName || isOperatorOrOrchSession(agreedBy) {
++		return Task{}, "", fmt.Errorf("the acceptance of check %s names %q as the agent that agreed, which is no independent agent; "+
++			"way forward: have an agent other than the orch judge the check, and name that agent", check, agreedBy)
++	}
++	return b.changeProject(selector, func(project *Task) error {
++		if !project.GoalStands() {
++			return fmt.Errorf("project %q has no approved goal, so none of its checks is accepted; way forward: the operator approves it with `lym board approve-goal` %s",
++				project.Slug, operatorShell)
++		}
++		goal, err := ParseGoal(project.Body)
++		if err != nil {
++			return err
++		}
++		named, held := goal.Check(check)
++		if !held {
++			return fmt.Errorf("the goal of project %q has no check %q; way forward: name an id `lym board goal %s` lists", project.Slug, check, project.Slug)
++		}
++		if named.Must {
++			return fmt.Errorf("check %s of project %q is a must, and only a should is accepted as good enough; "+
++				"way forward: meet the check, or ask the operator to change it", check, project.Slug)
++		}
++		project.GoalAccepted = append(
++			slices.DeleteFunc(project.GoalAccepted, func(accepted AcceptedCheck) bool { return accepted.Check == check }),
++			AcceptedCheck{Check: check, Reason: reason, AgreedBy: agreedBy, At: entryTime(b.now())})
++		return nil
++	})
++}
++
++// changeProject runs change over the project selector names in one write that may set its goal facts.
++// It returns the project and the warning of a render that failed after the save.
++func (b *Board) changeProject(selector any, change func(project *Task) error) (Task, string, error) {
++	own := *b
++	own.goalWrite = true
++	result, renderWarning, err := own.boardCriticalSection(func(store *Store) (any, error) {
++		index, found := store.index(selector)
++		if !found {
++			return nil, fmt.Errorf("%w: %v", ErrTaskNotFound, selector)
++		}
++		project := &store.tasks[index]
++		if project.Kind != KindProject {
++			return nil, fmt.Errorf("entry %q is a %s, and only a project has a goal; way forward: name the project", project.Slug, project.Kind)
++		}
++		if err := change(project); err != nil {
++			return nil, err
++		}
++		return *project, nil
++	}, nil)
++	if err != nil {
++		return Task{}, "", err
++	}
++	return result.(Task), renderWarning, nil
++}
++
++// keepGoalFacts gives each project of after the approval, the starts and the accepted checks it had in loaded.
++// An accepted check the write changed or took out of the goal is accepted no longer.
++func keepGoalFacts(loaded, after []Task) {
++	before := tasksBySlug(loaded)
++	for i := range after {
++		prior, existed := before[after[i].Slug]
++		if !existed || after[i].Kind != KindProject || prior.Kind != KindProject {
++			continue
++		}
++		after[i].GoalApproved = prior.GoalApproved
++		after[i].GoalRuns = slices.Clone(prior.GoalRuns)
++		after[i].GoalAccepted = slices.Clone(prior.GoalAccepted)
++		if prior.Body == after[i].Body {
++			continue
++		}
++		after[i].GoalAccepted = dropStaleAcceptances(after[i].GoalAccepted, after[i].Body, func(AcceptedCheck) string { return prior.Body })
++	}
++}
++
++// dropStaleAcceptances returns a copy of accepted without the stale acceptances.
++// A stale one names a check that the goal of body no longer holds as the body it was made against states it.
++// madeAgainst returns that body for an acceptance.
++// An acceptance is kept when either body states no goal.
++func dropStaleAcceptances(accepted []AcceptedCheck, body string, madeAgainst func(AcceptedCheck) string) []AcceptedCheck {
++	return slices.DeleteFunc(slices.Clone(accepted), func(one AcceptedCheck) bool {
++		was, wasErr := ParseGoal(madeAgainst(one))
++		now, nowErr := ParseGoal(body)
++		if wasErr != nil || nowErr != nil {
++			return false
++		}
++		old, _ := was.Check(one.Check)
++		current, held := now.Check(one.Check)
++		return !held || current != old
++	})
++}
++
++// checkReplayedApproval refuses an approval that stands over a goal or a budget other than those it was given over.
++// incoming is the merge onto origin of the change from before to commit.
++// An approval that neither origin nor commit changed against before passes.
++func checkReplayedApproval(before, origin, commit, incoming Task) error {
++	if incoming.GoalApproved.IsZero() {
++		return nil
++	}
++	var approving Task
++	switch {
++	case incoming.GoalApproved.Equal(origin.GoalApproved) && !origin.GoalApproved.Equal(before.GoalApproved):
++		approving = origin
++	case !commit.GoalApproved.Equal(before.GoalApproved):
++		approving = commit
++	default:
++		return nil
++	}
++	if reflect.DeepEqual(approving.Budget, incoming.Budget) {
++		approved, approvedErr := ParseGoal(approving.Body)
++		merged, mergedErr := ParseGoal(incoming.Body)
++		if approvedErr == nil && mergedErr == nil && reflect.DeepEqual(approved, merged) {
++			return nil
++		}
++	}
++	return fmt.Errorf("the goal or the budget of project %q is not the one its approval was given over; "+
++		"way forward: the operator reads it with `lym board goal %s` and approves it with `lym board approve-goal` %s, withdrawing a standing approval first",
++		incoming.Slug, incoming.Slug, operatorShell)
++}
++
++// checkGoalChanges refuses every session but the operator's a change to an approved goal, its checks or its budget.
++// The operator's session has no strand name.
++// The rest of the project's body takes every session's edit.
++// It refuses the operator too a write that leaves the project with no goal in the fixed form, or with no budget.
++// The approval of a done project guards its goal as well, since the project may be reopened.
++func checkGoalChanges(strandName string, loaded, after []Task) error {
++	afterBySlug := tasksBySlug(after)
++	for _, before := range loaded {
++		if before.GoalApproved.IsZero() {
++			continue
++		}
++		now, kept := afterBySlug[before.Slug]
++		if !kept || now.Kind != KindProject {
++			if strandName == "" || isDone(before) {
++				continue
++			}
++			return goalChangeRefusal(strandName, before.Slug)
++		}
++		sameBudget := reflect.DeepEqual(before.Budget, now.Budget)
++		if before.Body == now.Body && sameBudget {
++			continue
++		}
++		goal, err := ParseGoal(now.Body)
++		if err != nil {
++			return fmt.Errorf("project %q has an approved goal, which its body must go on stating: %w", before.Slug, err)
++		}
++		if now.Budget == nil {
++			return fmt.Errorf("project %q has an approved goal, which keeps a budget; way forward: leave %s as it stands, or give it new limits", before.Slug, budgetKey)
++		}
++		if strandName == "" {
++			continue
++		}
++		approved, err := ParseGoal(before.Body)
++		if err != nil || !sameBudget || !reflect.DeepEqual(approved, goal) {
++			return goalChangeRefusal(strandName, before.Slug)
++		}
++	}
++	return nil
++}
++
++// goalChangeRefusal is the refusal of the session strandName's change to the approved goal of the project slug.
++func goalChangeRefusal(strandName, slug string) error {
++	return fmt.Errorf("the session %s cannot change the approved goal of project %q, its checks or its budget, or remove the project, since only the operator does; "+
++		"way forward: leave what stands under %q and %q and the %s field as they are, and ask the operator to make the change %s",
++		strandName, slug, GoalHeading, ChecksHeading, budgetKey, operatorShell)
++}
+diff --git a/internal/boardengine/goalbudget.go b/internal/boardengine/goalbudget.go
+new file mode 100644
+index 000000000..ffb497fa5
+--- /dev/null
++++ b/internal/boardengine/goalbudget.go
+@@ -0,0 +1,206 @@
++// goalbudget.go holds the budget of a project's approved goal: its limits and what is used of them.
++// It also answers which entries the approval covers, and refuses a run start once a limit is reached.
++
++package boardengine
++
++import (
++	"cmp"
++	"encoding/json"
++	"fmt"
++	"slices"
++	"strings"
++	"time"
++)
++
++// GoalBudget is the limits a project's goal is worked under, each above zero.
++type GoalBudget struct {
++	// Hours counts from the approval of the goal.
++	Hours int `json:"hours"`
++	// Runs is the number of run starts, evaluations included.
++	Runs int `json:"runs"`
++	// Evaluations is the number of starts of tasks marked as evaluations.
++	Evaluations int `json:"evaluations"`
++}
++
++// GoalRun is one start of a task's run under an approved goal.
++type GoalRun struct {
++	// Slug is the task's slug at the start.
++	Slug string    `json:"slug"`
++	At   time.Time `json:"at"`
++	// Evaluation marks the start of an evaluation of the goal.
++	Evaluation bool `json:"evaluation,omitempty"`
++}
++
++// GoalUse is what is used of a budget since the approval, in whole hours.
++type GoalUse struct {
++	Hours       int `json:"hours"`
++	Runs        int `json:"runs"`
++	Evaluations int `json:"evaluations"`
++}
++
++// ReachedLimit is one limit of a budget that is used up.
++type ReachedLimit struct {
++	// Name is the limit's key in the budget.
++	Name        string
++	Used, Limit int
++}
++
++// ReachedText renders reached as text, such as `runs 30 of 30, evaluations 5 of 5`, empty for none.
++func ReachedText(reached []ReachedLimit) string {
++	parts := make([]string, len(reached))
++	for i, limit := range reached {
++		parts[i] = fmt.Sprintf("%s %d of %d", limit.Name, limit.Used, limit.Limit)
++	}
++	return strings.Join(parts, ", ")
++}
++
++// GoalStands reports whether the entry is a project whose goal is approved and that is not done.
++func (t Task) GoalStands() bool {
++	return t.Kind == KindProject && !t.GoalApproved.IsZero() && !isDone(t)
++}
++
++// GoalUseAt returns what project, whose goal is approved, has used of its budget at now.
++func GoalUseAt(project Task, now time.Time) GoalUse {
++	use := GoalUse{Hours: int(max(now.Sub(project.GoalApproved), 0) / time.Hour)}
++	for _, run := range project.GoalRuns {
++		// A merge of two machines' boards can bring back a start from before the approval.
++		if run.At.Before(project.GoalApproved) {
++			continue
++		}
++		use.Runs++
++		if run.Evaluation {
++			use.Evaluations++
++		}
++	}
++	return use
++}
++
++// ReachedLimits returns the limits of its budget project has reached at now, none while its goal is not approved.
++func ReachedLimits(project Task, now time.Time) []ReachedLimit {
++	if !project.GoalStands() {
++		return nil
++	}
++	return UsedUpLimits(project, now)
++}
++
++// UsedUpLimits returns the limits of its budget that project, whose goal is approved, has used up at now, done or not.
++func UsedUpLimits(project Task, now time.Time) []ReachedLimit {
++	budget := GoalBudget{}
++	if project.Budget != nil {
++		budget = *project.Budget
++	}
++	use := GoalUseAt(project, now)
++	limits := []ReachedLimit{
++		{"hours", use.Hours, budget.Hours}, {"runs", use.Runs, budget.Runs}, {"evaluations", use.Evaluations, budget.Evaluations},
++	}
++	return slices.DeleteFunc(limits, func(limit ReachedLimit) bool { return limit.Used < limit.Limit })
++}
++
++// Goals answers which approved goal each entry of one board reading stands under.
++type Goals struct {
++	bySlug map[string]Task
++}
++
++// NewGoals returns the goals of tasks, read as they stand.
++func NewGoals(tasks []Task) Goals {
++	return Goals{bySlug: tasksBySlug(tasks)}
++}
++
++// Of returns the nearest project above the entry slug whose approved goal stands, and reports whether there is one.
++func (g Goals) Of(slug string) (Task, bool) {
++	for _, project := range g.approvedAbove(slug) {
++		if project.GoalStands() {
++			return project, true
++		}
++	}
++	return Task{}, false
++}
++
++// approvedAbove returns the projects above the entry slug whose goal is approved, done or not, nearest first.
++func (g Goals) approvedAbove(slug string) []Task {
++	var approved []Task
++	visited := map[string]bool{}
++	for current := g.bySlug[slug]; current.Project != "" && !visited[current.Project]; {
++		visited[current.Project] = true
++		current = g.bySlug[current.Project]
++		if !current.GoalApproved.IsZero() {
++			approved = append(approved, current)
++		}
++	}
++	return approved
++}
++
++// Approved reports whether the entry slug stands in a project whose approved goal stands.
++func (g Goals) Approved(slug string) bool {
++	_, held := g.Of(slug)
++	return held
++}
++
++// StartRefusal returns the refusal of a start of task's run at now, nil when no budget holds it back.
++// The budget of every project above the task whose goal is approved applies, done or not,
++// and the refusal is that of the nearest one that has reached a limit.
++// A front task is never refused, since a running task may need it to land, and neither is a task whose run has started.
++func (g Goals) StartRefusal(task Task, now time.Time) *BudgetReachedError {
++	if task.Kind != KindTask || task.Front || IsRunStatus(task.Status) {
++		return nil
++	}
++	for _, project := range g.approvedAbove(task.Slug) {
++		if reached := UsedUpLimits(project, now); len(reached) > 0 {
++			return &BudgetReachedError{Slug: task.Slug, Project: project.Slug, Reached: reached}
++		}
++	}
++	return nil
++}
++
++// BudgetReachedError is the refusal of a run start under a goal whose budget has reached a limit.
++type BudgetReachedError struct {
++	// Slug is the task whose run was to start.
++	Slug string
++	// Project is the project whose budget it is.
++	Project string
++	Reached []ReachedLimit
++}
++
++// Error names the task, the project and each limit reached, and what to do next.
++func (e *BudgetReachedError) Error() string {
++	return fmt.Sprintf("the run of %q does not start, since the budget of project %q has reached its limit: %s; %s",
++		e.Slug, e.Project, ReachedText(e.Reached), RaiseBudgetWayForward(e.Project))
++}
++
++// RaiseBudgetWayForward returns the way forward once the budget of the project slug has reached a limit.
++func RaiseBudgetWayForward(slug string) string {
++	payload, _ := json.Marshal(map[string]string{"slug": slug})
++	return fmt.Sprintf("way forward: let the running tasks land and report to the operator, who alone raises the limit: "+
++		"`lym board upsert '%s,\"%s\":{\"hours\":<n>,\"runs\":<n>,\"evaluations\":<n>}}'` in a shell outside any lym session",
++		strings.TrimSuffix(string(payload), "}"), budgetKey)
++}
++
++// countGoalRun records the start of task's run on each project above it whose goal is approved, done or not.
++// It returns a *BudgetReachedError, with nothing recorded, when one of those budgets has reached a limit.
++// It counts no front task, no entry whose run has started already and no entry under no approved goal.
++func (s *Store) countGoalRun(task Task, now time.Time) error {
++	if task.Kind != KindTask || task.Front || IsRunStatus(task.Status) {
++		return nil
++	}
++	goals := NewGoals(s.tasks)
++	if refusal := goals.StartRefusal(task, now); refusal != nil {
++		return refusal
++	}
++	for _, project := range goals.approvedAbove(task.Slug) {
++		index, _ := s.index(project.Slug)
++		s.tasks[index].GoalRuns = append(s.tasks[index].GoalRuns, GoalRun{Slug: task.Slug, At: entryTime(now), Evaluation: task.Evaluation})
++	}
++	return nil
++}
++
++// joinGoalRuns returns the starts of both a and b, each once, oldest first.
++func joinGoalRuns(a, b []GoalRun) []GoalRun {
++	joined := slices.Clone(a)
++	for _, run := range b {
++		if !slices.ContainsFunc(a, func(held GoalRun) bool { return held.Slug == run.Slug && held.At.Equal(run.At) }) {
++			joined = append(joined, run)
++		}
++	}
++	slices.SortStableFunc(joined, func(x, y GoalRun) int { return cmp.Or(x.At.Compare(y.At), strings.Compare(x.Slug, y.Slug)) })
++	return joined
++}
+diff --git a/internal/boardengine/releaseplan.go b/internal/boardengine/releaseplan.go
+index 0eb18af09..e91a75bdc 100644
+--- a/internal/boardengine/releaseplan.go
++++ b/internal/boardengine/releaseplan.go
+@@ -47,6 +47,7 @@ type ReleasePlan struct {
+ // level gives the autonomy reading of an entry's slug.
+ // A task qualifies when the reading of its slug gives the orch a draft release.
+ // A draft task labelled feature also needs the feature-note row to give the orch that release.
++// The row does so for a task under an approved goal.
+ // A draft task under a park, or one the raddle store lists as filed, is not offered.
+ // A raddle filing releases its own tasks, and the board releases one it holds draft under a park once that park lifts.
+ func PlanReleases(board *Board, config Config, beam string, level func(slug string) stopclass.Reading) (ReleasePlan, error) {
+@@ -66,8 +67,10 @@ func PlanReleases(board *Board, config Config, beam string, level func(slug stri
+ 	for _, task := range tasks {
+ 		bySlug[task.Slug] = task
+ 	}
++	goals := NewGoals(tasks)
+ 	offered := func(slug string) bool {
+ 		reading := level(slug)
++		reading.GoalApproved = goals.Approved(slug)
+ 		entry := bySlug[slug]
+ 		// A project's label names no release of its own: its draft feature members hold it.
+ 		if entry.Kind == KindTask && slices.Contains(entry.Labels, LabelFeature) &&
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index c02af2ef4..dcb1f0e38 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -6,11 +6,8 @@ package boardengine
+ import (
+ 	"bytes"
+ 	"encoding/json"
+-	"errors"
+ 	"fmt"
+-	"io/fs"
+ 	"maps"
+-	"os"
+ 	"path/filepath"
+ 	"reflect"
+ 	"slices"
+@@ -20,7 +17,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/entrymerge"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -213,6 +209,13 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: ReviewPullRequestKey, Get: func(t Task) any { return t.ReviewPullRequest }, Set: func(dst *Task, src Task) { dst.ReviewPullRequest = src.ReviewPullRequest }},
+ 		{Name: "ahead_of", Get: func(t Task) any { return orEmpty(t.AheadOf) }, Set: func(dst *Task, src Task) { dst.AheadOf = slices.Clone(src.AheadOf) }},
+ 		{Name: "beam", Get: func(t Task) any { return t.Beam }, Set: func(dst *Task, src Task) { dst.Beam = src.Beam }},
++		{Name: budgetKey, Get: func(t Task) any { return t.Budget }, Set: func(dst *Task, src Task) { dst.Budget = cloneBudget(src.Budget) }},
++		{Name: goalApprovedKey, Get: func(t Task) any { return t.GoalApproved }, Set: func(dst *Task, src Task) { dst.GoalApproved = src.GoalApproved }},
++		// Two machines may each count a start, and a start left out would let the project pass its budget.
++		{Name: goalRunsKey, Get: func(t Task) any { return orEmpty(t.GoalRuns) }, Set: func(dst *Task, src Task) { dst.GoalRuns = slices.Clone(src.GoalRuns) },
++			Join: func(dst *Task, src Task) { dst.GoalRuns = joinGoalRuns(dst.GoalRuns, src.GoalRuns) }},
++		{Name: goalAcceptedKey, Get: func(t Task) any { return orEmpty(t.GoalAccepted) }, Set: func(dst *Task, src Task) { dst.GoalAccepted = slices.Clone(src.GoalAccepted) }},
++		{Name: evaluationKey, Get: func(t Task) any { return t.Evaluation }, Set: func(dst *Task, src Task) { dst.Evaluation = src.Evaluation }},
+ 		{Name: "front", Get: func(t Task) any { return t.Front }, Set: func(dst *Task, src Task) { dst.Front = src.Front }},
+ 		{Name: onLandKey, Get: func(t Task) any { return t.OnLand }, Set: func(dst *Task, src Task) { dst.OnLand = src.OnLand }},
+ 		{Name: "discussed", Get: func(t Task) any { return t.Discussed }, Set: func(dst *Task, src Task) { dst.Discussed = src.Discussed }},
+@@ -860,9 +863,18 @@ func (r *replayRun) changeEntry(before, commit Task) (string, error) {
+ 	if dep, refused := r.refusedDependency(incoming); refused {
+ 		return label, fmt.Errorf("names %q in depends_on or holds, whose own change was refused", dep)
+ 	}
++	incoming.GoalAccepted = dropStaleAcceptances(incoming.GoalAccepted, incoming.Body, func(accepted AcceptedCheck) string {
++		if slices.Contains(origin.GoalAccepted, accepted) {
++			return origin.Body
++		}
++		return commit.Body
++	})
+ 	if err := normalizeTask(&incoming); err != nil {
+ 		return label, err
+ 	}
++	if err := checkReplayedApproval(before, origin, commit, incoming); err != nil {
++		return label, err
++	}
+ 	if err := r.store.validateWrite(r.store.tasks, incoming); err != nil {
+ 		return label, err
+ 	}
+@@ -938,51 +950,3 @@ func dropReferences(tasks []Task, slugs []string) {
+ 		tasks[i].Order = slices.DeleteFunc(tasks[i].Order, removed)
+ 	}
+ }
+-
+-// applyDesignFile writes the commit's side of one design file, decision record or raddle store file into boardDir.
+-// It writes when origin's file still matches the merge base or the commit's parent, and it reports whether it wrote.
+-// label names the kind of file: "design file", "decision record" or "raddle store file".
+-// A design file or decision record must be a plain file name, and a store file a path directly in a store directory.
+-// A path of any other shape is refused.
+-// A file origin changed too stays as origin holds it and is reported lost.
+-func (r *replayRun) applyDesignFile(boardDir, label string, file fabriclayout.ReplayFile) (bool, error) {
+-	_, inStore := raddleStorePath(file.Path)
+-	if file.Path == "" || (!inStore && file.Path != filepath.Base(file.Path)) {
+-		r.refuse(file.Path, label, fmt.Errorf("%s name %q is not a plain file name", label, file.Path))
+-		return false, nil
+-	}
+-	path := filepath.Join(boardDir, file.Path)
+-	current, err := os.ReadFile(path)
+-	if errors.Is(err, fs.ErrNotExist) {
+-		current, err = nil, nil
+-	}
+-	if err != nil {
+-		return false, fmt.Errorf("read %s: %w", label, err)
+-	}
+-	if sameFile(current, file.After) {
+-		return false, nil
+-	}
+-	if !sameFile(current, file.Base) && !sameFile(current, file.Before) {
+-		r.lost(file.Path, label, "origin changed the file too", "")
+-		return false, nil
+-	}
+-	if file.After == nil {
+-		if err := os.Remove(path); err != nil {
+-			return false, fmt.Errorf("remove %s: %w", label, err)
+-		}
+-		if inStore {
+-			// The directory's removal fails while it still holds a file, and that file stays.
+-			_ = os.Remove(filepath.Dir(path))
+-		}
+-		return true, nil
+-	}
+-	if err := fsx.AtomicWrite(boardDir, file.Path, string(file.After)); err != nil {
+-		return false, fmt.Errorf("write %s: %w", label, err)
+-	}
+-	return true, nil
+-}
+-
+-// sameFile reports whether two file contents are equal, an absent file (nil) differing from an empty one.
+-func sameFile(a, b []byte) bool {
+-	return (a == nil) == (b == nil) && bytes.Equal(a, b)
+-}
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index 3e59ab6d9..14825ce7e 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -142,6 +143,15 @@ func withBeamColor(color string) func(*Task) {
+ 	return func(task *Task) { task.BeamColor = color }
+ }
+ 
++// withGoalRuns gives the entry one counted start of each slug, all at one time.
++func withGoalRuns(slugs ...string) func(*Task) {
++	return func(task *Task) {
++		for _, slug := range slugs {
++			task.GoalRuns = append(task.GoalRuns, GoalRun{Slug: slug, At: time.Date(2026, 10, 1, 8, 0, 0, 0, time.UTC)})
++		}
++	}
++}
++
+ // withParked gives the entry reason as the reason it is parked.
+ func withParked(reason string) func(*Task) {
+ 	return func(task *Task) { task.Parked = reason }
+@@ -162,6 +172,24 @@ func withReleased(released time.Time) func(*Task) {
+ 	return func(task *Task) { task.Released = released }
+ }
+ 
++// replayGoal is a project body that states a goal with a must and a should.
++const replayGoal = "## Goal\n\nWin.\n\n## Checks\n\n" +
++	"- M1 must\n  - run: make check\n  - expect: exit code 0\n" +
++	"- S1 should\n  - run: make bench\n  - expect: 60 frames\n"
++
++// withGoal gives the entry body as its body and a budget for its goal.
++func withGoal(body string) func(*Task) {
++	return func(task *Task) { task.Body, task.Budget = body, &GoalBudget{Hours: 10, Runs: 2, Evaluations: 1} }
++}
++
++// asApproved marks the goal of the entry approved.
++func asApproved(task *Task) { task.GoalApproved = time.Date(2026, 10, 1, 8, 0, 0, 0, time.UTC) }
++
++// withAcceptedShould gives the entry an accepted S1.
++func withAcceptedShould(task *Task) {
++	task.GoalAccepted = []AcceptedCheck{{Check: "S1", Reason: "close", AgreedBy: "judge", At: time.Date(2026, 10, 1, 9, 0, 0, 0, time.UTC)}}
++}
++
+ // boardJSON encodes tasks as a board.json, numbering the entries by position.
+ func boardJSON(t *testing.T, tasks []Task) []byte {
+ 	t.Helper()
+@@ -304,7 +332,62 @@ func TestFabricReplay(t *testing.T) {
+ 	oneEntry := []Task{replayEntry("a")}
+ 	beamEntry := []Task{replayEntry("a", asProject, asBeam)}
+ 	legacyPullRequest := []Task{replayEntry("a", withUnknownKey("pull_request", `"merge"`))}
++	looserGoal := strings.Replace(replayGoal, "60 frames", "30 frames", 1)
++	unapproved := []Task{replayEntry("a", asProject, withGoal(replayGoal))}
++	approved := []Task{replayEntry("a", asProject, withGoal(replayGoal), asApproved)}
+ 	rows := []replayRow{
++		{
++			name:        "AnApprovalReplayedOntoAChangedCheckIsRefused",
++			base:        unapproved,
++			origin:      []Task{replayEntry("a", asProject, withGoal(looserGoal))},
++			parent:      unapproved,
++			commit:      approved,
++			wantEmpty:   true,
++			wantRefused: map[string]string{"a": "its approval was given over"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if !got["a"].GoalApproved.IsZero() {
++					t.Errorf("goal_approved = %v; want none", got["a"].GoalApproved)
++				}
++			},
++		},
++		{
++			name:        "ABodyChangeReplayedOntoAnApprovalItsParentDidNotHoldIsRefused",
++			base:        unapproved,
++			origin:      approved,
++			parent:      unapproved,
++			commit:      []Task{replayEntry("a", asProject, withGoal(looserGoal))},
++			wantEmpty:   true,
++			wantRefused: map[string]string{"a": "its approval was given over"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if got["a"].Body != replayGoal {
++					t.Errorf("body = %q; want origin's approved one", got["a"].Body)
++				}
++			},
++		},
++		{
++			name:   "AnAcceptanceReplayedOntoAChangedCheckIsDropped",
++			base:   approved,
++			origin: []Task{replayEntry("a", asProject, withGoal(looserGoal), asApproved)},
++			parent: approved,
++			commit: []Task{replayEntry("a", asProject, withGoal(replayGoal), asApproved, withAcceptedShould)},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if len(got["a"].GoalAccepted) != 0 {
++					t.Errorf("goal_accepted = %+v; want none", got["a"].GoalAccepted)
++				}
++			},
++		},
++		{
++			name:   "AnAcceptanceOriginMadeStaysUnderAnUnrelatedChange",
++			base:   approved,
++			origin: []Task{replayEntry("a", asProject, withGoal(looserGoal), asApproved, withAcceptedShould)},
++			parent: approved,
++			commit: []Task{replayEntry("a", asProject, withGoal(replayGoal), asApproved, withTitle("A2"))},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if len(got["a"].GoalAccepted) != 1 || got["a"].Title != "A2" {
++					t.Errorf("goal_accepted, title = %+v, %q; want S1 kept beside A2", got["a"].GoalAccepted, got["a"].Title)
++				}
++			},
++		},
+ 		{
+ 			name:        "ACommitThatSetsOnlyAnAccountLandsOnAMovedOrigin",
+ 			base:        []Task{replayEntry("a", withTitle("A"))},
+@@ -867,6 +950,23 @@ func TestFabricReplay(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name:        "RunStartsTwoMachinesCountedAreAllKept",
++			base:        []Task{replayEntry("a", asProject, withGoalRuns("first"))},
++			origin:      []Task{replayEntry("a", asProject, withGoalRuns("first", "theirs"))},
++			parent:      []Task{replayEntry("a", asProject, withGoalRuns("first"))},
++			commit:      []Task{replayEntry("a", asProject, withGoalRuns("first", "ours"))},
++			wantEntries: map[string]string{"a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				var slugs []string
++				for _, run := range got["a"].GoalRuns {
++					slugs = append(slugs, run.Slug)
++				}
++				if want := []string{"first", "ours", "theirs"}; !slices.Equal(slugs, want) {
++					t.Errorf("goal_runs = %v; want %v", slugs, want)
++				}
++			},
++		},
+ 		{
+ 			name:        "ParkOnlyTheCommitChangedLandsOnOrigin",
+ 			base:        oneEntry,
+diff --git a/internal/boardengine/replayfiles.go b/internal/boardengine/replayfiles.go
+new file mode 100644
+index 000000000..4d803ddfa
+--- /dev/null
++++ b/internal/boardengine/replayfiles.go
+@@ -0,0 +1,64 @@
++// replayfiles.go replays the files a board commit changes beside the entry store:
++// design files, decision records and raddle store files, each taken whole.
++
++package boardengine
++
++import (
++	"bytes"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fsx"
++)
++
++// applyDesignFile writes the commit's side of one design file, decision record or raddle store file into boardDir.
++// It writes when origin's file still matches the merge base or the commit's parent, and it reports whether it wrote.
++// label names the kind of file: "design file", "decision record" or "raddle store file".
++// A design file or decision record must be a plain file name, and a store file a path directly in a store directory.
++// A path of any other shape is refused.
++// A file origin changed too stays as origin holds it and is reported lost.
++func (r *replayRun) applyDesignFile(boardDir, label string, file fabriclayout.ReplayFile) (bool, error) {
++	_, inStore := raddleStorePath(file.Path)
++	if file.Path == "" || (!inStore && file.Path != filepath.Base(file.Path)) {
++		r.refuse(file.Path, label, fmt.Errorf("%s name %q is not a plain file name", label, file.Path))
++		return false, nil
++	}
++	path := filepath.Join(boardDir, file.Path)
++	current, err := os.ReadFile(path)
++	if errors.Is(err, fs.ErrNotExist) {
++		current, err = nil, nil
++	}
++	if err != nil {
++		return false, fmt.Errorf("read %s: %w", label, err)
++	}
++	if sameFile(current, file.After) {
++		return false, nil
++	}
++	if !sameFile(current, file.Base) && !sameFile(current, file.Before) {
++		r.lost(file.Path, label, "origin changed the file too", "")
++		return false, nil
++	}
++	if file.After == nil {
++		if err := os.Remove(path); err != nil {
++			return false, fmt.Errorf("remove %s: %w", label, err)
++		}
++		if inStore {
++			// The directory's removal fails while it still holds a file, and that file stays.
++			_ = os.Remove(filepath.Dir(path))
++		}
++		return true, nil
++	}
++	if err := fsx.AtomicWrite(boardDir, file.Path, string(file.After)); err != nil {
++		return false, fmt.Errorf("write %s: %w", label, err)
++	}
++	return true, nil
++}
++
++// sameFile reports whether two file contents are equal, an absent file (nil) differing from an empty one.
++func sameFile(a, b []byte) bool {
++	return (a == nil) == (b == nil) && bytes.Equal(a, b)
++}
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 5c38d6137..5523a778a 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -282,6 +282,7 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // and a run-held entry takes no change to them.
+ // RunSettings, Profile, Account, Lane, OwnerMachine, Discussed and Touches are never compared.
+ // Nor are RecordBodySHA256, AheadOf, Parked, MotifReason, OperatorRelease and the facts of an action's last run.
++// Nor are Evaluation, Budget and the facts of an approved goal.
+ // A change to any of these fields is no scope change, so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+@@ -350,6 +351,9 @@ func cloneTasks(tasks []Task) []Task {
+ 		task.Order = slices.Clone(task.Order)
+ 		task.AheadOf = slices.Clone(task.AheadOf)
+ 		task.Holds = slices.Clone(task.Holds)
++		task.Budget = cloneBudget(task.Budget)
++		task.GoalRuns = slices.Clone(task.GoalRuns)
++		task.GoalAccepted = slices.Clone(task.GoalAccepted)
+ 		task.RunSettings = cloneSettings(task.RunSettings)
+ 		task.Unknown = maps.Clone(task.Unknown)
+ 		if task.Status != nil {
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 12c0d89d8..2c371e2d6 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -410,16 +410,16 @@ type MergeStatusUpdate struct {
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ // "outsider_text" is output only too: a merge and a recurring filing carry it over from an entry that holds it.
+ // "filed_by" is output only as well: the write that adds a note from one of the hub's own run agents stamps it.
+-// "parked" and "motif_reason" are accepted, and which sessions may change each is limited.
++// "parked", "motif_reason" and "budget" are accepted, and which sessions may change each is limited.
+ // "triage_skip" is accepted from any session: a note's reason the triage with auto on leaves it out, "" clearing it.
+ // "recur" is accepted on a note alone: the period it files a task for, "" clearing it.
+ // "recur_filed" is output only as well: the write that files a recurring note's task stamps it.
+ // "script" and "holds" are accepted on an action alone:
+ // the name of the script it runs, and the tasks that land only once it is done.
+ // "operator_release" is output only as well: the operator's release of an action stamps it.
+-// So are the "action_" keys, which hold the facts of an action's last run.
++// So are the "action_" keys, the facts of an action's last run, and the "goal_" keys, those of a project's approved goal.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey, scriptKey, holdsKey}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey, scriptKey, holdsKey, budgetKey, evaluationKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts.
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 0203d9e4c..27ad21097 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -97,6 +97,21 @@ type Task struct {
+ 	// Lane names the lane a project's tasks start in, LaneFast or empty for the plain release queue;
+ 	// only a project carries it.
+ 	Lane string `json:"lane,omitempty"`
++	// Budget is the limits a project's goal is worked under, nil for none; only a project carries it.
++	// Once the goal is approved, only the operator changes it.
++	Budget *GoalBudget `json:"budget,omitempty"`
++	// GoalApproved is when the operator approved the goal the project's body states, in whole UTC seconds.
++	// It is zero, stored as no key, while no approval stands.
++	// Only ApproveGoal and WithdrawGoal write it, and a payload naming it is refused as an unknown field.
++	GoalApproved time.Time `json:"goal_approved,omitzero"`
++	// GoalRuns are the starts of runs counted since the approval, oldest first.
++	// Only ClaimRunStart adds to it, and a payload naming it is refused as an unknown field.
++	GoalRuns []GoalRun `json:"goal_runs,omitempty"`
++	// GoalAccepted are the shoulds of the goal accepted as good enough, in the order they were accepted.
++	// Only AcceptCheck adds to it, and a payload naming it is refused as an unknown field.
++	GoalAccepted []AcceptedCheck `json:"goal_accepted,omitempty"`
++	// Evaluation marks a task whose run evaluates the approved goal of its project; only a task carries it.
++	Evaluation bool `json:"evaluation,omitempty"`
+ 	// Front marks a task lym filed ahead of its worktree's other starts; only FileFrontTask sets it.
+ 	Front bool `json:"front,omitempty"`
+ 	// OnLand is the key of the action that runs when the front task lands; empty for any other entry.
+@@ -440,6 +455,7 @@ func CheckAccount(value string) error {
+ // The review fields fit the entry and name a review a run could make.
+ // An action names a script and carries none of the fields that belong to the other kinds.
+ // Only an action names a script or holds landings.
++// Only a project carries a budget and the facts of an approved goal, and only a task is an evaluation.
+ func normalizeTask(t *Task) error {
+ 	clearEndedRunFacts(t)
+ 	if t.Kind != KindTask && t.Kind != KindNote && t.Kind != KindProject && t.Kind != KindAction {
+@@ -495,6 +511,9 @@ func normalizeTask(t *Task) error {
+ 	if err := checkReviewFields(*t); err != nil {
+ 		return err
+ 	}
++	if err := normalizeGoalFields(t); err != nil {
++		return err
++	}
+ 	if t.Kind == KindProject {
+ 		return checkProjectFields(*t)
+ 	}
+diff --git a/internal/boardengine/triageguard.go b/internal/boardengine/triageguard.go
+index 170edcea9..42ce7f0c6 100644
+--- a/internal/boardengine/triageguard.go
++++ b/internal/boardengine/triageguard.go
+@@ -114,6 +114,7 @@ func (b *Board) judgeTriageChange(record TriageRecord, loaded, after []Task) err
+ 		removedSlugs = append(removedSlugs, task.Slug)
+ 	}
+ 
++	goals := NewGoals(loaded)
+ 	for _, task := range after {
+ 		prior, existed := before[task.Slug]
+ 		if existed && len(changedFields(prior, task)) == 0 && prior.OutsiderText == task.OutsiderText {
+@@ -126,7 +127,7 @@ func (b *Board) judgeTriageChange(record TriageRecord, loaded, after []Task) err
+ 			return b.triageOutsideRefusal(record, task.Slug)
+ 		}
+ 		if existed && prior.Kind == KindTask && task.Kind == KindTask {
+-			if err := b.judgeTriageRelease(record, prior, task); err != nil {
++			if err := b.judgeTriageRelease(record, prior, task, goals.Approved(task.Slug)); err != nil {
+ 				return err
+ 			}
+ 			continue
+@@ -231,8 +232,9 @@ func (b *Board) judgeTriageCreate(before map[string]Task, prior, task Task, remo
+ 
+ // judgeTriageRelease refuses a change to prior, a task of the listing, unless it is the release write the record opens.
+ // That write changes only a draft task's depends_on, its touches and its status, the status from draft to released.
+-// It never releases a task labelled feature, whose release stays the operator's.
+-func (b *Board) judgeTriageRelease(record TriageRecord, prior, task Task) error {
++// It releases a task labelled feature only when goalApproved, which reports that the task stands under an approved goal:
++// any other such release stays the operator's.
++func (b *Board) judgeTriageRelease(record TriageRecord, prior, task Task, goalApproved bool) error {
+ 	if !record.Releases {
+ 		return fmt.Errorf("the triage strand %s cannot change the task %q, since the tasks of its line stay drafts; "+
+ 			"way forward: leave the task as it stands, for the orch to set its depends_on and release it", b.strandName, task.Slug)
+@@ -251,8 +253,8 @@ func (b *Board) judgeTriageRelease(record TriageRecord, prior, task Task) error
+ 					"way forward: release a draft task with a null status, and leave any other status as it stands",
+ 					b.strandName, task.Slug, statusText(prior.Status), statusText(task.Status))
+ 			}
+-			if slices.Contains(task.Labels, LabelFeature) {
+-				return fmt.Errorf("the triage strand %s cannot release %q, which carries the %s label, since the operator releases such a task; "+
++			if slices.Contains(task.Labels, LabelFeature) && !goalApproved {
++				return fmt.Errorf("the triage strand %s cannot release %q, which carries the %s label and stands under no approved goal, since the operator releases such a task; "+
+ 					"way forward: leave it a draft", b.strandName, task.Slug, LabelFeature)
+ 			}
+ 		default:
+diff --git a/internal/boardengine/triageguard_test.go b/internal/boardengine/triageguard_test.go
+index 6edfa1c4c..347425b68 100644
+--- a/internal/boardengine/triageguard_test.go
++++ b/internal/boardengine/triageguard_test.go
+@@ -51,6 +51,9 @@ func newTriageBoard(t *testing.T, record *boardengine.TriageRecord) (boardengine
+ 		note("note-dependent", map[string]any{"depends_on": []string{"unlisted"}}),
+ 		{"slug": "made", "title": "Made", "kind": "task", "labels": []string{"bug"}},
+ 		{"slug": "made-feature", "title": "Made feature", "kind": "task", "labels": []string{"feature"}},
++		{"slug": "wanted", "title": "Wanted", "kind": "project", "labels": []string{"bug"}, "body": goalBody,
++			"budget": map[string]any{"hours": 1, "runs": 1, "evaluations": 1}},
++		{"slug": "wanted-feature", "title": "Wanted feature", "kind": "task", "labels": []string{"feature"}, "project": "wanted"},
+ 		{"slug": "proj-task", "title": "Proj task", "kind": "task", "labels": []string{"bug"}, "project": "proj"},
+ 		{"slug": "proj", "order": []string{"folded"}},
+ 	} {
+@@ -58,6 +61,9 @@ func newTriageBoard(t *testing.T, record *boardengine.TriageRecord) (boardengine
+ 			t.Fatalf("seed %v: %v", seed["slug"], err)
+ 		}
+ 	}
++	if _, _, err := seeder.ApproveGoal("wanted"); err != nil {
++		t.Fatalf("approve the goal of wanted: %v", err)
++	}
+ 
+ 	config.StrandName = triageStrand
+ 	config.TriageListing = func() (boardengine.TriageRecord, bool, error) {
+@@ -75,7 +81,7 @@ func TestTriageStrandGuard(t *testing.T) {
+ 
+ 	listed := &boardengine.TriageRecord{Strand: triageStrand,
+ 		Listing: []string{"plain", "kept", "urgent", "folded", "member", "outsider", "parked-note", "skipped", "dependent", "note-dependent",
+-			"made", "made-feature", "vanished", "doc-note"}}
++			"made", "made-feature", "wanted-feature", "vanished", "doc-note"}}
+ 	releasing := &boardengine.TriageRecord{Strand: triageStrand, Listing: listed.Listing, Releases: true}
+ 	darn := func(slug string, extra map[string]any) map[string]any {
+ 		fields := map[string]any{"slug": slug, "kind": "task", "recipe": "darn", "profile": "light"}
+@@ -178,6 +184,13 @@ func TestTriageStrandGuard(t *testing.T) {
+ 					t.Errorf("made = status %v, depends_on %v; want released and waiting on [waiting]", task.Status, task.DependsOn)
+ 				}
+ 			}},
++		{name: "ReleaseOfAFeatureTaskUnderAnApprovedGoal", record: releasing,
++			act: func(b *boardengine.Board) error { return b.SetStatus("wanted-feature", nil) },
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				if task := entries["wanted-feature"]; task.Status != nil {
++					t.Errorf("wanted-feature status = %q; want it released", *task.Status)
++				}
++			}},
+ 
+ 		{name: "UnlistedNote", act: upsert(map[string]any{"slug": "unlisted", "body": "edited"}), wayForward: "lym board merge"},
+ 		{name: "BareRemove", act: func(b *boardengine.Board) error { return b.RemoveTask("plain") }, wayForward: "with no task made in the same write"},
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 4492b627b..3b88bebde 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -105,7 +105,7 @@
+ //   - A task waits on the board as `draft` until released, and dobby starts it from an empty status.
+ //     A task starts only when its dependencies are done or it starts ahead of them, its parent is this dobby's worktree,
+ //     no other machine owns it, no refusal awaits every start of its slug, no pause covers the hub or the slug,
+-//     and no park holds it: neither its own nor that of a project it belongs to.
++//     and neither a park, its own or a project's, nor a reached budget of an approved goal above it holds it.
+ //     Starts stop while `beam.max_runs` runs the dobby drives are in flight; `beam.max_runs: 0` starts nothing.
+ //   - Starts also stop while the runs in flight on this machine across the hub fill `beam.hub_max_runs`,
+ //     whose value only the prime's config stack decides; `beam.hub_max_runs: 0` starts nothing in any worktree.
+@@ -873,9 +873,9 @@
+ //     and whose `beam.triage_cadence` is not `off`.
+ //     Where the settlement table's note-to-task row, under the note's cell overrides, gives the autonomy module the note,
+ //     these rules change.
+-//     The type labels also include bug and enhancement.
++//     The type labels also include bug and enhancement, and feature under an approved goal.
+ //     A note whose `triage_skip` holds a reason is not covered,
+-//     nor is a feature note while the feature-note row answers operator at the note's level,
++//     nor is a feature note while the feature-note row answers operator for it, as it does under no approved goal,
+ //     nor a research note while the research-note row, under the note's cell overrides, answers orch,
+ //     nor a note titled `Decision for <slug>:`.
+ //   - State.Triage keeps the seen and held sets, the first triage's stamp, and every tick's start, end, level,
+@@ -941,7 +941,7 @@
+ //     That line and a hand-on go to the autonomy module while it runs, and to the orch through Triage.Post while it does not.
+ //   - Where the release-draft row gives the release for the listing, as a line to the orch would ask it,
+ //     the prompt opens the release write and words each note's waits, and the triage record opens that write to the board.
+-//     The agent then sets each task's depends_on and releases it, bar a feature task.
++//     The agent then sets each task's depends_on and releases it, bar a feature task under no approved goal.
+ //     Its settle names the tasks the board reads as released and asks the orch nothing;
+ //     a hand-on asks the orch to release the agent's tasks still drafts.
+ //   - An escalate, a report that does not read and the deadline owe the orch the line, which the triage record keeps.
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+index e339a3103..ddef61653 100644
+--- a/internal/dobbyengine/intake_test.go
++++ b/internal/dobbyengine/intake_test.go
+@@ -587,6 +587,8 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		enhancement.Labels = []string{"enhancement"}
+ 		feature := immediate(bugNoteAt("feature-note", "B3", filed))
+ 		feature.Labels = []string{"feature"}
++		goalFeature := feature
++		goalFeature.Slug, goalFeature.Handle, goalFeature.GoalApproved = "wanted-note", "B8", true
+ 		orchStudy := immediate(bugNoteAt("orch-study", "B4", filed))
+ 		orchStudy.Labels = []string{"research"}
+ 		orchStudy.Triage.Types = []string{"research"}
+@@ -599,14 +601,14 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		decision.Title = "Decision for x: keep it narrow"
+ 		titled := immediate(bugNoteAt("titled-note", "B7", filed))
+ 		titled.Title = "Fix for x: keep it narrow"
+-		h.notes = []NoteView{skipped, enhancement, feature, orchStudy, operatorStudy, decision, titled}
++		h.notes = []NoteView{skipped, enhancement, feature, goalFeature, orchStudy, operatorStudy, decision, titled}
+ 
+ 		h.tick(minute(1), false)
+ 
+ 		lines := h.postsWith(triageLinePrefix)
+ 		if len(lines) != 1 || lists(lines[0], "skipped") || !lists(lines[0], "enhancement-note") || lists(lines[0], "feature-note") ||
+-			lists(lines[0], "orch-study") || !lists(lines[0], "operator-study") || lists(lines[0], "decision-note") || !lists(lines[0], "titled-note") {
+-			t.Errorf("triage lines = %+v; want one listing enhancement-note, operator-study and titled-note, "+
++			!lists(lines[0], "wanted-note") || lists(lines[0], "orch-study") || !lists(lines[0], "operator-study") || lists(lines[0], "decision-note") || !lists(lines[0], "titled-note") {
++			t.Errorf("triage lines = %+v; want one listing enhancement-note, wanted-note, operator-study and titled-note, "+
+ 				"and none of skipped, feature-note, orch-study and decision-note", lines)
+ 		}
+ 	})
+diff --git a/internal/dobbyengine/reachedbudget.go b/internal/dobbyengine/reachedbudget.go
+new file mode 100644
+index 000000000..3d3b49f1e
+--- /dev/null
++++ b/internal/dobbyengine/reachedbudget.go
+@@ -0,0 +1,150 @@
++// reachedbudget.go tells the orch and the operator which limit a project's budget has reached.
++// The orch gets a notice, and the operator a user note that is closed once the limit holds no more.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"maps"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++)
++
++// BudgetTold is who was told that a project's budget has reached its limits.
++// It is kept so a restarted dobby tells no one twice.
++type BudgetTold struct {
++	// Limits names the reached limits with their values, such as `hours 24, runs 30`.
++	Limits string `json:"limits"`
++	// Orch and Operator report who was told.
++	Orch     bool `json:"orch,omitempty"`
++	Operator bool `json:"operator,omitempty"`
++	// Note is the slug of the operator's user note, empty before one is filed.
++	Note string `json:"note,omitempty"`
++}
++
++// tellReachedBudgets tells the orch and the operator of each budget that has reached a limit.
++// It covers the projects whose member tasks this dobby starts.
++// Each is told once, and again when other limits are reached.
++// Once a project's budget holds nothing back, its note is closed and the project forgotten.
++// What fails is tried again on the next tick, and logged once per episode.
++func (d *daemon) tellReachedBudgets(ctx context.Context, now time.Time, tasks []TaskView) {
++	const readKey = "budget|state"
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		d.waitFailures.Fail(readKey, "dobbyengine: the state record is unreadable, so no reached budget is told", "worktree", d.geom.WorktreeName, "error", err)
++		return
++	}
++	d.waitFailures.Recover(readKey, "dobbyengine: the state record reads again for the reached budgets", "worktree", d.geom.WorktreeName)
++
++	reached := map[string]bool{}
++	for _, project := range tasks {
++		if project.Kind != boardengine.KindProject || len(project.BudgetReached) == 0 || project.GoalBeam != d.geom.Slug {
++			continue
++		}
++		reached[project.Slug] = true
++		d.settleBudget(project.Slug, d.tellReachedBudget(ctx, now, project, current.BudgetTold[project.Slug]))
++	}
++	for _, slug := range slices.Sorted(maps.Keys(current.BudgetTold)) {
++		if reached[slug] {
++			continue
++		}
++		err := d.closeBudgetNote(ctx, current.BudgetTold[slug])
++		if err == nil {
++			err = d.keepBudgetTold(slug, nil)
++		}
++		d.settleBudget(slug, err)
++	}
++}
++
++// tellReachedBudget tells what told, the memory of project, still lacks of the limits project has reached.
++func (d *daemon) tellReachedBudget(ctx context.Context, now time.Time, project TaskView, told BudgetTold) error {
++	if limits := limitNames(project.BudgetReached); told.Limits != limits {
++		if err := d.closeBudgetNote(ctx, told); err != nil {
++			return err
++		}
++		told = BudgetTold{Limits: limits, Operator: d.deps.WaitReminders.FileNote == nil}
++	}
++	if told.Orch && told.Operator {
++		return nil
++	}
++	what := fmt.Sprintf("the budget of project %s has reached its limit: %s; its running tasks land, and no new one starts",
++		project.Slug, boardengine.ReachedText(project.BudgetReached))
++	var orchErr, operatorErr error
++	if !told.Orch {
++		orchErr = d.deps.Notice(ctx, fmt.Sprintf("%s; %s", what, boardengine.RaiseBudgetWayForward(project.Slug)))
++		told.Orch = orchErr == nil
++	}
++	if !told.Operator {
++		if told.Note == "" {
++			told.Note = OperatorStepNote(project.Slug, fmt.Sprintf("budget-%d", now.Unix()))
++			// The slug is recorded before the note is filed, so a crash between the two leaves a note that is closed.
++			if err := d.keepBudgetTold(project.Slug, &told); err != nil {
++				return errors.Join(orchErr, err)
++			}
++		}
++		operatorErr = d.deps.WaitReminders.FileNote(ctx, budgetNote(project, told.Note, what))
++		told.Operator = operatorErr == nil
++	}
++	return errors.Join(orchErr, operatorErr, d.keepBudgetTold(project.Slug, &told))
++}
++
++// budgetNote renders the user note slug that tells the operator what project's budget has reached.
++func budgetNote(project TaskView, slug, what string) UserNote {
++	return UserNote{
++		Slug:  slug,
++		Title: fmt.Sprintf("Budget reached for %s: %s", project.Slug, limitNames(project.BudgetReached)),
++		Body: fmt.Sprintf("%s.\n\n"+
++			"To let the work go on, raise the limit with `lym board upsert` in a shell outside any lym session.\n"+
++			"`lym board policy goal` shows the field, and `lym board goal %s` what is used.\n\n"+
++			"lym closes this note once the budget holds nothing back.\n",
++			strings.ToUpper(what[:1])+what[1:], project.Slug),
++		Why: what,
++	}
++}
++
++// limitNames names each limit of reached with its value, whatever is used of it.
++func limitNames(reached []boardengine.ReachedLimit) string {
++	names := make([]string, len(reached))
++	for i, limit := range reached {
++		names[i] = fmt.Sprintf("%s %d", limit.Name, limit.Limit)
++	}
++	return strings.Join(names, ", ")
++}
++
++// closeBudgetNote closes the user note told names, if any.
++func (d *daemon) closeBudgetNote(ctx context.Context, told BudgetTold) error {
++	if told.Note == "" || d.deps.WaitReminders.CloseNote == nil {
++		return nil
++	}
++	return d.deps.WaitReminders.CloseNote(ctx, told.Note)
++}
++
++// keepBudgetTold records told as the memory of the project slug; a nil told forgets it.
++func (d *daemon) keepBudgetTold(slug string, told *BudgetTold) error {
++	return UpdateState(d.geom.StatePath, func(s *State) error {
++		if told == nil {
++			delete(s.BudgetTold, slug)
++			return nil
++		}
++		if s.BudgetTold == nil {
++			s.BudgetTold = map[string]BudgetTold{}
++		}
++		s.BudgetTold[slug] = *told
++		return nil
++	})
++}
++
++// settleBudget opens the failure episode of the project slug's budget on an error, and ends it on nil.
++func (d *daemon) settleBudget(slug string, err error) {
++	key := slug + "|budget"
++	if err != nil {
++		d.waitFailures.Fail(key, "dobbyengine: a reached budget was not told to everyone; the next tick tries again", "project", slug, "error", err)
++		return
++	}
++	d.waitFailures.Recover(key, "dobbyengine: the project's reached budget is settled again", "project", slug)
++}
+diff --git a/internal/dobbyengine/startrules_test.go b/internal/dobbyengine/startrules_test.go
+index dc120d4b2..602dd30f1 100644
+--- a/internal/dobbyengine/startrules_test.go
++++ b/internal/dobbyengine/startrules_test.go
+@@ -10,6 +10,7 @@ import (
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -38,6 +39,9 @@ func TestStartRules(t *testing.T) {
+ 			{"AStartRefusalDoesNotStart", func(task *TaskView) { task.StartRefusal = "already completed" }, false, false},
+ 			{"AnAdoptHoldDoesNotStart", func(task *TaskView) { task.HeldBy = "oslo" }, false, false},
+ 			{"AParkDoesNotStart", func(task *TaskView) { task.Parked = "waits for a kernel" }, false, false},
++			{"AReachedBudgetDoesNotStart", func(task *TaskView) {
++				task.BudgetReached = []boardengine.ReachedLimit{{Name: "runs", Used: 3, Limit: 3}}
++			}, false, false},
+ 			{"AnotherBeamsTaskDoesNotStart", func(task *TaskView) { task.Parent = "other-beam" }, false, false},
+ 			{"AProjectDoesNotStart", func(task *TaskView) { task.Kind = "project" }, false, false},
+ 		}
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 86e43b4ef..b658332cc 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -72,6 +72,12 @@ type TaskView struct {
+ 	// LaneBeam is the slug of the beam whose dobby starts a project entry's member tasks, empty for the prime;
+ 	// read for a project entry in a lane.
+ 	LaneBeam string
++	// BudgetReached is the limits the budget of an approved goal has reached, none when nothing is held back.
++	// For a released task it is a budget above the task that holds its start, and for a project its own.
++	BudgetReached []boardengine.ReachedLimit
++	// GoalBeam is the slug of the beam whose dobby starts a project entry's member tasks, empty for the prime;
++	// read for a project whose goal is approved.
++	GoalBeam string
+ 	// Fingerprint changes whenever the entry does.
+ 	Fingerprint string
+ }
+@@ -96,9 +102,11 @@ func released(task TaskView, here string) bool {
+ 
+ // heldByEntry reports whether a released task is held.
+ // A task is held while its pending dependencies hold it, another machine owns it, or a refusal awaits its slug's starts.
+-// A pause entry covering the hub or the slug holds it too, and so do an adopt hold on any machine and a park.
++// A pause entry covering the hub or the slug holds it too.
++// So do an adopt hold on any machine, a park and a reached budget.
+ func heldByEntry(task TaskView, covered bool) bool {
+-	return dependenciesHold(task) || task.OwnedElsewhere || task.StartRefusal != "" || task.HeldBy != "" || task.Parked != "" || covered
++	return dependenciesHold(task) || task.OwnedElsewhere || task.StartRefusal != "" || task.HeldBy != "" || task.Parked != "" ||
++		len(task.BudgetReached) > 0 || covered
+ }
+ 
+ // dependenciesHold reports whether task's pending dependencies hold its start:
+@@ -127,6 +135,7 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // The ready review tasks go ahead of both, and runs in flight that fill beam.max_runs or beam.hub_max_runs hold none.
+ // A review takes no slot, so its start leaves the count as it was.
+ // After the starts it posts the notice of each fast-lane project that runs dry.
++// Before them it tells the orch and the operator of each reached budget, also while beam.max_runs is 0.
+ // Starting runs the task's first pass, a full pass that claims it.
+ // A slug with a pass in flight is never started twice.
+ // The count covers the runs listed for this tick, halted and done ones included.
+@@ -170,13 +179,14 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 	if err != nil {
+ 		return fmt.Errorf("load beam.yaml: %w", err)
+ 	}
+-	if cfg.MaxRuns == 0 {
+-		return d.clearEveryAccountWait()
+-	}
+ 	tasks, err := d.deps.Tasks()
+ 	if err != nil {
+ 		return fmt.Errorf("read the board: %w", err)
+ 	}
++	d.tellReachedBudgets(ctx, now, tasks)
++	if cfg.MaxRuns == 0 {
++		return d.clearEveryAccountWait()
++	}
+ 	if d.holdReadyBeam(ctx, tasks) {
+ 		return d.clearEveryAccountWait()
+ 	}
+@@ -737,6 +747,8 @@ func (d *daemon) startFirstPass(task TaskView, now time.Time) {
+ // it owes that catch-up, which retries on its own delay and lets the task start once it succeeds.
+ // Nor is a pass whose catch-up's board push a held lock deferred, unless the entry's previous exit was the same:
+ // the dobby syncs the board and starts the task again on its next tick.
++// Nor is a pass whose task the board reads as held by a reached budget once it exits:
++// its start record is cleared with no notice, since the budget is told on its own.
+ // Any other exit that left no status file is a refused start.
+ func (d *daemon) firstPassExited(slug string, f flight, exit PassExit, now time.Time) {
+ 	claimed, err := d.deps.StatusExists(slug)
+@@ -779,6 +791,10 @@ func (d *daemon) firstPassExited(slug string, f flight, exit PassExit, now time.
+ 		if err := d.updateStart(slug, func(s *StartState) { *s = StartState{} }); err != nil {
+ 			logger.Warn("dobbyengine: the start record could not be cleared", "slug", slug, "error", err)
+ 		}
++	case d.budgetReached(slug):
++		if err := d.updateStart(slug, func(s *StartState) { *s = StartState{} }); err != nil {
++			logger.Warn("dobbyengine: the start record could not be cleared", "slug", slug, "error", err)
++		}
+ 	default:
+ 		text := exit.Error
+ 		if text == "" {
+@@ -788,6 +804,17 @@ func (d *daemon) firstPassExited(slug string, f flight, exit PassExit, now time.
+ 	}
+ }
+ 
++// budgetReached reports whether the board reads a reached budget on the entry slug.
++// A board that does not read reports false.
++func (d *daemon) budgetReached(slug string) bool {
++	tasks, err := d.deps.Tasks()
++	if err != nil {
++		logger.Warn("dobbyengine: the board is unreadable, so the pass's exit is read as a refused start", "slug", slug, "error", err)
++		return false
++	}
++	return slices.ContainsFunc(tasks, func(task TaskView) bool { return task.Slug == slug && len(task.BudgetReached) > 0 })
++}
++
+ // originStop is a first pass that an unreachable origin stopped:
+ // the board entry it started, and the count of successful catch-ups when it exited.
+ type originStop struct {
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index 754ab273b..2e7d408fc 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -13,6 +13,7 @@ import (
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -1206,6 +1207,78 @@ func TestStartReady_DryFastLane(t *testing.T) {
+ 	}
+ }
+ 
++func TestStartReady_ReachedBudget(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	runs := boardengine.ReachedLimit{Name: "runs", Used: 3, Limit: 3}
++	board := func(reached ...boardengine.ReachedLimit) []TaskView {
++		goal := TaskView{Slug: "game", Kind: "project", BudgetReached: reached, Fingerprint: "game-v1"}
++		// The budget of elsewhere is told by the dobby of the beam that starts its tasks.
++		elsewhere := goal
++		elsewhere.Slug, elsewhere.GoalBeam, elsewhere.BudgetReached = "elsewhere", "beam", []boardengine.ReachedLimit{runs}
++		member := memberTask("level", "game")
++		member.BudgetReached = reached
++		return []TaskView{goal, elsewhere, member}
++	}
++	h := newPassHarness(t)
++	var filed, closed []string
++	var fileErr error
++	h.d.deps.WaitReminders.FileNote = func(_ context.Context, note UserNote) error {
++		if fileErr == nil {
++			filed = append(filed, note.Title)
++		}
++		return fileErr
++	}
++	h.d.deps.WaitReminders.CloseNote = func(_ context.Context, slug string) error {
++		closed = append(closed, slug)
++		return nil
++	}
++
++	// The orch is told once though the operator's note fails at first, and max runs 0 silences neither.
++	fileErr = errors.New("the board is locked")
++	h.fake.maxRuns = 0
++	h.fake.tasks = board(runs)
++	h.tick(true)
++	fileErr = nil
++	h.tick(true)
++	h.tick(true)
++	if len(h.fake.notices) != 1 || !strings.Contains(h.fake.notices[0], "project game has reached its limit: runs 3 of 3") {
++		t.Errorf("notices at the runs limit = %q; want one naming game and runs 3 of 3", h.fake.notices)
++	}
++	if want := []string{"Budget reached for game: runs 3"}; !slices.Equal(filed, want) || len(closed) != 0 {
++		t.Errorf("user notes filed %q, closed %q; want %q and none closed", filed, closed, want)
++	}
++
++	// The used hours grow by themselves, so only a further limit is news.
++	h.fake.maxRuns = 3
++	h.fake.tasks = board(boardengine.ReachedLimit{Name: "hours", Used: 24, Limit: 24}, runs)
++	h.tick(true)
++	h.fake.tasks = board(boardengine.ReachedLimit{Name: "hours", Used: 25, Limit: 24}, runs)
++	h.tick(true)
++	if len(h.fake.notices) != 2 || len(filed) != 2 || len(closed) != 1 || len(h.fake.spawned) != 0 {
++		t.Errorf("at a second limit: %d notices, %d notes filed, %d closed, %d starts; want 2, 2, 1, 0",
++			len(h.fake.notices), len(filed), len(closed), len(h.fake.spawned))
++	}
++
++	h.fake.tasks = board()
++	h.tick(true)
++	if len(closed) != 2 || len(h.fake.spawned) != 1 || h.fake.spawned[0].slug != "level" {
++		t.Errorf("once the limits are raised: %d notes closed, starts %+v; want 2 closed and level started", len(closed), h.fake.spawned)
++	}
++
++	// A start the last run of another task left no room for is no refused start.
++	late := newPassHarness(t)
++	late.fake.hold = true
++	late.fake.tasks = []TaskView{readyTask("a")}
++	late.tick(true)
++	late.fake.tasks[0].BudgetReached = []boardengine.ReachedLimit{runs}
++	late.fake.open["a"] <- PassExit{Code: 1, Error: "the budget is reached"}
++	late.tick(true)
++	if start, found := late.stateRecord().Starts["a"]; found || len(late.fake.notices) != 0 {
++		t.Errorf("after a pass the budget refused: start record %+v, notices %q; want neither", start, late.fake.notices)
++	}
++}
++
+ // frontTask is a released front task of the prime's dobby.
+ func frontTask(slug string) TaskView {
+ 	task := readyTask(slug)
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index e395a2af6..87c7fd472 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -85,6 +85,8 @@ type State struct {
+ 	TimingMedians *TimingMediansState `json:"timing_medians,omitempty"`
+ 	// DryLanes holds the fast-lane projects whose dry notice went out in their current dry episode.
+ 	DryLanes []string `json:"dry_lanes,omitempty"`
++	// BudgetTold is who was told of each project whose budget has reached a limit, keyed by the project's slug.
++	BudgetTold map[string]BudgetTold `json:"budget_told,omitempty"`
+ 	// Triage is the prime's dobby's memory of the bug notes it listed for triage and of the ticks that read them.
+ 	Triage TriageState `json:"triage,omitzero"`
+ 	// TriageAgent is a triage agent an older build kept here, nil when none is.
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index 6c1de7397..6f7f5a733 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -75,6 +75,8 @@ type NoteView struct {
+ 	OutsiderText bool
+ 	// Parked reports whether the note stands under a park, its own or its project's.
+ 	Parked bool
++	// GoalApproved reports whether the note stands in a project whose goal the operator has approved.
++	GoalApproved bool
+ 	// Level is the beam.autonomy the note's board chain resolves to.
+ 	Level AutonomyLevel
+ 	// Cells are the beam.autonomy_cells overrides the note's board chain resolves to.
+@@ -118,6 +120,7 @@ func (note NoteView) moduleTakes() bool {
+ // Nor is a feature note the operator keeps, or a research note the orch promotes itself.
+ // Nor is a note titled `Decision for <slug>:`.
+ // The type labels that cover it are its triage_types together with bug and enhancement.
++// Under an approved goal they include feature too.
+ func (note NoteView) covered() bool {
+ 	if note.ChainUnread || note.Sketch || note.Dossier || note.OutsiderText || note.Parked || note.Triage.Cadence == beamsetting.TriageCadenceOff {
+ 		return false
+@@ -129,16 +132,20 @@ func (note NoteView) covered() bool {
+ 			return false
+ 		}
+ 		types = append(slices.Clone(types), boardengine.LabelBug, boardengine.LabelEnhancement)
++		if note.GoalApproved {
++			types = append(types, boardengine.LabelFeature)
++		}
+ 	}
+ 	return slices.ContainsFunc(note.Labels, func(label string) bool { return slices.Contains(types, label) })
+ }
+ 
+ // operatorKeepsFeature reports whether the operator keeps note, a feature note, out of lym's triage.
+-// It does when the settlement table's feature-note row reads operator at the note's level.
+-// A feature needs design and the operator's input.
++// It does when the settlement table's feature-note row reads operator for the note at its level.
++// A feature needs design and the operator's input, which an approved goal has given.
+ func (note NoteView) operatorKeepsFeature() bool {
+ 	return slices.Contains(note.Labels, boardengine.LabelFeature) &&
+-		stopclass.Decide(stopclass.ActionFeatureNote, stopclass.Reading{Level: note.Level, Read: true}) == stopclass.VerdictOperator
++		stopclass.Decide(stopclass.ActionFeatureNote,
++			stopclass.Reading{Level: note.Level, Read: true, GoalApproved: note.GoalApproved}) == stopclass.VerdictOperator
+ }
+ 
+ // orchPromotesResearch reports whether the orch promotes note, a research note, to a task itself.
+diff --git a/internal/dobbyengine/view.go b/internal/dobbyengine/view.go
+index abf0c468d..10a90ab50 100644
+--- a/internal/dobbyengine/view.go
++++ b/internal/dobbyengine/view.go
+@@ -8,6 +8,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ )
+ 
+@@ -79,6 +80,8 @@ type WaitingTask struct {
+ 	Paused bool `json:"paused,omitempty"`
+ 	// HeldBy is the machine of the adopt hold that holds the task, empty when none does.
+ 	HeldBy string `json:"held_by,omitempty"`
++	// BudgetReached names the limits reached by a budget that holds the task's start, empty when none does.
++	BudgetReached string `json:"budget_reached,omitempty"`
+ 	// StartRefusal is the refusal every start of the slug gets, such as one for a finished run record of the same slug;
+ 	// while it stands, no pass is spawned.
+ 	StartRefusal string `json:"start_refusal,omitempty"`
+@@ -105,7 +108,7 @@ type WaitingTask struct {
+ 
+ // Ready reports whether nothing holds the task back, so the dobby starts it on its next tick.
+ func (w WaitingTask) Ready() bool {
+-	return (len(w.Dependencies) == 0 || w.PlanAhead) && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && !w.AtPlanAheadMax && !w.AtHubMaxRuns && !w.HubUnread && w.FrontFirst == "" && !w.ReadyHold && w.AccountWait == nil
++	return (len(w.Dependencies) == 0 || w.PlanAhead) && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.BudgetReached == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && !w.AtPlanAheadMax && !w.AtHubMaxRuns && !w.HubUnread && w.FrontFirst == "" && !w.ReadyHold && w.AccountWait == nil
+ }
+ 
+ // Where a View's runs were listed.
+@@ -208,7 +211,7 @@ func BuildView(in ViewInput) View {
+ 			continue
+ 		}
+ 		covered := in.Covers(task.Slug)
+-		waiting := WaitingTask{Slug: task.Slug, Dependencies: task.PendingDependencies, PlanAhead: task.PlanAhead, OwnedElsewhere: task.OwnedElsewhere, Paused: covered, HeldBy: task.HeldBy, StartRefusal: task.StartRefusal, ReadyHold: in.Record.ReadyHold != nil}
++		waiting := WaitingTask{Slug: task.Slug, Dependencies: task.PendingDependencies, PlanAhead: task.PlanAhead, OwnedElsewhere: task.OwnedElsewhere, Paused: covered, HeldBy: task.HeldBy, BudgetReached: boardengine.ReachedText(task.BudgetReached), StartRefusal: task.StartRefusal, ReadyHold: in.Record.ReadyHold != nil}
+ 		if frontOpen && task.Slug != front.Slug {
+ 			waiting.FrontFirst = front.Slug
+ 		}
+diff --git a/internal/entrymerge/doc.go b/internal/entrymerge/doc.go
+index 21d1e0ac0..32db023cb 100644
+--- a/internal/entrymerge/doc.go
++++ b/internal/entrymerge/doc.go
+@@ -5,6 +5,7 @@
+ // Same judges an entry for removal.
+ // A field only the commit changed is applied, and a field origin already holds is skipped.
+ // A field origin moved to a third value since the merge base keeps origin's value and is reported lost.
++// The exception is a field with a Join, which folds the commit's value into origin's.
+ // An origin value equal to the commit's parent counts as unchanged by origin, since it is the state the commit was made on.
+ // The package holds no record's own checks.
+ // Ids, handles, dates, unknown keys, write validation and locks stay with the caller.
+diff --git a/internal/entrymerge/entrymerge.go b/internal/entrymerge/entrymerge.go
+index 06a306064..ce4ff6775 100644
+--- a/internal/entrymerge/entrymerge.go
++++ b/internal/entrymerge/entrymerge.go
+@@ -18,10 +18,12 @@ const (
+ // Name is its JSON name.
+ // Get is a canonical getter that reads nil and empty alike.
+ // Set copies the field from another record into dst.
++// Join, nil for most fields, folds the field of another record into the one dst holds, so neither value is lost.
+ type Field[T any] struct {
+ 	Name string
+ 	Get  func(T) any
+ 	Set  func(dst *T, src T)
++	Join func(dst *T, src T)
+ }
+ 
+ // Table is the key and the merged fields of a record type.
+@@ -58,6 +60,7 @@ func (t Table[T]) Changed(before, commit T) []Field[T] {
+ // A changed field that origin already holds at the commit's value is skipped.
+ // A changed field whose origin value is neither the merge base's nor before's is reported lost.
+ // It keeps origin's value; the finding carries the commit's value as Local.
++// A field with a Join is joined there instead, and named in applied.
+ // Every other changed field is set from the commit and named in applied.
+ func (t Table[T]) Change(base, before, origin, commit T) (merged T, applied []string, lost []Finding) {
+ 	merged = origin
+@@ -67,6 +70,11 @@ func (t Table[T]) Change(base, before, origin, commit T) (merged T, applied []st
+ 			continue
+ 		}
+ 		if !reflect.DeepEqual(current, field.Get(base)) && !reflect.DeepEqual(current, field.Get(before)) {
++			if field.Join != nil {
++				field.Join(&merged, commit)
++				applied = append(applied, field.Name)
++				continue
++			}
+ 			lost = append(lost, Finding{Entry: t.Key(commit), Field: field.Name, Reason: reasonChangedToo, Local: Render(local)})
+ 			continue
+ 		}
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index febe72ce9..45e6c3f70 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -21,5 +21,6 @@ Print it with its command before you take the step, and follow it:
+   and `lym board entry-types` for its recipe, its profile and the tasks it waits on over shared paths.
+ - Filing a bench, spike, trial or measurement: `lym board policy benches`.
+ - Acting on the operator's word, or writing down a decision made in chat: `lym board policy operator-word`.
++- Writing or working under a project's goal, its checks or its budget: `lym board policy goal`.
+ - Taking in the hub repository's issues: `lym board intake rules`.
+ - Serving a session the prime's `board` status-bar button opened: `lym board policy session`.
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 29a745d61..5b09bb758 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -149,6 +149,8 @@ type actionRow struct {
+ 	// moduleItem marks a row whose item the autonomy module carries at on.
+ 	// Its off cell takes no orch override: the module runs only at on, so no one would hand the orch the item there.
+ 	moduleItem bool
++	// goalOpens has the orch take the action, at each level, for an entry of a project whose goal is approved.
++	goalOpens bool
+ }
+ 
+ // actionOrder lists the actions in the order of the table's rows.
+@@ -190,8 +192,9 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByOrchRole,
+ 	},
+ 	ActionFeatureNote: {
+-		text:  "make a task of a `feature` note, by triage or by hand, or release a draft task labelled `feature`",
+-		atOff: VerdictOperator, atOn: VerdictOperator, noOverride: true,
++		text: "make a task of a `feature` note, by triage or by hand, or release a draft task labelled `feature`; " +
++			"for an entry `lym board goal` shows under an approved goal, both cells read `orch`",
++		atOff: VerdictOperator, atOn: VerdictOperator, noOverride: true, goalOpens: true,
+ 		enforcedBy: enforcedByBoardTasks,
+ 	},
+ 	ActionResearchNote: {
+@@ -322,7 +325,8 @@ func (r actionRow) shipped(level Level) Verdict {
+ 
+ // Decide answers the verdict of action's row for the reading.
+ // A level that did not read gives the row's off cell, whatever overrides the reading holds.
+-// At a level that read, a cell closed to overrides gives the shipped cell.
++// At a level that read, a row an approved goal opens gives the orch for an entry under one.
++// A cell closed to overrides gives the shipped cell.
+ // Any other cell gives the narrowest verdict an override may give it while the reading holds an unread place,
+ // and otherwise the override's verdict when the reading holds one for the cell and the cell allows it.
+ // In every other case, a disallowed override included, it gives the shipped cell.
+@@ -334,6 +338,9 @@ func Decide(action Action, reading Reading) Verdict {
+ 	if !reading.Read {
+ 		return row.atOff
+ 	}
++	if row.goalOpens && reading.GoalApproved {
++		return VerdictOrch
++	}
+ 	shipped := row.shipped(reading.Level)
+ 	cell := Cell{Action: action, Level: reading.Level}
+ 	allowed := AllowedOverrides(cell)
+diff --git a/internal/stopclass/cells.go b/internal/stopclass/cells.go
+index abaee8602..aeff5fc23 100644
+--- a/internal/stopclass/cells.go
++++ b/internal/stopclass/cells.go
+@@ -84,6 +84,9 @@ type Reading struct {
+ 	// Unread holds the places that did not read.
+ 	// While it is not empty, an overridable cell answers the narrowest verdict it allows.
+ 	Unread []UnreadPlace
++	// GoalApproved reports whether the entry asked about stands in a project whose goal the operator has approved.
++	// That approval is the operator's yes on a row the table opens for it.
++	GoalApproved bool
+ }
+ 
+ // ResolvedCell is one cell of the action rows as a reading resolves it, for display.
+diff --git a/internal/stopclass/doc.go b/internal/stopclass/doc.go
+index 81db03222..0a3b5060c 100644
+--- a/internal/stopclass/doc.go
++++ b/internal/stopclass/doc.go
+@@ -29,6 +29,8 @@
+ // operator or orch on an operator or orch cell, and operator alone on a module cell,
+ // so an override never gives the autonomy module a step.
+ // The rows that name the level, end a review, make a feature task or vet an issue take none.
++// An approved goal opens the feature-note row, and no other, to the orch at each level:
++// the approval is the operator's yes for each entry of that goal's project.
+ // While a place that may hold overrides did not read, an overridable cell answers the narrowest verdict it allows,
+ // so an override that did not read is never lost.
+ // A disallowed override leaves the shipped cell.
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index 31be27b3d..174c2f596 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -165,6 +165,13 @@ func TestDecide_ActionRows(t *testing.T) {
+ 				if got := stopclass.Decide(tt.action, stopclass.Reading{Level: level, Read: true}); got != shipped {
+ 					t.Errorf("Decide(%s, %s read) = %s; want %s", tt.action, level, got, shipped)
+ 				}
++				approved := shipped
++				if tt.action == stopclass.ActionFeatureNote {
++					approved = orch
++				}
++				if got := stopclass.Decide(tt.action, stopclass.Reading{Level: level, Read: true, GoalApproved: true}); got != approved {
++					t.Errorf("Decide(%s, %s read under an approved goal) = %s; want %s", tt.action, level, got, approved)
++				}
+ 				for _, overridden := range []stopclass.Verdict{operator, orch, lym} {
+ 					want := shipped
+ 					if slices.Contains(allowed, overridden) {
+diff --git a/internal/triageagent/agent.go b/internal/triageagent/agent.go
+index c8a6e7142..ac950eeb2 100644
+--- a/internal/triageagent/agent.go
++++ b/internal/triageagent/agent.go
+@@ -56,7 +56,8 @@ var writes = []string{
+ 
+ // ReleaseWrite is how the prompt words the release write, open where the agent releases the tasks it makes.
+ const ReleaseWrite = "A release write releases a task you made, once it is made, " +
+-	"unless it carries the `feature` label or its body records an operator hold. " +
++	"unless it carries the `feature` label and stands under no approved goal, or its body records an operator hold. " +
++	"`lym board goal <slug>` of the task prints the approved goal it stands under, and is an error when there is none. " +
+ 	"First set the task's `depends_on` with `lym board set-deps '{\"slug\":\"<slug>\",\"depends_on\":[...],\"why\":\"<why>\"}'`: " +
+ 	"every entry its notes' `depends_on` name and every wait its notes' items above name, " +
+ 	"less a task it bundles itself and a wait on the task made from a note that became no task, " +
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index d3937d4e0..4c8b97029 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -21,6 +21,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The plan-ahead record and the Ahead-Check verdict file: `internal/loomshed`.
+ - The triage agent's record, `beam/triage.json`: `internal/triageagent`, through `ReadRecord`;
+   the board reads it only through `BoardListing`.
++- The goal and the checks a project's body states: `internal/boardengine`, through `ParseGoal`.
+ - The pairing a farm connection opens with: `lymnet/farmwire`, through `DecodePairing`.
+ - The farm listener's state record: `lymnet/farmlisten`, through `ReadState`.
+ - A farm wheel root's held marker: `lymnet/farmserve`, through `heldWheelsItem`,
