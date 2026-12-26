@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## septim-six-gates
 
+- 12-26 12:43 settle by ly:RELAY: handed question #11822 on to ly:orch, because the answerer escalated: The case "needs a view across runs" holds: the figures are measurements of Septim that the run's records do not hold. The asker wants the memory peaks from 2026-12-26T12:33:00Z to 12:36:40Z, the peak of programs without the RAM root, any OOM kill, and that programs figure for the warm-up, round A and the idle farm. The board entry says of the writer: "It does not log in to Septim: it asks the parent for the peak memory of WSL and the CPUs the farm was allowed during each round." The samples.txt under .scratch/rounds that I looked at records load, free space of the RAM root and farm holders, not memory, and the decision record states no peak. The parent has to read these from Septim and send them to ly:septim-six-gates:darn.
 - 12-26 12:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 12:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 12:43 settle by ly:RELAY: batched the held-turn notice #11823 of ly:septim-six-gates:darn, because an answerer works on its question #11822
