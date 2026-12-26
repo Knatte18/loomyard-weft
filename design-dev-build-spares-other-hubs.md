@@ -1,6 +1,6 @@
 # Refuse a dev build that would rewrite a hub it was not meant for
 
-`dev-build-spares-other-hubs` · Task · bug, config, dobby · draft
+`dev-build-spares-other-hubs` · Task · bug, config, dobby
 
 Depends on: [`dev-build-leaves-launchers`](design-dev-build-leaves-launchers.md)
 
