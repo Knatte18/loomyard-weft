@@ -1,0 +1,17 @@
+{
+  "slug": "land-pull-in-flight-landing",
+  "handle": "T9",
+  "title": "A run halts at Land when another run is landing in the same seconds",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9048ad6958ebba95123c9142cb56a8dd50b0200f",
+  "landing_time": "2026-12-26T10:14:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
