@@ -33,7 +33,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U3 |  | **Join a laptop outside the tailnet to the farm through Neve**<br>• The relay is deployed and never tried on real machines | [`laptop-join-through-neve`](design-laptop-join-through-neve.md) |  | 15h<br>15h | farm |
 
-## [P2 A project works by itself towards a goal](project-goal-driven-projects.md) (6)
+## [P2 A project works by itself towards a goal](project-goal-driven-projects.md) (5)
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 14h · Owner `neve`
 
@@ -64,12 +64,6 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | T10 |  |  | 0m<br>0m | dobby, orch, stencil |
 
-### Bugs (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A Go repository with a go.mod but no package yet cannot pass its Finalize gate**<br>• go vet ./... exits 1 with no packages to vet; a repository with no code yet should run no gate | [`gate-go-module-no-package`](design-gate-go-module-no-package.md) |  | 2m<br>1m | gate, landing |
-
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (7)
 
 [`unattended-nights`](design-unattended-nights.md) · Age 8d · Lane `fast` · Owner `neve`
@@ -80,7 +74,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **After a wake from hibernation the orchs get notices that ask for nothing**<br>• The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same | [`wake-notice-flood`](design-wake-notice-flood.md) | darn · solid |  |  |  | 39m<br>38m | dobby, orch |
+| T2 | `draft` **After a wake from hibernation the orchs get notices that ask for nothing**<br>• The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same | [`wake-notice-flood`](design-wake-notice-flood.md) | darn · solid |  |  |  | 39m<br>39m | dobby, orch |
 | T3 | `draft` `parked` **Break runs on purpose in lyt and see what recovers by itself**<br>• **Parked**: details are planned with the operator first (operator, 2026-12-25)<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | U1 |  |  | 15h<br>14h | dobby, farm |
 | T5 | `draft` `parked` **Measure three and six whole gates at once on Septim**<br>• **Parked**: details are planned with the operator first (operator, 2026-12-25)<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 15h<br>15h | farm, gate |
 | T8 | `draft` **A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings**<br>• Gaming mode holds the farm in Windows alone; hold it in Linux too, and judge no CPU cost under a limit | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid |  |  |  | 13h<br>12h | gate, farm |
@@ -125,7 +119,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Delete the raw data of finished studies from docs/research, and commit only reports**<br>• 43 of about 54 MB in docs/research are raw tables of studies already acted on; delete them, and have a study commit its report alone | [`research-raw-data-cleanup`](design-research-raw-data-cleanup.md) | darn · solid | Darn-Write | neve | `A [1]` | 7m<br>7m | docs, darn |
+| T1 | **Delete the raw data of finished studies from docs/research, and commit only reports**<br>• 43 of about 54 MB in docs/research are raw tables of studies already acted on; delete them, and have a study commit its report alone | [`research-raw-data-cleanup`](design-research-raw-data-cleanup.md) | darn · solid | Darn-Write | neve | `A [1]` | 8m<br>7m | docs, darn |
 
 ### Operator steps (1)
 

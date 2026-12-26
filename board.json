@@ -475,26 +475,6 @@
       "profile": "solid"
     },
     {
-      "id": 3375,
-      "handle": "B1",
-      "slug": "gate-go-module-no-package",
-      "title": "A Go repository with a go.mod but no package yet cannot pass its Finalize gate",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "landing"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "go vet ./... exits 1 with no packages to vet; a repository with no code yet should run no gate",
-      "body": "## Seen\n\nIn the hub `ten` on 2026-12-26, reported by `ten:orch`; not reproduced here.\nThe repository had a `go.mod` and no Go file yet.\nThe tier command `go vet {targets}` with `./...` exited 1 with \"no packages to vet\", so the Finalize gate failed.\nThat blocks a landing that changes only docs, and every other landing until the first package exists.\n\n`lym gate test --gate finalize --diff` did not help:\nthe diff held an `.svg`, which `gate.inert_paths` did not list, so the scope fell back to the whole tree.\n\nA search of `internal` and `cmd` on `main` for the message found no code that handles it.\nA project that starts from an empty repository, as a goal project may, meets this at its first landing.\n\n## Expected\n\nThe operator's word, 2026-12-26: where a repository holds no code, there should be no gate.\n\n- A tier whose repository holds no code of its language is skipped: its command never runs, and one line says so.\n- lym sees this from the tree by itself, with no setting, so the gate runs from the first change that brings code, that change included.\n- A module with packages that fails to load them must still fail.\n- The same holds for each language lym gates.\n\nToday a hub gets no gate only with `gate.tiers: {}`, the default.\nThat is no answer here: somebody has to remember to declare the tiers once code arrives, and until then code lands untested.\n\n## Workaround\n\nA `doc.go` at the repository root with only a package comment, now on `main` in `ten`.\n",
-      "created": "2026-12-26T09:12:32Z",
-      "revised": "2026-12-26T09:13:29Z",
-      "project": "goal-driven-projects"
-    },
-    {
       "id": 3376,
       "handle": "T4",
       "slug": "groundwork-dossier",
