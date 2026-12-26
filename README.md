@@ -114,10 +114,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Check whether a list of changed symbols would have caught missed defects**<br>• Judge past reviews before anything is built into the review prompts | [`changed-symbols-review-check`](design-changed-symbols-review-check.md) | darn · research | landing · Finalize | neve | `A [1]` | 13m<br>13m | burler, quarry |
-| T11 | **Settle where PATTERN texts and the code disagree**<br>• Decide the right side of each mismatch pattern-shorten left, and check two shortened rules | [`pattern-code-disagreements`](design-pattern-code-disagreements.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 13m<br>13m | pattern |
-| T14 | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 27m<br>27m | testkit, gate |
-| T18 | **Keep the view server port open while it replaces itself**<br>• The server closes its listener before the re-exec, so another process can take the port and open pages lose it | [`view-reexec-port-gap`](design-view-reexec-port-gap.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 13m<br>11m | reconcile |
+| T8 | **Check whether a list of changed symbols would have caught missed defects**<br>• Judge past reviews before anything is built into the review prompts | [`changed-symbols-review-check`](design-changed-symbols-review-check.md) | darn · research | landing · Finalize | neve | `A [1]` | 14m<br>14m | burler, quarry |
+| T11 | **Settle where PATTERN texts and the code disagree**<br>• Decide the right side of each mismatch pattern-shorten left, and check two shortened rules | [`pattern-code-disagreements`](design-pattern-code-disagreements.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 14m<br>14m | pattern |
+| T14 | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 28m<br>28m | testkit, gate |
+| T18 | **Keep the view server port open while it replaces itself**<br>• The server closes its listener before the re-exec, so another process can take the port and open pages lose it | [`view-reexec-port-gap`](design-view-reexec-port-gap.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 13m<br>12m | reconcile |
 
 ### Layer A (1)
 
@@ -129,20 +129,20 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Give a killed fixture process its own bound to disappear**<br>• A loomcli cleanup test allows a killed process only 100 ms to leave /proc, which a loaded machine exceeds | [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md) | darn · light | T7 |  |  | 13m<br>12m | loom, testkit |
+| T16 | **Give a killed fixture process its own bound to disappear**<br>• A loomcli cleanup test allows a killed process only 100 ms to leave /proc, which a loaded machine exceeds | [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md) | darn · light | T7 |  |  | 13m<br>13m | loom, testkit |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | T14<br>T16 |  |  | 2m<br>2m | testkit |
+| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | T14<br>T16 |  |  | 3m<br>2m | testkit |
 
 ### Operator steps (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>23h | farm |
-| U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 21m<br>14m | docs |
+| U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 22m<br>14m | docs |
 
 ### Enhancements (4)
 
