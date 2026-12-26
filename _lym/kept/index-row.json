@@ -1,0 +1,16 @@
+{
+  "slug": "settle-eight-open-studies",
+  "handle": "T1",
+  "title": "Record the decisions on eight old studies",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3ef97536832a8c34e27a543e74ba7c19da88857a",
+  "landing_time": "2026-12-26T10:36:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
