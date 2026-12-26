@@ -115,7 +115,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | Drift-Verify | neve | `A [1]` | 12m<br>11m | landing, stencil |
+| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 12m<br>11m | landing, stencil |
 
 ### Layer A (1)
 
