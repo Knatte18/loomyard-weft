@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:34:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:34:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## view-reexec-port-gap
@@ -626,6 +626,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:34 board-write by operator: removed T15 docs-check-monthly-202612; removed U6 open-studies-choices-202612
 - 12-26 10:34 settle by ly:triage: the triage agent settled its line: tasks made: `bridge-first-send-flake` (`bridge-first-send-flake`), `view-reexec-port-gap` (`view-reexec-port-gap`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `bridge-first-send-flake`, `view-reexec-port-gap`, because Both notes are bugs in separate packages, so each became its own darn task of profile light and was released; bridge-first-send-flake waits on flaky-tests-weekly-2026w52, which records no touches.
 - 12-26 10:33 settle by ly:AUTONOMY: started the triage agent ly:triage over bridge-first-send-flake, view-reexec-port-gap, because the note-to-task row gives the module the line's notes
 - 12-26 10:33 settle by ly:triage: the triage agent settled its line: tasks made: `fixture-kill-wait-flake` (`fixture-kill-wait-flake`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `fixture-kill-wait-flake`, because Made the lone bug note a light darn task (T16) and released it, waiting on goal-interview, the wait the line names, since that task touches internal/loomcli.
