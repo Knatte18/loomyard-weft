@@ -49,7 +49,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light | T12<br>T2 |  |  | 19m<br>6m | dobby |
+| T6 | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light | T12<br>T2 |  |  | 19m<br>7m | dobby |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
 
@@ -102,7 +102,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Give a killed fixture process its own bound to disappear**<br>• A loomcli cleanup test allows a killed process only 100 ms to leave /proc, which a loaded machine exceeds | [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md) | darn · light | starting · Worktree-Create | neve |  | 1h<br>1h | loom, testkit |
+| T16 | **Give a killed fixture process its own bound to disappear**<br>• A loomcli cleanup test allows a killed process only 100 ms to leave /proc, which a loaded machine exceeds | [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md) | darn · light | starting · Seed-Child | neve |  | 1h<br>1h | loom, testkit |
 
 ### Layer A (1)
 

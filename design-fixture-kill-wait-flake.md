@@ -1,6 +1,6 @@
 # Give a killed fixture process its own bound to disappear
 
-`fixture-kill-wait-flake` · Task · bug, loom, testkit · starting · Worktree-Create
+`fixture-kill-wait-flake` · Task · bug, loom, testkit · starting · Seed-Child
 
 ## What was seen
 
