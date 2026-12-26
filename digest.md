@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:14:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:14:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 goal-driven-projects
+
+- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
+- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## T12 goal-evaluation
 
@@ -213,12 +220,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 board-write by ly:orch: changed U4 septim-gaming-mode-setup: body, because The landed wsl-lan-announce lists hand checks no note asked for; board tidy 20261225T192651Z
 - 12-25 18:22 board-write by ly:triage: changed U4 septim-gaming-mode-setup: triage_skip, because septim-gaming-mode-setup is type user, which lym board entry-types never makes a task, and its steps need the operator
 - 12-25 18:22 board-write by ly:orch: created U4 septim-gaming-mode-setup (note), because operator 2026-12-25: what needs their manual input goes in as user notes for tomorrow
-
-## P2 goal-driven-projects
-
-- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## F2 csharp-run-trial-decisions
 
