@@ -1,6 +1,6 @@
 # Record that the changed-symbol list for reviews is declined
 
-`drop-changed-symbol-list` · Task · enhancement, docs
+`drop-changed-symbol-list` · Task · enhancement, docs · starting · Worktree-Create
 
 The orch declined the list on 2026-12-26, on the operator's word to take the choices: of 18 defects that reviews let through, it would have pointed clearly at none.
 
