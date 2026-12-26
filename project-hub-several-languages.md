@@ -1,6 +1,6 @@
 # P4 One hub supports several languages
 
-Rendered 2026-12-26 17:12 UTC; every age below is as of then.
+Rendered 2026-12-26 17:13 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`hub-several-languages`](design-hub-several-languages.md) · Age 21h · Owner `neve`
@@ -22,6 +22,8 @@ Languages may lie in separate folders or mixed in one, and a hub of one language
 A trial in a sandbox hub that holds two languages, C# one of them, on a lym that has every part installed:
 a task in each language and one across both, from start to landing.
 File it once the parts are deployed.
+At least one gate run of the trial goes to the farm in a tier whose language is not the hub's first, such as a Python tier of a Go hub:
+`farm-run-tier-language` (`7c491cd4e`) landed with no run against a real farm.
 The merge of the sandbox repositories, `sandbox-repos-merge`, comes after.
 
 The operator has such a hub on OSL46. Never read its code or data; ask them how it is set up where a part needs it.
