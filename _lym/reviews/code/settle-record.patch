@@ -1,0 +1,2797 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 31dd15fca..9610269c1 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -29,8 +29,6 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battenshed/innerrun.go":         1145,
+ 	"internal/beamcli/dobbydeps.go":           1004,
+ 	"internal/boardcli/cli.go":                1415,
+-	"internal/boardengine/render.go":          1044,
+-	"internal/boardengine/store.go":           1018,
+ 	"internal/creelengine/verbs.go":           1324,
+ 	"internal/driftengine/verify.go":          1313,
+ 	"internal/fabricengine/destroy.go":        2619,
+diff --git a/contracts/specs/beam-triage-spec.md b/contracts/specs/beam-triage-spec.md
+index a1b5c5bdc..362eadd47 100644
+--- a/contracts/specs/beam-triage-spec.md
++++ b/contracts/specs/beam-triage-spec.md
+@@ -13,7 +13,7 @@ Never take a note the line does not list.
+ ## Reading the notes
+ 
+ - Read each listed note with `lym board get <slug>` first.
+-- Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch or a dossier,
++- Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch, a dossier or a chore,
+   holds a reason in `triage_skip`, or is titled `Decision for <slug>:`.
+ - Leave out a note whose `goal_need` is `can_wait`, and never bundle it into another note's task.
+ - A note whose `depends_on` names an open note stays a note, in no group: its task would wait on work no run does.
+diff --git a/contracts/specs/board-entry-types-spec.md b/contracts/specs/board-entry-types-spec.md
+index 71117de10..0410e2bc4 100644
+--- a/contracts/specs/board-entry-types-spec.md
++++ b/contracts/specs/board-entry-types-spec.md
+@@ -22,6 +22,8 @@
+   never the whole report, and keep the dossier until that work is done.
+   On a no, delete the dossier.
+ - `user`: never a task.
++- `chore`: never a task itself. The board files a released task from it each period its `recur` names,
++  with the chore's own recipe and profile, and under the type the note had before it became a chore.
+ - Any other type the hub adds: a `darn` task, unless the type's description, which `lym board labels` prints, says otherwise.
+ 
+ A `motif` task runs Discussion alone:
+diff --git a/contracts/specs/board-policy-notes-spec.md b/contracts/specs/board-policy-notes-spec.md
+index fb5e641ab..b2a171836 100644
+--- a/contracts/specs/board-policy-notes-spec.md
++++ b/contracts/specs/board-policy-notes-spec.md
+@@ -22,6 +22,12 @@
+   Close the note done on the operator's word that the step is taken, or once the step shows done,
+   such as an approval that now passes.
+   `lym board list --text --label user` lists what the operator can do now.
++- A note of type `chore` files a released task each period: `recur` is `daily`, `weekly` or `monthly`.
++  Give the note the type label its tasks are to carry and set `recur`; the board makes it a chore by itself.
++  `recur_at` sets the local time it files at: `06:00` for daily, `Monday 06:00` for weekly, `15 06:00` for monthly.
++  With no `recur_at` it files at the first check of each period, read in UTC.
++  Only the operator or an orch sets either, and triage and sweeps leave a chore alone.
++  End a chore by closing it done, or by clearing `recur`, which makes it a note of its former type again.
+ - Never file a note whose work is to record a case from a live session or to replace a rebuilt stand-in with a recording.
+   A rebuilt stand-in stays, marked as rebuilt with its source, until its kind's contract test records it again.
+ - A body holds only the current design, and must work without the hub's config.
+diff --git a/contracts/stencils/beam/beam-template-board-tidy.md b/contracts/stencils/beam/beam-template-board-tidy.md
+index b4dd8154a..1cdf92942 100644
+--- a/contracts/stencils/beam/beam-template-board-tidy.md
++++ b/contracts/stencils/beam/beam-template-board-tidy.md
+@@ -33,7 +33,7 @@ These tasks landed since the last tidy:
+    List a note whose whole work a landed task's commit already did in the report's removal list, and remove it no further:
+    whether it goes is decided after your turn.
+    List only an entry of kind `note`: never a task, a project, a Sketch, a dossier, a parked entry or one carrying `outsider_text`.
+-   Never list a recurring note, one carrying `recur`, either: no landing finishes its work, since it files a task each period.
++   Never list a chore, a note carrying `recur`, either: no landing finishes its work, since it files a task each period.
+    A note whose work is only partly done is not listed; the report names it apart.
+ {{.upkeep}}
+ 4. Write the report to `{{.report_path}}`, then end your turn.
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index ada19afaf..866063e91 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -318,6 +318,7 @@ Under it stands one table for each section that holds an entry, with the columns
+ | Running | handle, task, labels, slug, recipe and profile, at, owner, account, age and revised |
+ | Ready, Layer, Independent, Draft | handle, task, labels, slug, recipe and profile, after, queue, age and revised |
+ | note sections | handle, priority, note, labels, slug, after, age and revised |
++| Chores, the last note section | handle, priority, note, when it files, labels, slug, after, age and revised |
+ | Done | handle, entry, slug, age and revised |
+ | Actions | handle, action, slug, script, after, waited on by, status, age and revised |
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index f574d8aaa..eb203719b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -558,12 +558,22 @@ User-facing modules each get one `lym <module>` namespace:
+   and starts the agent when one was written wholly by trusted accounts; at every level it concludes the agent.
+   A listing with more untrusted open issues than one intake takes, those already named included, is a flood:
+   it starts no agent, trusted issues included, and the orch hears of the flood once.
+-  A note whose `recur` names a period, `daily`, `weekly` or `monthly`, is a recurring note.
++  A note whose `recur` names a period, `daily`, `weekly` or `monthly`, is a chore:
++  the board gives it the built-in type `chore`, handle letter C, and its tasks carry the type label it had.
+   At every level the prime's dobby has the board file one released task from it for each UTC period,
+   a week being an ISO week, and the task's slug is the note's with the period's key appended, such as `upkeep-2026w51`.
+-  A parked or done note files none, a period the dobby was down for gets none, and the triage leaves a recurring note out.
+-  Only the operator or an orch sets `recur`, reopens a done recurring note or changes what one files.
++  The task's `chore` field names the chore.
++  A parked or done chore files none, a period the dobby was down for gets none, and the triage leaves a chore out.
++  A chore's `recur_at` sets the day and time it files at instead:
++  `06:00` for a daily one, `Monday 06:00` for a weekly one and `15 06:00` for a monthly one, the last day of a shorter month.
++  Both the time and the period are then local to the machine whose dobby files,
++  and the last time that passed while that dobby was down is made up once, at its first check.
++  A change of `recur` or `recur_at` files nothing for a period that already has its task.
++  The listing, the README and the hub view show each chore's period, last filing and next filing.
++  Only the operator or an orch sets `recur` or `recur_at`, reopens a done chore or changes what one files.
+   Any session clears `recur`.
++  An older lym does not know the type: it refuses a change to a chore and files none of its tasks,
++  so update lym on every machine of the hub together.
+   An action names one script of `action.scripts` in its `script` field and waits on other entries through `depends_on`.
+   It stands outside every project, in the Actions section of the README, the hub view and the board page.
+   Only the operator and an orch write one, and it is released as a task is.
+@@ -626,7 +636,7 @@ User-facing modules each get one `lym <module>` namespace:
+   For a command after every landing, use `landing.deploy` instead; an action runs a script at one chosen moment.
+   The README renders tasks in sections by Running, Ready (waiting on nothing open) and dependency layer;
+   the entries of one layer can run in parallel.
+-  It then renders one section per note type label, Operator steps, Sketches and then Dossiers first,
++  It then renders one section per note type label, Operator steps, Sketches and then Dossiers first and Chores last,
+   and leaves out every section with no entry.
+   No done entry stands in the README or a project's file; `lym board list`, `get` and `find` still show it until a prune.
+   Each section is one numbered table that links each slug to its design doc.
+diff --git a/internal/beamcli/dobbyintake.go b/internal/beamcli/dobbyintake.go
+index b60d7c6b7..8114a1e41 100644
+--- a/internal/beamcli/dobbyintake.go
++++ b/internal/beamcli/dobbyintake.go
+@@ -45,7 +45,7 @@ func hubIntakeDeps(prime *lymcwd.Location, boardDir string) (dobbyengine.IntakeD
+ }
+ 
+ // hubFileRecurring returns the recurring filing of the prime's dobby over the hub of prime:
+-// each call files the tasks the hub board's recurring notes owe the period at now.
++// each call files the tasks the hub board's recurring notes owe at now, a note's own filing time read in now's location.
+ func hubFileRecurring(prime *lymcwd.Location) func(now time.Time) ([]string, error) {
+ 	return func(now time.Time) ([]string, error) {
+ 		board, err := boardengine.OpenHub(prime.HubPath)
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 82cf39f16..ce8a409b0 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -618,7 +618,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	accountCells func(listed []boardengine.BriefTask) map[string]string) []*cobra.Command {
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, script?, holds?, origin_branch?, review_pull_request?, budget?, end_pull_request?, evaluation?, goal_need?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, recur_at?, script?, holds?, origin_branch?, review_pull_request?, budget?, end_pull_request?, evaluation?, goal_need?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `A "notice" names siblings to chain or to give touches; a "warning" lists operator or orch steps.
+@@ -634,19 +634,19 @@ Optional fields:
+   "kind"      string — "task", "note", "project" or "action", default "note"
+   "labels"     array  — replaces the list; a task needs a type label, a note exactly one
+   "recipe"    string — "darn", "tapestry", "hardener" or "motif"; default ` + boardKeyName("default_recipe") + `
+-  "priority"   string — a note's "high", "normal" or "low"; "normal" clears it
++  "priority"   string — a note's "high", "normal" or "low"; "normal" clears
+   "short_name" string — display label; default the slug
+   "issues"     array  — hub issue numbers
+   "created", "revised" string — RFC 3339 creation and scope change
+-  "run_settings" object — module name to config keys; {} clears it; beam.pull_request, beam.land_notice,
++  "run_settings" object — module name to config keys; {} clears; beam.pull_request, beam.land_notice,
+     beam.autonomy, beam.run_watch, beam.window_placement, beam.plan_ahead and beam.gate_host are per task
+   "profile"    string — a "lym board profiles" name; "" clears
+   "account"    string — "auto" or a letter of claude.account_letters; "" clears
+   "project"    string — slug of its open project; "" leaves none
+   "order"      array  — a project's member slugs
+   "lane"       string — "fast" starts a project's tasks first; "" clears
+-  "parked", "triage_skip", "motif_reason" string — each its reason; "" clears
+-  "recur"      string — a note's "daily", "weekly" or "monthly"; "" clears
++  "parked", "triage_skip", "motif_reason" string — a reason; "" clears
++  "recur", "recur_at" string — daily, weekly or monthly, at "Monday 06:00"; "" clears
+   "script", "holds" — an action's script, slugs it holds back
+   "budget", "end_pull_request", "evaluation", "goal_need" — lym board policy goal
+ 
+@@ -874,6 +874,7 @@ Examples:
+ 		Long: `Fetch a single task by slug, numeric ID or handle. Returns {"task":null} if not found (not an error).
+ The result is the envelope {"task": {...}}, which the discussion stencil reads.
+ A task's "owner_machine" is the machine that owns it: the owner it reads as through its beam, or through root.
++A chore also has "recur_text", its line, and "recur_next", its next filing (RFC 3339), if it will file one.
+ A project's envelope also carries "members", the entries whose project is this one, in README order:
+ "open" holds those not done and "done" the done ones, each member as its handle, slug, kind and status.
+ --body writes the entry's body alone, verbatim, with no envelope; an empty body writes nothing.
+@@ -892,7 +893,6 @@ Fields:
+ Examples:
+   lym board get '{"id":96}'
+   lym board get B4
+-  lym board get my-task
+   lym board get '{"slug":"my-task"}' --body
+   lym board get '{"slug":"my-task"}' --record` + slugLimitNote(),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+@@ -957,9 +957,9 @@ Examples:
+ 						}
+ 						members = splitMembers(listed)
+ 					}
+-					return outputGetTask(out, &task, parentBeam, members)
++					return outputGetTask(out, board(), &task, parentBeam, members)
+ 				}
+-				return outputGetTask(out, nil, "", nil)
++				return outputGetTask(out, board(), nil, "", nil)
+ 			})(cmd, args)
+ 		},
+ 	}
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 729f23eca..7f0de9a6e 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -27,11 +27,17 @@
+ // `upsert` takes `motif_reason`, why a bug or enhancement task runs the motif recipe; a run's agent may not set it.
+ //
+ // `upsert` takes `recur` on a note: `daily`, `weekly` or `monthly`, the period of the tasks filed from it.
+-// Only the operator or an orch strand sets or changes it, or reopens a done note that has it; any session clears it.
++// The note is then a chore, and its type label goes to its tasks.
++// `recur_at` beside it is the local day and clock time it files at: `06:00`, `Monday 06:00` or `15 06:00`.
++// Only the operator or an orch strand sets or changes either, or reopens a done note that has them;
++// any session clears `recur`, which clears both.
+ // `upsert` takes `script` on an action: the name of the configured script it runs.
+ // `upsert` takes `origin_branch`, a string, and `review_pull_request`, an integer: what a sampler task reviews;
+ // `lym review` files a task with them.
+-// `list` carries `recur` and `script`, and `--text` shows them.
++// `list` carries `recur`, `recur_text`, `chore` and `script`.
++// `--text` shows the last three, the chores in a group of their own after every other entry.
++// `recur_text` is when a chore files, and `chore` the slug of the chore that filed a task.
++// `get` carries a chore's `recur_text` too, and its next filing as `recur_next`.
+ //
+ // `upsert` takes `budget` on a project, the limits its goal is worked under, and `evaluation` on a task.
+ // `goal` prints the goal and checks a project's body states, what is used of the budget and what is accepted.
+diff --git a/internal/boardcli/getoutput.go b/internal/boardcli/getoutput.go
+index 86013d415..f64a2f45f 100644
+--- a/internal/boardcli/getoutput.go
++++ b/internal/boardcli/getoutput.go
+@@ -1,10 +1,11 @@
+ // getoutput.go writes the envelope `get` prints.
+-// It holds the entry, the beam it belongs to, how a beam project is driven, and a project's members.
++// It holds the entry, the beam it belongs to, how a beam project is driven, when a chore files, and a project's members.
+ 
+ package boardcli
+ 
+ import (
+ 	"io"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/output"
+@@ -16,9 +17,11 @@ import (
+ // A beam project's task also writes `driven`, with the value `root-driven` or `self-driven`.
+ // A task's own fields are written as they are, except that `discussed` is written only as `true`,
+ // when its run's Discussion was approved; otherwise there is no `discussed` key.
++// A chore read from board also writes `recur_text`, the line that says when it files its tasks.
++// It writes `recur_next`, the time of its next filing in RFC 3339, when it will file one.
+ // A non-nil `members` is written under the `members` key.
+ // A nil one writes no `members` key.
+-func outputGetTask(out io.Writer, task *boardengine.Task, parentBeam string, members *projectMembers) int {
++func outputGetTask(out io.Writer, board *boardengine.Board, task *boardengine.Task, parentBeam string, members *projectMembers) int {
+ 	envelope := map[string]any{"task": task}
+ 	if task != nil {
+ 		if parentBeam == "" {
+@@ -28,6 +31,16 @@ func outputGetTask(out io.Writer, task *boardengine.Task, parentBeam string, mem
+ 		if driven := boardengine.DrivenText(*task); driven != "" {
+ 			envelope["driven"] = driven
+ 		}
++		if task.Recur != "" {
++			recurrence, err := board.Recurrence(task.Slug)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			envelope["recur_text"] = recurrence.Text
++			if !recurrence.Next.IsZero() {
++				envelope["recur_next"] = recurrence.Next.Format(time.RFC3339)
++			}
++		}
+ 	}
+ 	if members != nil {
+ 		envelope["members"] = members
+diff --git a/internal/boardcli/picklists.go b/internal/boardcli/picklists.go
+index 8415b7c0a..28f04625e 100644
+--- a/internal/boardcli/picklists.go
++++ b/internal/boardcli/picklists.go
+@@ -27,7 +27,8 @@ func pickListCommands(config *boardengine.Config, profiles func() (runprofile.Pr
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Print the type labels and the other labels configured in board.yaml, each list in file order
+ with its descriptions. An empty list prints as []. Takes no payload.
+-Every board also has the types user, for a step only the operator can take, and sketch and dossier, which only lym writes.
++Every board also has the types user, for a step only the operator can take, chore, which every note with recur takes,
++and sketch and dossier, which only lym writes.
+ Add a label with "lym config board --set labels.<name>=<description>", or edit both maps with "lym config board".
+ 
+ Output:
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index 6b7525e39..d7d2c0695 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -19,6 +19,9 @@ const columnGap = "  "
+ // sketchesHeading is the line the listing puts over its Sketches.
+ const sketchesHeading = "sketches:"
+ 
++// choresHeading is the line the listing puts over its chores.
++const choresHeading = "chores:"
++
+ // RenderCompact renders the entries as a compact listing, one line per entry, in the order given.
+ // Each line holds the handle, kind, priority, age, time since last revision, slug and title;
+ // the labels follow, joined by commas.
+@@ -35,7 +38,9 @@ const sketchesHeading = "sketches:"
+ // An entry under its own park then ends with "parked:" and the park's reason.
+ // An entry under its project's park ends with "parked by" and the project's slug instead.
+ // An action's line ends with "script" and the name of its script.
+-// The Sketches follow every other entry, in the order given, under a sketches: line.
++// The line of a task a chore filed ends with "from chore" and the chore's slug, and a chore's with when it files.
++// The Sketches follow the other entries, in the order given, under a sketches: line.
++// The chores come last, in the order given, under a chores: line.
+ // The priority column holds high or low and is blank for a normal entry.
+ // The ages are as of now, blank for an unknown date.
+ // Empty input renders as the empty string.
+@@ -58,7 +63,7 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		queueWidth = max(queueWidth, len(queueText(t)))
+ 	}
+ 
+-	var sb, sketches strings.Builder
++	var sb, sketches, chores strings.Builder
+ 	for _, t := range tasks {
+ 		line := ""
+ 		if handleWidth > 0 {
+@@ -111,15 +116,21 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		if t.GoalNeed != "" {
+ 			line += columnGap + "goal: " + t.GoalNeed
+ 		}
+-		if t.Recur != "" {
+-			line += columnGap + "recurs " + t.Recur
++		if t.RecurText != "" {
++			line += columnGap + t.RecurText
++		}
++		if t.Chore != "" {
++			line += columnGap + "from chore " + t.Chore
+ 		}
+ 		if t.Script != "" {
+ 			line += columnGap + "script " + t.Script
+ 		}
+ 		target := &sb
+-		if boardengine.IsSketch(t.Kind, t.Labels) {
++		switch {
++		case boardengine.IsSketch(t.Kind, t.Labels):
+ 			target = &sketches
++		case boardengine.IsChore(t.Kind, t.Labels):
++			target = &chores
+ 		}
+ 		target.WriteString(strings.TrimRight(line, " "))
+ 		target.WriteByte('\n')
+@@ -128,6 +139,10 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		sb.WriteString(sketchesHeading + "\n")
+ 		sb.WriteString(sketches.String())
+ 	}
++	if chores.Len() > 0 {
++		sb.WriteString(choresHeading + "\n")
++		sb.WriteString(chores.String())
++	}
+ 	return sb.String()
+ }
+ 
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index bcd6dd2aa..ee02d91b1 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+@@ -482,14 +483,29 @@ func stepListAndFindText(t *testing.T, f *cliFixture) {
+ // stepListShowsASketch pins that the hub's board takes a note of the built-in sketch type,
+ // whatever its board.yaml lists,
+ // and that list --text lists it with handle S1.
++// It pins too that a note given recur is listed as a chore, last and with when it files, and that get returns both times.
+ func stepListShowsASketch(t *testing.T, f *cliFixture) {
+ 	mustUpsert(t, `{"slug":"sketched","title":"Sketched thing","kind":"note","labels":["sketch"]}`)
++	mustUpsert(t, `{"slug":"upkeep","title":"Upkeep","kind":"note","labels":["bug"],"recur":"weekly","recur_at":"monday 6:00"}`)
+ 
+ 	exitCode, stdout := runCLI(t, "list", "--text")
+ 	if exitCode != 0 {
+ 		t.Fatalf("list --text: exit %d, stdout %q", exitCode, stdout)
+ 	}
+-	for _, line := range strings.Split(stdout, "\n") {
++	const wantText = "weekly on Monday 06:00, never filed, next "
++	lines := strings.Split(strings.TrimRight(stdout, "\n"), "\n")
++	if last := lines[len(lines)-1]; lines[len(lines)-2] != "chores:" || !strings.HasPrefix(last, "C1 ") || !strings.Contains(last, wantText) {
++		t.Errorf("list --text = %q; want it to end with a chores: line and a C1 row holding %q", stdout, wantText)
++	}
++	got := runJSON(t, 0, "get", "upkeep")
++	next, _ := got["recur_next"].(string)
++	if at, err := time.Parse(time.RFC3339, next); err != nil || at.Weekday() != time.Monday || at.Hour() != 6 {
++		t.Errorf("get: recur_next = %q; want a Monday at 06:00 in RFC 3339", next)
++	}
++	if task, _ := got["task"].(map[string]any); task["recur_at"] != "Monday 06:00" {
++		t.Errorf("get: recur_at = %v; want Monday 06:00", task["recur_at"])
++	}
++	for _, line := range lines {
+ 		if strings.HasPrefix(line, "S1 ") && strings.Contains(line, "sketched") {
+ 			return
+ 		}
+@@ -1237,27 +1253,22 @@ func sketchPair(t *testing.T, result map[string]any) [2]string {
+ 	return pairs[0]
+ }
+ 
+-// dossierPair returns the last but one type label the labels verb printed.
+-// It fails t unless that label is the built-in dossier type with a description.
+-func dossierPair(t *testing.T, result map[string]any) [2]string {
++// withClosingTypes returns listed followed by the last three type labels the labels verb printed.
++// It fails t unless those are the built-in dossier, user and chore types, each with a description.
++func withClosingTypes(t *testing.T, result map[string]any, listed ...[2]string) [][2]string {
+ 	t.Helper()
+ 	pairs := labelPairs(t, result, "types")
+-	at := len(pairs) - 2
+-	if at < 0 || pairs[at][0] != "dossier" || pairs[at][1] == "" {
+-		t.Fatalf("types = %v; want the described dossier type label last but one", pairs)
+-	}
+-	return pairs[at]
+-}
+-
+-// userPair returns the last type label the labels verb printed.
+-// It fails t unless that label is the built-in user type with a description, which follows a board's listed types.
+-func userPair(t *testing.T, result map[string]any) [2]string {
+-	t.Helper()
+-	pairs := labelPairs(t, result, "types")
+-	if len(pairs) == 0 || pairs[len(pairs)-1][0] != "user" || pairs[len(pairs)-1][1] == "" {
+-		t.Fatalf("types = %v; want the described user type label last", pairs)
++	builtIn := []string{"dossier", "user", "chore"}
++	if len(pairs) < len(builtIn) {
++		t.Fatalf("types = %v; want them to end with %v", pairs, builtIn)
++	}
++	closing := pairs[len(pairs)-len(builtIn):]
++	for i, name := range builtIn {
++		if closing[i][0] != name || closing[i][1] == "" {
++			t.Fatalf("types = %v; want them to end with %v, each described", pairs, builtIn)
++		}
+ 	}
+-	return pairs[len(pairs)-1]
++	return append(listed, closing...)
+ }
+ 
+ // stepLabelsMapShapedPrintsFileOrderWithDescriptions pins that labels prints map-shaped types and labels
+@@ -1268,7 +1279,7 @@ func stepLabelsMapShapedPrintsFileOrderWithDescriptions(t *testing.T, f *cliFixt
+ 	seedHubBoardConfig(t, filepath.Dir(cwd), content)
+ 
+ 	result := runJSON(t, 0, "labels")
+-	wantTypes := [][2]string{sketchPair(t, result), {"enhancement", "A new capability"}, {"bug", "Something broken"}, dossierPair(t, result), userPair(t, result)}
++	wantTypes := withClosingTypes(t, result, sketchPair(t, result), [2]string{"enhancement", "A new capability"}, [2]string{"bug", "Something broken"})
+ 	wantLabels := [][2]string{{"quarry", "The code index"}, {"board", "The task board"}}
+ 	if got := labelPairs(t, result, "types"); !slices.Equal(got, wantTypes) {
+ 		t.Fatalf("types = %v, want %v", got, wantTypes)
+@@ -1286,7 +1297,7 @@ func stepLabelsListShapedPrintsNamesWithEmptyDescriptions(t *testing.T, f *cliFi
+ 	seedHubBoardConfig(t, filepath.Dir(cwd), content)
+ 
+ 	result := runJSON(t, 0, "labels")
+-	wantTypes := [][2]string{sketchPair(t, result), {"bug", ""}, {"enhancement", ""}, dossierPair(t, result), userPair(t, result)}
++	wantTypes := withClosingTypes(t, result, sketchPair(t, result), [2]string{"bug", ""}, [2]string{"enhancement", ""})
+ 	wantLabels := [][2]string{{"quarry", ""}}
+ 	if got := labelPairs(t, result, "types"); !slices.Equal(got, wantTypes) {
+ 		t.Fatalf("types = %v, want %v", got, wantTypes)
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index eeaa071ae..c4bf64a68 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -275,6 +275,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		keepGoalFacts(loaded, store.tasks)
+ 	}
+ 	stampDates(loaded, store.tasks, now, promotedSlug)
++	stampRecurSet(loaded, store.tasks, now)
+ 	stampFiledBy(b.strandName, b.hubShortname, loaded, store.tasks)
+ 	assignHandles(store.tasks, store.vocab)
+ 	importedIssue := 0
+@@ -707,6 +708,7 @@ func (b *Board) loadStore() (*Store, error) {
+ 	store.vocab = &b.vocab
+ 	store.parentOf = b.parentOf
+ 	store.pairExists = b.pairExists
++	store.now = b.now
+ 	if err := store.Load(); err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/boardengine/board.html b/internal/boardengine/board.html
+index fe6090fef..67d355c1d 100644
+--- a/internal/boardengine/board.html
++++ b/internal/boardengine/board.html
+@@ -440,6 +440,12 @@ input[type="search"] {
+     if (entry.script) {
+       headParts.push(h('span', { class: 'chip', title: 'script', text: 'script ' + entry.script }));
+     }
++    if (entry.recurrence) {
++      headParts.push(h('span', { class: 'account', title: 'files', text: entry.recurrence }));
++    }
++    if (entry.chore) {
++      headParts.push(h('span', { class: 'chip', title: 'chore', text: 'from chore ' + entry.chore }));
++    }
+     if (entry.settled) {
+       headParts.push(h('span', { class: 'account', title: 'last run', text: entry.settled }));
+     }
+diff --git a/internal/boardengine/brieftask.go b/internal/boardengine/brieftask.go
+index 8d1d02a71..f02a919ab 100644
+--- a/internal/boardengine/brieftask.go
++++ b/internal/boardengine/brieftask.go
+@@ -51,6 +51,10 @@ type BriefTask struct {
+ 	GoalNeed string `json:"goal_need,omitempty"`
+ 	// Recur is the period a recurring note files a task for; empty for every other entry.
+ 	Recur string `json:"recur,omitempty"`
++	// RecurText is the text of that note's Recurrence; empty for every other entry.
++	RecurText string `json:"recur_text,omitempty"`
++	// Chore is the slug of the chore that filed the task; empty for every other entry.
++	Chore string `json:"chore,omitempty"`
+ 	// Script is the name of the script an action runs; empty for every other entry.
+ 	Script string `json:"script,omitempty"`
+ 	// Holds lists the slugs of the tasks that land only once an action is done; empty for every other entry.
+@@ -61,3 +65,88 @@ type BriefTask struct {
+ func (t BriefTask) IsDone() bool {
+ 	return t.Layer == doneLayer
+ }
++
++// ListTasksBrief returns the tasks carrying every label in labels, or all tasks when labels is empty.
++// Each brief is enriched with the computed Layer and HasProposal fields.
++// A task and a project carry their effective owner, which for a task comes from its beam or the root;
++// a note carries none.
++func (s *Store) ListTasksBrief(labels []string) []BriefTask {
++	layerMap, err := ComputeLayers(s.tasks, s.foreign)
++	if err != nil {
++		// A list never fails on layers it cannot compute: every layer is then empty.
++		layerMap = make(map[string]string)
++		for _, t := range s.tasks {
++			layerMap[t.Slug] = ""
++		}
++	}
++
++	// list, find and --text agree with the rendered board, which is in README order.
++	// A list never fails on an order it cannot compute: it then keeps the store order.
++	ordered := s.tasks
++	if ro, err := RenderOrder(s.tasks, s.foreign); err == nil {
++		ordered = make([]Task, len(ro))
++		for i, twl := range ro {
++			ordered[i] = twl.Task
++		}
++	}
++
++	owners := ownersOf(s.primeOwner, s.tasks)
++	parentOf := parentOfOrPrime(s.parentOf)
++	dependencies := NewDependencies(s.tasks).WithForeign(s.foreign)
++	queue := QueuePositions(s.tasks)
++	parks, goals, now := NewParks(s.tasks), NewGoals(s.tasks), s.now()
++	result := make([]BriefTask, 0, len(s.tasks))
++	for _, t := range ordered {
++		if !hasAllLabels(t, labels) {
++			continue
++		}
++		owner := ""
++		if t.Kind == KindTask || t.Kind == KindProject {
++			// A resolver error leaves the cell empty: a list never fails on a parent it cannot read.
++			owner, _ = owners.Effective(t.Slug, parentOf)
++		}
++		// The listing prints the prime as RootSubject, since an empty value reads as no beam.
++		// A resolver error leaves the cell empty, as for the owner.
++		parentBeam := ParentBeam(s.tasks, t.Slug)
++		var parentErr error
++		if s.parentOf != nil {
++			parentBeam, parentErr = s.parentOf(t.Slug)
++		}
++		switch {
++		case parentErr != nil:
++			parentBeam = ""
++		case parentBeam == "":
++			parentBeam = RootSubject
++		}
++		brief := BriefTask{
++			ID:           t.ID,
++			Handle:       t.Handle,
++			Slug:         t.Slug,
++			Title:        t.Title,
++			DependsOn:    t.DependsOn,
++			Pending:      dependencies.Pending(t),
++			After:        dependencies.shownPending(t),
++			Kind:         t.Kind,
++			Labels:       t.Labels,
++			Isolated:     t.Isolated,
++			Brief:        t.Brief,
++			Priority:     t.Priority,
++			Status:       t.Status,
++			Created:      t.Created,
++			Revised:      t.Revised,
++			Layer:        layerMap[t.Slug],
++			HasProposal:  t.Body != "",
++			Project:      t.Project,
++			Lane:         t.Lane,
++			Queue:        queue[t.Slug],
++			OwnerMachine: owner,
++			ParentBeam:   parentBeam,
++		}
++		brief.Parked, brief.ParkedBy = parks.Of(t.Slug)
++		brief.TriageSkip, brief.Driven, brief.Recur, brief.Script = t.TriageSkip, DrivenText(t), t.Recur, t.Script
++		brief.Holds, brief.GoalNeed = t.Holds, t.GoalNeed
++		brief.RecurText, brief.Chore = recurrenceOf(t, parks, goals, now).Text, t.Chore
++		result = append(result, brief)
++	}
++	return result
++}
+diff --git a/internal/boardengine/chore.go b/internal/boardengine/chore.go
+new file mode 100644
+index 000000000..d65bdc87f
+--- /dev/null
++++ b/internal/boardengine/chore.go
+@@ -0,0 +1,140 @@
++// chore.go holds the chore: the built-in chore note type, and the rule that every recurring note carries it.
++
++package boardengine
++
++import (
++	"fmt"
++	"slices"
++)
++
++// ChoreType is the built-in type label of a chore:
++// a note that files a released task each period its recur field names.
++// A note with recur is a chore, and a chore always has a recur.
++// Every board's vocabulary carries it, and its handle letter is C.
++const ChoreType = "chore"
++
++// choreTypeDescription is the description of the built-in chore type label when `board.yaml` does not list it.
++const choreTypeDescription = "a note that files a released task each day, week or month; a note given recur becomes one by itself, and the type it had goes to its tasks"
++
++// The board.json keys of Task.RecurType and Task.Chore.
++const (
++	recurTypeKey = "recur_type"
++	choreKey     = "chore"
++)
++
++// builtInTypes lists the type labels every board's vocabulary carries.
++var builtInTypes = []string{SketchType, DossierType, UserType, ChoreType}
++
++// IsChore reports whether an entry of kind carrying labels is a chore: a note carrying the chore type label.
++func IsChore(kind string, labels []string) bool {
++	return kind == KindNote && slices.Contains(labels, ChoreType)
++}
++
++// settleChore gives t the labels its recur calls for.
++// A note with recur gets the chore type label in place of its other type label, which becomes its RecurType.
++// A chore with no other type label and no RecurType takes enhancement, or else the first type that is not built in.
++// An entry with no recur loses its RecurType, which takes the place of the chore type label when t carries that alone.
++// A Sketch, a dossier and an entry with several other type labels keep their labels.
++func settleChore(t *Task, vocab Vocabulary) {
++	isOtherType := func(label string) bool { return label != ChoreType && vocab.IsType(label) }
++	var others []string
++	for _, label := range t.Labels {
++		if isOtherType(label) {
++			others = append(others, label)
++		}
++	}
++	marked := slices.Contains(t.Labels, ChoreType)
++	if t.Recur == "" {
++		if marked && t.RecurType != "" {
++			if len(others) == 0 {
++				t.Labels = choreTaskLabels(*t)
++			} else {
++				t.Labels = slices.DeleteFunc(slices.Clone(t.Labels), func(label string) bool { return label == ChoreType })
++			}
++		}
++		t.RecurType = ""
++		return
++	}
++	if t.Kind != KindNote || IsSketch(t.Kind, t.Labels) || IsDossier(t.Kind, t.Labels) {
++		return
++	}
++	switch {
++	case len(others) == 1:
++		t.RecurType = others[0]
++		labels := []string{ChoreType}
++		for _, label := range t.Labels {
++			if label != ChoreType && label != t.RecurType {
++				labels = append(labels, label)
++			}
++		}
++		t.Labels = labels
++	case len(others) == 0 && marked && t.RecurType == "":
++		t.RecurType = choreTaskType(vocab)
++	}
++}
++
++// choreTaskType returns the type label the tasks of a chore carry when the chore names none.
++// It is enhancement when vocab has it, else the first type that is not built in, and "" when there is none.
++func choreTaskType(vocab Vocabulary) string {
++	if vocab.IsType(LabelEnhancement) {
++		return LabelEnhancement
++	}
++	for _, label := range vocab.Types {
++		if !slices.Contains(builtInTypes, label) {
++			return label
++		}
++	}
++	return ""
++}
++
++// choreTaskLabels returns the labels of a task chore files: its own, with its RecurType in place of the chore type label.
++func choreTaskLabels(chore Task) []string {
++	labels := slices.Clone(chore.Labels)
++	for i, label := range labels {
++		if label == ChoreType {
++			labels[i] = chore.RecurType
++		}
++	}
++	return labels
++}
++
++// checkChoreLabel refuses the chore type label on an entry that is no note or has no recur.
++func checkChoreLabel(t Task) error {
++	switch {
++	case !slices.Contains(t.Labels, ChoreType):
++		return nil
++	case t.Kind != KindNote:
++		return fmt.Errorf("%s %q carries the %s type label, and a chore never runs, so it stays a note; way forward: replace the label with another type label", t.Kind, t.Slug, ChoreType)
++	case t.Recur == "":
++		return fmt.Errorf("note %q carries the %s type label and no %s, and a chore files a task each period; way forward: set %q to daily, weekly or monthly, or replace the label with another type label",
++			t.Slug, ChoreType, recurKey, recurKey)
++	}
++	return nil
++}
++
++// settleChore applies the chore rule to t under the store's vocabulary, and does nothing in a store that has none.
++func (s *Store) settleChore(t *Task) {
++	if s.vocab != nil {
++		settleChore(t, *s.vocab)
++	}
++}
++
++// patchedEntry returns existing with fields laid over it, its labels settled for its recur.
++func (s *Store) patchedEntry(existing Task, fields map[string]any) (Task, error) {
++	patched, err := ApplyPatch(existing, fields)
++	if err != nil {
++		return Task{}, err
++	}
++	s.settleChore(&patched)
++	return patched, nil
++}
++
++// newEntry returns the entry fields describe under the id nextID, its labels settled for its recur.
++func (s *Store) newEntry(fields map[string]any, nextID int) (Task, error) {
++	made, err := NewTask(fields, nextID)
++	if err != nil {
++		return Task{}, err
++	}
++	s.settleChore(&made)
++	return made, nil
++}
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 97ae72657..796878669 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -213,7 +213,7 @@ func ConfigSpec() configengine.Spec {
+ // LoadConfig returns the configuration of the board module named module, from the hub-wide layer stack under dirs.
+ // An absent `_lym/` under the hub's board dir is refused, as is an absent board.yaml under a present one.
+ // Unless board.yaml lists them, the built-in sketch type label leads the types,
+-// and the built-in dossier and user ones end them, in that order.
++// and the built-in dossier, user and chore ones end them, in that order.
+ // A type label must begin with a letter, its notes' handle letter,
+ // which no other type label, tasks, projects or actions may take.
+ // A design_prefix that would let a design file take a decision record's name is refused.
+@@ -259,6 +259,7 @@ func LoadConfig(dirs configengine.Dirs, module string) (Config, error) {
+ 	}
+ 	cfg.Types = withBuiltInType(withSketchType(cfg.Types), Label{Name: DossierType, Description: dossierTypeDescription})
+ 	cfg.Types = withBuiltInType(cfg.Types, Label{Name: UserType, Description: userTypeDescription})
++	cfg.Types = withBuiltInType(cfg.Types, Label{Name: ChoreType, Description: choreTypeDescription})
+ 	if err := validateTypeLetters(cfg.Types); err != nil {
+ 		return Config{}, err
+ 	}
+diff --git a/internal/boardengine/config_test.go b/internal/boardengine/config_test.go
+index a0f1b0978..ef1a89e74 100644
+--- a/internal/boardengine/config_test.go
++++ b/internal/boardengine/config_test.go
+@@ -48,8 +48,8 @@ func TestLoadConfig_ScalarKeysAndTemplateDefaults(t *testing.T) {
+ 			if !reflect.DeepEqual(cfg.IntakeTrustedLogins, []string{"work-login"}) {
+ 				t.Errorf("IntakeTrustedLogins = %v; want [work-login]", cfg.IntakeTrustedLogins)
+ 			}
+-			if got := cfg.Outputs().Types; !reflect.DeepEqual(got, []string{boardengine.SketchType, "bug", "enhancement", "feature", "research", boardengine.DossierType, boardengine.UserType}) {
+-				t.Errorf("type names = %v; want [sketch bug enhancement feature research dossier user]", got)
++			if got := cfg.Outputs().Types; !reflect.DeepEqual(got, []string{boardengine.SketchType, "bug", "enhancement", "feature", "research", boardengine.DossierType, boardengine.UserType, boardengine.ChoreType}) {
++				t.Errorf("type names = %v; want [sketch bug enhancement feature research dossier user chore]", got)
+ 			}
+ 			for _, l := range cfg.Types {
+ 				if l.Description == "" {
+@@ -193,7 +193,7 @@ labels:
+ 	if err != nil {
+ 		t.Fatalf("unexpected error: %v", err)
+ 	}
+-	wantTypes := []boardengine.Label{sketchLabel(t, cfg.Types), {Name: "idea", Description: "A thing to try"}, {Name: "bug", Description: "Broken"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types)}
++	wantTypes := []boardengine.Label{sketchLabel(t, cfg.Types), {Name: "idea", Description: "A thing to try"}, {Name: "bug", Description: "Broken"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types), choreLabel(t, cfg.Types)}
+ 	if !reflect.DeepEqual(cfg.Types, wantTypes) {
+ 		t.Errorf("Types = %v; want %v", cfg.Types, wantTypes)
+ 	}
+@@ -215,7 +215,7 @@ labels: [urgent, later]
+ 	if err != nil {
+ 		t.Fatalf("unexpected error: %v", err)
+ 	}
+-	wantTypes := []boardengine.Label{sketchLabel(t, cfg.Types), {Name: "bug"}, {Name: "idea"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types)}
++	wantTypes := []boardengine.Label{sketchLabel(t, cfg.Types), {Name: "bug"}, {Name: "idea"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types), choreLabel(t, cfg.Types)}
+ 	if !reflect.DeepEqual(cfg.Types, wantTypes) {
+ 		t.Errorf("Types = %v; want %v", cfg.Types, wantTypes)
+ 	}
+@@ -241,6 +241,7 @@ func TestLoadConfig_LabelsRefused(t *testing.T) {
+ 		{"a type on the sketch letter", "types:\n  spike: x\n", `"spike"`},
+ 		{"a type on the dossier letter", "types:\n  design: x\n", `"dossier"`},
+ 		{"a type on the operator step letter", "types:\n  urgent: x\n", `"user"`},
++		{"a type on the chore letter", "types:\n  cleanup: x\n", `"chore"`},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -286,23 +287,33 @@ func sketchLabel(t *testing.T, types []boardengine.Label) boardengine.Label {
+ 	return types[0]
+ }
+ 
+-// dossierLabel returns the last but one of types, the built-in dossier type label with its description.
+-func dossierLabel(t *testing.T, types []boardengine.Label) boardengine.Label {
++// labelFromEnd returns the label fromEnd places before the end of types.
++// It fails t unless that label is the one called name and has a description.
++func labelFromEnd(t *testing.T, types []boardengine.Label, fromEnd int, name string) boardengine.Label {
+ 	t.Helper()
+-	at := len(types) - 2
+-	if at < 0 || types[at].Name != boardengine.DossierType || types[at].Description == "" {
+-		t.Fatalf("Types = %v; want the described dossier type label last but one", types)
++	at := len(types) - fromEnd
++	if at < 0 || types[at].Name != name || types[at].Description == "" {
++		t.Fatalf("Types = %v; want the described %s type label %d from the end", types, name, fromEnd)
+ 	}
+ 	return types[at]
+ }
+ 
+-// userLabel returns the last of types, the built-in user type label with its description.
++// dossierLabel returns the built-in dossier type label of types, the first of the three that end them.
++func dossierLabel(t *testing.T, types []boardengine.Label) boardengine.Label {
++	t.Helper()
++	return labelFromEnd(t, types, 3, boardengine.DossierType)
++}
++
++// userLabel returns the built-in user type label of types, the last but one.
+ func userLabel(t *testing.T, types []boardengine.Label) boardengine.Label {
+ 	t.Helper()
+-	if len(types) == 0 || types[len(types)-1].Name != boardengine.UserType || types[len(types)-1].Description == "" {
+-		t.Fatalf("Types = %v; want the described user type label last", types)
+-	}
+-	return types[len(types)-1]
++	return labelFromEnd(t, types, 2, boardengine.UserType)
++}
++
++// choreLabel returns the built-in chore type label of types, the last.
++func choreLabel(t *testing.T, types []boardengine.Label) boardengine.Label {
++	t.Helper()
++	return labelFromEnd(t, types, 1, boardengine.ChoreType)
+ }
+ 
+ func TestLoadConfig_SketchListedInBoardYAML(t *testing.T) {
+@@ -312,7 +323,7 @@ func TestLoadConfig_SketchListedInBoardYAML(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("LoadConfig() error = %v; want nil", err)
+ 	}
+-	want := []boardengine.Label{{Name: "bug", Description: "Broken"}, {Name: boardengine.SketchType, Description: "Approved, awaiting triage"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types)}
++	want := []boardengine.Label{{Name: "bug", Description: "Broken"}, {Name: boardengine.SketchType, Description: "Approved, awaiting triage"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types), choreLabel(t, cfg.Types)}
+ 	if !reflect.DeepEqual(cfg.Types, want) {
+ 		t.Errorf("Types = %v; want %v", cfg.Types, want)
+ 	}
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index dc349adf2..f3f031847 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -144,6 +144,7 @@
+ // So is the user type label (UserType), handle letter U, of an operator step: one step only the operator can take.
+ // An operator step never runs and stays a note, so a write that makes it a task or a project is refused.
+ // Unlike a dependency on any other note, one on an operator step is met once it is closed done.
++// The chore type label (ChoreType), handle letter C, is built in too, and "Chores" below says which notes carry it.
+ // A write that carries a label in neither map is refused, naming the entry, the label and board.yaml.
+ // A Board built from a bare path has no outputs configured, cannot write, and validates no label.
+ //
+@@ -489,24 +490,40 @@
+ // A task that stood so before the write still takes other writes.
+ // A run's agent session cannot set, change or clear the reason, and the replay merges it as a field.
+ //
+-// # Recurring notes
++// # Chores
+ //
+-// A note whose recur field names a period, daily, weekly or monthly, is a recurring note.
+-// Board.FileRecurring files one task from it for the period that holds when it is called, read in UTC.
++// A note whose recur field names a period, daily, weekly or monthly, is a chore, and carries the chore type label.
++// The board sets that label itself, in place of the type label a write gives the note, and keeps that type as recur_type.
++// A load does the same to a stored note with recur, and the next write stores it.
++// A note that loses its recur gets that type label back.
++// A write that gives the chore label to an entry with no recur is refused.
++//
++// Board.FileRecurring files one task from a chore for the period that holds when it is called, read in UTC.
+ // A week is an ISO week, and a period no call fell in gets no task.
++// A chore whose recur_at names a day and clock time files at that time instead, `06:00`, `Monday 06:00` or `15 06:00`.
++// Its time and its period are read in the location of the time the caller gives, the local one of the prime's machine.
++// A day the month lacks is its last day.
++// The first call at or after the last such time files its task, however late,
++// and the times before that one which no call followed get none.
++// recur_set is when recur or recur_at last changed, and a time before it files nothing.
++// A period files one task at most, so a change of recur or recur_at waits for the next period without one.
++//
+ // The task's slug is the note's with the period's key appended, such as `-20261214`, `-2026w51` or `-202612`.
+-// It takes the note's title, brief, body, labels, recipe, motif_reason and outsider mark.
++// It takes the note's title, brief, body, recipe, motif_reason and outsider mark.
++// Its labels are the note's with recur_type in place of the chore type, and its chore field names the note.
+ // It takes the note's run_settings, profile, account and project too.
+ // The one write that files it releases it and stamps the period's key on the note as recur_filed.
++// It stamps the time as recur_filed_at too.
++// Recurrence is the line and the next filing every listing shows of a chore.
+ // A note that is done or under a park files nothing,
+ // and a period whose slug the board already holds is stamped with no task filed.
+-// A write refuses recur on any entry but a note, on a Sketch, a period of another name,
++// A write refuses recur on any entry but a note, on a Sketch, a period of another name, a recur_at of another form,
+ // and a note whose slug leaves no room within MaxSlugLength for the longest key, a rename to such a slug included.
+ // A recurring note releases tasks with no further act.
+-// Only the operator or an orch therefore sets recur or reopens a done recurring note.
++// Only the operator or an orch therefore sets recur or recur_at, or reopens a done recurring note.
+ // The same holds for a change to its period or a filed field.
+ // Any session clears recur.
+-// recur_filed is output only and cleared with recur, and the replay merges both fields.
++// Every other recur key but recur_at is output only, all are cleared with recur, and the replay merges each as a field.
+ //
+ // # Release queue
+ //
+diff --git a/internal/boardengine/intake.go b/internal/boardengine/intake.go
+index 7f1fe1228..056351ad1 100644
+--- a/internal/boardengine/intake.go
++++ b/internal/boardengine/intake.go
+@@ -278,7 +278,8 @@ func (s *Store) importNote(req ImportRequest) (ImportResult, error) {
+ 		labels = []string{}
+ 		for _, label := range issue.Labels {
+ 			switch {
+-			case !vocab.Known(label):
++			// An import sets no recur, which a chore needs.
++			case !vocab.Known(label), label == ChoreType:
+ 				dropped = append(dropped, label)
+ 			case !slices.Contains(labels, label):
+ 				labels = append(labels, label)
+@@ -294,7 +295,8 @@ func (s *Store) importNote(req ImportRequest) (ImportResult, error) {
+ 		case len(typeLabels) > 1:
+ 			return ImportResult{}, fmt.Errorf("issue #%d carries more than one type label (%s), and a note takes exactly one: pass labels naming the one to use", issue.Number, strings.Join(typeLabels, ", "))
+ 		case len(typeLabels) == 0:
+-			return ImportResult{}, fmt.Errorf("issue #%d carries no type label the board knows (%s): pass labels with one type label of %s in board.yaml", issue.Number, strings.Join(vocab.Types, ", "), typesName())
++			offered := slices.DeleteFunc(slices.Clone(vocab.Types), func(label string) bool { return label == ChoreType })
++			return ImportResult{}, fmt.Errorf("issue #%d carries no type label an import takes (%s): pass labels with one type label of %s in board.yaml", issue.Number, strings.Join(offered, ", "), typesName())
+ 		}
+ 	}
+ 
+@@ -333,7 +335,7 @@ func (s *Store) foldIssue(issue InboxIssue, into string) (ImportResult, error) {
+ 	for _, label := range issue.Labels {
+ 		switch {
+ 		case slices.Contains(target.Labels, label), slices.Contains(labels, label):
+-		case !vocab.Known(label), target.Kind == KindNote && vocab.IsType(label):
++		case !vocab.Known(label), label == ChoreType, target.Kind == KindNote && vocab.IsType(label):
+ 			dropped = append(dropped, label)
+ 		default:
+ 			labels = append(labels, label)
+diff --git a/internal/boardengine/intake_test.go b/internal/boardengine/intake_test.go
+index 60abc8367..90c3fc014 100644
+--- a/internal/boardengine/intake_test.go
++++ b/internal/boardengine/intake_test.go
+@@ -81,10 +81,10 @@ func TestImportIssueNewEntry(t *testing.T) {
+ 	}{
+ 		{
+ 			name:        "issue labels filtered to the vocabulary",
+-			req:         boardengine.ImportRequest{Issue: testIssue(7, "bug", "undecided", "stray"), Slug: "from-inbox"},
++			req:         boardengine.ImportRequest{Issue: testIssue(7, "bug", "undecided", "chore", "stray"), Slug: "from-inbox"},
+ 			wantTitle:   "Issue title",
+ 			wantLabels:  []string{"bug", "undecided"},
+-			wantDropped: []string{"stray"},
++			wantDropped: []string{"chore", "stray"},
+ 			wantBody:    plainBody,
+ 		},
+ 		{
+@@ -141,7 +141,7 @@ func TestImportIssueNewEntry(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			b, _ := newTestBoard(t)
++			b, _ := newTestBoard(t, withChoreTypes)
+ 			res, err := b.ImportIssue(tt.req)
+ 			if err != nil {
+ 				t.Fatalf("ImportIssue: %v", err)
+@@ -168,16 +168,16 @@ func TestImportIssueNewEntry(t *testing.T) {
+ 
+ func TestImportIssueFold(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	b, _ := newTestBoard(t)
++	b, _ := newTestBoard(t, withChoreTypes)
+ 	mustUpsert(t, b, map[string]any{"slug": "work", "kind": "task", "labels": bugLabels, "body": "Existing."})
+ 	mustUpsert(t, b, map[string]any{"slug": "old", "kind": "task", "labels": bugLabels, "status": "done"})
+ 	mustUpsert(t, b, map[string]any{"slug": "idea", "labels": bugLabels})
+ 
+-	res, err := b.ImportIssue(boardengine.ImportRequest{Issue: testIssue(3, "enhancement", "undecided", "stray", "bug"), Into: "work"})
++	res, err := b.ImportIssue(boardengine.ImportRequest{Issue: testIssue(3, "enhancement", "undecided", "stray", "chore", "bug"), Into: "work"})
+ 	if err != nil {
+ 		t.Fatalf("fold into task: %v", err)
+ 	}
+-	if !slices.Equal(res.Entry.Labels, []string{"bug", "enhancement", "undecided"}) || !slices.Equal(res.Dropped, []string{"stray"}) || !slices.Equal(res.Entry.Issues, []int{3}) {
++	if !slices.Equal(res.Entry.Labels, []string{"bug", "enhancement", "undecided"}) || !slices.Equal(res.Dropped, []string{"stray", "chore"}) || !slices.Equal(res.Entry.Issues, []int{3}) {
+ 		t.Errorf("task fold = %+v", res)
+ 	}
+ 	wantBody := "Existing.\n\n## From issue #3\n\nImported from [issue #3](https://example.test/issues/1).\n\nIssue body."
+diff --git a/internal/boardengine/labels.go b/internal/boardengine/labels.go
+index f23e10685..29861b78f 100644
+--- a/internal/boardengine/labels.go
++++ b/internal/boardengine/labels.go
+@@ -35,7 +35,7 @@ func withBuiltInType(types []Label, builtIn Label) []Label {
+ 
+ // validateLabels returns nil for an entry whose labels are configured, each listed once, and meet the type rules below.
+ // A note carries exactly one type label, and a task or a project carries at least one.
+-// The user and dossier type labels are allowed only on a note.
++// The user and dossier type labels are allowed only on a note, and the chore type label only on a note with recur.
+ // A write that turns a dossier into a task or a project is refused, whatever labels it gives the entry.
+ // A project may not carry the sketch type label, and a task may carry it only with recipe raddle.
+ // It does not change the order of the labels.
+@@ -76,6 +76,9 @@ func validateLabels(t Task, prior *Task, v Vocabulary) error {
+ 	if err := checkDossierLabel(t, prior); err != nil {
+ 		return err
+ 	}
++	if err := checkChoreLabel(t); err != nil {
++		return err
++	}
+ 	return checkSketchLabel(t, prior)
+ }
+ 
+@@ -99,3 +102,23 @@ func checkSketchLabel(t Task, prior *Task) error {
+ 	}
+ 	return fmt.Errorf("task %q carries the %s type label with recipe %q, and only a raddle run's entry is a Sketch made a task; way forward: `lym board upsert` setting the entry's recipe to raddle, or dropping the label", t.Slug, SketchType, t.Recipe)
+ }
++
++// hasAllLabels reports whether t carries every label in want; an empty want matches everything.
++func hasAllLabels(t Task, want []string) bool {
++	for _, w := range want {
++		if !slices.Contains(t.Labels, w) {
++			return false
++		}
++	}
++	return true
++}
++
++// anyEntryCarries reports whether any entry, of any kind or status, carries label.
++func (s *Store) anyEntryCarries(label string) bool {
++	for _, t := range s.tasks {
++		if slices.Contains(t.Labels, label) {
++			return true
++		}
++	}
++	return false
++}
+diff --git a/internal/boardengine/recur.go b/internal/boardengine/recur.go
+index 0c2a28db4..6c4a66f57 100644
+--- a/internal/boardengine/recur.go
++++ b/internal/boardengine/recur.go
+@@ -25,35 +25,47 @@ const recurKey = "recur"
+ // recurFiledKey is the board.json key of Task.RecurFiled.
+ const recurFiledKey = "recur_filed"
+ 
++// The board.json keys of Task.RecurAt, Task.RecurSet and Task.RecurFiledAt.
++const (
++	recurAtKey      = "recur_at"
++	recurSetKey     = "recur_set"
++	recurFiledAtKey = "recur_filed_at"
++)
++
++// The layouts of a day's and a month's period key.
++const (
++	recurDailyKeyLayout   = "20060102"
++	recurMonthlyKeyLayout = "200601"
++)
++
+ // recurPeriods lists every period a recurring note may name, in the order a refusal names them.
+ var recurPeriods = []string{RecurDaily, RecurWeekly, RecurMonthly}
+ 
+ // recurSuffixLength is the most characters a filed task's slug appends to its note's: a dash and the longest period key.
+ var recurSuffixLength = 1 + len(recurPeriodKey(RecurDaily, time.Time{}))
+ 
+-// recurPeriodKey returns the key of the period named period that holds at, read in UTC, in slug characters:
++// recurPeriodKey returns the key of the period named period that holds at, read in at's location, in slug characters:
+ // the date for daily, the ISO week-numbering year and week for weekly, and the year and month for monthly.
+ // A period this build does not know returns "".
+ func recurPeriodKey(period string, at time.Time) string {
+-	at = at.UTC()
+ 	switch period {
+ 	case RecurDaily:
+-		return at.Format("20060102")
++		return at.Format(recurDailyKeyLayout)
+ 	case RecurWeekly:
+ 		year, week := at.ISOWeek()
+ 		return fmt.Sprintf("%dw%02d", year, week)
+ 	case RecurMonthly:
+-		return at.Format("200601")
++		return at.Format(recurMonthlyKeyLayout)
+ 	}
+ 	return ""
+ }
+ 
+ // recurGuardedFields names the board.json fields that decide how often a recurring note files a task and what it holds.
+-var recurGuardedFields = []string{recurKey, "title", "brief", "body", "labels", "recipe", MotifReasonKey, "run_settings", "profile", "account", "project"}
++var recurGuardedFields = []string{recurKey, recurAtKey, recurTypeKey, "title", "brief", "body", "labels", "recipe", MotifReasonKey, "run_settings", "profile", "account", "project"}
+ 
+ // checkRecurChanges returns nil when the session strandName may make every change in after,
+ // else an error for the first note in after it may not change.
+-// A session may not set or change the recur of a note, take a recurring note out of done,
++// A session may not set or change the recur or recur_at of a note, take a recurring note out of done,
+ // or change a field that the task it files copies.
+ // Such a note files a released task each period with no further act.
+ // The operator, who writes with no strand name, and an orch thread may make any change.
+@@ -84,7 +96,7 @@ func checkRecurChanges(strandName string, loaded, after []Task) error {
+ }
+ 
+ // checkRecur returns nil for a task with no recur, and for a note whose recur names a known period.
+-// Such a note is neither a Sketch nor a dossier,
++// Such a note is neither a Sketch nor a dossier, its recur_at takes the form of that period,
+ // and its slug leaves room within the slug length limit for the slug of a task it files.
+ func checkRecur(t Task) error {
+ 	if t.Recur == "" {
+@@ -98,6 +110,9 @@ func checkRecur(t Task) error {
+ 		return fmt.Errorf("note %q has recur %q, and a period is one of %s; way forward: set one of those, or \"\" to clear it",
+ 			t.Slug, t.Recur, strings.Join(recurPeriods, ", "))
+ 	}
++	if err := checkRecurAt(t); err != nil {
++		return err
++	}
+ 	if IsSketch(t.Kind, t.Labels) {
+ 		return fmt.Errorf("note %q is a Sketch and has recur %q, and only a raddle run's entry is a Sketch made a task; way forward: replace its %s label with another type label, or set \"recur\": \"\" to clear it",
+ 			t.Slug, t.Recur, SketchType)
+@@ -113,22 +128,29 @@ func checkRecur(t Task) error {
+ 	return nil
+ }
+ 
+-// recurDue returns the key of the period at now that note owes a task, and whether it owes one.
+-// It owes one when it is a note, not done, naming a period this build knows and standing under no park in parks.
+-// A note that goals reads as one that can wait owes none until the goal above it is reached.
+-// Its `RecurFiled` must also differ from that key.
++// recurDue returns the key of the period note owes a task for at now, and whether it owes one.
++// It owes none while the note is done, parked or waiting for its goal.
+ func recurDue(note Task, parks Parks, goals Goals, now time.Time) (string, bool) {
+-	if note.Kind != KindNote || isDone(note) || goals.waitsForUnreachedGoal(note) {
++	if note.Kind != KindNote || recurHeld(note, parks, goals) != "" {
+ 		return "", false
+ 	}
+-	key := recurPeriodKey(note.Recur, now)
+-	if key == "" || key == note.RecurFiled {
+-		return "", false
++	return recurOwed(note, now)
++}
++
++// recurHeld says what keeps note from filing tasks, "" for nothing.
++// A done note files none, and neither does one under a park in parks.
++// A note that goals reads as one that can wait files none until the goal above it is reached.
++func recurHeld(note Task, parks Parks, goals Goals) string {
++	if isDone(note) {
++		return "once it is done"
+ 	}
+ 	if _, parkedBy := parks.Of(note.Slug); parkedBy != "" {
+-		return "", false
++		return "while it is parked"
++	}
++	if goals.waitsForUnreachedGoal(note) {
++		return "until its goal is reached"
+ 	}
+-	return key, true
++	return ""
+ }
+ 
+ // waitsForUnreachedGoal reports whether the entry note can wait and the approved goal it stands under is not reached.
+@@ -141,9 +163,10 @@ func (g Goals) waitsForUnreachedGoal(note Task) bool {
+ 	return err != nil || !standing.Reached
+ }
+ 
+-// FileRecurring files the task each recurring note owes the period that holds at now.
++// FileRecurring files the task each recurring note owes at now.
+ // It returns the slugs of the tasks it filed, along with any error.
+-// A period that no call falls in gets no task.
++// A note that names a filing time reads it in now's location, and one that names none reads its period in UTC.
++// A period that no call falls in gets no task, unless its note's filing time in it is the last one before now.
+ // A note whose write is refused stays owed for the next call.
+ func (b *Board) FileRecurring(now time.Time) ([]string, error) {
+ 	tasks, err := b.ListTasksFull()
+@@ -168,14 +191,15 @@ func (b *Board) FileRecurring(now time.Time) ([]string, error) {
+ 	return filed, errors.Join(refusals...)
+ }
+ 
+-// fileRecurringTask files the task the recurring note noteSlug owes the period at now.
++// fileRecurringTask files the task the recurring note noteSlug owes at now.
+ // It returns the task's slug, or "" when it filed none.
+ // Nothing is written when the note is no longer due.
+ // It stamps the period on the note, and it files and releases the task unless the board already holds its slug.
+-// The task carries the note's outsider mark.
++// A filed task's time is stamped on the note too.
++// The task names the note as its chore and carries the note's outsider mark.
+ func (b *Board) fileRecurringTask(noteSlug string, now time.Time) (string, error) {
+ 	filed := ""
+-	why := fmt.Sprintf("recurring note %s owes a task for the period at %s", noteSlug, now.UTC().Format(time.RFC3339))
++	why := fmt.Sprintf("recurring note %s owes a task at %s", noteSlug, now.UTC().Format(time.RFC3339))
+ 	_, _, err := b.WithWhy(why).boardCriticalSection(func(store *Store) (any, error) {
+ 		index, found := store.index(noteSlug)
+ 		if !found {
+@@ -193,7 +217,7 @@ func (b *Board) fileRecurringTask(noteSlug string, now time.Time) (string, error
+ 		}
+ 		// The write's own check would name the task's slug, which the refused write never stores.
+ 		filing := note
+-		filing.Kind = KindTask
++		filing.Kind, filing.Labels = KindTask, choreTaskLabels(note)
+ 		if lacksMotifReason(filing, b.out.recipeOf) {
+ 			return nil, fmt.Errorf("it carries the %s or %s label and runs the %s recipe with no %s, so the task it owes cannot be filed; "+
+ 				"way forward: give the note recipe %s, or state the reason with `lym board upsert '{\"slug\":\"%s\",\"%s\":\"<reason>\"}'`",
+@@ -202,9 +226,10 @@ func (b *Board) fileRecurringTask(noteSlug string, now time.Time) (string, error
+ 		if _, err := store.UpsertTask(recurringTaskFields(note, slug)); err != nil {
+ 			return nil, err
+ 		}
+-		// The mark is no upsert payload key, so it is set on the stored entry.
++		store.tasks[index].RecurFiledAt = entryTime(now)
++		// Neither field is an upsert payload key, so both are set on the stored entry.
+ 		created, _ := store.index(slug)
+-		store.tasks[created].OutsiderText = note.OutsiderText
++		store.tasks[created].OutsiderText, store.tasks[created].Chore = note.OutsiderText, note.Slug
+ 		filed = slug
+ 		return releasedFiling{released: []string{slug}}, nil
+ 	}, nil)
+@@ -217,7 +242,7 @@ func (b *Board) fileRecurringTask(noteSlug string, now time.Time) (string, error
+ // recurringTaskFields returns the fields of the task named slug that note files, taken from the note's content, recipe, motif reason and settings.
+ func recurringTaskFields(note Task, slug string) map[string]any {
+ 	fields := map[string]any{
+-		"slug": slug, "kind": KindTask, "title": note.Title, "brief": note.Brief, "body": note.Body, "labels": slices.Clone(note.Labels),
++		"slug": slug, "kind": KindTask, "title": note.Title, "brief": note.Brief, "body": note.Body, "labels": choreTaskLabels(note),
+ 	}
+ 	for key, value := range map[string]string{
+ 		"recipe": note.Recipe, MotifReasonKey: note.MotifReason, "profile": note.Profile, "account": note.Account, "project": note.Project,
+diff --git a/internal/boardengine/recur_test.go b/internal/boardengine/recur_test.go
+index ae0d647d3..2760d142b 100644
+--- a/internal/boardengine/recur_test.go
++++ b/internal/boardengine/recur_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -20,6 +21,12 @@ func recurringNote(slug, period string) map[string]any {
+ 	}
+ }
+ 
++// choreTypes is testTypes with the built-in chore type, which a loaded board config always holds.
++var choreTypes = append(slices.Clone(testTypes), boardengine.Label{Name: boardengine.ChoreType})
++
++// withChoreTypes gives cfg the types a chore needs.
++func withChoreTypes(cfg *boardengine.Config) { cfg.Types = choreTypes }
++
+ // utc returns the time that text holds, which must be in RFC 3339 format.
+ func utc(t *testing.T, text string) time.Time {
+ 	t.Helper()
+@@ -33,55 +40,149 @@ func utc(t *testing.T, text string) time.Time {
+ func TestFileRecurringFilesOneReleasedTaskPerPeriod(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	// A step sets the clock to at, writes the payload unless it is nil, and files.
++	type step struct {
++		at    string
++		write map[string]any
++		// want is the slug filed, empty for none.
++		want string
++		// wantText is the chore's line after the step, unchecked when empty.
++		wantText string
++	}
++	chore := func(period, at string) map[string]any {
++		payload := recurringNote("upkeep", period)
++		payload["recur_at"] = at
++		return payload
++	}
++	motif := recurringNote("upkeep", "daily")
++	motif["recipe"], motif["motif_reason"] = "motif", "needs a new store"
+ 	tests := []struct {
+-		name   string
+-		period string
+-		// first and samePeriod fall in one period, and next in the period after it.
+-		first, samePeriod, next string
+-		wantFirst, wantNext     string
+-		// motifReason, when set, makes the bug note recur on recipe motif with that stated reason.
+-		motifReason string
++		name string
++		// steps end with one that files a task.
++		steps []step
+ 	}{
+-		{"Daily", boardengine.RecurDaily, "2026-12-14T00:00:00Z", "2026-12-14T23:59:59Z", "2026-12-15T00:00:00Z", "upkeep-20261214", "upkeep-20261215", ""},
+-		{"Weekly_AcrossAYearEnd", boardengine.RecurWeekly, "2026-12-28T00:00:00Z", "2027-01-03T23:59:59Z", "2027-01-04T00:00:00Z", "upkeep-2026w53", "upkeep-2027w01", ""},
+-		{"Monthly", boardengine.RecurMonthly, "2026-12-01T00:00:00Z", "2026-12-31T23:59:59Z", "2027-01-01T00:00:00Z", "upkeep-202612", "upkeep-202701", ""},
+-		{"Daily_MotifBugNoteWithAReason", boardengine.RecurDaily, "2026-12-14T00:00:00Z", "2026-12-14T23:59:59Z", "2026-12-15T00:00:00Z", "upkeep-20261214", "upkeep-20261215", "needs a new store"},
++		{"Daily", []step{
++			{"2026-12-14T00:00:00Z", recurringNote("upkeep", "daily"), "upkeep-20261214", ""},
++			{"2026-12-14T23:59:59Z", nil, "", ""},
++			{"2026-12-15T00:00:00Z", nil, "upkeep-20261215", "daily, last 2026-12-15, next 2026-12-16"},
++		}},
++		{"Daily_MotifBugNoteWithAReason", []step{{"2026-12-14T00:00:00Z", motif, "upkeep-20261214", ""}}},
++		{"Weekly_AcrossAYearEnd", []step{
++			{"2026-12-28T00:00:00Z", recurringNote("upkeep", "weekly"), "upkeep-2026w53", ""},
++			{"2027-01-03T23:59:59Z", nil, "", ""},
++			{"2027-01-04T00:00:00Z", nil, "upkeep-2027w01", ""},
++		}},
++		{"Monthly", []step{
++			{"2026-12-01T00:00:00Z", recurringNote("upkeep", "monthly"), "upkeep-202612", ""},
++			{"2026-12-31T23:59:59Z", nil, "", ""},
++			{"2027-01-01T00:00:00Z", nil, "upkeep-202701", ""},
++		}},
++		// A nil first write leaves the note as a board of before the chore type stored it.
++		{"Weekly_StoredUnderItsOldType", []step{
++			{"2026-12-16T12:00:00Z", nil, "", "weekly, last 2026w51, next 2026-12-21"},
++			{"2026-12-21T12:00:00Z", nil, "upkeep-2026w52", ""},
++		}},
++		{"Weekly_MadeUpOnceAfterADowntime", []step{
++			{"2026-12-23T12:00:00+02:00", chore("weekly", "monday 6:00"), "", "weekly on Monday 06:00, never filed, next 2026-12-28 06:00"},
++			{"2026-12-28T05:59:00+02:00", nil, "", ""},
++			{"2026-12-28T06:00:00+02:00", nil, "upkeep-2026w53", "weekly on Monday 06:00, last 2026-12-28, next 2027-01-04 06:00"},
++			{"2026-12-28T06:01:00+02:00", nil, "", ""},
++			{"2027-01-17T09:00:00+02:00", nil, "upkeep-2027w02", "weekly on Monday 06:00, last 2027-01-17, next 2027-01-18 06:00"},
++			{"2027-01-17T09:01:00+02:00", nil, "", ""},
++			{"2027-01-18T06:00:00+02:00", nil, "upkeep-2027w03", ""},
++		}},
++		{"Weekly_MissedTimeOfTheWeekBeforeIsMadeUp", []step{
++			{"2026-12-14T12:00:00+02:00", chore("weekly", "Friday 08:00"), "", ""},
++			{"2026-12-21T09:00:00+02:00", nil, "upkeep-2026w51", "weekly on Friday 08:00, last 2026-12-21, next 2026-12-25 08:00"},
++		}},
++		{"Weekly_ANewTimeWaitsForAPeriodWithNoTask", []step{
++			{"2026-12-23T12:00:00+02:00", chore("weekly", "Monday 06:00"), "", ""},
++			{"2026-12-28T06:00:00+02:00", nil, "upkeep-2026w53", ""},
++			{"2026-12-28T10:00:00+02:00", map[string]any{"slug": "upkeep", "recur_at": "Friday 08:00"}, "",
++				"weekly on Friday 08:00, last 2026-12-28, next 2027-01-08 08:00"},
++			{"2027-01-01T08:00:00+02:00", nil, "", ""},
++			{"2027-01-08T08:00:00+02:00", nil, "upkeep-2027w01", ""},
++		}},
++		{"Monthly_ADayTheMonthLacksIsItsLast", []step{
++			{"2027-01-31T07:00:00+02:00", chore("monthly", "31 06:00"), "", "monthly on day 31 06:00, never filed, next 2027-02-28 06:00"},
++			{"2027-02-28T06:00:00+02:00", nil, "upkeep-202702", "monthly on day 31 06:00, last 2027-02-28, next 2027-03-31 06:00"},
++		}},
++		{"Daily_ReadsItsDayInLocalTime", []step{
++			{"2026-12-14T12:00:00+02:00", chore("daily", "01:00"), "", ""},
++			{"2026-12-15T00:59:00+02:00", nil, "", ""},
++			{"2026-12-15T01:00:00+02:00", nil, "upkeep-20261215", "daily at 01:00, last 2026-12-15, next 2026-12-16 01:00"},
++		}},
++		// Chile's clocks skip the midnight that begins 6 September 2026.
++		{"Daily_ADayWhoseMidnightTheClockSkips", []step{
++			{"2026-09-05T05:00:00-04:00 America/Santiago", chore("daily", "06:00"), "", ""},
++			{"2026-09-05T06:00:00-04:00 America/Santiago", nil, "upkeep-20260905", ""},
++			{"2026-09-06T06:00:00-03:00 America/Santiago", nil, "upkeep-20260906", "daily at 06:00, last 2026-09-06, next 2026-09-07 06:00"},
++		}},
++		{"NoTime_KeepsTheFirstCheckOfTheUTCPeriod", []step{
++			{"2026-12-28T12:00:00+02:00", recurringNote("upkeep", "weekly"), "upkeep-2026w53", "weekly, last 2026-12-28, next 2027-01-04"},
++			{"2026-12-28T13:00:00+02:00", map[string]any{"slug": "upkeep", "recur": "daily"}, "", "daily, last 2026-12-28, next 2026-12-29"},
++			{"2026-12-29T01:59:00+02:00", nil, "", ""},
++			{"2026-12-29T02:00:00+02:00", nil, "upkeep-20261229", ""},
++		}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			b, _ := newTestBoard(t)
+-			payload, wantRecipe := recurringNote("upkeep", tt.period), "darn"
+-			if tt.motifReason != "" {
+-				wantRecipe = "motif"
+-				payload["recipe"], payload["motif_reason"] = wantRecipe, tt.motifReason
++			var now time.Time
++			b, path := newTestBoard(t, withChoreTypes, func(cfg *boardengine.Config) { cfg.Clock = func() time.Time { return now } })
++			wantRecipe, wantReason, wantLabels := "darn", "", bugLabels
++			switch first := tt.steps[0].write; {
++			case first == nil:
++				wantLabels = []string{"bug", "undecided"}
++				boardkit.WriteBoard(t, path, `{"id":1,"handle":"B1","slug":"upkeep","title":"Weekly upkeep","brief":"Upkeep","body":"Run the upkeep.",`+
++					`"kind":"note","labels":["bug","undecided"],"recipe":"darn","profile":"driver","recur":"weekly","recur_filed":"2026w51"}`)
++			case first["motif_reason"] != nil:
++				wantRecipe, wantReason = "motif", "needs a new store"
+ 			}
+-			if _, err := b.UpsertTask(payload); err != nil {
+-				t.Fatalf("UpsertTask(recurring note) = %v; want nil", err)
+-			}
+-			steps := []struct {
+-				at   string
+-				want []string
+-			}{{tt.first, []string{tt.wantFirst}}, {tt.samePeriod, nil}, {tt.next, []string{tt.wantNext}}}
+-			for _, step := range steps {
+-				filed, err := b.FileRecurring(utc(t, step.at))
+-				if err != nil || !slices.Equal(filed, step.want) {
+-					t.Errorf("FileRecurring(%s) = %v, %v; want %v, nil", step.at, filed, err, step.want)
++			for _, step := range tt.steps {
++				// A step's time may name its zone after a space.
++				text, zone, zoned := strings.Cut(step.at, " ")
++				location := time.FixedZone("local", 2*60*60)
++				if zoned {
++					var err error
++					if location, err = time.LoadLocation(zone); err != nil {
++						t.Fatalf("time.LoadLocation(%q) = %v", zone, err)
++					}
++				}
++				now = utc(t, text).In(location)
++				if step.write != nil {
++					if _, err := b.UpsertTask(step.write); err != nil {
++						t.Fatalf("UpsertTask(%v) = %v; want nil", step.write, err)
++					}
++				}
++				filed, err := b.FileRecurring(now)
++				if err != nil || strings.Join(filed, " ") != step.want {
++					t.Errorf("FileRecurring(%s) = %v, %v; want %q, nil", step.at, filed, err, step.want)
++				}
++				if got, err := b.Recurrence("upkeep"); err != nil || (step.wantText != "" && got.Text != step.wantText) {
++					t.Errorf("Recurrence(upkeep) at %s = %q, %v; want %q", step.at, got.Text, err, step.wantText)
+ 				}
+ 			}
+-			task, found, err := b.GetTask(tt.wantNext)
++
++			last := tt.steps[len(tt.steps)-1]
++			task, found, err := b.GetTask(last.want)
+ 			if err != nil || !found {
+-				t.Fatalf("GetTask(%q) = %v, %v; want the filed task", tt.wantNext, found, err)
++				t.Fatalf("GetTask(%q) = %v, %v; want the filed task", last.want, found, err)
+ 			}
+ 			if task.Kind != boardengine.KindTask || task.Status != nil || task.Title != "Weekly upkeep" || task.Brief != "Upkeep" ||
+-				task.Body != "Run the upkeep." || task.Recipe != wantRecipe || task.MotifReason != tt.motifReason ||
+-				task.Profile != "driver" || !slices.Equal(task.Labels, bugLabels) || task.Recur != "" {
+-				t.Errorf("GetTask(%q) = %+v; want a released task carrying the note's fields and no recur", tt.wantNext, task)
++				task.Body != "Run the upkeep." || task.Recipe != wantRecipe || task.MotifReason != wantReason ||
++				task.Profile != "driver" || !slices.Equal(task.Labels, wantLabels) || task.Recur != "" || task.Chore != "upkeep" {
++				t.Errorf("GetTask(%q) = %+v; want a released task carrying the note's fields, its first type and its slug, and no recur", last.want, task)
+ 			}
+ 			note, _, err := b.GetTask("upkeep")
+-			wantStamp := strings.TrimPrefix(tt.wantNext, "upkeep-")
+-			if err != nil || note.Kind != boardengine.KindNote || note.RecurFiled != wantStamp {
+-				t.Errorf("GetTask(upkeep) = %+v, %v; want the note stamped %q", note, err, wantStamp)
++			wantStamp := strings.TrimPrefix(last.want, "upkeep-")
++			if err != nil || note.Handle != "C1" || !boardengine.IsChore(note.Kind, note.Labels) || note.Body != "Run the upkeep." ||
++				note.RecurFiled != wantStamp || !note.RecurFiledAt.Equal(now) {
++				t.Errorf("GetTask(upkeep) = %+v, %v; want chore C1 stamped %q at %s", note, err, wantStamp, last.at)
++			}
++			cleared, err := b.UpsertTask(map[string]any{"slug": "upkeep", "recur": ""})
++			if err != nil || !slices.Equal(cleared.Labels, wantLabels) || cleared.RecurType != "" {
++				t.Errorf("UpsertTask(recur cleared) = %+v, %v; want the note under its first type again", cleared, err)
+ 			}
+ 		})
+ 	}
+@@ -104,7 +205,7 @@ func TestFileRecurringPassesOverAParkedOrDoneNoteAndATakenSlug(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			b, _ := newTestBoard(t)
++			b, _ := newTestBoard(t, withChoreTypes)
+ 			for _, payload := range []map[string]any{tt.taken, tt.note} {
+ 				if payload == nil {
+ 					continue
+@@ -193,11 +294,31 @@ func TestRecurRuleRefusesWrites(t *testing.T) {
+ 			_, err := b.UpsertTask(payload)
+ 			return err
+ 		}, `unknown field: "recur_filed"`},
++		{"AChoreWithNoRecur", func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(map[string]any{"slug": "upkeep", "title": "Upkeep", "labels": []string{boardengine.ChoreType}})
++			return err
++		}, `set "recur" to daily, weekly or monthly`},
++		{"ATimeWithNoRecur", func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(map[string]any{"slug": "upkeep", "title": "Upkeep", "labels": bugLabels, "recur_at": "06:00"})
++			return err
++		}, "has recur_at and no recur"},
++		{"ATimeOfAnotherPeriodsForm", func(b *boardengine.Board) error {
++			payload := recurringNote("upkeep", boardengine.RecurWeekly)
++			payload["recur_at"] = "06:00"
++			_, err := b.UpsertTask(payload)
++			return err
++		}, `"<weekday> HH:MM" for weekly`},
++		{"ADayNoMonthHas", func(b *boardengine.Board) error {
++			payload := recurringNote("upkeep", boardengine.RecurMonthly)
++			payload["recur_at"] = "32 06:00"
++			_, err := b.UpsertTask(payload)
++			return err
++		}, `"<day of the month> HH:MM" for monthly`},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			b, _ := newTestBoard(t)
++			b, _ := newTestBoard(t, withChoreTypes)
+ 			err := tt.write(b)
+ 			switch {
+ 			case tt.wantErr == "" && err != nil:
+@@ -221,6 +342,7 @@ func TestRecurIsSetByTheOperatorOrAnOrchAlone(t *testing.T) {
+ 	}{
+ 		{"RunAgentAddsARecurringNote", runAgent, recurringNote("chores", boardengine.RecurDaily), false, true},
+ 		{"RunAgentChangesThePeriod", runAgent, map[string]any{"slug": "upkeep", "recur": boardengine.RecurDaily}, false, true},
++		{"RunAgentSetsTheTime", runAgent, map[string]any{"slug": "upkeep", "recur_at": "Monday 06:00"}, false, true},
+ 		{"RunAgentChangesTheFiledBody", runAgent, map[string]any{"slug": "upkeep", "body": "Do something else."}, false, true},
+ 		{"RunAgentReopensADoneNote", runAgent, map[string]any{"slug": "upkeep", "status": nil}, true, true},
+ 		{"RunAgentSkipsItInTriage", runAgent, map[string]any{"slug": "upkeep", "triage_skip": "upkeep"}, false, false},
+@@ -230,7 +352,7 @@ func TestRecurIsSetByTheOperatorOrAnOrchAlone(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			operator, path := newTestBoard(t)
++			operator, path := newTestBoard(t, withChoreTypes)
+ 			if _, err := operator.UpsertTask(recurringNote("upkeep", boardengine.RecurWeekly)); err != nil {
+ 				t.Fatalf("UpsertTask(recurring note) = %v; want nil", err)
+ 			}
+@@ -240,7 +362,7 @@ func TestRecurIsSetByTheOperatorOrAnOrchAlone(t *testing.T) {
+ 				}
+ 			}
+ 			session := boardengine.New(boardengine.Config{Path: path, Readme: "Home.md", DesignPrefix: "proposal-",
+-				Types: testTypes, Labels: testLabels, SkipGit: true, StrandName: tt.strandName})
++				Types: choreTypes, Labels: testLabels, SkipGit: true, StrandName: tt.strandName})
+ 			_, err := session.UpsertTask(tt.write)
+ 			switch {
+ 			case !tt.refused && err != nil:
+diff --git a/internal/boardengine/recurschedule.go b/internal/boardengine/recurschedule.go
+new file mode 100644
+index 000000000..115f0f9ec
+--- /dev/null
++++ b/internal/boardengine/recurschedule.go
+@@ -0,0 +1,307 @@
++// recurschedule.go decides when a chore files its tasks.
++// It reads the day and clock time a chore names, and gives the period it owes a task for, its next filing and its line.
++
++package boardengine
++
++import (
++	"fmt"
++	"strconv"
++	"strings"
++	"time"
++)
++
++// recurAtForms names the forms recur_at takes, for a refusal.
++const recurAtForms = `"HH:MM" for daily, "<weekday> HH:MM" for weekly, such as "Monday 06:00", and "<day of the month> HH:MM" for monthly, such as "15 06:00"`
++
++// The layouts a chore's line writes a date and a clock time in.
++const (
++	recurDateLayout  = "2006-01-02"
++	recurClockLayout = "15:04"
++)
++
++// recurTime is the day and local clock time a chore files at within its period.
++// Weekday counts for a weekly chore alone, and day, a day of the month, for a monthly one alone.
++type recurTime struct {
++	weekday      time.Weekday
++	day          int
++	hour, minute int
++}
++
++// parseRecurAt reads text as the filing time of a chore of period, and reports whether it takes that period's form.
++// A weekday is an English name in any case.
++func parseRecurAt(period, text string) (recurTime, bool) {
++	words := strings.Fields(text)
++	dayWords := 1
++	if period == RecurDaily {
++		dayWords = 0
++	}
++	if len(words) != dayWords+1 {
++		return recurTime{}, false
++	}
++	clock, err := time.Parse(recurClockLayout, words[dayWords])
++	if err != nil {
++		return recurTime{}, false
++	}
++	at := recurTime{hour: clock.Hour(), minute: clock.Minute()}
++	switch period {
++	case RecurDaily:
++		return at, true
++	case RecurWeekly:
++		for weekday := time.Sunday; weekday <= time.Saturday; weekday++ {
++			if strings.EqualFold(weekday.String(), words[0]) {
++				at.weekday = weekday
++				return at, true
++			}
++		}
++	case RecurMonthly:
++		at.day, err = strconv.Atoi(words[0])
++		return at, err == nil && at.day >= 1 && at.day <= 31
++	}
++	return recurTime{}, false
++}
++
++// text returns at in the form recur_at stores for period.
++func (at recurTime) text(period string) string {
++	clock := fmt.Sprintf("%02d:%02d", at.hour, at.minute)
++	switch period {
++	case RecurWeekly:
++		return at.weekday.String() + " " + clock
++	case RecurMonthly:
++		return strconv.Itoa(at.day) + " " + clock
++	}
++	return clock
++}
++
++// in returns the time at names, in location, in the period named period that begins on start's date.
++// A day the month lacks is its last day.
++func (at recurTime) in(period string, start time.Time, location *time.Location) time.Time {
++	year, month, day := start.Date()
++	switch period {
++	case RecurWeekly:
++		day += daysSinceMonday(at.weekday)
++	case RecurMonthly:
++		lastDay := time.Date(year, month+1, 0, 0, 0, 0, 0, time.UTC).Day()
++		day = min(at.day, lastDay)
++	}
++	return time.Date(year, month, day, at.hour, at.minute, 0, 0, location)
++}
++
++// daysSinceMonday returns how many days weekday lies after the Monday that begins its ISO week.
++func daysSinceMonday(weekday time.Weekday) int {
++	return (int(weekday) + 6) % 7
++}
++
++// recurPeriodStart returns the first date of the period named period that holds the date of at in at's location.
++// The date is returned as midnight UTC, so that every date has one.
++// A period this build does not know returns the zero time.
++func recurPeriodStart(period string, at time.Time) time.Time {
++	year, month, day := at.Date()
++	switch period {
++	case RecurDaily:
++	case RecurWeekly:
++		day -= daysSinceMonday(at.Weekday())
++	case RecurMonthly:
++		day = 1
++	default:
++		return time.Time{}
++	}
++	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
++}
++
++// nextRecurPeriodStart returns the start of the period after the one that begins at start.
++func nextRecurPeriodStart(period string, start time.Time) time.Time {
++	switch period {
++	case RecurWeekly:
++		return start.AddDate(0, 0, 7)
++	case RecurMonthly:
++		return start.AddDate(0, 1, 0)
++	}
++	return start.AddDate(0, 0, 1)
++}
++
++// recurKeyStart returns the period name of key, a period's key, and the first date of that period as midnight UTC.
++// It reports false for a text that is no period's key.
++func recurKeyStart(key string) (string, time.Time, bool) {
++	if yearText, weekText, weekly := strings.Cut(key, "w"); weekly {
++		year, yearErr := strconv.Atoi(yearText)
++		week, weekErr := strconv.Atoi(weekText)
++		if yearErr != nil || weekErr != nil {
++			return "", time.Time{}, false
++		}
++		// The fourth of January always lies in the first ISO week.
++		first := recurPeriodStart(RecurWeekly, time.Date(year, time.January, 4, 0, 0, 0, 0, time.UTC))
++		return RecurWeekly, first.AddDate(0, 0, 7*(week-1)), true
++	}
++	for period, layout := range map[string]string{RecurDaily: recurDailyKeyLayout, RecurMonthly: recurMonthlyKeyLayout} {
++		if start, err := time.Parse(layout, key); err == nil {
++			return period, start, true
++		}
++	}
++	return "", time.Time{}, false
++}
++
++// lastRecurPeriodStart returns the first date, as midnight UTC, of the last period of chore's recur that has its task.
++// It reports false when none has.
++// A filing under another recur counts for the period its time falls in, read in location.
++func lastRecurPeriodStart(chore Task, location *time.Location) (time.Time, bool) {
++	period, start, known := recurKeyStart(chore.RecurFiled)
++	if !known || period == chore.Recur {
++		return start, known
++	}
++	if !chore.RecurFiledAt.IsZero() {
++		start = chore.RecurFiledAt.In(location)
++	}
++	return recurPeriodStart(chore.Recur, start), true
++}
++
++// recurClock returns now as chore reads it: in now's own location when chore names a filing time, and in UTC otherwise.
++func recurClock(chore Task, now time.Time) time.Time {
++	if chore.RecurAt == "" {
++		return now.UTC()
++	}
++	return now
++}
++
++// recurOwed returns the key of the period chore owes a task for at now, and whether it owes one.
++// A chore with no filing time owes the period that holds now.
++// One with a filing time owes the period of the last such time that is not after now.
++// A time from before that filing time was set owes nothing, and neither does a period up to the last one with a task.
++func recurOwed(chore Task, now time.Time) (string, bool) {
++	now = recurClock(chore, now)
++	start := recurPeriodStart(chore.Recur, now)
++	if start.IsZero() {
++		return "", false
++	}
++	if chore.RecurAt != "" {
++		at, reads := parseRecurAt(chore.Recur, chore.RecurAt)
++		if !reads {
++			return "", false
++		}
++		if at.in(chore.Recur, start, now.Location()).After(now) {
++			start = recurPeriodStart(chore.Recur, start.AddDate(0, 0, -1))
++		}
++		if at.in(chore.Recur, start, now.Location()).Before(chore.RecurSet) {
++			return "", false
++		}
++	}
++	if last, filed := lastRecurPeriodStart(chore, now.Location()); filed && !start.After(last) {
++		return "", false
++	}
++	return recurPeriodKey(chore.Recur, start), true
++}
++
++// nextRecurFiling returns when chore files its next task, now when it owes one already.
++// It returns the zero time for a recur or a filing time this build cannot read.
++func nextRecurFiling(chore Task, now time.Time) time.Time {
++	now = recurClock(chore, now)
++	if _, owed := recurOwed(chore, now); owed {
++		return now
++	}
++	start := recurPeriodStart(chore.Recur, now)
++	at, reads := parseRecurAt(chore.Recur, chore.RecurAt)
++	if start.IsZero() || (chore.RecurAt != "" && !reads) {
++		return time.Time{}
++	}
++	last, filed := lastRecurPeriodStart(chore, now.Location())
++	for ; ; start = nextRecurPeriodStart(chore.Recur, start) {
++		// With no filing time, at is midnight of the wrong day for a week or a month, so the start itself is the time.
++		filing := start
++		if chore.RecurAt != "" {
++			filing = at.in(chore.Recur, start, now.Location())
++		}
++		if filing.After(now) && (!filed || start.After(last)) {
++			return filing
++		}
++	}
++}
++
++// Recurrence is when a chore files its tasks, as a reader of the board sees it.
++type Recurrence struct {
++	// Text is the chore's line, with its period, its filing time, its last filing and its next.
++	// An example is `weekly on Monday 06:00, last 2026-12-26, next 2026-12-28 06:00`.
++	Text string
++	// Next is when it files its next task.
++	// It is zero while something keeps it from filing, and for a recur or filing time this build cannot read.
++	Next time.Time
++}
++
++// recurrenceOf returns the recurrence of chore at now, the zero value for an entry with no recur.
++// A last filing whose date the board never stored is named by its period's key.
++// Next is zero for a recur or filing time this build cannot read.
++func recurrenceOf(chore Task, parks Parks, goals Goals, now time.Time) Recurrence {
++	if chore.Recur == "" {
++		return Recurrence{}
++	}
++	now = recurClock(chore, now)
++	text := chore.Recur
++	switch {
++	case chore.RecurAt == "":
++	case chore.Recur == RecurDaily:
++		text += " at " + chore.RecurAt
++	case chore.Recur == RecurMonthly:
++		text += " on day " + chore.RecurAt
++	default:
++		text += " on " + chore.RecurAt
++	}
++	switch {
++	case !chore.RecurFiledAt.IsZero():
++		text += ", last " + chore.RecurFiledAt.In(now.Location()).Format(recurDateLayout)
++	case chore.RecurFiled != "":
++		text += ", last " + chore.RecurFiled
++	default:
++		text += ", never filed"
++	}
++	if held := recurHeld(chore, parks, goals); held != "" {
++		return Recurrence{Text: text + ", next none " + held}
++	}
++	next := nextRecurFiling(chore, now)
++	if next.IsZero() {
++		return Recurrence{Text: text + ", next unknown"}
++	}
++	layout := recurDateLayout
++	if chore.RecurAt != "" {
++		layout += " " + recurClockLayout
++	}
++	return Recurrence{Text: text + ", next " + next.Format(layout), Next: next}
++}
++
++// Recurrence returns when the chore slug files its tasks, as of now.
++// It returns the zero value for an entry that is absent or has no recur.
++func (b *Board) Recurrence(slug string) (Recurrence, error) {
++	store, err := b.loadStore()
++	if err != nil {
++		return Recurrence{}, err
++	}
++	entry, _ := store.GetTask(slug)
++	return recurrenceOf(entry, NewParks(store.tasks), NewGoals(store.tasks), b.now()), nil
++}
++
++// stampRecurSet stamps now as RecurSet on every entry of after whose recur or recur_at differs from loaded's.
++// An entry with no filing time carries no such stamp.
++func stampRecurSet(loaded, after []Task, now time.Time) {
++	loadedBySlug := make(map[string]Task, len(loaded))
++	for _, task := range loaded {
++		loadedBySlug[task.Slug] = task
++	}
++	for i := range after {
++		before := loadedBySlug[after[i].Slug]
++		switch {
++		case after[i].RecurAt == "":
++			after[i].RecurSet = time.Time{}
++		case after[i].Recur != before.Recur || after[i].RecurAt != before.RecurAt:
++			after[i].RecurSet = entryTime(now)
++		}
++	}
++}
++
++// checkRecurAt refuses a filing time that does not take the form t's recur calls for.
++func checkRecurAt(t Task) error {
++	if t.RecurAt == "" {
++		return nil
++	}
++	if _, reads := parseRecurAt(t.Recur, t.RecurAt); !reads {
++		return fmt.Errorf("note %q has %s %q with recur %q, and %s is %s; way forward: set one of those, or \"\" to file at the first check of each period",
++			t.Slug, recurAtKey, t.RecurAt, t.Recur, recurAtKey, recurAtForms)
++	}
++	return nil
++}
+diff --git a/internal/boardengine/rename.go b/internal/boardengine/rename.go
+index d2dd7cbd2..56a7f2238 100644
+--- a/internal/boardengine/rename.go
++++ b/internal/boardengine/rename.go
+@@ -27,7 +27,7 @@ type RenameResult struct {
+ 
+ // Rename changes the slug of the entry that selector names to the slug to, under the write lock.
+ // selector is a slug string, a numeric id or a Handle.
+-// It replaces the old slug with to in every other entry's depends_on, holds, ahead_of, project and order.
++// It replaces the old slug with to in every other entry's depends_on, holds, ahead_of, project, chore and order.
+ // The entry keeps its id, handle, position and every other field, and no entry's dates are revised by the rename.
+ // It refuses an absent entry, an entry a run holds, a running action, a front task and a beam.
+ // It refuses an entry whose pair exists too.
+@@ -54,7 +54,7 @@ func (b *Board) Rename(selector any, to string) (RenameResult, error) {
+ }
+ 
+ // Rename changes the slug of the entry that selector names to the slug to.
+-// It rewrites every other entry's depends_on, holds, ahead_of, project and order to match.
++// It rewrites every other entry's depends_on, holds, ahead_of, project, chore and order to match.
+ // It refuses an absent entry, an entry a run holds, a running action, a front task and a beam.
+ // It refuses an entry whose pair exists too.
+ // It also refuses a target that is empty, longer than MaxSlugLength, or already an entry's slug.
+@@ -111,7 +111,8 @@ func (s *Store) Rename(selector any, to string) (RenameResult, error) {
+ 	return RenameResult{Task: task, From: current.Slug, Mentions: mentions}, nil
+ }
+ 
+-// renameSlug replaces from with to in place, in every entry's slug, project, depends_on, holds, ahead_of and order.
++// renameSlug replaces from with to in place in every entry.
++// It covers the slug, project, chore, depends_on, holds, ahead_of and order fields.
+ func renameSlug(tasks []Task, from, to string) {
+ 	for i := range tasks {
+ 		if tasks[i].Slug == from {
+@@ -120,6 +121,9 @@ func renameSlug(tasks []Task, from, to string) {
+ 		if tasks[i].Project == from {
+ 			tasks[i].Project = to
+ 		}
++		if tasks[i].Chore == from {
++			tasks[i].Chore = to
++		}
+ 		for _, slugs := range [][]string{tasks[i].DependsOn, tasks[i].Holds, tasks[i].AheadOf, tasks[i].Order} {
+ 			for j, slug := range slugs {
+ 				if slug == from {
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 7b9dbd29c..a44fd081a 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -303,7 +303,7 @@ func typeHeading(typeLabel string) string {
+ 
+ // notesTypeOrder returns the order of the note sections.
+ // The leading note types come first, in their configured order.
+-// The other types follow in configured order, and "" for Other comes last.
++// The other types follow in configured order, then "" for Other, and the chore type comes last.
+ func notesTypeOrder(types []string) []string {
+ 	var order []string
+ 	for _, lead := range leadingNoteTypes {
+@@ -312,11 +312,11 @@ func notesTypeOrder(types []string) []string {
+ 		}
+ 	}
+ 	for _, typeLabel := range types {
+-		if !slices.Contains(leadingNoteTypes, typeLabel) {
++		if !slices.Contains(leadingNoteTypes, typeLabel) && typeLabel != ChoreType {
+ 			order = append(order, typeLabel)
+ 		}
+ 	}
+-	return append(order, "")
++	return append(order, "", ChoreType)
+ }
+ 
+ // projectFileName returns the name of the board file that renders the project slug and the entries under it.
+@@ -381,6 +381,8 @@ type boardView struct {
+ 	dependencies Dependencies
+ 	// parks answers the park each entry stands under.
+ 	parks Parks
++	// goals answers whether a note waits for the goal above it.
++	goals Goals
+ 	// queue is each released task's place in its parent's release queue, by slug.
+ 	queue map[string]int
+ 	// startPlaces is, by slug, a released task's place in start order, set only for the board files.
+@@ -408,6 +410,7 @@ func newBoardView(ordered []TaskWithLayer, primeOwner string, out Outputs, now t
+ 		bySlug:       bySlug,
+ 		dependencies: NewDependencies(entries).WithForeign(out.Foreign),
+ 		parks:        NewParks(entries),
++		goals:        NewGoals(entries),
+ 		queue:        QueuePositions(entries),
+ 		primeOwner:   primeOwner,
+ 		ownerOf:      readmeOwners(ordered, primeOwner),
+@@ -837,6 +840,7 @@ func ageCell(t Task, now time.Time) string {
+ // entryCell returns the bold title, led by a `draft` code span for a draft task
+ // and a `parked` one when a park holds t.
+ // The park t stands under follows as one bullet when one holds it, and the brief as one bullet when there is one.
++// A chore's recurrence follows as one bullet.
+ // Then come one code-span bullet per run field the entry sets and one per run setting.
+ func (b boardView) entryCell(t Task) string {
+ 	cell := "**" + cellText(t.Title) + "**"
+@@ -849,6 +853,9 @@ func (b boardView) entryCell(t Task) string {
+ 	if t.Brief != "" {
+ 		cell += cellBullet + cellText(t.Brief)
+ 	}
++	if filing := recurrenceOf(t, b.parks, b.goals, b.now).Text; filing != "" {
++		cell += cellBullet + cellText(filing)
++	}
+ 	for _, line := range append(runFieldLines(t), settingLines(t.RunSettings)...) {
+ 		cell += cellBullet + codeSpan(cellText(line))
+ 	}
+@@ -874,18 +881,6 @@ func (b boardView) parkText(t Task) string {
+ 	return parkedLabel + " by " + projectLink(b.bySlug[parkedBy].Task)
+ }
+ 
+-// runFieldLines returns one `<key>: <value>` line per field of t that changes how its run goes, in a fixed order.
+-// It leaves out the run settings and the Recipe cell.
+-// on_land names the action that runs once the task lands.
+-// A field left empty gives no line.
+-func runFieldLines(t Task) []string {
+-	var lines []string
+-	if t.OnLand != "" {
+-		lines = append(lines, onLandKey+": "+t.OnLand)
+-	}
+-	return lines
+-}
+-
+ // accountCell returns the account a running t runs on as the README shows it, as a code span such as `A [1]`.
+ // A failed read is plain text, and an entry the render's modes hold no account for has an empty cell.
+ func (b boardView) accountCell(t Task) string {
+@@ -917,51 +912,6 @@ func (b boardView) listedAccount(t Task) (ListedAccount, bool) {
+ 	return account, found
+ }
+ 
+-// settingLines returns one `<module>: <key path> <value>` line per leaf of a task's run settings.
+-// Nested keys join with dots, and the lines come back sorted.
+-func settingLines(settings map[string]any) []string {
+-	var lines []string
+-	for module, value := range settings {
+-		lines = appendSettingLeaves(lines, module, "", value)
+-	}
+-	slices.Sort(lines)
+-	return lines
+-}
+-
+-// appendSettingLeaves appends one setting line per leaf under value.
+-// path is the dotted key path from the module down to value.
+-func appendSettingLeaves(lines []string, module, path string, value any) []string {
+-	if nested, ok := value.(map[string]any); ok {
+-		for key, child := range nested {
+-			childPath := key
+-			if path != "" {
+-				childPath = path + "." + key
+-			}
+-			lines = appendSettingLeaves(lines, module, childPath, child)
+-		}
+-		return lines
+-	}
+-	line := module + ":"
+-	if path != "" {
+-		line += " " + path
+-	}
+-	return append(lines, line+" "+settingValue(value))
+-}
+-
+-// settingValue returns a string setting as itself and any other value as compact JSON without HTML escaping.
+-func settingValue(value any) string {
+-	if s, ok := value.(string); ok {
+-		return s
+-	}
+-	// The value was decoded from the board's JSON, so it always encodes back.
+-	// HTML escaping is off so a list holding <, > or & renders as stored.
+-	var out strings.Builder
+-	encoder := json.NewEncoder(&out)
+-	encoder.SetEscapeHTML(false)
+-	_ = encoder.Encode(value)
+-	return strings.TrimSuffix(out.String(), "\n")
+-}
+-
+ // codeSpan wraps s in a code span whose backtick fence is longer than any backtick run in s.
+ // It pads s with a space on each side when s starts or ends with a backtick.
+ func codeSpan(s string) string {
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index b5360d9b2..a3bb697ab 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -235,6 +235,11 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: MotifReasonKey, Get: func(t Task) any { return t.MotifReason }, Set: func(dst *Task, src Task) { dst.MotifReason = src.MotifReason }},
+ 		{Name: recurKey, Get: func(t Task) any { return t.Recur }, Set: func(dst *Task, src Task) { dst.Recur = src.Recur }},
+ 		{Name: recurFiledKey, Get: func(t Task) any { return t.RecurFiled }, Set: func(dst *Task, src Task) { dst.RecurFiled = src.RecurFiled }},
++		{Name: recurFiledAtKey, Get: func(t Task) any { return t.RecurFiledAt }, Set: func(dst *Task, src Task) { dst.RecurFiledAt = src.RecurFiledAt }},
++		{Name: recurAtKey, Get: func(t Task) any { return t.RecurAt }, Set: func(dst *Task, src Task) { dst.RecurAt = src.RecurAt }},
++		{Name: recurSetKey, Get: func(t Task) any { return t.RecurSet }, Set: func(dst *Task, src Task) { dst.RecurSet = src.RecurSet }},
++		{Name: recurTypeKey, Get: func(t Task) any { return t.RecurType }, Set: func(dst *Task, src Task) { dst.RecurType = src.RecurType }},
++		{Name: choreKey, Get: func(t Task) any { return t.Chore }, Set: func(dst *Task, src Task) { dst.Chore = src.Chore }},
+ 		{Name: scriptKey, Get: func(t Task) any { return t.Script }, Set: func(dst *Task, src Task) { dst.Script = src.Script }},
+ 		{Name: holdsKey, Get: func(t Task) any { return orEmpty(t.Holds) }, Set: func(dst *Task, src Task) { dst.Holds = slices.Clone(src.Holds) }},
+ 		{Name: operatorReleaseKey, Get: func(t Task) any { return t.OperatorRelease }, Set: func(dst *Task, src Task) { dst.OperatorRelease = src.OperatorRelease }},
+@@ -292,7 +297,8 @@ func parsePrimeOwner(data []byte) (string, error) {
+ 
+ // parseReplayBoard decodes a board.json read from a commit into its entries, keyed by slug and in file order.
+ // An absent or empty file is a board with no entry.
+-func parseReplayBoard(data []byte) (map[string]Task, []Task, error) {
++// A note with recur reads as a chore under vocab, as a load of the board reads it.
++func parseReplayBoard(data []byte, vocab Vocabulary) (map[string]Task, []Task, error) {
+ 	if len(bytes.TrimSpace(data)) == 0 {
+ 		return map[string]Task{}, nil, nil
+ 	}
+@@ -301,8 +307,9 @@ func parseReplayBoard(data []byte) (map[string]Task, []Task, error) {
+ 		return nil, nil, err
+ 	}
+ 	bySlug := make(map[string]Task, len(tasks))
+-	for _, task := range tasks {
+-		bySlug[task.Slug] = task
++	for i := range tasks {
++		settleChore(&tasks[i], vocab)
++		bySlug[tasks[i].Slug] = tasks[i]
+ 	}
+ 	return bySlug, tasks, nil
+ }
+@@ -311,7 +318,7 @@ func parseReplayBoard(data []byte) (map[string]Task, []Task, error) {
+ // Each holds the entry's slug, whether it is done, whether its status is a run status and its created stamp.
+ // Empty data holds no entry.
+ func (FabricReplay) Runs(data []byte) ([]fabriclayout.LedgerRun, error) {
+-	_, tasks, err := parseReplayBoard(data)
++	_, tasks, err := parseReplayBoard(data, Vocabulary{})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -518,15 +525,15 @@ func (FabricReplay) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayRe
+ 		}
+ 	}
+ 
+-	base, _, err := parseReplayBoard(baseJSON)
++	base, _, err := parseReplayBoard(baseJSON, vocabulary)
+ 	if err != nil {
+ 		return fabriclayout.ReplayResult{}, fmt.Errorf("merge base %s: %w", boardFile, err)
+ 	}
+-	parent, parentTasks, err := parseReplayBoard(parentJSON)
++	parent, parentTasks, err := parseReplayBoard(parentJSON, vocabulary)
+ 	if err != nil {
+ 		return fabriclayout.ReplayResult{}, fmt.Errorf("parent %s: %w", boardFile, err)
+ 	}
+-	_, commitTasks, err := parseReplayBoard(commitJSON)
++	_, commitTasks, err := parseReplayBoard(commitJSON, vocabulary)
+ 	if err != nil {
+ 		return fabriclayout.ReplayResult{}, fmt.Errorf("commit %s: %w", boardFile, err)
+ 	}
+@@ -876,6 +883,13 @@ func (r *replayRun) changeEntry(before, commit Task) (string, error) {
+ 		}
+ 		return commit.Body
+ 	})
++	// The labels and the recur may come from two sides, so the merged entry is settled again.
++	// A commit that clears recur empties recur_type too, and the merge can still keep origin's chore label or recur.
++	// Such a chore takes origin's former type back.
++	if incoming.RecurType == "" && IsChore(incoming.Kind, incoming.Labels) {
++		incoming.RecurType = origin.RecurType
++	}
++	r.store.settleChore(&incoming)
+ 	if err := normalizeTask(&incoming); err != nil {
+ 		return label, err
+ 	}
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index 5bd9f5593..c0ca92a50 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -342,7 +342,58 @@ func TestFabricReplay(t *testing.T) {
+ 	looserGoal := strings.Replace(replayGoal, "60 frames", "30 frames", 1)
+ 	unapproved := []Task{replayEntry("a", asProject, withGoal(replayGoal))}
+ 	approved := []Task{replayEntry("a", asProject, withGoal(replayGoal), asApproved)}
++	weekly := func(task *Task) { task.Recur = RecurWeekly }
++	monthly := func(task *Task) { task.Recur = RecurMonthly }
++	filesBugs := func(task *Task) { task.RecurType = "bug" }
++	bugChore := []Task{replayEntry("a", asNote, weekly, withLabels(ChoreType), filesBugs)}
+ 	rows := []replayRow{
++		{
++			name:        "AClearedRecurReplayedOntoNewLabelsLeavesTheNoteItsFormerType",
++			extraLabel:  true,
++			base:        bugChore,
++			origin:      []Task{replayEntry("a", asNote, weekly, withLabels(ChoreType, "area"), filesBugs)},
++			parent:      bugChore,
++			commit:      []Task{replayEntry("a", asNote)},
++			wantLost:    []fabriclayout.ReplayFinding{{Entry: "a", Field: "labels", Reason: "origin changed the field too", Local: `["bug"]`}},
++			wantEntries: map[string]string{"a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if a := got["a"]; a.Recur != "" || !slices.Equal(a.Labels, []string{"bug", "area"}) || a.RecurType != "" {
++					t.Errorf("entry a = %+v; want a bug note under origin's area with no recur", a)
++				}
++			},
++		},
++		{
++			name:       "AClearedRecurReplayedOntoANewPeriodKeepsTheChoresFormerType",
++			extraLabel: true,
++			base:       bugChore,
++			origin:     []Task{replayEntry("a", asNote, monthly, withLabels(ChoreType, "area"), filesBugs)},
++			parent:     bugChore,
++			commit:     []Task{replayEntry("a", asNote)},
++			wantLost: []fabriclayout.ReplayFinding{
++				{Entry: "a", Field: "labels", Reason: "origin changed the field too", Local: `["bug"]`},
++				{Entry: "a", Field: "recur", Reason: "origin changed the field too", Local: `""`},
++			},
++			wantEntries: map[string]string{"a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if a := got["a"]; a.Recur != RecurMonthly || !slices.Equal(a.Labels, []string{ChoreType, "area"}) || a.RecurType != "bug" {
++					t.Errorf("entry a = %+v; want origin's monthly chore, still filing bug tasks", a)
++				}
++			},
++		},
++		{
++			name:   "AChoreReplayedOntoARecurringNoteStoredUnderItsOldTypeMerges",
++			base:   []Task{replayEntry("a", asNote, weekly)},
++			origin: []Task{replayEntry("a", asNote, weekly, withBody("origin"))},
++			parent: []Task{replayEntry("a", asNote, weekly)},
++			commit: []Task{replayEntry("a", asNote, weekly, withTitle("A2"), withLabels(ChoreType),
++				func(task *Task) { task.RecurType = "bug" })},
++			wantEntries: map[string]string{"a": "A2"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if a := got["a"]; a.Body != "origin" || !slices.Equal(a.Labels, []string{ChoreType}) || a.RecurType != "bug" {
++					t.Errorf("entry a = %+v; want origin's body on a chore that files bug tasks", a)
++				}
++			},
++		},
+ 		{
+ 			name:        "AnApprovalReplayedOntoAChangedCheckIsRefused",
+ 			base:        unapproved,
+diff --git a/internal/boardengine/runlines.go b/internal/boardengine/runlines.go
+new file mode 100644
+index 000000000..06e512c4b
+--- /dev/null
++++ b/internal/boardengine/runlines.go
+@@ -0,0 +1,69 @@
++// runlines.go renders the fields and run settings of an entry that change how its run goes, one line each.
++
++package boardengine
++
++import (
++	"encoding/json"
++	"slices"
++	"strings"
++)
++
++// runFieldLines returns one `<key>: <value>` line per field of t that changes how its run goes, in a fixed order.
++// It leaves out the run settings and the Recipe cell.
++// on_land names the action that runs once the task lands, and chore the note that filed the task.
++// A field left empty gives no line.
++func runFieldLines(t Task) []string {
++	var lines []string
++	if t.OnLand != "" {
++		lines = append(lines, onLandKey+": "+t.OnLand)
++	}
++	if t.Chore != "" {
++		lines = append(lines, choreKey+": "+t.Chore)
++	}
++	return lines
++}
++
++// settingLines returns one `<module>: <key path> <value>` line per leaf of a task's run settings.
++// Nested keys join with dots, and the lines come back sorted.
++func settingLines(settings map[string]any) []string {
++	var lines []string
++	for module, value := range settings {
++		lines = appendSettingLeaves(lines, module, "", value)
++	}
++	slices.Sort(lines)
++	return lines
++}
++
++// appendSettingLeaves appends one setting line per leaf under value.
++// path is the dotted key path from the module down to value.
++func appendSettingLeaves(lines []string, module, path string, value any) []string {
++	if nested, ok := value.(map[string]any); ok {
++		for key, child := range nested {
++			childPath := key
++			if path != "" {
++				childPath = path + "." + key
++			}
++			lines = appendSettingLeaves(lines, module, childPath, child)
++		}
++		return lines
++	}
++	line := module + ":"
++	if path != "" {
++		line += " " + path
++	}
++	return append(lines, line+" "+settingValue(value))
++}
++
++// settingValue returns a string setting as itself and any other value as compact JSON without HTML escaping.
++func settingValue(value any) string {
++	if s, ok := value.(string); ok {
++		return s
++	}
++	// The value was decoded from the board's JSON, so it always encodes back.
++	// HTML escaping is off so a list holding <, > or & renders as stored.
++	var out strings.Builder
++	encoder := json.NewEncoder(&out)
++	encoder.SetEscapeHTML(false)
++	_ = encoder.Encode(value)
++	return strings.TrimSuffix(out.String(), "\n")
++}
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 6f02bd83d..25824fa3e 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -18,6 +18,7 @@ import (
+ 	"reflect"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -152,6 +153,8 @@ type Store struct {
+ 	// foreign is the board.json record of the other hubs' entries that the board's entries wait on.
+ 	// It can also hold this machine's unread marks.
+ 	foreign ForeignRecord
++	// now returns the time a listing reads the chores' next filings as of.
++	now func() time.Time
+ }
+ 
+ // NewStore creates an empty Store over boardDir, which Load populates from disk.
+@@ -160,6 +163,7 @@ func NewStore(boardDir string) *Store {
+ 	return &Store{
+ 		tasks:    []Task{},
+ 		boardDir: boardDir,
++		now:      time.Now,
+ 	}
+ }
+ 
+@@ -169,7 +173,8 @@ func NewStore(boardDir string) *Store {
+ // A task written with a retired pull_request or notify_on_land key has the setting it carries folded.
+ // The fold goes into its beam run settings.
+ // A pull_request of off is dropped with nothing folded, and a project keeps both keys as kept keys.
+-// The fold is in memory, persisted on the next Save.
++// A note with recur under another type label becomes a chore, and the handle rule above then judges it as one.
++// The fold and the chore are in memory, persisted on the next Save.
+ func (s *Store) Load() error {
+ 	s.tasks = []Task{}
+ 	s.primeOwner = ""
+@@ -223,6 +228,7 @@ func (s *Store) Load() error {
+ 			entries[i].Labels = []string{}
+ 		}
+ 		foldLegacyBeamFields(&entries[i])
++		s.settleChore(&entries[i])
+ 	}
+ 	assignHandles(entries, s.vocab)
+ 	s.tasks = entries
+@@ -434,9 +440,9 @@ func (s *Store) UpsertTask(fields map[string]any) (Task, error) {
+ 	var err error
+ 
+ 	if existing, exists := index[slugStr]; exists {
+-		incoming, err = ApplyPatch(*existing, fields)
++		incoming, err = s.patchedEntry(*existing, fields)
+ 	} else {
+-		incoming, err = NewTask(fields, s.nextID())
++		incoming, err = s.newEntry(fields, s.nextID())
+ 	}
+ 	if err != nil {
+ 		return Task{}, err
+@@ -445,7 +451,7 @@ func (s *Store) UpsertTask(fields map[string]any) (Task, error) {
+ 	if err := s.validateWrite(s.tasks, incoming); err != nil {
+ 		return Task{}, err
+ 	}
+-	if err := checkGoalNeedPayload(fields, incoming); err != nil {
++	if err := checkNotePayload(fields, incoming); err != nil {
+ 		return Task{}, err
+ 	}
+ 
+@@ -592,110 +598,6 @@ func (s *Store) SetDeps(selector any, dependsOn []string) error {
+ 	return nil
+ }
+ 
+-// hasAllLabels reports whether t carries every label in want; an empty want matches everything.
+-func hasAllLabels(t Task, want []string) bool {
+-	for _, w := range want {
+-		if !slices.Contains(t.Labels, w) {
+-			return false
+-		}
+-	}
+-	return true
+-}
+-
+-// anyEntryCarries reports whether any entry, of any kind or status, carries label.
+-func (s *Store) anyEntryCarries(label string) bool {
+-	for _, t := range s.tasks {
+-		if slices.Contains(t.Labels, label) {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+-// ListTasksBrief returns the tasks carrying every label in labels, or all tasks when labels is empty.
+-// Each brief is enriched with the computed Layer and HasProposal fields.
+-// A task and a project carry their effective owner, which for a task comes from its beam or the root;
+-// a note carries none.
+-func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+-	layerMap, err := ComputeLayers(s.tasks, s.foreign)
+-	if err != nil {
+-		// A list never fails on layers it cannot compute: every layer is then empty.
+-		layerMap = make(map[string]string)
+-		for _, t := range s.tasks {
+-			layerMap[t.Slug] = ""
+-		}
+-	}
+-
+-	// list, find and --text agree with the rendered board, which is in README order.
+-	// A list never fails on an order it cannot compute: it then keeps the store order.
+-	ordered := s.tasks
+-	if ro, err := RenderOrder(s.tasks, s.foreign); err == nil {
+-		ordered = make([]Task, len(ro))
+-		for i, twl := range ro {
+-			ordered[i] = twl.Task
+-		}
+-	}
+-
+-	owners := ownersOf(s.primeOwner, s.tasks)
+-	parentOf := parentOfOrPrime(s.parentOf)
+-	dependencies := NewDependencies(s.tasks).WithForeign(s.foreign)
+-	queue := QueuePositions(s.tasks)
+-	parks := NewParks(s.tasks)
+-	result := make([]BriefTask, 0, len(s.tasks))
+-	for _, t := range ordered {
+-		if !hasAllLabels(t, labels) {
+-			continue
+-		}
+-		owner := ""
+-		if t.Kind == KindTask || t.Kind == KindProject {
+-			// A resolver error leaves the cell empty: a list never fails on a parent it cannot read.
+-			owner, _ = owners.Effective(t.Slug, parentOf)
+-		}
+-		// The listing prints the prime as RootSubject, since an empty value reads as no beam.
+-		// A resolver error leaves the cell empty, as for the owner.
+-		parentBeam := ParentBeam(s.tasks, t.Slug)
+-		var parentErr error
+-		if s.parentOf != nil {
+-			parentBeam, parentErr = s.parentOf(t.Slug)
+-		}
+-		switch {
+-		case parentErr != nil:
+-			parentBeam = ""
+-		case parentBeam == "":
+-			parentBeam = RootSubject
+-		}
+-		brief := BriefTask{
+-			ID:           t.ID,
+-			Handle:       t.Handle,
+-			Slug:         t.Slug,
+-			Title:        t.Title,
+-			DependsOn:    t.DependsOn,
+-			Pending:      dependencies.Pending(t),
+-			After:        dependencies.shownPending(t),
+-			Kind:         t.Kind,
+-			Labels:       t.Labels,
+-			Isolated:     t.Isolated,
+-			Brief:        t.Brief,
+-			Priority:     t.Priority,
+-			Status:       t.Status,
+-			Created:      t.Created,
+-			Revised:      t.Revised,
+-			Layer:        layerMap[t.Slug],
+-			HasProposal:  t.Body != "",
+-			Project:      t.Project,
+-			Lane:         t.Lane,
+-			Queue:        queue[t.Slug],
+-			OwnerMachine: owner,
+-			ParentBeam:   parentBeam,
+-		}
+-		brief.Parked, brief.ParkedBy = parks.Of(t.Slug)
+-		brief.TriageSkip, brief.Driven, brief.Recur, brief.Script = t.TriageSkip, DrivenText(t), t.Recur, t.Script
+-		brief.Holds, brief.GoalNeed = t.Holds, t.GoalNeed
+-		result = append(result, brief)
+-	}
+-	return result
+-}
+-
+ // promoteTo makes the entry identified by idOrSlug a task and clears its priority.
+ // When recipe is not empty, it is set in the same write, and so is account when it is not empty.
+ // The task keeps the note's account when account is empty.
+@@ -837,13 +739,13 @@ func (s *Store) UpsertTasksBatch(tasks []map[string]any) error {
+ 			}
+ 		}
+ 		if foundIdx >= 0 {
+-			incoming, err := ApplyPatch(snapshot[foundIdx], fields)
++			incoming, err := s.patchedEntry(snapshot[foundIdx], fields)
+ 			if err != nil {
+ 				return err
+ 			}
+ 			snapshot[foundIdx] = incoming
+ 		} else {
+-			incoming, err := NewTask(fields, nextIDIn(snapshot))
++			incoming, err := s.newEntry(fields, nextIDIn(snapshot))
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -862,7 +764,7 @@ func (s *Store) UpsertTasksBatch(tasks []map[string]any) error {
+ 		if err := s.validateWrite(snapshot, incoming); err != nil {
+ 			return err
+ 		}
+-		if err := checkGoalNeedPayload(tasks[i], incoming); err != nil {
++		if err := checkNotePayload(tasks[i], incoming); err != nil {
+ 			return err
+ 		}
+ 	}
+@@ -936,9 +838,9 @@ func (s *Store) MergeTasks(removeSlugs []string, upsert map[string]any, setStatu
+ 	}
+ 
+ 	if foundIdx >= 0 {
+-		incoming, err = ApplyPatch(projected[foundIdx], upsert)
++		incoming, err = s.patchedEntry(projected[foundIdx], upsert)
+ 	} else {
+-		incoming, err = NewTask(upsert, nextIDIn(projected))
++		incoming, err = s.newEntry(upsert, nextIDIn(projected))
+ 	}
+ 
+ 	if err != nil {
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 4f65de7c5..6a522ec4a 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -156,6 +156,23 @@ type Task struct {
+ 	// RecurFiled is the key of the last period a task was filed for from the recurring note, empty before the first.
+ 	// Only the write that files that task stamps it, and a payload naming it is refused as an unknown field.
+ 	RecurFiled string `json:"recur_filed,omitempty"`
++	// RecurFiledAt is when the last task was filed from the recurring note, in whole UTC seconds.
++	// It is zero before the first, and for a note whose last task a build that stored no time filed.
++	// Only the write that files that task stamps it, and a payload naming it is refused as an unknown field.
++	RecurFiledAt time.Time `json:"recur_filed_at,omitzero"`
++	// RecurAt is the day and clock time within Recur's period the task is filed at, empty for the period's first check.
++	// It reads `06:00` for a daily note, `Monday 06:00` for a weekly one and `15 06:00` for a monthly one.
++	RecurAt string `json:"recur_at,omitempty"`
++	// RecurSet is when Recur or RecurAt was last changed, in whole UTC seconds, zero for a note with no RecurAt.
++	// Only the write critical section stamps it, and a payload naming it is refused as an unknown field.
++	RecurSet time.Time `json:"recur_set,omitzero"`
++	// RecurType is the type label the tasks a chore files carry, empty for an entry that is no chore.
++	// The board takes it from the type label a write gives the note beside its recur,
++	// and a payload naming it is refused as an unknown field.
++	RecurType string `json:"recur_type,omitempty"`
++	// Chore is the slug of the chore that filed the task, empty for any other entry.
++	// Only the write that files the task stamps it, and a payload naming it is refused as an unknown field.
++	Chore string `json:"chore,omitempty"`
+ 	// FiledBy is the slug in the session name of the agent, of a run of the board's hub, that added the note.
+ 	// It is empty for a note any other session added.
+ 	// Only the write that adds the note stamps it, and no write changes it.
+@@ -455,7 +472,9 @@ func CheckAccount(value string) error {
+ // and the dates are stored in whole UTC seconds.
+ // A park's reason, a note's triage skip reason and a motif reason are stored trimmed.
+ // Touches are stored cleaned, each once, and a malformed path is refused.
+-// An entry that is not a note holds no triage skip, and one that does not recur holds no recur_filed.
++// An entry that is not a note holds no triage skip.
++// One that does not recur holds no filing time and no record of a filing.
++// A filing time that reads is stored in one form.
+ // The owner, beam color and root-driven mark are cleared unless t is a beam project.
+ // An entry with no run status holds no ahead_of.
+ // Only a project carries order, beam or lane, and a task's recipe is never the project recipe.
+@@ -493,7 +512,11 @@ func normalizeTask(t *Task) error {
+ 		t.TriageSkip = ""
+ 	}
+ 	if t.Recur == "" {
+-		t.RecurFiled = ""
++		t.RecurFiled, t.RecurFiledAt = "", time.Time{}
++		t.RecurAt, t.RecurSet = "", time.Time{}
++	}
++	if at, reads := parseRecurAt(t.Recur, t.RecurAt); reads {
++		t.RecurAt = at.text(t.Recur)
+ 	}
+ 	if t.Kind != KindProject || !t.Beam {
+ 		t.OwnerMachine = ""
+diff --git a/internal/boardengine/upsertpayload.go b/internal/boardengine/upsertpayload.go
+index 472c39baa..c45f2e288 100644
+--- a/internal/boardengine/upsertpayload.go
++++ b/internal/boardengine/upsertpayload.go
+@@ -24,13 +24,14 @@ import (
+ // "parked", "motif_reason", "budget" and "end_pull_request" are accepted, and which sessions may change each is limited.
+ // "triage_skip" is accepted from any session: a note's reason the triage with auto on leaves it out, "" clearing it.
+ // "recur" is accepted on a note alone: the period it files a task for, "" clearing it.
+-// "recur_filed" is output only as well: the write that files a recurring note's task stamps it.
++// "recur_at" is accepted beside it: the day and clock time it files at, "" filing at the first check of a period.
++// The other "recur_" keys and "chore" are output only as well: the board stamps them.
+ // "script" and "holds" are accepted on an action alone:
+ // the name of the script it runs, and the tasks that land only once it is done.
+ // "operator_release" is output only as well: the operator's release of an action stamps it.
+ // So are the "action_" keys, the facts of an action's last run, and the other "goal_" keys, those of an approved goal.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey, scriptKey, holdsKey, budgetKey, endPullRequestKey, evaluationKey, goalNeedKey}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, recurAtKey, OriginBranchKey, ReviewPullRequestKey, scriptKey, holdsKey, budgetKey, endPullRequestKey, evaluationKey, goalNeedKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts.
+@@ -77,8 +78,13 @@ func validateUpsertFields(fields map[string]any) error {
+ 	return nil
+ }
+ 
+-// checkGoalNeedPayload refuses fields that give a goal mark to an entry that is no note once written as incoming.
+-func checkGoalNeedPayload(fields map[string]any, incoming Task) error {
++// checkNotePayload refuses fields that give a goal mark to an entry that is no note once written as incoming,
++// or a filing time to one that has no recur.
++func checkNotePayload(fields map[string]any, incoming Task) error {
++	if at, _ := fields[recurAtKey].(string); at != "" && incoming.Recur == "" {
++		return fmt.Errorf("%s %q has %s and no %s, and only a note with %s files tasks; way forward: set %s to %s in the same write, or drop the %s field",
++			incoming.Kind, incoming.Slug, recurAtKey, recurKey, recurKey, recurKey, strings.Join(recurPeriods, ", "), recurAtKey)
++	}
+ 	if mark, _ := fields[goalNeedKey].(string); mark != "" && incoming.Kind != KindNote {
+ 		return fmt.Errorf("%s %q has %s, and only a note carries it; way forward: drop the %s field",
+ 			incoming.Kind, incoming.Slug, goalNeedKey, goalNeedKey)
+diff --git a/internal/boardengine/view.go b/internal/boardengine/view.go
+index f9f8199c0..c5d79b67d 100644
+--- a/internal/boardengine/view.go
++++ b/internal/boardengine/view.go
+@@ -131,6 +131,10 @@ type ViewEntry struct {
+ 	// Settled is how the last run of an action's script ended, in plain text: its commit, its time and its failure.
+ 	// It is empty for an action no run has settled since its last release, and for every other entry.
+ 	Settled string `json:"settled"`
++	// Recurrence is the text of a chore's Recurrence, empty for every other entry.
++	Recurrence string `json:"recurrence"`
++	// Chore is the slug of the chore that filed the task, empty for every other entry.
++	Chore string `json:"chore"`
+ }
+ 
+ // EntryRevision returns the revision of t: the lowercase hex SHA-256 of its JSON encoding.
+@@ -269,6 +273,8 @@ func (b boardView) viewEntry(twl TaskWithLayer, storedEntry Task) ViewEntry {
+ 		Script:     twl.Script,
+ 		WaitedOnBy: []string{},
+ 		Settled:    actionSettledText(twl.Task),
++		Recurrence: recurrenceOf(twl.Task, b.parks, b.goals, b.now).Text,
++		Chore:      twl.Chore,
+ 	}
+ 	if entry.Section == runningHeading && twl.Status != nil {
+ 		entry.At = atText(twl.Task)
+diff --git a/internal/boardengine/view_test.go b/internal/boardengine/view_test.go
+index 2aec26810..3adc8c96d 100644
+--- a/internal/boardengine/view_test.go
++++ b/internal/boardengine/view_test.go
+@@ -25,7 +25,7 @@ var viewOutputs = boardengine.Outputs{
+ 	Readme:        "README.md",
+ 	DesignPrefix:  "design-",
+ 	DefaultRecipe: "darn",
+-	Types:         []string{"bug", "enhancement"},
++	Types:         []string{"bug", boardengine.ChoreType, "enhancement"},
+ 	Labels:        []string{"area", "docs"},
+ }
+ 
+@@ -62,7 +62,9 @@ func viewFixture() []boardengine.Task {
+ 		{ID: 17, Handle: "T11", Slug: "glanded", Title: "Gamma landed", Kind: task, Labels: []string{"bug"}, Project: "gamma", Status: stringPtr(boardengine.StatusDone)},
+ 		{ID: 18, Handle: "P5", Slug: "epsilon", Title: "Epsilon", Kind: project, Labels: []string{"bug"}, Project: "gamma", Status: stringPtr(boardengine.StatusDone)},
+ 		{ID: 19, Handle: "P6", Slug: "hold", Title: "Hold", Kind: project, Labels: []string{"bug"}, Parked: "waits on review", Created: renderTime.AddDate(0, 0, -3)},
+-		{ID: 20, Handle: "T12", Slug: "held", Title: "Held", Kind: task, Labels: []string{"bug"}, Project: "hold"},
++		{ID: 20, Handle: "T12", Slug: "held", Title: "Held", Kind: task, Labels: []string{"bug"}, Project: "hold", Chore: "upkeep"},
++		{ID: 21, Handle: "C1", Slug: "upkeep", Title: "Upkeep", Kind: note, Labels: []string{boardengine.ChoreType}, Recur: boardengine.RecurWeekly,
++			RecurFiled: "2026w42", RecurFiledAt: renderTime},
+ 	}
+ }
+ 
+@@ -128,6 +130,7 @@ func TestRenderBoardData(t *testing.T) {
+ 			"T12": {project: "P6", section: "Ready"},
+ 			"B1":  {project: "P0", section: "Bugs"},
+ 			"E1":  {project: "P0", section: "Enhancements"},
++			"C1":  {project: "P0", section: "Chores"},
+ 		}
+ 		if len(view.Entries) != len(want) {
+ 			t.Errorf("entries = %d; want every task and note, %d", len(view.Entries), len(want))
+@@ -200,7 +203,7 @@ func TestRenderBoardData(t *testing.T) {
+ 		if !reflect.DeepEqual(view.Types, viewOutputs.Types) || !reflect.DeepEqual(view.Areas, viewOutputs.Labels) {
+ 			t.Errorf("types, areas = %v, %v; want %v, %v", view.Types, view.Areas, viewOutputs.Types, viewOutputs.Labels)
+ 		}
+-		want := []string{"Running", "Ready", "Layer A", "Layer B", "Independent", "Draft", "Bugs", "Enhancements", "Done"}
++		want := []string{"Running", "Ready", "Layer A", "Layer B", "Independent", "Draft", "Bugs", "Enhancements", "Chores", "Done"}
+ 		if !slices.Equal(view.Sections, want) {
+ 			t.Errorf("sections = %v; want %v", view.Sections, want)
+ 		}
+@@ -227,6 +230,13 @@ func TestRenderBoardData(t *testing.T) {
+ 		if bug := entries["bugnote"]; !slices.Equal(bug.Types, []string{"bug"}) || !slices.Equal(bug.Areas, []string{"area"}) {
+ 			t.Errorf("bugnote types, areas = %v, %v; want [bug], [area]", bug.Types, bug.Areas)
+ 		}
++		const wantRecurrence = "weekly, last 2026-10-12, next 2026-10-19"
++		if got := entries["upkeep"].Recurrence; got != wantRecurrence || !strings.Contains(files["README.md"], wantRecurrence) {
++			t.Errorf("upkeep recurrence = %q; want %q there and in README.md", got, wantRecurrence)
++		}
++		if got := entries["held"].Chore; got != "upkeep" || !strings.Contains(files["project-hold.md"], "chore: upkeep") {
++			t.Errorf("held chore = %q; want upkeep there and in project-hold.md", got)
++		}
+ 		type storedValues struct {
+ 			priority, profile, at, parked, parkedBy, parentBeam string
+ 			dependsOn                                           []string
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index d7729ee74..557792f36 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -306,7 +306,8 @@ type Deps struct {
+ 	CutOffStarts CutOffStartShuttle
+ 	// Module are the seams of the autonomy module, which takes the lines a module row covers while it runs.
+ 	Module ModuleDeps
+-	// FileRecurring has the board file the task each recurring note owes the period at now, and returns the tasks filed.
++	// FileRecurring has the board file the task each recurring note owes at now, and returns the tasks filed.
++	// A note's own filing time is read in now's location.
+ 	// It is set on the prime's dobby alone.
+ 	// A nil FileRecurring files none.
+ 	FileRecurring func(now time.Time) (filed []string, err error)
+diff --git a/internal/heddleengine/glossary-core.md b/internal/heddleengine/glossary-core.md
+index a16b4fc20..591b4d2a8 100644
+--- a/internal/heddleengine/glossary-core.md
++++ b/internal/heddleengine/glossary-core.md
+@@ -19,6 +19,7 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
+ - **decision record**: what a run's change must do, from Discussion or the entry. Never: log, logg.
+ - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
+ - **dossier**: the report of a finished `groundwork` run, kept on the board as a note for the operator to judge. Never: Sketch.
++- **chore**: a note that files a released task each day, week or month. Never: recurring task.
+ - **change description**: the title and body a run lands under. Never: summary, log.
+ - **landing**: the merge of a run's task branch into its parent branch. Never: deploy, release.
+ - **peer**: a machine linked with this one after both were opted in, which exchanges gate tier runs with it as their roles allow. Never: node, cluster member, mesh member.
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index f63256dd3..813756eeb 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -24,6 +24,7 @@ A term in everyday use also has a one-clause line in the core every orch prompt
+ - **support log**: Discussion's interview, rejected alternatives and review rounds, beside the decision record.
+ - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
+ - **dossier**: the report of a finished `groundwork` run, kept on the board as a note until the operator has judged whether to build what it studied and that work is done. Never: Sketch, report for the note.
++- **chore**: a note that files a released task each day, week or month its `recur` names, at the time its `recur_at` names if it has one; it never runs itself. Never: recurring task, cron job.
+ - **recipe**: the rows a run walks in order, such as tapestry, darn or sampler. Never: profile, profil, pipeline.
+ - **arras**: the recipe that builds a task from its stored decision record: tapestry's rows after Discussion.
+ - **row**: one step of a recipe, run by one producer and checked by its gates. Never: stage.
+diff --git a/internal/hubview/board_test.go b/internal/hubview/board_test.go
+index 9eb7dee81..5dfd9351d 100644
+--- a/internal/hubview/board_test.go
++++ b/internal/hubview/board_test.go
+@@ -22,7 +22,8 @@ import (
+ // boardTestHub returns a hub over a real board in a temp hub directory.
+ // The board holds an open project with a nested one, a held project and a done one.
+ // It also holds a running task and a task with a design file and a decision record.
+-// The rest are a draft, a parked task, a done task, a note, a released action that a task waits on and a done action.
++// The rest are a draft, a parked task, a done task, a note, a released action that a task waits on and a done action,
++// and a recurring note stored under another type label than chore.
+ func boardTestHub(t *testing.T) Hub {
+ 	t.Helper()
+ 	hubPath := boardkit.HubWithBoardConfig(t)
+@@ -44,6 +45,7 @@ func boardTestHub(t *testing.T) Hub {
+ 		`{"id":13,"handle":"A1","slug":"ship","title":"Ship it","kind":"action","labels":[],"script":"deploy","depends_on":["ready1"]}`,
+ 		`{"id":14,"handle":"A2","slug":"shipped","title":"Shipped","kind":"action","labels":[],"script":"deploy","status":"done",`+
+ 			`"action_commit":"1a2b3c4d5e6f","action_settled":"2029-12-30T10:20:00Z"}`,
++		`{"id":15,"handle":"B2","slug":"upkeep","title":"Upkeep","kind":"note","labels":["bug"],"recur":"weekly","recur_filed":"2026w51"}`,
+ 	)
+ 	files := map[string]string{
+ 		"design-ready1.md":   "# Ready body\n\n<script>alert(1)</script>\n",
+@@ -123,6 +125,8 @@ func TestBoardPanel(t *testing.T) {
+ 			"<tr><th>Handle</th><th>Task</th><th>Labels</th><th>Slug</th><th>Recipe</th><th>At</th><th>Owner</th><th>Account</th><th>Age</th><th>Revised</th></tr>",
+ 			"<tr><th>Handle</th><th>Task</th><th>Labels</th><th>Slug</th><th>Recipe</th><th>After</th><th>Queue</th><th>Age</th><th>Revised</th></tr>",
+ 			"<tr><th>Handle</th><th>Priority</th><th>Note</th><th>Labels</th><th>Slug</th><th>After</th><th>Age</th><th>Revised</th></tr>",
++			"<tr><th>Handle</th><th>Priority</th><th>Note</th><th>Files</th><th>Labels</th><th>Slug</th><th>After</th><th>Age</th><th>Revised</th></tr>",
++			"<td>weekly, last 2026w51, next ",
+ 			"<tr><th>Handle</th><th>Entry</th><th>Slug</th><th>Age</th><th>Revised</th></tr>",
+ 			"<tr><th>Handle</th><th>Action</th><th>Slug</th><th>Script</th><th>After</th><th>Waited on by</th><th>Status</th><th>Age</th><th>Revised</th></tr>",
+ 		)
+diff --git a/internal/hubview/boardforms.go b/internal/hubview/boardforms.go
+index c5b159b5e..a6388c4fe 100644
+--- a/internal/hubview/boardforms.go
++++ b/internal/hubview/boardforms.go
+@@ -291,8 +291,9 @@ func (b formBuilder) opening(name string) string {
+ 		}
+ 		if !b.digest {
+ 			// A new entry opens on the first type that is no sketch, since a sketch takes a recipe of its own.
++			// It opens on no chore either, which the form does not offer.
+ 			for _, label := range b.view.Types {
+-				if !boardengine.IsSketch(boardengine.KindNote, []string{label}) {
++				if label != boardengine.ChoreType && !boardengine.IsSketch(boardengine.KindNote, []string{label}) {
+ 					return label
+ 				}
+ 			}
+@@ -359,7 +360,12 @@ func (b formBuilder) field(name, opening string) boardField {
+ 	case "kind":
+ 		field.Kind, field.Options = "select", []boardChoice{{boardengine.KindNote, "note"}, {boardengine.KindTask, "task"}}
+ 	case "type":
+-		field.Kind, field.Options = "select", textChoices(b.view.Types)
++		types := b.view.Types
++		// No form has a recur field, which a chore needs, so only a chore keeps that choice.
++		if !slices.Contains(b.entry.Types, boardengine.ChoreType) {
++			types = slices.DeleteFunc(slices.Clone(types), func(label string) bool { return label == boardengine.ChoreType })
++		}
++		field.Kind, field.Options = "select", textChoices(types)
+ 	case "project":
+ 		field.Kind, field.Options = "select", b.projectChoices(false)
+ 	case "parking":
+diff --git a/internal/hubview/boardpanel.go b/internal/hubview/boardpanel.go
+index 21eccacd2..7aeeba9e2 100644
+--- a/internal/hubview/boardpanel.go
++++ b/internal/hubview/boardpanel.go
+@@ -183,6 +183,11 @@ var (
+ 		{"Labels", true, labelsCell}, {"Slug", false, slugCell}, {"After", false, afterCell},
+ 		{"Age", true, ageCell}, {"Revised", false, revisedCell},
+ 	}
++	choreColumns = []boardColumn{
++		{"Handle", false, handleCell}, {"Priority", false, priorityCell}, {"Note", false, titleCell}, {"Files", false, recurrenceCell},
++		{"Labels", true, labelsCell}, {"Slug", false, slugCell}, {"After", false, afterCell},
++		{"Age", true, ageCell}, {"Revised", false, revisedCell},
++	}
+ 	actionColumns = []boardColumn{
+ 		{"Handle", false, handleCell}, {"Action", false, actionTitleCell}, {"Slug", false, slugCell}, {"Script", false, scriptCell},
+ 		{"After", false, afterCell}, {"Waited on by", false, waitedOnByCell}, {"Status", false, actionStatusCell},
+@@ -377,6 +382,8 @@ func (c boardContext) section(name string, entries []boardengine.ViewEntry) (boa
+ 		columns = doneColumns
+ 	case name == actionsSection:
+ 		columns = actionColumns
++	case boardengine.IsChore(inSection[0].Kind, inSection[0].Types):
++		columns = choreColumns
+ 	case inSection[0].Kind == boardengine.KindNote:
+ 		columns = noteColumns
+ 	}
+@@ -423,6 +430,7 @@ func (c boardContext) detail(entry boardengine.ViewEntry) (boardDetail, error) {
+ 	}
+ 	for _, fact := range []struct{ key, value string }{
+ 		{"status", status}, {"script", entry.Script}, {"waited on by", strings.Join(entry.WaitedOnBy, ", ")}, {"recipe", entry.Recipe}, {"profile", entry.Profile}, {"account", entry.Account},
++		{"files", entry.Recurrence}, {"chore", entry.Chore},
+ 		{"owner", entry.Owner}, {"waits on", strings.Join(entry.WaitsOn, ", ")},
+ 		{"depends on", strings.Join(entry.DependsOn, ", ")}, {"beam", entry.ParentBeam},
+ 		{"created", entry.Created}, {"revised", entry.Revised},
+@@ -485,6 +493,11 @@ func scriptCell(_ boardContext, e boardengine.ViewEntry) boardCell {
+ 	return boardCell{Text: e.Script}
+ }
+ 
++// recurrenceCell shows when a chore files its tasks.
++func recurrenceCell(_ boardContext, e boardengine.ViewEntry) boardCell {
++	return boardCell{Text: e.Recurrence}
++}
++
+ // waitedOnByCell shows what waits on the entry.
+ func waitedOnByCell(_ boardContext, e boardengine.ViewEntry) boardCell {
+ 	return boardCell{Text: strings.Join(e.WaitedOnBy, ", ")}
+diff --git a/internal/loomcli/raddlecontext.go b/internal/loomcli/raddlecontext.go
+index eaea59337..6f56808f5 100644
+--- a/internal/loomcli/raddlecontext.go
++++ b/internal/loomcli/raddlecontext.go
+@@ -29,7 +29,8 @@ import (
+ // An open task other than the run's own carries the paths its work changes:
+ // the files its run in flight changed since it forked, and the packages its part lists in a stored proposal.
+ // A run whose changes cannot be read, such as one on another machine, adds no paths and is logged.
+-// TypeLabels holds the board config's type labels, and LabelVocabulary its module labels.
++// TypeLabels holds the board config's type labels but the chore type, which no part takes.
++// LabelVocabulary holds its module labels.
+ // Profiles names the profiles that hold a block for each recipe a part may name.
+ // SketchProfile is the light profile every part takes.
+ // BoundaryProfile is the solid one an arras part crossing a trust or process boundary takes instead.
+@@ -73,7 +74,7 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 		Sketch:          sketch,
+ 		Entry:           sketch,
+ 		Store:           store.Slugs(),
+-		TypeLabels:      vocabulary.Types,
++		TypeLabels:      slices.DeleteFunc(slices.Clone(vocabulary.Types), func(label string) bool { return label == boardengine.ChoreType }),
+ 		LabelVocabulary: vocabulary.Labels,
+ 		Profiles:        map[string][]string{},
+ 		SketchProfile:   runprofile.LightProfile,
+diff --git a/internal/loomcli/readsfamily_pairhub_test.go b/internal/loomcli/readsfamily_pairhub_test.go
+index 64a95c1f0..a2c446eaf 100644
+--- a/internal/loomcli/readsfamily_pairhub_test.go
++++ b/internal/loomcli/readsfamily_pairhub_test.go
+@@ -163,6 +163,9 @@ func readsRaddleContextStep(t *testing.T, hub *hubforge.Hub) {
+ 			t.Errorf("TypeLabels = %v; want it to hold %q", got.TypeLabels, label)
+ 		}
+ 	}
++	if slices.Contains(got.TypeLabels, boardengine.ChoreType) {
++		t.Errorf("TypeLabels = %v; want no chore type, which no part takes", got.TypeLabels)
++	}
+ 	if want := []string{"mod-a"}; !slices.Equal(got.LabelVocabulary, want) {
+ 		t.Errorf("LabelVocabulary = %v; want %v, the board config's module labels", got.LabelVocabulary, want)
+ 	}
+diff --git a/internal/raddleparser/check.go b/internal/raddleparser/check.go
+index f1e0a3f04..cf74e286e 100644
+--- a/internal/raddleparser/check.go
++++ b/internal/raddleparser/check.go
+@@ -132,7 +132,7 @@ type BoardContext struct {
+ 	Entries      []BoardEntry
+ 	// Store holds the slugs the raddle store keeps, each as a Sketch slug or a filed slug.
+ 	Store []string
+-	// TypeLabels are the board's type labels.
++	// TypeLabels are the board's type labels a part may take.
+ 	TypeLabels []string
+ 	// LabelVocabulary holds the board's module labels, the configured labels that are not type labels.
+ 	LabelVocabulary []string
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index afcf46bed..e59e702e5 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -38,6 +38,8 @@ and `get`, `promote` and `remove` also take either one bare as the whole argumen
+ 
+ Every entry carries `labels`: a note exactly one type label, a task or project one or more, and any other labels.
+ Run `lym board labels` before you choose them.
++A note given `recur` becomes a `chore`, such as `C1`, which files a released task each day, week or month;
++`lym board policy notes` prints how to set one.
+ 
+ An entry with a status such as `running · Plan-Write` is held by a run and takes no scope edit.
+ 
