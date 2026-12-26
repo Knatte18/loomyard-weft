@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:39:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:47:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 trust-screen-enter-unchecked
+
+- 12-26 18:47 board-write by operator: removed T6 trust-screen-enter-unchecked
+- 12-26 18:28 run-start by ly:DOBBY: started the run's first pass
+- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: released, status draft → none, because triage release of the darn task made from note trust-screen-enter-unchecked: no feature label and no operator hold
+- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note trust-screen-enter-unchecked: a bug becomes a darn task, one ordinary change so profile light
+- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## T10 second-language-setup
 
@@ -26,13 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: depends_on, because triage of note risk-peer-key-files: its own wait, the wait the triage line names, and the end of the docs/security.md chain
 - 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: handle E8 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note risk-peer-key-files: an enhancement note becomes a darn task, profile solid for a security bound that deletes key files
 - 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## trust-screen-enter-unchecked
-
-- 12-26 18:28 run-start by ly:DOBBY: started the run's first pass
-- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: released, status draft → none, because triage release of the darn task made from note trust-screen-enter-unchecked: no feature label and no operator hold
-- 12-26 18:15 board-write by ly:triage: changed T6 trust-screen-enter-unchecked: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note trust-screen-enter-unchecked: a bug becomes a darn task, one ordinary change so profile light
-- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## dev-build-spares-other-hubs
 
@@ -195,7 +196,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
 - 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## risk-edit-after-vetting
 
@@ -740,9 +740,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 project-goal
 
 - 12-26 09:14 board-write by ly:orch: removed F1 project-goal, because The project body and the five tasks of 2026-12-26 hold the settled design
-- 12-25 18:41 board-write by ly:orch: changed F1 project-goal: status draft → none, because the operator ordered the study released now, and a note carries no draft status
-- 12-25 18:41 board-write by ly:orch: changed F1 project-goal: body, handle T11 → F1, kind task → note, labels, project none → goal-driven-projects, because the operator wants this as a feature note in the project, to be planned later
-- 12-25 18:41 board-write by ly:orch: changed T11 project-goal: depends_on, because the design is planned from the study
 
 ## groundwork-dossier
 
@@ -823,7 +820,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:26 board-write by ly:orch: changed T2 auto-button-inherit: body, because The operator released the task on 2026-12-25, so its hold no longer applies
 - 12-25 19:15 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator chose brackets over a lighter colour
 - 12-25 19:14 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator decided how an inherited level looks
-- 12-25 18:41 board-write by ly:orch: changed T2 auto-button-inherit: body, project none → goal-driven-projects, because the operator lets all but the study stand until tomorrow
 
 ## T4 run-note-default-project
 
@@ -880,12 +876,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-refusal-hides-guard-step
 
 - 12-25 18:48 run-start by ly:DOBBY: started the run's first pass
-
-## goal-driven-research
-
-- 12-25 18:41 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:41 board-write by ly:orch: changed T7 goal-driven-research: released, status draft → none, because the operator ordered the study released now, and a note carries no draft status
-- 12-25 18:41 board-write by ly:orch: created T7 goal-driven-research (task), because the operator ordered this study on 2026-12-25
 
 ## Events with no entry
 
