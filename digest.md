@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:35:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:35:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-unrestored-local
@@ -434,6 +434,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 08:35 settle by ly:RELAY: dropped ly:farm-gate-unrestored-local:darn's reply #11723, because its forward has no entry in the relay record
 - 12-26 08:35 settle by ly:AUTONOMY: started the triage agent ly:triage over wake-notice-flood, because the note-to-task row gives the module the line's notes
 - 12-25 20:47 board-write by operator: changed T4 farm-gate-unrestored-local: depends_on; changed T7 dotnet-all-targets-one-project: depends_on; removed T6 dotnet-gate-several-projects
 - 12-25 20:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
