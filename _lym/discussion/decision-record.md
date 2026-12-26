@@ -66,3 +66,13 @@ The measurement of disk against RAM is the entry `farm-disk-measure`.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7f2aec -->
+- Ruled by arbiter on 2026-12-26, on finding F9, at round 1 at Code-Bouncer of run farm-disk-storage: Build it for a machine that drops its farm role while its peer service runs, and accept the gap for \`lym peer leave\`. Build: once the policy covers no peer and no run holds slots on disk, the server removes every peer's files from the disk root within a minute or so, not at the next hourly clean-up; its status record says whether the disk root still holds any peer's files, written anew when that changes; and decideServerStep takes stepStop only when it holds none. A record of an earlier build, which lacks the field, reads as holding none, so such a server is stopped as today. Do not empty the root inside the stop, whose wait is one minute. Add rows to the serverkeeper test for both cases and a test that the server removes the files without waiting for the hourly clean-up. Accepted gap: \`lym peer leave\` still ends the own-user server at once and does not wait for the removal. docs/gate-farm.md, under Disk or RAM, and the note in the verb's answer say that files on disk may then stay, and name the step: before leaving, run \`lym peer join --farm-for none\` and wait until the farm server has stopped.
+<!-- /lym:ruling arbiter-r1-7f2aec -->
+
+<!-- lym:ruling arbiter-r1-01ee2e -->
+- Ruled by arbiter on 2026-12-26, on finding F15, at round 1 at Code-Bouncer of run farm-disk-storage: No change to the setup scripts. The entry's "and the setup scripts with it" reaches what the disk root makes wrong or missing there, and that is nothing: the disk root lies below the install directory the Windows script already makes, the server makes the root itself, the RAM root keeps its size for a hub on \`ram\` and takes memory only for its files, and no comment in the script is made false. A comment-only edit would raise WindowsSetupRevision and have the operator run the script again on every WSL farm machine for no effect.
+<!-- /lym:ruling arbiter-r1-01ee2e -->
