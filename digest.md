@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-25T21:03:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:32:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-unrestored-local
@@ -241,7 +241,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: released, status draft → none, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 17:51 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-- 12-24 22:10 board-write by ly:orch: changed T4 wsl-lan-announce: depends_on, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 
 ## csharp-run-trial
 
@@ -273,7 +272,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-machines
 
 - 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-24 22:21 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## U3 laptop-join-through-neve
 
@@ -292,9 +290,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P2 comment-rewrite
 
 - 12-25 17:51 board-write by ly:orch: removed P2 comment-rewrite, because operator 2026-12-25: remove finished projects; no member is open and every planned part has landed
-- 12-24 22:29 board-write by ly:orch: changed P2 comment-rewrite: body, brief, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:11 board-write by ly:orch: changed P2 comment-rewrite: brief, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 22:10 board-write by ly:orch: changed P2 comment-rewrite: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
 
 ## P6 hub-view-daily-use
 
@@ -426,195 +421,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:56 board-write by operator: removed U2 step-farm-new-cpu-gate-45e14ae7
 - 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
 
-## pattern-code-mismatch
-
-- 12-25 08:01 run-start by ly:DOBBY: started the run's first pass
-- 12-25 07:29 board-write by ly:orch: changed T1 pattern-code-mismatch: project none → comment-rewrite, because The operator puts it in P2 (2026-12-25)
-- 12-25 07:19 board-write by ly:orch: changed T1 pattern-code-mismatch: released, status draft → none, because The operator approved it on 2026-12-25
-- 12-25 07:19 board-write by ly:orch: created T1 pattern-code-mismatch (task), because The operator chose one small task for the 18 places on 2026-12-25; it waits for the rename, as every task made before a rename lands does
-
-## auto-mode-names
-
-- 12-25 07:14 run-start by ly:DOBBY: started the run's first pass
-- 12-24 23:42 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The rename goes last and changes autonomyfold.go too
-- 12-24 23:18 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The rename runs alone last, after every task released before it; the operator put docs-claims-check first.
-- 12-24 22:28 board-write by ly:orch: changed T3 auto-mode-names: depends_on, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:23 board-write by ly:orch: changed T3 auto-mode-names: body, brief, profile light → solid, title, touches, because The operator wants the names in the code too, not only in the texts, 2026-12-24
-- 12-24 22:22 board-write by ly:orch: changed T3 auto-mode-names: released, status draft → none, because The operator settled the names in chat on 2026-12-24
-- 12-24 22:22 board-write by ly:orch: created T3 auto-mode-names (task), because The operator settled the names in chat on 2026-12-24
-
-## repo-rewrite-scribe
-
-- 12-25 06:50 landing by ly:DOBBY: repo-rewrite-scribe: landed as e8c755bbd0cd
-- 12-25 06:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:22 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
-- 12-24 23:18 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on, because It starts now; its body says how it handles what slack-only-answerable changes.
-- 12-24 23:17 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The overview and two packages need not wait for slack-only-answerable, so the run can start now and take the two shared packages once that has landed.
-- 12-24 23:14 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-docs-2 has landed: the table says so, and the overview section it removed is gone.
-- 12-24 23:08 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator approved on 2026-12-25 running the overview beside the package rounds, since they share no file; rewrite-docs-2 removes the sandbox suites and their overview section.
-- 12-24 22:57 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-part-7 has landed, so the table of the rewrite says so.
-- 12-24 22:51 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because rewrite-part-5 has landed, so the table of the rewrite says so.
-- 12-24 22:47 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, brief, title, touches, because The operator approved on 2026-12-24 moving the other doc files to rewrite-docs-2; the table also takes the landed parts 2 and 3.
-- 12-24 22:29 board-write by ly:orch: changed T7 repo-rewrite-scribe: touches, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:28 board-write by ly:orch: changed T7 repo-rewrite-scribe: account, body, brief, depends_on, title, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:17 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: six leads at once in each rewrite part
-- 12-24 22:13 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: T7 cannot run with a stop, since they sleep while it runs; the orch settles what comes up
-- 12-24 22:13 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, depends_on, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC; its two packages are left to this task
-- 12-24 22:12 board-write by ly:orch: changed T7 repo-rewrite-scribe: released, status draft → none, because The operator, 2026-12-24: T7 waits for every other rewrite part anyway and can be released
-- 12-24 22:12 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, run_settings, because The operator, 2026-12-24: T7 waits for every other rewrite part anyway and can be released
-- 12-24 22:11 board-write by ly:orch: changed T7 repo-rewrite-scribe: body, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account; parts 1 and 2 have landed
-
-## docs-claims-check
-
-- 12-25 06:49 run-start by ly:DOBBY: started the run's first pass
-- 12-24 23:40 board-write by ly:orch: changed T2 docs-claims-check: body, because The rewrite of docs/overview.md reported two claims the code contradicts; the operator asked for these reports to be checked
-- 12-24 23:18 board-write by ly:orch: changed T2 docs-claims-check: depends_on, because The operator said on 2026-12-25 that it goes before the rename; it waits for the overview rewrite, whose claims it also takes.
-- 12-24 23:12 board-write by ly:orch: changed T2 docs-claims-check: released, status draft → none, because The operator asked on 2026-12-25 for the claims to be checked; it starts by itself after the rename.
-- 12-24 23:12 board-write by ly:orch: created T2 docs-claims-check (task), because The operator said on 2026-12-25 that the claims are worth checking once the doc rewrite has landed; it waits for the rename, which changes the same docs.
-
-## rewrite-found-bugs
-
-- 12-24 23:42 run-start by ly:DOBBY: started the run's first pass
-- 12-24 23:42 board-write by ly:orch: changed T1 rewrite-found-bugs: released, status draft → none, because Small confirmed fixes, nothing left to decide; overlaps no running task
-- 12-24 23:42 board-write by ly:orch: created T1 rewrite-found-bugs (task), because The orch told the operator it would gather the faults the comment rewrite found in one small task; each was confirmed in the code
-
-## T5 rewrite-docs-2
-
-- 12-24 23:31 board-write by operator: removed T5 rewrite-docs-2
-- 12-24 23:14 landing by ly:DOBBY: rewrite-docs-2: landed as d87bab4c99e1
-- 12-24 23:11 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 23:04 settle by ly:orch: decision add: Remove the manual sandbox suites in this run, because The operator decided on 2026-12-25 to remove the suites here rather than in a task of its own: no trace of a run of them was found since lym is developed on its own repository, while tasks still keep them up to date and a test demands them.
-- 12-24 23:00 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:51 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:47 board-write by ly:orch: changed T5 rewrite-docs-2: body, brief, title, touches, because The operator approved on 2026-12-24 moving every doc file but docs/overview.md here, since this task starts before repo-rewrite-scribe.
-- 12-24 22:28 board-write by ly:orch: changed T5 rewrite-docs-2: released, status draft → none, because The operator, 2026-12-24: split the doc round in two, one part per account
-- 12-24 22:28 board-write by ly:orch: created T5 rewrite-docs-2 (task), because The operator, 2026-12-24: split the doc round in two, one part per account
-
-## solid-review-rounds
-
-- 12-24 23:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-24 23:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-24 23:26 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap. The operator decision of 2026-12-25 in the board entry keeps docs/research as it is, so the outcome of arras-code-perch-yield.md stays as the record of what was decided on 2026-12-10. No BLOCKING finding, no refusal, no fixer work left.
-- 12-24 23:18 run-start by ly:DOBBY: started the run's first pass
-- 12-24 23:18 board-write by ly:orch: changed T6 solid-review-rounds: depends_on, because It shares no path with the open tasks but the rename, which waits for it.
-- 12-24 23:17 board-write by ly:orch: changed T6 solid-review-rounds: released, status draft → none, because The operator ordered it on 2026-12-25.
-- 12-24 23:17 board-write by ly:orch: created T6 solid-review-rounds (task), because The operator decided on 2026-12-25 that solid must review more than light; it waits for the rename, as every task made before that lands does.
-
-## rewrite-part-7
-
-- 12-24 22:57 landing by ly:DOBBY: rewrite-part-7: landed as feedfd70ccaa
-- 12-24 22:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:29 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:17 board-write by ly:orch: changed T11 rewrite-part-7: body, because The operator, 2026-12-24: six leads at once in each rewrite part
-- 12-24 22:13 board-write by ly:orch: changed T11 rewrite-part-7: body, touches, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC; its two packages leave this part so that both can run at once
-- 12-24 22:11 board-write by ly:orch: changed T11 rewrite-part-7: released, status draft → none, because The operator approved the merged parts; depends_on starts each when the part before it on its account has landed
-- 12-24 22:10 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on; changed T11 rewrite-part-7: body, brief, depends_on, parked, title, touches; merged T12 rewrite-part-8 into rewrite-part-7, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 21:44 board-write by ly:orch: changed T11 rewrite-part-7: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-
-## rewrite-part-5
-
-- 12-24 22:51 landing by ly:DOBBY: rewrite-part-5: landed as d7143edf0952
-- 12-24 22:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:45 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:21 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:17 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: six leads at once in each rewrite part
-- 12-24 22:11 board-write by ly:orch: changed T9 rewrite-part-5: released, status draft → none, because The operator approved the merged parts; depends_on starts each when the part before it on its account has landed
-- 12-24 22:10 board-write by ly:orch: changed T7 repo-rewrite-scribe: depends_on; changed T9 rewrite-part-5: account, body, brief, depends_on, parked, title, touches; merged T10 rewrite-part-6 into rewrite-part-5, because The operator, 2026-12-24: merge the four remaining comment parts into two about equal ones, one per account
-- 12-24 21:43 board-write by ly:orch: changed T9 rewrite-part-5: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-
-## F1 project-max-runs
-
-- 12-24 22:31 board-write by ly:orch: removed F1 project-max-runs, because The operator approved the removal on 2026-12-24: a project that needs its own limit gets a beam of its own, whose beam.max_runs is that limit.
-
-## rewrite-part-3
-
-- 12-24 22:26 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:26 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:16 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:14 settle by ly:orch: decision add: No reader, reviewer or checker, and no run figures in the change description, because The operator dropped these checks on 2026-12-24, and the orch has the figures by mail
-
-## E2 slack-decision
-
-- 12-24 22:16 board-write by ly:orch: removed E2 slack-decision, because The decision now stands in the run record of slack-only-answerable
-- 12-24 22:15 board-write by ly:orch: created E2 slack-decision (note), because The operator agreed to the whole list in chat on 2026-12-24
-
-## slack-only-answerable
-
-- 12-24 22:16 settle by ly:orch: decision add: What goes to Slack at autonomy full, because The operator agreed to the whole list in chat on 2026-12-24
-- 12-24 22:16 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:15 settle by ly:orch: hold lift, because The operator has settled what goes to Slack and lets the task go on
-- 12-24 22:15 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 22:14 settle by ly:orch: hold: The operator has not yet settled what goes to Slack, because The operator, 2026-12-24: they are to decide what is sent before this is built
-- 12-24 22:14 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 22:14 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-24 22:13 run-start by ly:DOBBY: started the run's first pass
-- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: released, status draft → none, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 22:13 board-write by ly:orch: changed T1 slack-only-answerable: handle E4 → T1, kind note → task, recipe none → darn, status none → draft, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-- 12-24 22:13 board-write by ly:orch: changed E4 slack-only-answerable: body, parked, profile none → solid, touches, because The operator, 2026-12-24: E4 can be done now, since they sit at the PC
-
-## rewrite-part-4
-
-- 12-24 22:14 settle by ly:RELAY: relayed ly:orch's answer to question #11478 to ly:rewrite-part-4:describe, because the orch answered the forward of the question
-- 12-24 22:14 settle by ly:RELAY: handed question #11478 on to ly:orch, because the answerer escalated: I am in doubt, and the records do not explain a gap between the board entry and what the worktree shows. The entry's body, under "You only organise", requires one fresh checker per area that has every changed comment read against the code. The decision record copies that requirement and has no "Added after Discussion" entry that drops it. What the worktree shows at 69f4b92bd: there is no .scratch/rewrite/check/ directory, so none of the check reports the entry asks for exists; .scratch/rewrite/agents.tsv lists no agent of a checker or reader kind; .scratch/rewrite/lead-prompt.md says, "on the operator's word", that no block gets a reviewer and that no agent is started to read, correct or improve what a worker wrote. I found that operator word in neither the board entry nor the decision record. Comments the code contradicts do still stand: of those listed in .scratch/rewrite/contradicted-comments.md, a sample is still in the source, such as `pollFloor` in internal/battenshed/innerrun.go ("floored to it"), internal/fabricengine/referencerule.go ("never recompile") and internal/shedverbs/testsupport_test.go (`assertNoFailedWrite`). I did not check every entry of that list. The orch should say whether the per-area check was dropped by the operator or is still owed. If it was dropped, or stays undone, the description should tell the reader that the changed comments were not checked against the code and that known contradicted comments remain; if it is still owed, it has to run before the description claims it.
-- 12-24 22:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:13 settle by ly:RELAY: started an answerer for question #11478 from ly:rewrite-part-4:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-24 22:12 settle by ly:RELAY: relayed ly:orch's answer to question #11474 to ly:rewrite-part-4:describe, because the orch answered the forward of the question
-- 12-24 22:11 settle by ly:RELAY: handed question #11474 on to ly:orch, because the answerer escalated: The records do not answer this: it needs a view outside them (the figures as mailed to the orch), and I am in doubt about leaving them out. The board entry and the decision record ('## What to report') say to mail the orch the figures and 'Put the same in the change description.', so omitting them would depart from the entry. Neither holds any figure, and I found no file under the worktree's .scratch with the final per-round totals. The describe step asks the orch to send the final figures per round (areas and blocks, wall time, failed checks, comments read, new false claims and lost warnings per 100 comments, limit errors, cost at list price by role), or to name a file that holds them and allow it to be read. Partial sources seen in /home/knatte/Code/loomyard-LYMHUB/rewrite-part-4/.scratch/rewrite, not checked for completeness: the per-area reports short-area-NN.md and long-area-NN.md, agents.tsv (one cost line per agent, written by cost.sh) and contradicted-comments.md.
-- 12-24 22:11 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:11 settle by ly:RELAY: started an answerer for question #11474 from ly:rewrite-part-4:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-24 22:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 22:06 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 21:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 21:42 settle by ly:orch: hold lift, because Part 1's coordinator has ended its work, so account B is free for the next rewrite part
-
-## rewrite-part-2
-
-- 12-24 22:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## pilot-comment-contradictions
-
-- 12-24 21:49 settle by ly:RELAY: relayed ly:orch's answer to question #11449 to ly:pilot-comment-contradictions:darn, because the orch answered the forward of the question
-- 12-24 21:48 settle by ly:orch: decision add: No test seam: the task corrects comments only, because The board entry has the run correct false comments and change no code, so there is no behaviour to test
-- 12-24 21:48 settle by ly:RELAY: handed question #11449 on to ly:orch, because the answerer escalated: A 'No test seam' entry needs a reason confirmed in the run's diff, and there is no diff yet, so I am in doubt: in worktree pilot-comment-contradictions, HEAD equals the merge base with main (d7f5aa4d5) and git status is clean. The asker is still checking the listed comments. The board entry's Goal does point to a comment-only change: 'Check each against the code as it stands now, and correct those that are false' and 'Where the comment says what the code should do and the code is wrong, report the code as a bug and change neither.' The orch can record the decision on that basis, or have darn ask again once its comment edits are in the worktree.
-- 12-24 21:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 21:48 settle by ly:RELAY: started an answerer for question #11449 from ly:pilot-comment-contradictions:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-24 21:46 run-start by ly:DOBBY: started the run's first pass
-
-## draft-after-start
-
-- 12-24 21:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-24 21:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-24 21:49 settle by arbiter: circling continue: Code-Bouncer round 1, because F5 is already asked for by the board entry: "In no case does the call answer ok while the run goes on", and a start that has not yet made its worktree may give way to the draft. The second claim at Worktree-Create runs before the worktree exists, so build the second choice of F5: the owner write with a Claim leaves a draft task unwritten and reports it, claimBoardEntry refuses the row naming the release as way forward, and the halted transition at Worktree-Create leaves that draft standing. A draft beam project is still claimed as before.
-
-## rewrite-check-layout
-
-- 12-24 21:46 run-start by ly:DOBBY: started the run's first pass
-
-## T12 rewrite-part-8
-
-- 12-24 21:44 board-write by ly:orch: changed T12 rewrite-part-8: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-
-## T10 rewrite-part-6
-
-- 12-24 21:43 board-write by ly:orch: changed T10 rewrite-part-6: body, because The operator, 2026-12-24: Sonnet as a one-shot rewriter is good enough, so reviewers and checkers go
-
-## rewrite-part-1
-
-- 12-24 21:43 settle by ly:RELAY: dropped the orch's reply to the forward of question #11432, because the original is settled, moved to the orch or gone
-- 12-24 21:42 settle by ly:RELAY: handed question #11432 on to ly:orch, because the answerer escalated: I hand both questions on, because I am in doubt on each and one verdict covers both. Question 1: neither the board entry nor the decision record says anything about the gate host or about running a call with --host local while the hub's gate_host is farm, so allowing it would grant what they do not state. The `lym gate timed-host-rule` text covers timed calls that are compared, which this call is not. Line 30 of the decision record ("the work itself has no time limit, and no check is skipped to save time") means the 3 tier1 guard tests still have to run, but does not say on which host. Whether septim is back, or the run may go local, needs a view beyond this run's records. Question 2: the record does ask for the report in the change description (line 49, "Put the same in the change description", under "What to report"), but it does not say that the report is entered as a decision in the record, and the report is not a decision that follows from it. Whether to run `lym loom decision add --by parent` with /home/knatte/Code/loomyard-LYMHUB/rewrite-part-1/.scratch/rewrite/mail-closing.md is for the orch.
-- 12-24 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-24 21:42 settle by ly:RELAY: started an answerer for question #11432 from ly:rewrite-part-1:sampler, because an answerer reads the run's records before its question reaches the orch
-
 ## Events with no entry
 
 - 12-25 20:47 board-write by operator: changed T4 farm-gate-unrestored-local: depends_on; changed T7 dotnet-all-targets-one-project: depends_on; removed T6 dotnet-gate-several-projects
@@ -688,30 +494,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:31 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 10:31 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 10:28 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 08:23 board-write by operator: removed T3 auto-mode-names; removed T1 pattern-code-mismatch
-- 12-25 08:02 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-25 07:14 board-write by operator: changed T3 auto-mode-names: depends_on; removed T2 docs-claims-check
-- 12-25 07:02 board-write by operator: changed T3 auto-mode-names: depends_on; removed T1 rewrite-found-bugs
-- 12-25 06:50 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 06:50 board-write by operator: changed T3 auto-mode-names: depends_on; changed T2 docs-claims-check: depends_on; removed T7 repo-rewrite-scribe
-- 12-25 06:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 06:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-24 23:34 board-write by operator: changed T3 auto-mode-names: depends_on; removed T1 slack-only-answerable; removed T6 solid-review-rounds
-- 12-24 23:33 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-24 23:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-24 22:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-24 22:57 board-write by operator: changed T4 wsl-lan-announce: depends_on; changed T7 repo-rewrite-scribe: depends_on; removed T11 rewrite-part-7
-- 12-24 22:51 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-24 22:51 board-write by operator: changed T11 rewrite-part-7: depends_on; changed T5 rewrite-docs-2: depends_on; removed T2 rewrite-part-3; removed T9 rewrite-part-5
-- 12-24 22:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-24 22:23 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-24 22:21 board-write by operator: changed T7 repo-rewrite-scribe: depends_on; changed T9 rewrite-part-5: depends_on; removed T3 rewrite-part-4
-- 12-24 22:18 board-write by operator: changed T7 repo-rewrite-scribe: depends_on; removed T5 rewrite-check-layout; removed T13 draft-after-start
-- 12-24 22:13 settle by ly:triage: the triage agent settled its line: tasks made: `slack-only-answerable` (`slack-only-answerable`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `slack-only-answerable`, because slack-only-answerable (listed as E4) is no longer a note: it is already the released darn task T1, profile solid, so I made no write on it.
-- 12-24 22:13 settle by ly:AUTONOMY: started the triage agent ly:triage over slack-only-answerable, because the note-to-task row gives the module the line's notes
-- 12-24 22:10 board-write by operator: changed T4 wsl-lan-announce: depends_on; changed T5 rewrite-check-layout: depends_on; changed T7 repo-rewrite-scribe: depends_on; removed T6 pilot-comment-contradictions; removed T8 rewrite-part-1; removed T1 rewrite-part-2
-- 12-24 21:47 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-24 21:41 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-24 21:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-24 21:40 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
