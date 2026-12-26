@@ -47,4 +47,13 @@ The work:
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - accepted-one-test-call-runs-many (class design, severity MEDIUM, open in rounds 1)
+  - card-fixer-told-refused-calls (class consistency, severity MEDIUM, open in rounds 1)
+  - gate-carry-rule-stale-on-billed-tier (class consistency, severity MEDIUM, open in rounds 1)
+  - one-test-call-can-run-no-test (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
