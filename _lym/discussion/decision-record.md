@@ -12,6 +12,12 @@ Either drive the fixer step through the real seat engine over an outside stand-i
 
 ## Decisions
 
+### Added after Discussion (answerer, 2026-12-26): No bug fixed: the change is test-only and removes a fake of the seat engine
+
+Decision: The entry is labelled bug but fixes no bug in production code. It changes only tests in internal/loomcli, so the changed tests pass on the merge base by design. Of the two routes the Goal offers, take the second: end the culprit phase before the fixer starts and drop spentFixerSeats, in both files that use it. The phase still holds that a culprit leader lands nothing, that its merge record names the chain base and that its failure record names the first chain commit.
+
+Rationale: The record's Goal asks to remove a stand-in that PATTERN-test-stand-ins bars, and states no production fault. The bug label's red-first gate would refuse that test-only change. The Goal expressly allows ending the phase before the fixer starts. The cost is that this phase no longer shows a culprit leader going on to its fixer. It rests on: decision-record.md, ## Goal, line 4 ("The type stands in for `internal/seatengine` ... The comment is corrected; the fake stands.") and line 8 ("or end the phase before the fixer starts and drop the fake. The phase must still hold that a culprit leader lands nothing, that its merge record names the chain base and that its failure record names the first chain commit.").
+
 ## Constraints
 
 ## Auto-mode assumptions
