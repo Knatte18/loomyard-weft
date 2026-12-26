@@ -1,22 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:29:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:30:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## U1 step-snake-goal-trial-q-f218c3f3
-
-- 12-26 16:29 board-write by ly:orch: changed U1 step-snake-goal-trial-q-f218c3f3: status none → done, because The operator approved the Snake goal at 2026-12-26T16:25:50Z, and start-goal ran at 17:27; question #11871 is answered.
-- 12-26 15:24 board-write by ly:triage: changed U1 step-snake-goal-trial-q-f218c3f3: triage_skip, because note step-snake-goal-trial-q-f218c3f3: lym board entry-types makes a user note never a task, and its step needs the operator
-
-## P5 csharp-runs
-
-- 12-26 16:29 board-write by ly:orch: removed P5 csharp-runs, because The operator asked whether the finished project can go; the trial (6fec5e463) and the fixes of both its faults (f83775ec5, 47f2b2b06) have landed, and it has no member left.
-- 12-25 20:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## snake-goal-trial
 
+- 12-26 16:30 settle by ly:RELAY: started an answerer for question #11921 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 16:28 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:27 settle by ly:RELAY: relayed ly:orch's answer to question #11896 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
 - 12-26 16:10 settle by ly:RELAY: handed question #11896 on to ly:orch, because the answerer escalated: The asker wants a reply only once the operator has approved the Snake goal in the interview pane, or once the interview stops. The run's records cannot say when that happens: it needs a view across runs (the interview runs in hub lyt) and it waits on an approval only the operator can give in that pane. Decision record line 41 puts this wait on the orch: "While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll." Request #11871 was settled unanswered, so ly:orch needs to tell ly:snake-goal-trial:darn when to go on, which per lines 31 and 32 is after the operator has approved the goal (then `lym beam start-goal snake`), or if the interview stops.
@@ -41,6 +30,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
+## U1 step-snake-goal-trial-q-f218c3f3
+
+- 12-26 16:29 board-write by ly:orch: changed U1 step-snake-goal-trial-q-f218c3f3: status none → done, because The operator approved the Snake goal at 2026-12-26T16:25:50Z, and start-goal ran at 17:27; question #11871 is answered.
+- 12-26 15:24 board-write by ly:triage: changed U1 step-snake-goal-trial-q-f218c3f3: triage_skip, because note step-snake-goal-trial-q-f218c3f3: lym board entry-types makes a user note never a task, and its step needs the operator
+
+## P5 csharp-runs
+
+- 12-26 16:29 board-write by ly:orch: removed P5 csharp-runs, because The operator asked whether the finished project can go; the trial (6fec5e463) and the fixes of both its faults (f83775ec5, 47f2b2b06) have landed, and it has no member left.
+- 12-25 20:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## goal-driven-projects
 
