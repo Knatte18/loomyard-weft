@@ -2,6 +2,8 @@
 
 `goal-project-sta-followup-808d44` · Task · enhancement, dobby · draft
 
+Depends on: [`goal-interview`](design-goal-interview.md), [`goal-evaluation`](design-goal-evaluation.md), [`wake-notice-flood`](design-wake-notice-flood.md)
+
 The dobby of a beam under an approved goal turns auto off when a limit of the budget is reached, when the approval is withdrawn and when the project is done.
 It does not when the goal is reached, so a beam whose checks are all met keeps auto on until one of those.
 
