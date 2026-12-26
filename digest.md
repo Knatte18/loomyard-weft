@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:18:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:19:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dev-build-spares-other-hubs
 
+- 12-26 18:19 settle by ly:orch: decision add: The hardener's own throwaway hubs are a dev build's sandboxes, because lym harden sandbox new makes those hubs to run on the worktree's own .dev-bin lym, and they stand in no list, so the listed-hubs rule alone would stop the hardener.
 - 12-26 18:18 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 18:15 run-start by ly:DOBBY: started the run's first pass
 - 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
