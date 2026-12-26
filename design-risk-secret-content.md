@@ -1,6 +1,6 @@
 # Refuse a push whose content holds a secret
 
-`risk-secret-content` · Task · enhancement, fabric
+`risk-secret-content` · Task · enhancement, fabric · starting · Worktree-Create
 
 Depends on: [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md)
 
