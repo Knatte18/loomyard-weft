@@ -1,0 +1,30 @@
+[
+  {
+    "strandGuid": "5e90d71a104e41e11ea6e21344894533",
+    "sessionId": "3038e30b-164c-4b1a-86d6-25654b80c655",
+    "engine": "claude",
+    "spawnedAt": "2026-12-26T10:21:52Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/project-goal-and-budget/.lym/shuttle/b3fa5453737f06729f8c0c2018bc4588",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/project-goal-and-budget/.lym/shuttle/b3fa5453737f06729f8c0c2018bc4588/events.jsonl",
+    "eventsOffset": 2204,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/project-goal-and-budget/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/project-goal-and-budget/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-26T10:23:11Z",
+    "verdict": "handed-back"
+  },
+  {
+    "strandGuid": "addc6c9df8341da03e7b5fbdc5f0d404",
+    "sessionId": "db26324b-2b56-4096-b361-70012206143e",
+    "engine": "claude",
+    "spawnedAt": "2026-12-26T10:24:59Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/project-goal-and-budget/.lym/shuttle/ede23347c8073a57b8d5df55eeea9aeb",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/project-goal-and-budget/.lym/shuttle/ede23347c8073a57b8d5df55eeea9aeb/events.jsonl",
+    "eventsOffset": 2204,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/project-goal-and-budget/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/project-goal-and-budget/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-26T10:26:30Z",
+    "verdict": "passed"
+  }
+]
