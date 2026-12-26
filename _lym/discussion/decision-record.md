@@ -28,3 +28,9 @@ Release the ask when the call it belongs to ends, allowed, denied or timed out, 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-ebdb39 -->
+- Ruled by parent on 2026-12-26, on finding F1: The run has its parent's leave for one tier3 run of TestSmokeTurnsHookCapture, to record the corpus case hook-capture again, as PATTERN-test-stand-ins asks. First create a directory under the worktree's .scratch and pass its absolute path: LYM_TURN_KEEP_DIR=<path> lym gate test --tier 3 ./internal/shuttlecli -- -run '^TestSmokeTurnsHookCapture$'. Judge the recording by the test's own result; report a package failure caused by a mail daemon still alive at the end, and do not run again for it. Promote the kept files into internal/shuttleengine/claudeengine/testdata/corpus/hook-capture with ids and paths scrubbed as before, update case.yaml and the hook-capture row of TestParseSessionSignals, and correct the sentence in the change's summary that says the case was not replaced. Keep the kept files until the run has landed. If the test itself fails, ask the parent before a second run.
+<!-- /lym:ruling parent-ebdb39 -->
