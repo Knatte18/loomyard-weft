@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "d262108ff126cd59224647e007e58a8af10c448f",
+  "added_decisions": [
+    {
+      "title": "No bug fixed: the change is test-only and removes a fake of the seat engine",
+      "digest": "7fee29ed400d996962442fa02b3386e1da6654c22e96e7e37cb0b2f692db00ba"
+    }
+  ]
+}
