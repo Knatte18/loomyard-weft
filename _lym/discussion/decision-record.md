@@ -61,6 +61,12 @@ Measure one restore before and after.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-26): No restore measurement in this run
+
+Decision: This run measures no restore. The after figure for NuGetAudit=false is taken once the change is landed and deployed to the farm, outside this run; the change description names docs/research/csharp-farm-trial.md for the before figure and says the after figure is not measured.
+
+Rationale: The farm server runs the installed lym, whose .NET row lacks the setting until this lands and is deployed, so the after figure cannot be taken here.
+
 ## Constraints
 
 ## Auto-mode assumptions
