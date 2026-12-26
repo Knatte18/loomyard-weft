@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:59:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:59:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 ask-state-outlives-dialog
 
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
 - 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
 - 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
 - 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
