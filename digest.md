@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:30:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:30:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 quarry-move-scratch-destination
+
+- 12-26 13:30 board-write by ly:triage: changed T6 quarry-move-scratch-destination: handle B5 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note quarry-move-scratch-destination, a bug still open in internal/quarrycli/move.go, is a darn task of its own
 
 ## T5 tackler-detached-chain-head
 
