@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 14:27 UTC; every age below is as of then.
+Rendered 2026-12-26 14:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,13 +49,13 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict**<br>• The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says | [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md) | darn · solid | Darn-Write | neve | `A [1]` | 1h<br>55m | gate, farm, stencil |
+| T4 | **Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict**<br>• The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says | [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md) | darn · solid | Drift-Verify | neve | `A [1]` | 1h<br>58m | gate, farm, stencil |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) | darn · solid | T4 |  |  | 1h<br>55m | gate |
+| T8 | **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) | darn · solid | T4 |  |  | 1h<br>57m | gate |
 
 ### Draft (1)
 
@@ -101,7 +101,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give recurring notes a type of their own, chore, with handle letter C**<br>• Show recurring notes apart from ordinary notes, with their period, last filing and next filing | [`chore-note-type`](design-chore-note-type.md) | darn · solid | Darn-Write | neve |  | 1m<br>1m | board |
+| T1 | **Give recurring notes a type of their own, chore, with handle letter C**<br>• Show recurring notes apart from ordinary notes, with their period, last filing and next filing | [`chore-note-type`](design-chore-note-type.md) | darn · solid | Darn-Write | neve | `A [1]` | 3m<br>3m | board |
 
 ### Operator steps (1)
 
