@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:57:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:00:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F3 goal-driven-research-decisions
 
+- 12-26 09:00 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because The operator likes the profile name feasibility; the note type name and the line to research are proposed
 - 12-26 08:57 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because The operator decided on 2026-12-26 that the study is stored as its own note type, and suggested a darn profile of its own
 - 12-26 08:54 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator settled the order of research and interview, and said ok to the five proposals, in chat on 2026-12-26
 - 12-26 08:48 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator said on 2026-12-26 that a dedicated research agent is more thorough than the research of a Discussion, and that the interactive Discussion should serve as the interview
