@@ -1,0 +1,16 @@
+{
+  "slug": "research-raw-data-cleanup",
+  "handle": "T1",
+  "title": "Delete the raw data of finished studies from docs/research, and commit only reports",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3410eeaf084c4839d56ce68612ea209f3eb3e106",
+  "landing_time": "2026-12-26T09:32:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
