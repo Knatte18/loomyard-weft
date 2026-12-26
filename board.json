@@ -341,56 +341,6 @@
       "parked": "the study comes first, then it is planned with the operator (operator, 2026-12-25)"
     },
     {
-      "id": 3369,
-      "handle": "F5",
-      "slug": "csharp-farm-trial-decisions",
-      "title": "Decide what follows from the C# farm trial",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "farm",
-        "dotnet"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "C# gates work on the farm with new packages and the trial faults are fixed; which host C# runs should use is still to decide",
-      "body": "## The result\n\nThe report is `docs/research/csharp-farm-trial.md`.\nC# gates work on Septim, also when a run adds or changes NuGet packages, and all four runs landed.\n\n## Built since the trial\n\n- A landing batch's gate discards what it changes in tracked files, such as a rewritten `packages.lock.json` (`54a7eba4d`).\n  A run that gates alone still stops when its gate rewrites a tracked file.\n- The four other faults of the report are fixed (`81f3798b9`).\n  A gate that may go to the farm restores an unrestored project first; when that fails, a call that never falls back to the calling machine is refused,\n  and any other runs on that machine and prints the cause.\n\n## To decide\n\n- **Where C# gates run.** A tier that takes 2 s on Neve took 14 to 41 s on Septim, after a slot wait of up to 218 s. For a solution this small, `beam.gate_host: auto` looks better than `farm`.\n  These times are from before the farm's restore stopped running the NuGet audit, about 6 s for each project with packages; they are not measured again.\n- **Whether the farm's cache bound fits two hubs.** New runs wait while the caches exceed 8192 MB, until a trim.\n- **Whether a verb should report the time spent sending and the packages sent.** Both stand only in the gate's run records, which a run may not read, so the report lacks them.\n- **Whether a trial may make a worktree in a sandbox hub.** `lym fabric add` and `lym fabric remove` refuse a task session there, whatever the task's body allows.\n",
-      "status": "done",
-      "created": "2026-12-25T20:20:23Z",
-      "revised": "2026-12-26T08:55:30Z",
-      "project": "csharp-runs",
-      "filed_by": "csharp-farm-trial"
-    },
-    {
-      "id": 3371,
-      "handle": "T11",
-      "slug": "tackler-empty-trace-markers",
-      "title": "The batten tackler does not start when no trace directory resolves",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "batten",
-        "shed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/battencli",
-        "internal/sheddriver"
-      ],
-      "isolated": false,
-      "brief": "Two empty log paths fail the tackler's prompt, so a stop it could have settled goes to the orch",
-      "body": "## What was seen\n\nThe batten run of `auto-button-inherit` halted at Land on 2026-12-25, and its tackler never started.\nThe drive report says:\n\n`the tackler could not judge the stop: sheddriver: tackler prompt: fill stencil \"shed-template-tackler\": stencil: unfilled top-level marker(s): driver_log, trace_dir`\n\nThe stop then went to the orch, although a resume a few seconds later was all it needed.\n\n## Likely cause, read from the code and not reproduced\n\n`internal/battencli/drive.go` fills the two markers from `logger.TraceDir()` and `logger.TraceFile()`.\nBoth return an empty string when no trace directory resolves in the process, and the stencil refuses an empty marker.\nWhy none resolved in this driver is not looked into.\n\n## Expected\n\n- The batten driver finds its trace directory, or the prompt says `none` for each missing path, as `pathOrNone` already does for `report_path`.\n- A missing log path never keeps the tackler from judging a stop.\n",
-      "status": "done",
-      "created": "2026-12-25T20:21:24Z",
-      "revised": "2026-12-26T09:48:16Z",
-      "released": "2026-12-26T09:48:20Z",
-      "profile": "light",
-      "project": "unattended-nights"
-    },
-    {
       "id": 3373,
       "handle": "T2",
       "slug": "wake-notice-flood",
@@ -554,76 +504,6 @@
       "project": "goal-driven-projects"
     },
     {
-      "id": 3381,
-      "handle": "T1",
-      "slug": "pattern-shorten",
-      "title": "Shorten the pattern background files and rewrite them to the scribe rules",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "pattern",
-        "PATTERN.md",
-        "internal/pattern"
-      ],
-      "isolated": false,
-      "brief": "Keep rule, reason, exceptions and enforcing test; cut the rest, and cap the size of a background file",
-      "body": "## Operator decision (2026-12-26)\n\nThe background files under `pattern/` are far longer than they need to be.\nShorten them, and rewrite them to the current scribe rules in the same pass.\nIt is too much for one agent, so the writer divides the work among subagents.\n\n## Seen\n\nThe tracked pattern text grew from about 220 KB to about 410 KB in a month.\n`PATTERN.md` has a hard cap, `MaxOverviewBytes` in `internal/pattern/check.go`; the background files have none.\n`PATTERN-test-speed.md` is 36 KB and explains how the gate works, key by key.\n`PATTERN-lym-files.md` is 20 KB and lists nearly every directory and cache file, which the code names already.\n\n## What a background file keeps\n\n- The rule, and when it applies.\n- Why it exists, where the reason is not plain from the rule.\n- Its exceptions and its bounds: what the check does not catch.\n- The test or lint that enforces it, or that review alone holds it.\n\nEverything else goes: how a mechanism works inside, lists of current files, directories, callers or keys,\nand what another pattern file, a contract or a `doc.go` already says.\nText that a reader of the code needs and that stands nowhere else moves to the `doc.go` of the package it describes.\n\n## Rules for the work\n\n- No rule, exception or bound is lost or changed in meaning. Shortening is no occasion to change a rule.\n- Check each kept statement against the code. Where the two differ, the text follows the code when the code is plainly right;\n  otherwise leave the text and name the case in the change description.\n- Every text follows `scribe:prose`; Go comments follow `scribe:code-quality` and `scribe:golang-code` too.\n- Entry names stay, and so do file names. Search for links to a heading before removing or renaming it.\n- Review the entries of `PATTERN.md` under the same rules.\n\n## How to divide it\n\n- The writer coordinates and rewrites no block itself. `lym rewrite divide doc --include pattern` can make the blocks.\n- Each file belongs to one subagent, which loads the scribe skills above before it starts.\n- A subagent never edits a `doc.go`: it reports what should move and where, and the writer settles those edits,\n  since several pattern files may point at the same package.\n- A subagent that has not written a file compares its old and new text, and lists any rule, exception or bound that is gone.\n  The writer has each one restored.\n\n## The cap\n\nAdd a size cap for one background file to the format check in `internal/pattern`, beside the overview's cap,\nwith a message that names the file, its size and the way forward.\nSet it a little above the longest file after the rewrite, and at 12 KB at most.\nEvery file passes it when the task lands, so it needs no list of exceptions.\n\n## Report\n\nThe change description gives the total size before and after, the cap, and each place where text and code differed.\n",
-      "status": "done",
-      "created": "2026-12-26T09:35:47Z",
-      "revised": "2026-12-26T09:35:47Z",
-      "released": "2026-12-26T09:35:48Z",
-      "profile": "solid"
-    },
-    {
-      "id": 3384,
-      "handle": "U5",
-      "slug": "energy-analyzer-followup",
-      "title": "Go through the energy-state-analyzer study and choose what to take over",
-      "kind": "note",
-      "labels": [
-        "user",
-        "dotnet",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Read the findings with the orch, and say yes or no to each idea",
-      "body": "## The step\n\n1. The orch gives a short summary in chat of `docs/research/energy-analyzer-study.md`: the ideas worth taking over, what each gives and costs, and its recommendation.\n2. The operator says yes or no to each idea.\n3. The orch makes tasks of those with a yes. Ideas for the scribe plugin go to `scr:orch` by mail.\n4. The orch updates the report's status and closes this note.\n\nIf the study finds nothing worth taking, the orch says so, and the note is closed on the operator's word.\n\n## The choices\n\n1. Lines in scribe's `code-quality` and the C# `numerics` lens on parameters a caller can swap, and on boolean flags.\n2. Lines in scribe's `code-quality` on treating a finding: keep the better code, never loosen a rule to pass, keep a long `switch`.\n3. .NET's own complexity rule, CA1502, as a build error in a C# repository, and a section on it in `docs/dotnet-hub.md`.\n4. A report of functions a change makes too long, measured against the merge base. The report advises to wait until C# runs show the need.\n5. Refactoring tasks for the files that change most often and are longest, such as `internal/loomcli/wiring.go` and `internal/battencli/wire.go`.\n6. One trial by hand of the tool's `--duplicates` on a C# repository, which downloads and runs an outside program.\n",
-      "status": "done",
-      "created": "2026-12-26T09:39:02Z",
-      "revised": "2026-12-26T10:03:37Z",
-      "triage_skip": "triage agent 2026-12-26: a user note is never a task; it needs the operator to say yes or no to each idea of the energy-analyzer study."
-    },
-    {
-      "id": 3385,
-      "handle": "U6",
-      "slug": "cherny-workflow-followup",
-      "title": "Go through the study of Boris Cherny's way of working and choose what to take over",
-      "kind": "note",
-      "labels": [
-        "user",
-        "claude",
-        "orch"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Read the findings with the orch, and say yes or no to each idea",
-      "body": "## The step\n\n1. The orch gives a short summary in chat of `docs/research/cherny-workflow-study.md`: the habits worth taking over, what each gives and costs, and its recommendation.\n2. The operator says yes or no to each one.\n3. The orch makes tasks of those with a yes. What belongs to goal-driven projects goes into project P2, `goal-driven-projects`.\n4. The orch updates the report's status and closes this note.\n\nIf the study finds nothing worth taking, the orch says so, and the note is closed on the operator's word.\n\n## The choices\n\n1. **A weekly job that fixes flaky tests:** a recurring note whose task reads the `## Flaky test failures` lists of the landings and fixes the causes. 8 % of the landings since 2026-12-12 carry such a list. No code. Recommended.\n2. **A written way to start and try the program:** a `verify` recipe in a goal project's repository, which the evaluation reads. It belongs in `goal-evaluation`, in the project `goal-driven-projects`. Recommended.\n3. **One page with the threat model:** `docs/security.md`, short, with the risks the operator accepts now that the tent is gone. Recommended.\n4. **A monthly check of docs against the code, and of studies that stand open:** two recurring notes, the second capped at ten studies. No code. Recommended.\n5. **A trial of a shorter writer prompt:** first leave out passages that cannot apply to a run, then bench a short prompt on three landed tasks, about $23 in writes plus the judging. Recommended as a trial only.\n",
-      "status": "done",
-      "created": "2026-12-26T09:39:05Z",
-      "revised": "2026-12-26T10:03:39Z",
-      "triage_skip": "triage agent 2026-12-26: a user note, never a task; it is the operator saying yes or no to each idea of the Cherny study with the orch"
-    },
-    {
       "id": 3386,
       "handle": "T4",
       "slug": "swappable-params-lens-ca1502",
@@ -664,9 +544,7 @@
         "pattern"
       ],
       "issues": [],
-      "depends_on": [
-        "pattern-shorten"
-      ],
+      "depends_on": [],
       "touches": [
         "docs/security.md",
         "PATTERN.md",

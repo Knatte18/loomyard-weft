@@ -2,8 +2,6 @@
 
 `security-threat-model-page` · Task · enhancement, docs, pattern
 
-Depends on: [`pattern-shorten`](design-pattern-shorten.md)
-
 Grounds: `docs/research/cherny-workflow-study.md`, item 3. The operator left the choice to the orch on 2026-12-26.
 
 ## The page
