@@ -1,6 +1,6 @@
 # Let a tier name its own scoper and build
 
-`tier-names-its-language` · Task · feature, gate, config
+`tier-names-its-language` · Task · feature, gate, config · starting · Worktree-Create
 
 Depends on: [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md)
 
