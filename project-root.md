@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 12:11 UTC; every age below is as of then.
+Rendered 2026-12-26 12:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,11 +10,11 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light |  | 1 |  | 1h<br>1h | testkit |
+| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | starting · Worktree-Create | neve |  | 1h<br>1h | testkit |
 
 ## Layer B (1)
 

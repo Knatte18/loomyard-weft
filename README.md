@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 12:11 UTC; every age below is as of then.
+Rendered 2026-12-26 12:12 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,7 +49,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light | T12<br>T2 |  |  | 38m<br>26m | dobby |
+| T6 | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light | T12<br>T2 |  |  | 39m<br>27m | dobby |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (5)
 
@@ -61,8 +61,8 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | Darn-Write | neve | `A [1]` | 18h<br>3m | farm, gate |
-| T7 | **Run the landing gate on this machine when the farm is gone**<br>• A farm that is down holds up every landing; wait a little, then gate here | [`landing-gate-fallback`](design-landing-gate-fallback.md) | darn · solid | Darn-Write | neve | `A [1]` | 3m<br>3m | gate, farm |
+| T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | Darn-Write | neve | `A [1]` | 18h<br>4m | farm, gate |
+| T7 | **Run the landing gate on this machine when the farm is gone**<br>• A farm that is down holds up every landing; wait a little, then gate here | [`landing-gate-fallback`](design-landing-gate-fallback.md) | darn · solid | Darn-Write | neve | `A [1]` | 4m<br>3m | gate, farm |
 
 ### Layer A (1)
 
@@ -104,11 +104,11 @@ The operator clicks through it once; the orch turns the list into a few tasks
 
 Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light |  | 1 |  | 1h<br>1h | testkit |
+| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | starting · Worktree-Create | neve |  | 1h<br>1h | testkit |
 
 ### Layer B (1)
 
