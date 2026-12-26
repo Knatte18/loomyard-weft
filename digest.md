@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:11:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:11:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bisect-test-fixer-fake
@@ -621,6 +621,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 12:11 settle by ly:RELAY: dropped ly:septim-six-gates:darn's reply #11784, because its forward has no entry in the relay record
 - 12-26 12:08 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 11:51 board-write by operator: changed T12 goal-evaluation: depends_on; changed T16 fixture-kill-wait-flake: depends_on; changed T4 describe-reads-earlier-text: depends_on; changed T6 goal-project-sta-followup-808d44: depends_on; removed T7 goal-interview; removed T10 goal-project-start
 - 12-26 11:34 settle by ly:triage: the triage agent settled its line: tasks made: `goal-project-sta-followup-808d44` (`goal-project-sta-followup-808d44`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn task (profile light) and left it unreleased with no depends_on, since it stays in the open project goal-driven-projects, which the triage rules leave to the draft offer; at release it should wait on goal-project-start (goalautonomy.go exists only on that branch), goal-evaluation and wake-notice-flood.
