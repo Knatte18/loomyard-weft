@@ -1,6 +1,6 @@
 # Halt an evaluation run whose branch changes a repository path
 
-`goal-evaluation-followup-0364af` · Task · enhancement, darn, loom, profiles · starting · Open-Window
+`goal-evaluation-followup-0364af` · Task · enhancement, darn, loom, profiles · starting · Seed-IDE
 
 A run of the profile `evaluation` is told to change no file and commit nothing, and nothing checks it.
 The profile runs no Code-Review round, so a commit the evaluator makes would land unreviewed.
