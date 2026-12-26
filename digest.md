@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:35:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:39:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## second-language-setup
+## T10 second-language-setup
 
+- 12-26 18:39 board-write by operator: removed T10 second-language-setup
 - 12-26 18:35 settle by ly:RELAY: dropped the run-watch item of second-language-setup, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-26 18:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 18:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -742,8 +743,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:41 board-write by ly:orch: changed F1 project-goal: status draft → none, because the operator ordered the study released now, and a note carries no draft status
 - 12-25 18:41 board-write by ly:orch: changed F1 project-goal: body, handle T11 → F1, kind task → note, labels, project none → goal-driven-projects, because the operator wants this as a feature note in the project, to be planned later
 - 12-25 18:41 board-write by ly:orch: changed T11 project-goal: depends_on, because the design is planned from the study
-- 12-25 18:38 board-write by ly:orch: changed T11 project-goal: depends_on, because a goal project needs auto set for its own beam
-- 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
 
 ## groundwork-dossier
 
@@ -825,7 +824,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:15 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator chose brackets over a lighter colour
 - 12-25 19:14 board-write by ly:orch: changed T2 auto-button-inherit: body, because the operator decided how an inherited level looks
 - 12-25 18:41 board-write by ly:orch: changed T2 auto-button-inherit: body, project none → goal-driven-projects, because the operator lets all but the study stand until tomorrow
-- 12-25 18:38 board-write by ly:orch: created T2 auto-button-inherit (task), because the operator decided on 2026-12-25 that every orch has the auto button with off, on and inherit
 
 ## T4 run-note-default-project
 
@@ -888,10 +886,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:41 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:41 board-write by ly:orch: changed T7 goal-driven-research: released, status draft → none, because the operator ordered the study released now, and a note carries no draft status
 - 12-25 18:41 board-write by ly:orch: created T7 goal-driven-research (task), because the operator ordered this study on 2026-12-25
-
-## stencil-mail-lists-all-names
-
-- 12-25 18:37 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
@@ -1046,7 +1040,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:52 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-25 18:51 board-write by operator: changed F1 project-goal: depends_on; changed F3 goal-driven-research-decisions: depends_on; removed T7 goal-driven-research
 - 12-25 18:48 board-write by operator: changed T9 farm-refusal-hides-guard-step: depends_on; removed T4 wsl-lan-announce
-- 12-25 18:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:38 board-write by operator: changed T8 stencil-mail-lists-all-names: depends_on; removed T2 edit-trailing-space
-- 12-25 18:36 board-write by operator: changed T3 run-fault-trial: depends_on; changed T8 stencil-mail-lists-all-names: depends_on; removed T7 burler-fix-halt-no-cause
 
