@@ -1,6 +1,6 @@
 # Treat text from outside as data in every agent that reads it
 
-`risk-unmarked-outside-text` · Task · enhancement, landing, stencil · starting · Seed-Child
+`risk-unmarked-outside-text` · Task · enhancement, landing, stencil · starting · Open-Window
 
 Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md)
 
