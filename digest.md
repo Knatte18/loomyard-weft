@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:08:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:08:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 landing-gate-fallback
+
+- 12-26 12:08 board-write by ly:orch: changed T7 landing-gate-fallback: released, status draft → none, because operator decision 2026-12-26 in chat
+- 12-26 12:08 board-write by ly:orch: created T7 landing-gate-fallback (task), because operator 2026-12-26: a farm that is down must not hold up the gates
 
 ## septim-six-gates
 
@@ -12,10 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
 - 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
 - 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## T7 landing-gate-fallback
-
-- 12-26 12:08 board-write by ly:orch: created T7 landing-gate-fallback (task), because operator 2026-12-26: a farm that is down must not hold up the gates
 
 ## fixture-kill-wait-flake
 
