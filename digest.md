@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:07:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:11:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## goal-driven-projects
+
+- 12-26 17:11 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 16:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 16:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 15:16 board-write by ly:orch: changed P2 goal-driven-projects: body, because Snake now runs on a dev build, on the word of the operator
+- 12-26 13:25 board-write by ly:orch: changed P2 goal-driven-projects: body, because The operator chose Snake as the first real use, to start only once the parts are in place
+- 12-26 12:46 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
+- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## risk-edit-after-vetting
 
@@ -17,19 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
 - 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
 - 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
-
-## goal-driven-projects
-
-- 12-26 16:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 16:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 15:16 board-write by ly:orch: changed P2 goal-driven-projects: body, because Snake now runs on a dev build, on the word of the operator
-- 12-26 13:25 board-write by ly:orch: changed P2 goal-driven-projects: body, because The operator chose Snake as the first real use, to start only once the parts are in place
-- 12-26 12:46 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
-- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## snake-goal-trial
 
@@ -915,7 +916,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-25 17:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-25 17:27 settle by arbiter: circling accept: Code-Bouncer round 1, because F8 ruled: the reading of WSL published source is the check the entry asks for. The arbiter read it again (microsoft/WSL at 0629695b): wsl.exe --list --running only enumerates the registered distributions and marks those already in the service running-instances table; it creates no instance and no VM. The code stays as it is. No fixer work is left, F1 is closed and the live gate is not red.
-- 12-25 17:11 settle by ly:RELAY: closed the user note step-farm-explicit-star-2dd49603, because the run moved on from where its agent asked for the operator's step
 
 ## Events with no entry
 
@@ -1080,5 +1080,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:31 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 17:31 board-write by operator: removed U2 step-farm-explicit-star-2dd49603; removed U3 septim-farm-on-for-t1
 - 12-25 17:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-25 17:08 settle by ly:RELAY: dropped ly:farm-explicit-start:darn's reply #11629, because its forward has no entry in the relay record
 
