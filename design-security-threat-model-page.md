@@ -1,6 +1,6 @@
 # State the threat model on one page
 
-`security-threat-model-page` · Task · enhancement, docs, pattern · starting · Seed-IDE
+`security-threat-model-page` · Task · enhancement, docs, pattern · starting · Open-IDE
 
 Grounds: `docs/research/cherny-workflow-study.md`, item 3. The operator left the choice to the orch on 2026-12-26.
 
