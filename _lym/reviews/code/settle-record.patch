@@ -1,0 +1,914 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 3d7ba05f2..f3d426d5f 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -289,8 +289,9 @@ On a hub with a farm, choose `beam.gate_host` by the size of the solution:
+   and is refused when its packages cannot be restored on the caller's machine.
+ 
+ Set it from the prime worktree, such as `lym config beam --set gate_host=farm`.
+-Under `auto` the Finalize gate also waits for the farm and never weighs the caller's machine,
+-so it fails when no farm can take it; `local` keeps it on the caller's machine.
++Under `auto` the Finalize gate prefers a farm with a free slot.
++It waits up to two minutes in all for one expected back, and then runs on the caller's machine;
++`local` keeps it there from the start.
+ The runs named above that stay on the caller's machine under `farm` stay there under every value.
+ 
+ ## A timing tier
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index a2a46ed12..1bb62b603 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -657,8 +657,7 @@ A server that took a release itself still falls back to its own previous `lym` w
+ 
+ A peer whose `lym` is another build than the sender's takes none of its runs until a release has made the two alike.
+ The sender's gate runs then go to another peer or stay on its own machine, and `lym gate status` names both builds.
+-The runs of a `--gate finalize` call stay there only under `beam.gate_host: local`, see What a run sends.
+-Under `beam.gate_host: farm` such runs fail, bar while a deploy carries the sender's own `lym` to the peers.
++Under `beam.gate_host: farm` they fail when no peer takes them, bar while a deploy carries the sender's own `lym` to the peers.
+ 
+ The release gate runs before the deploy installs anything, so the peers take its runs as any other call's.
+ Where the installed `lym` has no signed release, or none was installed, every live peer may lack only that release.
+@@ -666,13 +665,16 @@ The release gate then runs on the sender's machine,
+ since its pass lets the deploy sign a release, which the listeners the deploy restarts carry to the peers.
+ With no `lym` installed, the deploy runs the release gate under `--host local`, whatever the peers can take.
+ 
+-Every other call waits for a release
+-while a peer lacks only it and a production deploy installs and signs on the sender's machine,
++Every other call that waits on peers alone waits for a release:
++one placed by `--host farm` or `beam.gate_host: farm`, or of a language row this machine keeps off.
++It waits while a peer lacks only it and a production deploy installs and signs on the sender's machine,
+ up to `farmcore.ReleaseWait` from when the peer's cause was set.
+ Past that bound the deploy counts as stuck, and the call fails naming it.
+ With no deploy installing and signing, the lack is waited out no longer than any other cause.
+ A call with no local candidate, bar the release gate, then waits out the peer's update to the signed release,
+ up to `farmcore.ReleaseWait` from the update's start.
++A farm-first run that may run on the sender's machine waits at most two minutes for the release and then runs there;
++a `--gate finalize` call under `auto` or `farm-first` waits that long once, over all its runs.
+ 
+ On a farm-user machine the peer service installs a release for the operator's own `lym`
+ and then shares it with the farm user's server.
+@@ -793,7 +795,7 @@ and then turn the farm on with the desktop shortcut `Farm on-off`.
+ A sleeping Windows host also suspends the VM, so the farm is unreachable until it wakes.
+ A farm machine that is shut down when not in use needs no other handling:
+ gate runs stay on the hub's machine until it answers again,
+-bar those a `--gate finalize` call holds back, see What a run sends.
++bar those placed by `--host farm` or `beam.gate_host: farm`, which fail.
+ 
+ ## What a run sends
+ 
+@@ -812,8 +814,7 @@ before the lease is released.
+ A re-run the farm cannot start, such as one a draining listener refuses,
+ gives the lease up and runs on this machine in slots of its own.
+ So does one that ends with no verdict on the farm.
+-A call placed by `--host farm` or `beam.gate_host: farm`, a `--gate finalize` call that never falls back to this machine
+-and a language row this machine keeps off never run the re-run here, so their farm time is unconfirmed.
++A call placed by `--host farm` or `beam.gate_host: farm` and a language row this machine keeps off never run the re-run here, so their farm time is unconfirmed.
+ When it cannot run on this machine either, the farm time is unconfirmed:
+ the package gets a notice naming both causes instead of a budget finding,
+ and the run's pass is not carried to a later call.
+@@ -961,9 +962,7 @@ then restore again.
+ A .NET project with neither a lock file nor a successful restore result as new as its project file
+ is first restored in the worktree, which also fetches a package the hub's folder lacks.
+ When that restore fails, some calls are refused with the restore's errors:
+-a call whose host is `farm`,
+-a `--gate finalize` call that never falls back to the hub's machine,
+-and a run of a language this machine is kept off.
++a call whose host is `farm` and a run of a language this machine is kept off.
+ Any other call runs on the hub's machine and prints them.
+ The same calls are refused when a lock or assets file of the worktree cannot be read.
+ A restore that writes its result outside the project's own `obj` directory,
+@@ -1008,27 +1007,36 @@ so a language `gate.farm.toolchains` names counts only when the farm listener co
+ on the hub's machine.
+ A call's own `--host` replaces that placement.
+ 
+-A `--gate finalize` call with no `--host` never falls back to the hub's machine unless `beam.gate_host` is `local`.
+-It places its tier runs as `beam.gate_host: farm` does.
+-A farm attempt of it that ran nothing, or that the farm failed, goes to another peer,
+-and the call fails with none left.
++A `--gate finalize` call with no `--host` prefers the farm under `beam.gate_host: auto` as under `farm-first`,
++and a farm that is gone never stops it.
++It waits at most two minutes in all, over every tier run, for a peer expected back,
++and then runs on the hub's machine.
++A farm attempt of it that ran nothing, or that the farm failed, goes to a connected peer within that bound,
++or else to the hub's machine.
++A rerun that the farm fails too goes to the hub's machine.
++One line of the output says that the farm is gone or takes no run, how long the call waited,
++and that the run goes to the hub's machine.
++
++A call placed by `--host farm` or `beam.gate_host: farm` waits on peers alone and fails when none can take a run.
+ A run a bar keeps on the hub's machine still runs there, on a hub with the farm off or no peer too.
+ So does a run that cannot be sent to any farm,
+ except a .NET run whose restore failed, and a run that meets an unreadable .NET lock or assets file or Go `go.sum`.
+ So do the skipped tests of a passing farm run and the tests the farm is expected to skip.
+-A call placed by `--host farm` or `beam.gate_host: farm` keeps off the hub's machine the same way.
+-Its rerun of a failed farm attempt goes to another peer than the one that failed it while one is up.
++The rerun of a failed farm attempt of a call placed by `--host farm` or `beam.gate_host: farm`,
++or of a finalize call that prefers the farm, goes to another peer than the one that failed it while one is up.
+ A run whose lease a draining listener withdrew waits for the new listener, or goes to another peer.
+ A peer that refuses runs, as after a build mismatch, is passed over, and the call's output names the peer and the cause.
+ A refusal names the step no peer could take, such as `guard tier0` or `vet tier0`.
+ 
+ A crash of a Go toolchain program on a farm machine, such as a compiler panic, judges no code.
+ The run is repeated before any fixer runs, and the output names the machine and its toolchain.
+-The repeat goes to another host, or to the same farm machine when the call keeps off the hub's machine and no other peer is up.
+-A crash repeated on that same machine is a farm fault.
++The repeat goes to another host, or to the same farm machine when no other peer is up
++and the call keeps off the hub's machine or is a `--gate finalize` call that prefers the farm.
++A crash repeated on that same machine is a farm fault, after which such a finalize call runs on the hub's machine.
+ A crash that a second farm machine repeats counts as a failed run.
+ 
+-A run the farm gave no verdict, in its attempt and its one rerun, is a farm fault and no test failure.
++A run the farm gave no verdict, in its attempt and its one rerun, is a farm fault and no test failure,
++unless the call then runs it on the hub's machine.
+ So is a run that no peer could take.
+ A run of a tier with `results: junit` is the exception when its command failed on the farm
+ and sent back no whole JUnit XML file: it counts as a failed run, as on the hub's machine.
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 6387ca333..e01e6b01f 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -121,7 +121,7 @@ func TriageCadenceValues() []string {
+ }
+ 
+ // The values of beam.gate_host.
+-// A finalize gate call with no --host waits for a peer under every value but local, as under farm.
++// A finalize gate call with no --host places its tier runs as under farm-first when the value is auto.
+ const (
+ 	// GateHostAuto sends a tier run to the machine expected to finish it first: this machine or a connected farm.
+ 	GateHostAuto = "auto"
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 043066d1d..505be7658 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -12,7 +12,7 @@ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for th
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request, but a task's own beam.yaml never sets it, since it holds the parent's value as it stood when the task forked
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+-gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm), farm (the slots of a connected linked peer alone, waiting for one expected to dial and failing when none is, and this machine only when the tier cannot go to a farm, or for a call of the release gate key while every live peer lacks only the release of this machine's own lym) or farm-first (the farm whenever it has a free slot for a tier run, tier0 included, waiting a bounded time for a peer expected to take runs again, such as through a listener's restart, else as auto); lym gate test --host overrides it for one call, and a call of the upkeep gate key with no --host places as farm whatever it says; decided like beam.pull_request
++gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm), farm (the slots of a connected linked peer alone, waiting for one expected to dial and failing when none is, and this machine only when the tier cannot go to a farm, or for a call of the release gate key while every live peer lacks only the release of this machine's own lym) or farm-first (the farm whenever it has a free slot for a tier run, tier0 included, waiting a bounded time for a peer expected to take runs again, such as through a listener's restart, else as auto); lym gate test --host overrides it for one call, and a call of the upkeep gate key with no --host places as farm whatever it says, and one of the finalize gate key with no --host places as farm-first under auto too, all its tier runs sharing the one bounded wait; decided like beam.pull_request
+ account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (picked for each fresh session by the forecast, among the accounts the hub's letters map to on this machine) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin; run in the prime or a beam it sets this key there, keeping the tasks' account in task_account, and relaunches the orch on the new account
+ task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and chases the orch about it in place of the notice once the chase is sent; 0 sends neither
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index 53d783d0f..cbeef8610 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -18,8 +18,8 @@
+ // The re-run keeps the run's args, filter and skips, and has its own tier timeout.
+ // A farm run's budget re-run runs on the farm, or on this machine's own slots when the farm cannot run it.
+ // When the farm cannot run it and the call never moves its runs to this machine, the farm time is unconfirmed.
+-// Such a call is one placed with `--host farm` or `beam.gate_host: farm`,
+-// a `finalize` call that never falls back to this machine, or one whose language row is kept off this machine.
++// A call placed with `--host farm` or `beam.gate_host: farm` is such a call.
++// So is one whose language row is kept off this machine.
+ // When the re-run cannot run on this machine either,
+ // the farm time is unconfirmed, with a notice naming both causes and no finding.
+ // A re-run whose build fails still fails the run, with the build's exit code.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 45e7446cf..baee3c5a4 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -305,7 +305,7 @@ type testRequest struct {
+ 	copies int
+ 	// host is the --host value: auto, local, farm or farm-first.
+ 	// In the hub's own worktree with the farm on, empty places an upkeep call as farm and reads beam.gate_host for any other.
+-	// A finalize call so placed by any value but local waits for a peer.
++	// A finalize call so placed by auto goes farm-first.
+ 	// Elsewhere empty places as auto.
+ 	host string
+ 	// restart is the --restart flag: a capped call abandons its key's run over a changed tree and starts a fresh one.
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 37c36c012..3d2ac4d32 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -122,7 +122,7 @@ func (g machineGrant) granted() bool {
+ 
+ // placeTier waits for run's slots on the machine expected to finish it first, and returns where the run got them.
+ // failed names the peers whose farms already failed the run, each with its cause, and gains the peers that fail it here.
+-// spent holds the run's earlier waits for peers and gains those made here.
++// spent holds the earlier waits for peers that count against the run's bound, and gains those made here.
+ // A placement with neither slots nor an exit code leaves the run to take slots on this machine, with nothing held.
+ // A run whose dependencies cannot be sent gets such a placement,
+ // or an exit code when this machine is no candidate for it and its request is within the frame cap.
+@@ -136,7 +136,7 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 	case decision.Route == farmcore.RouteFail:
+ 		return e.failPlacement(run, farms, failed, decision)
+ 	case decision.Route == farmcore.RouteHere:
+-		cause := farmsCause(farms)
++		cause := e.goneCause(farmsCause(farms, failed), *spent)
+ 		// A call whose host is farm runs here only as a release gate whose every peer lacks just the release it precedes.
+ 		if e.farmPinned() {
+ 			cause = fmt.Sprintf("the call runs the gate of %s, every live peer lacks only a release of this machine's lym, and the call's pass lets this machine sign a newer one: %s",
+@@ -163,7 +163,7 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 	var current *machineWait
+ 	var last *gateslot.ChoiceRecord
+ 	place := func(grant machineGrant, choice *gateslot.ChoiceRecord, farm peerFarm) placement {
+-		return e.placed(grant, farm, choice, len(decision.Candidates) > 0)
++		return e.placed(grant, farm, choice, len(decision.Candidates) > 0, *spent)
+ 	}
+ 	for {
+ 		if current != nil && current.machine == gateslot.MachineFarm && !e.farmThrottle(current.farm.peer).on() {
+@@ -229,7 +229,9 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 			case decision.Route == farmcore.RouteFail:
+ 				return e.failPlacement(run, farms, failed, decision)
+ 			case decision.Route == farmcore.RouteHere:
+-				return place(grant, last, farm)
++				stays := place(grant, last, farm)
++				stays.cause = e.goneCause(stays.cause, *spent)
++				return stays
+ 			}
+ 			if marked {
+ 				printLine(e.request.stderr, fmt.Sprintf("gate test: %s's request to the peer %s failed: %v; it tries the next connected peer", runLabel(run), farm.peer, grant.err))
+@@ -351,21 +353,12 @@ func (e *execution) noLocalCandidate() bool {
+ 	return len(e.keptOff) > 0 || e.farmPinned()
+ }
+ 
+-// finalizeOnFarm reports whether the call is a `gateslot.FinalizeGateKey` call that never falls back to this machine:
+-// one with no --host that places its tier runs by a beam.gate_host other than local.
+-// A call that may start no farm listener places by none.
+-func (e *execution) finalizeOnFarm() bool {
+-	return e.request.gate == gateslot.FinalizeGateKey && e.request.host == "" && e.placeOn != "" && e.placeOn != beamsetting.GateHostLocal
+-}
+-
+ // localRerunBar returns why a run of the call that the farm could not finish never moves to this machine.
+ // It is "" when such a run may.
+ func (e *execution) localRerunBar() string {
+ 	switch {
+ 	case len(e.keptOff) > 0:
+ 		return "this machine keeps the run's language row off itself"
+-	case e.finalizeOnFarm():
+-		return "a --gate " + gateslot.FinalizeGateKey + " call never falls back to this machine"
+ 	case e.farmPinned():
+ 		return "the call's host is farm"
+ 	}
+@@ -374,7 +367,7 @@ func (e *execution) localRerunBar() string {
+ 
+ // farmFirst reports whether the call places its tier runs farm-first.
+ func (e *execution) farmFirst() bool {
+-	return e.placeOn == beamsetting.GateHostFarmFirst && !e.finalizeOnFarm()
++	return e.placeOn == beamsetting.GateHostFarmFirst || e.finalizePrefersFarm()
+ }
+ 
+ // forgiveReconnected clears the failed mark of each peer whose farm holds a connection made after the mark.
+@@ -458,7 +451,7 @@ func candidateFarms(farms []peerFarm, decision farmcore.RouteDecision) []peerFar
+ // So has a lack of only this machine's own release while a deploy here installs and signs, bar to the release gate.
+ // A listener that is draining or not yet running counts as a peer expected to connect.
+ // A run with no local candidate waits for such a peer.
+-// So does a farm-first run while waited, the time it has waited for one, is under farmcore.FarmFirstWait.
++// So does a farm-first run while waited, the wait for peers counted against its bound, is under farmcore.FarmFirstWait.
+ // A rerun leaves out the machine that failed its first attempt while another peer is up.
+ func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep string, waited time.Duration) farmcore.RouteDecision {
+ 	now := time.Now()
+@@ -509,16 +502,18 @@ func (e *execution) waitsOutRelease(refusal *farmRefusal) bool {
+ 	return refusal.awaitsRelease && refusal.deploying && e.request.gate != gateslot.ReleaseGateKey
+ }
+ 
+-// farmPinned reports whether the call's runs wait for a peer: its host is farm, or it is a finalize call on the farm.
++// farmPinned reports whether the call's runs wait for a peer, since its host is farm.
+ // The exception is a release gate call while every live peer lacks only the release of this machine's own lym.
+ // An upkeep call with no --host is not: its runs go to a peer while one is up, and run here otherwise.
+ func (e *execution) farmPinned() bool {
+-	return e.finalizeOnFarm() || e.placeOn == beamsetting.GateHostFarm && !upkeepOnFarm(e.request)
++	return e.placeOn == beamsetting.GateHostFarm && !upkeepOnFarm(e.request)
+ }
+ 
+ // awaitPeers reads farms again and returns the way the run goes, first waiting while that way is to wait.
+-// A run with no local candidate waits, and a farm-first run until its waits add up to farmcore.FarmFirstWait.
+-// spent holds the run's earlier waits and gains this one, so time queued for slots counts in neither.
++// A run with no local candidate waits.
++// So does a farm-first run, until the waits counted against its bound add up to farmcore.FarmFirstWait.
++// spent holds the earlier waits that count against that bound and gains this one.
++// Time queued for slots counts in neither.
+ // So a peer that is down costs any other run with this machine as a candidate no wait.
+ // Before it waits it prints one line naming run and each peer's cause, which names why a draining listener drains.
+ // While it waits, a listener whose drain has ended is started again.
+@@ -531,7 +526,7 @@ func (e *execution) awaitPeers(run tierRun, farms []peerFarm, failed map[string]
+ 	if decision.Route != farmcore.RouteWait {
+ 		return decision, false
+ 	}
+-	printLine(e.request.stderr, fmt.Sprintf("gate test: %s waits for a linked peer that can take it: %s", runLabel(run), farmsCause(farms)))
++	printLine(e.request.stderr, fmt.Sprintf("gate test: %s waits for a linked peer that can take it: %s", runLabel(run), farmsCause(farms, failed)))
+ 	ticker := time.NewTicker(e.choiceEvery())
+ 	defer ticker.Stop()
+ 	started := time.Now()
+@@ -574,14 +569,20 @@ func (e *execution) startPendingListener(farms []peerFarm) {
+ }
+ 
+ // farmsCause returns why the farms take no run now: the one farm's cause, or each peer's named.
+-func farmsCause(farms []peerFarm) string {
+-	if len(farms) == 1 && farms[0].err != nil {
+-		return farms[0].err.Error()
+-	}
++// A peer in failed, which already failed the run, has its cause there.
++func farmsCause(farms []peerFarm, failed map[string]string) string {
+ 	var causes []string
+ 	for _, farm := range farms {
+-		if farm.err != nil {
+-			causes = append(causes, fmt.Sprintf("the peer %s: %v", farm.peer, farm.err))
++		cause := failed[farm.peer]
++		if cause == "" && farm.err != nil {
++			cause = farm.err.Error()
++		}
++		switch {
++		case cause == "":
++		case len(farms) == 1:
++			return cause
++		default:
++			causes = append(causes, fmt.Sprintf("the peer %s: %s", farm.peer, cause))
+ 		}
+ 	}
+ 	return strings.Join(causes, "; ")
+@@ -616,10 +617,6 @@ func (e *execution) failPlacement(run tierRun, farms []peerFarm, failed map[stri
+ 	way := "way forward: wait until `lym gate status` shows that a linked peer takes runs, as once a release its cause waits for has reached it, " +
+ 		"then re-run the same command; when none comes to, the operator takes the step each peer's cause names on that peer, " +
+ 		"such as `lym peer join --farm-for`, its link with this machine or its own keep-off removal"
+-	if len(e.keptOff) == 0 && e.finalizeOnFarm() && e.placeOn != beamsetting.GateHostFarm {
+-		lead = fmt.Sprintf("a --gate %s call never falls back to this machine, and no linked peer can take %s",
+-			gateslot.FinalizeGateKey, runLabel(run))
+-	}
+ 	if len(e.keptOff) > 0 {
+ 		lead = fmt.Sprintf("this machine keeps the %s language row off itself, so %s runs on a linked peer alone, and none can take it",
+ 			e.cfg.Scoper, runLabel(run))
+@@ -650,7 +647,7 @@ func (e *execution) choiceEvery() time.Duration {
+ // Before such a run waits, an unreadable pool sends it to the first candidate peer, or here with none.
+ // For a run with this machine barred, an unreadable pool still lets the peers be weighed, and the record names the cause.
+ // A call whose host is farm pins the run to a peer while one is up.
+-// A tier run under a call whose host is farm-first goes to the first peer with free slots for it.
++// A tier run of a call that places farm-first goes to the first peer with free slots for it.
+ // Under a throttle on a peer the report of that peer weighs as the throttle's one slot.
+ func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, host string, farms []peerFarm, localBarred bool,
+ 	current *machineWait) (gateslot.Choice, gateslot.ChoiceRecord, bool) {
+@@ -886,7 +883,9 @@ func (e *execution) removeWait(wait *machineWait) {
+ // That cause also names the figures choice compared.
+ // A failed farm request gives its cause, and a failed local acquire the exit code of its refusal.
+ // Either gives exit code 1 once the call is cancelled.
+-func (e *execution) placed(grant machineGrant, farm peerFarm, choice *gateslot.ChoiceRecord, farmUp bool) placement {
++// waited is the wait for peers that counts against the run's bound.
++// The cause of a farm-first run whose farm went down names it.
++func (e *execution) placed(grant machineGrant, farm peerFarm, choice *gateslot.ChoiceRecord, farmUp bool, waited time.Duration) placement {
+ 	switch {
+ 	case grant.granted():
+ 		granted := placement{
+@@ -895,7 +894,7 @@ func (e *execution) placed(grant machineGrant, farm peerFarm, choice *gateslot.C
+ 		switch {
+ 		case grant.local == nil || choice == nil:
+ 		case !farmUp || choice.Machine == gateslot.MachineFarm.String():
+-			granted.cause = "the farm is no longer up"
++			granted.cause = e.goneCause("the farm is no longer up", waited)
+ 		case e.farmFirst():
+ 			granted.cause = "no connected peer has free slots for it, and " + localPickCause(choice)
+ 		}
+@@ -926,8 +925,8 @@ func moveLine(run tierRun, choice gateslot.Choice, fromFarm string, farmUp, pinn
+ 			runLabel(run), choice.FarmHost)
+ 	}
+ 	if choice.FarmFirst {
+-		return fmt.Sprintf("gate test: %s moves its wait from this machine to the farm %s, which has free slots for it, since the call's host is %s",
+-			runLabel(run), choice.FarmHost, beamsetting.GateHostFarmFirst)
++		return fmt.Sprintf("gate test: %s moves its wait from this machine to the farm %s, which has free slots for it, since the call prefers the farm",
++			runLabel(run), choice.FarmHost)
+ 	}
+ 	to, from, finish, left := "this machine", "the farm "+fromFarm, choice.LocalFinish, choice.FarmFinish
+ 	if choice.Machine == gateslot.MachineFarm {
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index c1de3c2d4..41603641c 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -375,6 +375,17 @@ func leasesThatRunNothing(gate string, keptOff ...string) placementArrange {
+ 	}
+ }
+ 
++// finalizeWithItsWaitSpent arranges a finalize run whose farm is expected back.
++// The call's earlier runs waited for peers as long as the call may.
++func finalizeWithItsWaitSpent(_ *testing.T, e *execution, _ *[2]atomic.Int32) {
++	e.cfg.Farm, e.paired = gateslot.FarmConfig{Enabled: true}, true
++	e.request.gate = gateslot.FinalizeGateKey
++	e.waitedForPeers = 2 * time.Minute
++	e.farmLeaser = scriptedLeaser{farm: func() (farmView, error) {
++		return farmView{}, fmt.Errorf("the connection to the farm on septim was lost: %w", errFarmExpected)
++	}}
++}
++
+ // throttleDuringAWait arranges a farm wait during which a throttle is set.
+ // It sets the state directory through the environment.
+ func throttleDuringAWait(t *testing.T, e *execution, requests *[2]atomic.Int32) {
+@@ -574,8 +585,16 @@ func TestPlacement(t *testing.T) {
+ 			arrange:  leasesThatRunNothing("", "go"),
+ 			wantHalt: true, wantRequests: [2]int32{1, 1},
+ 			wantOut: []string{"the peer septim", "the peer osl46", "`lym peer keep-off --remove go`"}},
+-		{name: "AnAutoPlacedFinalizeRunWhoseLeaseRanNothingIsPlacedOnTheNextPeerAndNeverHere", call: callPlaceRun, tier: 1,
++		{name: "AnAutoPlacedFinalizeRunWhoseLeaseRanNothingIsPlacedOnTheNextPeerAndThenHere", call: callPlaceRun, tier: 1,
+ 			arrange: leasesThatRunNothing(gateslot.FinalizeGateKey), placeOn: beamsetting.GateHostAuto,
++			wantRequests: [2]int32{1, 1}, wantCause: "after a wait of 0s for a peer: the peer septim",
++			wantLine: "tier1 runs on this machine, not the farm: the farm is gone"},
++		{name: "AFinalizeRunRunsHereOnceTheCallsEarlierRunsSpentTheWait", call: callPlaceRun, tier: 1,
++			arrange: finalizeWithItsWaitSpent, placeOn: beamsetting.GateHostAuto,
++			wantCause: "after a wait of 2m0s for a peer: the connection to the farm on septim was lost",
++			wantLine:  "tier1 runs on this machine, not the farm: the farm is gone"},
++		{name: "AFinalizeRunUnderAFarmHostWhoseLeaseRanNothingNeverRunsHere", call: callPlaceRun, tier: 1,
++			arrange: leasesThatRunNothing(gateslot.FinalizeGateKey), placeOn: beamsetting.GateHostFarm,
+ 			wantHalt: true, wantRequests: [2]int32{1, 1},
+ 			wantOut: []string{"the peer septim", "the peer osl46", "wait until `lym gate status` shows"}},
+ 		{name: "ARunPinnedToTheFarmWhoseLeaseRanNothingIsPlacedOnTheNextPeerAndNeverHere", call: callPlaceRun, tier: 1,
+@@ -737,7 +756,7 @@ func TestPlacement(t *testing.T) {
+ 				}
+ 			case callPlaced:
+ 				choice := &gateslot.ChoiceRecord{Machine: tt.picked, FarmHost: "septim"}
+-				got = e.placed(machineGrant{local: &gateslot.Lease{}}, peerFarm{}, choice, tt.farmUp)
++				got = e.placed(machineGrant{local: &gateslot.Lease{}}, peerFarm{}, choice, tt.farmUp, 0)
+ 				if got.local == nil || got.cause != tt.wantCause || got.choice != choice {
+ 					t.Errorf("placed() = %+v; want the local lease, cause %q and the weighing kept", got, tt.wantCause)
+ 				}
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index c9f73bc4f..29e349397 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -88,11 +88,12 @@
+ // A language this machine is kept off weighs only its peers.
+ // An upkeep call with no `--host` places its runs as `farm` does, whatever `beam.gate_host` says.
+ // An upkeep tier run still runs here while no farm is up.
+-// A finalize call with no `--host` never falls back to this machine while `beam.gate_host` is not local;
+-// it places its tier runs as `farm` does.
+-// When `--host` or `beam.gate_host` chose `farm`, for a finalize call placed as `farm`
+-// and for a language this machine is kept off,
+-// a farm attempt that ran nothing, gave no verdict or failed on the farm moves to another connected peer.
++// A `farm-first` run waits at most `farmcore.FarmFirstWait` for a peer expected back, and then runs here.
++// The line saying so names how long it waited and why no peer took it.
++// A finalize call with no `--host` places its runs as `farm-first` does under `auto` too.
++// Its runs share the one bound, so the whole call waits no longer for peers.
++// A farm attempt that ran nothing, gave no verdict or failed on the farm moves to another connected peer in three cases:
++// `--host` or `beam.gate_host` chose `farm`, the call is such a finalize call, or this machine is kept off the language.
+ // A release gate call runs here when every live peer lacks only a release of the installed `lym`,
+ // so the deploy can install and sign a newer one.
+ // Another call that waits on peers alone waits for that release
+@@ -120,6 +121,9 @@
+ // is rerun once on local slots.
+ // A call that never falls back here reruns it on a connected peer instead.
+ // That is the machine that failed it only while no other peer is up.
++// So does a finalize call that `auto` or `farm-first` placed.
++// It reruns the run here when no peer takes it.
++// It reruns it once more here when that rerun is a farm fault, or passes with skipped tests that cannot be selected.
+ // A rerun that ran nothing on one peer goes to the next.
+ // A rerun with no farm verdict is a farm fault, except when its command failed on its own on the farm
+ // and sent back no whole results file.
+diff --git a/internal/gatecli/farmfallback.go b/internal/gatecli/farmfallback.go
+new file mode 100644
+index 000000000..3f7cabef0
+--- /dev/null
++++ b/internal/gatecli/farmfallback.go
+@@ -0,0 +1,47 @@
++// farmfallback.go moves the runs of a finalize call to this machine once its farm is gone:
++// the bound on the call's waits for peers, the cause a run names as it stays here, and the rerun of a lost farm run.
++
++package gatecli
++
++import (
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++)
++
++// finalizePrefersFarm reports whether the call is a `gateslot.FinalizeGateKey` call that places its runs farm-first:
++// one with no --host under a beam.gate_host of auto or farm-first.
++// A call that may start no farm listener is none.
++func (e *execution) finalizePrefersFarm() bool {
++	return e.request.gate == gateslot.FinalizeGateKey && e.request.host == "" &&
++		(e.placeOn == beamsetting.GateHostAuto || e.placeOn == beamsetting.GateHostFarmFirst)
++}
++
++// peerWait returns the time already waited for peers that counts against the bound of the next run, which adds to it.
++// The runs of a finalize call that prefers the farm share one, and every other run has its own.
++func (e *execution) peerWait() *time.Duration {
++	if e.finalizePrefersFarm() {
++		return &e.waitedForPeers
++	}
++	return new(time.Duration)
++}
++
++// goneCause returns the cause a run names as it stays on this machine because no peer takes it.
++// A farm-first run's opens with how long it waited for a peer, and any other run's is cause itself.
++func (e *execution) goneCause(cause string, waited time.Duration) string {
++	if !e.farmFirst() {
++		return cause
++	}
++	return fmt.Sprintf("the farm is gone or takes no run, after a wait of %s for a peer: %s", waited.Round(time.Second), cause)
++}
++
++// rerunHere runs run once more on this machine, as the rerun of a farm attempt that no peer repeats for cause.
++// choice is the weighing that sent it here, nil for none.
++// It runs in held, or in slots of its own when held is nil.
++func (e *execution) rerunHere(run tierRun, wait slotWait, rerun farmRerun, cause string, choice *gateslot.ChoiceRecord, held *heldSlots) runEnd {
++	e.notePlacement(run, gateslot.PlacementRecord{Machine: gateslot.MachineLocal.String(), Cause: cause, Choice: choice})
++	rerun.line = fmt.Sprintf("gate test: %s is rerun on this machine, not the farm: %s", runLabel(run), cause)
++	return e.rerunAfterFarm(run, wait, rerun, held)
++}
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 39d79a526..0441f5255 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -145,6 +145,7 @@ func upkeepOnFarm(request testRequest) bool {
+ // The run halts, with the way forward, once no peer is left.
+ // A farm-first run whose farm attempt ran nothing is placed once more while its peer is expected to take runs again.
+ // So through a listener's restart it waits for that peer.
++// A finalize run that prefers the farm also goes to the next connected peer first, and here once none is left.
+ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlots) {
+ 	local := gateslot.MachineLocal.String()
+ 	if bar, printed := farmBar(e.cfg, run, e); bar != "" {
+@@ -155,11 +156,11 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ 		return runEnd{}, false, nil
+ 	}
+ 	wait := slotWait{start: e.slotNow()}
+-	// The run's waits for peers add up here over every placement, so the farm-first bound covers them all.
+-	var spent time.Duration
++	// The waits that count against the run's bound add up here over every placement, so the farm-first bound covers them all.
++	spent := e.peerWait()
+ 	failed, handedOver := map[string]string{}, map[string]bool{}
+ 	for {
+-		placed := e.placeTier(run, failed, &spent)
++		placed := e.placeTier(run, failed, spent)
+ 		record := gateslot.PlacementRecord{Machine: local, Cause: placed.cause, Choice: placed.choice}
+ 		switch {
+ 		case placed.code != 0:
+@@ -206,7 +207,8 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ // Its farm attempt on peer, begun at granted, ran nothing, for cause.
+ // The first time peer is expected to take runs again, it stays a candidate and is added to handedOver.
+ // So does a peer back on a connection made since granted.
+-// Otherwise a run with no local candidate adds it to failed, and a run with one is placed on no peer again.
++// Otherwise a run with no local candidate or of a finalize call that prefers the farm adds it to failed.
++// Any other run is then placed on no peer again.
+ func (e *execution) handOver(run tierRun, peer, cause string, granted time.Time, failed map[string]string, handedOver map[string]bool) bool {
+ 	next := "it tries the next connected peer"
+ 	farm := farmNamed(e.peerFarms(), peer)
+@@ -216,7 +218,7 @@ func (e *execution) handOver(run tierRun, peer, cause string, granted time.Time,
+ 	case !handedOver[peer] && (pendingFarm(farm) || farm.err == nil && farm.view.since.After(granted)):
+ 		handedOver[peer] = true
+ 		next = "it goes to another connected peer, or waits for that peer to take runs again"
+-	case !e.noLocalCandidate():
++	case !e.noLocalCandidate() && !e.finalizePrefersFarm():
+ 		return false
+ 	default:
+ 		failed[peer] = cause
+@@ -251,7 +253,7 @@ func (e *execution) notePlacement(run tierRun, placement gateslot.PlacementRecor
+ // All but the --host count only on a call with no --host in the hub's own worktree with the farm on.
+ // Such a call prints why a tier run stays on this machine, since its caller expects the farm.
+ func (e *execution) asksForFarm() bool {
+-	return e.request.host == beamsetting.GateHostFarm || e.placeOn == beamsetting.GateHostFarm || e.finalizeOnFarm()
++	return e.request.host == beamsetting.GateHostFarm || e.placeOn == beamsetting.GateHostFarm || e.finalizePrefersFarm()
+ }
+ 
+ // gateHostKeyName returns the full name of beam.gate_host.
+@@ -320,13 +322,16 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // So is one that ends in a shortage, a runner crash or a slice-pressure stop.
+ // For a row this machine keeps off the rerun goes to a connected peer instead, placed as the first attempt was.
+ // So does the rerun of a call pinned to the farm, unless skipped tests are its only cause.
+-// after is that earlier attempt's rerun, nil for a first attempt; the rerun's own end stands, whatever it was.
++// So does that of a finalize call that prefers the farm, and it runs here once no peer takes it.
++// after is that earlier attempt's rerun, nil for a first attempt; the rerun's own end stands.
++// The exception is a farm fault in such a finalize call's rerun, after which the run goes here.
++// So does a passing rerun of it with skipped tests that cannot be selected.
+ // A Go toolchain crash in a rerun that repeats one on another machine is a failure of the code.
+ // A passing one in which tests skipped for a program or host capability the farm lacks stands for its other tests.
+ // The tests this farm is expected to skip run on this machine beside the attempt, from when the worktree has been sent.
+ // That run ends with an attempt that does not pass, and a skipped test it missed runs once the lease is released.
+ // When the tier's counter kind cannot select them, the whole tier is rerun on this machine.
+-// A rerun on a peer fails instead of passing with such skips, since no run on this machine follows it.
++// A rerun on a peer of a run that never moves to this machine fails instead of passing with such skips.
+ // On an upkeep call with no --host such a pass stands with its skips named.
+ // A test that skipped for a program the farm run had on PATH, as its result names its toolchains, fails the pass instead.
+ // The budget re-run of an attempt whose verdict stands runs on the farm under the same lease, as a follow-up run,
+@@ -386,16 +391,21 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	}
+ 	cause, signal, pressured := farmRerunCause(result, skipsStand || movable)
+ 	if after != nil {
+-		// The one rerun is this attempt, so what it ends in stands.
+ 		markRerun(&result, after.line, after.signal, after.pressured)
+ 		if after.toolchainCrash && result.record.ToolchainCrash && after.machine != machine {
+ 			judgeRepeatedCrash(&result, e.request.stderr, run, after.machine, machine)
+ 		}
+-		if result.noVerdict != "" || e.ctx.Err() != nil {
++		switch {
++		case e.ctx.Err() == nil && !e.noLocalCandidate() && faultedOnFarm(result):
++			cause += fmt.Sprintf(" in its rerun too, after a wait of %s for a peer", e.peerWait().Round(time.Second))
++		case result.noVerdict != "" || e.ctx.Err() != nil:
+ 			release()
+ 			return after.carryFarmSkips(e.report(run, result, wait))
++		case cause != "" && result.record.ExitCode == 0 && !e.noLocalCandidate():
++			// The cause of a passing rerun is skips that no narrowed run can select, so the whole run goes here.
++		default:
++			cause = ""
+ 		}
+-		cause = ""
+ 	}
+ 	if cause == "" {
+ 		result = e.failOnSkips(run, result, after != nil && !skipsStand && !movable)
+@@ -427,20 +437,25 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	beside.stop()
+ 	// A pinned call keeps off this machine for a farm that failed the run, not for a test the farm cannot run.
+ 	failedRun, _, _ := farmRerunCause(result, true)
+-	if len(e.keptOff) > 0 || e.farmPinned() && failedRun != "" {
+-		return e.rerunOnPeer(run, farmRerun{
+-			line: fmt.Sprintf("gate test: %s %s; running it once more on a connected peer, and on the farm machine %s again only when no other is up",
+-				runLabel(run), cause, machine),
+-			signal: signal, pressured: pressured, farmSkipped: len(result.farmSkips),
+-			machine: machine, toolchainCrash: result.record.ToolchainCrash,
+-		})
++	skips := result.farmSkips
++	if after != nil && len(after.farmSkips) > len(skips) {
++		skips = after.farmSkips
++	}
++	rerun := farmRerun{
++		signal: signal, pressured: pressured, farmSkips: skips, machine: machine, toolchainCrash: result.record.ToolchainCrash,
++	}
++	if len(e.keptOff) > 0 || failedRun != "" && (e.farmPinned() || e.finalizePrefersFarm() && after == nil) {
++		rerun.line = fmt.Sprintf("gate test: %s %s; running it once more on a connected peer, and on the farm machine %s again only when no other is up",
++			runLabel(run), cause, machine)
++		return e.rerunOnPeer(run, wait, rerun)
+ 	}
+ 	// The farm attempt's record above keeps the farm; the rerun takes local slots, so its record says this machine.
+ 	e.notePlacement(run, gateslot.PlacementRecord{Machine: gateslot.MachineLocal.String(), Cause: cause, Choice: e.placement.Choice, ThrottledUntil: e.placement.ThrottledUntil})
+-	return e.rerunAfterFarm(run, wait, fmt.Sprintf("gate test: %s %s; running it once more on this machine", runLabel(run), cause), signal, pressured, result.farmSkips)
++	rerun.line = fmt.Sprintf("gate test: %s %s; running it once more on this machine", runLabel(run), cause)
++	return e.rerunAfterFarm(run, wait, rerun, nil)
+ }
+ 
+-// farmRerun is the one rerun a farm attempt that ended without a standing result gets on a connected peer.
++// farmRerun is the rerun of a farm attempt that ended without a standing result, on a connected peer or on this machine.
+ type farmRerun struct {
+ 	// line announces the rerun and opens its log.
+ 	line string
+@@ -448,8 +463,8 @@ type farmRerun struct {
+ 	signal string
+ 	// pressured says the attempt it repeats was a slice-pressure stop.
+ 	pressured bool
+-	// farmSkipped counts the tests the attempt it repeats skipped for what the farm lacks.
+-	farmSkipped int
++	// farmSkips are the tests the attempt it repeats skipped for what the farm lacks.
++	farmSkips []toolSkip
+ 	// machine is the farm machine of the attempt it repeats.
+ 	machine string
+ 	// toolchainCrash says a Go toolchain program crashed in that attempt.
+@@ -460,30 +475,40 @@ type farmRerun struct {
+ // Those tests ran on no machine.
+ // It returns end as it is for a nil r, and when end counts at least as many skips itself.
+ func (r *farmRerun) carryFarmSkips(end runEnd) runEnd {
+-	if r != nil && r.farmSkipped > end.farmSkips.skipped {
+-		end.farmSkips = unrunFarmSkips(r.farmSkipped)
++	if r != nil && len(r.farmSkips) > end.farmSkips.skipped {
++		end.farmSkips = unrunFarmSkips(len(r.farmSkips))
+ 	}
+ 	return end
+ }
+ 
+-// rerunOnPeer runs run once more on a connected peer, as the one rerun of a farm attempt with no standing result.
++// rerunOnPeer runs run once more on a connected peer, as the rerun of a farm attempt with no standing result.
+ // It serves a run that never takes local slots in place of a farm attempt.
++// It also serves a run of a finalize call that prefers the farm.
+ // The peer is placed as for a first attempt, bar that the machine of the attempt it repeats comes last.
+-// A rerun that ran nothing on a peer goes to another, and a run that no peer can take halts with the way forward.
+-func (e *execution) rerunOnPeer(run tierRun, rerun farmRerun) runEnd {
++// A rerun that ran nothing on a peer goes to another.
++// A run that no peer can take is rerun here when this machine is a candidate, and otherwise halts with the way forward.
++func (e *execution) rerunOnPeer(run tierRun, wait slotWait, rerun farmRerun) runEnd {
+ 	e.faultedMachine = rerun.machine
+ 	defer func() { e.faultedMachine = "" }()
+ 	failed, handedOver := map[string]string{}, map[string]bool{}
+-	var spent time.Duration
++	spent := e.peerWait()
+ 	printLine(e.request.stderr, rerun.line)
+ 	for {
+-		placed := e.placeTier(run, failed, &spent)
++		placing := slotWait{start: e.slotNow()}
++		placed := e.placeTier(run, failed, spent)
++		if placed.farm == nil && placed.code == 0 && !e.noLocalCandidate() {
++			var held *heldSlots
++			if placed.local != nil {
++				held = &heldSlots{lease: placed.local, wait: slotWait{start: placing.start, held: e.slotNow()}}
++			}
++			return e.rerunHere(run, wait, rerun, placed.cause, placed.choice, held)
++		}
+ 		if placed.farm == nil && placed.code == 0 {
+ 			placed = placement{farmFault: true, code: output.Err(e.out, fmt.Sprintf("gate test: %s's rerun got no peer: %s; way forward: re-run the same command",
+ 				runLabel(run), placed.cause))}
+ 		}
+ 		if placed.farm == nil {
+-			return runEnd{code: placed.code, halt: true, farmFault: placed.farmFault, farmSkips: unrunFarmSkips(rerun.farmSkipped)}
++			return runEnd{code: placed.code, halt: true, farmFault: placed.farmFault, farmSkips: unrunFarmSkips(len(rerun.farmSkips))}
+ 		}
+ 		e.notePlacement(run, gateslot.PlacementRecord{Machine: gateslot.MachineFarm.String(), Cause: rerun.line, Choice: placed.choice})
+ 		throttle := e.farmThrottle(placed.farmPeer)
+@@ -492,14 +517,17 @@ func (e *execution) rerunOnPeer(run tierRun, rerun farmRerun) runEnd {
+ 		if end.fallback == "" {
+ 			return end
+ 		}
++		if end.localOnly && e.ctx.Err() == nil && !e.noLocalCandidate() {
++			return e.rerunHere(run, wait, rerun, end.fallback, placed.choice, nil)
++		}
+ 		if end.localOnly || e.ctx.Err() != nil || !e.handOver(run, placed.farmPeer, end.fallback, granted, failed, handedOver) {
+ 			return runEnd{code: output.Err(e.out, fmt.Sprintf("gate test: %s's rerun on the peer %s ran nothing: %s; way forward: re-run the same command",
+-				runLabel(run), placed.farmPeer, end.fallback)), halt: true, farmFault: e.ctx.Err() == nil, farmSkips: unrunFarmSkips(rerun.farmSkipped)}
++				runLabel(run), placed.farmPeer, end.fallback)), halt: true, farmFault: e.ctx.Err() == nil, farmSkips: unrunFarmSkips(len(rerun.farmSkips))}
+ 		}
+ 	}
+ }
+ 
+-// markRerun marks result, a rerun's result, as the tier's one rerun after an attempt with no standing result.
++// markRerun marks result, a rerun's result, as a rerun of the tier after an attempt with no standing result.
+ // line opens the result's log, and signal is the crash signal of that attempt.
+ // pressured says that attempt was a slice-pressure stop.
+ func markRerun(result *tierResult, line, signal string, pressured bool) {
+@@ -642,26 +670,27 @@ func farmPrograms(cfg gateslot.Config, extras []farmwire.Toolchain) []string {
+ 	return programs
+ }
+ 
+-// rerunAfterFarm runs run once on local slots of its own, as the tier's one rerun after a farm attempt.
++// rerunAfterFarm runs run once on local slots, as the rerun of a farm attempt.
++// The slots are those of held, or its own when held is nil.
+ // A run that opts into the hub's build first runs the call's build in those slots, unless the call already ran it.
+-// line announces the rerun and opens its log.
+-// signal is the crash signal of the farm attempt, and is empty when that attempt did not crash.
+-// pressured says the farm attempt was a slice-pressure stop.
+-// farmSkips are the tests the farm attempt skipped for what the farm lacks, which the rerun runs here.
+-func (e *execution) rerunAfterFarm(run tierRun, wait slotWait, line, signal string, pressured bool, farmSkips []toolSkip) runEnd {
+-	rerunWait := slotWait{start: e.slotNow()}
+-	lease, code := acquireSlot(e.ctx, e.out, e.pool, e.location, e.request, tierName(run.number), run.tier.Slots, e.priority)
+-	if lease == nil {
+-		return runEnd{code: code, halt: true, farmSkips: unrunFarmSkips(len(farmSkips))}
++// The tests the farm attempt skipped for what the farm lacks run here with the rest.
++func (e *execution) rerunAfterFarm(run tierRun, wait slotWait, rerun farmRerun, held *heldSlots) runEnd {
++	if held == nil {
++		rerunWait := slotWait{start: e.slotNow()}
++		lease, code := acquireSlot(e.ctx, e.out, e.pool, e.location, e.request, tierName(run.number), run.tier.Slots, e.priority)
++		if lease == nil {
++			return runEnd{code: code, halt: true, farmSkips: unrunFarmSkips(len(rerun.farmSkips))}
++		}
++		rerunWait.held = e.slotNow()
++		held = &heldSlots{lease: lease, wait: rerunWait}
+ 	}
+-	defer releaseSlot(lease, e.request.root)
+-	rerunWait.held = e.slotNow()
++	defer releaseSlot(held.lease, e.request.root)
+ 
+-	printLine(e.request.stderr, line)
++	printLine(e.request.stderr, rerun.line)
+ 	if e.request.phase != nil {
+ 		e.request.phase(runPhase{State: phaseRunning, Tier: tierName(run.number)})
+ 	}
+-	env := lease.InheritEnv(e.env)
++	env := held.lease.InheritEnv(e.env)
+ 	if buildsFirst(run) && !e.buildDone {
+ 		if result, ok := e.runBuild(run, env); !ok {
+ 			if result.buildFailed {
+@@ -669,19 +698,19 @@ func (e *execution) rerunAfterFarm(run tierRun, wait slotWait, line, signal stri
+ 			}
+ 			// A build that failed or was refused ran no test.
+ 			end := e.report(run, result, wait)
+-			end.farmSkips = unrunFarmSkips(len(farmSkips))
++			end.farmSkips = unrunFarmSkips(len(rerun.farmSkips))
+ 			return end
+ 		}
+ 	}
+ 	// The listing is taken with the slots held, so files local work wrote during the farm attempt are not the rerun's.
+ 	before, listed, warning := e.untrackedFiles(run)
+ 	retried := withUncheckedWarning(e.attempter().attempt(e.ctx, e.out, run, env, e.request, before, listed), warning)
+-	retried.rerunWait = rerunWait
+-	retried.farmSkips, retried.farmSkipsRanHere = farmSkips, true
+-	markRerun(&retried, line, signal, pressured)
++	retried.rerunWait = held.wait
++	retried.farmSkips, retried.farmSkipsRanHere = rerun.farmSkips, true
++	markRerun(&retried, rerun.line, rerun.signal, rerun.pressured)
+ 	end := e.report(run, e.checkBudget(run, retried, e.rerunInSlots(env)), wait)
+ 	if retried.refusal != "" {
+-		end.farmSkips = unrunFarmSkips(len(farmSkips))
++		end.farmSkips = unrunFarmSkips(len(rerun.farmSkips))
+ 	}
+ 	return end
+ }
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 2110868ad..a72c13206 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+@@ -160,6 +161,10 @@ type fallbackCase struct {
+ 	noFarm bool
+ 	// keptOff keeps the run's row off this machine, so a rerun after a farm attempt goes to the farm again.
+ 	keptOff bool
++	// finalize makes the call a finalize call placed by auto, so a rerun after a farm attempt goes to the farm first.
++	finalize bool
++	// farmLost says the scripted farm is gone once its first run has ended.
++	farmLost bool
+ 	// piece returns the shell piece the tier's command runs, on this machine and on a live farm; nil runs `true`.
+ 	piece func(t *testing.T, rig *farmRig) string
+ 	// farm, when set, scripts the farm's runs, so the case runs with no farm started.
+@@ -420,6 +425,20 @@ func fallbackCases() []fallbackCase {
+ 			wantLine: "did not run on this machine: it took no slots", wantRecords: []string{"failed"}, wantToolSkipped: true,
+ 			wantFarmSkips: farmSkipTally{skipped: 1, unrun: 1},
+ 		},
++		{
++			name: "a finalize run the farm gives no verdict, in its rerun there too, runs here", finalize: true,
++			farm:     &endedLease{result: farmwire.RunResult{Refusal: "the farm's store is gone"}},
++			wantLine: "had no verdict on the farm in its rerun too, after a wait of 0s for a peer; running it once more on this machine", wantLocal: 1,
++			wantRecords:    []string{gateslot.OutcomeNoVerdict, gateslot.OutcomeNoVerdict, "passed"},
++			wantPlacements: []wantPlacement{farmed, {"farm", "running it once more on a connected peer"}, {"local", "in its rerun too"}},
++		},
++		{
++			name: "a finalize run whose farm is lost during its run runs here", finalize: true, farmLost: true,
++			farm:     &endedLease{result: farmwire.RunResult{Refusal: "the farm's store is gone"}},
++			wantLine: "is rerun on this machine, not the farm: the farm is gone or takes no run, after a wait of 0s for a peer", wantLocal: 1,
++			wantRecords:    []string{gateslot.OutcomeNoVerdict, "passed"},
++			wantPlacements: []wantPlacement{farmed, {"local", "the farm is gone or takes no run"}},
++		},
+ 		{
+ 			name: "a kept-off row whose rerun on the farm still skips a test it cannot select fails", keptOff: true,
+ 			farm: skipsUVOnTheFarm, wantPlacements: []wantPlacement{farmed, {"farm", "running it once more on a connected peer"}},
+@@ -510,6 +529,9 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 	if tt.farm != nil {
+ 		farm = scriptedLeaser{
+ 			farm: func() (farmView, error) {
++				if tt.farmLost && leaser.ran {
++					return farmView{}, errors.New("no farm is connected to the farm listener")
++				}
+ 				return farmView{machine: r.machine, queue: farmwire.QueueReport{Slots: 2}}, nil
+ 			},
+ 			request: func() (farmLease, error) { return scriptedLease{*tt.farm, r.machine}, nil },
+@@ -604,6 +626,12 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		exe.keptOff = []string{"go"}
+ 		farmAttempts = 2
+ 	}
++	if tt.finalize {
++		exe.request.gate, exe.placeOn = gateslot.FinalizeGateKey, beamsetting.GateHostAuto
++		if !tt.farmLost {
++			farmAttempts = 2
++		}
++	}
+ 	if tt.overBudget {
+ 		exe.budget = newBudgetPolicy(gateslot.Config{PackageBudgetSec: 1}, exe.request)
+ 		exe.touched = map[string]bool{filepath.Join(r.prime, "pkg"): true}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 3e9731ee6..e03d96258 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -522,6 +522,8 @@ type execution struct {
+ 	// faultedMachine is the farm machine that gave the attempt a rerun repeats no standing result, empty outside a rerun.
+ 	// It takes that rerun only while no other peer can.
+ 	faultedMachine string
++	// waitedForPeers is how long the runs of a finalize call that prefers the farm have waited for peers in all.
++	waitedForPeers time.Duration
+ 	// passedOver holds the refusing peers the call has named as passed over, each with the cause it named.
+ 	passedOver map[string]string
+ 	// startListener starts the hub's farm listener again once a drain has ended; nil means the default start.
+diff --git a/internal/gateslot/chooser.go b/internal/gateslot/chooser.go
+index e7528883b..561dbcd02 100644
+--- a/internal/gateslot/chooser.go
++++ b/internal/gateslot/chooser.go
+@@ -155,7 +155,7 @@ type ChoiceRecord struct {
+ 	Machine string `json:"machine"`
+ 	// Pinned says the caller pinned the run to a machine, so the finishes did not decide.
+ 	Pinned bool `json:"pinned,omitempty"`
+-	// FarmFirst says the run's host is farm-first and the farm had free slots for it, so the finishes did not decide.
++	// FarmFirst says the run was placed farm-first and the farm had free slots for it, so the finishes did not decide.
+ 	FarmFirst bool `json:"farm_first,omitempty"`
+ 	// The expected finishes, run times and waits, in seconds from the weighing.
+ 	LocalFinishSec float64 `json:"local_finish_seconds"`
+diff --git a/lymnet/farmcore/route.go b/lymnet/farmcore/route.go
+index 02321228c..48bcfe693 100644
+--- a/lymnet/farmcore/route.go
++++ b/lymnet/farmcore/route.go
+@@ -46,17 +46,17 @@ type RouteFacts struct {
+ 	// FarmAsked says the call's host is farm, so the run waits for a peer whatever the finishes.
+ 	// A release gate run is the exception while every live peer lacks only the release of this machine's own lym.
+ 	FarmAsked bool
+-	// FarmFirst says the call's host is farm-first, so the run waits for a peer within FarmFirstWait.
++	// FarmFirst says the run is placed farm-first, so it waits for a peer within FarmFirstWait.
+ 	FarmFirst bool
+ 	// ReleaseGate says the call is the release gate a deploy runs before it signs the release of this machine's lym.
+ 	ReleaseGate bool
+-	// Waited is how long the run has already waited for a peer.
++	// Waited is the wait for peers already counted against the run's bound.
+ 	Waited time.Duration
+ 	// Peers are the hub's live peers in the order of their names.
+ 	Peers []PeerStanding
+ }
+ 
+-// FarmFirstWait bounds a farm-first run's whole wait for peers while this machine is a candidate.
++// FarmFirstWait bounds the wait for peers counted against a farm-first run while this machine is a candidate.
+ // It spans a listener's drain and restart with its farm's redial, and a farm's update to a deployed build.
+ // Past it the run runs here.
+ const FarmFirstWait = 2 * time.Minute
+@@ -103,7 +103,8 @@ type RouteDecision struct {
+ // A run with no local candidate and no peer to weigh waits while a peer is expected to connect.
+ // It also waits while a peer's refusal is not past its grace,
+ // so a short stop of serving holds runs and fails none.
+-// A farm-first run with this machine as a candidate waits the same way until it has waited FarmFirstWait.
++// A farm-first run with this machine as a candidate waits the same way.
++// It does so until the waits counted against its bound reach FarmFirstWait.
+ // Any other run with this machine as a candidate waits for no peer.
+ // With no peer to wait for, a run with this machine as a candidate runs here, and one with none fails.
+ func DecideRoute(facts RouteFacts) RouteDecision {
