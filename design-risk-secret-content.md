@@ -1,6 +1,6 @@
 # Refuse a push whose content holds a secret
 
-`risk-secret-content` · Task · enhancement, fabric · running · Code-Bouncer
+`risk-secret-content` · Task · enhancement, fabric · running · Code-Burler-Review
 
 The operator refused this risk on 2026-12-26: it is to be closed, not accepted.
 
