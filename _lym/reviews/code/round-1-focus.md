@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "End of a dossier run: follow a groundwork run from Darn-Write through every later row of darn-recipe.yaml to teardown, with the profile's settings (Code-Review rounds 0, drift off, so Describe's budget gate applies). Does each path reach Dossier-File, do skipped rows follow on_done, and does anything that assumes a landing (batten's Land row, merge or push of the parent, pull request, empty-landing handling, closing the board entry as done) still run against the dossier or remove it?"
+  - "Every writer of a board entry: after MakeDossier, which later writes by the run, loom, batten, dobby or a board verb (status, done, park, promote, upsert, rename, move, recur, run-stop notes) can turn the dossier back into something else, mark it done or delete it? Check also that the dossier's deletion on a no and its role as a dependency of other entries behave as the record and the specs say."
+  - "Parity with the Sketch ending: for each place that treats a motif run's Sketch or a note specially (IsSketch, SketchType, endsAs-style guards in the board store, run views in battencli and beamcli, hubview, boardcli text and triage verbs, triage, sweep, tidy, promote), does the dossier need the same treatment and have it? Include whether endsAsDossier is used where its Sketch counterpart is."
+  - "Stated once and shared: is the line between research and groundwork stated once, as the record asks, across board-entry-types-spec.md, the profile descriptions, stencils and docs? Do both profiles get the same study instructions? Does moving the study passage out of darn-fragment-report leave the research prompt saying what it said before?"
+  - "The writer prompt of a dossier run: do the other Step 4 and handoff passages (commit, verify gate, docs, measurements, stop paths, follow-up note) contradict 'commit nothing' and 'write the dossier file on every stop'? Does a stop or a re-run of Darn-Write with a stale dossier.md lead Dossier-File to file the wrong report?"
+  - "Halts of Dossier-File: does each way forward in the reason actually work as written (goto Darn-Write and resume, committing a removal so ChangedPaths reads empty, restoring a removed or done entry with board upsert or set-status), and does ChangedPaths see exactly what the record means by landing no code, including the writer's own commits and a parent merge?"
+  - "Existing hubs: the profile file is operator-owned once seeded and darn.yaml gains a key. What does a hub with an older file see when a task names the groundwork profile, and do the docs or notices match that?"
+---
+
+Seeded from the decision record and a read of the core of the diff. None of these entries is a finding; each is a question to settle.
