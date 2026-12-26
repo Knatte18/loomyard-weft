@@ -1,0 +1,543 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 5671383b9..dc07a05c3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1548,6 +1548,7 @@ User-facing modules each get one `lym <module>` namespace:
+   followed by the shortname when another live hub has the same name.
+   The verb also keeps one launcher per Claude account the machine-wide registry holds,
+   adding a missing one and removing an unregistered one.
++  A dev build leaves every launcher as it stands.
+   `lym machine setup [--language <row>]...` reports what this machine lacks for lym and its live hubs,
+   one line per item with the hubs that need it and its fix,
+   shows the commands that install what has a route,
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 0640ced56..03fccc023 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -67,6 +67,7 @@ for every hub on the machine.
+   A registry that holds no number stays empty.
+ - `lym machine start` keeps one launcher per registered account:
+   it adds a missing one and removes one whose number is gone.
++- A dev build of lym leaves every launcher as it stands, and each of these verbs then says so in a warning.
+ 
+ The registry is never committed, and no other machine reads it.
+ 
+diff --git a/internal/claudecli/doc.go b/internal/claudecli/doc.go
+index fb056581a..70577ab9d 100644
+--- a/internal/claudecli/doc.go
++++ b/internal/claudecli/doc.go
+@@ -24,6 +24,7 @@
+ // `lym claude account register <n>` and `unregister <n>` change the machine-wide registry.
+ // Each adds or removes the account's desktop launcher.
+ // A launcher that does not write or go is a warning in the envelope, and the registry change stands.
++// So it is under a dev build, which leaves every launcher as it stands.
+ //
+ // `lym claude login [<account>]` and `lym claude run [<account>] [-- <args>]` start Claude on one account.
+ // The account is a letter or a number.
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index cb3d7240c..bdaec04cf 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -56,7 +56,8 @@ file cannot be linked, so register refuses while that directory lacks
+ settings.json or CLAUDE.md and ~/.claude holds it; copy the file into
+ ~/.claude-account<n> by hand, then run register again. It refuses a
+ number whose directory resolves to ~/.claude or is no directory. A launcher that
+-does not write is a warning.
++does not write is a warning. A dev build registers the account and leaves the
++launchers as they stand, with a warning.
+ 
+ Example:
+   lym claude account register 3`,
+@@ -85,6 +86,7 @@ func accountUnregisterCmd() *cobra.Command {
+ 		Long: `unregister removes account n from this machine's account registry and removes its
+ desktop launcher. It leaves ~/.claude-account<n> and its login as they are, so
+ registering n again needs no new login. A launcher that does not go is a warning.
++A dev build leaves the launcher standing, with a warning.
+ 
+ Example:
+   lym claude account unregister 3`,
+@@ -139,7 +141,7 @@ func addAccountLauncher(number int) launcherOutcome {
+ func removeAccountLauncher(number int) launcherOutcome {
+ 	desktop, err := desktoplauncher.Locate()
+ 	if err != nil {
+-		return launcherOutcome{warning: fmt.Sprintf("no desktop launcher is kept: %v", err)}
++		return launcherOutcome{warning: fmt.Sprintf("no desktop launcher is removed: %v", err)}
+ 	}
+ 	if err := desktop.RemoveAccount(number); err != nil {
+ 		return launcherOutcome{warning: fmt.Sprintf("the desktop launcher was not removed: %v", err)}
+diff --git a/internal/claudecli/operator_test.go b/internal/claudecli/operator_test.go
+index 64ea7fb06..502f112a6 100644
+--- a/internal/claudecli/operator_test.go
++++ b/internal/claudecli/operator_test.go
+@@ -1,5 +1,5 @@
+ // operator_test.go covers the machine-wide verbs an operator runs outside a hub:
+-// account register, login and run, over a fake claude executable.
++// account register and unregister, login and run, over a fake claude executable.
+ 
+ package claudecli
+ 
+@@ -8,19 +8,22 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/spf13/cobra"
+ 
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+ 	"github.com/Knatte18/loomyard/internal/testkit/ptykit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // On Linux the last step logs in on a terminal under the readable summary.
+ // There claude must see a terminal on both ends.
+-// The test changes the home directory, the state directory, the PATH and the working directory.
++// The test changes the home, state, desktop and working directories, the PATH and the stamped build channel.
+ // These are process-global state, so neither it nor its steps run in parallel.
+ func TestOperatorVerbs_RegisterLoginAndRunOnAnAccount(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -30,6 +33,7 @@ func TestOperatorVerbs_RegisterLoginAndRunOnAnAccount(t *testing.T) {
+ 	home := t.TempDir()
+ 	t.Setenv("HOME", home)
+ 	t.Setenv("XDG_STATE_HOME", t.TempDir())
++	t.Setenv("XDG_DESKTOP_DIR", t.TempDir())
+ 	t.Chdir(t.TempDir())
+ 
+ 	fakeDir := t.TempDir()
+@@ -103,6 +107,28 @@ func TestOperatorVerbs_RegisterLoginAndRunOnAnAccount(t *testing.T) {
+ 		t.Errorf("account register 3 = exit %d, %q; want ok on account 3 with no launcher and one warning", code, raw)
+ 	}
+ 
++	// Under a dev build both verbs change the registry alone, and say that the launcher stays.
++	desktop, err := desktoplauncher.Locate()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := desktop.AddAccount("/opt/installed/lym", 3); err != nil {
++		t.Fatal(err)
++	}
++	channel := buildinfo.Channel
++	t.Cleanup(func() { buildinfo.Channel = channel })
++	buildinfo.Channel = buildinfo.ChannelDev
++	for _, verb := range []string{"unregister", "register"} {
++		code, raw := execute("account", verb, "3")
++		if code != 0 || !strings.Contains(raw, "a dev build leaves the desktop launchers") {
++			t.Errorf("account %s 3 under a dev build = exit %d, %q; want ok with a warning naming the dev build", verb, code, raw)
++		}
++		if got, err := desktop.AccountNumbers(); err != nil || !slices.Equal(got, []int{3}) {
++			t.Errorf("account launchers after %s 3 under a dev build = %v, %v; want [3]", verb, got, err)
++		}
++	}
++	buildinfo.Channel = channel
++
+ 	if code, raw := execute("login", "3"); code != 0 || raw != "" {
+ 		t.Errorf("login 3 = exit %d, %q; want exit 0 and no output, since an account with no login starts", code, raw)
+ 	}
+diff --git a/internal/desktoplauncher/doc.go b/internal/desktoplauncher/doc.go
+index 8ade86778..1b64b192c 100644
+--- a/internal/desktoplauncher/doc.go
++++ b/internal/desktoplauncher/doc.go
+@@ -14,6 +14,10 @@
+ // A desktop directory that does not exist, or a platform with no launcher form, is ErrNoDesktop:
+ // a machine with no desktop gets no launcher.
+ //
++// A dev build writes, rewrites and removes no launcher: Locate gives it ErrDevBuild in place of a desktop.
++// A launcher is the whole machine's, so it keeps naming the installed lym while a dev build runs one hub.
++// Get the Desktop from Locate, since its methods do not ask which build runs.
++//
+ // A hub's launcher is titled `lym: <full name>`, and the all-hubs launcher `lym: start every hub`.
+ // When two live hubs share a full name, each one's name is `<full name> (<shortname>)`.
+ // A `.desktop` launcher shows its title, the `Name=` key, and its file is `lym-hub-<shortname>.desktop`.
+diff --git a/internal/desktoplauncher/locate.go b/internal/desktoplauncher/locate.go
+index c8ae57886..c2cac3105 100644
+--- a/internal/desktoplauncher/locate.go
++++ b/internal/desktoplauncher/locate.go
+@@ -10,11 +10,17 @@ import (
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
++
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ )
+ 
+ // ErrNoDesktop reports that this machine has no desktop directory to hold launchers.
+ var ErrNoDesktop = errors.New("desktoplauncher: no desktop directory on this machine")
+ 
++// ErrDevBuild reports that the running binary is a dev build, which changes no launcher.
++var ErrDevBuild = errors.New("desktoplauncher: a dev build leaves the desktop launchers as they stand; " +
++	"way forward: run lym machine start with the installed lym to bring them up to date")
++
+ const (
+ 	// desktopEnv names the desktop directory on every platform when it is set.
+ 	desktopEnv = "XDG_DESKTOP_DIR"
+@@ -41,8 +47,13 @@ type probe struct {
+ 	windowsDir func() (string, error)
+ }
+ 
+-// Locate returns this machine's desktop, or an error wrapping ErrNoDesktop that names why there is none.
++// Locate returns the desktop whose launchers this binary keeps.
++// A dev build keeps none and gets ErrDevBuild.
++// A machine with no desktop gets an error wrapping ErrNoDesktop that names why there is none.
+ func Locate() (Desktop, error) {
++	if buildinfo.IsDev() {
++		return Desktop{}, ErrDevBuild
++	}
+ 	return locate(probe{
+ 		goos:       runtime.GOOS,
+ 		getenv:     os.Getenv,
+diff --git a/internal/dobbyengine/catchup.go b/internal/dobbyengine/catchup.go
+index b03d773f8..3a87032d0 100644
+--- a/internal/dobbyengine/catchup.go
++++ b/internal/dobbyengine/catchup.go
+@@ -36,6 +36,7 @@ type CatchUpDeps struct {
+ 	ApplyPauseIntents func(slugs []string) error
+ 	// Launcher names the hub's desktop launcher, which the catch-up removes once this machine owns nothing in the hub.
+ 	// Its zero value keeps no launcher.
++	// A dev build removes none.
+ 	Launcher Launcher
+ 	// NoticeDetachOnce calls post for a detached run unless a notice of this detach already went out.
+ 	// It records a notice that post reports posted.
+@@ -78,6 +79,7 @@ type CatchUpReport struct {
+ // One run off its branch never fails the catch-up for the others.
+ // Last, it removes the hub's desktop launcher when the pulled board reads that this machine owns nothing in the hub;
+ // a launcher it could not remove is logged and fails nothing.
++// A dev build removes no launcher.
+ // An unreachable origin at the Bolt pull or a fetch, and a registration refusal, return before any run is acted on.
+ // A failed push or hand-over is joined into the returned error and the other runs go on,
+ // so the caller keeps the catch-up owed.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index ca8c4d5be..20b2f3bfd 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -979,7 +979,7 @@
+ //   - A halt is recorded once: RunState.HaltEvent keeps its key, so a restart writes nothing; What carries the settle stamp.
+ //   - The package records no event for the config rewrites of its carries and renames.
+ //
+-// The desktop launcher:
++// The desktop launcher, which a dev build never adds, retitles or removes:
+ //
+ //   - Each start of the dobby adds the hub's desktop launcher when Deps.Owner reads the worktree owned by this machine.
+ //   - That start also gives the standing launchers of the machine's other live hubs their current titles.
+diff --git a/internal/dobbyengine/launcher.go b/internal/dobbyengine/launcher.go
+index f8a2d2d47..1758feea0 100644
+--- a/internal/dobbyengine/launcher.go
++++ b/internal/dobbyengine/launcher.go
+@@ -41,7 +41,7 @@ func OwnsAnything(owners boardengine.Owners, here machinename.Identity) bool {
+ // addLauncher adds the hub's desktop launcher, running the dobby's lym binary.
+ // It adds one only when this dobby's worktree reads owned by this machine.
+ // A Launcher with no shortname adds none.
+-// A machine with no desktop adds none; any other failure is logged at Warn, and the dobby goes on.
++// A dev build and a machine with no desktop add none; any other failure is logged at Warn, and the dobby goes on.
+ func (d *daemon) addLauncher() {
+ 	shortname := d.deps.CatchUp.Launcher.Shortname
+ 	if shortname == "" || d.deps.Owner == nil {
+@@ -76,7 +76,7 @@ func (d *daemon) addLauncher() {
+ 
+ // removeLauncherIfOwnsNothing removes the launcher of the hub launcher names once this machine owns nothing there.
+ // Ownership is as the hub's local board records it.
+-// A Launcher with no shortname and a machine with no desktop remove nothing; a failure is logged at Warn.
++// A Launcher with no shortname, a dev build and a machine with no desktop remove nothing; a failure is logged at Warn.
+ func removeLauncherIfOwnsNothing(launcher Launcher) {
+ 	if launcher.Shortname == "" {
+ 		return
+@@ -103,11 +103,11 @@ func removeLauncherIfOwnsNothing(launcher Launcher) {
+ 	}
+ }
+ 
+-// locateDesktop returns this machine's desktop, and false when it has none.
++// locateDesktop returns the desktop whose launchers this binary keeps, and false when it keeps none.
+ func locateDesktop() (desktoplauncher.Desktop, bool) {
+ 	desktop, err := desktoplauncher.Locate()
+ 	if err != nil {
+-		logger.Debug("dobbyengine: no desktop on this machine, so no desktop launcher is kept", "cause", err)
++		logger.Debug("dobbyengine: no desktop launcher is added or removed", "cause", err)
+ 		return desktoplauncher.Desktop{}, false
+ 	}
+ 	return desktop, true
+diff --git a/internal/dobbyengine/launcher_test.go b/internal/dobbyengine/launcher_test.go
+index 8fcb92c95..985c939b0 100644
+--- a/internal/dobbyengine/launcher_test.go
++++ b/internal/dobbyengine/launcher_test.go
+@@ -6,11 +6,13 @@ package dobbyengine
+ 
+ import (
+ 	"fmt"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -66,15 +68,34 @@ func launcherStands(t *testing.T, desktop desktoplauncher.Desktop, shortname str
+ 	return slices.Contains(shortnames, shortname)
+ }
+ 
++// hubLauncherTexts returns the text of each hub launcher and the all-hubs one on desktop, by path.
++func hubLauncherTexts(t *testing.T, desktop desktoplauncher.Desktop) map[string]string {
++	t.Helper()
++	paths, err := filepath.Glob(filepath.Join(desktop.Dir, "lym-hub*"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	texts := map[string]string{}
++	for _, path := range paths {
++		text, err := os.ReadFile(path)
++		if err != nil {
++			t.Fatal(err)
++		}
++		texts[path] = string(text)
++	}
++	return texts
++}
++
++// The dev build row stamps the process-global build channel, so neither the test nor that row runs in parallel.
++// The other rows wait until the test function has returned.
+ func TestRun_StartAddsTheDesktopLauncherOfAWorktreeOwnedHere(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	t.Parallel()
+ 	here, err := machinename.ReadIdentity()
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 
+-	// Every row's board has this machine own something the catch-up keeps the launcher for,
++	// The board of each row but the dev build's has this machine own something the catch-up keeps the launcher for,
+ 	// so the launcher stands afterwards only when the start added it.
+ 	tests := []struct {
+ 		name      string
+@@ -85,17 +106,39 @@ func TestRun_StartAddsTheDesktopLauncherOfAWorktreeOwnedHere(t *testing.T) {
+ 		// boardPrimeOwner and boardBeamOwner are the owners the hub's board records.
+ 		boardPrimeOwner string
+ 		boardBeamOwner  string
+-		want            bool
++		// devBeside is another live hub whose launcher stands beside this hub's, both written by an installed lym;
++		// setting it makes the dobby a dev build, which must leave every launcher as it is.
++		devBeside string
++		want      bool
+ 	}{
+ 		{name: "OwnedHere", shortname: "start-owned-here", owner: here.Name, boardPrimeOwner: here.Name, want: true},
+ 		{name: "OwnedElsewhere", shortname: "start-owned-elsewhere", owner: "far-away", elsewhere: true, boardPrimeOwner: here.Name},
+ 		{name: "NoRecordedOwner", shortname: "start-no-owner", boardPrimeOwner: here.Name},
+ 		{name: "BeamOwnedHereUnderAPrimeOwnedElsewhere", shortname: "start-beam-here", owner: here.Name, boardPrimeOwner: "far-away", boardBeamOwner: here.Name, want: true},
++		// The start would rewrite both launchers, and its catch-up would then remove this hub's.
++		{name: "DevBuildBesideAnotherHub", shortname: "start-dev-build", owner: here.Name, boardPrimeOwner: "far-away", devBeside: "start-dev-beside", want: true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
++			if tt.devBeside == "" {
++				t.Parallel()
++			}
+ 			desktop := testDesktop(t, tt.shortname)
++			hubs := hubsOf(tt.shortname)
++			var installed map[string]string
++			if tt.devBeside != "" {
++				testDesktop(t, tt.devBeside)
++				hubs = append(hubs, hubsOf(tt.devBeside)...)
++				for _, hub := range hubs {
++					if err := desktop.Add("/opt/installed/lym", hub.Shortname, hubs); err != nil {
++						t.Fatal(err)
++					}
++				}
++				installed = hubLauncherTexts(t, desktop)
++				channel := buildinfo.Channel
++				t.Cleanup(func() { buildinfo.Channel = channel })
++				buildinfo.Channel = buildinfo.ChannelDev
++			}
+ 			h := newLoopHarness(t, 1)
+ 			h.geom.LymExecutable = "/opt/lym"
+ 			h.deps.Owner = func() (string, bool, error) { return tt.owner, tt.elsewhere, nil }
+@@ -103,7 +146,7 @@ func TestRun_StartAddsTheDesktopLauncherOfAWorktreeOwnedHere(t *testing.T) {
+ 			h.deps.CatchUp.Launcher = Launcher{
+ 				BoardDir:  writeOwnersBoard(t, tt.boardPrimeOwner, tt.boardBeamOwner),
+ 				Shortname: tt.shortname,
+-				Hubs:      func() ([]desktoplauncher.Hub, error) { return hubsOf(tt.shortname), nil },
++				Hubs:      func() ([]desktoplauncher.Hub, error) { return hubs, nil },
+ 			}
+ 
+ 			if err := h.run(t); err != nil {
+@@ -113,6 +156,11 @@ func TestRun_StartAddsTheDesktopLauncherOfAWorktreeOwnedHere(t *testing.T) {
+ 			if got := launcherStands(t, desktop, tt.shortname); got != tt.want {
+ 				t.Errorf("launcher of %s stands after the start and its catch-up = %v; want %v", tt.shortname, got, tt.want)
+ 			}
++			if tt.devBeside != "" {
++				if got := hubLauncherTexts(t, desktop); !maps.Equal(got, installed) {
++					t.Errorf("launchers after a dev build's start = %q; want them as they stood, %q", got, installed)
++				}
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 557792f36..846d8cc41 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -370,7 +370,7 @@ func ReadsAsReexec(statePath string, pid int, startTicks string) (bool, error) {
+ // While an adopt in flight on this machine covers a beam another machine owns, the dobby stays up and schedules nothing.
+ // Otherwise it hands such a beam over, and returns nil, logging why, once the hand-over's archive succeeds.
+ // A start that does not read as a re-exec owes every run a full pass; a re-exec owes none.
+-// Every start, a re-exec's included, adds the hub's desktop launcher when this machine owns the beam.
++// Every start but a dev build's, a re-exec's included, adds the hub's desktop launcher when this machine owns the beam.
+ // A tick that fails is logged once per episode and the loop goes on; a cancelled context ends it after the tick in flight.
+ // Every way the dobby ends leaves a line in the log,
+ // and an error after a re-exec posts a notice.
+diff --git a/internal/machinecli/cli.go b/internal/machinecli/cli.go
+index 71b7045f9..4d4feb99f 100644
+--- a/internal/machinecli/cli.go
++++ b/internal/machinecli/cli.go
+@@ -87,7 +87,7 @@ type deps struct {
+ 	// handPlacement hands an opened window of the worktree of the hub at hubPath to the placement child.
+ 	// armed names the script loaded before the window's launch, "" for none.
+ 	handPlacement func(lymPath, hubPath, worktree, title string, pid int, prime bool, armed string) error
+-	// desktop returns this machine's desktop for the launchers, or why it has none.
++	// desktop returns the desktop whose launchers the verb keeps, or why it keeps none.
+ 	desktop func() (desktoplauncher.Desktop, error)
+ 	// accountNumbers returns the Claude account numbers registered on this machine, in ascending order.
+ 	accountNumbers func() ([]int, error)
+@@ -244,8 +244,8 @@ hub's launcher is written while this machine owns anything in the hub and remove
+ once it owns nothing there, a launcher whose hub the machine record no longer
+ lists as live is removed, and the all-hubs launcher goes with the last hub's.
+ It keeps one launcher per registered Claude account, which runs lym claude login
+-<n>: a missing one is added and one whose number is no longer registered is
+-removed.
++<n>: a missing one is added and one no longer registered is removed. A dev build
++changes no launcher and warns of it.
+ 
+ On a machine that lym peer join opted in it starts the peer service too, and
+ while the join serves under this user and runs tier runs for a peer that has a
+diff --git a/internal/machinecli/doc.go b/internal/machinecli/doc.go
+index 1569f884f..ffb447656 100644
+--- a/internal/machinecli/doc.go
++++ b/internal/machinecli/doc.go
+@@ -53,6 +53,7 @@
+ // It keeps one `lym-account-<n>` launcher per Claude account the machine-wide registry holds.
+ // A missing launcher is added, and one whose number the registry lacks is removed.
+ // The account launchers never depend on which hubs the machine owns.
++// A dev build adds, rewrites and removes no launcher, and a warning in the result says so.
+ // A pull that fails, a window, a workspace or a launcher that does not open or write is a warning.
+ // A hub that does not read and a worktree that does not start make the verb exit non-zero, and the other hubs go on.
+ // The verb writes no tracked record.
+diff --git a/internal/machinecli/start.go b/internal/machinecli/start.go
+index e6b4f1262..5ca493694 100644
+--- a/internal/machinecli/start.go
++++ b/internal/machinecli/start.go
+@@ -93,7 +93,7 @@ type startHub struct {
+ 	Line string `json:"line,omitempty"`
+ 	// Workspace is the hub's VS Code workspace file the verb opened, empty when it opened none.
+ 	Workspace string `json:"workspace,omitempty"`
+-	// Launcher is launcherAdded or launcherRemoved, empty when the machine keeps no launcher or its write failed.
++	// Launcher is launcherAdded or launcherRemoved, empty when the verb changes no launcher or its write failed.
+ 	Launcher string `json:"launcher,omitempty"`
+ 	// Warnings are the hub's steps that failed without failing the verb.
+ 	Warnings []string `json:"warnings,omitempty"`
+@@ -155,7 +155,7 @@ type startSession struct {
+ 	// openTerminal opens a terminal window attached to a worktree's reed session; nil when no launcher resolves.
+ 	// It calls arm before the launch of a window to be placed, to plan its desktop.
+ 	openTerminal func(dir, title, lymPath string, arm func() string) (kwinplace.OpenedWindow, error)
+-	// desktop holds the launchers; nil when this machine has none.
++	// desktop holds the launchers; nil when the verb changes none.
+ 	desktop *desktoplauncher.Desktop
+ 	// hubs are the live hubs of this machine as their launchers name them; nil when desktop is.
+ 	hubs []desktoplauncher.Hub
+@@ -203,7 +203,7 @@ func runStart(out io.Writer, d deps, shortname string) int {
+ 		session.openTerminal = open
+ 	}
+ 	if desktop, err := d.desktop(); err != nil {
+-		result.Warnings = append(result.Warnings, fmt.Sprintf("no desktop launcher is kept: %v", err))
++		result.Warnings = append(result.Warnings, fmt.Sprintf("no desktop launcher is added or removed: %v", err))
+ 	} else {
+ 		session.desktop = &desktop
+ 		for _, entry := range live {
+@@ -409,7 +409,7 @@ func (s startSession) openWindows(hub *startHub, prime *lymcwd.Location) {
+ 
+ // keepLauncher adds the hub's desktop launcher while this machine owns anything in the hub.
+ // It removes the launcher once this machine owns nothing there.
+-// A machine with no desktop keeps none, and a launcher that does not write is a warning.
++// A session with no desktop changes none, and a launcher that does not write is a warning.
+ func (s startSession) keepLauncher(hub *startHub, owners boardengine.Owners, here machinename.Identity) {
+ 	if s.desktop == nil {
+ 		return
+diff --git a/internal/machinecli/start_test.go b/internal/machinecli/start_test.go
+index 5a4f6693a..a3c063217 100644
+--- a/internal/machinecli/start_test.go
++++ b/internal/machinecli/start_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+@@ -436,15 +437,18 @@ func TestStart_StartsOnlyWhatThisMachineOwns(t *testing.T) {
+ 	}
+ }
+ 
++// The dev build row stamps the process-global build channel, so neither the test nor that row runs in parallel.
++// The other rows wait until the test function has returned.
+ func TestStart_WindowAndHubFailuresLeaveTheRestStarted(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	t.Parallel()
+ 
+ 	ownedPrime := hubFixture{shortname: "ly", primeOwner: startHere}
+ 	tests := []struct {
+-		name     string
+-		hubs     []hubFixture
+-		mutate   func(d *deps)
++		name   string
++		hubs   []hubFixture
++		mutate func(d *deps)
++		// devBuild stamps the dev channel and takes the machine's real desktop lookup.
++		devBuild bool
+ 		wantCode int
+ 		check    func(t *testing.T, result startResult, calls *startCalls)
+ 	}{
+@@ -484,6 +488,19 @@ func TestStart_WindowAndHubFailuresLeaveTheRestStarted(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name:     "ADevBuildSaysItLeavesTheLaunchersAndTheHubStarts",
++			hubs:     []hubFixture{ownedPrime},
++			devBuild: true,
++			check: func(t *testing.T, result startResult, calls *startCalls) {
++				if got := outcomes(worktreesOf(result, "ly")); !maps.Equal(got, map[string]string{"prime": startStarted}) {
++					t.Errorf("outcomes = %v; want the prime started", got)
++				}
++				if len(result.Warnings) != 1 || !strings.Contains(result.Warnings[0], "a dev build leaves the desktop launchers") || result.Hubs[0].Launcher != "" {
++					t.Errorf("warnings %q, launcher %q; want one warning naming the dev build and no launcher action", result.Warnings, result.Hubs[0].Launcher)
++				}
++			},
++		},
+ 		{
+ 			name:     "AHubWhoseChildFailsDoesNotStopTheNextHub",
+ 			hubs:     []hubFixture{{shortname: "ly", primeOwner: startHere, startErr: errors.New("origin is unreachable")}, {shortname: "mx", primeOwner: startHere}},
+@@ -500,11 +517,19 @@ func TestStart_WindowAndHubFailuresLeaveTheRestStarted(t *testing.T) {
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
++			if !tt.devBuild {
++				t.Parallel()
++			}
+ 			d, calls, _ := newStartDeps(t, t.TempDir(), tt.hubs...)
+ 			if tt.mutate != nil {
+ 				tt.mutate(&d)
+ 			}
++			if tt.devBuild {
++				channel := buildinfo.Channel
++				t.Cleanup(func() { buildinfo.Channel = channel })
++				buildinfo.Channel = buildinfo.ChannelDev
++				d.desktop = desktoplauncher.Locate
++			}
+ 
+ 			code, result, _ := runStartVerb(t, d)
+ 
