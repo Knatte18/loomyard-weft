@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "lymnet/peerengine/windowshost.go, Set-LinuxCpus and Update-LinuxCpus: trace what $gaming.linux records across the life of the feed (distribution stopped or restarted while gaming mode stays on, feed window killed and reopened, a failed set, gaming mode ended). Does the recorded state always match the hold Linux really has, both for putting it on and for lifting it?"
+  - "lymnet/peerengine/windowshost.go, the AllowedCPUs hold: are the farm server and every run it starts inside the farm user's systemd slice, however the server was started? Does a hold of CPUs 0 to count-1, taken from the count of the preference list, do what the decision record asks for any list --cpus accepts?"
+  - "lymnet/farmserve/cpus_linux.go: do the affinity count, the online list and InWSL read what they claim from inside the farm server's process as it is really started? What follows for the judgment in internal/gatecli/ratchet.go when one of them does not?"
+  - "internal/gateslot/baseline.go, foldCPU: walk a baseline that has a CPU time and no CPU count, and a later measurement with a count, a higher CPU time or a different count. Does the stored pair always describe one measurement, with CPUSource and CPULoweredBy agreeing? Do all other places that copy, drop, merge or report CPUSeconds handle CPUCounts too?"
+  - "internal/gatecli/ratchet.go, costHost.cpuBasis, overruns and confirmed: check each combination of first run and re-run (farm or this machine, same or other host, counts rose or not, CPU count changed, held) against the three bullets of the decision record. Include the notices, the Repeated mark, the loaded and lone splits, and a run on the gate's own machine under a limit."
+  - "Version skew across lymnet/farmwire, farmserve and gatecli: with an old farm and a new caller, or the reverse, is every new field safe to leave out or drop? Does this include the path through the listener's socket messages? Does the changed wording of the ProtocolVersion rule in farmwire/doc.go hold for these fields?"
+  - "Commit a325578b8: does the runner start allowance address the cause of the failure the decision record names in TestFarmLeaseFlowsOnOneLiveFarm? Do the adjusted tests in runsession_integration_linux_test.go still check what their names say?"
+  - "Scope against the decision record: check that each bullet under Idea, including callers being told the thread count unless the hub sets its own, is done on every path that sizes a farm run. Check also that docs, help text and PATTERN text claim no more than the code does."
+---
+
+Round 1 has no prior findings, so the focus follows the places where the change keeps state across processes or machines: the Windows feed script, the farm's own reading of its CPUs, the stored baselines, and the wire between caller and farm.
