@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:32:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:32:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 cpu-budget-noise-halts-run
+
+- 12-26 13:32 board-write by ly:orch: removed B2 cpu-budget-noise-halts-run, because Fixed on main by b8f664df9: a CPU-only rise on a WSL farm passes, and so does a rise in an untouched package; triage checked the code
+- 12-26 13:30 board-write by ly:triage: changed B2 cpu-budget-noise-halts-run: triage_skip, because already fixed on main for the observed farm
 
 ## T7 sandbox-worktree-from-task
 
@@ -39,10 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B4 cold-fixer-false-all-fixed
 
 - 12-26 13:30 board-write by ly:triage: changed B4 cold-fixer-false-all-fixed: triage_skip, because already fixed on main
-
-## B2 cpu-budget-noise-halts-run
-
-- 12-26 13:30 board-write by ly:triage: changed B2 cpu-budget-noise-halts-run: triage_skip, because already fixed on main for the observed farm
 
 ## T4 describe-reads-earlier-text
 
