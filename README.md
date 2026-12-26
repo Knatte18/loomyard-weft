@@ -78,7 +78,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 ## [P4 One hub supports several languages](project-hub-several-languages.md) (1)
 
-[`hub-several-languages`](design-hub-several-languages.md) · Age 21h · Owner `neve`
+[`hub-several-languages`](design-hub-several-languages.md) · Age 22h · Owner `neve`
 
 Each test tier gets its own language and build, so a change runs only the tests it reaches in each language
 
@@ -86,7 +86,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Test-first per language, and add a language to a hub**<br>• A fix counts as tested in its own language, and a preset adds tiers beside the first | [`second-language-setup`](design-second-language-setup.md) | darn · solid | Darn-Write | neve | `B [2]` | 3h<br>3h | gate, config, docs |
+| T10 | **Test-first per language, and add a language to a hub**<br>• A fix counts as tested in its own language, and a preset adds tiers beside the first | [`second-language-setup`](design-second-language-setup.md) | darn · solid | Drift-Verify | neve | `B [2]` | 3h<br>3h | gate, config, docs |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 

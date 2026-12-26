@@ -3,7 +3,7 @@
 Rendered 2026-12-26 18:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`hub-several-languages`](design-hub-several-languages.md) · Age 21h · Owner `neve`
+[`hub-several-languages`](design-hub-several-languages.md) · Age 22h · Owner `neve`
 
 Each test tier gets its own language and build, so a change runs only the tests it reaches in each language
 
@@ -41,4 +41,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Test-first per language, and add a language to a hub**<br>• A fix counts as tested in its own language, and a preset adds tiers beside the first | [`second-language-setup`](design-second-language-setup.md) | darn · solid | Darn-Write | neve | `B [2]` | 3h<br>3h | gate, config, docs |
+| T10 | **Test-first per language, and add a language to a hub**<br>• A fix counts as tested in its own language, and a preset adds tiers beside the first | [`second-language-setup`](design-second-language-setup.md) | darn · solid | Drift-Verify | neve | `B [2]` | 3h<br>3h | gate, config, docs |
