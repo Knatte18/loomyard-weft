@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:25:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:25:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-languages-around-gate
 
+- 12-26 17:25 settle by ly:RELAY: dropped the run-watch item of hub-languages-around-gate, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-26 17:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 17:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 17:25 settle by arbiter: circling accept: Code-Bouncer round 1, because F5 ruled: the guard's current rule stands. A row that lists no source extension stands for a language the table does not know, so the guard cannot tell its interpreters from foreign ones and refuses none, whichever row gate.scoper names. No fixer work is left, F1 is closed and the live gate is not red.
