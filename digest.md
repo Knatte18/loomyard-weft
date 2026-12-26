@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:55:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:55:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-disk-storage
 
+- 12-26 13:55 settle by ly:RELAY: dropped the run-watch item of farm-disk-storage, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-26 13:55 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 13:55 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-26 13:54 settle by arbiter: circling accept: Code-Bouncer round 2, because F2 (F15 of round 1) ruled as no change to the setup scripts: the disk root lies below the install directory the Windows script already makes, the server makes the root itself, and no statement in the script is made false. F1 is no BLOCKING finding and its ruled fix is in c6872fa92 and de0e16642, whose packages and guards pass. The round is at the hard cap and leaves no fixer work.
