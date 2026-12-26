@@ -1,6 +1,6 @@
 # The batten tackler does not start when no trace directory resolves
 
-`tackler-empty-trace-markers` · Task · bug, batten, shed · draft
+`tackler-empty-trace-markers` · Task · bug, batten, shed
 
 Depends on: [`groundwork-dossier`](design-groundwork-dossier.md)
 
