@@ -100,15 +100,14 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 1d<br>1d | report |
 
-## [P0 Root: entries under no project](project-root.md) (10)
+## [P0 Root: entries under no project](project-root.md) (9)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Take in an account usage that falls before its reset**<br>• lym keeps the highest usage it has seen in a window, so an early reset of the quota leaves a too high figure and the account pick chooses wrong. | [`usage-drop-within-window`](design-usage-drop-within-window.md) | darn · light | landing · Finalize | neve | `B [2]` | 18m<br>18m | claude, shuttle |
 | T5 | **Keep a dev build away from the desktop launchers**<br>• A dev build that starts one hub rewrites every desktop launcher to itself, so a click on another hub starts that hub with the dev build. | [`dev-build-leaves-launchers`](design-dev-build-leaves-launchers.md) | darn · light | Darn-Write | neve | `B [2]` | 9m<br>9m | desktop, dobby |
 | T11 | **Refuse a push whose content holds a secret**<br>• The check reads file names only, and a raw push by the orch passes none | [`risk-secret-content`](design-risk-secret-content.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | fabric |
 
