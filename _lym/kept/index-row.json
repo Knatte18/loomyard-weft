@@ -1,0 +1,17 @@
+{
+  "slug": "goal-interview",
+  "handle": "T7",
+  "title": "Let the interactive Discussion interview the operator for a goal project",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "749214345aef850937bdc5220659ca95cd10ed83",
+  "landing_time": "2026-12-26T11:50:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
