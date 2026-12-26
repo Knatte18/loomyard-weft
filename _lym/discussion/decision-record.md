@@ -59,3 +59,9 @@ Rationale: lym harden sandbox new makes those hubs to run on the worktree's own 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-f6481e -->
+- Ruled by arbiter on 2026-12-26, on finding F1, at round 1 at Code-Bouncer of run dev-build-spares-other-hubs: Choice A, keep the code: a dev build's \`lym fabric clone\` writes the first config, markers and repo defaults of a new hub whose board holds no config, since that hub has no settings to rewrite; in a hub whose board holds config it still writes none.
+<!-- /lym:ruling arbiter-r1-f6481e -->
