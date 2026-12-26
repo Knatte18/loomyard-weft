@@ -9000,3 +9000,4 @@
 {"time":"2026-12-26T10:58:12.853214639Z","id":"723737b47be82fe4","machine":"neve","actor":"ly:DOBBY","slug":"bridge-first-send-flake","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-26T10:58:43.661432017Z","id":"995406eb2cb02859","machine":"neve","actor":"operator","kind":"board-write","what":"changed T17 bridge-first-send-flake: depends_on; changed T1 bisect-test-fixer-fake: depends_on; removed T14 flaky-tests-weekly-2026w52","why":""}
 {"time":"2026-12-26T11:05:40.802760215Z","id":"56b71cdc4aed43ef","machine":"neve","actor":"operator","handle":"T11","slug":"pattern-code-disagreements","kind":"board-write","what":"removed T11 pattern-code-disagreements","why":""}
+{"time":"2026-12-26T11:07:13.208445226Z","id":"8fb27368d1d88667","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}

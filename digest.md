@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:05:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:07:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 pattern-code-disagreements
@@ -621,6 +621,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 11:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 10:58 board-write by operator: changed T17 bridge-first-send-flake: depends_on; changed T1 bisect-test-fixer-fake: depends_on; removed T14 flaky-tests-weekly-2026w52
 - 12-26 10:54 settle by ly:triage: the triage agent settled its line: tasks made: `describe-reads-earlier-text` (`describe-reads-earlier-text`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `describe-reads-earlier-text`, because Made the enhancement note describe-reads-earlier-text a light darn task (T4) and released it, waiting on goal-interview and goal-evaluation as the line named, and on wake-notice-flood, which shares the goal-evaluation wait and internal/landingshed.
 - 12-26 10:53 settle by ly:AUTONOMY: started the triage agent ly:triage over describe-reads-earlier-text, because the note-to-task row gives the module the line's notes
