@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated two decision findings, with no BLOCKING finding and no refusal, below the hard cap.\nF9 is answered by the board entry: nothing stays on disk longer than one day after its last use, and what a peer that is no longer linked left there goes.\nThe code confirms the finding: decideServerStep stops an idle server as soon as the record farms for no sender, and every clean-up of the disk root runs inside that server.\nSo F9 is ruled in scope and the next round's fixer builds it; the part of it that `lym peer leave` raises is ruled below.\nF15 needs no change to the scripts, as ruled below, and leaves no fixer work.\nThe judge's verdict on the round was CONTINUE, so the next round also reviews the fixes of round 1.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-disk-storage --in-scope F9 --why \"F9 ruled in scope: the entry says nothing stays on disk longer than one day after its last use and that an unlinked peer's files go, so a server whose machine drops its farm role empties its disk root before the peer service stops it; lym peer leave keeps ending the server at once, and its answer and docs/gate-farm.md name the step. F15 ruled as no change: no step or statement of the setup scripts is made wrong by the disk root, and a comment-only edit would have every WSL farm machine run its Windows script again.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-disk-storage/_lym/shed/farm-disk-storage/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-disk-storage/_lym/shed/farm-disk-storage/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-disk-storage --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F9",
+      "call": "Build it for a machine that drops its farm role while its peer service runs, and accept the gap for `lym peer leave`. Build: once the policy covers no peer and no run holds slots on disk, the server removes every peer's files from the disk root within a minute or so, not at the next hourly clean-up; its status record says whether the disk root still holds any peer's files, written anew when that changes; and decideServerStep takes stepStop only when it holds none. A record of an earlier build, which lacks the field, reads as holding none, so such a server is stopped as today. Do not empty the root inside the stop, whose wait is one minute. Add rows to the serverkeeper test for both cases and a test that the server removes the files without waiting for the hourly clean-up. Accepted gap: `lym peer leave` still ends the own-user server at once and does not wait for the removal. docs/gate-farm.md, under Disk or RAM, and the note in the verb's answer say that files on disk may then stay, and name the step: before leaving, run `lym peer join --farm-for none` and wait until the farm server has stopped."
+    },
+    {
+      "finding": "F15",
+      "call": "No change to the setup scripts. The entry's \"and the setup scripts with it\" reaches what the disk root makes wrong or missing there, and that is nothing: the disk root lies below the install directory the Windows script already makes, the server makes the root itself, the RAM root keeps its size for a hub on `ram` and takes memory only for its files, and no comment in the script is made false. A comment-only edit would raise WindowsSetupRevision and have the operator run the script again on every WSL farm machine for no effect."
+    }
+  ]
+}
