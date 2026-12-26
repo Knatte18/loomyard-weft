@@ -1,38 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:41:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:42:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T8 goal-evaluation-followup-0364af
-
-- 12-26 12:35 board-write by ly:triage: changed T8 goal-evaluation-followup-0364af: body, handle E5 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because note goal-evaluation-followup-0364af alone: an enhancement note becomes a darn task, profile solid since it spans a darn setting, a recipe row and the profile (lym board entry-types)
-- 12-26 12:34 board-write by operator: created E5 goal-evaluation-followup-0364af (note)
-
-## goal-evaluation
-
-- 12-26 12:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-26 12:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-26 12:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F9: the shipped instruction, which tells the evaluator to change no file and commit nothing, is the guard this task delivers; the profile stays as it is, and a halt on a changed path is follow-up work. No fixer work is left, F1 is verified fixed and the live gate is not red.
-- 12-26 11:37 run-start by ly:DOBBY: started the run's first pass
-- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: depends_on, because both change contracts/stencils
-- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
-- 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
-- 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
-
-## unattended-nights
-
-- 12-26 12:34 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:47 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:36 board-write by ly:orch: changed P3 unattended-nights: body, because the operator decided how P3 ends, 2026-12-26
-- 12-25 19:03 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 17:51 board-write by ly:orch: changed P3 unattended-nights: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-- 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## septim-six-gates
 
+- 12-26 12:42 settle by ly:RELAY: started an answerer for question #11822 from ly:septim-six-gates:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 12:32 settle by ly:RELAY: relayed ly:orch's answer to question #11811 to ly:septim-six-gates:darn, because the orch answered the forward of the question
 - 12-26 12:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 12:32 settle by ly:orch: decision add: One round of four replaces the second round of six, because Round C filled the RAM root: five of six tier2 runs lost their verdict to 'no space left on device', and another task's run did too. The cause is space, so a repeat of six would cost other tasks' runs again and tell nothing new. Four tells whether one more than three fits, which the slot count hangs on.
@@ -63,6 +36,34 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
 - 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
 - 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
+
+## T8 goal-evaluation-followup-0364af
+
+- 12-26 12:35 board-write by ly:triage: changed T8 goal-evaluation-followup-0364af: body, handle E5 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because note goal-evaluation-followup-0364af alone: an enhancement note becomes a darn task, profile solid since it spans a darn setting, a recipe row and the profile (lym board entry-types)
+- 12-26 12:34 board-write by operator: created E5 goal-evaluation-followup-0364af (note)
+
+## goal-evaluation
+
+- 12-26 12:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-26 12:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-26 12:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F9: the shipped instruction, which tells the evaluator to change no file and commit nothing, is the guard this task delivers; the profile stays as it is, and a halt on a changed path is follow-up work. No fixer work is left, F1 is verified fixed and the live gate is not red.
+- 12-26 11:37 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: depends_on, because both change contracts/stencils
+- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
+- 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
+- 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
+
+## unattended-nights
+
+- 12-26 12:34 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:47 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:36 board-write by ly:orch: changed P3 unattended-nights: body, because the operator decided how P3 ends, 2026-12-26
+- 12-25 19:03 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 17:51 board-write by ly:orch: changed P3 unattended-nights: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
+- 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## bisect-test-fixer-fake
 
