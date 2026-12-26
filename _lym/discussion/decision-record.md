@@ -34,4 +34,15 @@ The operator does not like git commit hooks, so use none.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - broadsync-hand-push-assertion-cannot-fail (class consistency, severity MEDIUM, open in rounds 1)
+  - handover-prime-refusal-skips-pair-push (class design, severity MEDIUM, open in rounds 1)
+  - outside-hub-refusal-names-ineffective-fixture-key (class design, severity MEDIUM, open in rounds 1)
+  - records-board-refusal-way-forward-not-actionable (class design, severity MEDIUM, open in rounds 1)
+  - refused-records-tag-blocks-remote-teardown (class design, severity MEDIUM, open in rounds 1)
+  - token-patterns-miss-current-github-slack-formats (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
