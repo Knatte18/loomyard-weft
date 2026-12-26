@@ -7,5 +7,6 @@
       "title": "The hardener's own throwaway hubs are a dev build's sandboxes",
       "digest": "4fd3b4013474bd428d566168a33383bb5f28b4262b9ad32b7ed9eb679ba85267"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
