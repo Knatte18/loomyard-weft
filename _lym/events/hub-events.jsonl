@@ -9050,3 +9050,4 @@
 {"time":"2026-12-26T12:11:53.314033887Z","id":"0effbb851c172403","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-26T12:11:53.51544577Z","id":"4661b93d922c553f","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-26T12:11:53.685597487Z","id":"5544128b70e9eb5e","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-26T12:12:28.304263272Z","id":"b4c2b8752031539e","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 bisect-test-fixer-fake: depends_on; removed T16 fixture-kill-wait-flake","why":""}
