@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:30:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:31:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 sandbox-worktree-from-task
+
+- 12-26 13:31 board-write by ly:triage: changed T7 sandbox-worktree-from-task: body, handle E6 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note sandbox-worktree-from-task, an enhancement, is a darn task of its own that states the limit
 
 ## T6 quarry-move-scratch-destination
 
