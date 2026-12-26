@@ -1,0 +1,17 @@
+{
+  "slug": "second-language-setup",
+  "handle": "T10",
+  "title": "Test-first per language, and add a language to a hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "361fe96d650db493bc342707f6822583696bfe7a",
+  "landing_time": "2026-12-26T18:39:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
