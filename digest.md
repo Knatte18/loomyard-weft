@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:34:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:34:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-unrestored-local
 
+- 12-26 08:34 settle by ly:orch: decision add: No restore measurement in this run, because The farm server runs the installed lym, whose .NET row lacks the setting until this lands and is deployed, so the after figure cannot be taken here.
 - 12-26 08:34 settle by ly:RELAY: handed question #11716 on to ly:orch, because the answerer escalated: The entry's fault 4 asks "Measure one restore before and after." and the decision record repeats that line in its Goal, with no Decisions or "Added after Discussion" entry that defers or drops it. Dropping the after figure, or moving it to after landing and deployment, is not a contradiction inside the record, so it does not follow from the entry and changes what the run delivers: a choice the record leaves open. It also turns on landing and deploying the change to the farm server, which lies outside this run. The asker reports that the before figure is in docs/research/csharp-farm-trial.md, that the farm server runs the installed lym without the setting, and that it plans no measurement calls; it proposes taking the after figure once the change is landed and deployed. If you accept that, record it on the run and decide who takes the after figure.
 - 12-26 08:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 08:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
