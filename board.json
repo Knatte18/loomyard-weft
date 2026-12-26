@@ -530,7 +530,7 @@
       "isolated": false,
       "brief": "The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached",
       "body": "Imported from [issue #560](https://github.com/Knatte18/loomyard/issues/560), seen on build `eee484f0cee9` in a .NET hub.\n\nA landing batch's gate runs in the leader's task worktree, detached at the chain commit.\nA restore rewrote `packages.lock.json` there, Finalize could not put the worktree back on its branch, and the tackler could not judge the stop:\n\n```\ntackler: the worktree snapshot: gitrepo: HEAD is detached at \u003csha\u003e, not on a branch\n```\n\n`54a7eba4d` discards what the batch gate changes in tracked files, so that halt no longer arises from the gate's own writes.\n\nStill open: the tackler refuses any stop whose HEAD is detached (`settleFresh` in `internal/sheddriver/tackler.go`),\nsuch as a leader killed during the batch gate after a rewrite, which still halts on resume.\n\nTo do: let the tackler judge a stop whose HEAD is detached at a chain commit.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-26T13:27:10Z",
       "revised": "2026-12-26T13:31:52Z",
       "released": "2026-12-26T13:32:05Z",
