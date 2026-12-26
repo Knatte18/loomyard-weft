@@ -1,6 +1,6 @@
 # quarry move refuses a destination under .scratch
 
-`quarry-move-scratch-destination` · Task · bug, quarry · starting · Worktree-Create
+`quarry-move-scratch-destination` · Task · bug, quarry · starting · Seed-Child
 
 Imported from [issue #559](https://github.com/Knatte18/loomyard/issues/559).
 
