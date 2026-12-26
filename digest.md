@@ -3,47 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T17:17:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## P4 hub-several-languages
-
-- 12-26 17:13 board-write by ly:orch: changed P4 hub-several-languages: body, because Board tidy 20261226T171122Z: farm-run-tier-language names a real farm run as its hand check and no entry carried it.
-- 12-26 14:39 board-write by ly:orch: changed P4 hub-several-languages: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed P4 hub-several-languages: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: changed P4 hub-several-languages: body, handle F4 → P4, kind note → project, parked, touches, because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: depends_on, because The study comes first
-- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: parked, because Parked on the operator's order
-- 12-25 20:07 board-write by ly:orch: created F4 hub-several-languages (note), because The operator said yes in chat on 2026-12-25 to a note of its own that sandbox-repos-merge waits on
-
-## goal-driven-projects
-
-- 12-26 17:11 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 16:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 16:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 15:16 board-write by ly:orch: changed P2 goal-driven-projects: body, because Snake now runs on a dev build, on the word of the operator
-- 12-26 13:25 board-write by ly:orch: changed P2 goal-driven-projects: body, because The operator chose Snake as the first real use, to start only once the parts are in place
-- 12-26 12:46 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
-- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
-## risk-edit-after-vetting
-
-- 12-26 17:04 run-start by ly:DOBBY: started the run's first pass
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
-- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: handle E6 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E6: an enhancement note becomes a darn task, solid for its security data risk
-- 12-26 16:31 board-write by ly:orch: created E6 risk-edit-after-vetting (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## T13 ask-state-outlives-dialog
-
-- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
-- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
-- 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
-- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
-
 ## snake-goal-trial
 
+- 12-26 17:17 knock-off by ly:DOBBY: knock-off snake-goal-trial question-11956: the question #11956 from ly:snake-goal-trial:darn is unanswered for 30 minutes; nothing settled it since its chase fell due at 2026-12-26T16:56:52Z; way forward: reply here with how to settle it
 - 12-26 16:48 settle by ly:RELAY: batched the held-turn notice #11964 of ly:snake-goal-trial:darn, because its last question was answered at 2026-12-26T16:47:54Z and it has posted nothing since
 - 12-26 16:47 settle by ly:RELAY: relayed ly:orch's answer to question #11954 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
 - 12-26 16:47 settle by ly:RELAY: handed question #11956 on to ly:orch, because the answerer escalated: The message is a status report that ends by waiting for a reply when the goal is reached, a limit stops the project, or it stands still. The records give that reply to the orch: the decision record's "Who runs it" says "While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll." It depends on the live state of the lyt project, which is outside this run's records (a view across runs), and an answer now would not reach the asker at that later time. So the orch needs to tell ly:snake-goal-trial:darn when to go on. The reported fault (a PermissionRequest ask signal that nothing releases when the call ends) is for information; the record says each fault goes on this hub's board as a note in the project goal-driven-projects, and darn says it is listed.
@@ -90,6 +52,45 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
+## P4 hub-several-languages
+
+- 12-26 17:13 board-write by ly:orch: changed P4 hub-several-languages: body, because Board tidy 20261226T171122Z: farm-run-tier-language names a real farm run as its hand check and no entry carried it.
+- 12-26 14:39 board-write by ly:orch: changed P4 hub-several-languages: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed P4 hub-several-languages: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: changed P4 hub-several-languages: body, handle F4 → P4, kind note → project, parked, touches, because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
+- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: depends_on, because The study comes first
+- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: parked, because Parked on the operator's order
+- 12-25 20:07 board-write by ly:orch: created F4 hub-several-languages (note), because The operator said yes in chat on 2026-12-25 to a note of its own that sandbox-repos-merge waits on
+
+## goal-driven-projects
+
+- 12-26 17:11 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 16:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 16:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 15:16 board-write by ly:orch: changed P2 goal-driven-projects: body, because Snake now runs on a dev build, on the word of the operator
+- 12-26 13:25 board-write by ly:orch: changed P2 goal-driven-projects: body, because The operator chose Snake as the first real use, to start only once the parts are in place
+- 12-26 12:46 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
+- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
+
+## risk-edit-after-vetting
+
+- 12-26 17:04 run-start by ly:DOBBY: started the run's first pass
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: released, status draft → none, because triage of E5, E6 and E7: a triage agent releases the tasks it made
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: depends_on, because triage of E5, E6 and E7: chained over docs/security.md
+- 12-26 16:32 board-write by ly:triage: changed T8 risk-edit-after-vetting: handle E6 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E6: an enhancement note becomes a darn task, solid for its security data risk
+- 12-26 16:31 board-write by ly:orch: created E6 risk-edit-after-vetting (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+
+## T13 ask-state-outlives-dialog
+
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
+- 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
+- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
 
 ## risk-unmarked-outside-text
 
