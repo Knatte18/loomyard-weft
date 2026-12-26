@@ -1,6 +1,6 @@
 # Record the operator's answer to each open risk in the threat model
 
-`accepted-risks-on-page` · Task · enhancement, docs · starting · Open-Window
+`accepted-risks-on-page` · Task · enhancement, docs · starting · Seed-IDE
 
 The operator answered the fifteen open risks in `docs/security.md` on 2026-12-26: eleven accepted, four refused.
 The page still lists all fifteen as open.
