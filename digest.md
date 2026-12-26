@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T12:47:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 goal-evaluation-followup-0364af
+## goal-evaluation-followup-0364af
 
+- 12-26 12:47 run-start by ly:DOBBY: started the run's first pass
 - 12-26 12:47 board-write by ly:orch: changed T8 goal-evaluation-followup-0364af: released, status draft → none, because Draft offer 11833: goal-evaluation has landed as 2cddf7803, the body holds no operator hold, and its paths meet no open task
 - 12-26 12:35 board-write by ly:triage: changed T8 goal-evaluation-followup-0364af: body, handle E5 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because note goal-evaluation-followup-0364af alone: an enhancement note becomes a darn task, profile solid since it spans a darn setting, a recipe row and the profile (lym board entry-types)
 - 12-26 12:34 board-write by operator: created E5 goal-evaluation-followup-0364af (note)
