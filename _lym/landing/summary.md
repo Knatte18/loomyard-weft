@@ -1,30 +1,38 @@
-# Read a code branch that is only ahead of origin as level in a pull
+# Stop a Land pull from halting on another run's landing in progress
 
-A pull in the prime no longer fails when another run is landing in the same seconds.
-Before, `Fabric.Pull` refused with "warp remote diverged and local warp has unpushed commits",
-and the run whose `Land` row made the pull halted, although nothing had diverged.
+`lym batten run` could halt at Land with `warp remote diverged and local warp has unpushed commits`
+when nothing had diverged:
+another run had committed its landing to the prime's branch and not pushed it yet.
+The pull after a landing accepted an ahead prime only when every commit past origin was already recorded as owed a push,
+which a landing between its commit and its push is not.
 
-The pull accepted a branch ahead of origin only when the push ledger named every commit past the tracking ref.
-A landing stands on the branch for a short time before its ledger entry is written, and the pull refused in that window.
-Now a code branch that holds all of origin's commits is left as it is, whatever its own commits are.
+A code branch that holds all of origin's commits and more now reads as level in `Fabric.Pull`, and is left where it is.
+This applies to every code branch, not only the prime's, and whether or not a landing made the commits.
+The exception is a branch that origin rewound, which goes on to the existing rewrite handling.
+A branch that origin has moved past, and that holds a commit never pushed, is still refused as diverged.
 
-Design decisions:
+A landing can also be met earlier, while its merge record stands in the prime.
+Land now waits for that merge with the prime lock free, for up to 10 minutes from the first pull that meets it,
+honours a pause during the wait,
+and halts with a way forward if the merge still stands.
 
-- The rule reads git alone and no longer the push ledger, so it has no window between two records.
-  It applies to every pair, not only to the prime.
-- A branch origin rewound is also only ahead of origin.
-  It is told apart by the tracking ref's reflog and handled as before:
-  a task branch is refused with the two ways to settle it, and the prime follows origin when it holds no unpushed commit.
-- A branch that both sides moved is still refused as diverged, also when its own commits are landings.
-- The pull now reads the tracking ref again after its reflog.
-  Before, a push by another process between the fetch and that read could look like a rewind by origin,
-  which in the prime leads to a reset to the older commit.
-  No test covers this interleaving, since it needs a push at one exact point inside the pull.
-- An unrecorded local commit in the prime no longer stops the pull.
-  A deploy still waits until origin holds the prime's head, and halts with a way forward when it does not get there.
+## Design decisions
 
-The table test of the `Land` pull has a row for a landing not yet recorded.
-It replaces the row that expected a refusal for a branch that was only ahead.
+- The pull reads the tracking ref's reflog and the upstream again under the remote-refs lock, and then the head.
+  A push or a landing finished after the fetch is so not read as a rewind by origin or as an advance to make.
+- `battenshed.ErrPrimeMerging` marks the one pull error that is waited out;
+  `battencli` wraps `fabricengine.ErrMergeInProgress` with it.
+- The halt for a tip that origin still lacks now says that the landing pusher pushes only recorded landings,
+  so a prime commit that no landing made is pushed or reconciled by hand.
+  Such a commit no longer stops the pull as unpushed.
+
+## To check by hand
+
+- A Land pull that meets another run's merge record in the prime, in `landProducer.pull` (`internal/battenshed/land.go`):
+  the wait has tests over injected pull errors and a hand-written merge record,
+  and has not been run against two landings at once.
+- The second read of the upstream and head in `readWarpAhead` (`internal/fabricengine/pull.go`) has no test,
+  since a test cannot reach a point between the pull's reads.
 
 ## Merge danger
 
