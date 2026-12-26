@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:28:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:29:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P5 csharp-runs
+
+- 12-26 16:29 board-write by ly:orch: removed P5 csharp-runs, because The operator asked whether the finished project can go; the trial (6fec5e463) and the fixes of both its faults (f83775ec5, 47f2b2b06) have landed, and it has no member left.
+- 12-25 20:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## snake-goal-trial
 
@@ -645,12 +652,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: body, brief, depends_on, title, touches; merged T2 farm-nuget-audit-offline into farm-gate-unrestored-local, because Draft offer 59d736028901: the audit fix is one setting in the same area, too small for a run of its own
 - 12-25 20:21 board-write by ly:triage: changed T4 farm-gate-unrestored-local: body, handle B2 → T4, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 dotnet-workload-check-local-gate into farm-gate-unrestored-local; merged B5 farm-build-errors-last-only into farm-gate-unrestored-local, because notes farm-gate-unrestored-local, dotnet-workload-check-local-gate and farm-build-errors-last-only bundled: their fixes share internal/gatecli (bundling rule); bug type gives darn
-
-## csharp-runs
-
-- 12-25 20:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## weave-batch-gate-parent-merge
 
