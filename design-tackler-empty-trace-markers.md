@@ -1,6 +1,6 @@
 # The batten tackler does not start when no trace directory resolves
 
-`tackler-empty-trace-markers` · Task · bug, batten, shed · running · Record-Write
+`tackler-empty-trace-markers` · Task · bug, batten, shed · running · Drift-Baseline
 
 ## What was seen
 
