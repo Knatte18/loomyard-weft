@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:33:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:34:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 risk-peer-key-files
@@ -912,6 +912,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 16:34 settle by ly:triage: the triage agent settled its line: tasks made: `risk-peer-key-files` (`risk-peer-key-files`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `risk-peer-key-files`, because Made the enhancement note risk-peer-key-files a darn task of profile solid (T12) and released it, waiting on accepted-risks-on-page, farm-run-tier-language (named by the line) and risk-secret-content (end of the docs/security.md chain).
 - 12-26 16:33 settle by ly:AUTONOMY: started the triage agent ly:triage over risk-peer-key-files, because the note-to-task row gives the module the line's notes
 - 12-26 16:33 settle by ly:triage: the triage agent settled its line: tasks made: `risk-unmarked-outside-text` (`risk-unmarked-outside-text`), `risk-edit-after-vetting` (`risk-edit-after-vetting`), `risk-secret-content` (`risk-secret-content`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `risk-unmarked-outside-text`, `risk-edit-after-vetting`, `risk-secret-content`, because E5, E6 and E7 touch different packages, so each became its own darn task of profile solid and was released; they are chained E5, E6, E7 after accepted-risks-on-page because all three change docs/security.md.
 - 12-26 16:32 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
