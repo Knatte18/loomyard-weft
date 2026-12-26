@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:28:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:28:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bisect-test-fixer-fake
 
+- 12-26 12:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 12:28 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F1: the worded reason in the Loosened-Check trailer of 717dad672 stands in place of a measured cause. The decision record's added entry asks for the removal and accepts its cost, and the count the old assertion read was a field of the deleted fake. F2 is fixed in 5e017f266. No BLOCKING finding is open and the live gate is not red, so no fixer work is left.
 - 12-26 12:14 settle by ly:RELAY: relayed the answerer's answer to question #11791 to ly:bisect-test-fixer-fake:darn, because the answerer answered within the run's records
 - 12-26 12:14 settle by ly:RELAY: recorded the answerer's decision "No bug fixed: the change is test-only and removes a fake of the seat engine" on question #11791 from ly:bisect-test-fixer-fake:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: decision-record.md, ## Goal, line 4 ("The type stands in for `internal/seatengine` ... The comment is corrected; the fake stands.") and line 8 ("or end the phase before the fixer starts and drop the fake. The phase must still hold that a culprit leader lands nothing, that its merge record names the chain base and that its failure record names the first chain commit.").
