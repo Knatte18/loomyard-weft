@@ -1,0 +1,1622 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 6adccf5aa..d232f91eb 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -39,7 +39,8 @@ It does so on an `auto` call as on a `farm` one.
+ ### A WSL farm
+ 
+ In a WSL distribution the farm server runs as the unprivileged farm user `lymfarm`,
+-and nothing of the farm runs as root after the setup.
++and nothing of the farm runs as root after the setup,
++but for the one command that holds the farm user to fewer CPUs, see Gaming mode on a WSL farm below.
+ Root there can mount any Windows drive and so reaches the Windows host's files.
+ The operator runs two root steps on the farm machine:
+ the Windows script `lym-farm-setup.cmd`, from Windows,
+@@ -128,7 +129,8 @@ While the farm is off, the shortcut turns it on:
+ - for as long as that window is open it also announces the farm on the local network and listens there for WSL,
+   see Finding machines on the local network below.
+ 
+-It runs nothing inside the distribution as root.
++It runs nothing inside the distribution as root, except that it sets the CPUs of the farm user's processes so:
++for gaming mode, and to give them all back when the window's script first reads gaming mode's settings.
+ Its own window closes once every step succeeded, and otherwise stays and shows the failed step.
+ When the SSH port could not be set, the farm window does not open: mend the cause shown and double-click the shortcut again.
+ When the discovery port could not be set, as while `tailscale` is not connected, the farm window opens all the same,
+@@ -169,7 +171,16 @@ The farm window names the program that has gaming mode on.
+ When the script stops without a word, the farm's slots come back after three minutes.
+ 
+ The CPUs are a preference on the Windows process `vmmemWSL`, so they hold for every WSL distribution of the machine.
+-Another tool with a CPU rule on `vmmemWSL`, such as Process Lasso, overrides them.
++Linux does not see that preference and still counts every CPU,
++so the script also holds the farm user's processes to as many CPUs in Linux:
++it sets `AllowedCPUs` of that user's systemd slice, as root, until the distribution stops,
++and lifts it when gaming mode ends.
++A script that starts also lifts a hold that a stopped one left,
++and so replaces an `AllowedCPUs` limit set on that slice by hand.
++Without that hold, tests spread over more CPUs than the farm gets and cost several times the CPU seconds.
++When setting it fails, the script writes the cause to `farm.log` and tries again each minute.
++Another tool with a CPU rule on `vmmemWSL`, such as Process Lasso, overrides the preference,
++and nothing in Linux follows such a rule.
+ 
+ ### The farm machine's peer service keeps the server
+ 
+@@ -1111,10 +1122,11 @@ and the farm takes the hub's runs again once a signed release has reached it.
+ ## Parallel settings on the farm
+ 
+ A tier run on the farm is sized by the farm machine, not by the caller's tier settings.
+-The farm names its hardware thread count when it connects,
++The farm names how many CPUs its runs may use with each lease,
++fewer than the machine has while gaming mode holds it to some of them,
+ and a run on it renders the tier's `{parallel}` with that count.
+ It also replaces a `GOMAXPROCS` the tier's env sets with that count;
+-a tier that sets none keeps Go's default, the farm's thread count.
++a tier that sets none keeps Go's default on the farm.
+ 
+ `gate.farm.tier_parallel` sets another count for a tier on one farm, under the farm machine's name,
+ and it takes a machine override.
+diff --git a/docs/overview.md b/docs/overview.md
+index 587b88d8a..8be4c7eba 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1664,7 +1664,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The two machines' peer services carry every farm connection, over the tailnet, over SSH or through a relay,
+   and the listener opens no TCP port.
+   A tier run on the farm takes the tier's `gate.farm.tier_parallel.<farm machine>` count,
+-  or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
++  or else the number of CPUs the farm's runs may use as the lease is granted,
++  as its parallel and as the `GOMAXPROCS` its env sets.
+   The farm's server offers one pool of run slots its machine keeps, shared by every sender,
+   read again at every lease and resized live.
+   `lym gate farm throttle on [--for <duration>] [<farm-machine>]` holds a farm machine, named by its machine name,
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index c6604ba5f..f1a2babd2 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
++	"github.com/Knatte18/lymnet/farmwire"
+ )
+ 
+ // packageTime is one Go test package's measured time in a tier run.
+@@ -93,6 +94,9 @@ func (p budgetPolicy) overBudget(times map[string]packageTime) []string {
+ type measurement struct {
+ 	times map[string]packageTime
+ 	host  string
++	// farm is set for a run on a farm, and farmCPUs are the CPUs that farm named for it.
++	farm     bool
++	farmCPUs farmwire.CPUs
+ 	// void says why the run judged no package's time, such as a kill; empty when it judged them.
+ 	void string
+ 	// farmUnconfirmed is set on a void re-run of a farm run that neither the farm nor this machine could run.
+@@ -374,7 +378,9 @@ func (e *execution) budgetRerun(run tierRun, packages []string, past string, rer
+ 			result.prebuiltLost = again.prebuiltLost
+ 		}
+ 	}
+-	measured := measurement{times: again.packageTimes, host: e.hostOf(again.record)}
++	measured := measurement{
++		times: again.packageTimes, host: e.hostOf(again.record), farm: again.record.Host != "", farmCPUs: again.record.FarmCPUs,
++	}
+ 	if again.record.Host == "" {
+ 		measured.hostBusy = max(busyBefore, e.hostBusyShare())
+ 	}
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index 1530409d4..f7a8e4003 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/lymnet/farmwire"
+ )
+ 
+ // budgetTestEvent renders one test-level `go test -json` event line of test in pkg, without its newline.
+@@ -118,7 +119,24 @@ func TestBudgetJudgment(t *testing.T) {
+ 		commit string
+ 		// later is how long after the other seeds the measurement landed; every seed is measured at the same time.
+ 		later time.Duration
++		// cpus are the CPUs a farm named for the measuring run.
++		cpus farmwire.CPUs
+ 	}
++	// Septim is a farm of 32 CPUs, in WSL or on Linux alone, and in the last case held to half of them.
++	inWSL, native, held := farmwire.CPUs{Allowed: 32, Online: 32, InWSL: true}, farmwire.CPUs{Allowed: 32, Online: 32},
++		farmwire.CPUs{Allowed: 16, Online: 32, InWSL: true}
++	// septimA is package a's baseline on septim, measured with cpus.
++	septimA := func(cpus farmwire.CPUs) []costSeed {
++		return []costSeed{{host: "septim", pkg: pkgA, gitCalls: 30, cpu: 6, cpus: cpus}}
++	}
++	// rerunOnSeptim returns a re-run on septim with cpus whose output is lines.
++	rerunOnSeptim := func(cpus farmwire.CPUs, lines []string) func(*testing.T) (tierResult, string) {
++		return func(t *testing.T) (tierResult, string) {
++			return tierResult{record: gateslot.RunRecord{Host: "septim", FarmCPUs: cpus}, packageTimes: measuredTimes(t, lines...)}, ""
++		}
++	}
++	// septimCPU is the rise of package a's CPU time on septim to 20 seconds.
++	septimCPU := gateslot.CostRise{Measure: "CPU seconds", Baseline: 6, Measured: 20, Allowed: 10}
+ 	seedsA := []costSeed{{host: "neve", pkg: pkgA, gitCalls: 30, cpu: 4}, {host: "septim", pkg: pkgA, gitCalls: 30, cpu: 6}}
+ 	// climbedA is package a's baseline set at one landing on neve.
+ 	// A later landing there cost more, and a still later one ran on septim.
+@@ -152,6 +170,8 @@ func TestBudgetJudgment(t *testing.T) {
+ 		wantLost bool
+ 		// firstHost is the machine the tier run ran on, empty for this machine.
+ 		firstHost string
++		// firstCPUs are the CPUs the farm firstHost named for the tier run.
++		firstCPUs farmwire.CPUs
+ 		// seeds are the measurements the cost baseline record holds before the run.
+ 		seeds []costSeed
+ 		// toolSkips are the tier run's skips for a missing program.
+@@ -425,6 +445,52 @@ func TestBudgetJudgment(t *testing.T) {
+ 			},
+ 			wantUnconfirmed: true,
+ 		},
++		{
++			name:  "a CPU rise alone on a WSL farm, whose Windows host may hold it unseen, passes with a notice and no re-run",
++			first: costed(pkgA, 30, 20), firstHost: "septim", firstCPUs: inWSL, seeds: septimA(inWSL),
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 20)}},
++			wantCostNotices:  []gateslot.CostOverrun{{Package: pkgA, Host: "septim", Rises: []gateslot.CostRise{septimCPU}}},
++		},
++		{
++			name:  "a CPU rise alone against a baseline that names no CPUs passes with a notice",
++			first: costed(pkgA, 30, 20), firstHost: "septim", firstCPUs: native, seeds: septimA(farmwire.CPUs{}),
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 20)}},
++			wantCostNotices:  []gateslot.CostOverrun{{Package: pkgA, Host: "septim", Rises: []gateslot.CostRise{septimCPU}}},
++		},
++		{
++			name:  "a CPU rise beside a rise of the git calls fails on a WSL farm",
++			first: costed(pkgA, 40, 20), firstHost: "septim", firstCPUs: inWSL, seeds: septimA(inWSL),
++			rerun: rerunOnSeptim(inWSL, costed(pkgA, 40, 20)), wantRerunTargets: []string{"./a"},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(40, 20)}},
++			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "septim", Repeated: true, Rises: []gateslot.CostRise{
++				{Measure: "git calls", Baseline: 30, Measured: 40, Allowed: 36}, septimCPU,
++			}}},
++			wantExit: 1, wantBudgetOnly: true,
++		},
++		{
++			name:  "a CPU rise on a WSL farm passes with a notice once the re-run clears the git calls beside it",
++			first: costed(pkgA, 40, 20), firstHost: "septim", firstCPUs: inWSL, seeds: septimA(inWSL),
++			rerun: rerunOnSeptim(inWSL, costed(pkgA, 30, 20)), wantRerunTargets: []string{"./a"},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(40, 20)}},
++			wantCostNotices:  []gateslot.CostOverrun{{Package: pkgA, Host: "septim", Rises: []gateslot.CostRise{septimCPU}}},
++		},
++		{
++			name:  "a CPU rise alone fails on a farm that had the CPUs of its baseline and sees every limit",
++			first: costed(pkgA, 30, 20), firstHost: "septim", firstCPUs: native, seeds: septimA(native),
++			rerun: rerunOnSeptim(native, costed(pkgA, 30, 20)), wantRerunTargets: []string{"./a"},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 20)}},
++			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "septim", Repeated: true, Rises: []gateslot.CostRise{septimCPU}}},
++			wantExit:         1, wantBudgetOnly: true,
++		},
++		{
++			name:  "a finalize run on a farm held to fewer CPUs has no CPU time judged and lowers the counts alone",
++			gate:  gateslot.FinalizeGateKey,
++			first: costed(pkgA, 20, 20), firstHost: "septim", firstCPUs: held, seeds: septimA(inWSL),
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(20, 20)}},
++			wantBaselineA: &gateslot.TierBaseline{
++				Counts: testcost.Counts{Processes: 40, GitCalls: 20}, CPUSeconds: map[string]float64{"septim": 6}, CPUCounts: map[string]int{"septim": 32},
++			},
++		},
+ 		{
+ 			name: "a finalize run with a test skipped for a missing program moves no baseline of its package",
+ 			gate: gateslot.FinalizeGateKey, first: costed(pkgA, 20, 3), seeds: seedsA, toolSkips: []toolSkip{{pkg: pkgA, test: "TestGit"}},
+@@ -449,7 +515,7 @@ func TestBudgetJudgment(t *testing.T) {
+ 			for _, seed := range tt.seeds {
+ 				path := gateslot.BaselinesPath(gateDir)
+ 				costs := map[string]testcost.Cost{seed.pkg: costOf(seed.gitCalls, seed.cpu)}
+-				if err := gateslot.KeepMeasurement(path, "seed", []gateslot.Measurement{{Tier: seed.tier, Host: seed.host, Costs: costs}}, now); err != nil {
++				if err := gateslot.KeepMeasurement(path, "seed", []gateslot.Measurement{{Tier: seed.tier, Host: seed.host, CPUs: seed.cpus, Costs: costs}}, now); err != nil {
+ 					t.Fatal(err)
+ 				}
+ 				if err := gateslot.SettleMeasurement(path, "seed", seed.commit, nil, now.Add(seed.later)); err != nil {
+@@ -475,7 +541,10 @@ func TestBudgetJudgment(t *testing.T) {
+ 				return tt.rerun(t)
+ 			}
+ 
+-			first := tierResult{record: gateslot.RunRecord{ExitCode: tt.firstExit, Host: tt.firstHost}, packageTimes: measuredTimes(t, tt.first...), toolSkips: tt.toolSkips}
++			first := tierResult{
++				record:       gateslot.RunRecord{ExitCode: tt.firstExit, Host: tt.firstHost, FarmCPUs: tt.firstCPUs},
++				packageTimes: measuredTimes(t, tt.first...), toolSkips: tt.toolSkips,
++			}
+ 			got := e.checkBudget(run, first, rerunner)
+ 			// What the passing call keeps becomes the baseline once its work lands.
+ 			e.keepMeasurements(got.record.ExitCode)
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index 50552ba23..53d783d0f 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -84,13 +84,19 @@
+ // The CPU time is judged only against the baseline of the machine the run ran on.
+ // It is past it when it exceeds the baseline times `gate.package_cpu_factor` plus a second.
+ // That second is slack for the noise of CPU time sampled on a shared host.
++// Tests held to fewer CPUs than their kernel counts cost far more CPU time, so a farm's CPUs decide how it is judged.
++// A run on a farm held to fewer CPUs, or with another number of them than its baseline's, has no CPU time judged.
++// A farm cannot tell when it or its baseline names no CPUs.
++// Nor can one in WSL, whose Windows host may hold it unseen.
++// There a CPU rise counts only beside a rise of the processes, git calls or tmux servers.
++// Alone it passes with a notice line, and asks for no re-run.
+ // A package with no baseline, or one a stated rise keeps open, is judged by its time budget alone.
+ // A touched package past its baseline runs once more, with the touched set the time budget reads.
+ // That run also holds the packages over their time budget.
+ // It is a cost finding for the measures past their allowance in its run.
+ // A measure the re-run could measure again stays only when it is past its allowance there too.
+-// A re-run on another machine leaves the CPU time standing when that machine holds no CPU baseline of the package;
+-// when it holds one, the re-run is judged against it.
++// A re-run that cannot judge the CPU time leaves it standing, as one on a machine with no CPU baseline of the package.
++// On another machine that holds one, the re-run is judged against it.
+ // A CPU time still past its allowance in a re-run on the same machine is unconfirmed, as a time over budget is.
+ // That holds when other work kept half that machine's CPU time busy around the re-run.
+ // It passes with a notice line, and the run's pass is not carried.
+@@ -110,6 +116,7 @@
+ // A passing `finalize` call keeps what its runs measured as its task's pending measurement;
+ // the task's landing folds it into the baselines, so a baseline follows its package down.
+ // Only a run of a whole package is kept.
++// A run on a farm held to fewer CPUs than it has sets no CPU baseline.
+ // A package with a test skipped for what the host lacks is left out.
+ // A package whose tests always skip so on a host gets no baseline from it,
+ // and a raise of it drops a baseline that no landing on that host sets again.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index cdd881091..64527ea66 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -895,6 +895,7 @@
+ // Each key is absent when no commit is known.
+ // Its `counts_source` names each judged count's last setting or lowering measurement by machine, commit and time.
+ // `cpu_source` names the same of each machine's CPU time.
++// `cpu_counts` names how many CPUs a farm had at that measurement, absent for a machine that named none.
+ // `landed` keeps per machine the newest landing's whole measurement of the package.
+ // Inside a hub, `fixers` tallies the gate fixers of each reported slug from the hub's records repository.
+ // It reads each archive tag and records branch of the slug, and counts a fixer kept at several of them once.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 97679e9b7..7428891f2 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -394,12 +394,17 @@ func wholeSeconds(d time.Duration) int {
+ // goMaxProcsEnv is the variable that bounds how many threads a Go program runs Go code on at once.
+ const goMaxProcsEnv = "GOMAXPROCS"
+ 
++// farmThreads returns how many CPUs a run under the lease of answer may use, or else threads, the farm's thread count.
++func farmThreads(answer farmwire.LeaseAnswer, threads int) int {
++	return cmp.Or(answer.CPUs.Allowed, threads)
++}
++
+ // farmTierRun returns run with the tier settings a farm runs it under, so the farm's size, not this machine's, bounds it.
+ // machine names the farm machine the run goes to, and threads is that machine's thread count.
+ // The farm's count is the fixed throttle count while throttled says the farm machine is throttled.
+ // Otherwise it is the tier's entry for machine in farm, or else threads.
+ // The count becomes the tier's parallel, which its {parallel} renders.
+-// It also replaces a GOMAXPROCS the tier's env sets; a tier that sets none keeps Go's default, the farm's thread count.
++// It also replaces a GOMAXPROCS the tier's env sets; a tier that sets none keeps Go's default on the farm.
+ // A run with neither count keeps this machine's settings; run itself is left unchanged.
+ func farmTierRun(run tierRun, farm gateslot.FarmConfig, machine string, threads int, throttled bool) tierRun {
+ 	count, named := farm.TierParallel[machine][tierName(run.number)]
+@@ -763,7 +768,7 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	if finished {
+ 		copyBackWritten(&farm, request.stderr, request.root, tierName(run.number), answer.Machine, written, result)
+ 	}
+-	farm.record.Host = answer.Machine
++	farm.record.Host, farm.record.FarmCPUs = answer.Machine, result.CPUs
+ 	farm.record.TransferSec = transfer.Seconds()
+ 	farm.farmExtraToolchains = result.ExtraToolchains
+ 	if dependenciesSent {
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index e7d7be60a..f104a4f18 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -209,6 +209,9 @@ func runAttemptRows(t *testing.T, rig *farmRig) {
+ 				if record.Outcome != "passed" || record.ExitCode != 0 || record.Discovered != 3 || record.Passed != 2 || record.Skipped != 1 {
+ 					t.Errorf("record = %+v; want a pass of 3 tests, 2 passed and 1 skipped, as the recording counts locally", record)
+ 				}
++				if cpus := record.FarmCPUs; cpus.Allowed < 1 || cpus.Online < cpus.Allowed {
++					t.Errorf("FarmCPUs = %+v; want the CPUs the farm's server read, at most those online", cpus)
++				}
+ 			},
+ 		},
+ 		{
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 0fe9989b7..35e617768 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -513,17 +513,20 @@ func TestFarmTierRun(t *testing.T) {
+ 		tierEnv      map[string]string
+ 		tierParallel map[string]map[string]int
+ 		threads      int
++		// leased is how many CPUs the lease says its runs may use, 0 for a farm that names none.
++		leased       int
+ 		throttled    bool
+ 		wantParallel int
+ 		wantEnv      []string
+ 	}{
+-		{"TheFarmsThreadsSetParallelAndGOMAXPROCS", pinned, nil, 16, false, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
+-		{"AnEntryForTheTierOnThisFarmBeatsTheThreads", pinned, map[string]map[string]int{"septim": {"tier1": 6}}, 16, false, 6, []string{"GOFLAGS=-p=6", "GOMAXPROCS=6"}},
+-		{"AnEntryForAnotherTierLeavesTheThreads", pinned, map[string]map[string]int{"septim": {"tier2": 6}}, 16, false, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
+-		{"AnEntryForAnotherFarmLeavesTheThreads", pinned, map[string]map[string]int{"octavia": {"tier1": 6}}, 16, false, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
+-		{"AFarmThatNamesNoThreadsKeepsThisMachinesSettings", pinned, nil, 0, false, 4, []string{"GOFLAGS=-p=4", "GOMAXPROCS=4"}},
+-		{"ATierThatSetsNoGOMAXPROCSIsGivenNone", map[string]string{"GOFLAGS": "-p={parallel}"}, nil, 16, false, 16, []string{"GOFLAGS=-p=16"}},
+-		{"AThrottleBeatsTheTiersEntry", pinned, map[string]map[string]int{"septim": {"tier1": 6}}, 16, true, 2, []string{"GOFLAGS=-p=2", "GOMAXPROCS=2"}},
++		{"TheFarmsThreadsSetParallelAndGOMAXPROCS", pinned, nil, 16, 0, false, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
++		{"TheCPUsOfTheLeaseBeatTheThreadsTheFarmConnectedWith", pinned, nil, 32, 16, false, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
++		{"AnEntryForTheTierOnThisFarmBeatsTheThreads", pinned, map[string]map[string]int{"septim": {"tier1": 6}}, 32, 16, false, 6, []string{"GOFLAGS=-p=6", "GOMAXPROCS=6"}},
++		{"AnEntryForAnotherTierLeavesTheThreads", pinned, map[string]map[string]int{"septim": {"tier2": 6}}, 16, 0, false, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
++		{"AnEntryForAnotherFarmLeavesTheThreads", pinned, map[string]map[string]int{"octavia": {"tier1": 6}}, 16, 0, false, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
++		{"AFarmThatNamesNoThreadsKeepsThisMachinesSettings", pinned, nil, 0, 0, false, 4, []string{"GOFLAGS=-p=4", "GOMAXPROCS=4"}},
++		{"ATierThatSetsNoGOMAXPROCSIsGivenNone", map[string]string{"GOFLAGS": "-p={parallel}"}, nil, 16, 0, false, 16, []string{"GOFLAGS=-p=16"}},
++		{"AThrottleBeatsTheTiersEntry", pinned, map[string]map[string]int{"septim": {"tier1": 6}}, 16, 0, true, 2, []string{"GOFLAGS=-p=2", "GOMAXPROCS=2"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -531,7 +534,8 @@ func TestFarmTierRun(t *testing.T) {
+ 			run := tierRun{number: 1, tier: gateslot.Tier{Parallel: 4, Env: tt.tierEnv}}
+ 			before := renderTierEnv(run.tier)
+ 
+-			got := farmTierRun(run, gateslot.FarmConfig{TierParallel: tt.tierParallel}, "septim", tt.threads, tt.throttled)
++			threads := farmThreads(farmwire.LeaseAnswer{CPUs: farmwire.CPUs{Allowed: tt.leased, Online: tt.threads}}, tt.threads)
++			got := farmTierRun(run, gateslot.FarmConfig{TierParallel: tt.tierParallel}, "septim", threads, tt.throttled)
+ 
+ 			if env := renderTierEnv(got.tier); got.tier.Parallel != tt.wantParallel || !slices.Equal(env, tt.wantEnv) {
+ 				t.Errorf("farmTierRun() = parallel %d, env %q; want parallel %d, env %q", got.tier.Parallel, env, tt.wantParallel, tt.wantEnv)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 17cab4402..c9f73bc4f 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -72,6 +72,7 @@
+ // A language this machine cannot read or send goes without, with a warning.
+ // While the farm machine is throttled, the tier runs with the throttle's parallel.
+ // Otherwise it runs with its `gate.farm.tier_parallel` entry for the farm machine, or else the farm's own thread count.
++// That count is the CPUs the farm's runs may use as the lease is granted.
+ // The farm run gets the environment the call builds for its tier.
+ //
+ // `--host` or the hub's `beam.gate_host` setting chooses the placement: `auto`, `local`, `farm` or `farm-first`.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 357c98654..39d79a526 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -311,6 +311,7 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // runFarm runs run on the farm under lease, which it releases, and returns how the run ended.
+ // wait is when the wait for the lease started.
+ // machine names the farm machine, and threads is its thread count, 0 when unknown.
++// The CPUs the lease names stand in place of threads.
+ // throttled says the farm machine was throttled as the lease was granted.
+ // The farm runs the tier with the farm's parallel, or the throttle's, and a rerun here with this machine's.
+ // A runEnd with fallback set says nothing ran, and the lease is already released.
+@@ -335,6 +336,7 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // A row this machine keeps off and a call pinned to the farm have no such re-run.
+ // Their budget is left unconfirmed instead.
+ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int, throttled bool, after *farmRerun) runEnd {
++	threads = farmThreads(lease.Answer(), threads)
+ 	beside := e.besideFarm(run, lease.Answer().Machine)
+ 	// The lease's release is deferred after this, so it never waits for the local run's end.
+ 	defer beside.stop()
+diff --git a/internal/gatecli/ratchet.go b/internal/gatecli/ratchet.go
+index a6df77a52..a57098fe4 100644
+--- a/internal/gatecli/ratchet.go
++++ b/internal/gatecli/ratchet.go
+@@ -16,11 +16,55 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
++	"github.com/Knatte18/lymnet/farmwire"
+ )
+ 
++// costHost is the machine a run measured its costs on.
++type costHost struct {
++	name string
++	// farm is set for a farm, and cpus are the CPUs it named for the run.
++	farm bool
++	cpus farmwire.CPUs
++}
++
++// cpuBasis says what a CPU time measured on a machine can be judged on.
++type cpuBasis int
++
++const (
++	// cpuUnjudged is a CPU time with no baseline to compare with.
++	cpuUnjudged cpuBasis = iota
++	// cpuBesideCount is one whose rise counts only beside a count's.
++	// The machine may have had another number of CPUs than at its baseline.
++	cpuBesideCount
++	// cpuAlone is one judged against its baseline by itself.
++	cpuAlone
++)
++
++// cpuBasis returns what a CPU time measured on h can be judged on against baseline.
++func (h costHost) cpuBasis(baseline gateslot.TierBaseline) cpuBasis {
++	if _, found := baseline.CPUSeconds[h.name]; !found || h.cpus.Held() {
++		return cpuUnjudged
++	}
++	if !h.farm {
++		return cpuAlone
++	}
++	before, now := baseline.CPUCounts[h.name], h.cpus.Allowed
++	switch {
++	case before == 0 || now == 0:
++		return cpuBesideCount
++	case before != now:
++		return cpuUnjudged
++	case h.cpus.InWSL:
++		return cpuBesideCount
++	}
++	return cpuAlone
++}
++
+ // costCount is one count of a package's cost that the ratchet judges.
+ type costCount struct {
+ 	name string
++	// timed says the count grows with the time the tests take, so a machine short of CPUs raises it as it does CPU time.
++	timed bool
+ 	// floor returns the least rise over base that counts, whatever the margin allows,
+ 	// so a count's noise never fails a call.
+ 	floor func(base float64) float64
+@@ -43,10 +87,17 @@ var costCounts = []costCount{
+ 		source: func(s gateslot.CountsSource) *gateslot.FigureSource { return s.GitCalls }},
+ 	{name: "tmux servers", floor: fixedFloor(1), of: func(c testcost.Counts) float64 { return float64(c.TmuxServers) },
+ 		source: func(s gateslot.CountsSource) *gateslot.FigureSource { return s.TmuxServers }},
+-	{name: "sleep seconds", floor: gateslot.SleepSlack, of: func(c testcost.Counts) float64 { return c.SleepSeconds },
++	{name: "sleep seconds", timed: true, floor: gateslot.SleepSlack, of: func(c testcost.Counts) float64 { return c.SleepSeconds },
+ 		source: func(s gateslot.CountsSource) *gateslot.FigureSource { return s.SleepSeconds }},
+ }
+ 
++// countRose reports whether rises hold one of a count that does not grow with the time the tests take.
++func countRose(rises []gateslot.CostRise) bool {
++	return slices.ContainsFunc(rises, func(rise gateslot.CostRise) bool {
++		return slices.ContainsFunc(costCounts, func(count costCount) bool { return !count.timed && count.name == rise.Measure })
++	})
++}
++
+ // ratchetPolicy is a call's cost ratchet.
+ // Its zero value judges nothing.
+ type ratchetPolicy struct {
+@@ -119,9 +170,9 @@ func (p ratchetPolicy) baselineOf(baselines gateslot.PackageBaselines, pkg strin
+ // A count is past its baseline when it exceeds the baseline by more than both the margin's share and its floor.
+ // The CPU time is judged only against the baseline of the same host, and only while cpuFactor is set;
+ // it is past it when it exceeds the baseline times the factor plus a fixed slack of CPU seconds.
+-// The list comes sorted by package.
+-func (p ratchetPolicy) overruns(baselines gateslot.PackageBaselines, tier int, host string, times map[string]packageTime) []gateslot.CostOverrun {
+-	var overruns []gateslot.CostOverrun
++// Where it counts only beside a count's rise and no count rose, it is no overrun and is returned in lone instead.
++// Both lists come sorted by package.
++func (p ratchetPolicy) overruns(baselines gateslot.PackageBaselines, tier int, host costHost, times map[string]packageTime) (overruns, lone []gateslot.CostOverrun) {
+ 	for _, pkg := range slices.Sorted(maps.Keys(times)) {
+ 		measured := times[pkg]
+ 		if !measured.measured || measured.failed || !measured.costed {
+@@ -138,23 +189,30 @@ func (p ratchetPolicy) overruns(baselines gateslot.PackageBaselines, tier int, h
+ 				rises = append(rises, gateslot.CostRise{Measure: count.name, Baseline: base, Measured: got, Allowed: allowed})
+ 			}
+ 		}
+-		if base, found := baseline.CPUSeconds[host]; found && p.cpuFactor > 0 {
+-			got := measured.cost.CPUSeconds()
++		if basis := host.cpuBasis(baseline); basis != cpuUnjudged && p.cpuFactor > 0 {
++			base, got := baseline.CPUSeconds[host.name], measured.cost.CPUSeconds()
+ 			if allowed := base*p.cpuFactor + gateslot.CPUSlackSeconds; got > allowed {
+-				rises = append(rises, gateslot.CostRise{Measure: gateslot.CPUMeasure, Baseline: base, Measured: got, Allowed: allowed})
++				rise := gateslot.CostRise{Measure: gateslot.CPUMeasure, Baseline: base, Measured: got, Allowed: allowed}
++				if basis == cpuAlone || countRose(rises) {
++					rises = append(rises, rise)
++				} else {
++					lone = append(lone, gateslot.CostOverrun{Package: pkg, Host: host.name, Rises: []gateslot.CostRise{rise}})
++				}
+ 			}
+ 		}
+ 		if len(rises) > 0 {
+-			overruns = append(overruns, gateslot.CostOverrun{Package: pkg, Host: host, Rises: rises})
++			overruns = append(overruns, gateslot.CostOverrun{Package: pkg, Host: host.name, Rises: rises})
+ 		}
+ 	}
+-	return overruns
++	return overruns, lone
+ }
+ 
+ // costJudgment is what the ratchet read of one tier run before any re-run of it.
+ type costJudgment struct {
+-	host     string
++	host     costHost
+ 	overruns []gateslot.CostOverrun
++	// loneCPU are the CPU rises beside no count's rise, on a farm that cannot tell whether it had its baseline's CPUs.
++	loneCPU []gateslot.CostOverrun
+ 	// touched holds the packages of overruns that the change under test touches.
+ 	touched map[string]bool
+ }
+@@ -165,41 +223,43 @@ func (e *execution) judgeCosts(run tierRun, result tierResult) costJudgment {
+ 	if !e.ratchet.on || run.guardStep {
+ 		return costJudgment{}
+ 	}
+-	judged := costJudgment{host: e.hostOf(result.record)}
+-	judged.overruns = e.ratchet.overruns(e.costBaselines(), run.number, judged.host, result.packageTimes)
++	judged := costJudgment{host: costHost{name: e.hostOf(result.record), farm: result.record.Host != "", cpus: result.record.FarmCPUs}}
++	judged.overruns, judged.loneCPU = e.ratchet.overruns(e.costBaselines(), run.number, judged.host, result.packageTimes)
+ 	judged.touched = e.touchedPackages(run, overrunPackages(judged.overruns))
+ 	return judged
+ }
+ 
+-// confirmed returns overrun cut to the measures that are past their allowance in rerun too.
++// confirmed returns overrun, measured on host, cut to the measures that are past their allowance in rerun too.
+ // Each keeps the lower of the two measured values.
+ // A re-run that judged no cost of the package leaves overrun as it is.
+-// A re-run on another machine leaves the CPU time standing unless that machine holds a CPU baseline of the package.
++// A re-run whose machine cannot judge the CPU time, such as one with no CPU baseline of the package, leaves it standing.
+ // A CPU time compares only against the baseline of its own machine.
+ // A CPU time past its allowance in a re-run on the same machine is unconfirmed on a loaded machine.
+ // The machine is loaded when other work kept at least half its CPU time busy around the re-run.
+ // Such a CPU time is cut from overrun and returned apart as loaded.
++// One that counts on host only beside a count's rise is returned apart as lone once no such rise is left.
+ // The returned overrun is marked repeated when the re-run measured each of its rises again.
+-func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *measurement) (gateslot.CostOverrun, []gateslot.CostRise) {
++func (e *execution) confirmed(run tierRun, host costHost, overrun gateslot.CostOverrun, rerun *measurement) (finding gateslot.CostOverrun, loaded, lone []gateslot.CostRise) {
+ 	if rerun == nil || rerun.void != "" {
+-		return overrun, nil
++		return overrun, nil, nil
+ 	}
+ 	again := rerun.times[overrun.Package]
+ 	if !again.measured || again.failed || !again.costed {
+-		return overrun, nil
++		return overrun, nil, nil
+ 	}
+ 	one := map[string]packageTime{overrun.Package: again}
+-	second := e.ratchet.overruns(e.costBaselines(), run.number, rerun.host, one)
++	rerunHost := costHost{name: rerun.host, farm: rerun.farm, cpus: rerun.farmCPUs}
++	second, secondLone := e.ratchet.overruns(e.costBaselines(), run.number, rerunHost, one)
+ 	var secondRises []gateslot.CostRise
+ 	if len(second) > 0 {
+ 		secondRises = second[0].Rises
+ 	}
+ 	baseline, _, _ := e.ratchet.baselineOf(e.costBaselines(), overrun.Package, run.number)
+-	_, onRerunHost := baseline.CPUSeconds[rerun.host]
+-	var rises, loaded []gateslot.CostRise
++	cpuStands := rerunHost.cpuBasis(baseline) == cpuUnjudged || len(secondLone) > 0
++	var rises []gateslot.CostRise
+ 	repeated := true
+ 	for _, rise := range overrun.Rises {
+-		if rise.Measure == gateslot.CPUMeasure && rerun.host != overrun.Host && !onRerunHost {
++		if rise.Measure == gateslot.CPUMeasure && cpuStands {
+ 			rises = append(rises, rise)
+ 			repeated = false
+ 			continue
+@@ -215,9 +275,21 @@ func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *
+ 		}
+ 		rises = append(rises, rise)
+ 	}
++	if host.cpuBasis(baseline) == cpuBesideCount && !countRose(rises) {
++		isCPU := func(rise gateslot.CostRise) bool { return rise.Measure == gateslot.CPUMeasure }
++		if at := slices.IndexFunc(rises, isCPU); at >= 0 {
++			lone = append(lone, rises[at])
++			rises = slices.Delete(rises, at, at+1)
++			// Only the CPU rise can have gone unmeasured, so every rise left was measured again.
++			repeated = true
++		}
++		// A loaded rise is a CPU rise, which is lone here too.
++		lone = append(lone, loaded...)
++		loaded = nil
++	}
+ 	overrun.Rises = rises
+ 	overrun.Repeated = repeated
+-	return overrun, loaded
++	return overrun, loaded, lone
+ }
+ 
+ // checkCosts returns result with each costed package's cost recorded in its record,
+@@ -229,6 +301,8 @@ func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *
+ // and it fails the run as a budget-only failure when nothing else failed it.
+ // An untouched one past its baseline passes with a notice line on stderr.
+ // So does a CPU time that rerun repeats on a loaded host, which the record keeps apart as unconfirmed.
++// One that counts only beside a count's rise, with no such rise left, is instead noticed as lone and not kept.
++// So does a CPU rise beside no count's on a farm that may have had other CPUs than its baseline's.
+ // A finalize call's run that then passes adds its packages' costs to the call's measurements.
+ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgment, rerun *measurement) tierResult {
+ 	if !e.ratchet.on || run.guardStep {
+@@ -247,15 +321,24 @@ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgme
+ 		result.record.PackageCosts = append(result.record.PackageCosts, gateslot.PackageCost{Package: pkg, Cost: costs[pkg]})
+ 	}
+ 	label := runLabel(run)
++	notice := func(overrun gateslot.CostOverrun, line string) {
++		result.record.CostNotices = append(result.record.CostNotices, overrun)
++		result.log = append(result.log, line+"\n"...)
++		printLine(e.request.stderr, line)
++	}
++	for _, overrun := range judged.loneCPU {
++		notice(overrun, loneCPUNoticeLine(label, overrun))
++	}
+ 	for _, overrun := range judged.overruns {
+ 		if !judged.touched[overrun.Package] {
+-			result.record.CostNotices = append(result.record.CostNotices, overrun)
+-			line := costNoticeLine(label, overrun)
+-			result.log = append(result.log, line+"\n"...)
+-			printLine(e.request.stderr, line)
++			notice(overrun, costNoticeLine(label, overrun))
+ 			continue
+ 		}
+-		finding, loaded := e.confirmed(run, overrun, rerun)
++		finding, loaded, lone := e.confirmed(run, judged.host, overrun, rerun)
++		if len(lone) > 0 {
++			alone := gateslot.CostOverrun{Package: overrun.Package, Host: overrun.Host, Rises: lone}
++			notice(alone, loneCPUNoticeLine(label, alone))
++		}
+ 		if len(loaded) > 0 {
+ 			unconfirmed := gateslot.CostOverrun{Package: overrun.Package, Host: overrun.Host, Rises: loaded}
+ 			result.record.CostUnconfirmed = append(result.record.CostUnconfirmed, unconfirmed)
+@@ -265,7 +348,7 @@ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgme
+ 			result.log = append(result.log, line+"\n"...)
+ 			printLine(e.request.stderr, line)
+ 		}
+-		if cleared := risesWithout(overrun.Rises, finding.Rises, loaded); len(cleared) > 0 {
++		if cleared := risesWithout(overrun.Rises, finding.Rises, loaded, lone); len(cleared) > 0 {
+ 			line := fmt.Sprintf("gate test: budget notice: %s %s rose past its cost baseline on %s: %s; its re-run came in within it, so it passes",
+ 				label, overrun.Package, overrun.Host, gateslot.RisesText(cleared))
+ 			result.log = append(result.log, line+"\n"...)
+@@ -281,6 +364,7 @@ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgme
+ 		result.log = append(result.log, line+"\n"...)
+ 		result.causes = append(result.causes, line)
+ 	}
++	slices.SortStableFunc(result.record.CostNotices, func(a, b gateslot.CostOverrun) int { return strings.Compare(a.Package, b.Package) })
+ 	if len(result.record.CostFindings) > 0 && result.record.ExitCode == 0 {
+ 		result.record.ExitCode, result.record.Outcome = 1, "failed"
+ 		result.budgetOnly = true
+@@ -295,7 +379,7 @@ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgme
+ // Only a run of the whole package counts, since a partial one costs less than the package does.
+ // So a package with a skip for what the host lacks is left out.
+ // A run that skipped watched tests beside the held ones adds nothing.
+-func (e *execution) addMeasurement(run tierRun, result tierResult, host string, costs map[string]testcost.Cost) {
++func (e *execution) addMeasurement(run tierRun, result tierResult, host costHost, costs map[string]testcost.Cost) {
+ 	if len(run.skip) > len(run.held) {
+ 		return
+ 	}
+@@ -304,7 +388,7 @@ func (e *execution) addMeasurement(run tierRun, result tierResult, host string,
+ 		delete(whole, skip.pkg)
+ 	}
+ 	if len(whole) > 0 {
+-		e.measured = append(e.measured, gateslot.Measurement{Tier: run.number, Host: host, Costs: whole})
++		e.measured = append(e.measured, gateslot.Measurement{Tier: run.number, Host: host.name, CPUs: host.cpus, Costs: whole})
+ 	}
+ }
+ 
+@@ -452,6 +536,14 @@ func overrunPackages(overruns []gateslot.CostOverrun) []string {
+ 	return packages
+ }
+ 
++// loneCPUNoticeLine renders the stderr line of overrun, a CPU rise beside no count's on a farm.
++// That farm cannot tell whether it had the CPUs of the baseline.
++func loneCPUNoticeLine(run string, overrun gateslot.CostOverrun) string {
++	return fmt.Sprintf("gate test: budget notice: %s %s rose past its cost baseline on %s: %s; "+
++		"no count of processes, git calls or tmux servers rose with it, and that farm cannot tell whether it had the CPUs it had at the baseline, so it passes",
++		run, overrun.Package, overrun.Host, gateslot.RisesText(overrun.Rises))
++}
++
+ // costNoticeLine renders the stderr line of overrun, a package past its cost baseline that the change does not touch.
+ func costNoticeLine(run string, overrun gateslot.CostOverrun) string {
+ 	return fmt.Sprintf("gate test: budget notice: %s %s rose past its cost baseline on %s: %s; the change touches no file of it, so it passes",
+diff --git a/internal/gateslot/baseline.go b/internal/gateslot/baseline.go
+index cc8a5ad8f..250963cfd 100644
+--- a/internal/gateslot/baseline.go
++++ b/internal/gateslot/baseline.go
+@@ -17,6 +17,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
++	"github.com/Knatte18/lymnet/farmwire"
+ )
+ 
+ // baselineFileName is the cost baseline record's file name in the hub's gate directory.
+@@ -51,6 +52,9 @@ type TierBaseline struct {
+ 	Counts testcost.Counts `json:"counts"`
+ 	// CPUSeconds maps a machine name to the least CPU time a measured run on that machine took.
+ 	CPUSeconds map[string]float64 `json:"cpu_seconds,omitempty"`
++	// CPUCounts maps a machine name to how many CPUs it had when its CPU time was measured.
++	// A machine that named none, as the gate's own does, has no entry.
++	CPUCounts map[string]int `json:"cpu_counts,omitempty"`
+ 	// Updated is when a measurement last set or lowered the baseline.
+ 	Updated time.Time `json:"updated"`
+ 	// RaisedBy is the stated rise the baseline was set under, nil for one no rise set.
+@@ -66,7 +70,7 @@ type TierBaseline struct {
+ 	// CPUSource maps a machine name to the measurement that last set or lowered its CPU time.
+ 	CPUSource map[string]FigureSource `json:"cpu_source,omitempty"`
+ 	// Landed maps a machine name to the newest landing's measurement of the package there.
+-	// It holds one that lowered no figure too.
++	// It holds one that lowered no figure too, and none of a farm held to fewer CPUs than it has.
+ 	Landed map[string]LandedCost `json:"landed,omitempty"`
+ }
+ 
+@@ -126,8 +130,10 @@ type BaselineRaise struct {
+ 
+ // Measurement is what one passing tier run measured per package on one machine.
+ type Measurement struct {
+-	Tier  int                      `json:"tier"`
+-	Host  string                   `json:"host"`
++	Tier int    `json:"tier"`
++	Host string `json:"host"`
++	// CPUs are the CPUs a farm named for the run; the zero CPUs is a run on the gate's own machine or a farm that names none.
++	CPUs  farmwire.CPUs            `json:"cpus,omitzero"`
+ 	Costs map[string]testcost.Cost `json:"costs"`
+ }
+ 
+@@ -202,6 +208,8 @@ func KeepMeasurement(path, slug string, measured []Measurement, now time.Time) e
+ // A package with no baseline in a tier takes the measured cost as its baseline there.
+ // One with a baseline keeps the lower of the two values of each count and the lower CPU time on the host,
+ // so a baseline follows its package down and never rises by itself.
++// A measurement on a farm held to fewer CPUs than it has sets and lowers counts alone, since it costs more CPU time.
++// A CPU time measured with another number of CPUs than the baseline's replaces it, higher or lower.
+ // A lowered judged count or CPU time names commit as what lowered it.
+ // A figure set where there was none names no such commit, since it replaced no costlier one and may follow a rise.
+ // Every figure set or lowered names its measurement as its source.
+@@ -278,28 +286,11 @@ func foldPackage(b *PackageBaselines, pkg string, pending PendingMeasurement, sl
+ 			every := CountsSource{Processes: &source, GitCalls: &source, TmuxServers: &source, SleepSeconds: &source}
+ 			current = TierBaseline{Counts: cost.Counts, RaisedBy: ended, CountsSource: every}
+ 		}
+-		if current.Landed == nil {
+-			current.Landed = map[string]LandedCost{}
+-		}
+-		whole := cost
+-		whole.Counts = judgedCounts(cost.Counts)
+-		current.Landed[measurement.Host] = LandedCost{FigureSource: source, LandedAt: now, Cost: whole}
+-		if held, ok := current.CPUSeconds[measurement.Host]; !ok || cost.CPUSeconds() < held {
+-			if current.CPUSeconds == nil {
+-				current.CPUSeconds = map[string]float64{}
+-			}
+-			current.CPUSeconds[measurement.Host] = cost.CPUSeconds()
+-			if current.CPUSource == nil {
+-				current.CPUSource = map[string]FigureSource{}
+-			}
+-			current.CPUSource[measurement.Host] = source
+-			delete(current.CPULoweredBy, measurement.Host)
+-			if ok && commit != "" {
+-				if current.CPULoweredBy == nil {
+-					current.CPULoweredBy = map[string]string{}
+-				}
+-				current.CPULoweredBy[measurement.Host] = commit
+-			}
++		if !measurement.CPUs.Held() {
++			whole := cost
++			whole.Counts = judgedCounts(cost.Counts)
++			current.Landed = withEntry(current.Landed, measurement.Host, LandedCost{FigureSource: source, LandedAt: now, Cost: whole})
++			current.foldCPU(cost.CPUSeconds(), measurement.CPUs.Allowed, source)
+ 		}
+ 		current.Updated = now
+ 		if entry.Tiers == nil {
+@@ -313,6 +304,39 @@ func foldPackage(b *PackageBaselines, pkg string, pending PendingMeasurement, sl
+ 	b.Packages[pkg] = entry
+ }
+ 
++// foldCPU folds seconds, the CPU time source measured on its machine with count CPUs, into b's CPU time there.
++// A count of 0 is unknown.
++// b takes seconds when it has no CPU time there, a higher one, or one measured with another known count.
++// A CPU time it keeps also keeps its own count, or none.
++func (b *TierBaseline) foldCPU(seconds float64, count int, source FigureSource) {
++	host := source.Host
++	least, found := b.CPUSeconds[host]
++	counted := b.CPUCounts[host]
++	recounted := count > 0 && counted > 0 && count != counted
++	lowered := found && !recounted && seconds < least
++	if !found || recounted || lowered {
++		b.CPUSeconds = withEntry(b.CPUSeconds, host, seconds)
++		b.CPUSource = withEntry(b.CPUSource, host, source)
++		delete(b.CPULoweredBy, host)
++		if lowered && source.Commit != "" {
++			b.CPULoweredBy = withEntry(b.CPULoweredBy, host, source.Commit)
++		}
++		delete(b.CPUCounts, host)
++		if count > 0 {
++			b.CPUCounts = withEntry(b.CPUCounts, host, count)
++		}
++	}
++}
++
++// withEntry returns entries with value at host; a nil entries gives a new map.
++func withEntry[V any](entries map[string]V, host string, value V) map[string]V {
++	if entries == nil {
++		entries = map[string]V{}
++	}
++	entries[host] = value
++	return entries
++}
++
+ // dropStalePending drops b's pending measurements older than BaselineRaiseHold.
+ func dropStalePending(b PackageBaselines, now time.Time) {
+ 	maps.DeleteFunc(b.Pending, func(_ string, pending PendingMeasurement) bool {
+diff --git a/internal/gateslot/baseline_test.go b/internal/gateslot/baseline_test.go
+index 61f7cf8ff..e5fef1448 100644
+--- a/internal/gateslot/baseline_test.go
++++ b/internal/gateslot/baseline_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/lymnet/farmwire"
+ )
+ 
+ func TestPackageBaselines(t *testing.T) {
+@@ -33,6 +34,11 @@ func TestPackageBaselines(t *testing.T) {
+ 		b.RaisedBy = &gateslot.BaselineRaise{Slug: slug, Reason: "a new broad test", At: raisedAt}
+ 		return b
+ 	}
++	// onSeptim returns b with septim's CPU time as measured with count CPUs.
++	onSeptim := func(count int, b gateslot.TierBaseline) gateslot.TierBaseline {
++		b.CPUCounts = map[string]int{"septim": count}
++		return b
++	}
+ 	path := gateslot.BaselinesPath(t.TempDir())
+ 	lapsed := at.Add(10*time.Hour + gateslot.BaselineRaiseHold)
+ 
+@@ -46,7 +52,9 @@ func TestPackageBaselines(t *testing.T) {
+ 		host   string
+ 		slug   string
+ 		cost   testcost.Cost
+-		now    time.Time
++		// cpus are the CPUs the farm host named for the measuring run.
++		cpus farmwire.CPUs
++		now  time.Time
+ 		// want is pkg's baseline in tier 1 after the step, and wantFound whether it has one.
+ 		want      gateslot.TierBaseline
+ 		wantFound bool
+@@ -94,6 +102,31 @@ func TestPackageBaselines(t *testing.T) {
+ 			cost: cost(72, 72, 16), now: lapsed,
+ 			want: baseline(72, 72, map[string]float64{"neve": 16}, lapsed), wantFound: true,
+ 		},
++		{
++			name: "a farm held to fewer CPUs lowers a count and sets no CPU time", keep: true, settle: true, host: "septim", slug: "s9",
++			cost: cost(70, 72, 40), cpus: farmwire.CPUs{Allowed: 16, Online: 32}, now: lapsed,
++			want: baseline(70, 72, map[string]float64{"neve": 16}, lapsed), wantFound: true,
++		},
++		{
++			name: "the farm with every CPU sets its CPU time and their number", keep: true, settle: true, host: "septim", slug: "s9",
++			cost: cost(70, 72, 9), cpus: farmwire.CPUs{Allowed: 32, Online: 32}, now: lapsed,
++			want: onSeptim(32, baseline(70, 72, map[string]float64{"neve": 16, "septim": 9}, lapsed)), wantFound: true,
++		},
++		{
++			name: "the farm with fewer CPUs for good sets its CPU time afresh", keep: true, settle: true, host: "septim", slug: "s9",
++			cost: cost(70, 72, 12), cpus: farmwire.CPUs{Allowed: 24, Online: 24}, now: lapsed,
++			want: onSeptim(24, baseline(70, 72, map[string]float64{"neve": 16, "septim": 12}, lapsed)), wantFound: true,
++		},
++		{
++			name: "a lower CPU time of unknown CPUs keeps no number of them", keep: true, settle: true, host: "septim", slug: "s9",
++			cost: cost(70, 72, 10), now: lapsed,
++			want: baseline(70, 72, map[string]float64{"neve": 16, "septim": 10}, lapsed), wantFound: true,
++		},
++		{
++			name: "a costlier measurement gives a kept CPU time no number of CPUs", keep: true, settle: true, host: "septim", slug: "s9",
++			cost: cost(70, 72, 20), cpus: farmwire.CPUs{Allowed: 24, Online: 24}, now: lapsed,
++			want: baseline(70, 72, map[string]float64{"neve": 16, "septim": 10}, lapsed), wantFound: true,
++		},
+ 	}
+ 	for _, step := range steps {
+ 		if step.raise {
+@@ -102,7 +135,7 @@ func TestPackageBaselines(t *testing.T) {
+ 			}
+ 		}
+ 		if step.keep {
+-			measured := []gateslot.Measurement{{Tier: 1, Host: step.host, Costs: map[string]testcost.Cost{pkg: step.cost}}}
++			measured := []gateslot.Measurement{{Tier: 1, Host: step.host, CPUs: step.cpus, Costs: map[string]testcost.Cost{pkg: step.cost}}}
+ 			if err := gateslot.KeepMeasurement(path, step.slug, measured, step.now); err != nil {
+ 				t.Fatalf("%s: KeepMeasurement() = %v; want nil", step.name, err)
+ 			}
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 19c20694a..d21fc9c6b 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -134,7 +134,7 @@ type FarmConfig struct {
+ 	// The farm gets this machine's toolchain of each, and a run gets the dependencies the worktree names in each.
+ 	Toolchains []string `yaml:"toolchains"`
+ 	// TierParallel holds each farm's parallel for each tier it names: farm machine name to tier name to count.
+-	// A tier with no entry for the farm a run goes to runs there with that farm machine's thread count.
++	// A tier with no entry for the farm a run goes to runs there with the number of CPUs that farm names with the lease.
+ 	TierParallel map[string]map[string]int `yaml:"tier_parallel"`
+ }
+ 
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 9f7d75e72..c7ed3563f 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -146,7 +146,8 @@
+ // So one farm never takes another farm's counts.
+ // A layer's entry for a farm replaces that farm's whole tier mapping from the layer below,
+ // so a machine file sets every tier count it wants for that farm.
+-// It is empty in the template, and a tier with no entry for its farm runs there with the farm machine's thread count.
++// It is empty in the template.
++// A tier with no entry for its farm runs there with the number of CPUs the farm names with the lease.
+ // `gate.farm.slots` is retired: a farm's pool is set on its own machine, and every peer's runs share it.
+ // The spec's move table drops the key from the hub, worktree and local files on every reconcile.
+ // No reconcile touches a machine file, so one that still holds it loads.
+@@ -252,6 +253,9 @@
+ // KeepMeasurement keeps what a task's passing gate measured, which changes no baseline.
+ // SettleMeasurement folds it in once the task's work has landed.
+ // A baseline so follows its package down and never rises by itself.
++// `cpu_counts` names how many CPUs a farm had when its CPU time was measured.
++// A farm held to fewer CPUs than it has gives its counts alone, since its runs cost more CPU time than they need.
++// A CPU time of a farm that has another number of CPUs than before replaces the baseline's.
+ // Counts the fold lowers name the landing commit in `counts_lowered_by`,
+ // and each CPU time it lowers names it per machine in `cpu_lowered_by`,
+ // so a branch that lacks that landing, and may still run the tests it replaced, can be told.
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index fe5e6c21d..2215a91e7 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -17,6 +17,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/lymnet/farmwire"
+ )
+ 
+ const (
+@@ -101,6 +102,9 @@ type RunRecord struct {
+ 	GuardStep bool   `json:"guard_step"`
+ 	// Host is the machine name the tier ran on, empty for a record that names none.
+ 	Host string `json:"host,omitempty"`
++	// FarmCPUs are the CPUs the farm named for a farm attempt, by which its CPU time is judged.
++	// It is absent from any other record and from one of a farm that names none.
++	FarmCPUs farmwire.CPUs `json:"farm_cpus,omitzero"`
+ 	// TransferSec is the seconds a farm attempt spent sending the tree.
+ 	TransferSec float64 `json:"transfer_seconds,omitempty"`
+ 	// SentDependencies lists, as `<name>@<version>`, the dependencies a farm attempt sent since the farm's cache lacked them.
+@@ -182,7 +186,9 @@ type RunRecord struct {
+ 	CostFindings []CostOverrun `json:"cost_findings,omitempty"`
+ 	// TestCountFindings lists the packages the run fails for holding more tests than at the merge base, sorted by package.
+ 	TestCountFindings []TestCountRise `json:"test_count_findings,omitempty"`
+-	// CostNotices lists the packages past their cost baseline that the change under test does not touch, sorted by package.
++	// CostNotices lists the rises past a cost baseline that the run reports without failing on them, sorted by package.
++	// They are those of packages the change under test does not touch.
++	// Beside them stand the CPU rises with no count's rise on a farm that cannot tell whether it had its baseline's CPUs.
+ 	CostNotices []CostOverrun `json:"cost_notices,omitempty"`
+ 	// CostUnconfirmed lists, sorted by package, the CPU rises of touched packages that the re-run repeated on a loaded host.
+ 	// Each passes unconfirmed, as a time over its budget does on such a host.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 3f3263855..a168a591a 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -97,4 +97,4 @@ farm:
+   enabled: false  # the one switch for the hub's code leaving this machine: true lets the hub send tier runs to every farm that takes this machine's runs, and a machine that did not join with lym peer join --send sends none
+   packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which the farm machine's root step, the peer setup script lym peer start prints there, installs
+   toolchains: []  # the farm languages besides the hub's own, such as go, dotnet or python, whose toolchains a tier run needs on PATH on the farm, such as [dotnet] for a Go hub whose tests run dotnet; the farm gets this machine's version of each, after the hub's own on PATH, and a run is sent the dependencies the worktree's lock files name in each, but a python entry sends its CPython alone, with no wheels
+-  tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the farm machine's thread count; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
++  tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the number of CPUs the farm's runs may use as the lease is granted; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
+diff --git a/internal/peercli/cli.go b/internal/peercli/cli.go
+index 5d652f868..9e63b451d 100644
+--- a/internal/peercli/cli.go
++++ b/internal/peercli/cli.go
+@@ -314,7 +314,7 @@ running. Each flag sets one value and leaves the others. --program names a
+ program by its file name, or a folder for every program under it; the flags of
+ one call replace the list, and --program "" empties it, which turns gaming mode
+ off. --cpus are the CPUs, as Windows numbers them, the farm prefers while a listed program
+-runs, and "" means every CPU. --slots is the most run slots it offers meanwhile,
++runs, and "" means every CPU. Linux is held to as many. --slots is the most run slots it offers meanwhile,
+ and 0 changes nothing. Runs that hold a slot finish.
+ A --cpus list naming a CPU the machine lacks is not applied, and the farm's
+ script writes the cause to %ProgramData%\lymfarm\farm.log on Windows.
+diff --git a/lymnet/farmserve/connection.go b/lymnet/farmserve/connection.go
+index a4b2bec09..d92c35266 100644
+--- a/lymnet/farmserve/connection.go
++++ b/lymnet/farmserve/connection.go
+@@ -582,6 +582,7 @@ func (c *connection) queueLease(request farmwire.LeaseRequest, run *callerRun) {
+ // is released and answered with the refusal.
+ // A grant comes with a new run directory, the dependencies of the request that the peer's cache of its language lacks,
+ // and the trees the farm holds for the hub.
++// It also names the CPUs the farm's runs may use now.
+ func (c *connection) answerLease(run *callerRun, request farmwire.LeaseRequest, answer farmwire.LeaseAnswer) {
+ 	answer.Machine = c.served.opts.Machine
+ 	if answer.Granted {
+@@ -611,6 +612,7 @@ func (c *connection) answerLease(run *callerRun, request farmwire.LeaseRequest,
+ 			answer.Granted, answer.Slots, answer.Refusal = false, 0, err.Error()
+ 		} else {
+ 			answer.Trees = c.served.trees.joinLease()
++			answer.CPUs = c.served.opts.CPUs()
+ 		}
+ 		dir = created
+ 	}
+@@ -684,6 +686,7 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 		stores:       run.dir.peer.stores,
+ 		freeMB:       c.served.sched.freeMB,
+ 		after:        c.served.opts.After,
++		cpus:         c.served.opts.CPUs,
+ 		trees:        c.served.trees,
+ 		builds:       c.served.builds,
+ 		release:      func(emptied bool) { c.endRun(runID, run, emptied) },
+diff --git a/lymnet/farmserve/connection_test.go b/lymnet/farmserve/connection_test.go
+index 3f9209868..e62c35fec 100644
+--- a/lymnet/farmserve/connection_test.go
++++ b/lymnet/farmserve/connection_test.go
+@@ -63,6 +63,9 @@ func TestALeaseThatWaitedIsAnsweredByThePolicyAsItThenReads(t *testing.T) {
+ 			c.served.pairing = farmwire.Pairing{Hub: "hub", Peer: farmkit.Peer, Origin: farmkit.Origin}
+ 			policyFile := farmkit.PolicyFile(t, kitPolicy(4, farmkit.Origin))
+ 			c.served.opts.PolicyFile = policyFile
++			// The farm was held to half its CPUs while the lease waited.
++			held := farmwire.CPUs{Allowed: 16, Online: 32}
++			c.served.opts.CPUs = func() farmwire.CPUs { return held }
+ 			if tt.ownUser {
+ 				c.served.opts.OwnUser = &OwnUser{}
+ 				writeRecord(t, policyFile, farmkit.Peer, tt.farmAll)
+@@ -99,6 +102,9 @@ func TestALeaseThatWaitedIsAnsweredByThePolicyAsItThenReads(t *testing.T) {
+ 			if answer.Granted != (tt.wantRefusal == "") || answer.Slots != tt.wantSlots || !strings.Contains(answer.Refusal, tt.wantRefusal) {
+ 				t.Errorf("lease answer = %+v; want %d slots granted, or a refusal naming %q", answer, tt.wantSlots, tt.wantRefusal)
+ 			}
++			if answer.Granted && answer.CPUs != held {
++				t.Errorf("lease answer names the CPUs %+v; want those the farm has as it grants, %+v", answer.CPUs, held)
++			}
+ 			if tt.farmAll && strings.Contains(answer.Refusal, "--farm-for") {
+ 				t.Errorf("refusal = %q; want no step that would narrow a role for every sender", answer.Refusal)
+ 			}
+diff --git a/lymnet/farmserve/cpus_linux.go b/lymnet/farmserve/cpus_linux.go
+new file mode 100644
+index 000000000..5cb4579a7
+--- /dev/null
++++ b/lymnet/farmserve/cpus_linux.go
+@@ -0,0 +1,44 @@
++// cpus_linux.go reads which of the machine's CPUs the farm server, and so its runs, may use.
++
++package farmserve
++
++import (
++	"fmt"
++	"os"
++	"strings"
++
++	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/lymnet/farmwire"
++	"github.com/Knatte18/lymnet/netlog"
++	"github.com/Knatte18/lymnet/peerengine"
++	"github.com/Knatte18/lymnet/peerservice"
++)
++
++// currentCPUs returns the CPUs the server's processes may use now, and the zero CPUs when they do not read.
++func currentCPUs() farmwire.CPUs {
++	cpus, err := readCPUs(peerengine.OnlineCPUsFile)
++	if err != nil {
++		netlog.Warn("farmserve: the CPUs of the farm did not read, so its runs name none", "err", err)
++		return farmwire.CPUs{}
++	}
++	return cpus
++}
++
++// readCPUs returns the CPUs this process may use now, beside those the file at onlinePath lists as online.
++func readCPUs(onlinePath string) (farmwire.CPUs, error) {
++	// The runtime's own count stays as it was at the start, and a limit on the server's cgroup comes and goes.
++	var allowed unix.CPUSet
++	if err := unix.SchedGetaffinity(0, &allowed); err != nil {
++		return farmwire.CPUs{}, fmt.Errorf("farmserve: read the CPUs this process may use: %w", err)
++	}
++	listed, err := os.ReadFile(onlinePath)
++	if err != nil {
++		return farmwire.CPUs{}, fmt.Errorf("farmserve: read the online CPUs: %w", err)
++	}
++	online, err := peerengine.ParseCPUs(strings.TrimSpace(string(listed)))
++	if err != nil {
++		return farmwire.CPUs{}, fmt.Errorf("farmserve: read %s: %w", onlinePath, err)
++	}
++	return farmwire.CPUs{Allowed: allowed.Count(), Online: len(online), InWSL: peerservice.InWSL()}, nil
++}
+diff --git a/lymnet/farmserve/cpus_other.go b/lymnet/farmserve/cpus_other.go
+new file mode 100644
+index 000000000..8e50fed2e
+--- /dev/null
++++ b/lymnet/farmserve/cpus_other.go
+@@ -0,0 +1,10 @@
++// cpus_other.go names no CPUs, since a farm serves on Linux alone.
++
++//go:build !linux
++
++package farmserve
++
++import "github.com/Knatte18/lymnet/farmwire"
++
++// currentCPUs returns the zero CPUs.
++func currentCPUs() farmwire.CPUs { return farmwire.CPUs{} }
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index e4e8fcd74..abdafb6d6 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -325,6 +325,10 @@
+ // A grant names the dependencies of the request that the dependency cache of each one's language lacks:
+ // the request's language, or the language a dependency names of its own.
+ // It also names the trees the hub's tree store holds whole, the newest of them first.
++// It also names how many CPUs the server's processes may use then, and how many the machine runs on.
++// The server's runs share its cgroup, so a limit set on that holds them alike.
++// A limit that the Windows host of a WSL distribution sets shows in neither count.
++// So the grant also says whether the farm runs in such a distribution.
+ // A Go module needed whole is lacking without its go.mod or its zip in the module cache's download directory;
+ // any other is lacking without its go.mod.
+ // A NuGet package lacks its `.nupkg.metadata` file in the global packages folder.
+@@ -468,10 +472,12 @@
+ // Such a file is one cgo generates or an object of the Go build cache.
+ // The entries that lead to the damaged object are then dropped, or every entry when the message does not name the object,
+ // so the next run builds it anew.
++// A result names the CPUs the run had, read before and after it, the fewer of the two.
+ // A run that has no result gets an empty one: its tree was refused, its runner did not start or gave none,
+ // or the run was cancelled.
+ // A cancel, a lost connection or an overdue runner kills the runner, which is the init of its PID namespace.
+ // That ends every process in the namespace, whatever group or environment it has.
++// A runner is overdue once it has outlived its commands' timeout, twice the request's grace and a time to start in.
+ // The run directory is emptied only once the runner has ended and its namespace is empty.
+ // The lease then keeps its slots and directory, and a further run request of it runs there as a follow-up run.
+ // The caller's cancel of the lease, or the end of its connection, removes the directory and releases the slots.
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index 468f9ec47..f74b16941 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -525,6 +525,7 @@ func serveOptions(host Host, args []string) (Options, string, bool) {
+ 		RAMRoot:          netdirs.FarmRAMRootDir,
+ 		RAMRootSize:      fmt.Sprintf("%dm", peerengine.FarmRAMRootLeastMB),
+ 		Threads:          runtime.NumCPU(),
++		CPUs:             currentCPUs,
+ 		Steps:            DefaultMountSteps(),
+ 		Probes:           probes,
+ 		AheadOfUnit:      *aheadOfUnit,
+diff --git a/lymnet/farmserve/rig_test.go b/lymnet/farmserve/rig_test.go
+index 6626f41ba..2f2343064 100644
+--- a/lymnet/farmserve/rig_test.go
++++ b/lymnet/farmserve/rig_test.go
+@@ -106,7 +106,7 @@ func callerPair(t *testing.T) (farmEnd, callerEnd *farmwire.Conn) {
+ func connectionOn(farmEnd *farmwire.Conn, m *machine) *connection {
+ 	return &connection{
+ 		served: &servedHub{
+-			opts: Options{Machine: "septim", Now: time.Now}, hub: "hub", machine: m,
++			opts: Options{Machine: "septim", Now: time.Now, CPUs: noCPUs}, hub: "hub", machine: m,
+ 			sched: newScheduler(1, &fakeRoot{free: 1 << 20}, time.Now),
+ 		},
+ 		conn: farmEnd, ctx: context.Background(), serverCtx: context.Background(),
+diff --git a/lymnet/farmserve/runsession.go b/lymnet/farmserve/runsession.go
+index 1ec2ef51c..662eee8b2 100644
+--- a/lymnet/farmserve/runsession.go
++++ b/lymnet/farmserve/runsession.go
+@@ -31,6 +31,10 @@ const RunnerMode = "run"
+ // CommandsMode is the farm mode word that starts the process that runs a run's commands.
+ const CommandsMode = "commands"
+ 
++// runnerStartAllowance is how long a runner may take to start and ready its run directory before its commands start.
++// The commands' timeout counts from their own start, so a runner slow to start still gives its result.
++const runnerStartAllowance = 30 * time.Second
++
+ // junitFileName is the name of a run's JUnit results file in the run's temporary directory.
+ const junitFileName = "junit.xml"
+ 
+@@ -155,6 +159,8 @@ type runSession struct {
+ 	freeMB func() (int64, error)
+ 	// after waits as time.After does between two readings of the free space.
+ 	after func(time.Duration) <-chan time.Time
++	// cpus reads which CPUs the run may use now.
++	cpus func() farmwire.CPUs
+ 	// overdueAfter waits for the runner to be overdue; nil means time.After.
+ 	overdueAfter func(time.Duration) <-chan time.Time
+ 	// unpack writes the stream of a whole tree into dir; nil means the tar unpack.
+@@ -357,6 +363,8 @@ func (s *runSession) layOutFromStore(request farmwire.RunRequest, tree io.Reader
+ 
+ // runCommands runs request in a runner and returns the runner's result, with every process of the run ended.
+ // What the run left or found damaged in its peer's caches is dropped, and the result names the damaged file it found.
++// The result also names the CPUs the run had: of those read before and after it, the reading with the fewest allowed.
++// A reading that failed never stands in for one that did not.
+ // It reports false when ctx ended or the runner gave no result.
+ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunRequest) (farmwire.RunResult, bool) {
+ 	resultReader, resultWriter, err := os.Pipe()
+@@ -366,7 +374,7 @@ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunReques
+ 	}
+ 	defer resultReader.Close()
+ 
+-	started := time.Now()
++	started, cpus := time.Now(), s.cpus()
+ 	watcher := newCacheFaultWatcher(s.output, cacheMenders())
+ 	cmd, stdin, err := s.startRunner(request, watcher, resultWriter)
+ 	resultWriter.Close()
+@@ -397,14 +405,18 @@ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunReques
+ 	go func() { lowSpace <- watchFreeSpace(stopSampling, s.freeMB, s.after) }()
+ 
+ 	grace := time.Duration(request.GraceSeconds) * time.Second
+-	waitErr := s.awaitRunner(ctx, cmd, exited, time.Duration(request.TimeoutSeconds)*time.Second+2*grace)
++	allowance := runnerStartAllowance + time.Duration(request.TimeoutSeconds)*time.Second + 2*grace
++	waitErr := s.awaitRunner(ctx, cmd, exited, allowance)
+ 	data := <-encoded
+ 	close(stopSampling)
+ 	low := <-lowSpace
++	if ended := s.cpus(); ended.Allowed > 0 && (cpus.Allowed == 0 || ended.Allowed < cpus.Allowed) {
++		cpus = ended
++	}
+ 
+ 	var result farmwire.RunResult
+ 	resultErr := json.Unmarshal(data, &result)
+-	result.LowFreeSpace = low
++	result.LowFreeSpace, result.CPUs = low, cpus
+ 	// A run cut off from its caller or its result leaves its peer's caches as damaged as any other.
+ 	result.CacheFault = s.mendCaches(result, watcher, started)
+ 	if ctx.Err() != nil {
+diff --git a/lymnet/farmserve/runsession_integration_linux_test.go b/lymnet/farmserve/runsession_integration_linux_test.go
+index 275570d78..8061da90f 100644
+--- a/lymnet/farmserve/runsession_integration_linux_test.go
++++ b/lymnet/farmserve/runsession_integration_linux_test.go
+@@ -44,6 +44,7 @@ func newLeasedSession(t *testing.T, runner string) leasedSession {
+ 	return leasedSession{
+ 		runSession: &runSession{
+ 			dir: dir, launch: launch{binary: runner, standIns: true}, output: io.Discard, freeMB: plentiful, after: atOnce,
++			cpus:    noCPUs,
+ 			release: func(bool) { sched.release("hub", 1) },
+ 		},
+ 		sched: sched,
+@@ -360,12 +361,29 @@ func TestRunSession(t *testing.T) {
+ 	t.Run("TheRunnersTimeoutIsInItsResult", func(t *testing.T) {
+ 		t.Parallel()
+ 		session := newLeasedSession(t, bin)
+-		session.overdueAfter = func(time.Duration) <-chan time.Time { return nil }
++		var allowance time.Duration
++		session.overdueAfter = func(allowed time.Duration) <-chan time.Time {
++			allowance = allowed
++			return nil
++		}
++		// The farm is held to half its CPUs while the run is under way.
++		readings := []farmwire.CPUs{{Allowed: 32, Online: 32}, {Allowed: 16, Online: 32}}
++		session.cpus = func() farmwire.CPUs {
++			read := readings[0]
++			readings = readings[1:]
++			return read
++		}
+ 
+-		got := session.runWithin(t, context.Background(), sessionDeadline, session.requestOf("sleep 600"), tarOf(t))
++		request := session.requestOf("sleep 600")
++		got := session.runWithin(t, context.Background(), sessionDeadline, request, tarOf(t))
+ 
+-		if !got.ok || !got.result.TimedOut {
+-			t.Errorf("run = %+v; want a result with the timeout flag", got)
++		if !got.ok || !got.result.TimedOut || got.result.CPUs.Allowed != 16 || !got.result.CPUs.Held() {
++			t.Errorf("run = %+v; want a result with the timeout flag and the 16 CPUs of 32 the run was left with", got)
++		}
++		// The commands' timeout counts from their start, which a farm with few CPUs reaches seconds after the runner's.
++		commands := time.Duration(request.TimeoutSeconds+2*request.GraceSeconds) * time.Second
++		if start := allowance - commands; start < 10*time.Second {
++			t.Errorf("the runner has %s to start its commands before it is overdue; want at least 10s", start)
+ 		}
+ 		session.checkCleanedUp(t)
+ 	})
+@@ -393,6 +411,8 @@ func TestRunSession(t *testing.T) {
+ 			t.Parallel()
+ 			pidFile := filepath.Join(t.TempDir(), "pids")
+ 			session := newLeasedSession(t, scriptRunner(t, tt.script(pidFile)))
++			// A script runner readies nothing, so the time a runner gets to start is left out of the wait.
++			session.overdueAfter = func(allowed time.Duration) <-chan time.Time { return time.After(allowed - runnerStartAllowance) }
+ 
+ 			got := session.runWithin(t, context.Background(), sessionDeadline, session.requestOf("true"), tarOf(t))
+ 
+diff --git a/lymnet/farmserve/serve.go b/lymnet/farmserve/serve.go
+index 9eed2edad..40c0f4f83 100644
+--- a/lymnet/farmserve/serve.go
++++ b/lymnet/farmserve/serve.go
+@@ -67,6 +67,8 @@ type Options struct {
+ 	Machine string
+ 	// Threads is the machine's hardware thread count, for sizing the parallelism of a caller's runs.
+ 	Threads int
++	// CPUs reads which CPUs the server's runs may use now; nil reads none, so each lease and result names none.
++	CPUs func() farmwire.CPUs
+ 	// RunnerBinary is the farm server binary whose runner mode runs each run.
+ 	RunnerBinary string
+ 	// StandIns selects the mode tests run the server in.
+@@ -130,6 +132,9 @@ type Options struct {
+ 	Ready func()
+ }
+ 
++// noCPUs returns the zero CPUs, by which a farm says nothing of its CPUs.
++func noCPUs() farmwire.CPUs { return farmwire.CPUs{} }
++
+ // BuildID returns the identity of the farm server binary at path: its SHA-256 in hex.
+ func BuildID(path string) (string, error) {
+ 	return lymrelease.FileSHA256(path)
+@@ -165,6 +170,9 @@ func Run(ctx context.Context, opts Options) error {
+ 	if opts.Now == nil {
+ 		opts.Now = time.Now
+ 	}
++	if opts.CPUs == nil {
++		opts.CPUs = noCPUs
++	}
+ 	if opts.HandshakeVersion == 0 {
+ 		opts.HandshakeVersion = farmwire.HandshakeVersion
+ 	}
+diff --git a/lymnet/farmwire/doc.go b/lymnet/farmwire/doc.go
+index 3adf424cd..f5f42311b 100644
+--- a/lymnet/farmwire/doc.go
++++ b/lymnet/farmwire/doc.go
+@@ -93,7 +93,7 @@
+ // The run's output carries what the farm could read of them.
+ // The messages travel as JSON,
+ // and a listener's unix socket wraps them in a SocketMessage.
+-// A change to their shape bumps ProtocolVersion.
++// A change to their shape bumps ProtocolVersion, except a field an end may leave out or drop unread.
+ //
+ // # Provisioning
+ //
+@@ -101,6 +101,9 @@
+ // It still names its Go versions alone too, a field of the frozen Hello.
+ // It names the OS packages it has of those its caller asked for before, its language's own included.
+ // It also names the machine's hardware thread count, by which the caller sizes the parallelism of a run's commands.
++// A farm may be held to fewer CPUs while a connection stands, so each LeaseAnswer names the CPUs its runs may use.
++// The caller takes that number ahead of the Hello's.
++// Each RunResult names the fewer of the CPUs the farm read before and after its run.
+ // After the Hello the caller sends a Provision naming its toolchain and the packages its runs need.
+ // When the Hello lacks that toolchain, the caller's distribution of it follows.
+ // It travels as a tar stream of FrameToolchainData frames.
+diff --git a/lymnet/farmwire/pairing_test.go b/lymnet/farmwire/pairing_test.go
+index 40a6af2a0..f997d9a05 100644
+--- a/lymnet/farmwire/pairing_test.go
++++ b/lymnet/farmwire/pairing_test.go
+@@ -191,8 +191,9 @@ func TestDecodePairing(t *testing.T) {
+ 				"run_id", "slots", "priority", "expected_seconds", "worktree", "tier", "language", "dependencies", "peer,omitempty",
+ 			}},
+ 			{farmwire.LeaseAnswer{}, []string{
+-				"run_id", "granted", "slots", "machine", "tree", "refusal", "missing_dependencies", "trees",
++				"run_id", "granted", "slots", "machine", "tree", "refusal", "missing_dependencies", "trees", "cpus,omitzero",
+ 			}},
++			{farmwire.CPUs{}, []string{"allowed", "online", "in_wsl,omitempty"}},
+ 			{farmwire.TierCommand{}, []string{"line", "dir", "env,omitempty"}},
+ 			{farmwire.RunRequest{}, []string{
+ 				"tier", "commands", "env", "busy_quit_seconds", "memory_quit_bytes", "sample_period_ns", "watching",
+@@ -206,7 +207,7 @@ func TestDecodePairing(t *testing.T) {
+ 				"started", "exit_code", "guard_kills", "process_cap", "memory_cap", "timed_out", "stray_files",
+ 				"low_free_space", "cache_fault,omitempty", "refusal", "unpack_seconds", "prebuild_seconds", "command_seconds", "build_reused,omitempty",
+ 				"crash_reports,omitempty", "extra_toolchains,omitempty", "written,omitempty", "written_unnamed,omitempty",
+-				"written_uncarried,omitempty", "written_unknown,omitempty",
++				"written_uncarried,omitempty", "written_unknown,omitempty", "cpus,omitzero",
+ 			}},
+ 			{farmwire.QueueHolder{}, []string{"run_id", "worktree", "tier", "priority", "since", "slots", "expected_seconds"}},
+ 			{farmwire.QueueReport{}, []string{
+diff --git a/lymnet/farmwire/runmessages.go b/lymnet/farmwire/runmessages.go
+index f73c3a8ac..d7be8e13e 100644
+--- a/lymnet/farmwire/runmessages.go
++++ b/lymnet/farmwire/runmessages.go
+@@ -107,8 +107,23 @@ type LeaseAnswer struct {
+ 	// Trees are the trees the farm's store of the caller's hub holds whole, newest first.
+ 	// A run sends a pack of the objects of its base tree that these trees do not reach.
+ 	Trees []string `json:"trees"`
++	// CPUs are the CPUs the farm's runs may use as the lease is granted, by which the caller sizes a run's parallelism.
++	CPUs CPUs `json:"cpus,omitzero"`
+ }
+ 
++// CPUs says how many of a farm machine's CPUs its runs may use.
++// The zero CPUs says nothing, as a farm that names none does.
++type CPUs struct {
++	// Allowed is how many CPUs the runs' processes may use, and Online how many the machine's kernel runs on.
++	Allowed int `json:"allowed"`
++	Online  int `json:"online"`
++	// InWSL says the machine is a WSL distribution, whose Windows host may hold it to fewer CPUs unseen by its kernel.
++	InWSL bool `json:"in_wsl,omitempty"`
++}
++
++// Held reports whether the machine's kernel holds the farm's runs to fewer CPUs than it runs on.
++func (c CPUs) Held() bool { return c.Allowed < c.Online }
++
+ // TierCommand is one rendered shell command of a run.
+ type TierCommand struct {
+ 	// Line is the shell line.
+@@ -267,6 +282,9 @@ type RunResult struct {
+ 	WrittenUncarried int `json:"written_uncarried,omitempty"`
+ 	// WrittenUnknown reports that the tree's files could not be listed, so what the commands wrote there is not known.
+ 	WrittenUnknown bool `json:"written_unknown,omitempty"`
++	// CPUs are the fewest CPUs the farm read the run to have.
++	// The caller judges the run's CPU time by them.
++	CPUs CPUs `json:"cpus,omitzero"`
+ }
+ 
+ // QueueHolder is one run that holds or waits for slots on the farm.
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index 76a81c921..389bf3e3c 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -130,6 +130,9 @@
+ // It announces the SSH port on the local network for as long too.
+ // As long as the window is open it also keeps gaming mode, through the farm mode GamingMode:
+ // it looks for the listed programs every few seconds, and sets the preferred CPUs on the process that runs WSL.
++// It then holds the farm user's processes to as many CPUs in Linux, which cannot see that preference.
++// Setting that hold, and lifting it, is the one step the host runs as root in the distribution on its own.
++// It also lifts it when it first reads gaming mode's settings, since an earlier run may have left one.
+ // Turning it off shuts WSL down.
+ // For a farm it also creates the farm user and its directories, and installs no package.
+ // Where the operator set no memory for WSL, it raises that to the Windows host's memory less a reserve for Windows.
+diff --git a/lymnet/peerengine/gaming.go b/lymnet/peerengine/gaming.go
+index 76e8f395b..c61681aef 100644
+--- a/lymnet/peerengine/gaming.go
++++ b/lymnet/peerengine/gaming.go
+@@ -23,6 +23,9 @@ const (
+ 	programSuffix = ".exe"
+ )
+ 
++// OnlineCPUsFile is the file in which Linux lists the CPUs it runs on, as in `0-31`.
++const OnlineCPUsFile = "/sys/devices/system/cpu/online"
++
+ // drivePathPattern matches a full Windows path on a drive, with no backslash at its end.
+ var drivePathPattern = regexp.MustCompile(`^[A-Za-z]:(\\[^\\]+)*$`)
+ 
+@@ -75,7 +78,7 @@ func SetGaming(dirs Dirs, change GamingChange, farmUser bool) (Record, PolicyWri
+ 		}
+ 		if change.CPUs != nil {
+ 			text := strings.TrimSpace(*change.CPUs)
+-			if _, err := parseCPUs(text); err != nil {
++			if _, err := ParseCPUs(text); err != nil {
+ 				return err
+ 			}
+ 			record.Gaming.CPUs = text
+@@ -116,7 +119,7 @@ func ReportGaming(dirs Dirs, program string, now time.Time, farmUser bool) (Gami
+ 	if len(watch.Programs) == 0 {
+ 		return watch, nil
+ 	}
+-	cpus, err := parseCPUs(settings.CPUs)
++	cpus, err := ParseCPUs(settings.CPUs)
+ 	if err != nil {
+ 		return GamingWatch{}, err
+ 	}
+@@ -154,9 +157,9 @@ func gamingPrograms(entries []string) ([]string, error) {
+ 	return programs, nil
+ }
+ 
+-// parseCPUs returns the CPU numbers text names, sorted and each once; an empty text names none.
++// ParseCPUs returns the CPU numbers text names, sorted and each once; an empty text names none.
+ // Text is a comma-separated list of numbers and ranges, as in `0-7,16`.
+-func parseCPUs(text string) ([]int, error) {
++func ParseCPUs(text string) ([]int, error) {
+ 	if text == "" {
+ 		return nil, nil
+ 	}
+@@ -169,7 +172,7 @@ func parseCPUs(text string) ([]int, error) {
+ 		from, fromErr := strconv.Atoi(first)
+ 		to, toErr := strconv.Atoi(last)
+ 		if fromErr != nil || toErr != nil || from < 0 || from > to || to > highestCPU {
+-			return nil, fmt.Errorf("%q names no CPUs; way forward: list numbers and ranges of Windows' CPUs, counted from 0, as in 0-7,16", text)
++			return nil, fmt.Errorf("%q names no CPUs; way forward: list numbers and ranges of CPUs, counted from 0, as in 0-7,16", text)
+ 		}
+ 		for cpu := from; cpu <= to; cpu++ {
+ 			cpus = append(cpus, cpu)
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index eeae7f779..1079ab1b4 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -127,6 +127,7 @@ func decodeHostScript(t *testing.T, windows string) (script, install string) {
+ 
+ // checkHostStartsNoWSLUnasked fails the test when what the Windows script leaves on the host can start WSL unasked.
+ // It also fails when the script keeps a task of an earlier setup, or a wsl.exe call runs as another user than operator.
++// The one call allowed as root sets which CPUs the farm user's processes run on.
+ func checkHostStartsNoWSLUnasked(t *testing.T, windows, script, install, distro, operator string) {
+ 	t.Helper()
+ 	for _, trigger := range []string{"-AtLogOn", "-AtStartup"} {
+@@ -144,8 +145,9 @@ func checkHostStartsNoWSLUnasked(t *testing.T, windows, script, install, distro,
+ 	if want := "if(-not (Test-Running)){return}\r\n$packet=wsl.exe"; !strings.Contains(script, want) {
+ 		t.Errorf("the host script lacks %q, which keeps an announcement from starting a stopped distribution", want)
+ 	}
++	holdsCPUs := " -d " + distro + " -u root -e sh -c ('systemctl set-property --runtime user-$(id -u lymfarm).slice AllowedCPUs='+$allowed)\r\n"
+ 	for _, call := range strings.Split(script, "wsl.exe")[1:] {
+-		if !strings.HasPrefix(call, " -d "+distro+" -u "+operator+" ") &&
++		if !strings.HasPrefix(call, " -d "+distro+" -u "+operator+" ") && !strings.HasPrefix(call, holdsCPUs) &&
+ 			!strings.HasPrefix(call, " --list --running --quiet") && !strings.HasPrefix(call, " --shutdown") {
+ 			t.Errorf("a wsl.exe call of the host script continues %q; want it to run as the operator's user %s", call[:min(len(call), 40)], operator)
+ 		}
+@@ -380,6 +382,9 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 			// A report of gaming mode never starts a stopped distribution.
+ 			"if(-not (Test-Running)){return}\r\n$gaming.settings=Send-Playing $gaming.program",
+ 			`--exec '/opt/operator''s/lym' farm gaming (`,
++			// Gaming mode holds Linux to as many CPUs as Windows, gives them back, and starts no stopped distribution for it.
++			"if(-not (Test-Running)){return}\r\n$allowed=if($count){'0-'+($count-1)}else{'$(cat /sys/devices/system/cpu/online)'}\r\nwsl.exe ",
++			"{Update-LinuxCpus $minutely}", "if($gaming.linux){Invoke-Logged 'Give Linux every CPU back' {Set-LinuxCpus 0}}",
+ 			// The port the host points at WSL is the one it lets WSL announce.
+ 			`--exec '/opt/operator''s/lym' farm local-network 2222 $heard`, "{Update-LocalNetwork}",
+ 			"'/c title lym farm - keep open & wsl.exe -d " + distro + " -u " + operator + ` -e sh "` + dirs.FarmWindowScriptPath() + `"'`,
+@@ -439,9 +444,9 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 		if want := "farm local-network 0 $heard"; !strings.Contains(script, want) || !strings.Contains(script, "try{Update-LocalNetwork}") {
+ 			t.Errorf("the host script of no farm = %q; want it to listen for WSL and point no SSH port, by %q", script, want)
+ 		}
+-		for _, unwanted := range []string{"useradd", ".wslconfig", "powercfg", "listenport=2222", "farm window"} {
++		for _, unwanted := range []string{"useradd", ".wslconfig", "powercfg", "listenport=2222", "farm window", "AllowedCPUs"} {
+ 			if strings.Contains(windows+script+install, unwanted) {
+-				t.Errorf("the script of no farm holds %q; want no farm user, memory, SSH port or window step", unwanted)
++				t.Errorf("the script of no farm holds %q; want no farm user, memory, SSH port, window or CPU step", unwanted)
+ 			}
+ 		}
+ 		wantLast := `wsl.exe -d ` + distro + ` -u ` + operator + ` -e "` + lym + `" peer start & pause`
+diff --git a/lymnet/peerengine/setuprecord.go b/lymnet/peerengine/setuprecord.go
+index 74e100f09..652f5b6fb 100644
+--- a/lymnet/peerengine/setuprecord.go
++++ b/lymnet/peerengine/setuprecord.go
+@@ -19,7 +19,7 @@ const (
+ 	PeerSetupRevision = 5
+ 	// WindowsSetupRevision is the revision the Windows script carries.
+ 	// It rises only when the script itself changes, never for a link, a block, a keep-off or a role.
+-	WindowsSetupRevision = 7
++	WindowsSetupRevision = 8
+ 	// statusFeedRevision is the Windows script revision at which the script first sets up the status feed.
+ 	statusFeedRevision = 4
+ )
+diff --git a/lymnet/peerengine/windowshost.go b/lymnet/peerengine/windowshost.go
+index f05ea573e..cf81ae520 100644
+--- a/lymnet/peerengine/windowshost.go
++++ b/lymnet/peerengine/windowshost.go
+@@ -192,8 +192,13 @@ function Stop-Feeder{Get-CimInstance Win32_Process -Filter "Name='powershell.exe
+ // With no CPUs set it touches no preference, unless it set one itself.
+ // While the settings name CPUs, its first call clears a preference that an earlier run of the feed may have left.
+ // The C# class sets the default CPU sets of a process, which no PowerShell command does.
++// Update-LinuxCpus has the farm user's processes keep to as many CPUs in Linux as the preference names on Windows.
++// Linux would otherwise spread them over every CPU it counts, and each would wait for its turn on the few.
++// It tries a hold that failed again at the next minute.
++// Its first call with settings clears a hold that an earlier run of the feed may have left, whatever they name.
++// Set-LinuxCpus sets that hold as root until the distribution stops, and a count of 0 gives every CPU back.
+ const farmGamingFunctions = `$faults=@{}
+-$gaming=@{open=$true;settings=$null;program='';told=$null;held=$null}
++$gaming=@{open=$true;settings=$null;program='';told=$null;held=$null;linux=$null;tried=$null}
+ $cpuPreference=@'
+ using System;
+ using System.Collections.Generic;
+@@ -255,12 +260,25 @@ $wanted=$cpus -join ','
+ if($wanted -ne $gaming.held -and ($gaming.settings.cpus.Count -or $gaming.held)){
+ Set-Preference $cpus
+ $gaming.held=$wanted}}
++function Set-LinuxCpus($count){
++if(-not (Test-Running)){return}
++$allowed=if($count){'0-'+($count-1)}else{'$(cat {onlinecpus})'}
++wsl.exe -d {distro} -u root -e sh -c ('systemctl set-property --runtime user-$(id -u {farmuser}).slice AllowedCPUs='+$allowed)
++if($LASTEXITCODE -ne 0){throw ('setting the CPUs of the farm user in WSL failed with exit code '+$LASTEXITCODE)}}
++function Update-LinuxCpus($minutely){
++if(-not $gaming.settings){return}
++$wanted=[string]$gaming.held
++if($wanted -eq $gaming.linux -or ($wanted -eq $gaming.tried -and -not $minutely)){return}
++$gaming.tried=$wanted
++$count=@($wanted -split ','|?{$_}).Count
++Set-LinuxCpus $count
++$gaming.linux=$wanted}
+ `
+ 
+ // farmFeedMode does the work of the feed mode while the farm window is open.
+ // It looks at the running programs only while gaming mode lists any.
+ // It logs a step's failure once until that step fails in another way.
+-// It clears a CPU preference it set when it ends, since another window may still hold WSL up.
++// It clears a CPU preference and a hold in Linux it set when it ends, since another window may still hold WSL up.
+ const farmFeedMode = `if($Mode -eq 'feed'){
+ $due=[DateTime]::UtcNow
+ while($true){
+@@ -273,8 +291,10 @@ Invoke-Logged 'Feed the running farm' {try{Send-Status}finally{Update-DiscoveryP
+ Invoke-Logged 'Stand in for WSL on the local network' {Update-LocalNetwork}}
+ Invoke-Logged 'Tell WSL of gaming mode' {Update-Playing $minutely}
+ Invoke-Logged 'Set the CPUs the farm prefers' {Update-Preference}
++Invoke-Logged 'Hold Linux to as many CPUs' {Update-LinuxCpus $minutely}
+ Start-Sleep $(if($gaming.settings -and $gaming.settings.programs.Count){{poll}}else{60})}
+ if($gaming.held){Invoke-Logged 'Give the farm every CPU back' {Set-Preference @()}}
++if($gaming.linux){Invoke-Logged 'Give Linux every CPU back' {Set-LinuxCpus 0}}
+ exit 0}
+ `
+ 
+@@ -376,6 +396,7 @@ func renderHostScript(dirs Dirs, steps RootSteps) hostScript {
+ 		"{lym}", quoted(dirs.Lym), "{mode}", TailnetFeedMode,
+ 		"{lanmode}", LocalNetworkMode, "{lansshport}", sshPort, "{lanrule}", localNetworkRule,
+ 		"{langroup}", netdirs.PeerLocalGroup, "{lanport}", strconv.Itoa(netdirs.PeerLocalPort),
++		"{farmuser}", netdirs.FarmUserName, "{onlinecpus}", OnlineCPUsFile,
+ 		"{gamingmode}", GamingMode, "{poll}", strconv.Itoa(gamingPollSeconds), "{windowscript}", quoted(dirs.FarmWindowScriptPath()),
+ 		"{window}", farmWindowTitle, "{rule}", sshRulePrefix, "{log}", HostScriptLog, "{seconds}", strconv.Itoa(addressWaitSeconds),
+ 		"{hostdir}", hostScriptDir, "{scriptfile}", file, "{shortcut}", FarmShortcutName, "{feedtask}", TailnetFeedTask,
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 45587ba58..d64d99190 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -226,7 +226,10 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   a round also spawns `wsl.exe` to exchange the announcements of the local network while the distribution runs;
+   a round on a farm also spawns `wsl.exe` for the gaming mode's settings,
+   and while they list a program the script wakes every 5 seconds to look at the running programs,
+-  which spawns nothing until the listed program that runs changes,
++  which spawns nothing until the listed program that runs changes;
++  a change of the CPUs the farm is held to, and the first settings a run of the script reads,
++  also spawn `wsl.exe` twice, to list the running distributions and to set the CPUs as root,
++  and a failed one is tried again once a minute,
+ - the wait for a replaced farm listener's drain in `internal/gatecli/farmlistenerstart.go`:
+   it wakes only while that listener drains,
+   from one second doubling to eight seconds while the listener's lock stays held;
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index 5ee2c5c38..4c49c89f0 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -45,6 +45,8 @@ forced-command logins; home masked; own-user: subuids. (test)
+   what needs root is a step of one of them,
+   such as installing OS packages, creating the farm user, mounting its RAM root and writing sshd's settings.
+   The operator runs that script on the farm machine; held by review alone.
++  The host script the Windows script leaves holds one root command more, which sets the CPUs of the farm user's slice.
++  `TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot` in `lymnet/peerengine` refuses any other there.
+ - Started by the operator alone on a Windows host: nothing the Windows script leaves there starts WSL or the farm
+   at a logon, at a start of Windows or on a timer.
+   A farm gets no scheduled task, and the feed task of another machine acts only on a running distribution.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index eddd52abf..2990c3a6c 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -422,6 +422,10 @@ which depends on the machine but little on its load.
+   and grows with the square root of a large baseline.
+   An untouched package passes with a notice, and a package with no baseline is judged by its time budget alone.
+   Both keys are guard keys.
++- Tests on a farm held to fewer CPUs than Linux counts there cost far more CPU time.
++  A farm's CPU time is so judged only against a baseline measured with as many CPUs,
++  and a run on a farm held to fewer sets no CPU baseline.
++  Where a farm cannot tell, as in WSL, a CPU rise is a finding only beside a rise of the processes, git calls or tmux servers.
+ - A baseline names the landing commit that last lowered its counts, and each machine's CPU time.
+   A touched package's cost finding on a branch that lacks such a landing,
+   which its parent branch holds, names the commit.
