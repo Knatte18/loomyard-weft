@@ -1,6 +1,6 @@
 # Give a project a goal with checks and a budget that code holds
 
-`project-goal-and-budget` · Task · feature, board, dobby, orch · running · Describe
+`project-goal-and-budget` · Task · feature, board, dobby, orch · running · PR-Review
 
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
