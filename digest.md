@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:32:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:33:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
 
+- 12-26 17:33 settle by ly:RELAY: batched the held-turn notice #11977 of ly:snake-goal-trial:darn, because its last question was answered at 2026-12-26T16:47:54Z and it has posted nothing since
 - 12-26 17:32 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 17:32 settle by ly:RELAY: settled question #11956 unanswered, because the orch left its forward unanswered
 - 12-26 17:17 knock-off by ly:DOBBY: knock-off snake-goal-trial question-11956: the question #11956 from ly:snake-goal-trial:darn is unanswered for 30 minutes; nothing settled it since its chase fell due at 2026-12-26T16:56:52Z; way forward: reply here with how to settle it
@@ -1082,5 +1083,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:51 settle by ly:AUTONOMY: started the triage agent ly:triage over hub-view-walkthrough, because the note-to-task row gives the module the line's notes
 - 12-25 17:45 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11652, because its forward has no entry in the relay record
 - 12-25 17:37 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11643, because its forward has no entry in the relay record
-- 12-25 17:32 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
