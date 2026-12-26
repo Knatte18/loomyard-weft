@@ -1,0 +1,1609 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index a927f7fe3..fd2348ff5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1045,6 +1045,9 @@ User-facing modules each get one `lym <module>` namespace:
+   on `WebSearch` and `WebFetch`, which logs the query or URL with the strand, its task and the session id
+   in the hub's web log beside the event record;
+   it never holds up or denies the call, and Codex sessions carry no such hook.
++  While a permission dialog or question of a Claude run is open, the end of each tool call runs the hidden
++  `lym shuttle hook-ask-end`, so the session stops reading as asking once the call that raised it has run.
++  The ask of a denied or timed-out call stands until the call's whole batch has ended.
+ 
+   The provider is swappable behind an **engine** seam;
+   the engine is picked from the registry by the `shuttle.engine` key, or per run by a model-spec naming it.
+diff --git a/docs/research/no-fake-other-modules/shuttle-reed.md b/docs/research/no-fake-other-modules/shuttle-reed.md
+index 1307601cf..6a8648bb0 100644
+--- a/docs/research/no-fake-other-modules/shuttle-reed.md
++++ b/docs/research/no-fake-other-modules/shuttle-reed.md
+@@ -59,7 +59,7 @@ Hand-written, or with nothing to show they were recorded:
+ 
+ No `tier3` test in these packages compares a live session's output with a recording.
+ `TestSmokeTurnsHookCapture` (`shuttlecli/smoke_turns_test.go`) can record:
+-it keeps the events file, transcript and pane readings under `LYM_TURN_KEEP_DIR`,
++it keeps the events file, raw call ends, transcript and pane readings under `LYM_TURN_KEEP_DIR`,
+ and the corpus case `hook-capture` is promoted from them by hand.
+ The other turn scenarios keep events and transcript only when they fail (`keepOnFailure`).
+ No test records Claude's pane screens as fixtures, and none records anything from Codex.
+@@ -85,7 +85,7 @@ No test records Claude's pane screens as fixtures, and none records anything fro
+ 
+ | Stand-in | Test files | Simulates (owner) | Verdict | What replaces it |
+ |---|---|---|---|---|
+-| `testdata/corpus/` | `corpus_test.go`, `signals_test.go` | Claude Code | `external` | Re-record reconstructed events; a `tier3` contract test per kind |
++| `testdata/corpus/` | `corpus_test.go`, `signals_test.go`, `askend_test.go` | Claude Code | `external` | Re-record reconstructed events; a `tier3` contract test per kind |
+ | `testdata/turnprogress/`, `fork-spawn-boundary.jsonl` | `prober_test.go`, `audit_spawnboundary_test.go` | Claude transcripts | `external` | Source lines, no appended entries, a `tier3` recorder |
+ | Other `testdata/*.jsonl` and `tokencount-run/` | `audit_test.go`, `usage_test.go`, `skillload_test.go`, `transcriptread_test.go` | Claude transcripts | `external` | Recordings with source lines in place of hand-written lines |
+ | `testdata/pane-*.txt` and inline screens | `session_test.go`, `startup_test.go`, `start_test.go` and others | Claude's TUI | `external` | Recorded screens with source lines and a contract test |
+diff --git a/internal/shuttlecli/cli.go b/internal/shuttlecli/cli.go
+index 9c3b3da0b..9a2581eac 100644
+--- a/internal/shuttlecli/cli.go
++++ b/internal/shuttlecli/cli.go
+@@ -45,7 +45,7 @@ type shuttleCLI struct {
+ // Its verbs share one resolution of geometry and engines, with the exceptions below.
+ // The group command itself skips it and requires no git repository.
+ // The await verb skips it too and needs no hub, reading only the keep-warm config inside a git worktree.
+-// So do the hidden hook-batching, hook-edit and hook-fork-target verbs.
++// So do the hidden hook-batching, hook-edit, hook-ask-end and hook-fork-target verbs.
+ // So do hook-python-allowed, which resolves its own config, and hook-web, which resolves its own hub.
+ // The await-forks verb resolves from anywhere under the anchored directory or in the records sibling,
+ // because a session's harness can move its cwd there.
+@@ -67,7 +67,7 @@ provider specifics.`,
+ 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+ 			// The bare listing and the unknown-subcommand error of the shuttle group command
+ 			// must not require a git repository.
+-			if cmd.Name() == "shuttle" || cmd.Name() == awaitVerb || cmd.Name() == shuttleengine.BatchingHookVerb || cmd.Name() == shuttleengine.EditHookVerb || cmd.Name() == shuttleengine.PythonAllowedHookVerb || cmd.Name() == shuttleengine.WebHookVerb || cmd.Name() == shuttleengine.ForkTargetHookVerb {
++			if cmd.Name() == "shuttle" || cmd.Name() == awaitVerb || cmd.Name() == shuttleengine.BatchingHookVerb || cmd.Name() == shuttleengine.EditHookVerb || cmd.Name() == shuttleengine.AskEndHookVerb || cmd.Name() == shuttleengine.PythonAllowedHookVerb || cmd.Name() == shuttleengine.WebHookVerb || cmd.Name() == shuttleengine.ForkTargetHookVerb {
+ 				return nil
+ 			}
+ 
+@@ -145,7 +145,7 @@ provider specifics.`,
+ 		},
+ 	}
+ 
+-	parent.AddCommand(c.runCmd(), c.openCmd(), c.agentCmd(), c.manifestCmd(), c.stateCmd(), c.awaitCmd(), c.awaitForksCmd(), hookBatchingCmd(), hookEditCmd(), hookPythonAllowedCmd(), hookWebCmd(), hookForkTargetCmd())
++	parent.AddCommand(c.runCmd(), c.openCmd(), c.agentCmd(), c.manifestCmd(), c.stateCmd(), c.awaitCmd(), c.awaitForksCmd(), hookBatchingCmd(), hookEditCmd(), hookAskEndCmd(), hookPythonAllowedCmd(), hookWebCmd(), hookForkTargetCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/shuttlecli/hookaskend.go b/internal/shuttlecli/hookaskend.go
+new file mode 100644
+index 000000000..946fa58e5
+--- /dev/null
++++ b/internal/shuttlecli/hookaskend.go
+@@ -0,0 +1,57 @@
++// hookaskend.go implements the hidden hook-ask-end verb for a session's after-tool-call hooks:
++// it records in the run's events file that a call which waited on an answer has ended.
++
++package shuttlecli
++
++import (
++	"fmt"
++	"io"
++	"strings"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++)
++
++// hookAskEndCmd builds the hidden hook-ask-end verb for a session's after-tool-call hooks.
++// It prints nothing on success;
++// a failure goes to standard error and the exit code is 0 either way, so the hook never disturbs the session.
++func hookAskEndCmd() *cobra.Command {
++	return &cobra.Command{
++		Use:         shuttleengine.AskEndHookVerb + " <engine> <events-file>",
++		Short:       "record the end of a call that waited on an answer in a run's events file (run by the hook)",
++		Hidden:      true,
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Long: `hook-ask-end reads the engine's after-tool-call hook input from standard input.
++When the call that ended had a permission dialog or question open, it appends that
++end to the run's events file, so the session no longer reads as asking.
++It needs no hub and reads no config. A failure goes to standard error, and the
++exit code is always 0.`,
++		Args: cobra.ExactArgs(2),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			if err := hookAskEnd(cmd, args[0], args[1]); err != nil {
++				fmt.Fprintln(cmd.ErrOrStderr(), "shuttle: "+err.Error())
++			}
++			return nil
++		},
++	}
++}
++
++// hookAskEnd records the call end that the hook input on the command's standard input describes.
++// It goes through the named engine and lands in the events file at eventsPath.
++func hookAskEnd(cmd *cobra.Command, engine, eventsPath string) error {
++	recorder, ok := shuttleengines.AskEndRecorder(engine)
++	if !ok {
++		return fmt.Errorf("the engine %q has no ask-end hook; the registered engines: %s", engine, strings.Join(shuttleengines.Names(), ", "))
++	}
++	payload, err := io.ReadAll(cmd.InOrStdin())
++	if err != nil {
++		return fmt.Errorf("could not read the hook input: %w", err)
++	}
++	return recorder.RecordAskEnd(eventsPath, payload)
++}
+diff --git a/internal/shuttlecli/hookedit_test.go b/internal/shuttlecli/hookedit_test.go
+index 7b32364b7..b3f5ff35f 100644
+--- a/internal/shuttlecli/hookedit_test.go
++++ b/internal/shuttlecli/hookedit_test.go
+@@ -1,5 +1,6 @@
+ // hookedit_test.go pins the hidden hook-edit verb:
+ // the record it appends for an edit, its silence on standard output, and the exit code 0 it keeps on every failure.
++// It also pins that the hook verbs taking an engine and a file run outside a hub.
+ 
+ package shuttlecli
+ 
+@@ -18,11 +19,13 @@ import (
+ func TestHookEditVerb_RunsOutsideAHub(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	var out bytes.Buffer
+-	code := clihelp.ExecuteIn(Command(), t.TempDir(), &out, []string{"hook-edit", "no-such-engine", "unused-edit-records-file"})
+-	// Hub resolution outside a git repository would print its error envelope in place of the verb's own report.
+-	if code != 0 || !strings.HasPrefix(out.String(), "shuttle: the engine") {
+-		t.Errorf("ExecuteIn(hook-edit) = exit %d, output %q; want exit 0 and the verb's own report", code, out.String())
++	for _, verb := range []string{"hook-edit", "hook-ask-end"} {
++		var out bytes.Buffer
++		code := clihelp.ExecuteIn(Command(), t.TempDir(), &out, []string{verb, "no-such-engine", "unused-file"})
++		// Hub resolution outside a git repository would print its error envelope in place of the verb's own report.
++		if code != 0 || !strings.HasPrefix(out.String(), "shuttle: the engine") {
++			t.Errorf("ExecuteIn(%s) = exit %d, output %q; want exit 0 and the verb's own report", verb, code, out.String())
++		}
+ 	}
+ }
+ 
+diff --git a/internal/shuttlecli/smoke_turns_test.go b/internal/shuttlecli/smoke_turns_test.go
+index f014dddd4..285f6e0aa 100644
+--- a/internal/shuttlecli/smoke_turns_test.go
++++ b/internal/shuttlecli/smoke_turns_test.go
+@@ -626,10 +626,14 @@ func (s *paneSampler) finish() []string {
+ 	return s.readings
+ }
+ 
+-// TestSmokeTurnsHookCapture records the real hook corpus of one run's session,
+-// covering startup, a typed turn, a permission request, /clear, /compact, /exit and a resumed launch that is killed.
++// TestSmokeTurnsHookCapture records the real hook corpus of one run's session.
++// The session covers startup, a typed turn, an approved permission request and a denied one.
++// It then covers /clear, /compact, /exit and a resumed launch that is killed.
+ // Every hook line lands in the run's one events file.
+-// The test keeps the events file, the transcript and the readings in a directory it logs.
++// The denial comes from a hook, so the agent works on after it.
++// Hooks of the test's own keep the raw end of each tool call and batch,
++// and the end of each asking call must read as the end of its ask.
++// The test keeps the events file, the raw call ends, the transcript and the readings in a directory it logs.
+ // The readings are the pane readings with their times,
+ // and Claude's session registry entries after startup, after /exit and after the kill.
+ // The Claude engine's corpus case hook-capture is promoted from that directory by hand.
+@@ -639,13 +643,29 @@ func TestSmokeTurnsHookCapture(t *testing.T) {
+ 	sampler := startPaneSampler(hub.reed)
+ 	output := filepath.Join(hub.prime, "turns-hook-capture-never-written.txt")
+ 	written := filepath.Join(hub.prime, "turns-hook-capture-permission.txt")
+-	// An ask rule outranks the operator's own allow rules.
+-	// Writing this one file therefore raises a permission request whatever their settings say.
+-	askRule := `{"permissions":{"ask":["Edit(/` + written + `)"]}}`
++	denied := filepath.Join(hub.prime, "turns-hook-capture-denied.txt")
++	callEndsPath := filepath.Join(t.TempDir(), "call-ends.jsonl")
++	commandHook := func(command string) []any {
++		return []any{map[string]any{"hooks": []any{map[string]any{"type": "command", "command": command}}}}
++	}
++	keepCallEnd := commandHook("cat >> '" + callEndsPath + "'; echo >> '" + callEndsPath + "'")
++	settings, err := json.Marshal(map[string]any{
++		// An ask rule outranks the operator's own allow rules.
++		// Writing these files therefore raises a permission request whatever their settings say.
++		"permissions": map[string]any{"ask": []string{"Edit(/" + written + ")", "Edit(/" + denied + ")"}},
++		"hooks": map[string]any{
++			"PermissionRequest": commandHook(`grep -q turns-hook-capture-denied && echo '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"this write is not allowed"}}}'; true`),
++			"PostToolUse":       keepCallEnd,
++			"PostToolBatch":     keepCallEnd,
++		},
++	})
++	if err != nil {
++		t.Fatalf("marshal the ask rule and hooks: %v", err)
++	}
+ 	if err := os.MkdirAll(filepath.Join(hub.prime, ".claude"), 0o755); err != nil {
+ 		t.Fatalf("create .claude: %v", err)
+ 	}
+-	if err := os.WriteFile(filepath.Join(hub.prime, ".claude", "settings.local.json"), []byte(askRule), 0o644); err != nil {
++	if err := os.WriteFile(filepath.Join(hub.prime, ".claude", "settings.local.json"), settings, 0o644); err != nil {
+ 		t.Fatalf("write the ask rule: %v", err)
+ 	}
+ 	evidence := []string{}
+@@ -706,10 +726,23 @@ func TestSmokeTurnsHookCapture(t *testing.T) {
+ 	}
+ 	w.awaitHook("Stop", "", 2)
+ 
++	typeLine(fmt.Sprintf("Use the Write tool once to create %s containing hello. Whether it works or is refused, then reply with one short line saying DONE.", denied))
++	w.awaitHook("PermissionRequest", "", 2)
++	w.awaitHook("Stop", "", 3)
++	callEnds, err := os.ReadFile(callEndsPath)
++	if err != nil {
++		t.Fatalf("read the kept call ends: %v", err)
++	}
++	w.mu.Lock()
++	requests := hookLines(w.events, "PermissionRequest", "")
++	w.mu.Unlock()
++	requireEndsAsk(t, requests[0], hookLines(callEnds, "PostToolUse", ""))
++	requireEndsAsk(t, requests[1], hookLines(callEnds, "PostToolBatch", ""))
++
+ 	typeLine("/clear")
+ 	w.awaitHook("SessionStart", "clear", 1)
+ 	typeLine("Reply with one short line saying AGAIN.")
+-	w.awaitHook("Stop", "", 3)
++	w.awaitHook("Stop", "", 4)
+ 	typeLine("/compact")
+ 	w.awaitHook("SessionStart", "compact", 1)
+ 
+@@ -762,6 +795,9 @@ func TestSmokeTurnsHookCapture(t *testing.T) {
+ 	if err := os.WriteFile(filepath.Join(dir, "events.jsonl"), events, 0o644); err != nil {
+ 		t.Fatalf("keep events: %v", err)
+ 	}
++	if err := os.WriteFile(filepath.Join(dir, "call-ends.jsonl"), callEnds, 0o644); err != nil {
++		t.Fatalf("keep the call ends: %v", err)
++	}
+ 	stops := hookLines(events, "Stop", "")
+ 	if transcriptPath, _ := stops[len(stops)-1]["transcript_path"].(string); transcriptPath != "" {
+ 		if transcript, err := os.ReadFile(transcriptPath); err == nil {
+@@ -775,6 +811,38 @@ func TestSmokeTurnsHookCapture(t *testing.T) {
+ 	t.Logf("kept the hook capture's events, transcript and readings in %s", dir)
+ }
+ 
++// requireEndsAsk fails unless the newest of callEnds, recorded after request alone, reads as the end of its ask.
++func requireEndsAsk(t *testing.T, request map[string]any, callEnds []map[string]any) {
++	t.Helper()
++	if len(callEnds) == 0 {
++		t.Fatalf("no call end was kept for the request %v", request)
++	}
++	requestLine, err := json.Marshal(request)
++	if err != nil {
++		t.Fatal(err)
++	}
++	callEnd, err := json.Marshal(callEnds[len(callEnds)-1])
++	if err != nil {
++		t.Fatal(err)
++	}
++	eventsPath := filepath.Join(t.TempDir(), "events.jsonl")
++	if err := os.WriteFile(eventsPath, append(requestLine, '\n'), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	engine := claudeengine.New()
++	if err := engine.RecordAskEnd(eventsPath, callEnd); err != nil {
++		t.Fatalf("RecordAskEnd: %v", err)
++	}
++	events, err := os.ReadFile(eventsPath)
++	if err != nil {
++		t.Fatal(err)
++	}
++	signals, _ := engine.ParseSessionSignals(events)
++	if len(signals) != 2 || signals[1].Kind != shuttleengine.SessionSignalAskEnd {
++		t.Errorf("signals = %+v; want the ask, then its end from %s", signals, callEnd)
++	}
++}
++
+ // keepDirEnv names the environment variable that sets the directory a scenario keeps its evidence in.
+ // Unset, the evidence goes to the OS temp dir, which a gate run removes with its package.
+ const keepDirEnv = "LYM_TURN_KEEP_DIR"
+diff --git a/internal/shuttleengine/claudeengine/askend.go b/internal/shuttleengine/claudeengine/askend.go
+new file mode 100644
+index 000000000..29fc6b1a2
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/askend.go
+@@ -0,0 +1,159 @@
++// askend.go implements the ask-end hook: the hook command that runs when a tool call or a batch of them ends.
++// It records in the events file that the asks of those calls have ended, while an ask is open.
++
++package claudeengine
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++var _ shuttleengine.AskEndRecorder = (*Claude)(nil)
++
++// askMarkerFileName is the file in a run directory that stands while an ask of the session may be open.
++const askMarkerFileName = "open-ask"
++
++// askCallKey is the ask-end record's key for the call that ended.
++// It is lym's own key, beside Claude Code's payload fields.
++const askCallKey = "ask_call"
++
++// askEndRecord is the line the ask-end hook appends: Claude Code's payload shape without the call's input and output.
++// AskCall is empty for a batch, which ends every call of its agent.
++type askEndRecord struct {
++	HookEventName string `json:"hook_event_name"`
++	SessionID     string `json:"session_id,omitempty"`
++	AgentID       string `json:"agent_id,omitempty"`
++	AskCall       string `json:"ask_call,omitempty"`
++}
++
++// quotedAskMarkerPath returns the shell-quoted path of the ask marker beside the events file at eventsPathPosix.
++func quotedAskMarkerPath(eventsPathPosix string) string {
++	return shQuote(path.Join(path.Dir(eventsPathPosix), askMarkerFileName))
++}
++
++// askEndHookStep returns the shell step that records the end of the call on standard input.
++// The record goes to the events file at eventsPathPosix.
++// With no ask marker it starts no process, so an ordinary tool call costs one file test.
++func askEndHookStep(eventsPathPosix string) string {
++	return "[ -f " + quotedAskMarkerPath(eventsPathPosix) + " ] && lym shuttle " + shuttleengine.AskEndHookVerb + " " + engineName + " " + shQuote(eventsPathPosix)
++}
++
++// callIdentity returns the identity of the tool call a payload names: a hash of its tool and input.
++// It returns "" for a payload that names no tool.
++func callIdentity(fields map[string]any) string {
++	toolName, _ := fields["tool_name"].(string)
++	if toolName == "" {
++		return ""
++	}
++	// Marshalling a decoded value cannot fail, and it writes object keys in sorted order.
++	input, _ := json.Marshal(fields["tool_input"])
++	sum := sha256.Sum256([]byte(toolName + "\n" + string(input)))
++	return hex.EncodeToString(sum[:])
++}
++
++// askEndSignal reads an ask-end record as the signal it carries.
++func askEndSignal(fields map[string]any) shuttleengine.SessionSignal {
++	agentID, _ := fields["agent_id"].(string)
++	call, _ := fields[askCallKey].(string)
++	return shuttleengine.SessionSignal{Kind: shuttleengine.SessionSignalAskEnd, AgentID: agentID, Call: call}
++}
++
++// RecordAskEnd appends the end of the call or batch a hook payload describes to the events file at eventsPath:
++// a stamp line with the hook-side time, then the record, in one write.
++// A payload of another hook, or one that ends no open ask, appends nothing.
++// Once no ask is open, it removes the ask marker beside the events file.
++func (c *Claude) RecordAskEnd(eventsPath string, payload []byte) error {
++	var fields map[string]any
++	if err := json.Unmarshal(payload, &fields); err != nil {
++		return fmt.Errorf("claudeengine: parse the ask-end hook input: %w", err)
++	}
++	record := askEndRecord{}
++	record.HookEventName, _ = fields["hook_event_name"].(string)
++	record.SessionID, _ = fields["session_id"].(string)
++	record.AgentID, _ = fields["agent_id"].(string)
++	switch record.HookEventName {
++	case hookEventPostToolUse, hookEventPostToolUseFailure:
++		record.AskCall = callIdentity(fields)
++	case hookEventPostToolBatch:
++	default:
++		return nil
++	}
++
++	asks, err := c.readOpenAsks(eventsPath)
++	if err != nil {
++		return err
++	}
++	if asks.Apply(shuttleengine.SessionSignal{Kind: shuttleengine.SessionSignalAskEnd, AgentID: record.AgentID, Call: record.AskCall}) {
++		if err := c.appendAskEnd(eventsPath, record); err != nil {
++			return err
++		}
++	}
++	if asks.Any() {
++		return nil
++	}
++	return c.clearAskMarker(eventsPath)
++}
++
++// readOpenAsks returns the asks the events file at eventsPath leaves open.
++func (c *Claude) readOpenAsks(eventsPath string) (shuttleengine.OpenAsks, error) {
++	var asks shuttleengine.OpenAsks
++	data, err := os.ReadFile(eventsPath)
++	if err != nil {
++		return asks, fmt.Errorf("claudeengine: read the events file for its open asks: %w", err)
++	}
++	signals, _ := c.ParseSessionSignals(data)
++	for _, signal := range signals {
++		asks.Apply(signal)
++	}
++	return asks, nil
++}
++
++// appendAskEnd appends record under a stamp line to the events file at eventsPath, in one write.
++func (c *Claude) appendAskEnd(eventsPath string, record askEndRecord) error {
++	line, err := json.Marshal(record)
++	if err != nil {
++		return fmt.Errorf("claudeengine: marshal the ask-end record: %w", err)
++	}
++	stamp, err := json.Marshal(map[string]string{stampHookKey: record.HookEventName, stampAtKey: c.now().UTC().Format(time.RFC3339)})
++	if err != nil {
++		return fmt.Errorf("claudeengine: marshal the ask-end record's stamp: %w", err)
++	}
++	file, err := os.OpenFile(eventsPath, os.O_APPEND|os.O_WRONLY, 0o644)
++	if err != nil {
++		return fmt.Errorf("claudeengine: open the events file %s: %w", eventsPath, err)
++	}
++	// A recording hook writes its payload and the newline after it apart, and this write can land between the two.
++	// The leading newline then ends that payload's line; elsewhere it leaves a blank line, which every reader skips.
++	_, writeErr := file.WriteString("\n" + string(stamp) + "\n" + string(line) + "\n")
++	if err := errors.Join(writeErr, file.Close()); err != nil {
++		return fmt.Errorf("claudeengine: append the ask-end record to %s: %w", eventsPath, err)
++	}
++	return nil
++}
++
++// clearAskMarker removes the ask marker beside the events file at eventsPath, and restores it when an ask is open.
++func (c *Claude) clearAskMarker(eventsPath string) error {
++	markerPath := filepath.Join(filepath.Dir(eventsPath), askMarkerFileName)
++	if err := os.Remove(markerPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return fmt.Errorf("claudeengine: remove the ask marker: %w", err)
++	}
++	// An ask hook appends its line before it touches the marker, so an ask whose marker was just removed shows here.
++	asks, err := c.readOpenAsks(eventsPath)
++	if err != nil || !asks.Any() {
++		return err
++	}
++	if err := os.WriteFile(markerPath, nil, 0o644); err != nil {
++		return fmt.Errorf("claudeengine: restore the ask marker: %w", err)
++	}
++	return nil
++}
+diff --git a/internal/shuttleengine/claudeengine/askend_test.go b/internal/shuttleengine/claudeengine/askend_test.go
+new file mode 100644
+index 000000000..d2b0285d1
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/askend_test.go
+@@ -0,0 +1,88 @@
++// askend_test.go tests that the ask-end hook ends the recorded asks from the recorded ends of their calls.
++
++package claudeengine_test
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRecordAskEnd_EndsTheCapturedAsks(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	readLines := func(name string) []string {
++		data, err := os.ReadFile(filepath.Join("testdata", "corpus", "hook-capture", name))
++		if err != nil {
++			t.Fatalf("read the captured %s: %v", name, err)
++		}
++		return strings.SplitAfter(string(data), "\n")
++	}
++	events, callEnds := readLines("events.jsonl"), readLines("call-ends.jsonl")
++	approved := sha256.Sum256([]byte("Write\n" + `{"content":"hello","file_path":"/tmp/hook-capture/worktree/turns-hook-capture-permission.txt"}`))
++
++	tests := []struct {
++		name string
++		// request counts the captured permission requests, from one, up to the one whose ask is open.
++		request int
++		// callEndTexts each name one captured call end by text only it holds.
++		callEndTexts []string
++		wantCall     string
++	}{
++		{"approved_call_ends_its_own_ask", 1, []string{`"PostToolUse","tool_name":"Write"`}, hex.EncodeToString(approved[:])},
++		// The approved call's end comes first, so the batch has only the denied call's ask left to end.
++		{"batch_of_a_denied_call_ends_its_ask", 2, []string{`"PostToolUse","tool_name":"Write"`, `"tool_response":"this write is not allowed"`}, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			var recorded strings.Builder
++			requests := 0
++			for _, line := range events {
++				recorded.WriteString(line)
++				if strings.Contains(line, `"hook_event_name":"PermissionRequest"`) {
++					requests++
++				}
++				if requests == tt.request {
++					break
++				}
++			}
++			eventsPath := filepath.Join(t.TempDir(), "events.jsonl")
++			if err := os.WriteFile(eventsPath, []byte(recorded.String()), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			engine := claudeengine.New()
++			for _, line := range callEnds {
++				if !slices.ContainsFunc(tt.callEndTexts, func(text string) bool { return strings.Contains(line, text) }) {
++					continue
++				}
++				if err := engine.RecordAskEnd(eventsPath, []byte(line)); err != nil {
++					t.Fatalf("RecordAskEnd: %v", err)
++				}
++			}
++
++			data, err := os.ReadFile(eventsPath)
++			if err != nil {
++				t.Fatal(err)
++			}
++			signals, _ := engine.ParseSessionSignals(data)
++			if len(signals) == 0 {
++				t.Fatal("the events file reads as no signal")
++			}
++			last := signals[len(signals)-1]
++			if last.Kind != shuttleengine.SessionSignalAskEnd || last.Call != tt.wantCall {
++				t.Errorf("last signal = %+v; want the end of call %q", last, tt.wantCall)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 2a52c2157..fd633f0c0 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -85,6 +85,13 @@
+ // The outstanding-fork reading can turn empty while a session that waits on its forks is still inside the waiting call.
+ // No recording hook prints to standard output, so the `PermissionRequest` recording answers no request;
+ // the one exception is the command Spec.ContextAfterCompaction adds after a compaction.
++// The ask of a call that ran ends when the call ends, through `PostToolUse` or `PostToolUseFailure`.
++// A denied or timed-out call reaches neither.
++// Its ask stands until its batch ends, also while another call of the batch still runs.
++// `PostToolBatch` then ends every ask of its agent.
++// Never end an ask on a `PreToolUse`: a call of the same batch can start while the dialog still stands.
++// An elicitation dialog belongs to no call, so it is an ask of its own.
++// The `elicitation_response` notification ends it.
+ // Install no SubagentStart or SubagentStop hook: an unmatched start would read a crashed fork active without bound.
+ // Leave `autoContinueAtUsageLimit` unset, so a session the usage limit stopped waits for the orch instead of racing it.
+ // A run's settings hold only what differs per session or role;
+diff --git a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+index d8ed5d458..34bdd263e 100644
+--- a/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
++++ b/internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/execkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -562,6 +563,75 @@ func creelMailRows(t *testing.T) []hookRow {
+ 	return rows
+ }
+ 
++// askEndRows covers the life of two agents' asks through the hook commands and the record the ask-end verb writes.
++// A `lym` wrapper keeps the arguments a command hands the verb and passes the call on to the built binary.
++// The session reads asking until the call of each agent has ended, and with no ask open a call's end starts no verb.
++// It builds the binary and writes the wrapper, so call it before the test goes parallel.
++func askEndRows(t *testing.T) []hookRow {
++	t.Helper()
++	realLym := lymbin.Build(t)
++	binDir := t.TempDir()
++	writeExecutable(t, filepath.Join(binDir, "lym"), "#!/bin/sh\nprintf '%s\\n' \"$*\" > \"$STUB_ARGV\"\ncd \"$HOME\" && exec \"$REAL_LYM\" \"$@\"\n")
++
++	return []hookRow{{"AskEnd_EachAgentsCallReleasesItsOwnAsk", func(t *testing.T) {
++		runDir := t.TempDir()
++		eventsPath, argvPath := filepath.Join(runDir, "events.jsonl"), filepath.Join(runDir, "argv")
++		env := []string{"PATH=" + binDir + ":/usr/bin:/bin", "HOME=" + runDir, "REAL_LYM=" + realLym, "STUB_ARGV=" + argvPath}
++		commands := recordingHookCommands(t, eventsPath)
++		denied := map[string]any{"tool_name": "Bash", "tool_input": map[string]any{"command": "rm -f ./a-$$"}}
++		allowed := map[string]any{"agent_id": "fork-1", "tool_name": "Write", "tool_input": map[string]any{"file_path": "/w/a.go", "content": "a<b"}}
++		allowedEnd := map[string]any{"tool_response": map[string]any{"filePath": "/w/a.go"}}
++		for key, value := range allowed {
++			allowedEnd[key] = value
++		}
++		steps := []struct {
++			hook   string
++			fields map[string]any
++			// wantVerb is whether the command starts the ask-end verb.
++			wantVerb  bool
++			wantState shuttleengine.SessionStateName
++		}{
++			{"UserPromptSubmit", nil, false, shuttleengine.SessionBusy},
++			{"PostToolUse", map[string]any{"tool_name": "Read"}, false, shuttleengine.SessionBusy},
++			{"PermissionRequest", denied, false, shuttleengine.SessionAsking},
++			{"PermissionRequest", allowed, false, shuttleengine.SessionAsking},
++			{"Notification", map[string]any{"notification_type": "permission_prompt"}, false, shuttleengine.SessionAsking},
++			{"PostToolUseFailure", map[string]any{"tool_name": "Read"}, true, shuttleengine.SessionAsking},
++			{"PostToolBatch", map[string]any{"tool_calls": []any{denied}}, true, shuttleengine.SessionAsking},
++			{"PostToolUse", allowedEnd, true, shuttleengine.SessionBusy},
++			{"PostToolBatch", map[string]any{"agent_id": "fork-1"}, false, shuttleengine.SessionBusy},
++		}
++		for i, step := range steps {
++			payload := strings.TrimSuffix(signalPayload(t, step.hook, step.fields), "\n")
++			if stdout, exitCode := runHookCommand(t, commands[step.hook], payload, env); stdout != "" || exitCode != 0 {
++				t.Fatalf("step %d, %s: stdout = %q, exit = %d; want no output and exit 0", i, step.hook, stdout, exitCode)
++			}
++			argv, err := os.ReadFile(argvPath)
++			if started := err == nil; started != step.wantVerb {
++				t.Fatalf("step %d, %s: the verb started = %v; want %v", i, step.hook, started, step.wantVerb)
++			}
++			if step.wantVerb {
++				if want := "shuttle hook-ask-end claude " + eventsPath + "\n"; string(argv) != want {
++					t.Fatalf("step %d, %s: verb arguments = %q; want %q", i, step.hook, argv, want)
++				}
++				if err := os.Remove(argvPath); err != nil {
++					t.Fatal(err)
++				}
++			}
++			events, err := os.ReadFile(eventsPath)
++			if err != nil {
++				t.Fatal(err)
++			}
++			signals, _ := New().ParseSessionSignals(events)
++			var fold shuttleengine.SessionFold
++			fold.Fold(signals, shuttleengine.SessionFacts{Liveness: shuttleengine.LivenessAlive})
++			if got := fold.State().Name; got != step.wantState {
++				t.Fatalf("step %d, %s: session state = %s; want %s", i, step.hook, got, step.wantState)
++			}
++		}
++	}}}
++}
++
+ // standingDenyRows covers the rendered PreToolUse deny commands: a matching call echoes the deny JSON.
+ // Any other call prints nothing, and every command exits 0.
+ func standingDenyRows(t *testing.T) []hookRow {
+@@ -925,6 +995,7 @@ func TestHookCommands_RunUnderTheirShell(t *testing.T) {
+ 		turnHookRows(t),
+ 		creelStopRows(t),
+ 		creelMailRows(t),
++		askEndRows(t),
+ 		standingDenyRows(t),
+ 		pythonDenyRows(t),
+ 		statusLineRows(t),
+diff --git a/internal/shuttleengine/claudeengine/settings.go b/internal/shuttleengine/claudeengine/settings.go
+index dee16417c..28899be5c 100644
+--- a/internal/shuttleengine/claudeengine/settings.go
++++ b/internal/shuttleengine/claudeengine/settings.go
+@@ -61,25 +61,28 @@ type hookEntry struct {
+ }
+ 
+ // settingsHooks is the "hooks" object of a Claude Code settings.json document.
+-// Every event but PreToolUse and PostToolUse is a recording hook installed for every session.
++// Every event but the tool events and the two compaction events is a recording hook installed for every session.
+ // PostToolUse, PreCompact and PostCompact touch the activity stamp.
++// PostToolUse, PostToolUseFailure and PostToolBatch record the end of an ask while one is open.
+ // PostToolUse also carries the batching hook while it is on.
+ // It carries the edit hook while shuttle's edit-loop watch is on, and the creel mail hook in a hub.
+ // In a hub, Stop carries two entries: the recording merged with creel's turn-end delivery, and creel's idle waiter;
+ // in no hub it carries the recording alone.
+ // PreToolUse carries lym's installed denies, an interactive run's AskUserQuestion marker and the web hook.
+ type settingsHooks struct {
+-	Stop              []hookEntry `json:"Stop"`
+-	PreToolUse        []hookEntry `json:"PreToolUse,omitempty"`
+-	UserPromptSubmit  []hookEntry `json:"UserPromptSubmit"`
+-	StopFailure       []hookEntry `json:"StopFailure"`
+-	Notification      []hookEntry `json:"Notification"`
+-	SessionEnd        []hookEntry `json:"SessionEnd"`
+-	SessionStart      []hookEntry `json:"SessionStart"`
+-	PermissionRequest []hookEntry `json:"PermissionRequest"`
+-	PostToolUse       []hookEntry `json:"PostToolUse"`
+-	PreCompact        []hookEntry `json:"PreCompact"`
+-	PostCompact       []hookEntry `json:"PostCompact"`
++	Stop               []hookEntry `json:"Stop"`
++	PreToolUse         []hookEntry `json:"PreToolUse,omitempty"`
++	UserPromptSubmit   []hookEntry `json:"UserPromptSubmit"`
++	StopFailure        []hookEntry `json:"StopFailure"`
++	Notification       []hookEntry `json:"Notification"`
++	SessionEnd         []hookEntry `json:"SessionEnd"`
++	SessionStart       []hookEntry `json:"SessionStart"`
++	PermissionRequest  []hookEntry `json:"PermissionRequest"`
++	PostToolUse        []hookEntry `json:"PostToolUse"`
++	PostToolUseFailure []hookEntry `json:"PostToolUseFailure"`
++	PostToolBatch      []hookEntry `json:"PostToolBatch"`
++	PreCompact         []hookEntry `json:"PreCompact"`
++	PostCompact        []hookEntry `json:"PostCompact"`
+ }
+ 
+ // compactionMatcher is the SessionStart matcher for a session restarting after a compaction.
+@@ -519,11 +522,16 @@ func recordingCommand(hookEventName, quotedEventsPath string) string {
+ 	return stamp + "; " + payload
+ }
+ 
+-// activityStampHook returns the hook entry that touches the activity stamp beside the events file at eventsPathPosix,
+-// and the entry always exits 0, so a failed touch never blocks the session.
+-func activityStampHook(eventsPathPosix string) []hookEntry {
+-	stampPath := path.Join(path.Dir(eventsPathPosix), shuttleengine.ActivityStampFileName)
+-	return []hookEntry{{Hooks: []hookCommand{{Type: "command", Command: "touch " + shQuote(stampPath) + "; true"}}}}
++// askRecordingCommand returns the hook command that records an ask event in the events file at eventsPathPosix.
++// The command then touches the ask marker beside that file.
++// The command's exit status is the recording's.
++func askRecordingCommand(hookEventName, eventsPathPosix string) string {
++	return recordingCommand(hookEventName, shQuote(eventsPathPosix)) + "; s=$?; touch " + quotedAskMarkerPath(eventsPathPosix) + "; exit $s"
++}
++
++// activityStampCommand returns the hook step that touches the activity stamp beside the events file at eventsPathPosix.
++func activityStampCommand(eventsPathPosix string) string {
++	return "touch " + shQuote(path.Join(path.Dir(eventsPathPosix), shuttleengine.ActivityStampFileName))
+ }
+ 
+ // buildSettings marshals settings.json:
+@@ -541,6 +549,8 @@ func activityStampHook(eventsPathPosix string) []hookEntry {
+ // An empty contextAfterCompaction gives a single recording entry with no matcher.
+ // The recordings print nothing and exit 0, so the PermissionRequest recording answers no request,
+ // and the SessionStart recording adds nothing to the session's context.
++// The recordings that can raise an ask also touch the ask marker beside the events file.
++// While that marker stands, the end of a tool call, of a failed one or of a batch is recorded as the end of its asks.
+ // claude's batching nudge, when on, adds a PostToolUse entry matched to the tools a breach is made of,
+ // which keeps its state in a file beside the events file.
+ // A cfg whose EditLoopEdits is above 0 adds, for a run that is not interactive,
+@@ -572,6 +582,9 @@ func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.C
+ 	commandHook := func(command string) []hookEntry {
+ 		return []hookEntry{{Hooks: []hookCommand{{Type: "command", Command: command}}}}
+ 	}
++	askHook := func(hookEventName string) []hookEntry {
++		return commandHook("(" + askRecordingCommand(hookEventName, eventsPathPosix) + "); true")
++	}
+ 	stopHook := recordingHook(hookEventStop, false)
+ 	promptHook := recordingHook(hookEventUserPromptSubmit, true)
+ 	if turnHookCommand != "" {
+@@ -581,15 +594,17 @@ func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.C
+ 
+ 	doc := settingsDoc{
+ 		Hooks: settingsHooks{
+-			Stop:              stopHook,
+-			UserPromptSubmit:  promptHook,
+-			StopFailure:       recordingHook(hookEventStopFailure, true),
+-			Notification:      recordingHook(hookEventNotification, true),
+-			SessionEnd:        recordingHook(hookEventSessionEnd, true),
+-			PermissionRequest: recordingHook(hookEventPermissionRequest, true),
+-			PostToolUse:       activityStampHook(eventsPathPosix),
+-			PreCompact:        activityStampHook(eventsPathPosix),
+-			PostCompact:       activityStampHook(eventsPathPosix),
++			Stop:               stopHook,
++			UserPromptSubmit:   promptHook,
++			StopFailure:        recordingHook(hookEventStopFailure, true),
++			Notification:       askHook(hookEventNotification),
++			SessionEnd:         recordingHook(hookEventSessionEnd, true),
++			PermissionRequest:  askHook(hookEventPermissionRequest),
++			PostToolUse:        commandHook(activityStampCommand(eventsPathPosix) + "; " + askEndHookStep(eventsPathPosix) + "; true"),
++			PostToolUseFailure: commandHook(askEndHookStep(eventsPathPosix) + "; true"),
++			PostToolBatch:      commandHook(askEndHookStep(eventsPathPosix) + "; true"),
++			PreCompact:         commandHook(activityStampCommand(eventsPathPosix) + "; true"),
++			PostCompact:        commandHook(activityStampCommand(eventsPathPosix) + "; true"),
+ 		},
+ 		AdvisorModel:      advisorModel,
+ 		AutoCompactWindow: contextCap,
+@@ -619,7 +634,7 @@ func buildSettings(eventsPathPosix string, interactive bool, cfg shuttleengine.C
+ 		// The hook records the live ask like a turn end and lets the tool call proceed.
+ 		doc.Hooks.PreToolUse = append(doc.Hooks.PreToolUse, hookEntry{
+ 			Matcher: "AskUserQuestion",
+-			Hooks:   recordingHook(hookEventPreToolUse, false)[0].Hooks,
++			Hooks:   []hookCommand{{Type: "command", Command: askRecordingCommand(hookEventPreToolUse, eventsPathPosix)}},
+ 		})
+ 	}
+ 	doc.Hooks.PreToolUse = append(doc.Hooks.PreToolUse, webLookupHookEntry())
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index eb5647b5e..bc91d5ed2 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -94,8 +94,9 @@ func stampPrintf(hookEventName, quotedEventsPath string) string {
+ // The entry appends a stamp line and then the payload to the events path in its POSIX form.
+ // Stop keeps the payload append's exit status.
+ // The other hooks end in `; true`, so they exit 0 whatever the append does.
+-// Outside a hub, PostToolUse, PreCompact and PostCompact each carry one command.
+-// It touches the activity stamp beside the events file and exits 0.
++// The two that can raise an ask also touch the ask marker beside the events file.
++// Outside a hub, each event of a tool call's end and of a compaction carries one command that exits 0.
++// It touches the activity stamp, runs the ask-end verb while the ask marker stands, or does both.
+ // A run directory path with a literal apostrophe must not break out of the hooks' single-quoted shell argument.
+ //
+ //testtiming:keep pins the recording hooks' exact commands and their single-quote escaping, which its covering test does not assert
+@@ -109,9 +110,11 @@ func TestBuildSettings_RecordingHooks(t *testing.T) {
+ 		quoted     string
+ 		// quotedStamp is the quoted activity stamp path beside the events file.
+ 		quotedStamp string
++		// quotedMarker is the quoted ask marker path beside the events file.
++		quotedMarker string
+ 	}{
+-		{"plain_path", "/c/run/events.jsonl", `'/c/run/events.jsonl'`, `'/c/run/activity-stamp'`},
+-		{"embedded_single_quote_escaped", `/c/run's dir/events.jsonl`, `'/c/run'\''s dir/events.jsonl'`, `'/c/run'\''s dir/activity-stamp'`},
++		{"plain_path", "/c/run/events.jsonl", `'/c/run/events.jsonl'`, `'/c/run/activity-stamp'`, `'/c/run/open-ask'`},
++		{"embedded_single_quote_escaped", `/c/run's dir/events.jsonl`, `'/c/run'\''s dir/events.jsonl'`, `'/c/run'\''s dir/activity-stamp'`, `'/c/run'\''s dir/open-ask'`},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -123,6 +126,8 @@ func TestBuildSettings_RecordingHooks(t *testing.T) {
+ 			}
+ 			doc := parseSettings(t, data)
+ 			payload := `cat >> ` + tt.quoted + ` && printf '\n' >> ` + tt.quoted
++			raise := "; s=$?; touch " + tt.quotedMarker + "; exit $s); true"
++			endAsk := "[ -f " + tt.quotedMarker + " ] && lym shuttle hook-ask-end claude " + tt.quoted + "; true"
+ 			for _, hook := range []struct {
+ 				event   string
+ 				command string
+@@ -130,11 +135,13 @@ func TestBuildSettings_RecordingHooks(t *testing.T) {
+ 				{"Stop", stampPrintf("Stop", tt.quoted) + "; " + payload},
+ 				{"UserPromptSubmit", stampPrintf("UserPromptSubmit", tt.quoted) + "; " + payload + "; true"},
+ 				{"StopFailure", stampPrintf("StopFailure", tt.quoted) + "; " + payload + "; true"},
+-				{"Notification", stampPrintf("Notification", tt.quoted) + "; " + payload + "; true"},
++				{"Notification", "(" + stampPrintf("Notification", tt.quoted) + "; " + payload + raise},
+ 				{"SessionEnd", stampPrintf("SessionEnd", tt.quoted) + "; " + payload + "; true"},
+ 				{"SessionStart", stampPrintf("SessionStart", tt.quoted) + "; " + payload + "; true"},
+-				{"PermissionRequest", stampPrintf("PermissionRequest", tt.quoted) + "; " + payload + "; true"},
+-				{"PostToolUse", "touch " + tt.quotedStamp + "; true"},
++				{"PermissionRequest", "(" + stampPrintf("PermissionRequest", tt.quoted) + "; " + payload + raise},
++				{"PostToolUse", "touch " + tt.quotedStamp + "; " + endAsk},
++				{"PostToolUseFailure", endAsk},
++				{"PostToolBatch", endAsk},
+ 				{"PreCompact", "touch " + tt.quotedStamp + "; true"},
+ 				{"PostCompact", "touch " + tt.quotedStamp + "; true"},
+ 			} {
+@@ -250,17 +257,18 @@ func TestHookContext(t *testing.T) {
+ }
+ 
+ // TestBuildSettings_CreelMailHook pins the creel hooks in a hub and out of one:
+-// PostToolUse carries the mail hook, an entry with no matcher after the activity stamp.
++// PostToolUse carries the mail hook, an entry with no matcher after the one command every session has.
+ // The hook checks the flag directory it is given.
+ // Stop carries two entries: the merged turn-end command, and the idle waiter.
+ // The idle waiter sets asyncRewake and an 86400-second timeout.
+-// Told no flag directory, PostToolUse carries the activity stamp alone and Stop the one plain recording.
++// Told no flag directory, PostToolUse carries that one command alone and Stop the one plain recording.
+ func TestBuildSettings_CreelMailHook(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	const eventsPath = "/c/run/events.jsonl"
+ 	quotedEventsPath := shQuote(eventsPath)
+ 	quotedFlagDir := `'/c/hub'\''s/` + fabriclayout.BoltDirName + `/.lym/creel/flags'`
++	stampAndAskEnd := "touch '/c/run/activity-stamp'; " + askEndHookStep(eventsPath) + "; true"
+ 	// stopHook holds the compared fields of one Stop hook.
+ 	type stopHook struct {
+ 		command       string
+@@ -277,13 +285,13 @@ func TestBuildSettings_CreelMailHook(t *testing.T) {
+ 	}{
+ 		{
+ 			"InAHub", `/c/hub's/` + fabriclayout.BoltDirName + `/.lym/creel/flags`,
+-			[]string{"touch '/c/run/activity-stamp'; true", creelMailHookCommand(quotedFlagDir)},
++			[]string{stampAndAskEnd, creelMailHookCommand(quotedFlagDir)},
+ 			[]stopHook{
+ 				{command: creelStopHookCommand(quotedFlagDir, quotedEventsPath, "")},
+ 				{command: creelWaitHookCommand(), asyncRewake: true, timeout: 86400, rewakeMessage: creelRewakeMessage, rewakeSummary: creelRewakeSummary},
+ 			},
+ 		},
+-		{"Standalone", "", []string{"touch '/c/run/activity-stamp'; true"}, []stopHook{{command: recordingCommand(hookEventStop, quotedEventsPath)}}},
++		{"Standalone", "", []string{stampAndAskEnd}, []stopHook{{command: recordingCommand(hookEventStop, quotedEventsPath)}}},
+ 	}
+ 	for _, tt := range tests {
+ 		data, err := buildSettings(eventsPath, false, shuttleengine.Config{}, Config{}, guardSwitches{}, "", "", tt.flagDir, "", 0, testLymPath, sessionScope{})
+@@ -453,9 +461,9 @@ func TestBuildSettings_DenyToggleMatrix(t *testing.T) {
+ 				stopHooks, _ := stopEntry["hooks"].([]any)
+ 				stopCmd, _ := stopHooks[0].(map[string]any)
+ 				stopCommand, _ := stopCmd["command"].(string)
+-				wantCommand := strings.Replace(stopCommand, `"lym_stamp":"Stop"`, `"lym_stamp":"PreToolUse"`, 1)
++				wantCommand := strings.Replace(stopCommand, `"lym_stamp":"Stop"`, `"lym_stamp":"PreToolUse"`, 1) + "; s=$?; touch '/c/run/open-ask'; exit $s"
+ 				if command != wantCommand {
+-					t.Errorf("interactive AskUserQuestion command = %q; want it to equal the Stop hook command with a PreToolUse stamp %q", command, wantCommand)
++					t.Errorf("interactive AskUserQuestion command = %q; want the Stop hook command with a PreToolUse stamp and the ask marker %q", command, wantCommand)
+ 				}
+ 			}
+ 			if present && !tt.interactive {
+@@ -787,7 +795,7 @@ func TestPrepare_CreelMailHookFollowsTheBoardDirectory(t *testing.T) {
+ 	tests := []struct {
+ 		name  string
+ 		board string
+-		// mail is the creel mail command expected after the activity stamp; empty expects the stamp alone.
++		// mail is the creel mail command expected after the command every session has; empty expects that one alone.
+ 		mail string
+ 	}{
+ 		{"InAHub", boardDir, creelMailHookCommand(shQuote(flagDir))},
+@@ -828,7 +836,7 @@ func TestPrepare_CreelMailHookFollowsTheBoardDirectory(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 			}
+-			want := []string{"touch " + shQuote(path.Join(path.Dir(eventsPathForHook), shuttleengine.ActivityStampFileName)) + "; true"}
++			want := []string{"touch " + shQuote(path.Join(path.Dir(eventsPathForHook), shuttleengine.ActivityStampFileName)) + "; " + askEndHookStep(eventsPathForHook) + "; true"}
+ 			if tt.mail != "" {
+ 				want = append(want, tt.mail)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/signals.go b/internal/shuttleengine/claudeengine/signals.go
+index ea4ffcc1b..dff9d2b5f 100644
+--- a/internal/shuttleengine/claudeengine/signals.go
++++ b/internal/shuttleengine/claudeengine/signals.go
+@@ -30,7 +30,11 @@ const (
+ 	hookEventSessionStart     = "SessionStart"
+ 	hookEventPostToolUse      = "PostToolUse"
+ 
+-	hookEventPermissionRequest = "PermissionRequest"
++	hookEventPermissionRequest  = "PermissionRequest"
++	hookEventPostToolUseFailure = "PostToolUseFailure"
++	// PostToolBatch fires when every call of an agent's batch has ended, denied ones included.
++	// It comes before the agent's next call.
++	hookEventPostToolBatch = "PostToolBatch"
+ )
+ 
+ // SessionStartupPayloadFixture is the payload line Claude's SessionStart hook records when a fresh session starts,
+@@ -41,21 +45,31 @@ const SessionStartupPayloadFixture = `{"hook_event_name":"` + hookEventSessionSt
+ // askUserQuestionToolName is the tool whose PreToolUse payload is an ask.
+ const askUserQuestionToolName = "AskUserQuestion"
+ 
+-// Notification types the parser reads: those that wait on an answer, and the idle notice.
++// Notification types the parser reads: those that wait on an answer, the answer to one, and the idle notice.
+ const (
+ 	notificationPermissionPrompt     = "permission_prompt"
+ 	notificationElicitationDialog    = "elicitation_dialog"
+ 	notificationElicitationURLDialog = "elicitation_url_dialog"
++	notificationElicitationResponse  = "elicitation_response"
+ 	notificationIdlePrompt           = "idle_prompt"
+ )
+ 
+-// notificationSignalKinds maps a Notification payload's type to the signal it yields.
+-// A type absent from it, such as agent_needs_input and elicitation_response, yields no signal.
+-var notificationSignalKinds = map[string]shuttleengine.SessionSignalKind{
+-	notificationPermissionPrompt:     shuttleengine.SessionSignalAsk,
+-	notificationElicitationDialog:    shuttleengine.SessionSignalAsk,
+-	notificationElicitationURLDialog: shuttleengine.SessionSignalAsk,
+-	notificationIdlePrompt:           shuttleengine.SessionSignalIdleNotice,
++// elicitationCall is the call of an elicitation dialog's ask and ask end, which no tool call raises.
++// It equals no call identity of a tool.
++// A permission prompt repeats the ask of a tool call, so it names no call, while an elicitation is an ask of its own.
++const elicitationCall = "elicitation"
++
++// notificationSignals maps a Notification payload's type to the kind and call of the signal it yields.
++// A type absent from it, such as agent_needs_input, yields no signal.
++var notificationSignals = map[string]struct {
++	kind shuttleengine.SessionSignalKind
++	call string
++}{
++	notificationPermissionPrompt:     {kind: shuttleengine.SessionSignalAsk},
++	notificationElicitationDialog:    {kind: shuttleengine.SessionSignalAsk, call: elicitationCall},
++	notificationElicitationURLDialog: {kind: shuttleengine.SessionSignalAsk, call: elicitationCall},
++	notificationElicitationResponse:  {kind: shuttleengine.SessionSignalAskEnd, call: elicitationCall},
++	notificationIdlePrompt:           {kind: shuttleengine.SessionSignalIdleNotice},
+ }
+ 
+ // stopFailureModelNotFound is the StopFailure error Claude Code writes when the API does not know the session's model.
+@@ -173,16 +187,22 @@ func signalFromPayload(hookName string, fields map[string]any) (shuttleengine.Se
+ 		if toolName, _ := fields["tool_name"].(string); toolName != askUserQuestionToolName {
+ 			return shuttleengine.SessionSignal{}, false
+ 		}
+-		return shuttleengine.SessionSignal{Kind: shuttleengine.SessionSignalAsk, Event: true}, true
++		signal := askSignal(fields)
++		signal.Event = true
++		return signal, true
+ 	case hookEventPermissionRequest:
+-		return shuttleengine.SessionSignal{Kind: shuttleengine.SessionSignalAsk}, true
++		return askSignal(fields), true
+ 	case hookEventNotification:
+ 		notificationType, _ := fields["notification_type"].(string)
+-		kind, ok := notificationSignalKinds[notificationType]
++		notification, ok := notificationSignals[notificationType]
+ 		if !ok {
+ 			return shuttleengine.SessionSignal{}, false
+ 		}
+-		return shuttleengine.SessionSignal{Kind: kind}, true
++		signal := shuttleengine.SessionSignal{Kind: notification.kind, Call: notification.call}
++		if notification.kind != shuttleengine.SessionSignalIdleNotice {
++			signal.AgentID, _ = fields["agent_id"].(string)
++		}
++		return signal, true
+ 	case hookEventSessionEnd:
+ 		reason, _ := fields["reason"].(string)
+ 		return shuttleengine.SessionSignal{
+@@ -194,11 +214,22 @@ func signalFromPayload(hookName string, fields map[string]any) (shuttleengine.Se
+ 		source, _ := fields["source"].(string)
+ 		return shuttleengine.SessionSignal{Kind: shuttleengine.SessionSignalSessionStart, Source: sessionStartSource(source)}, true
+ 	case hookEventPostToolUse:
++		if _, endsAsk := fields[askCallKey]; endsAsk {
++			return askEndSignal(fields), true
++		}
+ 		return fileEditSignal(fields)
++	case hookEventPostToolUseFailure, hookEventPostToolBatch:
++		return askEndSignal(fields), true
+ 	}
+ 	return shuttleengine.SessionSignal{}, false
+ }
+ 
++// askSignal returns the ask a payload raises, naming its agent and, when the payload names a tool, the call that waits.
++func askSignal(fields map[string]any) shuttleengine.SessionSignal {
++	agentID, _ := fields["agent_id"].(string)
++	return shuttleengine.SessionSignal{Kind: shuttleengine.SessionSignalAsk, AgentID: agentID, Call: callIdentity(fields)}
++}
++
+ // fileEditSignal reads a PostToolUse line the edit hook recorded as a file edit, with the file's content hash.
+ // It reports false for a line naming no file.
+ func fileEditSignal(fields map[string]any) (shuttleengine.SessionSignal, bool) {
+diff --git a/internal/shuttleengine/claudeengine/signals_test.go b/internal/shuttleengine/claudeengine/signals_test.go
+index da136d8cc..62b1643f8 100644
+--- a/internal/shuttleengine/claudeengine/signals_test.go
++++ b/internal/shuttleengine/claudeengine/signals_test.go
+@@ -3,6 +3,8 @@
+ package claudeengine
+ 
+ import (
++	"crypto/sha256"
++	"encoding/hex"
+ 	"encoding/json"
+ 	"os"
+ 	"path/filepath"
+@@ -37,6 +39,11 @@ func TestParseSessionSignals(t *testing.T) {
+ 		t.Fatalf("read the captured hook lines: %v", err)
+ 	}
+ 	first, second := "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
++	// callOf hashes the text that identifies a call: its tool, a newline and its input as JSON with sorted keys.
++	callOf := func(text string) string {
++		sum := sha256.Sum256([]byte(text))
++		return hex.EncodeToString(sum[:])
++	}
+ 
+ 	tests := []struct {
+ 		name string
+@@ -107,7 +114,7 @@ func TestParseSessionSignals(t *testing.T) {
+ 		{
+ 			name:   "ask_user_question_pre_tool_use_is_an_ask_with_an_event",
+ 			chunks: []string{signalStamp("PreToolUse", stampTime) + askTool},
+-			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1", Event: true}},
++			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1", Call: callOf("AskUserQuestion\n" + `{"questions":[{"question":"which?"}]}`), Event: true}},
+ 		},
+ 		{
+ 			name:   "other_tool_pre_tool_use_yields_nothing",
+@@ -121,29 +128,31 @@ func TestParseSessionSignals(t *testing.T) {
+ 		{
+ 			name:   "elicitation_dialog_notification_is_an_ask",
+ 			chunks: []string{signalStamp("Notification", stampTime) + signalPayload(t, "Notification", map[string]any{"notification_type": "elicitation_dialog"})},
+-			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1"}},
++			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1", Call: "elicitation"}},
+ 		},
+ 		{
+ 			name:   "permission_request_is_an_ask_without_an_event",
+ 			chunks: []string{signalStamp("PermissionRequest", stampTime) + signalPayload(t, "PermissionRequest", map[string]any{"tool_name": "Write"})},
+-			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1"}},
++			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1", Call: callOf("Write\nnull")}},
+ 		},
+ 		{
+ 			name:   "fork_permission_request_is_an_ask_without_an_event",
+ 			chunks: []string{signalStamp("PermissionRequest", stampTime) + signalPayload(t, "PermissionRequest", map[string]any{"tool_name": "Write", "agent_id": "fork-1"})},
+-			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1"}},
++			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1", AgentID: "fork-1", Call: callOf("Write\nnull")}},
+ 		},
+ 		{
+ 			name:   "elicitation_url_dialog_notification_is_an_ask",
+ 			chunks: []string{signalStamp("Notification", stampTime) + signalPayload(t, "Notification", map[string]any{"notification_type": "elicitation_url_dialog"})},
+-			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1"}},
++			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAsk, At: at, SessionID: "sess-1", Call: "elicitation"}},
+ 		},
+ 		{
+-			name: "agent_needs_input_and_elicitation_response_notifications_yield_nothing",
+-			chunks: []string{
+-				signalPayload(t, "Notification", map[string]any{"notification_type": "agent_needs_input"}),
+-				signalPayload(t, "Notification", map[string]any{"notification_type": "elicitation_response"}),
+-			},
++			name:   "elicitation_response_notification_ends_the_elicitation_ask",
++			chunks: []string{signalStamp("Notification", stampTime) + signalPayload(t, "Notification", map[string]any{"notification_type": "elicitation_response"})},
++			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAskEnd, At: at, SessionID: "sess-1", Call: "elicitation"}},
++		},
++		{
++			name:   "agent_needs_input_notification_yields_nothing",
++			chunks: []string{signalPayload(t, "Notification", map[string]any{"notification_type": "agent_needs_input"})},
+ 		},
+ 		{
+ 			name:   "idle_prompt_notification_is_an_idle_notice",
+@@ -239,10 +248,13 @@ func TestParseSessionSignals(t *testing.T) {
+ 			chunks: []string{string(captured)},
+ 			want: []shuttleengine.SessionSignal{
+ 				{Kind: shuttleengine.SessionSignalSessionStart, SessionID: first, Source: "startup"},
+-				{Kind: shuttleengine.SessionSignalTurnStart, SessionID: first, Instruction: "Read /tmp/hook-capture/worktree/.lym/shuttle/1f5acf77f390fb6bb0b510d8121b5547/prompt.md in full first; it is your complete, authoritative instructions."},
++				{Kind: shuttleengine.SessionSignalTurnStart, SessionID: first, Instruction: "Read /tmp/hook-capture/worktree/.lym/shuttle/48797bb49b90dfec5094ce8cba45111a/prompt.md in full first; it is your complete, authoritative instructions."},
+ 				{Kind: shuttleengine.SessionSignalTurnEnd, SessionID: first, Event: true},
+ 				{Kind: shuttleengine.SessionSignalTurnStart, SessionID: first, Instruction: "Use the Write tool to create /tmp/hook-capture/worktree/turns-hook-capture-permission.txt containing hello, then reply with one short line saying DONE."},
+-				{Kind: shuttleengine.SessionSignalAsk, SessionID: first},
++				{Kind: shuttleengine.SessionSignalAsk, SessionID: first, Call: callOf("Write\n" + `{"content":"hello","file_path":"/tmp/hook-capture/worktree/turns-hook-capture-permission.txt"}`)},
++				{Kind: shuttleengine.SessionSignalTurnEnd, SessionID: first, Event: true},
++				{Kind: shuttleengine.SessionSignalTurnStart, SessionID: first, Instruction: "Use the Write tool once to create /tmp/hook-capture/worktree/turns-hook-capture-denied.txt containing hello. Whether it works or is refused, then reply with one short line saying DONE."},
++				{Kind: shuttleengine.SessionSignalAsk, SessionID: first, Call: callOf("Write\n" + `{"content":"hello","file_path":"/tmp/hook-capture/worktree/turns-hook-capture-denied.txt"}`)},
+ 				{Kind: shuttleengine.SessionSignalTurnEnd, SessionID: first, Event: true},
+ 				{Kind: shuttleengine.SessionSignalSessionEnd, SessionID: first, Reason: "clear"},
+ 				{Kind: shuttleengine.SessionSignalSessionStart, SessionID: second, Source: "clear"},
+diff --git a/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/call-ends.jsonl b/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/call-ends.jsonl
+new file mode 100644
+index 000000000..233d75137
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/call-ends.jsonl
+@@ -0,0 +1,5 @@
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"413cc205-69b8-436e-a2a4-d006ad912da7","permission_mode":"auto","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"PostToolUse","tool_name":"Read","tool_input":{"file_path":"/tmp/hook-capture/worktree/.lym/shuttle/48797bb49b90dfec5094ce8cba45111a/prompt.md"},"tool_response":{"type":"text","file":{"filePath":"/tmp/hook-capture/worktree/.lym/shuttle/48797bb49b90dfec5094ce8cba45111a/prompt.md","content":"Reply with one short line saying READY, and write no file.","numLines":1,"startLine":1,"totalLines":1}},"tool_use_id":"toolu_01QQ697dP91LGqwzDQcij88q","duration_ms":9}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"413cc205-69b8-436e-a2a4-d006ad912da7","permission_mode":"auto","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"PostToolBatch","tool_calls":[{"tool_name":"Read","tool_input":{"file_path":"/tmp/hook-capture/worktree/.lym/shuttle/48797bb49b90dfec5094ce8cba45111a/prompt.md"},"tool_use_id":"toolu_01QQ697dP91LGqwzDQcij88q","tool_response":"1\tReply with one short line saying READY, and write no file."}]}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"aab9b079-5a3f-4c46-afe5-61d635e11ead","permission_mode":"default","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"PostToolUse","tool_name":"Write","tool_input":{"file_path":"/tmp/hook-capture/worktree/turns-hook-capture-permission.txt","content":"hello"},"tool_response":{"type":"create","filePath":"/tmp/hook-capture/worktree/turns-hook-capture-permission.txt","content":"hello","structuredPatch":[],"originalFile":null,"userModified":false},"tool_use_id":"toolu_01KGnWzJeFyFb4KVPG2VzThB","duration_ms":39}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"aab9b079-5a3f-4c46-afe5-61d635e11ead","permission_mode":"default","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"PostToolBatch","tool_calls":[{"tool_name":"Write","tool_input":{"file_path":"/tmp/hook-capture/worktree/turns-hook-capture-permission.txt","content":"hello"},"tool_use_id":"toolu_01KGnWzJeFyFb4KVPG2VzThB","tool_response":"File created successfully at: /tmp/hook-capture/worktree/turns-hook-capture-permission.txt (file state is current in your context — no need to Read it back)"}]}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"8244c44d-60bd-43ef-9cf4-6fdc78de6f6d","permission_mode":"default","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"PostToolBatch","tool_calls":[{"tool_name":"Write","tool_input":{"file_path":"/tmp/hook-capture/worktree/turns-hook-capture-denied.txt","content":"hello"},"tool_use_id":"toolu_01DFXHcQtNhtKbWL2rAuyiV4","tool_response":"this write is not allowed"}]}
+diff --git a/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/case.yaml b/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/case.yaml
+index c6736ef9c..8dfaaae76 100644
+--- a/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/case.yaml
++++ b/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/case.yaml
+@@ -1,29 +1,33 @@
+-# Every hook line of one interactive session's life: startup, a typed turn, a permission request, /clear, /compact, /exit, a resumed launch and a kill.
++# Every hook line of one interactive session's life:
++# startup, a typed turn, an approved and a denied permission request, /clear, /compact, /exit, a resumed launch and a kill.
+ source:
+   transcript: ~/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl
+   session_id: 11111111-1111-4111-8111-111111111111
+   run: TestSmokeTurnsHookCapture, an interactive Haiku run in prompt permission mode
+-date: 2026-10-11
+-claude_code_version: 2.1.296
++date: 2026-12-26
++claude_code_version: 2.1.358
+ what_went_wrong: >-
+   Nothing: the case records which hook lines Claude writes for each event and in what order, so the parser and the fold have real lines to read.
+-  The session ids and paths are scrubbed to fixed values; session 1 is the launched session and resumed one, session 2 the one /clear started.
++  The ids and paths are scrubbed to fixed values; session 1 is the launched session and resumed one, session 2 the one /clear started.
+ events_reconstructed: false
+ events_note: >-
+-  The real events file's payload lines, stamp lines dropped, in file order.
++  The real events file's payload lines, stamp and blank lines dropped, in file order.
++  call-ends.jsonl holds the PostToolUse and PostToolBatch hook inputs that a hook of the test's own kept,
++  up to the denied write's batch.
++  The events file holds no ask-end record: the installed binary the run's hooks called had no verb that writes one.
+   The transcript is the session the last turn end names, trimmed to its AGAIN turn, the /compact command and the compact boundary.
+ session_start_startup_order: >-
+-  SessionStart(startup) lands on its own, before the first UserPromptSubmit in file order, with its stamp in the same second as the first ready pane.
+-  Pane readings of the first launch, by time: 16:49:33.148 pending, 16:49:33.379 trust gate on screen, 16:49:34.289 pending, 16:49:34.980 first ready (StartupReady).
+-  The SessionStart(startup) stamp reads 16:49:34Z, the first UserPromptSubmit's the same second.
++  SessionStart(startup) lands on its own, before the first UserPromptSubmit in file order.
++  Pane readings of the first launch, by time: 18:14:45.232 trust gate on screen, 18:14:46.621 pending, 18:14:47.103 first ready (StartupReady).
++  The SessionStart(startup) stamp reads 18:14:46Z, the first UserPromptSubmit's 18:14:47Z.
+   The resumed launch types no turn and still writes SessionStart(resume), so no typed turn is what starts the recording.
+   The blocker clause for a startup line that does not land on its own does not apply.
+ registry_after_session_start_startup: >-
+-  An entry named 1066564.json holds pid 1066564, sessionId 11111111-1111-4111-8111-111111111111, procStart 25414719, kind interactive, name tst:strand, status busy.
++  Not read: the test searches only ~/.claude/sessions, and this session ran under another config directory.
+ registry_after_exit: >-
+-  No entry names the session, since Claude removes it on a normal /exit.
++  Not read, for the same reason.
+ registry_after_kill: >-
+-  No entry names the session.
++  Not read, for the same reason.
+   The kill, a reed strand removal, still wrote SessionEnd with reason other before the process went.
+ gated: false
+ skills: []
+@@ -34,6 +38,8 @@ turn_ends:
+     outputs_exist: false
+   - reading: held
+     outputs_exist: false
++  - reading: held
++    outputs_exist: false
+ states:
+   - {state: idle-fresh, cause: session-start}
+   - {state: busy, cause: turn}
+@@ -41,6 +47,9 @@ states:
+   - {state: busy, cause: turn}
+   - {state: asking, cause: ask}
+   - {state: idle-stalled, cause: no-output}
++  - {state: busy, cause: turn}
++  - {state: asking, cause: ask}
++  - {state: idle-stalled, cause: no-output}
+   - {state: unknown, cause: clear}
+   - {state: idle-fresh, cause: session-start}
+   - {state: busy, cause: turn}
+diff --git a/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/events.jsonl b/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/events.jsonl
+index 9d762256f..eb432aa29 100644
+--- a/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/events.jsonl
++++ b/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/events.jsonl
+@@ -1,14 +1,17 @@
+ {"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","hook_event_name":"SessionStart","source":"startup","model":"claude-haiku-5-5","session_title":"tst:strand"}
+-{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"f8e47d18-1556-40f9-a9e8-527f2676c13d","permission_mode":"auto","hook_event_name":"UserPromptSubmit","prompt":"Read /tmp/hook-capture/worktree/.lym/shuttle/1f5acf77f390fb6bb0b510d8121b5547/prompt.md in full first; it is your complete, authoritative instructions.","session_title":"tst:strand"}
+-{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"f8e47d18-1556-40f9-a9e8-527f2676c13d","permission_mode":"auto","effort":{"level":"xhigh"},"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"READY","background_tasks":[],"session_crons":[]}
+-{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"4ac85701-7865-4f4a-89cc-b6d2e45a6c14","permission_mode":"default","hook_event_name":"UserPromptSubmit","prompt":"Use the Write tool to create /tmp/hook-capture/worktree/turns-hook-capture-permission.txt containing hello, then reply with one short line saying DONE.","session_title":"tst:strand"}
+-{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"4ac85701-7865-4f4a-89cc-b6d2e45a6c14","permission_mode":"default","effort":{"level":"xhigh"},"hook_event_name":"PermissionRequest","tool_name":"Write","tool_input":{"file_path":"/tmp/hook-capture/worktree/turns-hook-capture-permission.txt","content":"hello"}}
+-{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"4ac85701-7865-4f4a-89cc-b6d2e45a6c14","permission_mode":"default","effort":{"level":"xhigh"},"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"DONE","background_tasks":[],"session_crons":[]}
+-{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"ed0260d2-9b37-4f6c-9d51-80197bc38fce","hook_event_name":"SessionEnd","reason":"clear"}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"413cc205-69b8-436e-a2a4-d006ad912da7","permission_mode":"auto","hook_event_name":"UserPromptSubmit","prompt":"Read /tmp/hook-capture/worktree/.lym/shuttle/48797bb49b90dfec5094ce8cba45111a/prompt.md in full first; it is your complete, authoritative instructions.","session_title":"tst:strand"}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"413cc205-69b8-436e-a2a4-d006ad912da7","permission_mode":"auto","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"READY","background_tasks":[],"session_crons":[]}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"aab9b079-5a3f-4c46-afe5-61d635e11ead","permission_mode":"default","hook_event_name":"UserPromptSubmit","prompt":"Use the Write tool to create /tmp/hook-capture/worktree/turns-hook-capture-permission.txt containing hello, then reply with one short line saying DONE.","session_title":"tst:strand"}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"aab9b079-5a3f-4c46-afe5-61d635e11ead","permission_mode":"default","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"PermissionRequest","tool_name":"Write","tool_input":{"file_path":"/tmp/hook-capture/worktree/turns-hook-capture-permission.txt","content":"hello"}}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"aab9b079-5a3f-4c46-afe5-61d635e11ead","permission_mode":"default","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"DONE","background_tasks":[],"session_crons":[]}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"8244c44d-60bd-43ef-9cf4-6fdc78de6f6d","permission_mode":"default","hook_event_name":"UserPromptSubmit","prompt":"Use the Write tool once to create /tmp/hook-capture/worktree/turns-hook-capture-denied.txt containing hello. Whether it works or is refused, then reply with one short line saying DONE.","session_title":"tst:strand"}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"8244c44d-60bd-43ef-9cf4-6fdc78de6f6d","permission_mode":"default","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"PermissionRequest","tool_name":"Write","tool_input":{"file_path":"/tmp/hook-capture/worktree/turns-hook-capture-denied.txt","content":"hello"}}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"8244c44d-60bd-43ef-9cf4-6fdc78de6f6d","permission_mode":"default","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"DONE\n\nThe Write was refused (\"this write is not allowed\"), so `turns-hook-capture-denied.txt` was not created. I did not try another route to write it.","background_tasks":[],"session_crons":[]}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","prompt_id":"1f1803a3-086c-4194-a9f5-f53020de7e88","hook_event_name":"SessionEnd","reason":"clear"}
+ {"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","hook_event_name":"SessionStart","source":"clear","session_title":"tst:strand"}
+-{"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","prompt_id":"b02e7f1d-67cc-47db-90fe-26a301ffaa5b","permission_mode":"default","hook_event_name":"UserPromptSubmit","prompt":"Reply with one short line saying AGAIN.","session_title":"tst:strand"}
+-{"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","prompt_id":"b02e7f1d-67cc-47db-90fe-26a301ffaa5b","permission_mode":"default","effort":{"level":"xhigh"},"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"AGAIN.","background_tasks":[],"session_crons":[]}
+-{"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","prompt_id":"5aec091e-7572-441a-a646-fbd7e6f629f0","hook_event_name":"SessionStart","source":"compact","model":"claude-haiku-5-5","session_title":"tst:strand"}
+-{"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","prompt_id":"97585a8e-5fb2-4678-9be5-188c81d4c357","hook_event_name":"SessionEnd","reason":"prompt_input_exit"}
+-{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","hook_event_name":"SessionStart","source":"resume","session_title":"tst:strand","seconds_since_last_response":24,"context_tokens":43034,"prompt_cache_likely_expired":false,"estimated_cache_write_usd":0.0054}
++{"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","prompt_id":"3f69de48-5103-4110-b443-71c503e8d0e9","permission_mode":"default","hook_event_name":"UserPromptSubmit","prompt":"Reply with one short line saying AGAIN.","session_title":"tst:strand"}
++{"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","prompt_id":"3f69de48-5103-4110-b443-71c503e8d0e9","permission_mode":"default","effort":{"level":"medium"},"model":"claude-haiku-5-5","context_window":{"context_window_size":1000000},"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"AGAIN","background_tasks":[],"session_crons":[]}
++{"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","prompt_id":"2b0a4f31-bcfb-4cc9-b2ef-24f8ce1eede0","hook_event_name":"SessionStart","source":"compact","model":"claude-haiku-5-5","session_title":"tst:strand"}
++{"session_id":"22222222-2222-4222-8222-222222222222","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/22222222-2222-4222-8222-222222222222/scratchpad","prompt_id":"6be1af69-0125-4a9c-ada5-a906ca6acaf4","hook_event_name":"SessionEnd","reason":"prompt_input_exit"}
++{"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","hook_event_name":"SessionStart","source":"resume","session_title":"tst:strand","seconds_since_last_response":23,"context_tokens":33804,"prompt_cache_likely_expired":false,"estimated_cache_write_usd":0.0042}
+ {"session_id":"11111111-1111-4111-8111-111111111111","transcript_path":"/home/user/.claude/projects/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111.jsonl","cwd":"/tmp/hook-capture/worktree","scratchpad_dir":"/tmp/hook-capture/claude/-tmp-hook-capture-worktree/11111111-1111-4111-8111-111111111111/scratchpad","hook_event_name":"SessionEnd","reason":"other"}
+diff --git a/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/transcript.jsonl b/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/transcript.jsonl
+index cc8c13b5a..d41d8f591 100644
+--- a/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/transcript.jsonl
++++ b/internal/shuttleengine/claudeengine/testdata/corpus/hook-capture/transcript.jsonl
+@@ -1,6 +1,6 @@
+-{"parentUuid":"7ae430eb-1c66-436a-b27e-12e621c71e62","isSidechain":false,"promptId":"b02e7f1d-67cc-47db-90fe-26a301ffaa5b","type":"user","message":{"role":"user","content":"Reply with one short line saying AGAIN."},"uuid":"eb0edcbe-a6ba-4626-af81-7d7980d3e455","timestamp":"2026-10-11T16:49:55.486Z","permissionMode":"default","origin":{"kind":"human"},"promptSource":"typed","turnOrigin":"human","turnPosition":{"promptIndex":1,"turnIndex":1},"userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.296","gitBranch":"main"}
+-{"parentUuid":"cb2aee6e-1685-4800-804f-5089635b5abb","isSidechain":false,"message":{"model":"claude-haiku-5-5","id":"msg_011CfvnzAsUjsViLPCgXzX4M","type":"message","role":"assistant","content":[{"type":"text","text":"AGAIN."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"input_transformations":[],"diagnostics":null,"context_management":null},"apiBlockIndex":0,"requestId":"req_011CfvnzAdbiNrZowZ671QBr","requestedModel":"claude-haiku-5-5","attributionSkill":"scribe:prose","attributionPlugin":"scribe","type":"assistant","uuid":"f114ccfb-2d81-4ddb-8cf2-2712fa1e40f9","timestamp":"2026-10-11T16:49:57.859Z","advisorModel":"claude-opus-5-5","effort":"xhigh","perTurnEffort":"xhigh","userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.296","gitBranch":"main"}
+-{"parentUuid":"f114ccfb-2d81-4ddb-8cf2-2712fa1e40f9","isSidechain":false,"type":"system","subtype":"stop_hook_summary","hookCount":1,"hookInfos":[{"command":"printf '{\"lym_stamp\":\"Stop\",\"lym_at\":\"%s\"}\\n' \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" >> '/tmp/hook-capture/worktree/.lym/shuttle/1f5acf77f390fb6bb0b510d8121b5547/events.jsonl'; cat >> '/tmp/hook-capture/worktree/.lym/shuttle/1f5acf77f390fb6bb0b510d8121b5547/events.jsonl' && printf '\\n' >> '/tmp/hook-capture/worktree/.lym/shuttle/1f5acf77f390fb6bb0b510d8121b5547/events.jsonl'","durationMs":9}],"hookErrors":[],"hookAdditionalContext":[],"preventedContinuation":false,"stopReason":"","hasOutput":false,"level":"suggestion","timestamp":"2026-10-11T16:49:57.884Z","uuid":"cdd5d0de-5b85-49c2-9a7f-0a87f222d357","toolUseID":"0529c4f7-8222-457c-9e2a-2b61c796d014","userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.296","gitBranch":"main"}
+-{"parentUuid":"cdd5d0de-5b85-49c2-9a7f-0a87f222d357","isSidechain":false,"type":"system","subtype":"turn_duration","durationMs":2429,"messageCount":31,"timestamp":"2026-10-11T16:49:57.886Z","uuid":"d5e5a6c8-913e-4c8c-b564-a550fa1b88c7","isMeta":false,"userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.296","gitBranch":"main"}
+-{"parentUuid":"d5e5a6c8-913e-4c8c-b564-a550fa1b88c7","isSidechain":false,"promptId":"5aec091e-7572-441a-a646-fbd7e6f629f0","type":"user","message":{"role":"user","content":"/compact"},"uuid":"af0f9a1e-3929-40ae-a4f3-e0667bac66d5","timestamp":"2026-10-11T16:50:01.511Z","userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.296","gitBranch":"main"}
+-{"parentUuid":null,"logicalParentUuid":"d5e5a6c8-913e-4c8c-b564-a550fa1b88c7","isSidechain":false,"type":"system","subtype":"compact_boundary","content":"Conversation compacted","level":"info","compactMetadata":{"trigger":"manual","preTokens":42412,"postTokens":4944,"cumulativeDroppedTokens":37468,"durationMs":4950,"preCompactArtifactReadVersions":[],"preservedSegment":{"headUuid":"f114ccfb-2d81-4ddb-8cf2-2712fa1e40f9","anchorUuid":"d3486405-3a94-4f8a-b8dc-f23e75772689","tailUuid":"d5e5a6c8-913e-4c8c-b564-a550fa1b88c7"},"preservedMessages":{"anchorUuid":"d3486405-3a94-4f8a-b8dc-f23e75772689","uuids":["f114ccfb-2d81-4ddb-8cf2-2712fa1e40f9","cdd5d0de-5b85-49c2-9a7f-0a87f222d357","d5e5a6c8-913e-4c8c-b564-a550fa1b88c7"],"allUuids":["f114ccfb-2d81-4ddb-8cf2-2712fa1e40f9","3be395bc-9f86-4fef-9929-632fc56a3acd","cdd5d0de-5b85-49c2-9a7f-0a87f222d357","d5e5a6c8-913e-4c8c-b564-a550fa1b88c7"]}},"uuid":"b6051214-9c6d-45fb-964a-fb042b0beccf","timestamp":"2026-10-11T16:50:06.488Z","userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.296","gitBranch":"main","slug":"hazy-dazzling-falcon"}
++{"parentUuid":"a9a2ba85-c560-4728-bd0d-72b72c646b52","isSidechain":false,"promptId":"3f69de48-5103-4110-b443-71c503e8d0e9","type":"user","message":{"role":"user","content":"Reply with one short line saying AGAIN."},"uuid":"2b1394c4-b917-48d1-a227-e57cfafb957d","timestamp":"2026-12-26T18:15:12.078Z","permissionMode":"default","origin":{"kind":"human"},"promptSource":"typed","turnOrigin":"human","turnPromptId":"3f69de48-5103-4110-b443-71c503e8d0e9","turnPosition":{"promptIndex":1,"turnIndex":1},"userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.358","gitBranch":"main","dataFlowOn":true}
++{"parentUuid":"457c81e3-0c8d-4d39-b1b5-10e72e676a55","isSidechain":false,"message":{"model":"claude-haiku-5-5","id":"msg_011CiQnxox9tY5WATMzfYffR","type":"message","role":"assistant","content":[{"type":"text","text":"AGAIN"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":10125,"cache_read_input_tokens":21609,"output_tokens":7,"output_tokens_details":{"thinking_tokens":0},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":10125},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":7,"cache_read_input_tokens":21609,"cache_creation_input_tokens":10125,"cache_creation":{"ephemeral_5m_input_tokens":10125,"ephemeral_1h_input_tokens":0},"type":"message"}],"speed":"standard","fallback_credit":null},"input_transformations":[],"diagnostics":null,"context_management":null},"apiBlockIndex":0,"requestId":"req_011CiQnxotvkqDtBCjjTGoaJ","requestRef":"8c2d1e81-bc56-42cb-b798-2e6f0514ea04","requestedModel":"claude-haiku-5-5","promptCacheRequested":"5m","type":"assistant","uuid":"8eb8ff7e-307f-4f11-8442-bb7a5414b5bb","timestamp":"2026-12-26T18:15:12.781Z","advisorModel":"claude-opus-5-6","effort":"medium","perTurnEffort":"medium","madeBy":"model","session_id":"11111111-1111-4111-8111-111111111111","userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.358","gitBranch":"main","dataFlowOn":true}
++{"parentUuid":"35661ed6-ce30-4aff-a71e-4481eb337c61","isSidechain":false,"type":"system","subtype":"stop_hook_summary","hookCount":2,"hookInfos":[{"command":"in=$(cat); n=\"${LYM_STRAND_NAME:-}\"; f=; while :; do case \"$n\" in *:*) f=\"$f${n%%:*}.\"; n=\"${n#*:}\";; *) break;; esac; done; if [ -f '/tmp/hook-capture/_bolt/.lym/creel/flags'/\"$f$n\" ]; then cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; printf '%s' \"$in\" | lym creel hook-read claude && exit 0; fi; printf '%s' \"$in\" | { printf '{\"lym_stamp\":\"Stop\",\"lym_at\":\"%s\"}\\n' \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" >> '/tmp/hook-capture/worktree/.lym/shuttle/48797bb49b90dfec5094ce8cba45111a/events.jsonl'; cat >> '/tmp/hook-capture/worktree/.lym/shuttle/48797bb49b90dfec5094ce8cba45111a/events.jsonl' && printf '\\n' >> '/tmp/hook-capture/worktree/.lym/shuttle/48797bb49b90dfec5094ce8cba45111a/events.jsonl'; }","durationMs":54},{"command":"cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; lym creel hook-wait claude"}],"hookErrors":[],"failedHookErrorIndexes":[],"hookAdditionalContext":[],"preventedContinuation":false,"stopReason":"","hasOutput":false,"level":"suggestion","timestamp":"2026-12-26T18:15:12.848Z","uuid":"e8df4970-0981-420a-80d7-6b6e7d4cafb8","toolUseID":"60e3263d-fd55-45bc-b498-9b139f121c64","session_id":"11111111-1111-4111-8111-111111111111","userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.358","gitBranch":"main","dataFlowOn":true}
++{"parentUuid":"e8df4970-0981-420a-80d7-6b6e7d4cafb8","isSidechain":false,"type":"system","subtype":"turn_duration","durationMs":815,"messageCount":19,"timestamp":"2026-12-26T18:15:12.854Z","uuid":"ceae5a21-94f6-4215-a3a7-b2bfb11b7f5b","isMeta":false,"userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.358","gitBranch":"main","dataFlowOn":true}
++{"parentUuid":null,"logicalParentUuid":"ceae5a21-94f6-4215-a3a7-b2bfb11b7f5b","isSidechain":false,"type":"system","subtype":"compact_boundary","content":"Conversation compacted","level":"info","compactMetadata":{"trigger":"manual","preTokens":31743,"postTokens":6908,"cumulativeDroppedTokens":24835,"durationMs":4329,"preCompactArtifactReadVersions":[],"preCompactOrganizations":["33333333-3333-4333-8333-333333333333"],"preCompactOrganizationsCoverStart":true},"uuid":"84b050b2-5e61-40fd-bff4-62c705eb32c0","timestamp":"2026-12-26T18:15:20.658Z","userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.358","gitBranch":"main","slug":"prancy-mixing-sunbeam-of-22222222-2222-4222-8222-222222222222","dataFlowOn":true}
++{"parentUuid":"1a9714e5-bdba-42f6-82ad-e50d24147e24","isSidechain":false,"promptId":"2b0a4f31-bcfb-4cc9-b2ef-24f8ce1eede0","type":"user","message":{"role":"user","content":"<command-name>/compact</command-name>\n            <command-message>compact</command-message>\n            <command-args></command-args>"},"uuid":"da0e551b-383d-42fa-a0e0-92302c50fc5d","timestamp":"2026-12-26T18:15:16.308Z","rowSource":"local","session_id":"11111111-1111-4111-8111-111111111111","userType":"external","entrypoint":"cli","cwd":"/tmp/hook-capture/worktree","sessionId":"22222222-2222-4222-8222-222222222222","version":"2.1.358","gitBranch":"main","slug":"prancy-mixing-sunbeam-of-22222222-2222-4222-8222-222222222222","dataFlowOn":true}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 15846f055..923d49a69 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -279,6 +279,9 @@
+ // The optional SessionSignalParser capability reads the events file's hook lines as provider-neutral signals.
+ // An engine without it reads unknown, and the idle gate falls back to the pane probe.
+ // The session state is a shadow reading the wait loop never acts on.
++// A session reads as asking until every open ask has ended.
++// It then reads as a running turn, or as the turn end the first ask came after.
++// An engine that reports no ask end leaves it asking until the turn ends or a new one starts.
+ // Output files are consulted first only among the output-derived states,
+ // so a finished run can read dead.
+ // The first consumer that acts on dead applies PATTERN-shuttle-provider-seam's output check.
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index 414d09449..765ed1142 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -334,6 +334,20 @@ type BatchingNudger interface {
+ // It records the edited file in the run's edit records file, which EditRecordsFileName names.
+ const EditHookVerb = "hook-edit"
+ 
++// AskEndHookVerb is the name of the hidden `lym shuttle` verb an engine's hooks run when a tool call ends.
++// It records in the run's events file that the asks of the call have ended.
++const AskEndHookVerb = "hook-ask-end"
++
++// AskEndRecorder is an optional capability of an engine:
++// the hook that records the end of a call that waited on an answer.
++// Each record is read back as a SessionSignalAskEnd.
++// An engine without it installs no such hook, so its sessions read as asking until the turn ends.
++type AskEndRecorder interface {
++	// RecordAskEnd appends the call end the hook input payload describes to the events file at eventsPath.
++	// A payload that ends no open ask appends nothing.
++	RecordAskEnd(eventsPath string, payload []byte) error
++}
++
+ // PythonAllowedHookVerb is the name of a hidden `lym shuttle` verb.
+ // An engine's python guard hook runs it on a matching call.
+ // It exits 0 only when the shuttle config the launch read allows Python at that moment,
+diff --git a/internal/shuttleengine/openasks.go b/internal/shuttleengine/openasks.go
+new file mode 100644
+index 000000000..cb1190cc2
+--- /dev/null
++++ b/internal/shuttleengine/openasks.go
+@@ -0,0 +1,62 @@
++// openasks.go tracks which asks of a session still wait on an answer.
++
++package shuttleengine
++
++import (
++	"slices"
++	"time"
++)
++
++// openAsk is one ask that waits on an answer.
++type openAsk struct {
++	agentID string
++	call    string
++	// at is the time of the signal that opened the ask; zero when that signal had none.
++	at time.Time
++}
++
++// OpenAsks is the asks of a session that no signal has ended yet.
++// The zero value holds none.
++type OpenAsks struct {
++	asks []openAsk
++}
++
++// Any reports whether an ask is open.
++func (o *OpenAsks) Any() bool {
++	return len(o.asks) > 0
++}
++
++// Apply moves the open asks by one signal and reports whether they changed.
++// Signals are applied in file order.
++// An ask that names no call counts as a second notice of the asks already open, and opens one only when none is.
++// An ask end that names a call ends one ask of that agent and call;
++// one that names none ends every ask of its agent.
++// A turn start, a turn end, a session end, and a session start other than a compaction or an unnamed one end every ask.
++func (o *OpenAsks) Apply(signal SessionSignal) bool {
++	before := len(o.asks)
++	switch signal.Kind {
++	case SessionSignalAsk:
++		if signal.Call == "" && o.Any() {
++			return false
++		}
++		o.asks = append(o.asks, openAsk{agentID: signal.AgentID, call: signal.Call, at: signal.At})
++	case SessionSignalAskEnd:
++		if signal.Call == "" {
++			o.asks = slices.DeleteFunc(o.asks, func(ask openAsk) bool { return ask.agentID == signal.AgentID })
++		} else if i := slices.IndexFunc(o.asks, func(ask openAsk) bool { return ask.agentID == signal.AgentID && ask.call == signal.Call }); i >= 0 {
++			o.asks = slices.Delete(o.asks, i, i+1)
++		}
++	case SessionSignalTurnStart, SessionSignalTurnEnd, SessionSignalAPIErrorTurnEnd, SessionSignalSessionEnd:
++		o.asks = nil
++	case SessionSignalSessionStart:
++		if signal.Source != SessionStartCompact && signal.Source != "" {
++			o.asks = nil
++		}
++	}
++	return len(o.asks) != before
++}
++
++// dropNotNewerThan ends every ask that is not newer than at; a zero time on either side counts as not newer.
++func (o *OpenAsks) dropNotNewerThan(at time.Time) {
++	o.asks = slices.DeleteFunc(o.asks, func(ask openAsk) bool { return at.IsZero() || ask.at.IsZero() || !at.Before(ask.at) })
++}
+diff --git a/internal/shuttleengine/sessionsignal.go b/internal/shuttleengine/sessionsignal.go
+index 2a6a4d737..62f1d9aa7 100644
+--- a/internal/shuttleengine/sessionsignal.go
++++ b/internal/shuttleengine/sessionsignal.go
+@@ -20,6 +20,9 @@ const (
+ 	SessionSignalAPIErrorTurnEnd SessionSignalKind = "api_error_turn_end"
+ 	// SessionSignalAsk: the session is waiting on an answer, through a question tool or a permission or elicitation dialog.
+ 	SessionSignalAsk SessionSignalKind = "ask"
++	// SessionSignalAskEnd: a call that may have waited on an answer has ended, whether it was allowed, denied or timed out,
++	// or a dialog that belongs to no call was answered.
++	SessionSignalAskEnd SessionSignalKind = "ask_end"
+ 	// SessionSignalIdleNotice: the provider noticed the session sitting idle at its input.
+ 	SessionSignalIdleNotice SessionSignalKind = "idle_notice"
+ 	// SessionSignalSessionEnd: the provider reported the session ended.
+@@ -76,9 +79,15 @@ type SessionSignal struct {
+ 	Instruction string
+ 	// FilePath is a file edit's file, as the provider's tool call named it; empty on every other kind.
+ 	FilePath string
+-	// AgentID is the id of the subagent or fork that made a file edit;
+-	// empty for an edit of the session itself and on every other kind.
++	// AgentID is the id of the subagent or fork that made a file edit, or whose call an ask or an ask end is about;
++	// empty for the session itself and on every other kind.
+ 	AgentID string
++	// Call identifies the tool call an ask waits on or an ask end ended; equal values mean the same tool and input.
++	// It is empty on an ask whose hook line names no call and on every other kind.
++	// A dialog that belongs to no call carries a value of the provider's that equals no tool call's,
++	// so it is an ask of its own, which the ask end with the same value ends.
++	// An ask end with an empty Call covers every call of its agent.
++	Call string
+ 	// ContentHash is a hash of a file edit's file content right after the edit;
+ 	// equal hashes mean equal content.
+ 	// It is empty when the hook could not read the file and on every other kind.
+diff --git a/internal/shuttleengine/sessionstate.go b/internal/shuttleengine/sessionstate.go
+index 7876639c9..0481ce552 100644
+--- a/internal/shuttleengine/sessionstate.go
++++ b/internal/shuttleengine/sessionstate.go
+@@ -122,6 +122,10 @@ type SessionFold struct {
+ 	derivedFromTurnEnd bool
+ 	turnEndAt          time.Time
+ 
++	openAsks OpenAsks
++	// interruptedTurnEnd is the turn-end judgment that the open asks replaced; nil when they replaced a running turn.
++	interruptedTurnEnd *SessionState
++
+ 	current    SessionState
+ 	hasCurrent bool
+ 	history    []SessionState
+@@ -166,6 +170,7 @@ func (f *SessionFold) Fold(signals []SessionSignal, facts SessionFacts) {
+ 
+ // applySignal moves the signal-derived state by one signal.
+ func (f *SessionFold) applySignal(signal SessionSignal, facts SessionFacts) {
++	f.openAsks.Apply(signal)
+ 	switch signal.Kind {
+ 	case SessionSignalFileEdit:
+ 		// A file edit is no session fact, so it never stands as the newest signal an idle notice is judged against.
+@@ -187,9 +192,28 @@ func (f *SessionFold) applySignal(signal SessionSignal, facts SessionFacts) {
+ 		f.turnEndAt = signal.At
+ 		f.setDerived(SessionState{Name: SessionIdleStalled, Cause: SessionCauseAPIError, Detail: signal.ErrorText, Since: signal.At}, true)
+ 	case SessionSignalAsk:
++		if !f.derivedIsAsk() {
++			f.interruptedTurnEnd = nil
++			if f.derivedFromTurnEnd {
++				turnEnd := f.derived
++				f.interruptedTurnEnd = &turnEnd
++			}
++		}
+ 		f.setDerived(SessionState{Name: SessionAsking, Cause: SessionCauseAsk, Since: signal.At}, false)
++	case SessionSignalAskEnd:
++		if !f.derivedIsAsk() || f.openAsks.Any() {
++			return
++		}
++		if f.interruptedTurnEnd != nil {
++			f.setDerived(*f.interruptedTurnEnd, true)
++		} else {
++			f.setDerived(SessionState{Name: SessionBusy, Cause: SessionCauseTurn, Since: signal.At}, false)
++		}
+ 	case SessionSignalIdleNotice:
+-		if f.hasNewest && f.newest.Kind == SessionSignalTurnStart {
++		// An interrupted turn is idle for a known reason, so a notice after an ask's end contradicts nothing there.
++		idleAfterAskEnd := f.newest.Kind == SessionSignalAskEnd && f.derivedIsRunningTurn() && !facts.Interrupted
++		idleInTurn := f.newest.Kind == SessionSignalTurnStart || idleAfterAskEnd
++		if f.hasNewest && idleInTurn {
+ 			f.setDerived(SessionState{Name: SessionUnknown, Cause: SessionCauseContradiction, Since: signal.At}, false)
+ 		}
+ 	case SessionSignalSessionEnd:
+@@ -258,7 +282,8 @@ func (f *SessionFold) rejudgeNewestTurnEnd(facts SessionFacts) {
+ 
+ // applyTranscriptMarkers applies the transcript's API-error marker to the newest turn end;
+ // the interrupt marker goes to the newest turn start.
+-// The interrupt marker turns a running turn, and an ask the marker is not older than, into an interrupt stall.
++// The interrupt marker ends every ask it is not older than.
++// It turns a running turn, and an asking state with no ask left open, into an interrupt stall.
+ func (f *SessionFold) applyTranscriptMarkers(facts SessionFacts) {
+ 	if !f.hasDerived {
+ 		return
+@@ -267,7 +292,11 @@ func (f *SessionFold) applyTranscriptMarkers(facts SessionFacts) {
+ 		f.setDerived(SessionState{Name: SessionIdleStalled, Cause: SessionCauseAPIError, Detail: facts.APIErrorText, Since: f.turnEndAt}, true)
+ 		f.recordHistory(f.derived)
+ 	}
+-	if facts.Interrupted && (f.derivedIsRunningTurn() || f.derivedIsAskReleasedBy(facts.InterruptAt)) {
++	if !facts.Interrupted {
++		return
++	}
++	f.openAsks.dropNotNewerThan(facts.InterruptAt)
++	if f.derivedIsRunningTurn() || (f.derivedIsAsk() && !f.openAsks.Any()) {
+ 		f.setDerived(SessionState{Name: SessionIdleStalled, Cause: SessionCauseInterrupt, Since: facts.InterruptAt}, false)
+ 		f.recordHistory(f.derived)
+ 	}
+@@ -278,15 +307,10 @@ func (f *SessionFold) derivedIsRunningTurn() bool {
+ 	return f.derived.Name == SessionBusy && f.derived.Cause == SessionCauseTurn
+ }
+ 
+-// derivedIsAskReleasedBy reports whether the signal-derived state is an ask released by an interrupt at interruptAt.
+-// An ask is released when its cause is ask, whatever signal raised it, and the marker is not older than it.
+-// A zero time on either side counts as not older.
+-// An awaiting-input ask from a turn end is never released.
+-func (f *SessionFold) derivedIsAskReleasedBy(interruptAt time.Time) bool {
+-	if f.derived.Name != SessionAsking || f.derived.Cause != SessionCauseAsk {
+-		return false
+-	}
+-	return interruptAt.IsZero() || f.derived.Since.IsZero() || !interruptAt.Before(f.derived.Since)
++// derivedIsAsk reports whether the signal-derived state waits on an ask, whatever signal raised it.
++// A turn end's awaiting-input state is no such ask.
++func (f *SessionFold) derivedIsAsk() bool {
++	return f.derived.Name == SessionAsking && f.derived.Cause == SessionCauseAsk
+ }
+ 
+ // settle sets the current state from the first of these that applies:
+diff --git a/internal/shuttleengine/sessionstate_test.go b/internal/shuttleengine/sessionstate_test.go
+index 923e0c8bd..2f10d1f45 100644
+--- a/internal/shuttleengine/sessionstate_test.go
++++ b/internal/shuttleengine/sessionstate_test.go
+@@ -26,6 +26,12 @@ func TestSessionFold(t *testing.T) {
+ 		return SessionSignal{Kind: SessionSignalAPIErrorTurnEnd, At: at(seconds), ErrorText: text}
+ 	}
+ 	ask := func(seconds int) SessionSignal { return SessionSignal{Kind: SessionSignalAsk, At: at(seconds)} }
++	callAsk := func(seconds int, agentID, call string) SessionSignal {
++		return SessionSignal{Kind: SessionSignalAsk, At: at(seconds), AgentID: agentID, Call: call}
++	}
++	askEnd := func(seconds int, agentID, call string) SessionSignal {
++		return SessionSignal{Kind: SessionSignalAskEnd, At: at(seconds), AgentID: agentID, Call: call}
++	}
+ 	idleNotice := func(seconds int) SessionSignal {
+ 		return SessionSignal{Kind: SessionSignalIdleNotice, At: at(seconds)}
+ 	}
+@@ -231,6 +237,82 @@ func TestSessionFold(t *testing.T) {
+ 			wantState:   state(SessionAsking, SessionCauseAsk, at(2)),
+ 			wantHistory: []SessionState{state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2))},
+ 		},
++		{
++			name: "the end of the asking call, noticed twice, reads busy on the turn again",
++			steps: []step{
++				{[]SessionSignal{turnStart(1), callAsk(2, "", "write"), ask(3)}, factsWith()},
++				{[]SessionSignal{askEnd(4, "", "write")}, factsWith()},
++			},
++			wantState:       state(SessionBusy, SessionCauseTurn, at(4)),
++			wantRunningTurn: true,
++			wantHistory:     []SessionState{state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2)), state(SessionBusy, SessionCauseTurn, at(4))},
++		},
++		{
++			name:        "the end of another call or of another agent's batch leaves it asking",
++			steps:       []step{{[]SessionSignal{turnStart(1), callAsk(2, "fork", "write"), askEnd(3, "fork", "read"), askEnd(4, "", "")}, factsWith()}},
++			wantState:   state(SessionAsking, SessionCauseAsk, at(2)),
++			wantHistory: []SessionState{state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2))},
++		},
++		{
++			name:            "two agents' asks end only when the batch of each has ended",
++			steps:           []step{{[]SessionSignal{turnStart(1), callAsk(2, "", "write"), callAsk(3, "fork", "write"), askEnd(4, "", ""), askEnd(5, "fork", "")}, factsWith()}},
++			wantState:       state(SessionBusy, SessionCauseTurn, at(5)),
++			wantRunningTurn: true,
++			wantHistory:     []SessionState{state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2)), state(SessionBusy, SessionCauseTurn, at(5))},
++		},
++		{
++			name:            "a dialog of its own beside a call's ask keeps it asking after the call ends",
++			steps:           []step{{[]SessionSignal{turnStart(1), callAsk(2, "fork", "write"), callAsk(3, "", "dialog"), askEnd(4, "fork", "write"), askEnd(5, "", "dialog")}, factsWith()}},
++			wantState:       state(SessionBusy, SessionCauseTurn, at(5)),
++			wantRunningTurn: true,
++			wantHistory:     []SessionState{state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2)), state(SessionBusy, SessionCauseTurn, at(5))},
++		},
++		{
++			name: "an interrupt ends the asks before it, so a later ask is released by its own end",
++			steps: []step{
++				{[]SessionSignal{turnStart(1), callAsk(2, "", "write")}, factsWith(func(f *SessionFacts) { f.Interrupted, f.InterruptAt = true, at(50) })},
++				{[]SessionSignal{callAsk(60, "fork", "write"), askEnd(61, "fork", "write")}, factsWith(func(f *SessionFacts) { f.Interrupted, f.InterruptAt = true, at(50) })},
++			},
++			wantState: state(SessionIdleStalled, SessionCauseInterrupt, at(50)),
++			wantHistory: []SessionState{
++				state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2)), state(SessionIdleStalled, SessionCauseInterrupt, at(50)),
++				state(SessionAsking, SessionCauseAsk, at(60)), state(SessionBusy, SessionCauseTurn, at(61)), state(SessionIdleStalled, SessionCauseInterrupt, at(50)),
++			},
++		},
++		{
++			name:        "an interrupt read after a later ask has ended releases the ask before it",
++			steps:       []step{{[]SessionSignal{turnStart(1), callAsk(2, "", "write"), callAsk(60, "fork", "write"), askEnd(61, "fork", "write")}, factsWith(func(f *SessionFacts) { f.Interrupted, f.InterruptAt = true, at(50) })}},
++			wantState:   state(SessionIdleStalled, SessionCauseInterrupt, at(50)),
++			wantHistory: []SessionState{state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2)), state(SessionIdleStalled, SessionCauseInterrupt, at(50))},
++		},
++		{
++			name:        "an idle notice after an ask's end in a running turn is a contradiction",
++			steps:       []step{{[]SessionSignal{turnStart(1), callAsk(2, "", "write"), askEnd(3, "", "write"), idleNotice(4)}, factsWith()}},
++			wantState:   state(SessionUnknown, SessionCauseContradiction, at(4)),
++			wantHistory: []SessionState{state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2)), state(SessionBusy, SessionCauseTurn, at(3)), state(SessionUnknown, SessionCauseContradiction, at(4))},
++		},
++		{
++			name:        "an idle notice after an ask's end leaves an interrupted turn stalled on the interrupt",
++			steps:       []step{{[]SessionSignal{turnStart(1), callAsk(2, "", "write"), askEnd(3, "", "write"), idleNotice(60)}, factsWith(func(f *SessionFacts) { f.Interrupted, f.InterruptAt = true, at(50) })}},
++			wantState:   state(SessionIdleStalled, SessionCauseInterrupt, at(50)),
++			wantHistory: []SessionState{state(SessionBusy, SessionCauseTurn, at(1)), state(SessionAsking, SessionCauseAsk, at(2)), state(SessionBusy, SessionCauseTurn, at(3)), state(SessionIdleStalled, SessionCauseInterrupt, at(50))},
++		},
++		{
++			name:      "the end of a background fork's ask reads the turn end before it again",
++			steps:     []step{{[]SessionSignal{turnEnd(1, shell), callAsk(2, "fork", "write"), askEnd(3, "fork", "")}, factsWith()}},
++			wantState: SessionState{Name: SessionBusy, Cause: SessionCauseBackground, Outstanding: []BackgroundTask{shell}, Since: at(1)},
++			wantHistory: []SessionState{
++				{Name: SessionBusy, Cause: SessionCauseBackground, Outstanding: []BackgroundTask{shell}, Since: at(1)},
++				state(SessionAsking, SessionCauseAsk, at(2)),
++				{Name: SessionBusy, Cause: SessionCauseBackground, Outstanding: []BackgroundTask{shell}, Since: at(1)},
++			},
++		},
++		{
++			name:        "an ask that ends after its turn ended changes nothing",
++			steps:       []step{{[]SessionSignal{callAsk(1, "fork", "write"), turnEnd(2), askEnd(3, "fork", "")}, factsWith(outputs)}},
++			wantState:   state(SessionIdleDone, SessionCauseDone, at(2)),
++			wantHistory: []SessionState{state(SessionAsking, SessionCauseAsk, at(1)), state(SessionIdleDone, SessionCauseDone, at(2))},
++		},
+ 		{
+ 			name:        "an idle notice after a turn end changes nothing",
+ 			steps:       []step{{[]SessionSignal{turnEnd(1), idleNotice(2)}, factsWith(outputs)}},
+diff --git a/internal/shuttleengines/doc.go b/internal/shuttleengines/doc.go
+index 41756e315..8e5f36f9a 100644
+--- a/internal/shuttleengines/doc.go
++++ b/internal/shuttleengines/doc.go
+@@ -35,9 +35,9 @@
+ // A record-reading capability is set only when the engine implements it, and each one gives reading alone:
+ // no type assertion on a value in the set recovers an engine that can start, open, send to or stop a run.
+ //
+-// ToolBoundaryRenderer, BatchingNudger, EditRecorder, WebLookupParser and ForkSpawnReader
++// ToolBoundaryRenderer, BatchingNudger, EditRecorder, AskEndRecorder, WebLookupParser and ForkSpawnReader
+ // each return one hook capability of a registered engine by name, and need no shuttle config:
+-// creel mail delivery, the batching nudge, edit recording, web lookups and fork targets.
++// creel mail delivery, the batching nudge, edit recording, the end of asks, web lookups and fork targets.
+ //
+ // KeepWarm resolves a strand's keep-warm caps on the default engine, and KeepWarmOn on a named one.
+ // A numbered role such as implementer-2 resolves as its base role, implementer.
+diff --git a/internal/shuttleengines/shuttleengines.go b/internal/shuttleengines/shuttleengines.go
+index 145821975..a99980591 100644
+--- a/internal/shuttleengines/shuttleengines.go
++++ b/internal/shuttleengines/shuttleengines.go
+@@ -389,6 +389,18 @@ func EditRecorder(name string) (shuttleengine.EditRecorder, bool) {
+ 	return recorder, ok
+ }
+ 
++// AskEndRecorder returns the ask-end-hook capability of the registered engine named name.
++// It returns false when no engine of that name is registered or the engine has none.
++// Recording an ask's end needs no config.
++func AskEndRecorder(name string) (shuttleengine.AskEndRecorder, bool) {
++	registered, ok := registry[name]
++	if !ok {
++		return nil, false
++	}
++	recorder, ok := registered.constructor(shuttleengine.Config{}, configengine.Dirs{}, LaunchSeams{}, shuttleengine.Worktree{}).(shuttleengine.AskEndRecorder)
++	return recorder, ok
++}
++
+ // WebLookupParser returns the web-hook capability of the registered engine named name.
+ // It returns false when no engine of that name is registered or the engine has none.
+ // Parsing a hook input needs no config.
