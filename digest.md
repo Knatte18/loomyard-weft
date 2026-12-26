@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:03:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:03:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U6 cherny-workflow-followup
+
+- 12-26 10:03 board-write by ly:orch: changed U6 cherny-workflow-followup: body; merged F3 cherny-workflow-study-decisions into cherny-workflow-followup, because tidy 11742: both notes cover the same walk with the operator; the list of choices moves into the user note the operator ordered
+- 12-26 09:39 board-write by ly:triage: changed U6 cherny-workflow-followup: triage_skip, because cherny-workflow-followup is of type user, which lym board entry-types never makes a task, and it needs the operator for each idea
+- 12-26 09:39 board-write by ly:orch: created U6 cherny-workflow-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
 
 ## U5 energy-analyzer-followup
 
@@ -57,11 +63,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
 - 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
 - 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
-
-## U6 cherny-workflow-followup
-
-- 12-26 09:39 board-write by ly:triage: changed U6 cherny-workflow-followup: triage_skip, because cherny-workflow-followup is of type user, which lym board entry-types never makes a task, and it needs the operator for each idea
-- 12-26 09:39 board-write by ly:orch: created U6 cherny-workflow-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
 
 ## cherny-workflow-study
 
