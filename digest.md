@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:24:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:28:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 farm-cpu-baseline-noise
+
+- 12-26 10:28 board-write by operator: removed T8 farm-cpu-baseline-noise
+- 12-26 09:48 run-start by ly:DOBBY: started the run's first pass
+- 12-26 09:48 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool; no overlap with a running or released task
+- 12-25 20:58 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, brief, title, because The bench of 2026-12-25 shows the cause and that a limit in Linux removes it
+- 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
+- 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
+- 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
 
 ## U6 open-studies-choices-202612
 
@@ -128,15 +138,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
 - 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
 - 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
-
-## farm-cpu-baseline-noise
-
-- 12-26 09:48 run-start by ly:DOBBY: started the run's first pass
-- 12-26 09:48 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool; no overlap with a running or released task
-- 12-25 20:58 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, brief, title, because The bench of 2026-12-25 shows the cause and that a limit in Linux removes it
-- 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
-- 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
-- 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
 
 ## cherny-workflow-study
 
