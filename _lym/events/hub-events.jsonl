@@ -8982,3 +8982,4 @@
 {"time":"2026-12-26T10:46:41.813743714Z","id":"5b9ac4f1ed690c58","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-26T10:46:49.584579565Z","id":"6e3bfc0416bed1a2","machine":"neve","actor":"ly:orch","handle":"E1","slug":"codex-engine-parity","kind":"board-write","what":"changed E1 codex-engine-parity: body","why":"the report settled in 3ef975368 names this note as holding the question"}
 {"time":"2026-12-26T10:51:01.137534932Z","id":"30c0112241d863d7","machine":"neve","actor":"ly:DOBBY","slug":"goal-interview","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-26T10:51:01.681343712Z","id":"f8fce8ac2dea377b","machine":"neve","actor":"ly:DOBBY","slug":"goal-project-start","kind":"run-start","what":"started the run's first pass","why":""}
