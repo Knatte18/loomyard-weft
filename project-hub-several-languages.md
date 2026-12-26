@@ -1,6 +1,6 @@
 # P4 One hub supports several languages
 
-Rendered 2026-12-26 17:27 UTC; every age below is as of then.
+Rendered 2026-12-26 17:28 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`hub-several-languages`](design-hub-several-languages.md) · Age 21h · Owner `neve`
@@ -41,7 +41,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Choose the tests of a change per language**<br>• Each tier derives its own targets, so no tier gets another language's targets | [`gate-scope-per-language`](design-gate-scope-per-language.md) | darn · wide | Code-Bouncer | neve | `A [1]` | 2h<br>2h | gate |
+| T6 | **Choose the tests of a change per language**<br>• Each tier derives its own targets, so no tier gets another language's targets | [`gate-scope-per-language`](design-gate-scope-per-language.md) | darn · wide | halted · Code-Bouncer | neve | `A [1]` | 2h<br>2h | gate |
 | T7 | **Read every language of a hub outside the gate**<br>• Shell guard, session settings, cache trimming, machine setup, lenses and glyphs | [`hub-languages-around-gate`](design-hub-languages-around-gate.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | config, lenses, process |
 
 ## Layer A (1)
