@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:54:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:54:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-kill-wait-flake
 
+- 12-26 11:54 settle by ly:RELAY: recorded the answerer's decision "No test seam: the defect and its fix are both in the test helper waitForFixtureProcessesToExit" on question #11772 from ly:fixture-kill-wait-flake:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry and record Goal: '`waitForFixtureProcessesToExit` in `internal/loomcli/smoke_helpers_test.go` uses its one `patience` for two waits' and 'Give the second wait its own bound, the `fixtureProcessPatience` every other caller already passes.'
 - 12-26 11:53 settle by ly:RELAY: started an answerer for question #11772 from ly:fixture-kill-wait-flake:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 11:51 run-start by ly:DOBBY: started the run's first pass
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: released, status draft → none, because Release of the task from note fixture-kill-wait-flake: no feature label and no operator hold (triage-rules, releasing a task)
