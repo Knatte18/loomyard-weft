@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-26T09:49:27Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-cpu-baseline-noise/_lym/landing/summary.md",
+      "at": "2026-12-26T10:06:54Z",
+      "started_at": "2026-12-26T09:49:28Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-26T10:04:26.591595391Z",
+          "end": "2026-12-26T10:04:26.603851936Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-26T10:04:26.665607914Z",
+          "end": "2026-12-26T10:06:48.235426111Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-26T10:06:48.289495322Z",
+          "end": "2026-12-26T10:06:52.542683183Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-26T10:06:52.581116449Z",
+          "end": "2026-12-26T10:06:52.728554367Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-26T10:06:52.778211796Z",
+          "end": "2026-12-26T10:06:52.778338794Z"
+        }
+      ]
     }
   ],
   "product": {
