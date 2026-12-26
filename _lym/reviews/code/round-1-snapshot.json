@@ -7,5 +7,6 @@
       "title": "No restore measurement in this run",
       "digest": "0532a4c497bfe424b8cdc02c3ff13827c47083c1a6db3e5e49df6b7c3b77f36c"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
