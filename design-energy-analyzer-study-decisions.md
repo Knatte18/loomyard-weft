@@ -2,8 +2,6 @@
 
 `energy-analyzer-study-decisions` · Note · feature, dotnet, lint
 
-Depends on: [`energy-analyzer-study`](design-energy-analyzer-study.md)
-
 The report is `docs/research/energy-analyzer-study.md`.
 It finds six ideas worth taking over, the best first; each asks for a yes or a no:
 

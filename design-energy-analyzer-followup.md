@@ -2,8 +2,6 @@
 
 `energy-analyzer-followup` · Note · user, dotnet, gate
 
-Depends on: [`energy-analyzer-study`](design-energy-analyzer-study.md)
-
 ## The step
 
 1. The orch gives a short summary in chat of `docs/research/energy-analyzer-study.md`: the ideas worth taking over, what each gives and costs, and its recommendation.
