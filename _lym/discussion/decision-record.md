@@ -87,3 +87,9 @@ Rationale: The operator wants throttling to be automatic for the games that need
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-c42725 -->
+- Ruled by arbiter on 2026-12-26, on finding F3, at round 1 at Code-Bouncer of run farm-window-levels: Keep gaming mode's slot limit while the listed program runs, also after a thread count was picked: the pick overrides gaming mode's CPUs only. Take the finding's second choice: \`policyOf\` in \`lymnet/peerengine/policy.go\` sets \`policy.Gaming.Slots\` whatever \`Overridden\` says, the \`--threads 0\` row with \`game.exe\` running in \`internal/peercli/cli_test.go\` wants a pool of 1, and every text that says a pick lifts the slot limit or that gaming mode then changes nothing is corrected, in \`docs/gate-farm.md\`, \`lymnet/farmserve/doc.go\`, the comment of \`GamingState.Overridden\`, \`gamingLine\` and its doc, and the description of \`overridden\` in \`internal/peercli/doc.go\` and the verb's help in \`internal/peercli/cli.go\`.
+<!-- /lym:ruling arbiter-r1-c42725 -->
