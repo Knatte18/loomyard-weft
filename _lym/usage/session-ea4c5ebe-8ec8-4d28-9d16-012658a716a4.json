@@ -1,0 +1,74 @@
+{
+  "session_id": "ea4c5ebe-8ec8-4d28-9d16-012658a716a4",
+  "row": "Code-Burler-Fix",
+  "role": "code-burler-fix",
+  "model": "claude-sonnet-5-6",
+  "engine": "claude",
+  "input_tokens": 106,
+  "cache_write_tokens": 326009,
+  "cache_read_tokens": 9293986,
+  "output_tokens": 79770,
+  "cost_usd": 2.460723620000001,
+  "started": "2026-12-26T14:59:59Z",
+  "ended": "2026-12-26T15:13:06Z",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 24846,
+      "cache_read_tokens": 17287,
+      "output_tokens": 2214,
+      "cost_usd": 0.00438622
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 100,
+      "cache_write_tokens": 301163,
+      "cache_read_tokens": 9276699,
+      "output_tokens": 77556,
+      "cost_usd": 2.4563374000000007
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a46318f8ba9493fe1.jsonl",
+      "role": "code-burler-fix-subagent",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 24846,
+      "cache_read_tokens": 17287,
+      "output_tokens": 2214,
+      "cost_usd": 0.00438622
+    },
+    {
+      "id": "agent-abe19bac38bdb8858.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 6,
+      "cache_write_tokens": 7733,
+      "cache_read_tokens": 527110,
+      "output_tokens": 5576,
+      "cost_usd": 0.1278155
+    },
+    {
+      "id": "agent-acc814f20ff6fc272.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 6,
+      "cache_write_tokens": 8243,
+      "cache_read_tokens": 527130,
+      "output_tokens": 5360,
+      "cost_usd": 0.1269325
+    },
+    {
+      "id": "agent-ae56891160564525d.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 10,
+      "cache_write_tokens": 16204,
+      "cache_read_tokens": 1073155,
+      "output_tokens": 5681,
+      "cost_usd": 0.20465550000000002
+    }
+  ]
+}
