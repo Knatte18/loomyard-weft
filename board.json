@@ -384,7 +384,7 @@
       "isolated": false,
       "brief": "Shell guard, session settings, cache trimming, machine setup, lenses and glyphs",
       "body": "Read `docs/research/hub-several-languages.md` first: tasks 6 and 9 of its list are this task, without the Go extras of `internal/gatecli`, which `gate-scope-per-language` holds.\nThese places read the language of `gate.scoper` alone today. Let each read every language of the hub:\n\n- the shell guard, so a run may start the interpreters of each hub language, `shuttle.deny_python` still respected;\n- the exported session settings, merged over the languages;\n- the trimming of build caches, and the machine setup report;\n- `lenses.lens_set`, which becomes a list, each lens used only on files of its language; a single name still reads;\n- a plan's glyphs, each judged by its file's language, so a plan over two languages needs no `language: none`.\n\nOperator decision (2026-12-26): it must hold for any combination of languages, more than two in one hub included, whichever of them `gate.scoper` names, and for every language lym is extended with later. Read the languages and what differs between them from the language table in `internal/langtable`, and name no language in the code that chooses between them, so that a new language works beside the others once its row and its own scope derivation exist. Prove it with a test that goes over every row of the table, so a new row is covered with no edit.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-26T14:38:23Z",
       "revised": "2026-12-26T14:39:11Z",
       "released": "2026-12-26T14:38:48Z",
