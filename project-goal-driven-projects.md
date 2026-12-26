@@ -1,6 +1,6 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-26 16:50 UTC; every age below is as of then.
+Rendered 2026-12-26 16:51 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 22h · Owner `neve`
@@ -52,5 +52,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Take a goal project's setup steps before its first task**<br>• A step the interview finds, such as the gate for the new code, stands in the project, its orch hears of it at the start, and the first task waits on it | [`goal-setup-step-first`](design-goal-setup-step-first.md) | darn · solid |  |  |  | 41m<br>41m | dobby, board |
-| T13 | `draft` **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid |  |  |  | 2m<br>2m | shuttle, claude |
+| T2 | `draft` **Take a goal project's setup steps before its first task**<br>• A step the interview finds, such as the gate for the new code, stands in the project, its orch hears of it at the start, and the first task waits on it | [`goal-setup-step-first`](design-goal-setup-step-first.md) | darn · solid |  |  |  | 43m<br>43m | dobby, board |
+| T13 | `draft` **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid |  |  |  | 4m<br>3m | shuttle, claude |
