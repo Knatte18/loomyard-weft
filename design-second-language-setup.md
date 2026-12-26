@@ -1,6 +1,6 @@
 # Test-first per language, and add a language to a hub
 
-`second-language-setup` · Task · feature, gate, config, docs · landing · Finalize
+`second-language-setup` · Task · feature, gate, config, docs · done
 
 Read `docs/research/hub-several-languages.md` first: tasks 7 and 10 of its list are this task.
 

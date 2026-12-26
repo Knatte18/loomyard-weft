@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 18:37 UTC; every age below is as of then.
+Rendered 2026-12-26 18:39 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -75,17 +75,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 5h<br>1h | farm, gate |
 
-## [P4 One hub supports several languages](project-hub-several-languages.md) (1)
+## [P4 One hub supports several languages](project-hub-several-languages.md) (0)
 
 [`hub-several-languages`](design-hub-several-languages.md) · Age 22h · Owner `neve`
 
 Each test tier gets its own language and build, so a change runs only the tests it reaches in each language
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Test-first per language, and add a language to a hub**<br>• A fix counts as tested in its own language, and a preset adds tiers beside the first | [`second-language-setup`](design-second-language-setup.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3h<br>3h | gate, config, docs |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
@@ -107,8 +101,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Check the caret before Enter at the folder-trust screen**<br>• A lost arrow key makes lym confirm "No, exit" at the trust screen, and the session dies at launch | [`trust-screen-enter-unchecked`](design-trust-screen-enter-unchecked.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 23m<br>22m | claude, shuttle |
-| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 41m<br>41m | config, dobby |
+| T6 | **Check the caret before Enter at the folder-trust screen**<br>• A lost arrow key makes lym confirm "No, exit" at the trust screen, and the session dies at launch | [`trust-screen-enter-unchecked`](design-trust-screen-enter-unchecked.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 25m<br>24m | claude, shuttle |
+| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 43m<br>43m | config, dobby |
 | T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>2h | farm |
 
 ### Enhancements (4)
@@ -122,6 +116,6 @@ Owner `neve`
 
 ### Features (1)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | `parked` **Merge the sandbox repositories into one with every language, sbone apart**<br>• **Parked**: not now (operator, 2026-12-25)<br>• One shared sandbox hub for all languages; the one-repository sandbox stays its own | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | P4 |  | 22h<br>3h | testkit |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F2 |  | `parked` **Merge the sandbox repositories into one with every language, sbone apart**<br>• **Parked**: not now (operator, 2026-12-25)<br>• One shared sandbox hub for all languages; the one-repository sandbox stays its own | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) |  | 22h<br>3h | testkit |
