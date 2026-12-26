@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 13:20 UTC; every age below is as of then.
+Rendered 2026-12-26 13:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,25 +49,25 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Let the farm keep a hub's files on disk, by default**<br>• Disk by default, RAM for the hub that asks; one day unused and it goes | [`farm-disk-storage`](design-farm-disk-storage.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 36m<br>36m | farm, gate |
+| T1 | **Let the farm keep a hub's files on disk, by default**<br>• Disk by default, RAM for the hub that asks; one day unused and it goes | [`farm-disk-storage`](design-farm-disk-storage.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 38m<br>38m | farm, gate |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver |  |  |  | 19h<br>58m | dobby, farm |
+| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver |  |  |  | 19h<br>1h | dobby, farm |
 
 ### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, the Process Lasso rule removed, and checks of what never ran on Windows | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 18h<br>2h | farm |
+| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, the Process Lasso rule removed, and checks of what never ran on Windows | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 19h<br>2h | farm |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) | T1 |  | 36m<br>32m | farm, gate |
+| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) | T1 |  | 38m<br>35m | farm, gate |
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (0)
 
@@ -95,7 +95,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Let Describe read the earlier description it replaces**<br>• The prompt lists no earlier description, so the agent stops to ask for it | [`describe-reads-earlier-text`](design-describe-reads-earlier-text.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 2h<br>2h | landing, stencil |
+| T4 | **Let Describe read the earlier description it replaces**<br>• The prompt lists no earlier description, so the agent stops to ask for it | [`describe-reads-earlier-text`](design-describe-reads-earlier-text.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | landing, stencil |
 
 ### Operator steps (1)
 
