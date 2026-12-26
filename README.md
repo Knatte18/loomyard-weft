@@ -44,7 +44,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 14h<br>12h |  |
-| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• What the operator has decided about goal-driven projects, and what is still open | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 14h<br>0m | orch, workspaces |
+| F3 |  | **Decide the open points of goal-driven projects from the study**<br>• What the operator has decided about goal-driven projects, and what is still open | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 14h<br>1m | orch, workspaces |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (7)
 
@@ -79,13 +79,13 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | Darn-Write | neve |  | 12h<br>12h | dotnet, gate |
+| T7 | **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | Darn-Write | neve | `A [1]` | 12h<br>12h | dotnet, gate |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages; which hosts C# runs should use, and which faults come first | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) |  | 12h<br>12h | farm, dotnet |
+| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages and the trial faults are fixed; which host C# runs should use is still to decide | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) |  | 12h<br>0m | farm, dotnet |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
