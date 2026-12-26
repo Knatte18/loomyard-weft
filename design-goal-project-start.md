@@ -1,6 +1,6 @@
 # Start a goal project in one step once its goal is approved
 
-`goal-project-start` · Task · feature, workspaces, dobby, orch · running · Code-Burler-Review
+`goal-project-start` · Task · feature, workspaces, dobby, orch · running · Code-Burler-Fix
 
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
