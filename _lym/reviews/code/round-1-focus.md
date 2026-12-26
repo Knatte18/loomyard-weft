@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Version skew, all four pairings (lymnet/farmwire, farmlisten, farmserve, internal/gatecli): trace a new caller against a farm of the base build for a tier whose language or row differs from the hub's own. Settle what that farm does with the run's toolchain, the extra toolchains and a kept-off row, and whether it still meets the goal's demand that a farm or caller of an earlier build keeps working."
+  - "Listener provisioning and admission (internal/gatecli/farm.go anchorProvision, rereadAnchorToolchains, listenerDrainCause; lymnet/farmlisten provisionedFor, toolchainRefusal): follow a hub where one language, first or not, has no readable toolchain in the anchor worktree. Settle whether only that language's tiers stay home, including when the run's worktree does read it, and whether the way forward in the refusal (a new listener provisions it) actually happens."
+  - "Dependencies across several languages (internal/gatecli/farmlanguage.go farmDependencies, dependencyToolchain, restoreProjects): settle whether a Python tier in a hub of another first language gets its wheels, whether one language's unreadable toolchain, failed restore or oversize dependency list can bar another's tiers, and whether three or more languages under the frame cap behave independently of their order."
+  - "Kept-off rows per tier (farmchoice.go, farmfault.go awaitPeersAhead, farmpeer.go, farmroute.go, the listener leaser; farmserve admitLease and admitHub): settle whether every decision formerly made per hub is now made per the run's row, including QueueReport.RowRefusals reaching the route choice, a plan mixing kept-off and other rows, two rows sharing one farm language, and the case where every row is kept off."
+  - "Choosing between languages (the whole diff): settle whether any code path still takes the hub's first row or gate.scoper where the tier's language decides, or names a language in that choice, such that a newly added langtable row would not work beside the others."
+  - "Proof by table (internal/gateslot/config_test.go, internal/gatecli/farmchoice_test.go and farmroute_test.go): settle whether tests going over every langtable row exercise the run-level behaviour the goal names (language sent, packages offered, unreadable toolchain, kept-off check, more than two languages, each as gate.scoper), and would cover a new row with no edit."
+  - "Claims against code (docs/gate-farm.md, languages.md, python-hub.md, typescript-hub.md, overview.md, template.yaml, peercli doc and list lines, pattern/PATTERN-language-table.md, commit messages): check each statement of the new behaviour against what the code does."
+---
+
+Seed pass: the entries are open questions drawn from the goal and the shape of the diff, not findings.
+The decision record holds only the Goal section, so the goal and its operator decision are the answer key.
