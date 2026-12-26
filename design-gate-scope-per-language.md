@@ -2,8 +2,6 @@
 
 `gate-scope-per-language` · Task · feature, gate
 
-Depends on: [`tier-names-its-language`](design-tier-names-its-language.md)
-
 Read `docs/research/hub-several-languages.md` first: tasks 1, 3 and 5 of its list are this task.
 
 - Derive one scope per language of the listed tiers, and hand each tier only its own language's targets.

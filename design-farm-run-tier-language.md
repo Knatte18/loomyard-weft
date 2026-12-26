@@ -2,8 +2,6 @@
 
 `farm-run-tier-language` · Task · feature, gate, farm
 
-Depends on: [`tier-names-its-language`](design-tier-names-its-language.md)
-
 Read `docs/research/hub-several-languages.md` first: task 8 of its list is this task.
 
 - A farm run goes in the language of its tier, with no hand-set name in `gate.farm.toolchains`.
