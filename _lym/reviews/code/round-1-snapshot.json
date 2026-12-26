@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "a15f4f13fd8cfc75fefee63165a64a72d8348c33",
+  "post_fix_target_id": "c9763e8e54caa350c663829ad43667b5ea41e3c8",
   "added_decisions": [
     {
       "title": "No test seam: the defect and its fix are both in the test helper waitForFixtureProcessesToExit",
