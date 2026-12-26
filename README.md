@@ -44,7 +44,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 2h<br>2h | workspaces, dobby |
-| T13 | **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid | Darn-Write | neve | `A [1]` | 48m<br>37m | shuttle, claude |
+| T13 | **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid | Darn-Write | neve | `A [1]` | 49m<br>37m | shuttle, claude |
 
 ### Draft (1)
 
@@ -114,7 +114,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse a push whose content holds a secret**<br>• The check reads file names only, and a raw push by the orch passes none | [`risk-secret-content`](design-risk-secret-content.md) | darn · solid | Drift-Await | neve |  | 1h<br>1h | fabric |
+| T11 | **Refuse a push whose content holds a secret**<br>• The check reads file names only, and a raw push by the orch passes none | [`risk-secret-content`](design-risk-secret-content.md) | darn · solid | Drift-Expect | neve |  | 1h<br>1h | fabric |
 
 ### Layer A (1)
 
