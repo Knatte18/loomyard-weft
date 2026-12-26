@@ -1,0 +1,1165 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index e56078e97..3012c445b 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -54,6 +54,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/shuttleengine/loadturn.go",
+ 	"internal/shuttleengine/accountroom.go",
+ 	"internal/verifytree/verify.go",
++	"internal/verifytree/farmwait.go",
+ 	"internal/runpusher/run.go",
+ 	"internal/hostwait/hostwait.go",
+ 	"internal/shedverbs/status.go",
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 626a95112..41eb304a4 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -119,7 +119,7 @@ producers:
+       # The verify call stops at its first failed tier. After a run whose failures are all named
+       # tests, the next attempt runs those tests alone first and the full call once they pass.
+       # darn.verify_budget_min sends the parent one notice once the gate has run past it,
+-      # and the attempts go on.
++      # pauses for the farm not counted, and the attempts go on.
+       # The decision record is no gate: Go checks it once the session returns and halts the run
+       # when the writer left it invalid. The clean gate goes first, so a writer that left an
+       # uncommitted or untracked file commits or deletes it before its session ends.
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index a9d5f75dc..1b3a7aa10 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -182,7 +182,7 @@ The waits are read in order:
+ 2. a parent lock wait or a wait for a held landing,
+    read from the one record a landing row writes while it waits for either;
+ 3. a push lock wait, read from the record a landing row's task-branch push writes while it retries a busy push lock;
+-4. a verify, read from the verify marker, running or waiting for a gate slot;
++4. a verify, read from the verify marker, running, waiting for a gate slot or waiting for the farm;
+ 5. a shuttle wait, read from the run's wait marker (a gate entry or the background-shell wait).
+ 
+ A gate wait does not hide the others: its note is followed, after `; `, by the first other wait with a live pid.
+@@ -197,6 +197,8 @@ For example:
+ `Code-Burler-Fix: verify running 6m (attempt 2; lym gate test --wait --gate code-burler-fix)`.
+ A verify waiting for a gate slot renders `<producer>: verify waiting for a gate slot <elapsed> (<site>; holders: <worktree> <site>, ...)`.
+ Its elapsed is measured from the wait start.
++A verify the farm gave no verdict renders `<producer>: verify waiting for the farm <elapsed> (<site>)`.
++Its elapsed is measured from the start of the current pause.
+ A parent lock wait renders `<producer>: waiting for the parent lock on <branch> held by <slug> <elapsed>`.
+ Its elapsed is measured from the record's start.
+ A held landing renders `<producer>: the landing is held by <holder> <elapsed>`,
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index a0f697078..8f81f9121 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -1052,6 +1052,10 @@ No fixer runs for such a call.
+ A landing gate under the parent lock keeps the lock and runs again by itself,
+ after a wait that grows to fifteen minutes, and the orch gets one notice of it.
+ A gate after a landing fixer's turn halts as `no-failing-run`, and `lym loom resume` runs the gate again.
++The verify gate of a loom row, and the red-first gate of a darn writer, also run again by themselves,
++after pauses that grow to fifteen minutes and take none of the writer's time.
++Once the pauses of one check add up to four hours, the row halts, and `lym loom resume` runs the gate again.
++Each later check of the row counts its own four hours.
+ For any other call, the way forward is to wait until `lym gate status` shows that the farm takes runs,
+ then to run the same command again.
+ 
+diff --git a/internal/battencli/dobbynotice.go b/internal/battencli/dobbynotice.go
+index e8c24dd89..5257123fe 100644
+--- a/internal/battencli/dobbynotice.go
++++ b/internal/battencli/dobbynotice.go
+@@ -265,7 +265,7 @@ func DeclaredWait(prime *lymcwd.Location, slug, row string) (bool, error) {
+ }
+ 
+ // VerifyRunning reads the verify the task worktree of slug runs, from its verify marker, and whether its command runs.
+-// A marker that waits for a gate slot or is held by a pause reads as none running.
++// A marker that waits for a gate slot or for the farm, or is held by a pause, reads as none running.
+ // So do a marker whose process is gone, no marker and an absent task worktree.
+ func VerifyRunning(prime *lymcwd.Location, slug string) (dobbyengine.VerifyReading, bool, error) {
+ 	taskLocation, _, found, err := stopLocation(prime, slug, false)
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 1c30080ad..1b5ee6203 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -566,12 +566,12 @@ func readStopReport(taskLocation *lymcwd.Location) (path string, at time.Time, f
+ 
+ // readAgentActivity reads the running agent runs of the task worktree, runs whose waiting process is gone included.
+ // waitLive reports whether a Go-side wait is live.
+-// A running verify, a parent lock wait, or a child at a row of loomshed.OperatorWaitRows is such a wait.
+-// A live gate runner or a fixer process of the pair younger than its timeout counts as well.
+-// A shuttle wait that is not a held turn end counts too.
++// A running verify or one that waits for a gate slot or for the farm, a parent lock wait,
++// or a child at a row of loomshed.OperatorWaitRows is such a wait.
++// A live gate runner, a fixer of the pair within its timeout and a shuttle wait that is not a held turn end count too.
+ // A held run is idle at its turn end, so it does not suppress the quiet notice, nor does a verify held by a pause.
+ // A lock wait record whose writer is dead is ignored.
+-// workLive reports whether a live wait is work of the run itself: the running verify, the gate runner or a fixer.
++// workLive reports whether a live wait is the run's own work: a verify no pause holds, the gate runner or a fixer.
+ func readAgentActivity(taskLocation *lymcwd.Location) (runs []dobbyengine.AgentRun, waitLive, workLive bool, err error) {
+ 	anchor := taskLocation.AnchorPath()
+ 	cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "shuttle")
+diff --git a/internal/darnengine/config.go b/internal/darnengine/config.go
+index f4999329e..9a23871a4 100644
+--- a/internal/darnengine/config.go
++++ b/internal/darnengine/config.go
+@@ -47,7 +47,7 @@ type Config struct {
+ 	// VerifyAttempts caps the re-prompts of a verify gate, the writer's or a Code-Review fix round's, before the run halts.
+ 	VerifyAttempts int `yaml:"verify_attempts"`
+ 	// VerifyBudgetMin is how many minutes a verify gate may run from its first check before the run's parent gets a notice.
+-	// 0 turns the notice off.
++	// The pauses for the farm are not counted, and 0 turns the notice off.
+ 	VerifyBudgetMin int `yaml:"verify_budget_min"`
+ 	// GateFixer is the model-spec of the cold fixer of Darn-Write's verify gate;
+ 	// empty turns the fixer off.
+diff --git a/internal/darnengine/template.yaml b/internal/darnengine/template.yaml
+index 8a378037d..0a96431a1 100644
+--- a/internal/darnengine/template.yaml
++++ b/internal/darnengine/template.yaml
+@@ -2,7 +2,7 @@ writer: opus[medium]  # model-spec for the darn writer's session, which reads th
+ writer_timeout_min: 180  # minutes the darn writer's shuttle run is allowed to run
+ writer_timeout_notice_min: 15  # minutes before writer_timeout_min runs out that the darn writer's session is told to commit and write down its state, and the run's parent gets one notice, both again after a pause or machine sleep that moves the timeout out by more than this lead; a lead at or past writer_timeout_min warns as the session starts, and 0 turns both off
+ verify_attempts: 3  # how many times a verify gate, the writer's or a Code-Review fix round's, re-prompts its session with the failing findings before it halts the run for the parent
+-verify_budget_min: 30  # minutes a verify gate, the writer's or a Code-Review fix round's, may run from its first check before the run's parent gets one notice naming its failures so far; the attempts go on, and 0 turns the notice off
++verify_budget_min: 30  # minutes a verify gate, the writer's or a Code-Review fix round's, may run from its first check, pauses for the farm not counted, before the run's parent gets one notice naming its failures so far; the attempts go on, and 0 turns the notice off
+ gate_fixer: sonnet[medium]  # model-spec for the cold fixer of Darn-Write's verify gate, which clears a failing gate's mechanical findings before the writer hears of them; empty turns the fixer off
+ report_dir: ""  # worktree-relative directory the darn writer commits the task's report under, at the path the task names there or else at <slug>.md, so a finding reaches the parent branch instead of staying in the change description; empty asks for no report file
+ dossier: false  # true ends a darn run as a dossier: the writer commits no code, its report becomes the body of the task's board entry, a note of the type dossier, and nothing lands; report_dir is not used then
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index e9c5794ed..1d56066ad 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -123,7 +123,7 @@ type RunNoticeDeps struct {
+ 	// DriverAlive reports whether the child has a live driver: a driver strand, or a held driver, run or bootstrap lock.
+ 	DriverAlive func(ctx context.Context, slug string) (bool, error)
+ 	// Agents reads the child's agent runs, and whether a Go-side wait, such as a verify, is live.
+-	// workLive is true when that wait is work of the run itself: a running verify or a live gate process.
++	// workLive is true when that wait is work of the run itself: a verify no pause holds or a live gate process.
+ 	Agents func(ctx context.Context, slug string) (runs []AgentRun, waitLive, workLive bool, err error)
+ 	// NewestAgentEnd reads when the child's newest ended agent run ended, zero when none has.
+ 	// It is read only when Agents reads no run; a nil NewestAgentEnd reads none.
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index 80cdeed31..747ace73c 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -324,6 +324,7 @@ func touchedFiles(ctx context.Context, location *lymcwd.Location, root string, i
+ // A failure names its package and test, its test alone when it has no package, or its package alone outside any test.
+ // A Go file path that opens a failure's line is made relative to the worktree root where its directory can be told.
+ // A run lists its cause lines, such as a timeout.
++// A long line is cut, but never a budget finding's, whose figures a halt reason quotes.
+ // With no failure read, a run lists the output lines kept outside any test.
+ // A silent run that read no test lists its log's error lines instead.
+ // With no such lines and no cause, it says that its log holds the cause.
+@@ -352,7 +353,10 @@ func renderFailureReport(runs []failedRun, touched []string) []string {
+ 		block := blocks[i]
+ 		kept := min(len(block), budget)
+ 		for _, line := range block[:kept] {
+-			lines = append(lines, capLine(line))
++			if !gateslot.IsBudgetFindingLine(line) {
++				line = capLine(line)
++			}
++			lines = append(lines, line)
+ 		}
+ 		budget -= kept
+ 		if kept < len(block) {
+diff --git a/internal/gatecli/failurereport_test.go b/internal/gatecli/failurereport_test.go
+index 55c32a10c..e5b3d4458 100644
+--- a/internal/gatecli/failurereport_test.go
++++ b/internal/gatecli/failurereport_test.go
+@@ -136,6 +136,17 @@ func TestRenderFailureReport(t *testing.T) {
+ 				"  no tests ran",
+ 			},
+ 		},
++		{
++			name: "a budget finding longer than the line cap is listed whole",
++			runs: []failedRun{
++				{label: "tier1", outcome: "exit 1", log: "/logs/tier1.log", causes: []string{"gate test: budget finding: tier1 example.com/m/p rose: " + strings.Repeat("git calls 40, ", 30) + "end"}},
++			},
++			want: []string{
++				failureReportHeader,
++				"tier1 (exit 1), log /logs/tier1.log:",
++				"  gate test: budget finding: tier1 example.com/m/p rose: " + strings.Repeat("git calls 40, ", 30) + "end",
++			},
++		},
+ 		{
+ 			name: "a run with no failure read lists its unparsed lines, or says its log holds the cause, and a lint step names its way forward",
+ 			runs: []failedRun{
+diff --git a/internal/gatefixer/rowgate.go b/internal/gatefixer/rowgate.go
+index 8c49156a9..64dc89018 100644
+--- a/internal/gatefixer/rowgate.go
++++ b/internal/gatefixer/rowgate.go
+@@ -261,7 +261,9 @@ func (w *rowWrap) guarded(gate, inner shuttleengine.Gate) shuttleengine.Gate {
+ 				logger.Warn("gatefixer: the guard pass's fixer could not be started; the entry's pass stands", "entry", w.entry, "error", spawnErr)
+ 				return result, nil
+ 			}
++			waited := result.Waited
+ 			result, err = w.waitThenRun(store, rec, inner, true, true)
++			result.Waited += waited
+ 		}
+ 		return result, err
+ 	}
+@@ -269,6 +271,7 @@ func (w *rowWrap) guarded(gate, inner shuttleengine.Gate) shuttleengine.Gate {
+ 
+ // spawnAndJudgeAgain writes failed's findings as the report of the fixer numbered n;
+ // it spawns that fixer and returns inner's verdict once the fixer has ended.
++// The verdict's Waited counts failed's too.
+ func (w *rowWrap) spawnAndJudgeAgain(store rowStore, n int, inner shuttleengine.Gate, failed shuttleengine.GateResult) (shuttleengine.GateResult, error) {
+ 	rec, spawnErr, err := w.spawnFixer(store, n, failed.Findings)
+ 	if err != nil {
+@@ -278,7 +281,9 @@ func (w *rowWrap) spawnAndJudgeAgain(store rowStore, n int, inner shuttleengine.
+ 		failed.Findings += fmt.Sprintf("\n\nThe cold fixer could not be started (%v); no fixer ran.", spawnErr)
+ 		return failed, nil
+ 	}
+-	return w.waitThenRun(store, rec, inner, true, true)
++	result, err := w.waitThenRun(store, rec, inner, true, true)
++	result.Waited += failed.Waited
++	return result, err
+ }
+ 
+ // spawnFixer writes report as the report of the fixer numbered n and spawns that fixer.
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index aee88d348..086b3bb72 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -474,13 +474,18 @@ func BudgetFindingLines(log string) []string {
+ 	return findings
+ }
+ 
++// IsBudgetFindingLine reports whether line is one package's budget finding line, indented or not.
++func IsBudgetFindingLine(line string) bool {
++	return strings.HasPrefix(strings.TrimLeft(line, " "), budgetFindingPrefix)
++}
++
+ // WithoutBudgetLines returns log with every budget line and every budget finding's line left out.
+ // That includes the indented ones of a failure report.
+ // It serves a reader that must never act on one, such as a cold fixer handed the test failures beside it.
+ func WithoutBudgetLines(log string) string {
+ 	lines := strings.SplitAfter(log, "\n")
+ 	lines = slices.DeleteFunc(lines, func(line string) bool {
+-		return strings.HasPrefix(line, budgetFindingsPrefix) || strings.HasPrefix(strings.TrimLeft(line, " "), budgetFindingPrefix)
++		return strings.HasPrefix(line, budgetFindingsPrefix) || IsBudgetFindingLine(line)
+ 	})
+ 	return strings.Join(lines, "")
+ }
+diff --git a/internal/loomcli/looparm.go b/internal/loomcli/looparm.go
+index ca0de34c0..5bc2bad9e 100644
+--- a/internal/loomcli/looparm.go
++++ b/internal/loomcli/looparm.go
+@@ -223,7 +223,8 @@ func pairShuttleRunner(location *lymcwd.Location) (*shuttleengine.Runner, error)
+ // A running run whose waiting process is gone is not live here.
+ // A MultiLLM row's chair and each of its advisors count.
+ // The following read as activity now:
+-// a running verify; a live parent lock wait; a held drift capture marker, capture lock or compare marker;
++// a running verify or one that waits for a gate slot or for the farm; a live parent lock wait;
++// a held drift capture marker, capture lock or compare marker;
+ // the status of the run runID running at a row that waits on the operator; or a shuttle wait that is not a held turn end.
+ // A step at such a row is therefore never killed for idleness;
+ // only `lym batten cancel` or the row's own halts end a wedged one.
+diff --git a/internal/loomcli/reviewstatus.go b/internal/loomcli/reviewstatus.go
+index c28dd5e1f..b4e9e946e 100644
+--- a/internal/loomcli/reviewstatus.go
++++ b/internal/loomcli/reviewstatus.go
+@@ -120,6 +120,7 @@ func gateWaiting(waitDir string, holders func() ([]gateslot.Holder, error), now
+ // When holders names any, a `; holders: <worktree> <site>, ...` clause is added to the detail.
+ // The holders clause is also dropped when holders fails.
+ // A verify held by a pause reads as `<producer>: verify held by a pause <elapsed> (<site>)`.
++// One the farm gave no verdict reads as `<producer>: verify waiting for the farm <elapsed> (<site>)` until it runs again.
+ // Elapsed counts from the run's start while it runs, and from the wait's or hold's start otherwise.
+ // The note names the run's current producer.
+ // A marker whose pid is dead reads as absent, so a crashed verify never sticks in the status line.
+@@ -137,6 +138,11 @@ func verifyWaiting(markerPath string, holders func() ([]gateslot.Holder, error),
+ 				return fmt.Sprintf("%s: verify held by a pause %s (%s)", st.CurrentProducer, shown, m.Site)
+ 			}, now().Sub(m.WaitStarted)), nil
+ 		}
++		if m.State == verifytree.MarkerStateFarm {
++			return timedNote(func(shown string) string {
++				return fmt.Sprintf("%s: verify waiting for the farm %s (%s)", st.CurrentProducer, shown, m.Site)
++			}, now().Sub(m.WaitStarted)), nil
++		}
+ 		if m.State == verifytree.MarkerStateWaiting {
+ 			detail := m.Site
+ 			if named := readHolders(holders); named != "" {
+diff --git a/internal/loomcli/reviewstatus_test.go b/internal/loomcli/reviewstatus_test.go
+index 55e120f00..9ada669e1 100644
+--- a/internal/loomcli/reviewstatus_test.go
++++ b/internal/loomcli/reviewstatus_test.go
+@@ -206,7 +206,7 @@ func writeVerifyMarker(t *testing.T, pid int, attempt int) string {
+ 	return path
+ }
+ 
+-// writeHeldVerifyMarker writes a marker held by pid in state, waiting or paused, and returns its path.
++// writeHeldVerifyMarker writes a marker held by pid in state, any but running, and returns its path.
+ // Its start and wait start are fixed at 2026-10-03T09:15:00Z.
+ func writeHeldVerifyMarker(t *testing.T, pid int, state string) string {
+ 	t.Helper()
+@@ -247,6 +247,11 @@ func TestVerifyWaiting(t *testing.T) {
+ 			marker: func(t *testing.T) string { return writeHeldVerifyMarker(t, os.Getpid(), "paused") },
+ 			want:   "Code-Burler-Fix: verify held by a pause 6m (Publish)",
+ 		},
++		{
++			name:   "farm marker names the farm, its site and the elapsed time",
++			marker: func(t *testing.T) string { return writeHeldVerifyMarker(t, os.Getpid(), "farm") },
++			want:   "Code-Burler-Fix: verify waiting for the farm 6m (Publish)",
++		},
+ 		{
+ 			name:   "live marker ahead of the next step",
+ 			marker: func(t *testing.T) string { return writeVerifyMarker(t, os.Getpid(), 2) },
+diff --git a/internal/loomshed/darnwrite.go b/internal/loomshed/darnwrite.go
+index edd135e5b..cb9d1a84b 100644
+--- a/internal/loomshed/darnwrite.go
++++ b/internal/loomshed/darnwrite.go
+@@ -14,8 +14,16 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
+-// darnResumeWayForward is appended to the Reason of a Darn-Write session whose gate failed.
+-const darnResumeWayForward = "way forward: run \"lym loom resume\" in the task worktree, which re-spawns Darn-Write with a fresh verify budget"
++const (
++	// wayForwardLead opens the way forward of a halt reason.
++	wayForwardLead = "way forward: "
++	// darnResumeStep is the command that spawns the writer again after its gate failed.
++	darnResumeStep = "run \"lym loom resume\" in the task worktree, which re-spawns Darn-Write with a fresh verify budget"
++	// darnResumeWayForward ends the Reason of a Darn-Write session whose gate failed and named no way forward.
++	darnResumeWayForward = wayForwardLead + darnResumeStep
++	// darnResumeAfter ends the Reason of a Darn-Write session whose gate named a way forward of its own.
++	darnResumeAfter = "to resume the run after that, " + darnResumeStep
++)
+ 
+ // darnRecordGotoWayForward is the way forward of a Darn-Write call that finds the decision record or the support log missing.
+ // The goto keeps every entry the record holds.
+@@ -134,6 +142,7 @@ func NewDarnWrite(name string, session func(DarnTold) shedengine.ShedProducer, d
+ // The commit runs on every non-empty output pointer, a gate-failed Stuck included,
+ // so a halted run leaves the work committed.
+ // A gate-failed Stuck keeps its pointer and gains the resume way forward.
++// When its reason already names a way forward, it gains the resume step alone, so the reason holds one way forward.
+ // A stop marker the session wrote halts the run Stuck, Done or gate-failed alike.
+ // The reason is the session's output, since the writer stopped instead of making the change.
+ // When the condition stop marker is present beside it, the writer stopped on a condition the task body names.
+@@ -206,7 +215,11 @@ func (p *darnWrite) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 	}
+ 
+ 	if outcome == shedengine.Stuck {
+-		pointer.Reason = strings.Join(nonEmpty(pointer.Reason, darnResumeWayForward), "; ")
++		resume := darnResumeWayForward
++		if strings.Contains(pointer.Reason, wayForwardLead) {
++			resume = darnResumeAfter
++		}
++		pointer.Reason = strings.Join(nonEmpty(pointer.Reason, resume), "; ")
+ 		return outcome, pointer, nil
+ 	}
+ 
+diff --git a/internal/loomshed/darnwrite_test.go b/internal/loomshed/darnwrite_test.go
+index a5111c2ba..dbdf65094 100644
+--- a/internal/loomshed/darnwrite_test.go
++++ b/internal/loomshed/darnwrite_test.go
+@@ -231,6 +231,19 @@ func TestDarnWrite_Call(t *testing.T) {
+ 			wantReasonHas: []string{"lym loom resume"},
+ 			wantEvents:    "session,commit",
+ 		},
++		{
++			name: "gate-failed Stuck whose reason names a way forward gains the resume and no second way forward",
++			mutate: func(f *darnFixture) {
++				f.outcome = shedengine.Stuck
++				f.pointer = shedengine.OutputPointer{Path: "/work/description.md", Reason: "over budget; way forward: cut its tests"}
++			},
++			session:         true,
++			wantResult:      shedengine.Stuck,
++			wantReason:      "over budget; way forward: cut its tests; ",
++			wantReasonHas:   []string{"lym loom resume"},
++			wantReasonLacks: "; way forward: run",
++			wantEvents:      "session,commit",
++		},
+ 		{
+ 			name: "a guard finding after the session halts Stuck naming the findings and the way forward, with one spawn",
+ 			mutate: func(f *darnFixture) {
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 74d050ad5..ae9a2800b 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -65,6 +65,8 @@
+ // Finalize's whole run catches it for every diff touching production code.
+ // In the darn form a failed run naming failed tests alone keeps them, and the next arrival runs them alone first.
+ // A told VerifyBudget notices the run's parent once the gate has run past its limit, and stops nothing.
++// The pauses for the farm are not counted against that limit.
++// Told a farm wait, the verify and red-first gates run a command the farm gave no verdict again, until the wait is spent.
+ // Told a parent merge, a budget-only result behind its cost baselines merges the parent once and arrives again.
+ // Bound: a restarted driver starts the kept tests and the budget's clock afresh.
+ //
+@@ -97,6 +99,7 @@
+ // A condition stop marker beside it marks a stop on a condition the task body names;
+ // the stop report's own way forward then stands instead.
+ // A gate-failed Stuck keeps its record and gains the resume way forward.
++// It gains only the resume step when the gate's reason already names a way forward.
+ // Prior work told to a spawn is the latest recorded outcome, the branch's commits beyond base and the scratch entries.
+ // A spawn interrupted before it recorded an outcome is still named by those commits.
+ // Scratch entries with no commit and no outcome are listed with no claim of who wrote them.
+diff --git a/internal/loomshed/redfirstgate.go b/internal/loomshed/redfirstgate.go
+index 3b90eee37..714d6382e 100644
+--- a/internal/loomshed/redfirstgate.go
++++ b/internal/loomshed/redfirstgate.go
+@@ -7,6 +7,7 @@ import (
+ 	"os"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -37,6 +38,8 @@ type RedFirstGate struct {
+ // command is the site's own `lym gate red-first --gate <key>` call.
+ // siteLabel names the call site in the running marker, and the closures' shared count of their calls is the attempt.
+ // hold is the told pause hold of the worktree's scope; nil holds nothing.
++// farmWait is the told wait for a farm that gives the check no verdict; nil waits for none.
++// Each closure reports the time it waited so, whatever its answer.
+ //
+ // A run that passes or is skipped passes the gate, and a run on a dirty tree fails with the dirty paths.
+ // A failed run whose tests are green on the merge base fails with the way forward of a green test.
+@@ -51,7 +54,7 @@ type RedFirstGate struct {
+ // and on that same tree it runs no command again.
+ // Any other failed run, a timeout or an unjudged run included, judged none of the diff's tests and fails terminally:
+ // no change to the code mends it, and resuming the run runs the check again.
+-func NewRedFirstGate(worktreeRoot, verifyDir, siteLabel, command string, labels func() ([]string, error), recordPath string, mergeBase func() (string, error), hold *verifytree.PauseHold) RedFirstGate {
++func NewRedFirstGate(worktreeRoot, verifyDir, siteLabel, command string, labels func() ([]string, error), recordPath string, mergeBase func() (string, error), hold *verifytree.PauseHold, farmWait *verifytree.FarmWait) RedFirstGate {
+ 	g := &redFirstGate{
+ 		paths:        verifytree.NewPaths(worktreeRoot, verifyDir),
+ 		worktreeRoot: worktreeRoot,
+@@ -61,8 +64,19 @@ func NewRedFirstGate(worktreeRoot, verifyDir, siteLabel, command string, labels
+ 		recordPath:   recordPath,
+ 		mergeBase:    mergeBase,
+ 		hold:         hold,
++		farmWait:     farmWait,
++	}
++	return RedFirstGate{Gate: g.reportingWait(g.arrival), Final: g.reportingWait(g.final)}
++}
++
++// reportingWait returns closure with the time its call waited for the farm set on its result.
++func (g *redFirstGate) reportingWait(closure shuttleengine.Gate) shuttleengine.Gate {
++	return func() (shuttleengine.GateResult, error) {
++		g.waited = 0
++		result, err := closure()
++		result.Waited = g.waited
++		return result, err
+ 	}
+-	return RedFirstGate{Gate: g.arrival, Final: g.final}
+ }
+ 
+ // redFirstGate is the state a red-first entry's closures share.
+@@ -75,6 +89,9 @@ type redFirstGate struct {
+ 	recordPath   string
+ 	mergeBase    func() (string, error)
+ 	hold         *verifytree.PauseHold
++	farmWait     *verifytree.FarmWait
++	// waited is the time the current call has waited for the farm.
++	waited time.Duration
+ 	// attempt counts the closures' calls.
+ 	attempt int
+ 	// heldTree is the HEAD tree a held refusal judged, empty while the gate holds nothing.
+@@ -227,8 +244,9 @@ func (g *redFirstGate) exempt() (bool, error) {
+ // The gate result is set for a run that passed, was skipped, found the tree dirty or could not judge the tests,
+ // and nil for a run that failed.
+ func (g *redFirstGate) verify() (verifytree.Result, redFirstRunVerdict, *shuttleengine.GateResult, error) {
+-	site := verifytree.Site{Label: g.siteLabel, Attempt: g.attempt, BaseCommand: g.command, Hold: g.hold}
++	site := verifytree.Site{Label: g.siteLabel, Attempt: g.attempt, BaseCommand: g.command, Hold: g.hold, FarmWait: g.farmWait}
+ 	res, err := verifytree.Verify(context.Background(), g.paths, site, g.command)
++	g.waited += res.FarmWaited
+ 	if err != nil {
+ 		return verifytree.Result{}, 0, nil, fmt.Errorf("loomshed: red-first gate: %w", err)
+ 	}
+diff --git a/internal/loomshed/redfirstgate_test.go b/internal/loomshed/redfirstgate_test.go
+index aa93f7aee..a47f91b6b 100644
+--- a/internal/loomshed/redfirstgate_test.go
++++ b/internal/loomshed/redfirstgate_test.go
+@@ -3,13 +3,16 @@
+ package loomshed
+ 
+ import (
++	"context"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // noTestSeamRecord is a decision record whose added entry records the bug as having no test seam.
+@@ -89,6 +92,12 @@ func TestRedFirstGate_GitCases(t *testing.T) {
+ 				{name: "arrival", checkLog: gateslot.RunnerCrashLine("tier1 (exit 134, SIGABRT)"), exitCode: "5", wantTerminal: true, wantRuns: 1},
+ 			},
+ 		},
++		{
++			name: "a check the farm gives no verdict runs again and fails terminally once the farm wait is spent",
++			steps: []redFirstStep{
++				{name: "arrival", checkLog: gateslot.FarmFaultLine("tier1 (not run)"), exitCode: "1", wantTerminal: true, wantFindings: "tier1 (not run)", wantRuns: 2},
++			},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -109,7 +118,8 @@ func TestRedFirstGate_GitCases(t *testing.T) {
+ 			writeTestFile(t, checkLogPath, "")
+ 			command := "cat " + filepath.ToSlash(checkLogPath) + "; exit $(cat " + filepath.ToSlash(exitCodePath) + ")"
+ 			bugLabels := func() ([]string, error) { return []string{"area", gateslot.BugLabel}, nil }
+-			gate := NewRedFirstGate(worktree, verifyDir, "Darn-Write red-first gate", command, bugLabels, recordPath, mergeBase, nil)
++			farmWait := &verifytree.FarmWait{Limit: time.Minute, Sleep: func(context.Context, time.Duration) error { return nil }}
++			gate := NewRedFirstGate(worktree, verifyDir, "Darn-Write red-first gate", command, bugLabels, recordPath, mergeBase, nil, farmWait)
+ 
+ 			for _, step := range tt.steps {
+ 				if step.exitCode != "" {
+diff --git a/internal/loomshed/verifybudget.go b/internal/loomshed/verifybudget.go
+index 5d4fea418..3e04d7b56 100644
+--- a/internal/loomshed/verifybudget.go
++++ b/internal/loomshed/verifybudget.go
+@@ -3,6 +3,7 @@
+ package loomshed
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"os"
+ 	"slices"
+@@ -22,7 +23,8 @@ const verifyNoticeBytes = 1000
+ // VerifyBudget is how long a verify gate may run before the run's parent hears of it.
+ // Its zero value is off.
+ type VerifyBudget struct {
+-	// Limit is the wall-clock time from the gate's first arrival after which the notice goes out;
++	// Limit is the wall-clock time from the gate's first arrival after which the notice goes out.
++	// The pauses for the farm are not counted.
+ 	// 0 turns the budget off.
+ 	Limit time.Duration
+ 	// Notify sends one line to the run's parent;
+@@ -98,6 +100,36 @@ func (c *budgetClock) arm() (disarm func()) {
+ 	return func() { timer.Stop() }
+ }
+ 
++// armOutsideFarmPauses arms the clock like arm, and leaves the pauses of farmWait out of the budget.
++// Tell the verify the returned wait in place of farmWait, and call disarm once it returns, both on one goroutine.
++// A nil farmWait is returned as nil.
++func (c *budgetClock) armOutsideFarmPauses(farmWait *verifytree.FarmWait) (wait *verifytree.FarmWait, disarm func()) {
++	armed := c.arm()
++	disarm = func() { armed() }
++	if farmWait == nil {
++		return nil, disarm
++	}
++	unbudgeted := *farmWait
++	unbudgeted.Sleep = func(ctx context.Context, d time.Duration) error {
++		armed()
++		err := farmWait.Sleep(ctx, d)
++		c.leaveOut(d)
++		armed = c.arm()
++		return err
++	}
++	return &unbudgeted, disarm
++}
++
++// leaveOut takes d out of the time counted against the budget.
++func (c *budgetClock) leaveOut(d time.Duration) {
++	if !c.on() {
++		return
++	}
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	c.start = c.start.Add(d)
++}
++
+ // failed keeps res, the failed verify run of attempt, among the failures the notice names.
+ // It names the runs the log's closing line names, or the exit code when the log holds no such line.
+ func (c *budgetClock) failed(attempt int, res verifytree.Result) {
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index b2c717147..3c3360217 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -10,6 +10,7 @@ import (
+ 	"os"
+ 	"runtime"
+ 	"strings"
++	"time"
+ 	"unicode/utf8"
+ 
+ 	"github.com/Knatte18/loomyard/internal/commentlint"
+@@ -51,7 +52,8 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // A non-nil hold holds the verify under a pause covering the worktree, and nil holds nothing.
+ // commentExtensions answers the extensions of the source files the comment lint reads, and is read at each lint.
+ // Nil, or an empty answer, lints no comments.
+-// budget is the told time budget, counted from the gate's first arrival; a zero Limit or a nil Notify turns it off.
++// budget is the told time budget, counted from the gate's first arrival with the pauses for the farm left out;
++// a zero Limit or a nil Notify turns it off.
+ // Once it is spent, Notify gets one line naming the attempt and the failed runs so far, and the attempts go on.
+ // The line goes out at an arrival or while a verify command runs, never after the gate stopped running.
+ // With recordsUnrun set, an arrival whose command passes records in verifyDir the changed tests the command left unrun,
+@@ -86,6 +88,9 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // A passed or skipped command passes the arrival.
+ // `StatusFailed` fails with the exit code, the log path and the log's tail.
+ // After a CPU watchdog quit, the findings add the window and the `gate.busy_quit_sec` way forward.
++// farmWait is the told wait for a farm that gives the command no verdict, and nil waits for none.
++// The run of failed tests alone never waits, since the full command follows it.
++// Every arrival reports the time it waited so, whatever its verdict.
+ // An unjudged failure, one where no test judged the code, fails terminally and names the runs at fault.
+ // No change the writer makes mends it, so no fixer gets it.
+ // A failed command also fails terminally when its only failures are test packages over budget:
+@@ -102,8 +107,10 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // A headroom finding or a comment lint finding fails with its file and line or its bytes and the way forward.
+ // A notebook finding fails with each notebook and the strip command over the merge base.
+ // Comment lint findings also name the `lym loom lint-comments --base` call that checks a fix from the lint's own base.
+-func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, commentExtensions func() ([]string, error), budget VerifyBudget, mergeParent verifytree.ParentMerge, recordsUnrun bool) shuttleengine.Gate {
++func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, farmWait *verifytree.FarmWait, commentExtensions func() ([]string, error), budget VerifyBudget, mergeParent verifytree.ParentMerge, recordsUnrun bool) shuttleengine.Gate {
+ 	attempt := 0
++	// waited is the time the current arrival has waited for the farm.
++	var waited time.Duration
+ 	darnForm := treeScope != nil
+ 	paths := verifytree.NewPaths(worktreeRoot, verifyDir)
+ 	clock := &budgetClock{budget: budget, site: siteLabel}
+@@ -219,9 +226,11 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 				return result, nil
+ 			}
+ 		}
+-		disarm := clock.arm()
++		var disarm func()
++		site.FarmWait, disarm = clock.armOutsideFarmPauses(farmWait)
+ 		res, err := verifytree.Verify(context.Background(), paths, site, runCommand)
+ 		disarm()
++		waited += res.FarmWaited
+ 		if err != nil {
+ 			return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: %w", err)
+ 		}
+@@ -266,7 +275,12 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 			return shuttleengine.GateResult{Passed: false, Findings: findings, Terminal: res.Unjudged() || res.BudgetOnly()}, nil
+ 		}
+ 	}
+-	return func() (shuttleengine.GateResult, error) { return arrive(true) }
++	return func() (shuttleengine.GateResult, error) {
++		waited = 0
++		result, err := arrive(true)
++		result.Waited = waited
++		return result, err
++	}
+ }
+ 
+ // runFailedTestsAlone runs failed alone.
+diff --git a/internal/loomshed/verifygate_budget_integration_test.go b/internal/loomshed/verifygate_budget_integration_test.go
+index 17b565870..054a40b6e 100644
+--- a/internal/loomshed/verifygate_budget_integration_test.go
++++ b/internal/loomshed/verifygate_budget_integration_test.go
+@@ -31,7 +31,7 @@ func TestVerifyGate_NoticesTheParentOnceItsBudgetIsSpent(t *testing.T) {
+ 			return func() { cancelled++ }
+ 		},
+ 	}
+-	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, goComments, budget, nil, false)
++	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, nil, goComments, budget, nil, false)
+ 	requireFailure := func(t *testing.T) {
+ 		t.Helper()
+ 		if got, err := gate(); err != nil || got.Passed {
+diff --git a/internal/loomshed/verifygate_crash_integration_test.go b/internal/loomshed/verifygate_crash_integration_test.go
+index 629935c95..e5352641e 100644
+--- a/internal/loomshed/verifygate_crash_integration_test.go
++++ b/internal/loomshed/verifygate_crash_integration_test.go
+@@ -1,53 +1,74 @@
+ // verifygate_crash_integration_test.go covers the Terminal flag NewVerifyGate sets on a failed verify,
+-// over a real scratch repo and real shell processes.
++// and its wait for a farm that gives no verdict, over a real scratch repo and real shell processes.
+ 
+ package loomshed
+ 
+ import (
+-	"os"
++	"context"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+-func TestVerifyGate_TerminalOnlyForARunnerCrash(t *testing.T) {
++func TestVerifyGate_TerminalOnlyWhenNoTestJudgedTheCode(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
++	farmFault := gateslot.FarmFaultLine("tier1 (not run)")
+ 	tests := []struct {
+-		name         string
+-		logLines     []string
+-		exit         string
+-		wantTerminal bool
+-		wantFindings string
++		name string
++		log  string
++		exit string
++		// farmLimit is the limit of the gate's farm wait.
++		farmLimit time.Duration
++		// farmBackAfter is the pause after which the command passes, 0 for never.
++		farmBackAfter int
++		wantPassed    bool
++		wantTerminal  bool
++		wantFindings  string
++		wantWaited    time.Duration
++		wantRuns      int
+ 	}{
+-		{name: "a runner crash line is terminal", logLines: []string{gateslot.RunnerCrashLine("tier1 (exit 134, SIGABRT)")}, exit: "134", wantTerminal: true, wantFindings: "tier1 (exit 134, SIGABRT)"},
+-		{name: "a plain failure is not terminal", logLines: []string{"FAIL"}, exit: "3", wantFindings: "exit code 3"},
++		{name: "a runner crash line is terminal", log: gateslot.RunnerCrashLine("tier1 (exit 134, SIGABRT)"), exit: "134", farmLimit: time.Hour, wantTerminal: true, wantFindings: "tier1 (exit 134, SIGABRT)", wantRuns: 1},
++		{name: "a plain failure is not terminal", log: "FAIL", exit: "3", farmLimit: time.Hour, wantFindings: "exit code 3", wantRuns: 1},
++		{name: "a farm that takes runs again within the limit is waited out", log: farmFault, exit: "1", farmLimit: time.Hour, farmBackAfter: 2, wantPassed: true, wantWaited: 6 * time.Minute, wantRuns: 3},
++		{name: "a farm that gives no verdict past the limit is terminal", log: farmFault, exit: "1", farmLimit: 5 * time.Minute, wantTerminal: true, wantFindings: "tier1 (not run)", wantWaited: 5 * time.Minute, wantRuns: 3},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			worktree, verifyDir := newScratchRepo(t), t.TempDir()
+-			logSource := filepath.Join(t.TempDir(), "gate.log")
+-			if err := os.WriteFile(logSource, []byte(strings.Join(tt.logLines, "\n")+"\n"), 0o644); err != nil {
+-				t.Fatal(err)
+-			}
+-			command := "cat '" + logSource + "'; exit " + tt.exit
++			worktree, verifyDir, told := newScratchRepo(t), t.TempDir(), t.TempDir()
++			logPath, exitCodePath := filepath.Join(told, "gate.log"), filepath.Join(told, "exit-code")
++			writeTestFile(t, logPath, tt.log+"\n")
++			writeTestFile(t, exitCodePath, tt.exit)
++			command := "cat '" + filepath.ToSlash(logPath) + "'; exit $(cat '" + filepath.ToSlash(exitCodePath) + "')"
++			pauses := 0
++			farmWait := &verifytree.FarmWait{Limit: tt.farmLimit, Sleep: func(context.Context, time.Duration) error {
++				if pauses++; pauses == tt.farmBackAfter {
++					writeTestFile(t, exitCodePath, "0")
++				}
++				return nil
++			}}
+ 
+-			got, err := NewVerifyGate(worktree, worktree, verifyDir, "Code-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, goComments, VerifyBudget{}, nil, false)()
++			got, err := NewVerifyGate(worktree, worktree, verifyDir, "Code-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, farmWait, goComments, VerifyBudget{}, nil, false)()
+ 
+ 			if err != nil {
+ 				t.Fatalf("gate() error = %v; want nil", err)
+ 			}
+-			if got.Passed || got.Terminal != tt.wantTerminal {
+-				t.Errorf("gate() = passed %v, terminal %v; want a failure with terminal %v", got.Passed, got.Terminal, tt.wantTerminal)
++			if got.Passed != tt.wantPassed || got.Terminal != tt.wantTerminal || got.Waited != tt.wantWaited {
++				t.Errorf("gate() = passed %v, terminal %v, waited %s; want %v, %v, %s", got.Passed, got.Terminal, got.Waited, tt.wantPassed, tt.wantTerminal, tt.wantWaited)
+ 			}
+ 			if !strings.Contains(got.Findings, tt.wantFindings) {
+ 				t.Errorf("gate() findings = %q; want %q in them", got.Findings, tt.wantFindings)
+ 			}
++			if runs := len(verifyLogs(t, verifyDir)); runs != tt.wantRuns {
++				t.Errorf("the command ran %d times; want %d", runs, tt.wantRuns)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/loomshed/verifygate_integration_test.go b/internal/loomshed/verifygate_integration_test.go
+index 0305c361e..4f580e7f1 100644
+--- a/internal/loomshed/verifygate_integration_test.go
++++ b/internal/loomshed/verifygate_integration_test.go
+@@ -87,7 +87,7 @@ func (f roundGateFixture) commitFiles(t *testing.T, files map[string]string) str
+ // runGate runs the round form of the gate once, told the fixture's command and the given merge base reader, which may be nil.
+ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)) (passed bool, findings string) {
+ 	t.Helper()
+-	got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, goComments, VerifyBudget{}, nil, false)()
++	got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, nil, goComments, VerifyBudget{}, nil, false)()
+ 	if err != nil {
+ 		t.Fatalf("gate() error = %v; want nil", err)
+ 	}
+@@ -96,7 +96,7 @@ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)
+ 
+ // diffGate runs the darn form of the gate once, told the given command source, merge base reader and tree scope reader.
+ func (f roundGateFixture) diffGate(command, mergeBase func() (string, error), treeScope func() (string, bool, error)) (shuttleengine.GateResult, error) {
+-	return NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, goComments, VerifyBudget{}, nil, false)()
++	return NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, nil, goComments, VerifyBudget{}, nil, false)()
+ }
+ 
+ // The steps run in order against the commits the steps before left, and the last one dirties the worktree.
+@@ -115,7 +115,7 @@ func TestVerifyGate_Flow(t *testing.T) {
+ 	}
+ 	runGate := func(t *testing.T) (passed bool, findings string) {
+ 		t.Helper()
+-		got, err := NewVerifyGate(worktree, worktree, verifyDir, "Code-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, goComments, VerifyBudget{}, nil, true)()
++		got, err := NewVerifyGate(worktree, worktree, verifyDir, "Code-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, nil, goComments, VerifyBudget{}, nil, true)()
+ 		if err != nil {
+ 			t.Fatalf("gate() error = %v; want nil", err)
+ 		}
+@@ -164,7 +164,7 @@ func TestVerifyGate_Flow(t *testing.T) {
+ 		}
+ 		roundGateFixture{worktree: worktree}.commitFiles(t, map[string]string{"go.mod": "module example.com/m\n\ngo 1.21\n"})
+ 		ran := `printf -- '--- PASS: TestLate (0.00s)\nok  \texample.com/m/a\t0.01s\n--- PASS: TestLater (0.00s)\nok  \texample.com/m/other/a\t0.01s\n'`
+-		guards := NewVerifyGate(worktree, worktree, verifyDir, "Code-Burler guards gate", func() (string, error) { return ran, nil }, nil, nil, nil, goComments, VerifyBudget{}, nil, false)
++		guards := NewVerifyGate(worktree, worktree, verifyDir, "Code-Burler guards gate", func() (string, error) { return ran, nil }, nil, nil, nil, nil, goComments, VerifyBudget{}, nil, false)
+ 		if got, err := guards(); err != nil || !got.Passed {
+ 			t.Fatalf("guards gate() = %+v, %v; want a pass", got, err)
+ 		}
+@@ -363,7 +363,7 @@ func TestVerifyGate_Flow(t *testing.T) {
+ 			{"TreeScopeError", toldCommand, baseOf(firstPass.Commit), func() (string, bool, error) { return "", false, errors.New("tree scope unreadable") }, "tree scope unreadable"},
+ 		}
+ 		for _, tt := range tests {
+-			got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, goComments, VerifyBudget{}, nil, false)()
++			got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, nil, goComments, VerifyBudget{}, nil, false)()
+ 			if err == nil || !strings.Contains(err.Error(), tt.want) {
+ 				t.Errorf("%s: gate() error = %v; want it to contain %q", tt.name, err, tt.want)
+ 			}
+diff --git a/internal/loomshed/verifygate_rerun_integration_test.go b/internal/loomshed/verifygate_rerun_integration_test.go
+index 053a8a34f..8ddaff23d 100644
+--- a/internal/loomshed/verifygate_rerun_integration_test.go
++++ b/internal/loomshed/verifygate_rerun_integration_test.go
+@@ -56,7 +56,7 @@ func TestVerifyGate_DarnFormRunsTheFailedTestsAloneFirst(t *testing.T) {
+ 		return "echo full >> '" + fullRuns + "'; cat '" + fullReport + "'; exit " + fullExit, true, nil
+ 	}
+ 	told := func() (string, error) { return "lym gate test --wait --gate darn-write --stop-on-fail", nil }
+-	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, goComments, VerifyBudget{}, nil, false)
++	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, nil, goComments, VerifyBudget{}, nil, false)
+ 	wantAlone := "gate test --wait --stop-on-fail --tier 1 example.com/m/a -- -run ^(TestA)$"
+ 
+ 	if !t.Run("a failed full run names its failed tests and runs nothing alone", func(t *testing.T) {
+diff --git a/internal/shedadapters/burlerfix.go b/internal/shedadapters/burlerfix.go
+index 8aa9c4ec0..040bac2bc 100644
+--- a/internal/shedadapters/burlerfix.go
++++ b/internal/shedadapters/burlerfix.go
+@@ -593,12 +593,15 @@ func (p *BurlerFixProducer) fixerReportPasses(round int) bool {
+ 	return burlerengine.CheckFixerReport(report, findings, p.opts.DecisionsRouted) == nil
+ }
+ 
++// fullLogLead opens the line of a gate's findings that names the log the text after it quotes.
++const fullLogLead = "\n\nFull log: "
++
+ // terminalGateStop returns, on one line, what a terminal gate's reason says ahead of its `Full log:` line.
+ // The result closes with that log's path.
+ // Every paragraph ahead of the line is kept: the stop and its way forward may follow a note on what the gate did first.
+ // The text after the line quotes the log and is left out.
+ func terminalGateStop(reason string) string {
+-	lead, rest, hasLog := strings.Cut(reason, "\n\nFull log: ")
++	lead, rest, hasLog := strings.Cut(reason, fullLogLead)
+ 	stop := strings.TrimSuffix(strings.Join(strings.Fields(lead), " "), ".")
+ 	if !hasLog {
+ 		return stop
+diff --git a/internal/shedadapters/gateattempts.go b/internal/shedadapters/gateattempts.go
+index 1e9fd9853..9da9150fa 100644
+--- a/internal/shedadapters/gateattempts.go
++++ b/internal/shedadapters/gateattempts.go
+@@ -23,12 +23,16 @@ const gateFindingsReasonLimit = 400
+ 
+ // gateFailedReason returns the one-line Stuck reason for a gate that did not pass.
+ // A terminal entry's own explanation (GateOutcome.Reason) replaces the generic text and writes no file.
++// An explanation that quotes a log is cut to what it says ahead of the quote and the log's path.
+ // A run that ended with re-prompts left says why, so a gate that failed its first check never reads as a spent budget.
+ // With a non-empty findingsPath it keeps gate.Findings there, overwriting an earlier file, and names that file.
+ // The file outlives a later call whose gate passed, so a halt's reason never names a removed file;
+ // a failed write is logged and the reason carries the findings text, cut to one line, in place of the path.
+ // With an empty findingsPath the reason names gate.FindingsPath.
+ func gateFailedReason(gate *shuttleengine.GateOutcome, findingsPath string) string {
++	if strings.Contains(gate.Reason, fullLogLead) {
++		return terminalGateStop(gate.Reason)
++	}
+ 	if gate.Reason != "" {
+ 		return gate.Reason
+ 	}
+diff --git a/internal/shedadapters/gateattempts_test.go b/internal/shedadapters/gateattempts_test.go
+index 0aed6b046..0c77a6bc0 100644
+--- a/internal/shedadapters/gateattempts_test.go
++++ b/internal/shedadapters/gateattempts_test.go
+@@ -72,6 +72,12 @@ func TestGateFailedReason_NamesAttemptsAndFindingsPath(t *testing.T) {
+ 			path:       func(dir string) string { return filepath.Join(dir, "row.md") },
+ 			wantReason: "verify is red",
+ 		},
++		{
++			name: "terminal outcome that quotes a log keeps what it says ahead of the quote and names the log",
++			gate: &shuttleengine.GateOutcome{Reason: "Over budget: pkg; way forward: cut its tests.\n\n" +
++				"Full log: /v/verify-1.log\n\nLog tail:\n\nbudget findings: pkg; way forward: act on it\n"},
++			wantReason: "Over budget: pkg; way forward: cut its tests; full log: /v/verify-1.log",
++		},
+ 		{
+ 			name: "a path under a regular file carries the findings text instead",
+ 			gate: &shuttleengine.GateOutcome{Attempts: 1, Findings: "line one\n\n  line two " + long},
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 32bc4a230..78c2472d6 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -187,6 +187,7 @@ func planContextOf(env Env) loomshed.PlanContext {
+ // and a non-nil env.Setting.
+ // It reads its cap from the arras.parts.max setting.
+ // The "verify" gate is told env.VerifyHold, which holds its verify under a pause, and env.VerifyBudget.
++// It waits out a farm that gives no verdict, within the limit of a built farm wait.
+ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string, env Env) (shuttleengine.Gate, error) {
+ 	switch name {
+ 	case "clean":
+@@ -303,7 +304,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 		}
+ 		mergeParent := parentMergeOf(env.Landing, row, landingshed.MergeParentIntoWork)
+ 		// true: the changed tests a verify call leaves unrun are recorded, for the description.
+-		return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget, mergeParent, true), nil
++		return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, verifytree.NewFarmWait(), env.CommentLintExtensions, env.VerifyBudget, mergeParent, true), nil
+ 	case gateDrift:
+ 		d := env.Drift
+ 		err := requireDriftSeams(entry, driftSeams{
+@@ -363,5 +364,5 @@ func resolveRedFirstGate(entry, row, gateKey string, env Env) (loomshed.RedFirst
+ 	if err := requireSeam(entry, "RedFirstCommand", env.RedFirstCommand); err != nil {
+ 		return loomshed.RedFirstGate{}, err
+ 	}
+-	return loomshed.NewRedFirstGate(env.WorktreeRoot, env.VerifyDir, row+" red-first gate", env.RedFirstCommand(gateKey), env.EntryLabels, env.DecisionRecordPath, env.VerifyMergeBase, env.VerifyHold), nil
++	return loomshed.NewRedFirstGate(env.WorktreeRoot, env.VerifyDir, row+" red-first gate", env.RedFirstCommand(gateKey), env.EntryLabels, env.DecisionRecordPath, env.VerifyMergeBase, env.VerifyHold, verifytree.NewFarmWait()), nil
+ }
+diff --git a/internal/shedrecipe/entries_gatefixer.go b/internal/shedrecipe/entries_gatefixer.go
+index 2dd02c261..bbe86d533 100644
+--- a/internal/shedrecipe/entries_gatefixer.go
++++ b/internal/shedrecipe/entries_gatefixer.go
+@@ -184,5 +184,6 @@ func resolveGuardsGate(row, key string, env Env) (shuttleengine.Gate, error) {
+ 	command := func() (string, error) { return env.GuardCommand(key) }
+ 	// The guard pass runs marked tests alone, so it names no unrun tests of its own.
+ 	// It only takes the ones it ran off the verify call's record.
+-	return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, loomshed.VerifyBudget{}, nil, false), nil
++	// It waits for no farm, since the row's pass stands when the guard pass gets no verdict.
++	return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, nil, loomshed.VerifyBudget{}, nil, false), nil
+ }
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 57843afc1..15846f055 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -58,6 +58,7 @@
+ // It counts no time a skill-load turn is held on an API error and no time the run waits out a usage limit.
+ // Nor does it count the time its session waits on a gate call of its own.
+ // Runner.SetGateWaits tells a Runner how to read those gate waits; a runner never told reads none.
++// Nor does it count the time a gate closure reports it waited, on GateResult.Waited.
+ // A timed-out run keeps its strand, since its agent may still be live.
+ //
+ // # Notices
+diff --git a/internal/shuttleengine/gate.go b/internal/shuttleengine/gate.go
+index 59551c86c..e610757b7 100644
+--- a/internal/shuttleengine/gate.go
++++ b/internal/shuttleengine/gate.go
+@@ -47,6 +47,9 @@ type GateResult struct {
+ 	// Otherwise it is as any failing result:
+ 	// the findings are written, the entry's failure counts and the writer is re-prompted.
+ 	WriterOnly bool
++	// Waited is how long the closure waited for something the writer has no part in, whatever its answer.
++	// The run deadline is moved by it, so the wait takes none of the writer's time.
++	Waited time.Duration
+ }
+ 
+ // RepromptRecorder records that a failing result's re-prompt reached the writer.
+diff --git a/internal/shuttleengine/gate_terminal_test.go b/internal/shuttleengine/gate_terminal_test.go
+index f7b69dd33..4a95b6b37 100644
+--- a/internal/shuttleengine/gate_terminal_test.go
++++ b/internal/shuttleengine/gate_terminal_test.go
+@@ -95,11 +95,12 @@ func TestGateTerminal_NonTerminalFailureBelowBudgetStillReprompts(t *testing.T)
+ 	tiergate.Require(t, 0)
+ 	var calls int
+ 	gate := scriptedPending(&calls,
+-		GateResult{Passed: false, Findings: "fix it"},
++		GateResult{Passed: false, Findings: "fix it", Waited: 2 * time.Hour},
+ 		GateResult{Passed: true},
+ 	)
+ 	f := newPendingFixture(t, GateSpec{{Name: "parent-review", Gate: gate, Attempts: 3, MayHold: true}}, nil, appendArrival("STOP:turn2"))
+ 	f.reed.CaptureQueue = repromptCaptureSequence(gateFindingsPath(f), 1)
++	wantDeadline := f.run.deadline.Add(2 * time.Hour)
+ 
+ 	result, err := f.run.Wait()
+ 	if err != nil {
+@@ -111,6 +112,9 @@ func TestGateTerminal_NonTerminalFailureBelowBudgetStillReprompts(t *testing.T)
+ 	if result.Gate.Attempts != 1 || result.Gate.Reason != "" {
+ 		t.Errorf("Gate = %+v, want 1 attempt and no Reason", result.Gate)
+ 	}
++	if !f.run.deadline.Equal(wantDeadline) {
++		t.Errorf("run deadline = %v, want %v, moved by the two hours the gate waited", f.run.deadline, wantDeadline)
++	}
+ 	wantStates(t, result.Gate, GateEntryPassed)
+ }
+ 
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 09da332e1..f80214de9 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -474,7 +474,6 @@ func gateEntryError(name, problem string) error {
+ 
+ // handleGatedBoundary evaluates the gate list from its first entry at a turn boundary,
+ // and it reports whether Wait finishes with the returned Result and error.
+-// It never extends run.deadline.
+ //
+ // A pass finalizes done, and so does a failure whose budget is spent.
+ // A terminal failure (GateResult.Terminal) also finalizes done, whatever the entry's failure count.
+@@ -1680,6 +1679,7 @@ func (run *Run) evaluateGate(final bool) (*GateOutcome, error) {
+ 			if err != nil {
+ 				return nil, err
+ 			}
++			run.deadline = run.deadline.Add(result.Waited)
+ 			if !heldAtStart {
+ 				run.gateSpans[i] = append(run.gateSpans[i], GateSpan{Kind: GateSpanGate, Start: closureStart, End: closureEnd})
+ 			}
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index 1512cd116..63df442a5 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -36,6 +36,11 @@
+ // The stopped run is neither a pass nor a failure and reruns after the resume.
+ // The hold reads an unreadable record as uncovered, so a corrupt file never stops a verify.
+ //
++// A site may tell Verify a FarmWait, built by NewFarmWait; a nil wait returns the first FarmFault result.
++// Told one, Verify pauses after such a result and runs the command again, until a run judges the code.
++// Once the pauses have used up the wait's limit it returns the last result.
++// Result.FarmWaited says how long the pauses took.
++//
+ // DirtyPaths is the dirty check every caller shares.
+ // UncommittedFindings is the one finding a producing session gets when its turn ends with dirty paths.
+ //
+diff --git a/internal/verifytree/farmwait.go b/internal/verifytree/farmwait.go
+new file mode 100644
+index 000000000..97432d07d
+--- /dev/null
++++ b/internal/verifytree/farmwait.go
+@@ -0,0 +1,69 @@
++// farmwait.go declares FarmWait, the bounded wait of a verify whose command got no verdict from the farm.
++
++package verifytree
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// farmWaitLimit is the limit of a built wait: long enough for a farm machine's restart, update or short absence.
++const farmWaitLimit = 4 * time.Hour
++
++// The pause before a command runs again after a farm fault starts at farmPauseBase.
++// It doubles to farmPauseCeiling while the farm gives no verdict.
++const (
++	farmPauseBase    = 2 * time.Minute
++	farmPauseCeiling = 15 * time.Minute
++)
++
++// FarmWait is how a verify waits for a farm that gave its command no verdict.
++type FarmWait struct {
++	// Limit is the most time one verify pauses in all, the command's own runs not counted.
++	Limit time.Duration
++	// Sleep waits d or until ctx ends, and returns ctx's error in that case.
++	Sleep func(ctx context.Context, d time.Duration) error
++}
++
++// NewFarmWait returns the wait a site tells when its run is to outlast a farm outage of a few hours.
++func NewFarmWait() *FarmWait {
++	return &FarmWait{Limit: farmWaitLimit, Sleep: sleepOnTimer}
++}
++
++// farmOutage is the time one verify has paused for the farm so far.
++type farmOutage struct {
++	wait   *FarmWait
++	waited time.Duration
++	pause  time.Duration
++}
++
++// nextPause returns the pause before the command runs again, and 0 when there is no wait or its limit is spent.
++func (o *farmOutage) nextPause() time.Duration {
++	if o.wait == nil {
++		return 0
++	}
++	o.pause = min(max(2*o.pause, farmPauseBase), farmPauseCeiling)
++	return min(o.pause, o.wait.Limit-o.waited)
++}
++
++// hold pauses for d under a marker that says the verify waits for the farm, and counts d as waited.
++// log is the output of the run that got no verdict.
++func (o *farmOutage) hold(ctx context.Context, p Paths, site Site, command, log string, d time.Duration) error {
++	logger.Warn("verifytree: the farm gave the verify command no verdict; it runs again after a pause",
++		"site", site.Label, "attempt", site.Attempt, "pause", d, "waited", o.waited, "limit", o.wait.Limit, "log", log)
++	now := time.Now()
++	marker := Marker{Site: site.Label, Attempt: site.Attempt, Command: command, Started: now, PID: os.Getpid(), State: MarkerStateFarm, WaitStarted: now}
++	if err := writeMarker(p.Marker, marker); err != nil {
++		return err
++	}
++	defer os.Remove(p.Marker)
++	if err := o.wait.Sleep(ctx, d); err != nil {
++		return fmt.Errorf("verifytree: verify cancelled: %w", err)
++	}
++	o.waited += d
++	return nil
++}
+diff --git a/internal/verifytree/marker.go b/internal/verifytree/marker.go
+index 320c38ab2..9cfbd399c 100644
+--- a/internal/verifytree/marker.go
++++ b/internal/verifytree/marker.go
+@@ -17,7 +17,7 @@ import (
+ // It is a variable so tests can replace it without starting real processes.
+ var isAlive = proc.IsAlive
+ 
+-// The three states of a Marker.
++// The states of a Marker.
+ const (
+ 	// MarkerStateWaiting means the run waits for a gate slot and has not started its command.
+ 	MarkerStateWaiting = "waiting"
+@@ -25,10 +25,12 @@ const (
+ 	MarkerStateRunning = "running"
+ 	// MarkerStatePaused means a pause holds the run: its command is not running and starts again after the resume.
+ 	MarkerStatePaused = "paused"
++	// MarkerStateFarm means the farm gave the command no verdict: it is not running and starts again after a pause.
++	MarkerStateFarm = "farm"
+ )
+ 
+ // Marker is the running marker: which site is verifying which command, since when, and the pid that holds it.
+-// State says whether the run waits for a gate slot, runs its command, or is held by a pause.
++// State says whether the run waits for a gate slot, runs its command, is held by a pause or waits for the farm.
+ // WaitStarted is when a wait or hold began; it is zero for an unslotted run that never waited.
+ type Marker struct {
+ 	Site        string    `yaml:"site"`
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index de9d1c406..682f7fcce 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -67,6 +67,8 @@ type Site struct {
+ 	BaseCommand string
+ 	// Hold is the site's pause hold; nil runs Verify with no hold.
+ 	Hold *PauseHold
++	// FarmWait is the site's wait for a farm that gives no verdict; nil returns the first such result.
++	FarmWait *FarmWait
+ }
+ 
+ // Pass is one recorded pass of a command.
+@@ -121,6 +123,8 @@ type Result struct {
+ 	// It means the farm's own state kept a run and its rerun from a verdict, or no farm took the run,
+ 	// and no failed run judged the code.
+ 	FarmFault bool
++	// FarmWaited is how long the call paused for the farm before this result, whatever its status.
++	FarmWaited time.Duration
+ 	// BudgetFindings names, joined by ", ", the test packages over budget that the failed command's log finds.
+ 	// Those are over their time budget, cost baseline or test count.
+ 	// It is empty when the log holds no budget line.
+@@ -155,6 +159,8 @@ func (r Result) UnjudgedStop() string {
+ 		return "gate call ran no test, as its gate config did not load"
+ 	case r.PrebuiltLost:
+ 		return "run lost its prebuilt lym binary, which vanished while its tests used it"
++	case r.FarmFault && r.FarmWaited > 0:
++		return fmt.Sprintf("run got no verdict from the farm, for the farm's own state, and none came in the %s the gate waited and ran again", r.FarmWaited)
+ 	case r.FarmFault:
+ 		return "run got no verdict from the farm, for the farm's own state"
+ 	}
+@@ -454,7 +460,13 @@ func parsePorcelainZ(out string) []string {
+ // and it stops a running command at the pause's grace end.
+ // After the resume, the dirty and already-verified checks apply anew.
+ // No return then leaves the marker behind, the dirty and skipped returns included.
+-func Verify(ctx context.Context, p Paths, site Site, command string) (Result, error) {
++//
++// With a site.FarmWait, a FarmFault result is not returned until the wait's limit is spent.
++// The command runs again after each pause, from the dirty check on.
++// Any other result returns at once.
++func Verify(ctx context.Context, p Paths, site Site, command string) (verified Result, err error) {
++	outage := farmOutage{wait: site.FarmWait}
++	defer func() { verified.FarmWaited = outage.waited }()
+ 	if site.Hold != nil {
+ 		if err := os.MkdirAll(filepath.Dir(p.Marker), 0o755); err != nil {
+ 			return Result{}, fmt.Errorf("verifytree: create verify directory: %w", err)
+@@ -494,7 +506,17 @@ func Verify(ctx context.Context, p Paths, site Site, command string) (Result, er
+ 
+ 		result, stopped, err := runAndRecord(ctx, p, site, command, tree, commit)
+ 		if !stopped {
+-			return result, err
++			if err != nil || !result.FarmFault {
++				return result, err
++			}
++			pause := outage.nextPause()
++			if pause <= 0 {
++				return result, nil
++			}
++			if err := outage.hold(ctx, p, site, command, result.Log, pause); err != nil {
++				return Result{}, err
++			}
++			continue
+ 		}
+ 		logger.Info("verifytree: pause stopped the verify command at its grace end; it reruns after the resume", "command", command, "log", result.Log)
+ 		if _, err := waitOutPause(ctx, p, site, command); err != nil {
