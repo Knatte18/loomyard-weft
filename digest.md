@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:59:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:01:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## project-goal-and-budget
+
+- 12-26 10:01 run-start by ly:DOBBY: started the run's first pass
+- 12-26 09:14 board-write by ly:orch: changed T6 project-goal-and-budget: released, status draft → none, because The operator approved the task and its release on 2026-12-26
+- 12-26 09:14 board-write by ly:orch: created T6 project-goal-and-budget (task), because Second of the five goal project tasks the operator approved on 2026-12-26; it waits on the first since both change internal/boardengine
 
 ## unattended-nights
 
@@ -137,11 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-26 09:14 board-write by ly:orch: changed T7 goal-interview: released, status draft → none, because The operator approved the task and its release on 2026-12-26
 - 12-26 09:14 board-write by ly:orch: created T7 goal-interview (task), because Third of the five goal project tasks the operator approved on 2026-12-26
-
-## T6 project-goal-and-budget
-
-- 12-26 09:14 board-write by ly:orch: changed T6 project-goal-and-budget: released, status draft → none, because The operator approved the task and its release on 2026-12-26
-- 12-26 09:14 board-write by ly:orch: created T6 project-goal-and-budget (task), because Second of the five goal project tasks the operator approved on 2026-12-26; it waits on the first since both change internal/boardengine
 
 ## groundwork-dossier
 
