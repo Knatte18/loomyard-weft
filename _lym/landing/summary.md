@@ -1,70 +1,73 @@
-# Choose a WSL farm's thread count in its window and see the live share
+# Set the farm's thread count from its window and show the CPU share live
 
-A WSL farm machine now has one thread count: how many of the machine's threads the farm may use.
-The operator changes it in the farm window at any time, with `a`, `t`, `h` or `q` for all, three quarters, half or a quarter of the threads,
-or by typing another count and pressing Enter.
-`lym peer gaming --threads <count>` sets the same count.
-The count is stored in the peer record, so it is in force again each time the farm starts.
-A machine where none was chosen gives the farm every thread, as before.
+A WSL farm on a machine that is also used by hand could be held back only by gaming mode,
+and only while a listed program ran.
+The operator now sets how many of the machine's threads the farm may use at any time,
+and the farm window shows how the CPUs are shared right now.
 
-Before, the only limit was gaming mode's, which held only while a listed program ran.
-The operator had no way to hold the farm back by hand, nor to see how the CPUs were shared.
+## What changes
 
-**Which CPUs a count means.**
-Windows reports each CPU with its core and last-level cache.
-The farm takes whole cores, one cache group after another, from the highest CPU number down.
-With 32 threads and two caches of 16, 24 means CPUs 8-31, 16 means 16-31 and 8 means 24-31.
-`--cpu-order` sets another order.
-
-**Gaming mode** keeps its program list, its CPUs and its slots, and stored settings keep their meaning.
-It only ever lowers the count.
-
-**The window** shows, below the runs:
-
-- the remembered count, and whether gaming mode has lowered it and for which program;
-- the CPUs read back from Windows, those left to everything else, and the number of threads read back from Linux;
-- a plain line when these differ from what the farm is to have, or the cause when they cannot be read;
-- about how many threads the farm uses, and the run slots in use out of those offered;
-- the keys, with the remembered count marked.
+- **One thread count, remembered.**
+  In the farm window `a`, `t`, `h` and `q` pick every thread, three quarters, half and a quarter,
+  and a typed number followed by Enter picks any other count.
+  `lym peer gaming --threads <n>` sets the same count, with 0 for every thread.
+  The count is stored in the peer record, and a machine where none was chosen keeps every thread.
+  It applies to runs already going, on the Windows CPU sets of `vmmemWSL` and on `AllowedCPUs` of the farm user's slice,
+  for as long as the farm window is open.
+- **The window shows what is read back.**
+  It names the remembered count, what gaming mode does to it and for which program,
+  the CPUs read back from Windows and the CPUs left to everything else, the thread count in Linux,
+  and the threads and run slots in use.
+  A `THIS DIFFERS` line, or the cause of a failed read, says when that is not what the farm is to have.
+  `lym farm watch` shows the same on a WSL farm, and only the farm window takes keys.
+- **Changes arrive at once.**
+  The Windows script keeps a `lym farm gaming-follow` process running in the distribution,
+  which tells it of a new choice without waiting for its next look.
 
 ## Design decisions
 
-- The choice of CPUs is made in Go from the host's report, so it is tested without Windows. The Windows script only reads, sets and reports.
-- The Windows script learns of a choice through a process it keeps in the distribution, `lym farm gaming-follow`, which writes a line when the record changes.
-  This avoids starting `wsl.exe` every few seconds while the operator plays.
-  Should that process fail, a choice takes effect at the script's next report, within a minute.
-- A count that would split a core is stored without that core, and the window and the verb say so.
-- A count chosen while a listed program runs suspends all of gaming mode until that program ends, its slot limit included.
-- A gaming limit that names more CPUs than the count changes nothing. One that names as many or fewer is used as the operator wrote it.
-- The window takes no keys in a process whose environment names a strand, and the verb refuses one as before.
-- The Windows script's revision rises to 9, so `lym peer start` asks for one new run of it.
-  An earlier script keeps gaming mode as before; until the new one has run, the window says that the share cannot be read, and its keys do nothing.
+- lym picks the CPUs from the cores and last-level caches Windows reports, with no CPU model in the code.
+  It takes whole cores from the highest CPU number down and fills one cache group before the next,
+  so on 32 threads with two caches of 16, a count of 16 is CPUs 16-31.
+  A count that would split a core is stored without that core, and the window and the verb say so.
+  `--cpu-order` sets another order of groups.
+- Gaming mode keeps its program list and limit, and never gives the farm more threads than its count.
+  Its `--cpus` list applies when it names no more CPUs than the count, so it can move the farm to other CPUs.
+  A count picked while a listed program runs replaces gaming mode's CPUs until that program ends;
+  its slot limit stays.
+- Under a strand the window takes no keys and `lym peer gaming` refuses a change.
+- Stored `cpus` and `slots` gaming settings keep working with no step by the operator.
+- A farm with an earlier Windows script has to run the new one before the window can read the share or act on keys.
+  The earlier `lym farm gaming [<program>]` form is still accepted.
 
-New tests, for areas no test of their packages covered:
+## To check by hand
 
-- `TestTheFarmWindowsKeysChooseTheCountAndItsLinesShowTheShareReadBack`, in the new file `lymnet/farmserve/watchshare_test.go`:
-  the keys, the window's lines and the follower.
-- `TestAThreadCountMeansWholeCoresOfOneCacheAfterAnother` in `lymnet/peerengine`: which CPUs a count means.
+None of the Windows script has run on a Windows machine. On one:
 
-## To check by hand on a Windows farm machine
+- Run the Windows script again, as `lym peer start` names it, and confirm that it installs and the farm window opens.
+  The script is now written through four `cmd` variables instead of three,
+  and it compiles new C# that reads cores, caches and CPU sets.
+- Press `a`, `t`, `h`, `q` and type a count.
+  Within a few seconds, also with a run going, the window should show the chosen CPUs on Windows
+  and as many threads in Linux, with no lasting `THIS DIFFERS` line.
+  Compare with the CPU sets of `vmmemWSL` and `AllowedCPUs` on the farm user's slice.
+- Confirm that the CPUs picked match the machine's CCDs and sibling threads.
+- Start a listed program and confirm the farm goes down to gaming mode's CPUs and slots, and back when it ends.
+- Pick a count while a listed program runs.
+  The pick must take effect without lifting gaming mode's slot limit
+  The override is set in `lymnet/peerengine/gaming.go`.
+- Restart WSL and Windows, turn the farm on, and confirm the count is in force again.
+- Close the farm window and confirm that the CPU preference and the Linux hold are lifted
+  and that the `gaming-follow` process ends.
 
-Nothing of the Windows script, nor the window's key input in a real console, has been run.
-
-1. Run the Windows script that `lym peer start` names, and see that the farm window opens and names the machine's CPUs within a minute.
-2. Press `t`, `h`, `q` and `a`, and type a count. The Windows and Linux lines should follow within a few seconds, also while a run is going.
-   `systemctl show user-$(id -u lymfarm).slice -p EffectiveCPUs` in the distribution should show the same number of threads.
-3. Turn the farm off and on, and restart Windows: the count should be in force again.
-4. Start and end a listed program: the farm should go down and back up.
-   Choose a count while it runs: that count should hold until the program ends.
-5. Press Ctrl-C in the window: the view should be drawn anew and still take keys.
-6. Close the farm window, wait a minute, and check that no `wsl.exe` running `farm gaming-follow` is left on Windows
-   and no such process in the distribution.
-7. Look for new errors in `%ProgramData%\lymfarm\farm.log`.
+One changed test was not run: `TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor` in `cmd/lym`,
+whose list of files now includes `lymnet/farmserve/gamingfollow.go`.
+Run it with `go test ./cmd/lym -run '^TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor$'`.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** farm
 
-The door is one-way since the new Windows script stays on the host after a revert.
-An earlier `lym` refuses its reports, so gaming mode then stops until the earlier script is run again.
+A revert leaves a Windows script installed from this change calling `lym farm` forms that the reverted `lym` refuses,
+until the script is run again.
