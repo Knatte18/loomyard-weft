@@ -1,0 +1,17 @@
+{
+  "slug": "risk-edit-after-vetting",
+  "handle": "T8",
+  "title": "Refuse an issue edited after the operator vetted it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "70f61e74599fb4cf263833ac46e1bade7ad083fa",
+  "landing_time": "2026-12-26T17:35:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
