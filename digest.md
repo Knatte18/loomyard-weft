@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:37:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:44:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## goal-driven-projects
+
+- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
+- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## goal-evaluation
 
@@ -300,13 +308,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:14 board-write by ly:orch: changed T4 groundwork-dossier: released, status draft → none, because The operator approved the task and its release on 2026-12-26
 - 12-26 09:14 board-write by ly:orch: created T4 groundwork-dossier (task), because First of the five goal project tasks the operator approved on 2026-12-26
 
-## P2 goal-driven-projects
-
-- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
-- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
 ## T7 dotnet-all-targets-one-project
 
 - 12-26 09:10 board-write by operator: removed T7 dotnet-all-targets-one-project
@@ -598,20 +599,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:50 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
 - 12-25 11:50 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-25 11:47 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-25 11:39 settle by ly:RELAY: relayed ly:orch's answer to question #11603 to ly:farm-pair-watch-limit-decisions:darn, because the orch answered the forward of the question
-- 12-25 11:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 11:39 settle by ly:orch: decision add: One repeat of the after call for gatecli, because The after figure came while a whole finalize gate ran on Septim, and the before figure came alone, so the two do not compare.
-- 12-25 11:39 settle by ly:RELAY: handed question #11603 on to ly:orch, because the answerer escalated: The run's records do not grant a further timed call. The board entry asks only to "Say in the change description what `internal/gatecli` took before and after, from the gate's own test times", and the decision record has no decision, constraint or added entry that allows calls beyond the two the asker says are used. `lym gate timed-host-rule` says "A repeat counts among the calls the run is allowed to make, and one that would pass that limit is reported to the parent instead", so this goes to the parent. The request to hold other runs off the farm also needs a view across runs. If the repeat is granted, the rule gives `--host farm`, and times compare only between summary lines naming the same farm machine and the same `farm-throttled` mark. If it is refused, the asker proposes to report 27.6 s before and 44.5 s after, say the after run shared the machine, and claim no saving.
-- 12-25 11:39 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 11:38 settle by ly:RELAY: started an answerer for question #11603 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
-
-## U1 septim-memory-test
-
-- 12-25 11:40 board-write by ly:orch: changed U1 septim-memory-test: body, title, because The .NET crash of 2026-12-25 was looked into: the same one happened on the old CPU, so the test is still due
-
-## T1 hubview-port-test-flake
-
-- 12-25 11:37 board-write by operator: removed T1 hubview-port-test-flake
 
 ## Events with no entry
 
@@ -721,7 +708,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 16:04 board-write by operator: removed T2 farm-pair-watch-limit-decisions; removed U2 septim-start-farm
 - 12-25 15:33 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-start-farm`; notes waiting: none; notes gone: none; tasks released: none, because U2 septim-start-farm is a user note, which `lym board entry-types` never makes a task, and only someone at Septim can do it, so I set a triage_skip on it and made no task.
 - 12-25 15:33 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-start-farm, because the note-to-task row gives the module the line's notes
-- 12-25 11:44 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-25 11:40 settle by ly:RELAY: dropped ly:farm-pair-watch-limit-decisions:darn's reply #11611, because its forward has no entry in the relay record
-- 12-25 11:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
