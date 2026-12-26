@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  The one decision finding, F5, is settled by the board entry: a source file of another hub language is skipped "before landing",
+  and "Landing still runs every tier whole".
+  At the review base, a key of scope all narrowed only tiers of the row gate.scoper names,
+  and a changed file that row could not place made the narrowing fall back to whole.
+  The change now skips such a file there and narrows other languages' tiers too, which the entry does not license.
+  The study also relies on landing to catch what the skip misses.
+  So F5 is ruled in scope with its second choice, and the next round's fixer takes it.
+  The verifier closed F1, the only BLOCKING finding, and the brief names no refusal and no red gate.
+  Round 1 is below the hard cap, and the next round also reviews the fixes of the other findings.
+verbs:
+  - |-
+    lym loom circling continue gate-scope-per-language --in-scope F5 --why "F5: the entry lets a source file of another hub language be skipped only before landing, and says landing still runs every tier whole, so landing keeps its behaviour from before this change: take the finding's second choice"
+rulings:
+  - finding: F5
+    call: |-
+      Keep landing as it was before this change, the finding's second choice: on a gate key of scope all, gate.tiers.<tier>.diff_only, gate.risk.low_paths and --tier0-base narrow only tiers of the row gate.scoper names, and every tier of another row runs whole; there a changed source file of another hub language that the row cannot place makes the narrowed tiers run whole instead of being skipped, while a file the row can place, such as one under a Go package directory, still narrows as before, and inert files and input_paths keep their current handling. Apply it in narrowDiffOnlyTiers, narrowOwnDiffOnlyTiers, narrowTiersByDir and tier0BaseScope in internal/gatecli/scope.go without changing the computed, --base and --card forms, name no language in the choosing code, correct the comments there, docs/languages.md and the diff_only and low_paths texts of internal/gateslot/template.yaml to match, and add a flow case to internal/gatecli/scopes_integration_test.go in a hub of two languages that fails when a diff_only tier skips the other language's source or a tier of the other language narrows at landing.
