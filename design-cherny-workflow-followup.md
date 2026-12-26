@@ -2,8 +2,6 @@
 
 `cherny-workflow-followup` · Note · user, claude, orch
 
-Depends on: [`cherny-workflow-study`](design-cherny-workflow-study.md)
-
 ## The step
 
 1. The orch gives a short summary in chat of `docs/research/cherny-workflow-study.md`: the habits worth taking over, what each gives and costs, and its recommendation.
