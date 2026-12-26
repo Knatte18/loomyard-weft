@@ -1,6 +1,6 @@
 # Refuse an issue edited after the operator vetted it
 
-`risk-edit-after-vetting` · Task · enhancement, board · running · Drift-Expect
+`risk-edit-after-vetting` · Task · enhancement, board · running · Darn-Write
 
 The operator refused this risk on 2026-12-26: it is to be closed, not accepted.
 
