@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:33:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:41:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-window-levels
+
+- 12-26 15:41 settle by arbiter: circling continue: Code-Bouncer round 1, because Ruling on F3: a thread count picked while a listed program runs stands in place of gaming mode's CPUs only; gaming mode's slot limit stays until the program ends. The record lets the picked count win and names no slots, and a pick that holds the farm back further must not give it more run slots.
+- 12-26 15:07 settle by ly:orch: decision add: The farm has one remembered thread count, chosen in the farm window; lym picks which threads a count means, by whole CCD and whole core; Gaming mode stays automatic and only ever lowers the count, because The operator decided it on 2026-12-26: a steady 24 of 32 threads suits everyday use on their farm machine, they must be able to go down to one CCD and up to the whole CPU from the farm's console, and the farm must remember between its runs what was last configured.; The operator must be able to hold the farm to CCD1 alone and thinks in thread counts, and whole cores left free help the programs they use more than single sibling threads.; The operator wants throttling to be automatic for the games that need it, and a choice by hand beside it.
+- 12-26 15:03 run-start by ly:DOBBY: started the run's first pass
+- 12-26 15:03 board-write by ly:orch: changed T2 farm-window-levels: released, status draft → none, because Approved by the operator on 2026-12-26
+- 12-26 15:03 board-write by ly:orch: created T2 farm-window-levels (task), because The operator approved it on 2026-12-26: levels in the farm window, showing the share right now
 
 ## unattended-nights
 
@@ -66,13 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
-## farm-window-levels
-
-- 12-26 15:07 settle by ly:orch: decision add: The farm has one remembered thread count, chosen in the farm window; lym picks which threads a count means, by whole CCD and whole core; Gaming mode stays automatic and only ever lowers the count, because The operator decided it on 2026-12-26: a steady 24 of 32 threads suits everyday use on their farm machine, they must be able to go down to one CCD and up to the whole CPU from the farm's console, and the farm must remember between its runs what was last configured.; The operator must be able to hold the farm to CCD1 alone and thinks in thread counts, and whole cores left free help the programs they use more than single sibling threads.; The operator wants throttling to be automatic for the games that need it, and a choice by hand beside it.
-- 12-26 15:03 run-start by ly:DOBBY: started the run's first pass
-- 12-26 15:03 board-write by ly:orch: changed T2 farm-window-levels: released, status draft → none, because Approved by the operator on 2026-12-26
-- 12-26 15:03 board-write by ly:orch: created T2 farm-window-levels (task), because The operator approved it on 2026-12-26: levels in the farm window, showing the share right now
 
 ## T9 farm-run-tier-language
 
@@ -1003,5 +1004,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 16:33 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 16:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 16:04 board-write by operator: removed T2 farm-pair-watch-limit-decisions; removed U2 septim-start-farm
-- 12-25 15:33 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-start-farm`; notes waiting: none; notes gone: none; tasks released: none, because U2 septim-start-farm is a user note, which `lym board entry-types` never makes a task, and only someone at Septim can do it, so I set a triage_skip on it and made no task.
 
