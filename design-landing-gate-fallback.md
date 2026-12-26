@@ -1,6 +1,6 @@
 # Run the landing gate on this machine when the farm is gone
 
-`landing-gate-fallback` · Task · enhancement, gate, farm · running · Drift-Expect
+`landing-gate-fallback` · Task · enhancement, gate, farm · running · Darn-Write
 
 Depends on: [`goal-evaluation`](design-goal-evaluation.md)
 
