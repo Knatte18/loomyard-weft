@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:32:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:33:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## risk-peer-key-files
+
+- 12-26 18:33 run-start by ly:DOBBY: started the run's first pass
+- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: released, status draft → none, because triage of note risk-peer-key-files: enhancement darn task with no operator hold
+- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: depends_on, because triage of note risk-peer-key-files: its own wait, the wait the triage line names, and the end of the docs/security.md chain
+- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: handle E8 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note risk-peer-key-files: an enhancement note becomes a darn task, profile solid for a security bound that deletes key files
+- 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## second-language-setup
 
@@ -197,13 +205,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:32 board-write by ly:triage: changed T5 risk-unmarked-outside-text: handle E5 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E5: an enhancement note becomes a darn task, solid for its security data risk
 - 12-26 16:31 board-write by ly:orch: created E5 risk-unmarked-outside-text (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
-## T12 risk-peer-key-files
-
-- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: released, status draft → none, because triage of note risk-peer-key-files: enhancement darn task with no operator hold
-- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: depends_on, because triage of note risk-peer-key-files: its own wait, the wait the triage line names, and the end of the docs/security.md chain
-- 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: handle E8 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note risk-peer-key-files: an enhancement note becomes a darn task, profile solid for a security bound that deletes key files
-- 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
 ## accepted-risks-on-page
 
 - 12-26 16:32 run-start by ly:DOBBY: started the run's first pass
@@ -283,7 +284,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 12:22 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because operator 2026-12-26: the memory of Septim is not faulty, no memory test
 - 12-26 09:35 board-write by ly:orch: changed T3 run-fault-trial: body, parked, because the operator settled the details of P3 on 2026-12-26; it stays a draft until the memory test and the deploy
 - 12-25 19:04 board-write by ly:orch: changed T3 run-fault-trial: parked, because the operator asked to park it so that auto does not offer it
-- 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
 
 ## F2 sandbox-repos-merge
 

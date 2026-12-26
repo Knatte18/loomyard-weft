@@ -9458,3 +9458,4 @@
 {"time":"2026-12-26T18:29:58.128702069Z","id":"fa05d0c33f108a1d","machine":"neve","actor":"tackler","slug":"second-language-setup","kind":"settle","what":"driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1","why":""}
 {"time":"2026-12-26T18:32:39.32846125Z","id":"64c993d3d5cd80c8","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-26T18:32:39.524291423Z","id":"92bc7e05a8c7e9ef","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 2 batched events to the orch: 350a82ef94de521d, a5bdc24d7d0e821a","why":""}
+{"time":"2026-12-26T18:33:15.034757545Z","id":"c5d8de42a4bd7ed0","machine":"neve","actor":"ly:DOBBY","slug":"risk-peer-key-files","kind":"run-start","what":"started the run's first pass","why":""}
