@@ -2,8 +2,6 @@
 
 `wake-notice-flood` · Task · bug, dobby, orch
 
-Depends on: [`landing-gate-fallback`](design-landing-gate-fallback.md)
-
 ## Seen
 
 After the wake of 2026-12-26 09:30, no autonomy module mail reached an orch in the first minutes. The run relay sent all of it:
