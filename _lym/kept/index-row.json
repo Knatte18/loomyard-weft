@@ -1,0 +1,17 @@
+{
+  "slug": "tier-names-its-language",
+  "handle": "T5",
+  "title": "Let a tier name its own scoper and build",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0d5342253d8f51c1a2ada235d12ed57198135aac",
+  "landing_time": "2026-12-26T16:18:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
