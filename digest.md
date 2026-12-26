@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:44:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:44:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## usage-drop-within-window
+## T4 usage-drop-within-window
 
+- 12-26 17:44 board-write by ly:orch: changed T4 usage-drop-within-window: released, because Operator wants it done quickly, 2026-12-26
 - 12-26 17:44 run-start by ly:DOBBY: started the run's first pass
 - 12-26 17:44 board-write by ly:orch: changed T4 usage-drop-within-window: released, status draft → none, because Operator said yes to the task, 2026-12-26
 - 12-26 17:44 board-write by ly:orch: created T4 usage-drop-within-window (task), because Operator asked for this fix and wants it done quickly, 2026-12-26
