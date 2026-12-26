@@ -1,6 +1,6 @@
 # Treat text from outside as data in every agent that reads it
 
-`risk-unmarked-outside-text` · Task · enhancement, landing, stencil · starting · Open-IDE
+`risk-unmarked-outside-text` · Task · enhancement, landing, stencil · running · Preflight
 
 Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md)
 
