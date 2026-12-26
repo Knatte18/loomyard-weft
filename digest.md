@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:58:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:58:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bridge-first-send-flake
@@ -623,6 +623,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:58 board-write by operator: changed T17 bridge-first-send-flake: depends_on; changed T1 bisect-test-fixer-fake: depends_on; removed T14 flaky-tests-weekly-2026w52
 - 12-26 10:54 settle by ly:triage: the triage agent settled its line: tasks made: `describe-reads-earlier-text` (`describe-reads-earlier-text`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `describe-reads-earlier-text`, because Made the enhancement note describe-reads-earlier-text a light darn task (T4) and released it, waiting on goal-interview and goal-evaluation as the line named, and on wake-notice-flood, which shares the goal-evaluation wait and internal/landingshed.
 - 12-26 10:53 settle by ly:AUTONOMY: started the triage agent ly:triage over describe-reads-earlier-text, because the note-to-task row gives the module the line's notes
 - 12-26 10:51 board-write by operator: changed T2 wake-notice-flood: depends_on; changed T7 goal-interview: depends_on; changed T10 goal-project-start: depends_on; changed F1 changed-symbols-6b5229-decisions: depends_on; removed T6 project-goal-and-budget; removed T8 changed-symbols-review-check
