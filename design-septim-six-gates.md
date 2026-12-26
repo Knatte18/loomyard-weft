@@ -1,6 +1,6 @@
 # Measure three and six whole gates at once on Septim
 
-`septim-six-gates` · Task · research, farm, gate · starting · Worktree-Create
+`septim-six-gates` · Task · research, farm, gate · starting · Seed-Child
 
 ## Operator decision (2026-12-25, changed 2026-12-26)
 
