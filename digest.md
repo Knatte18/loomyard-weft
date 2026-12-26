@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:38:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:38:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 second-language-setup
+
+- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T10 second-language-setup (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## T9 farm-run-tier-language
 
@@ -34,10 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: depends_on, because The study comes first
 - 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: parked, because Parked on the operator's order
 - 12-25 20:07 board-write by ly:orch: created F4 hub-several-languages (note), because The operator said yes in chat on 2026-12-25 to a note of its own that sandbox-repos-merge waits on
-
-## T10 second-language-setup
-
-- 12-26 14:38 board-write by ly:orch: created T10 second-language-setup (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## chore-note-type
 
