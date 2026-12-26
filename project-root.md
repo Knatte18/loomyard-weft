@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 16:33 UTC; every age below is as of then.
+Rendered 2026-12-26 16:34 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,31 +14,31 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Record the operator's answer to each open risk in the threat model**<br>• Eleven risks move to Accepted risks in docs/security.md, four stay open as refused | [`accepted-risks-on-page`](design-accepted-risks-on-page.md) | darn · docs | Darn-Write | neve | `A [1]` | 1m<br>1m | docs |
+| T4 | **Record the operator's answer to each open risk in the threat model**<br>• Eleven risks move to Accepted risks in docs/security.md, four stay open as refused | [`accepted-risks-on-page`](design-accepted-risks-on-page.md) | darn · docs | Drift-Verify | neve | `A [1]` | 3m<br>3m | docs |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | T4 |  |  | 1m<br>1m | landing, stencil |
+| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | T4 |  |  | 3m<br>2m | landing, stencil |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Refuse an issue edited after the operator vetted it**<br>• A vetting is bound to the comment count, so an edited text passes as vetted | [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md) | darn · solid | T4<br>T5 |  |  | 1m<br>0m | board |
+| T8 | **Refuse an issue edited after the operator vetted it**<br>• A vetting is bound to the comment count, so an edited text passes as vetted | [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md) | darn · solid | T4<br>T5 |  |  | 3m<br>2m | board |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse a push whose content holds a secret**<br>• The check reads file names only, and a raw push by the orch passes none | [`risk-secret-content`](design-risk-secret-content.md) | darn · solid | T4<br>T8 |  |  | 1m<br>0m | fabric |
+| T11 | **Refuse a push whose content holds a secret**<br>• The check reads file names only, and a raw push by the orch passes none | [`risk-secret-content`](design-risk-secret-content.md) | darn · solid | T4<br>T8 |  |  | 3m<br>2m | fabric |
 
 ## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | T4<br>T9<br>T11 |  |  | 1m<br>0m | farm |
+| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | T4<br>T9<br>T11 |  |  | 3m<br>1m | farm |
 
 ## Enhancements (4)
 
