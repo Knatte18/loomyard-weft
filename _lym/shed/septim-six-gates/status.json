@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-26T12:09:14Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/septim-six-gates/_lym/landing/summary.md",
+      "at": "2026-12-26T12:45:51Z",
+      "started_at": "2026-12-26T12:09:15Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-26T12:45:26.30221691Z",
+          "end": "2026-12-26T12:45:26.313569493Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-26T12:45:26.35758118Z",
+          "end": "2026-12-26T12:45:50.051241981Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-26T12:45:50.097319311Z",
+          "end": "2026-12-26T12:45:50.101612992Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-26T12:45:50.143628946Z",
+          "end": "2026-12-26T12:45:50.315761893Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-26T12:45:50.371550798Z",
+          "end": "2026-12-26T12:45:50.371656215Z"
+        }
+      ]
     }
   ],
   "product": {
