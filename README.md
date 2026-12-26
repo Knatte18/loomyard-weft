@@ -158,6 +158,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide whether to drop the changed-symbol list for review prompts**<br>• The study of 18 missed defects says no to building it | [`changed-symbols-6b5229-decisions`](design-changed-symbols-6b5229-decisions.md) |  |  | 0m<br>0m | burler, quarry |
+| F1 |  | **Decide whether to drop the changed-symbol list for review prompts**<br>• The study of 18 missed defects says no to building it | [`changed-symbols-6b5229-decisions`](design-changed-symbols-6b5229-decisions.md) | T8 |  | 0m<br>0m | burler, quarry |
 | F2 |  | `parked` **Clean up the sandbox repositories, best as one**<br>• **Parked**: not now (operator, 2026-12-25)<br>• Several sandbox hubs hold trials today; clean them up and merge them into one where that works | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | F4 |  | 14h<br>14h | testkit |
 | F4 |  | `parked` **One hub supports several languages**<br>• **Parked**: the study comes first, then it is planned with the operator (operator, 2026-12-25)<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  |  | 14h<br>14h | gate, config, farm |

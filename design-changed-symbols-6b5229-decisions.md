@@ -2,6 +2,8 @@
 
 `changed-symbols-6b5229-decisions` · Note · feature, burler, quarry
 
+Depends on: [`changed-symbols-review-check`](design-changed-symbols-review-check.md)
+
 Report: `docs/research/changed-symbols-review-check.md`
 
 ## To decide
