@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:34:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:34:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 goal-evaluation-followup-0364af
+
+- 12-26 12:34 board-write by operator: created E5 goal-evaluation-followup-0364af (note)
 
 ## goal-evaluation
 
