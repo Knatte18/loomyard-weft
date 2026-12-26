@@ -1,0 +1,9 @@
+internal/shuttleengine/claudeengine/doc.go
+internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+internal/shuttleengine/claudeengine/signals.go
+internal/shuttleengine/claudeengine/signals_test.go
+internal/shuttleengine/doc.go
+internal/shuttleengine/openasks.go
+internal/shuttleengine/sessionsignal.go
+internal/shuttleengine/sessionstate.go
+internal/shuttleengine/sessionstate_test.go
