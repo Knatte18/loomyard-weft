@@ -451,6 +451,27 @@
       "body": "Imported from [issue #555](https://github.com/Knatte18/loomyard/issues/555).\n\nTwo runs halted `blocked` with anomaly `escalation-to-human` because the farm gave no verdict: one at `Darn-Write`, one at `Code-Burler-Fix`.\nNo test judged the code in either.\n\nFrom the `Darn-Write` halt:\n\n```\ngate test: the call's host is farm, and no listed peer can take tier1: the peer \u003cpeer\u003e: no farm is connected to the farm listener\nlym gate test: farm fault: tier1 (not run); the farm gave no verdict for the farm's own state, and no failed run judged the code\n```\n\nFrom the `Code-Burler-Fix` halt:\n\n\u003e The verify command's run got no verdict from the farm, for the farm's own state, so no test judged the code: gate test got no verdict from the farm: tier1 (not run). No change to the code mends it, so the run stops here\n\nThis is abnormal because a farm that cannot take runs is an infrastructure state that needs no judgment about the task, yet the run stops for a human.\nThe way forward is to wait until `lym gate status` shows that the farm takes runs, and then resume.\n\nWhat to do:\n\n- Find why no farm was connected to the farm listener. The `Code-Burler-Fix` note does not name its cause.\n- Let the driver wait on the farm's state and re-run the gate by itself, within a bound, before it escalates.\n\nProvenance: farm-explicit-start/loom-halt.md, farm-pair-watch-limit-decisions/loom-halt.md\n",
       "created": "2026-12-26T13:26:50Z",
       "revised": "2026-12-26T13:26:50Z"
+    },
+    {
+      "id": 3412,
+      "handle": "B2",
+      "slug": "cpu-budget-noise-halts-run",
+      "title": "Test budget finding stops runs on packages whose tests they did not edit",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm"
+      ],
+      "issues": [
+        556
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A noisy CPU figure on a package with unedited tests can stop a run; b8f664df9 covers only CPU-only rises on a WSL or unknown farm",
+      "body": "Imported from [issue #556](https://github.com/Knatte18/loomyard/issues/556).\n\nTwo runs halted `blocked` on a test budget finding for a package whose test and fixture files the change did not edit: one at `Code-Burler-Fix` (`internal/fabricengine`), one at `Finalize`, after merging `main` (`internal/reedengine`).\n\n```\nThe verify command's only failures are test packages over their time budget, their cost baseline or their merge base's test count: github.com/Knatte18/loomyard/internal/fabricengine; the change under test edits no test or fixture file of them; tier1 github.com/Knatte18/loomyard/internal/fabricengine rose past its cost baseline [...] CPU seconds 25.1, 1.3 past the 23.8 a baseline of 15.2 allows\n```\n\nThe CPU figure for `internal/fabricengine` varies widely in the same run.\nAn earlier gate call measured this and passed it:\n\n```\ngate test: budget notice: tier1 github.com/Knatte18/loomyard/internal/fabricengine rose past its cost baseline on \u003cpeer\u003e: CPU seconds 36.5, 12.7 past the 23.8 a baseline of 15.2 allows; its re-run came in within it, so it passes\n```\n\nThis is abnormal because a CPU measurement that swings from within the allowance to far past it can stop a run over 1.3 seconds.\nThe run had also changed production code in that package, so noise is a likely cause and not a proven one.\nThe `internal/reedengine` note carries no figures.\n\nWhat to do:\n\n- Check how much the CPU measurement varies on the farm machine for unchanged code, and widen the allowance or judge on a steadier figure.\n- Consider whether a CPU rise in a package with unedited tests should stop a run, or be reported and left to the baseline's owner.\n\nProvenance: report-subdirectory-anchor/loom-halt.md, report-subdirectory-anchor/loom-halt-2.md, rewrite-trial-rest/loom-halt.md\n",
+      "created": "2026-12-26T13:26:54Z",
+      "revised": "2026-12-26T13:26:54Z"
     }
   ],
   "prime_owner": "neve",
