@@ -13,6 +13,9 @@ Compare `gate.farm.storage` `disk` and `ram` in this hub, on one commit, with th
 - three at once on each, then four on disk;
 - one C# gate of the sandbox hub `cs`, cold and warm, on each.
 
+The thread count set in the farm window, and gaming mode, limit the CPUs a gate gets:
+every round runs at the same count with no listed game running, and the report names the count.
+
 The writer asks the parent before each round whether Septim is free, and for the peak memory, since runs do not log in to Septim.
 Report wall time, failed tests by name, peak memory, and whether the disk is what holds a run back.
 The distribution lies on Septim's Gen 4 disk F:; a move to the faster C: is worth proposing only if it is.
