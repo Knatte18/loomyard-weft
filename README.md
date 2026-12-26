@@ -51,24 +51,24 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Give a project a goal with checks and a budget that code holds**<br>• A project can carry checks, a budget and an approved goal; the approval covers its feature tasks, and a spent budget starts nothing new | [`project-goal-and-budget`](design-project-goal-and-budget.md) | darn · solid | T4 |  |  | 0m<br>0m | board, dobby, orch |
 
-### Layer B (1)
+### Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Let the interactive Discussion interview the operator for a goal project**<br>• For a goal project the interview asks what the operator pictures, writes checks and a budget, and the operator approves the record | [`goal-interview`](design-goal-interview.md) | darn · light | T6 |  |  | 0m<br>0m | loom, stencil |
+| T10 | **Start a goal project in one step once its goal is approved**<br>• One step gives the project its own beam, dobby and orch, with auto on for that beam alone | [`goal-project-start`](design-goal-project-start.md) | darn · solid | T6 |  |  | 0m<br>0m | workspaces, dobby, orch |
 
-### Draft (2)
+### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | `draft` **Start a goal project in one step once its goal is approved**<br>• One step gives the project its own beam, dobby and orch, with auto on for that beam alone | [`goal-project-start`](design-goal-project-start.md) | darn · solid | T6 |  |  | 0m<br>0m | workspaces, dobby, orch |
 | T12 | `draft` **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | T10 |  |  | 0m<br>0m | dobby, orch, stencil |
 
 ### Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A Go repository with a go.mod but no package yet cannot pass its Finalize gate**<br>• go vet ./... exits 1 with no packages to vet; a repository with no code yet should run no gate | [`gate-go-module-no-package`](design-gate-go-module-no-package.md) |  | 1m<br>0m | gate, landing |
+| B1 |  | **A Go repository with a go.mod but no package yet cannot pass its Finalize gate**<br>• go vet ./... exits 1 with no packages to vet; a repository with no code yet should run no gate | [`gate-go-module-no-package`](design-gate-go-module-no-package.md) |  | 1m<br>1m | gate, landing |
 
 ### Features (2)
 
@@ -110,7 +110,7 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages and the trial faults are fixed; which host C# runs should use is still to decide | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) |  | 12h<br>18m | farm, dotnet |
+| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages and the trial faults are fixed; which host C# runs should use is still to decide | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) |  | 12h<br>19m | farm, dotnet |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 

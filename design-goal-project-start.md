@@ -1,6 +1,6 @@
 # Start a goal project in one step once its goal is approved
 
-`goal-project-start` · Task · feature, workspaces, dobby, orch · draft
+`goal-project-start` · Task · feature, workspaces, dobby, orch
 
 Depends on: [`project-goal-and-budget`](design-project-goal-and-budget.md)
 
