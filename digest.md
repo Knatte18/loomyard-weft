@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:47:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:52:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 goal-project-visible
+
+- 12-26 18:52 board-write by ly:orch: created T4 goal-project-visible (task), because The operator asked that a goal project is marked clearly as one and that its goal shows clearly
 
 ## T6 trust-screen-enter-unchecked
 
@@ -195,7 +199,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
 - 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## risk-edit-after-vetting
 
@@ -275,7 +278,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:47 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-26 09:36 board-write by ly:orch: changed P3 unattended-nights: body, because the operator decided how P3 ends, 2026-12-26
 - 12-25 19:03 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## tier-names-its-language
 
@@ -868,15 +870,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 19:27 board-write by ly:orch: removed F2 csharp-run-trial-decisions, because Its two faults are the tasks report-subdirectory-anchor and dotnet-gate-several-projects; gate.farm.peers is retired on main, so its third question falls away with the next deploy
 
-## intake-start-cut-off
-
-- 12-25 18:52 run-start by ly:DOBBY: started the run's first pass
-- 12-25 18:52 board-write by ly:orch: changed T1 intake-start-cut-off: released, status draft → none, because draft offer 30bc27ec5f47: no operator hold in its body; the other drafts of its project are held by the operator, so it is released alone
-
-## farm-refusal-hides-guard-step
-
-- 12-25 18:48 run-start by ly:DOBBY: started the run's first pass
-
 ## Events with no entry
 
 - 12-26 18:33 board-write by operator: changed T12 risk-peer-key-files: depends_on; removed T11 risk-secret-content
@@ -1027,7 +1020,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:26 board-write by operator: changed T3 run-fault-trial: depends_on; removed T1 intake-start-cut-off
 - 12-25 18:59 board-write by operator: changed F2 csharp-run-trial-decisions: depends_on; removed T6 csharp-run-trial; removed T8 stencil-mail-lists-all-names
 - 12-25 18:52 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 18:52 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:51 board-write by operator: changed F1 project-goal: depends_on; changed F3 goal-driven-research-decisions: depends_on; removed T7 goal-driven-research
-- 12-25 18:48 board-write by operator: changed T9 farm-refusal-hides-guard-step: depends_on; removed T4 wsl-lan-announce
 
