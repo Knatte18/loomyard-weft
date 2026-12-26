@@ -1,6 +1,6 @@
 # Give recurring notes a type of their own, chore, with handle letter C
 
-`chore-note-type` · Task · enhancement, board · running · Record-Write
+`chore-note-type` · Task · enhancement, board · running · Drift-Baseline
 
 Operator decision (2026-12-26): a recurring note must not stand on the board as an ordinary `enhancement` note.
 It gets a type of its own.
