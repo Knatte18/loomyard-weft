@@ -1,0 +1,16 @@
+{
+  "slug": "farm-no-verdict-wait",
+  "handle": "T2",
+  "title": "Gate halts: wait out a farm with no verdict, and give a budget halt a whole, single reason",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "78580f59559f770299f574b298457086b8725f6f",
+  "landing_time": "2026-12-26T14:25:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
