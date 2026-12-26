@@ -1,6 +1,6 @@
 # Choose the tests of a change per language
 
-`gate-scope-per-language` · Task · feature, gate · running · Drift-Recheck
+`gate-scope-per-language` · Task · feature, gate · running · Describe
 
 Read `docs/research/hub-several-languages.md` first: tasks 1, 3 and 5 of its list are this task.
 
