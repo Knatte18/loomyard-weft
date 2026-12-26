@@ -12,3 +12,5 @@ These places read the language of `gate.scoper` alone today. Let each read every
 - the trimming of build caches, and the machine setup report;
 - `lenses.lens_set`, which becomes a list, each lens used only on files of its language; a single name still reads;
 - a plan's glyphs, each judged by its file's language, so a plan over two languages needs no `language: none`.
+
+Operator decision (2026-12-26): it must hold for any combination of the languages lym supports, more than two in one hub included, whichever of them `gate.scoper` names.
