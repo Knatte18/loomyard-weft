@@ -86,7 +86,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | U1 |  |  | 16h<br>42m | dobby, farm |
+| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | U1 |  |  | 16h<br>43m | dobby, farm |
 
 ### Operator steps (1)
 
@@ -120,7 +120,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Name swappable parameters in the C# numerics lens and describe CA1502**<br>• A lens line on arguments that can change places, and a doc section on .NET's complexity rule | [`swappable-params-lens-ca1502`](design-swappable-params-lens-ca1502.md) | darn · light | starting · Open-IDE | neve |  | 2m<br>1m | lenses, dotnet, docs |
+| T4 | **Name swappable parameters in the C# numerics lens and describe CA1502**<br>• A lens line on arguments that can change places, and a doc section on .NET's complexity rule | [`swappable-params-lens-ca1502`](design-swappable-params-lens-ca1502.md) | darn · light | Preflight | neve |  | 2m<br>1m | lenses, dotnet, docs |
 | T14 | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md) | darn · light | Drift-Await | neve |  | 1m<br>1m | testkit, gate |
 | T15 | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly-202612`](design-docs-check-monthly-202612.md) | darn · light | starting · Worktree-Create | neve |  | 1m<br>1m | docs |
 
