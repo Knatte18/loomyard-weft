@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:32:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:32:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## goal-project-start
 
+- 12-26 11:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 11:32 settle by arbiter: circling accept: Code-Bouncer round 1, because F6 ruled: accept the gap. No record says a goal is reached, and the entry goal-evaluation owns the rule that settles it, so auto off on a reached goal is follow-up work. F1 and F2 are verified fixed, no BLOCKING finding is open and the gate is not red.
 - 12-26 10:51 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:14 board-write by ly:orch: changed T10 goal-project-start: released, status draft → none, because The operator approved the task and its release on 2026-12-26
