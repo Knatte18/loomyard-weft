@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:47:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:47:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
 
+- 12-26 16:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:47 settle by ly:RELAY: batched the held-turn notice #11958 of ly:snake-goal-trial:darn, because an answerer works on its question #11956
 - 12-26 16:46 settle by ly:RELAY: handed question #11954 on to ly:orch, because the answerer escalated: The message from darn reports a recorded stop in `lyt` (a dialog in snake-hidden-screen at 17:43:06, denied at 17:45:29 by Claude Code's check, no person acted, nothing repaired) and asks to be told when the goal is reached, a limit stops the project, or it stands still. That needs the live state of another hub's run and a reply at a later time, which this one-time answer cannot give. The board entry, under "Who runs it", says: "While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll." So the orch owns the follow-up. Step 7 of "What to run" ("When it stands still, record the state before anyone repairs it.") agrees with darn repairing nothing.
 - 12-26 16:46 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
