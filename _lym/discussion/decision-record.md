@@ -33,4 +33,14 @@ The first part is a check in code. The second is only a rule in a prompt, so it 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - fragment-exempts-lym-output-and-trusted-github-text (class design, severity MEDIUM, open in rounds 1)
+  - fresh-subagents-lack-outside-text-rule (class scope, severity MEDIUM, open in rounds 1)
+  - guard-line-continuation-comment-read (class design, severity MEDIUM, open in rounds 1)
+  - sampler-pr-comments-always-refuses (class design, severity MEDIUM, open in rounds 1)
+  - trusted-list-holds-agent-and-quoted-text (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
