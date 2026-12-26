@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:14:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:14:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 goal-project-sta-followup-808d44
+
+- 12-26 13:14 board-write by ly:orch: removed T6 goal-project-sta-followup-808d44, because Its work landed with goal-evaluation (2cddf7803): goalWorkOf ends the work on a reached goal and on evaluations without progress, and the four texts name it; checked in the code
+- 12-26 11:45 board-write by ly:orch: changed T6 goal-project-sta-followup-808d44: released, status draft → none, because draft offer for goal-driven-projects: body read, no operator hold, no feature label, no farm or tool wait
+- 12-26 11:45 board-write by ly:orch: changed T6 goal-project-sta-followup-808d44: depends_on, because draft offer for goal-driven-projects: overlaps the three on internal/dobbyengine and contracts/orchrole or by their run paths, and needs the reached-goal record of goal-evaluation
+- 12-26 11:33 board-write by ly:triage: changed T6 goal-project-sta-followup-808d44: handle E5 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note goal-project-sta-followup-808d44: an enhancement note alone in its group becomes a darn task, profile light
+- 12-26 11:32 board-write by operator: created E5 goal-project-sta-followup-808d44 (note)
 
 ## R1 farm-disk-measure
 
@@ -146,13 +154,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: released, status draft → none, because Release of the task from note fixture-kill-wait-flake: no feature label and no operator hold (triage-rules, releasing a task)
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: depends_on, because The triage line names a wait of note fixture-kill-wait-flake on goal-interview, which touches internal/loomcli
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: handle B1 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note fixture-kill-wait-flake: a lone bug note becomes a light darn task (board entry-types, by type)
-
-## T6 goal-project-sta-followup-808d44
-
-- 12-26 11:45 board-write by ly:orch: changed T6 goal-project-sta-followup-808d44: released, status draft → none, because draft offer for goal-driven-projects: body read, no operator hold, no feature label, no farm or tool wait
-- 12-26 11:45 board-write by ly:orch: changed T6 goal-project-sta-followup-808d44: depends_on, because draft offer for goal-driven-projects: overlaps the three on internal/dobbyengine and contracts/orchrole or by their run paths, and needs the reached-goal record of goal-evaluation
-- 12-26 11:33 board-write by ly:triage: changed T6 goal-project-sta-followup-808d44: handle E5 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note goal-project-sta-followup-808d44: an enhancement note alone in its group becomes a darn task, profile light
-- 12-26 11:32 board-write by operator: created E5 goal-project-sta-followup-808d44 (note)
 
 ## goal-project-start
 
