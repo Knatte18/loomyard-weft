@@ -410,7 +410,7 @@
       "isolated": false,
       "brief": "Two empty log paths fail the tackler's prompt, so a stop it could have settled goes to the orch",
       "body": "## What was seen\n\nThe batten run of `auto-button-inherit` halted at Land on 2026-12-25, and its tackler never started.\nThe drive report says:\n\n`the tackler could not judge the stop: sheddriver: tackler prompt: fill stencil \"shed-template-tackler\": stencil: unfilled top-level marker(s): driver_log, trace_dir`\n\nThe stop then went to the orch, although a resume a few seconds later was all it needed.\n\n## Likely cause, read from the code and not reproduced\n\n`internal/battencli/drive.go` fills the two markers from `logger.TraceDir()` and `logger.TraceFile()`.\nBoth return an empty string when no trace directory resolves in the process, and the stencil refuses an empty marker.\nWhy none resolved in this driver is not looked into.\n\n## Expected\n\n- The batten driver finds its trace directory, or the prompt says `none` for each missing path, as `pathOrNone` already does for `report_path`.\n- A missing log path never keeps the tackler from judging a stop.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-25T20:21:24Z",
       "revised": "2026-12-26T09:48:16Z",
       "released": "2026-12-26T09:48:20Z",
