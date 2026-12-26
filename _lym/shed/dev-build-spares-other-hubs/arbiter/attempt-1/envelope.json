@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The escalation names one finding, F1: a dev build's `lym fabric clone` writes, commits and pushes the first config and markers of a new hub that is not its sandbox.\nThe entry's first bullet, read literally, forbids the write, and the record's one added decision does not cover it, so I ruled it: the exception stands.\nThe entry's operator decision is that a dev build never rewrites the settings of a hub it was not meant for, and a hub whose board holds no config has none.\nThe entry's list of verbs that refuse leaves clone out and says every other verb goes on, and the clone's own later steps load the config it writes.\nIn internal/fabriccli/clone.go the exception is reached only when the board holds no config; a dev build that joins a hub with config leaves it alone, and TestCommand_CloneFlow covers both cases.\nThe exception is already stated in internal/fabriccli/doc.go and in the change description, so the ruling leaves no fixer work.\nF2 to F8 are fixed by the round's fixer, F4 in a slightly different form than proposed. I read the diffs of F2, F3, F4 and F5 and found nothing against them; no second review round has read the fixes.\nNo BLOCKING finding is open, the brief names no refusal, its live_red is false, and the fixer's verify gate passed on the current head, 24fd81fd3.\nI ran no test and made no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept dev-build-spares-other-hubs --why \"F1 ruled choice A: a dev build's lym fabric clone keeps writing the first config of a new hub whose board holds none, repo defaults included. Such a hub has no settings to rewrite, and the board entry's closed list of refusing verbs leaves clone out, so it goes on. A clone that joins a hub with config still leaves it alone. The ruling leaves no fixer work, no BLOCKING finding is open and the gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/_lym/shed/dev-build-spares-other-hubs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dev-build-spares-other-hubs/_lym/shed/dev-build-spares-other-hubs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step dev-build-spares-other-hubs --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Choice A, keep the code: a dev build's `lym fabric clone` writes the first config, markers and repo defaults of a new hub whose board holds no config, since that hub has no settings to rewrite; in a hub whose board holds config it still writes none."
+    }
+  ]
+}
