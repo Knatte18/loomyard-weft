@@ -29,3 +29,7 @@ None of it is in use before these steps.
     It should link by name.
 
 The orch can check steps 3 to 9 from Neve while the admin link is open.
+
+## Games that need no entry on the list
+
+- Resonance: A Plague Tale (operator, 2026-12-26): bound by the GPU, uses little CPU, and ran fine with no limit on the farm.
