@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:08:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:09:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 goal-setup-step-first
+
+- 12-26 16:09 board-write by ly:orch: changed T2 goal-setup-step-first: profile none → solid, recipe none → darn, because touches the triage state every beam uses, so it needs more review than light
+- 12-26 16:08 board-write by ly:orch: created T2 goal-setup-step-first (task), because operator, 2026-12-26: yes to filing in P2 that such a step stands inside the project, and that it must not wait for the autonomy module
 
 ## snake-goal-trial
 
@@ -22,10 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
-
-## T2 goal-setup-step-first
-
-- 12-26 16:08 board-write by ly:orch: created T2 goal-setup-step-first (task), because operator, 2026-12-26: yes to filing in P2 that such a step stands inside the project, and that it must not wait for the autonomy module
 
 ## U4 septim-gaming-mode-setup
 
