@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T17:52:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 dev-build-leaves-launchers
+## dev-build-leaves-launchers
 
+- 12-26 17:52 run-start by ly:DOBBY: started the run's first pass
 - 12-26 17:52 board-write by ly:orch: changed T5 dev-build-leaves-launchers: released, status draft → none, because A bug found by the orch with a plain fix; released under auto on
 - 12-26 17:52 board-write by ly:orch: created T5 dev-build-leaves-launchers (task), because The Snake trial build rewrote the launchers and a click let it change the scribe hub, 2026-12-26
 
