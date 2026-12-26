@@ -1,0 +1,16 @@
+{
+  "slug": "ask-state-outlives-dialog",
+  "handle": "T13",
+  "title": "End the asking state when a permission dialog ends",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "77686dfc4f71d652db3c5ab40c8a435090965bf0",
+  "landing_time": "2026-12-26T18:25:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
