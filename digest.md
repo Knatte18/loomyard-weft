@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:59:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:59:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-no-verdict-wait
@@ -750,6 +750,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 13:59 board-write by operator: changed R1 farm-disk-measure: depends_on; changed T2 farm-no-verdict-wait: depends_on; changed T4 gate-fixer-commit-unannounced: depends_on; changed T8 run-one-named-tier3-test: depends_on; removed T1 farm-disk-storage
 - 12-26 13:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 13:50 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 13:48 board-write by operator: removed T6 quarry-move-scratch-destination; removed T5 tackler-detached-chain-head; removed T7 sandbox-worktree-from-task
