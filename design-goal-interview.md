@@ -1,6 +1,6 @@
 # Let the interactive Discussion interview the operator for a goal project
 
-`goal-interview` · Task · feature, loom, stencil
+`goal-interview` · Task · feature, loom, stencil · starting · Worktree-Create
 
 Depends on: [`project-goal-and-budget`](design-project-goal-and-budget.md)
 
