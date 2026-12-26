@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "2a63f1f2863dd5b9d86dc5822328eebf",
+    "sessionId": "057341ad-677c-41b0-ba7f-9180f3d537bb",
+    "engine": "claude",
+    "spawnedAt": "2026-12-26T13:36:32Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tackler-detached-chain-head/.lym/shuttle/3dd04655b05919f8e55bb854744770a2",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tackler-detached-chain-head/.lym/shuttle/3dd04655b05919f8e55bb854744770a2/events.jsonl",
+    "eventsOffset": 2236,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tackler-detached-chain-head/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tackler-detached-chain-head/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-26T13:37:50Z",
+    "verdict": "passed"
+  }
+]

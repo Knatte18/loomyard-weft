@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-26T13:34:06Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tackler-detached-chain-head/_lym/landing/summary.md",
+      "at": "2026-12-26T13:38:26Z",
+      "started_at": "2026-12-26T13:34:09Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-26T13:36:17.03489859Z",
+          "end": "2026-12-26T13:36:17.043433053Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-26T13:36:17.086403558Z",
+          "end": "2026-12-26T13:38:21.816330978Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-26T13:38:21.865542847Z",
+          "end": "2026-12-26T13:38:24.94330455Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-26T13:38:24.982818579Z",
+          "end": "2026-12-26T13:38:25.130412229Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-26T13:38:25.178096712Z",
+          "end": "2026-12-26T13:38:25.178277089Z"
+        }
+      ]
     }
   ],
   "product": {
