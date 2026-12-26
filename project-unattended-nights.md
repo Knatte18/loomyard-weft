@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto whenever the operator is away, day or night
 
-Rendered 2026-12-26 12:09 UTC; every age below is as of then.
+Rendered 2026-12-26 12:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`unattended-nights`](design-unattended-nights.md) · Age 9d · Lane `fast` · Owner `neve`
@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | Darn-Write | neve | `A [1]` | 18h<br>1m | farm, gate |
-| T7 | **Run the landing gate on this machine when the farm is gone**<br>• A farm that is down holds up every landing; wait a little, then gate here | [`landing-gate-fallback`](design-landing-gate-fallback.md) | darn · solid | Drift-Baseline | neve |  | 1m<br>1m | gate, farm |
+| T7 | **Run the landing gate on this machine when the farm is gone**<br>• A farm that is down holds up every landing; wait a little, then gate here | [`landing-gate-fallback`](design-landing-gate-fallback.md) | darn · solid | Drift-Await | neve |  | 2m<br>1m | gate, farm |
 
 ## Layer A (1)
 
