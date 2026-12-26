@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:22:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:28:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bisect-test-fixer-fake
+
+- 12-26 12:28 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F1: the worded reason in the Loosened-Check trailer of 717dad672 stands in place of a measured cause. The decision record's added entry asks for the removal and accepts its cost, and the count the old assertion read was a field of the deleted fake. F2 is fixed in 5e017f266. No BLOCKING finding is open and the live gate is not red, so no fixer work is left.
+- 12-26 12:14 settle by ly:RELAY: relayed the answerer's answer to question #11791 to ly:bisect-test-fixer-fake:darn, because the answerer answered within the run's records
+- 12-26 12:14 settle by ly:RELAY: recorded the answerer's decision "No bug fixed: the change is test-only and removes a fake of the seat engine" on question #11791 from ly:bisect-test-fixer-fake:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: decision-record.md, ## Goal, line 4 ("The type stands in for `internal/seatengine` ... The comment is corrected; the fake stands.") and line 8 ("or end the phase before the fixer starts and drop the fake. The phase must still hold that a culprit leader lands nothing, that its merge record names the chain base and that its failure record names the first chain commit.").
+- 12-26 12:14 settle by ly:RELAY: batched the held-turn notice #11793 of ly:bisect-test-fixer-fake:darn, because an answerer works on its question #11791
+- 12-26 12:14 settle by ly:RELAY: started an answerer for question #11791 from ly:bisect-test-fixer-fake:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-26 12:11 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: released, status draft → none, because Release of the darn task made from bug note bisect-test-fixer-fake; no hold, not a feature
+- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: depends_on, because Waits named on bisect-test-fixer-fake by its triage listing
+- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Lone bug note bisect-test-fixer-fake; entry-types makes a bug a darn task, profile light for a test-only change
 
 ## septim-six-gates
 
@@ -42,17 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
 - 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
 - 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## bisect-test-fixer-fake
-
-- 12-26 12:14 settle by ly:RELAY: relayed the answerer's answer to question #11791 to ly:bisect-test-fixer-fake:darn, because the answerer answered within the run's records
-- 12-26 12:14 settle by ly:RELAY: recorded the answerer's decision "No bug fixed: the change is test-only and removes a fake of the seat engine" on question #11791 from ly:bisect-test-fixer-fake:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: decision-record.md, ## Goal, line 4 ("The type stands in for `internal/seatengine` ... The comment is corrected; the fake stands.") and line 8 ("or end the phase before the fixer starts and drop the fake. The phase must still hold that a culprit leader lands nothing, that its merge record names the chain base and that its failure record names the first chain commit.").
-- 12-26 12:14 settle by ly:RELAY: batched the held-turn notice #11793 of ly:bisect-test-fixer-fake:darn, because an answerer works on its question #11791
-- 12-26 12:14 settle by ly:RELAY: started an answerer for question #11791 from ly:bisect-test-fixer-fake:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-26 12:11 run-start by ly:DOBBY: started the run's first pass
-- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: released, status draft → none, because Release of the darn task made from bug note bisect-test-fixer-fake; no hold, not a feature
-- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: depends_on, because Waits named on bisect-test-fixer-fake by its triage listing
-- 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Lone bug note bisect-test-fixer-fake; entry-types makes a bug a darn task, profile light for a test-only change
 
 ## T2 wake-notice-flood
 
