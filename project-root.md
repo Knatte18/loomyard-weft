@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 09:30 UTC; every age below is as of then.
+Rendered 2026-12-26 09:32 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -9,12 +9,6 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
-
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Delete the raw data of finished studies from docs/research, and commit only reports**<br>• 43 of about 54 MB in docs/research are raw tables of studies already acted on; delete them, and have a study commit its report alone | [`research-raw-data-cleanup`](design-research-raw-data-cleanup.md) | darn · solid | landing · Finalize | neve | `A [1]` | 24m<br>23m | docs, darn |
 
 ## Operator steps (1)
 
