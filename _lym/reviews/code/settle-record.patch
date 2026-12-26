@@ -1,0 +1,876 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 157cc80ed..31dd15fca 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -38,7 +38,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/landingshed/finalize.go":        1323,
+ 	"internal/loomcli/checklist.go":           1030,
+ 	"internal/loomcli/decision.go":            1886,
+-	"internal/loomcli/landingdeps.go":         1022,
++	"internal/loomcli/landingdeps.go":         1017,
+ 	"internal/loomcli/wiring.go":              1389,
+ 	"internal/orchcli/start.go":               1005,
+ 	"internal/orchengine/watcher.go":          1116,
+diff --git a/docs/overview.md b/docs/overview.md
+index f5c65d119..ce9864789 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -3171,10 +3171,9 @@ for an hour after the answer, each held-turn notice of the agent goes to the bat
+ A notice past the hour goes to the orch, ends the wait and drops the one batched.
+ A post or question of the agent's own ends the wait;
+ a wait that outlasts the hour sends the orch the newest notice it batched.
+-While an answerer works on a run agent's question, each held-turn notice of the agent is batched the same way,
+-the newest one kept.
+-It goes to the orch, ahead of the question, only when the answerer hands the question on.
+-A relayed answer drops it, as does an answerer ended with no hand-on or a post or question of the agent's own.
++While an answerer works on a run agent's question,
++or the question is still being handed on, each held-turn notice of the agent goes to the batched report too.
++It never goes to the orch, also when the answerer hands the question on, since the question tells what the agent waits for.
+ 
+ Each dobby also builds the autonomy module (`internal/autonomyengine`), which runs only while its worktree reads `on`,
+ read at each call.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 15167b126..ca8c4d5be 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -256,7 +256,6 @@
+ //   - A passing reading whose parent another machine owns asks for no landing.
+ //     It posts one notice naming the owner and `lym adopt <subject>`, and the episode stays open,
+ //     so the landing is asked once a reading passes with no owner, as after that adopt.
+-//   - The step lands nothing by itself.
+ //   - While Deps.BeamReady reads true, the start step starts no task of the worktree,
+ //     and each open member of the beam gets one notice naming `lym batten cancel <member> --remove`.
+ //     A nil BeamReady holds nothing.
+@@ -814,7 +813,8 @@
+ //     and the catch-up of its own and of every live beam dobby while it waits on origin.
+ //     Only an anchor change stops the read.
+ //   - The owed period starts at the earliest thing owed and lasts while anything is.
+-//     Once it has lasted PushSummaryDeps.Threshold, one notice lists each owed branch with the time it became owed,
++//     A wake restarts the threshold so pushers catch up, unless a push is refused or two thresholds were spent awake.
++//     Once the period has lasted PushSummaryDeps.Threshold, one notice lists each owed branch with the time it became owed,
+ //     its minutes and why its pusher does not push it: a refused one with its way forward,
+ //     a gone worktree, the reason the push ledger records, the last failure of a push or its pusher or no attempt yet,
+ //     the board's naming the board sync as its way forward.
+diff --git a/internal/dobbyengine/pushsummary.go b/internal/dobbyengine/pushsummary.go
+index 374980b65..99f88ffd7 100644
+--- a/internal/dobbyengine/pushsummary.go
++++ b/internal/dobbyengine/pushsummary.go
+@@ -15,6 +15,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ )
+ 
+@@ -32,6 +33,7 @@ type PushSummaryDeps struct {
+ 	// A nil BeamCatchUpWaits lists none.
+ 	BeamCatchUpWaits func() (map[string]CatchUpWait, error)
+ 	// Threshold reads how long something stays owed before the summary reports it.
++	// A wake of the machine starts that time again, unless a refused push stands or twice that time has passed awake.
+ 	Threshold func() (time.Duration, error)
+ 	// BoardSync is the step that pushes the board, shown as the way forward of the board's line while no pusher has tried it.
+ 	// An empty BoardSync names no step there.
+@@ -39,6 +41,8 @@ type PushSummaryDeps struct {
+ }
+ 
+ // pushSummary posts one summary once a push or a network wait has stayed owed for the threshold.
++// The threshold starts again when the machine wakes from a sleep, unless a refused push stands.
++// Sleeps hold the summary back only while the period has lasted less than two thresholds of awake time.
+ // A catch-up waiting on origin, the dobby's own or a beam dobby's, counts as a network wait.
+ // It posts one all-clear once nothing is owed after such a summary.
+ // A failed read or post is logged once per episode and tried again on the next tick.
+@@ -81,18 +85,20 @@ func (d *daemon) summarisePushes(ctx context.Context, now time.Time) error {
+ 	}
+ 	var owed, held []string
+ 	everyOwedRetried := true
++	refusedStands := false
+ 	for _, key := range slices.Sorted(maps.Keys(entries)) {
+ 		entry := entries[key]
+ 		switch {
+ 		case entry.Owed():
+ 			first := entry.OwedSince()
+ 			earliest(first)
+-			line, retried, err := d.owedLine(key, entry, first, now)
++			line, retried, refused, err := d.owedLine(key, entry, first, now)
+ 			if err != nil {
+ 				return err
+ 			}
+ 			owed = append(owed, line)
+ 			everyOwedRetried = everyOwedRetried && retried
++			refusedStands = refusedStands || refused
+ 		case entry.HeldRecords != "" || len(entry.Dropped) > 0 || len(entry.HandOvers) > 0:
+ 			held = append(held, targetName(key, entry))
+ 		}
+@@ -149,7 +155,9 @@ func (d *daemon) summarisePushes(ctx context.Context, now time.Time) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	if now.Sub(period.Since) < threshold {
++	wakeHolds := !refusedStands && pauserecord.WokeWithin(threshold, now, record.Sleeps) &&
++		pauserecord.AwakeSince(period.Since, now, record.Sleeps) < 2*threshold
++	if now.Sub(period.Since) < threshold || wakeHolds {
+ 		return nil
+ 	}
+ 	var parts []string
+@@ -189,37 +197,38 @@ const owedSinceLayout = "2006-01-02 15:04 MST"
+ // Failing those, it is the last failure of a push or of its pusher, or that no pusher tried it yet.
+ // The board's no-pusher line names the board sync as its way forward when the seams carry one.
+ // retried reports whether its pusher retries it by itself, which is so only when it is none of these but a failure.
+-func (d *daemon) owedLine(key pushledger.Key, entry pushledger.Entry, first, now time.Time) (line string, retried bool, err error) {
++// refused reports whether the line names a refused push.
++func (d *daemon) owedLine(key pushledger.Key, entry pushledger.Entry, first, now time.Time) (line string, retried, refused bool, err error) {
+ 	line = fmt.Sprintf("%s, owed since %s (%dm)", targetName(key, entry), first.In(now.Location()).Format(owedSinceLayout), minutesSince(first, now))
+ 	if len(entry.Landings) > 0 && entry.Worktree != "" {
+ 		_, err := os.Stat(entry.Worktree)
+ 		switch {
+ 		case errors.Is(err, fs.ErrNotExist):
+-			return line + ", its worktree " + entry.Worktree + " is gone", false, nil
++			return line + ", its worktree " + entry.Worktree + " is gone", false, false, nil
+ 		case err != nil:
+-			return "", false, err
++			return "", false, false, err
+ 		}
+ 	}
+ 	if d.deps.PushSummary.Refused != nil {
+-		wayForward, refused, err := d.deps.PushSummary.Refused(key, entry)
++		wayForward, stands, err := d.deps.PushSummary.Refused(key, entry)
+ 		if err != nil {
+-			return "", false, err
++			return "", false, false, err
+ 		}
+-		if refused {
+-			return line + ", refused (way forward: " + wayForward + ")", false, nil
++		if stands {
++			return line + ", refused (way forward: " + wayForward + ")", false, true, nil
+ 		}
+ 	}
+ 	switch {
+ 	case entry.Declined != "":
+-		return line + ", not pushed: " + entry.Declined, false, nil
++		return line + ", not pushed: " + entry.Declined, false, false, nil
+ 	case entry.LastFailure != "":
+-		return line + ", retried after its last failure: " + entry.LastFailure, true, nil
++		return line + ", retried after its last failure: " + entry.LastFailure, true, false, nil
+ 	case entry.LastAttempt.IsZero() && key == pushledger.BoardKey && d.deps.PushSummary.BoardSync != "":
+-		return line + ", no pusher has tried it yet (way forward: " + d.deps.PushSummary.BoardSync + ")", false, nil
++		return line + ", no pusher has tried it yet (way forward: " + d.deps.PushSummary.BoardSync + ")", false, false, nil
+ 	case entry.LastAttempt.IsZero():
+-		return line + ", no pusher has tried it yet", false, nil
++		return line + ", no pusher has tried it yet", false, false, nil
+ 	default:
+-		return line, true, nil
++		return line, true, false, nil
+ 	}
+ }
+ 
+diff --git a/internal/dobbyengine/pushsummary_test.go b/internal/dobbyengine/pushsummary_test.go
+index e9227dcd9..119afdafb 100644
+--- a/internal/dobbyengine/pushsummary_test.go
++++ b/internal/dobbyengine/pushsummary_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -46,14 +47,23 @@ func TestPushSummary(t *testing.T) {
+ 	})
+ 
+ 	// The run is one the dobby lists nowhere else, as a beam member's is.
+-	t.Run("AWaitingRunAloneIsSummarised", func(t *testing.T) {
++	t.Run("AWaitingRunAloneIsSummarisedAWholeThresholdAfterAWake", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newSummaryHarness(t)
+ 		h.waits = []RunView{{Slug: "member", WaitProducer: "Finalize", WaitSince: h.start}}
+ 
+-		h.tickAt(0, 0)
+-		h.tickAt(10, 1)
+-		h.wantNotice(0, "member at Finalize for 10m")
++		h.tickAt(8, 0)
++		err := UpdateState(h.d.geom.StatePath, func(s *State) error {
++			s.Sleeps = []pauserecord.Interval{{Start: h.start.Add(8 * time.Minute), End: h.start.Add(60 * time.Minute)}}
++			return nil
++		})
++		if err != nil {
++			t.Fatalf("UpdateState() = %v; want nil", err)
++		}
++		h.tickAt(60, 0)
++		h.tickAt(69, 0)
++		h.tickAt(70, 1)
++		h.wantNotice(0, "member at Finalize for 70m")
+ 	})
+ 
+ 	t.Run("ACatchUpWaitingOnOriginIsSummarisedPastTheThreshold", func(t *testing.T) {
+@@ -183,6 +193,14 @@ func TestPushSummary(t *testing.T) {
+ 		h := newSummaryHarness(t)
+ 		h.write(pushledger.LandingKey, pushledger.Entry{FirstOwed: h.start}, true)
+ 		h.refused[pushledger.LandingKey] = "run `git push` in /hub/prime"
++		// A refused push waits for no wake, so this recent one holds nothing back.
++		err := UpdateState(h.d.geom.StatePath, func(s *State) error {
++			s.Sleeps = []pauserecord.Interval{{Start: h.start.Add(time.Minute), End: h.start.Add(5 * time.Minute)}}
++			return nil
++		})
++		if err != nil {
++			t.Fatalf("UpdateState() = %v; want nil", err)
++		}
+ 
+ 		h.tickAt(10, 1)
+ 		h.wantNotice(0, "the prime's code branch, owed since 2026-11-01 12:00 UTC (10m), refused (way forward: run `git push` in /hub/prime)")
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 89d86a8f5..7b701f0ea 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -27,7 +27,7 @@ type State struct {
+ 	// The kernel journal of that cgroup tells whether the OOM killer ended that dobby.
+ 	// It is empty when that dobby moved into no scope of its own and read none.
+ 	Cgroup string `json:"cgroup,omitempty"`
+-	// Sleeps are the sleep intervals dobby saw, for the idle clocks of the runs it drives.
++	// Sleeps are the sleep intervals dobby saw, those that ended within the retention.
+ 	Sleeps []pauserecord.Interval `json:"sleeps,omitempty"`
+ 	// Runs is the per-run record, keyed by slug.
+ 	Runs map[string]RunState `json:"runs,omitempty"`
+diff --git a/internal/fabricengine/config.go b/internal/fabricengine/config.go
+index df81922b5..43d795f9f 100644
+--- a/internal/fabricengine/config.go
++++ b/internal/fabricengine/config.go
+@@ -26,6 +26,8 @@ const PushIntervalKey = "push_interval_s"
+ const PushCeilingKey = "push_ceiling_s"
+ 
+ // PushNoticeAfterKey is fabric.yaml's key holding the minutes a push stays owed before a notice reports it.
++// A wake of the machine starts the time again, unless a refused push stands or twice that time has passed awake.
++// A notice of a landing gate that judged no code waits as long after a wake.
+ const PushNoticeAfterKey = "push_notice_after_min"
+ 
+ // PushMaxAgeKey is fabric.yaml's key holding the minutes owed work waits for a milestone before it is pushed anyway.
+@@ -81,6 +83,8 @@ type PushTiming struct {
+ 	// It is also the longest a driven run waits before it re-steps a network failure.
+ 	Ceiling time.Duration
+ 	// NoticeAfter is how long a push stays owed before a notice reports it.
++	// A wake of the machine starts the time again, unless a refused push stands or twice that time has passed awake.
++	// A notice of a landing gate that judged no code waits as long after a wake.
+ 	NoticeAfter time.Duration
+ 	// MaxAge is how long owed work waits for a milestone of its hub before it is pushed anyway.
+ 	MaxAge time.Duration
+diff --git a/internal/fabricengine/template.yaml b/internal/fabricengine/template.yaml
+index 80fa67f1a..91ccacf4b 100644
+--- a/internal/fabricengine/template.yaml
++++ b/internal/fabricengine/template.yaml
+@@ -5,7 +5,7 @@ secret_paths: ""  # OPTIONAL secret-file patterns, whitespace-separated, that fa
+ push_interval_s: 60  # the least seconds between two pushes of one branch lym owns; a value below 1 is floored to 1; a machine key
+ push_ceiling_s: 300  # the most seconds the interval of a refused or otherwise owed push grows to, and the longest a driven run waits before it re-steps a network failure; a value below fabric.push_interval_s is raised to it; a machine key
+ push_max_age_min: 10  # minutes a run's owed records and code wait for a milestone (a row's end, a landing, a stop, a takeover or a board change) before they are pushed anyway; a value below 1 is floored to one second; a machine key
+-push_notice_after_min: 30  # minutes a push stays owed before one summary notice reports it; a value below 1 is floored to one second; a machine key
++push_notice_after_min: 30  # minutes a push stays owed before one summary notice reports it, counted again from each wake of the machine, but not while a refused push stands nor past twice the value of awake time; the notice of a landing gate that judged no code waits as long after a wake; a value below 1 is floored to one second; a machine key
+ archive_tag_retention_days: 30  # days a local archive/ tag is kept, dated by the commit it names, before the daily store compaction deletes it; a tag origin does not hold at the same commit is kept, unless fabric.origin_archive_tag_retention_days expired it on origin; a value below 1 is floored to 1 and one above 36500 lowered to it; a machine key
+ origin_archive_tag_retention_days: 0  # days the records store's archive/ tags are kept on origin; past it the prime dobby's daily job deletes them there for good, and each machine's records store drops its copies at its next daily compaction; this deletes run records on origin irreversibly, and lym report and the gate report's fixer tally no longer read a run whose tag origin expired once the reading machine holds no local copy of it; a tag's age is the committer date of its run's last record commit, not when it was archived, so a run idle past the value loses its records at the first attempt after its pair's teardown deletes its origin branch; a value below 1 is off and one above 36500 lowered to it; hub-wide, so no machine overrides it
+ bolt_squash: false  # rewrites the board branch's history: folds its commits older than seven days into one baseline and then one commit per day, at the prime dobby's first tick of each UTC day; turn it on from the prime worktree only once every machine of the hub runs a lym that realigns onto a squashed board branch; hub-wide, so no machine overrides it
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index c4a2f25c7..5c14d1fac 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -356,12 +356,17 @@ type Deps struct {
+ 
+ 	// Notify queues one single-line notice for the hub's orchestrator.
+ 	// It runs at Done, when the config changes or the local PATTERN write produced a line.
+-	// It runs too when a gate under the parent lock first fails with no failed run and is about to run again.
++	// It runs too, once, when a gate under the parent lock failed with no failed run and is about to run again.
+ 	// A failure is only logged, since no landing depends on the notice.
+ 	// landingshed names no orchestrator path, so the delivery wiring lives in the closure.
+ 	//
+ 	// Nil means "no one to notify".
+ 	Notify func(line string) error
++	// WokeRecently reports whether the machine woke from a sleep so recently that its network may still be coming back.
++	// While it does, no notice of a gate that failed with no failed run goes out.
++	//
++	// Nil means "it did not".
++	WokeRecently func() bool
+ 
+ 	// GateKey is the key of the hub's gate.yaml the row runs after a merge-in:
+ 	// `finalize` for Finalize.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 559ffe446..1014f6214 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -92,7 +92,8 @@
+ // A gate under the lock that judged no code, such as on a farm that takes no run of the hub,
+ // keeps the lock and gates the same tree again until a call judges code.
+ // It runs no fixer and spends no attempt, and no run lands ahead of the holder.
+-// The orchestrator gets one notice when the outage begins, since nothing halts.
++// The orchestrator gets one notice after the first pause of the outage, since nothing halts.
++// After a wake of the machine that notice waits out a grace, since the farm may only be reconnecting.
+ // A record of the lock that no longer names the run after such a wait halts the row.
+ // A run whose process ended frees the lock, so the runs behind it can then land first.
+ //
+diff --git a/internal/landingshed/finalize_batch_test.go b/internal/landingshed/finalize_batch_test.go
+index 35a462d70..7f125a51e 100644
+--- a/internal/landingshed/finalize_batch_test.go
++++ b/internal/landingshed/finalize_batch_test.go
+@@ -199,6 +199,9 @@ func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 		wantHalt   HaltKind
+ 		wantWaits  []time.Duration
+ 		wantHeld   bool
++		// wokeReads is how many reads, from the first on, find that the machine woke recently.
++		wokeReads   int
++		wantNotices int
+ 	}{
+ 		{
+ 			// The chain's gate and its rerun fail, the probe passes,
+@@ -222,14 +225,28 @@ func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 		},
+ 		{
+ 			// A gate the farm refused blames no run: the same chain is gated again under the mark until a call judges code.
+-			name:       "ChainIsGatedAgainUntilACallJudgesCode",
+-			results:    []verifytree.Result{failing, failing, failing, failing, failing, crashed},
+-			logs:       []string{refused, refused, refused, refused, refused, ""},
+-			wantCalls:  []string{whole, whole, whole, whole, whole, whole},
+-			wantMarked: []bool{false, true, true, true, true, true},
++			// The outage outlasts the grace after a wake, so its one notice goes out late.
++			name:        "ChainIsGatedAgainUntilACallJudgesCode",
++			results:     []verifytree.Result{failing, failing, failing, failing, failing, crashed},
++			logs:        []string{refused, refused, refused, refused, refused, ""},
++			wantCalls:   []string{whole, whole, whole, whole, whole, whole},
++			wantMarked:  []bool{false, true, true, true, true, true},
++			wantHalt:    HaltRunnerCrash,
++			wantWaits:   []time.Duration{2 * time.Minute, 4 * time.Minute, 8 * time.Minute, 15 * time.Minute, 15 * time.Minute},
++			wantHeld:    true,
++			wokeReads:   2,
++			wantNotices: 1,
++		},
++		{
++			name:       "OutageThatEndsWithinTheGraceAfterAWakeSendsNoNotice",
++			results:    []verifytree.Result{failing, failing, crashed},
++			logs:       []string{refused, refused, ""},
++			wantCalls:  []string{whole, whole, whole},
++			wantMarked: []bool{false, true, true},
+ 			wantHalt:   HaltRunnerCrash,
+-			wantWaits:  []time.Duration{2 * time.Minute, 4 * time.Minute, 8 * time.Minute, 15 * time.Minute, 15 * time.Minute},
++			wantWaits:  []time.Duration{2 * time.Minute, 4 * time.Minute},
+ 			wantHeld:   true,
++			wokeReads:  2,
+ 		},
+ 		{
+ 			name:       "PrefixRunsTheWholeGateWhenTheProbeFailsOnAnotherTest",
+@@ -253,7 +270,7 @@ func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 			var calls []string
+ 			var marked []bool
+ 			var waits []time.Duration
+-			notices := 0
++			notices, wakeReads := 0, 0
+ 			// Each verify rewrites a tracked file, as a package restore does with its lock file.
+ 			rewritten := false
+ 			verify := func(_ context.Context, _ verifytree.Paths, _ verifytree.Site, command string) (verifytree.Result, error) {
+@@ -285,6 +302,7 @@ func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 					ParentBranch: "main",
+ 					Queue:        queue,
+ 					Notify:       func(string) error { notices++; return nil },
++					WokeRecently: func() bool { wakeReads++; return wakeReads <= tt.wokeReads },
+ 					Gather: GatherDeps{Sleep: func(_ context.Context, wait time.Duration) error {
+ 						waits = append(waits, wait)
+ 						return nil
+@@ -320,8 +338,8 @@ func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 			if !slices.Equal(waits, tt.wantWaits) {
+ 				t.Errorf("leadBatch() waited %v; want %v", waits, tt.wantWaits)
+ 			}
+-			if want := min(len(tt.wantWaits), 1); notices != want {
+-				t.Errorf("leadBatch() sent %d notices; want %d", notices, want)
++			if notices != tt.wantNotices {
++				t.Errorf("leadBatch() sent %d notices; want %d", notices, tt.wantNotices)
+ 			}
+ 			for _, slug := range []string{"me", "other"} {
+ 				entry, _, err := queue.Read(slug)
+diff --git a/internal/landingshed/finalize_outage.go b/internal/landingshed/finalize_outage.go
+index c7d4894e3..8d43b6740 100644
+--- a/internal/landingshed/finalize_outage.go
++++ b/internal/landingshed/finalize_outage.go
+@@ -25,12 +25,13 @@ const (
+ // It returns the call's result and the reason the gate failed, empty for a pass.
+ // It returns how the landing ends too, nil when it goes on.
+ // A call that failed with no failed run blames no run.
+-// The run then keeps the parent lock and its place in the landing queue, and the orchestrator is told once.
++// The run then keeps the parent lock and its place in the landing queue.
++// The orchestrator is told once, after the first pause that ends with no recent wake of the machine.
+ // Each later call is marked in the queue as the gate of the runs watch names, and watched for a run that joins them.
+ // A nil watch marks and watches none.
+ // A joining run that stops a call ends the calls with a nil ending.
+ func (fz *Finalize) gateUntilJudged(ctx context.Context, watch []string, gate func() (verifytree.Result, string, *ending)) *ending {
+-	told := false
++	placed, told := false, false
+ 	for pause := outagePauseBase; ; pause = min(2*pause, outagePauseCeiling) {
+ 		result, reason, end := gate()
+ 		if end != nil || fz.join.joined || reason == "" || !failedWithNoFailingRun(result) {
+@@ -38,10 +39,9 @@ func (fz *Finalize) gateUntilJudged(ctx context.Context, watch []string, gate fu
+ 		}
+ 		logger.Warn("landingshed: the landing gate failed with no failed run, so the run keeps the parent lock and gates again",
+ 			"producer", finalizeName, "branch", fz.deps.ParentBranch, "pause", pause, "log", result.Log)
+-		if !told {
++		if !placed {
+ 			fz.holdPlace()
+-			fz.tellOutage(result)
+-			told = true
++			placed = true
+ 		}
+ 		if end := fz.pauseBeforeGate(ctx, pause); end != nil {
+ 			return end
+@@ -50,6 +50,11 @@ func (fz *Finalize) gateUntilJudged(ctx context.Context, watch []string, gate fu
+ 		if end := fz.recheckLock(ctx); end != nil {
+ 			return end
+ 		}
++		// A sleep that broke the gate call is on record only a while after the wake, so it is read after the pause.
++		if !told && (fz.deps.WokeRecently == nil || !fz.deps.WokeRecently()) {
++			fz.tellOutage(result)
++			told = true
++		}
+ 		fz.join.watch = watch
+ 	}
+ }
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 826b0b4b4..d90627b8c 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -34,7 +34,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+-	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+@@ -303,12 +302,8 @@ func landingDeps(
+ 		ConfigChanges: func() (fabriclayout.ConfigChanges, error) {
+ 			return fabricengine.ReadConfigChanges(l, taskBranch, parentBranch, perWorktreeConfigRels())
+ 		},
+-		// Notify posts one orch notice as creel mail for the nearest live orch up the pair's beam chain, resolved at call time.
+-		// A destination with no orch strand recorded is not an error: the notice is logged instead.
+-		Notify: func(line string) error {
+-			_, err := orchcli.NotifyParent(l, loomProgram, line)
+-			return err
+-		},
++		Notify:               orchNotice(l),
++		WokeRecently:         wokeRecently(l),
+ 		VerifyCommand:        verify.command,
+ 		BaseCommand:          verify.baseCommand,
+ 		GateTiers:            verify.gateTiers,
+diff --git a/internal/loomcli/landingnotice.go b/internal/loomcli/landingnotice.go
+new file mode 100644
+index 000000000..02d5d53bd
+--- /dev/null
++++ b/internal/loomcli/landingnotice.go
+@@ -0,0 +1,49 @@
++// landingnotice.go builds the landing's notice seams:
++// the post to the orch, and the grace after a wake of the machine that holds an outage's notice back.
++
++package loomcli
++
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++)
++
++// orchNotice returns the seam that posts one notice as creel mail for the nearest live orch up the beam chain of l.
++// The orch is resolved at call time.
++// A destination with no orch strand recorded is not an error: the notice is logged instead.
++func orchNotice(l *lymcwd.Location) func(line string) error {
++	return func(line string) error {
++		_, err := orchcli.NotifyParent(l, loomProgram, line)
++		return err
++	}
++}
++
++// wokeRecently returns the seam that reports whether the machine woke within the hub's push notice threshold.
++// It reads the sleeps recorded for the prime of the hub of l at call time.
++// Sleeps that cannot be read are logged and count as none, and a threshold that cannot be read counts as no grace.
++func wokeRecently(l *lymcwd.Location) func() bool {
++	return func() bool {
++		prime, err := primeOfHub(l)
++		if err != nil {
++			logger.Warn("loomcli: the hub's prime is unreadable, so no wake of the machine is known", "cause", err)
++			return false
++		}
++		geometry, err := hubgeom.DobbyGeometry(prime, prime.WorktreeName)
++		if err != nil {
++			logger.Warn("loomcli: the dobby's records are not located, so no wake of the machine is known", "cause", err)
++			return false
++		}
++		record, _, err := dobbyengine.ReadState(geometry.StatePath)
++		if err != nil {
++			logger.Warn("loomcli: the dobby's state record is unreadable, so no wake of the machine is known", "cause", err)
++			return false
++		}
++		return pauserecord.WokeWithin(pushTimingOf(prime).NoticeAfter, time.Now(), record.Sleeps)
++	}
++}
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index f76a6628b..a3f0cc06d 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -374,12 +374,12 @@ func pusherDeps(prime *lymcwd.Location, t runpusher.Target, check prePushCheck,
+ func pushTimingOf(l *lymcwd.Location) fabricengine.PushTiming {
+ 	config, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(l))
+ 	if err != nil {
+-		logger.Warn("loom pusher: fabric config not loaded, pushing on the default timing", "worktree", l.WorktreePath(), "error", err)
++		logger.Warn("loomcli: the fabric config is not loaded, so its push timing counts as unset", "worktree", l.WorktreePath(), "error", err)
+ 		return fabricengine.PushTiming{}
+ 	}
+ 	timing, warnings := config.PushTiming()
+ 	for _, warning := range warnings {
+-		logger.Warn("loom pusher: " + warning)
++		logger.Warn("loomcli: " + warning)
+ 	}
+ 	return timing
+ }
+diff --git a/internal/loomcli/readsfamily_landing_test.go b/internal/loomcli/readsfamily_landing_test.go
+index b32c04f0b..5ffabb8e1 100644
+--- a/internal/loomcli/readsfamily_landing_test.go
++++ b/internal/loomcli/readsfamily_landing_test.go
+@@ -10,16 +10,20 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -35,6 +39,7 @@ func seamDeps(location *lymcwd.Location, recipe, branch, parentBranch string) la
+ // readsLandingSeamsStep asserts the seams the template pair's landing deps read over h.
+ // The config changes report a per-worktree module's changed config file, never a hub-wide module's.
+ // A notice posts nothing without a recorded orch strand, and fails with the notice line once one is recorded.
++// A wake counts as recent only within the shipped notice threshold.
+ // The task-commits check reads the task head against its parent
+ // once the task branch holds a commit the parent lacks.
+ // The landed commit is written where the dobby reads,
+@@ -78,6 +83,27 @@ func readsLandingSeamsStep(t *testing.T, h *hubforge.Hub) {
+ 		}
+ 	})
+ 
++	geometry, err := hubgeom.DobbyGeometry(h.Location, h.Location.WorktreeName)
++	if err != nil {
++		t.Fatalf("hubgeom.DobbyGeometry() error = %v; want nil", err)
++	}
++	for _, wake := range []struct {
++		ago  time.Duration
++		want bool
++	}{{2 * time.Hour, false}, {time.Minute, true}} {
++		err := dobbyengine.UpdateState(geometry.StatePath, func(s *dobbyengine.State) error {
++			end := time.Now().Add(-wake.ago)
++			s.Sleeps = []pauserecord.Interval{{Start: end.Add(-time.Hour), End: end}}
++			return nil
++		})
++		if err != nil {
++			t.Fatalf("dobbyengine.UpdateState() error = %v; want nil", err)
++		}
++		if got := deps.WokeRecently(); got != wake.want {
++			t.Errorf("WokeRecently() %v after a wake = %v; want %v", wake.ago, got, wake.want)
++		}
++	}
++
+ 	t.Run("TaskHasCommitsIsTrueOneCommitBeyondTheParent", func(t *testing.T) {
+ 		gitkit.CommitFile(t, h.PairCodeWorktree(slug), "task.txt", "work\n", "task: add work")
+ 		got, err := deps.PullRequest.TaskHasCommits()
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 72f3fe7b5..3589352fa 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -7,6 +7,7 @@ package loomcli
+ var intentionallyNil = map[string]string{
+ 	"Landing.BaseCommand":                 "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.VerifyHold":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.WokeRecently":                "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.GateTiers":                   "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.GateRunsWhole":               "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.GateNarrowingTrusted":        "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/internal/pauserecord/doc.go b/internal/pauserecord/doc.go
+index 2adc5f0b5..054ffcec5 100644
+--- a/internal/pauserecord/doc.go
++++ b/internal/pauserecord/doc.go
+@@ -24,6 +24,7 @@
+ //
+ // SleepWatch detects machine sleep, and AwakeSince measures time net of sleeps and pauses,
+ // so an idle clock can measure awake, unpaused time.
++// WokeWithin tells whether a sleep ended within a grace, so a notice can wait for the network to come back.
+ //
+ // WaitUncovered waits until no live entry covers a slug; it has no deadline of its own.
+ // A caller whose run holds a parent lock is exempt from slug entries, so only a hub entry holds it.
+diff --git a/internal/pauserecord/sleep.go b/internal/pauserecord/sleep.go
+index 91c60e9a5..eac1c0cee 100644
+--- a/internal/pauserecord/sleep.go
++++ b/internal/pauserecord/sleep.go
+@@ -3,7 +3,10 @@
+ 
+ package pauserecord
+ 
+-import "time"
++import (
++	"slices"
++	"time"
++)
+ 
+ // SleepTolerance is how far the wall clock may run ahead of the awake clock between two readings before the excess counts as a sleep.
+ // A shorter lag is clock drift or a scheduling delay and still counts as idle time.
+@@ -61,6 +64,13 @@ func AwakeSince(at, now time.Time, excluded ...[]Interval) time.Duration {
+ 	return awake
+ }
+ 
++// WokeWithin reports whether a sleep of sleeps ended at or before now and less than grace before it.
++func WokeWithin(grace time.Duration, now time.Time, sleeps []Interval) bool {
++	return slices.ContainsFunc(sleeps, func(sleep Interval) bool {
++		return !sleep.End.After(now) && now.Sub(sleep.End) < grace
++	})
++}
++
+ // MonotonicAwake returns a function that reports Go's monotonic clock elapsed since this call.
+ // That clock stops during suspend on Linux and macOS and keeps running on Windows.
+ func MonotonicAwake() func() time.Duration {
+diff --git a/internal/relayengine/answerer.go b/internal/relayengine/answerer.go
+index c829fafea..9d965ffca 100644
+--- a/internal/relayengine/answerer.go
++++ b/internal/relayengine/answerer.go
+@@ -171,8 +171,6 @@ type answererEntry struct {
+ 	HandOn string `json:"hand_on,omitempty"`
+ 	// Recorded reports that the answerer's decision is recorded, so a retried settle only answers the asker.
+ 	Recorded bool `json:"recorded,omitempty"`
+-	// Held is the newest held-turn notice of the asker batched while the answerer works, nil while none is.
+-	Held *batchedNotice `json:"held,omitempty"`
+ }
+ 
+ // answererVerdict is what an answerer writes to its verdict file.
+@@ -461,7 +459,7 @@ func (m *Relay) answererDeadline(entry answererEntry, now time.Time) time.Time {
+ // The reply opens with the instruction naming the answer as the answerer's reading of the run's records.
+ // Under it comes the answer, quoted as data.
+ // A refused reply hands the question on to the orch with the answer, since a refusal repeats on every retry.
+-// A relayed answer starts the asker's wait and drops the held-turn notice batched while the answerer worked.
++// A relayed answer starts the asker's wait.
+ func (m *Relay) relayAnswer(ctx context.Context, now time.Time, entry answererEntry, answer string) error {
+ 	instruction, err := stencilstore.Read(m.deps.StencilsDir, answererReplyStencilName)
+ 	if err != nil {
+@@ -492,8 +490,6 @@ func (m *Relay) startHandOn(ctx context.Context, entry answererEntry, reason str
+ 
+ // handOnQuestion sends entry's question to the orch with its hand-on reason.
+ // The entry is removed with the forward, so the question goes out once.
+-// A held-turn notice of the asker batched while the answerer worked goes to the orch first, as a run post.
+-// A retried hand-on does not mail a notice again once it is mailed.
+ func (m *Relay) handOnQuestion(ctx context.Context, entry answererEntry) error {
+ 	orch := entry.Orch
+ 	if orch == "" {
+@@ -503,15 +499,6 @@ func (m *Relay) handOnQuestion(ctx context.Context, entry answererEntry) error {
+ 		}
+ 		orch = strand
+ 	}
+-	if entry.Held != nil {
+-		if err := m.mailBatched(ctx, entry.Run, *entry.Held); err != nil {
+-			return err
+-		}
+-		entry.Held = nil
+-		if err := m.putAnswerer(entry); err != nil {
+-			return err
+-		}
+-	}
+ 	item := Item{
+ 		Kind:      KindQuestion,
+ 		Slug:      entry.Run,
+diff --git a/internal/relayengine/answerer_test.go b/internal/relayengine/answerer_test.go
+index 9d52d0fed..70ac67f88 100644
+--- a/internal/relayengine/answerer_test.go
++++ b/internal/relayengine/answerer_test.go
+@@ -93,10 +93,7 @@ func TestRelay_AnswersAQuestionAtEveryLevel(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	const (
+-		questionPrefix = "[relay] question p: "
+-		runPostPrefix  = "[relay] run-post p: "
+-	)
++	const questionPrefix = "[relay] question p: "
+ 	w := newRelayWorld(t, stopclass.LevelOff)
+ 	shuttle := &shuttleFake{}
+ 	w.withAnswerer(shuttle)
+@@ -149,7 +146,7 @@ func TestRelay_AnswersAQuestionAtEveryLevel(t *testing.T) {
+ 
+ 	// An escalate hands the question on to the orch, its reason quoted under the question.
+ 	// A reason given as a list reads as one reason, its items joined.
+-	// The held-turn notice batched while the answerer worked goes to the orch with it.
++	// It is the orch's only mail: the held-turn notice batched while the answerer worked says nothing more.
+ 	w.post("which schema?", true)
+ 	w.tick(module)
+ 	w.postHeldNotice("waiting for the schema")
+@@ -160,8 +157,8 @@ func TestRelay_AnswersAQuestionAtEveryLevel(t *testing.T) {
+ 	writeVerdict(t, shuttle, "verdict: escalate\nreason:\n  - the record leaves the schema open\n  - the plan: names none\n")
+ 	w.tick(module)
+ 	handedOn := w.readAll(orchStrand)
+-	if held := forwardFileOf(t, lineOpening(t, handedOn, runPostPrefix), runPostPrefix); !strings.Contains(held, "waiting for the schema") {
+-		t.Errorf("the handed-on held-turn notice's forward lacks the agent's last message:\n%s", held)
++	if len(handedOn) != 1 {
++		t.Errorf("the orch holds %+v once the question was handed on; want the question alone", handedOn)
+ 	}
+ 	escalated := forwardFileOf(t, lineOpening(t, handedOn, questionPrefix), questionPrefix)
+ 	if header, _, _ := strings.Cut(escalated, "\n"); header != "kind: question; verdict: orch" {
+diff --git a/internal/relayengine/doc.go b/internal/relayengine/doc.go
+index 48392270d..acc5e0c3b 100644
+--- a/internal/relayengine/doc.go
++++ b/internal/relayengine/doc.go
+@@ -73,15 +73,14 @@
+ // While it lasts, a held-turn notice of that agent, a run post a program signed, is batched in place of mailing it.
+ // The batch is a hub event for the batched report.
+ // A held-turn notice mailed instead, past the hour, ends the wait and drops the notice batched.
+-// A post or question of the agent's own ends the wait and drops every notice of the agent batched.
++// A post or question of the agent's own ends the wait and drops the notice batched.
+ // A wait that lasts an hour after the answer ends on the next tick, and its newest batched notice goes to the orch.
+ // The relay does not read the answer's words.
+ // An answer followed by silence counts as a wait, and the bound catches a stall.
+ //
+-// While an answerer works on a run agent's question, a held-turn notice of that agent is batched the same way.
+-// The answerer's entry in the relay record keeps the newest one.
+-// It goes to the orch, ahead of the question, only when the answerer hands the question on.
+-// An answer relayed to the agent drops it, as does an answerer ended with no hand-on.
++// While an answerer works on a run agent's question,
++// or the question is still being handed on, a held-turn notice of that agent goes to the batched report too.
++// It never goes to the orch, also when the question does: the question tells what the agent waits for.
+ //
+ // A run post, question or run notice of a halt stamped `settle: operator` holds its run for the operator.
+ // The relay posts nothing to Slack for it.
+diff --git a/internal/relayengine/mailbox.go b/internal/relayengine/mailbox.go
+index 0eb712921..4bcfcd6d0 100644
+--- a/internal/relayengine/mailbox.go
++++ b/internal/relayengine/mailbox.go
+@@ -278,7 +278,7 @@ func (m *Relay) handleReply(ctx context.Context, now time.Time, reply creelengin
+ // takenOver marks a message read from the old module's mailbox, whose question the relay answers under that name.
+ // A question goes to an answerer instead, unless none starts.
+ // A post or question ends its sender's wait.
+-// A held-turn notice of an agent within its wait, or whose question an answerer works on, is batched instead.
++// A held-turn notice of an agent within its wait, or whose question an answerer works on or hands on, is batched instead.
+ // It records the message in the relay record's sent list once it went out or was batched.
+ // A failure of that record after the message went out returns an error that marks the message as sent.
+ func (m *Relay) forwardPost(ctx context.Context, now time.Time, message creelengine.Message, takenOver bool) error {
+diff --git a/internal/relayengine/wait.go b/internal/relayengine/wait.go
+index 33d8c3556..894926cc1 100644
+--- a/internal/relayengine/wait.go
++++ b/internal/relayengine/wait.go
+@@ -1,5 +1,6 @@
+ // wait.go holds the relay's batching of the held-turn notices of a run agent that waits on purpose.
+-// Such an agent has a question an answerer works on, or its last question was answered and it has posted nothing since.
++// Such an agent has a question an answerer works on or hands on,
++// or its last question was answered and it has posted nothing since.
+ 
+ package relayengine
+ 
+@@ -61,36 +62,25 @@ func (m *Relay) startWait(asker, run string, now time.Time) {
+ 	}
+ }
+ 
+-// endWait drops the wait of sender, if it has one, and every held-turn notice of sender the relay batched.
++// endWait drops the wait of sender, if it has one, with the held-turn notice batched during it.
+ // It is for a sender whose newer mail carries its state, so a batched notice is not mailed.
+ func (m *Relay) endWait(sender string) error {
+ 	record, err := m.readRecord()
+ 	if err != nil {
+ 		return err
+ 	}
+-	_, waiting := record.Waits[sender]
+-	batchedOnAnswerer := slices.ContainsFunc(slices.Collect(maps.Values(record.Answerers)), func(entry answererEntry) bool {
+-		return entry.Asker == sender && entry.Held != nil
+-	})
+-	if !waiting && !batchedOnAnswerer {
++	if _, waiting := record.Waits[sender]; !waiting {
+ 		return nil
+ 	}
+-	return m.updateRecord(func(record *relayRecord) {
+-		delete(record.Waits, sender)
+-		for id, entry := range record.Answerers {
+-			if entry.Asker == sender {
+-				entry.Held = nil
+-				record.Answerers[id] = entry
+-			}
+-		}
+-	})
++	return m.updateRecord(func(record *relayRecord) { delete(record.Waits, sender) })
+ }
+ 
+ // batchHeldNotice batches the run post item, which names orch as its fallback, in place of mailing it,
+ // when item is a held-turn notice of an agent that waits on purpose, and reports whether it did.
+-// The notice is batched on the answerer working on the agent's question, where one is.
+-// Otherwise it is batched on the agent's wait, where that began less than the held-wait bound before now.
+-// A held-turn notice it does not batch supersedes every notice of the agent batched before, which it drops.
++// While an answerer works on the agent's question,
++// or the question is still being handed on, the notice is never mailed, since the question tells what it waits for.
++// Otherwise it is kept on the agent's wait, where that began less than the held-wait bound before now.
++// A held-turn notice it does not batch supersedes the one kept on the agent's wait, which it drops.
+ // Only a notice a program signed counts, since a run agent's own post ends its wait.
+ // The batch is recorded as a hub event delivered to the batched report.
+ func (m *Relay) batchHeldNotice(item Item, orch string, now time.Time) (bool, error) {
+@@ -105,40 +95,32 @@ func (m *Relay) batchHeldNotice(item Item, orch string, now time.Time) (bool, er
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	questionID, answering := answeredQuestionOf(record, agent)
++	recordBatched := func(why string) {
++		m.recordDelivered(item.Slug, fmt.Sprintf("batched the held-turn notice #%d of %s", item.ID, agent), why, hubevents.DeliveryBatched)
++	}
++	if questionID, answering := answeredQuestionOf(record, agent); answering {
++		recordBatched(fmt.Sprintf("its question #%d is with an answerer or on its way to the orch", questionID))
++		return true, nil
++	}
+ 	wait, waiting := record.Waits[agent]
+-	if !answering && !(waiting && now.Sub(wait.AnsweredAt) < heldWaitBound) {
++	if !waiting || now.Sub(wait.AnsweredAt) >= heldWaitBound {
+ 		// This newer notice is left to go out as mail, so an older one must not follow it.
+ 		return false, m.endWait(agent)
+ 	}
+-	notice := &batchedNotice{ID: item.ID, Sender: item.Sender, Line: item.Line, Topic: item.Tags.Topic, Orch: orch}
+-	why := fmt.Sprintf("its last question was answered at %s and it has posted nothing since", wait.AnsweredAt.UTC().Format(time.RFC3339))
+-	err = m.updateRecord(func(record *relayRecord) {
+-		if answering {
+-			entry := record.Answerers[questionID]
+-			entry.Held = notice
+-			record.Answerers[questionID] = entry
+-			return
+-		}
+-		wait.Held = notice
+-		record.Waits[agent] = wait
+-	})
+-	if err != nil {
++	wait.Held = &batchedNotice{ID: item.ID, Sender: item.Sender, Line: item.Line, Topic: item.Tags.Topic, Orch: orch}
++	if err := m.updateRecord(func(record *relayRecord) { record.Waits[agent] = wait }); err != nil {
+ 		return false, err
+ 	}
+-	if answering {
+-		why = fmt.Sprintf("an answerer works on its question #%d", questionID)
+-	}
+-	m.recordDelivered(item.Slug, fmt.Sprintf("batched the held-turn notice #%d of %s", item.ID, agent), why, hubevents.DeliveryBatched)
++	recordBatched(fmt.Sprintf("its last question was answered at %s and it has posted nothing since", wait.AnsweredAt.UTC().Format(time.RFC3339)))
+ 	return true, nil
+ }
+ 
+-// answeredQuestionOf returns the id of agent's question that an answerer of record works on.
+-// It reports whether an answerer works on one.
+-// A question whose hand-on to the orch has begun has no answerer working on it.
++// answeredQuestionOf returns the id of agent's question that record holds an answerer entry for.
++// It reports whether there is one.
++// A question still being handed on counts too.
+ func answeredQuestionOf(record relayRecord, agent string) (int64, bool) {
+ 	for _, id := range slices.Sorted(maps.Keys(record.Answerers)) {
+-		if entry := record.Answerers[id]; entry.Asker == agent && entry.HandOn == "" {
++		if record.Answerers[id].Asker == agent {
+ 			return id, true
+ 		}
+ 	}
