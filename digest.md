@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:14:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:14:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 trust-screen-enter-unchecked
-
-- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## ask-state-outlives-dialog
 
+- 12-26 18:14 settle by ly:RELAY: relayed ly:orch's answer to question #12007 to ly:ask-state-outlives-dialog:code-burler-fix, because the orch answered the forward of the question
 - 12-26 18:14 settle by ly:RELAY: handed question #12007 on to ly:orch, because the answerer escalated: The record reserves this decision for the parent. The ruling parent-ebdb39 in decision-record.md, on finding F1, grants one tier3 run of TestSmokeTurnsHookCapture and says "If the test itself fails, ask the parent before a second run." A second run would go beyond that leave, so the case "The answer would widen the run's scope" holds. The gate log 20261226T181214Z-tier3-2382271.log confirms that the test itself failed, in runner.Start at smoke_turns_test.go:672: Claude Code showed the "Trust this folder?" gate with the caret on "No, exit" and then said the folder is not trusted. The asker's explanation, a lost Down press, is its own unverified guess. The question for the orch is whether the run may run the same command once more. If not, the asker says it defers F1 and keeps the old recording.
 - 12-26 18:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 18:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -31,6 +28,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
 - 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
 - 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
+
+## B1 trust-screen-enter-unchecked
+
+- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## snake-goal-trial
 
