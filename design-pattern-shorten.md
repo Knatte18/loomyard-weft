@@ -1,6 +1,6 @@
 # Shorten the pattern background files and rewrite them to the scribe rules
 
-`pattern-shorten` · Task · enhancement, pattern, docs
+`pattern-shorten` · Task · enhancement, pattern, docs · starting · Worktree-Create
 
 ## Operator decision (2026-12-26)
 
