@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 16:47 UTC; every age below is as of then.
+Rendered 2026-12-26 16:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -45,17 +45,12 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 1h<br>1h | workspaces, dobby |
 
-### Draft (1)
+### Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Take a goal project's setup steps before its first task**<br>• A step the interview finds, such as the gate for the new code, stands in the project, its orch hears of it at the start, and the first task waits on it | [`goal-setup-step-first`](design-goal-setup-step-first.md) | darn · solid |  |  |  | 38m<br>38m | dobby, board |
-
-### Bugs (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) |  | 0m<br>0m | shuttle, claude |
+| T2 | `draft` **Take a goal project's setup steps before its first task**<br>• A step the interview finds, such as the gate for the new code, stands in the project, its orch hears of it at the start, and the first task waits on it | [`goal-setup-step-first`](design-goal-setup-step-first.md) | darn · solid |  |  |  | 39m<br>39m | dobby, board |
+| T13 | `draft` **End the asking state when a permission dialog ends**<br>• An agent that works on after a dialog still reads as asking until its turn ends | [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md) | darn · solid |  |  |  | 0m<br>0m | shuttle, claude |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (3)
 
@@ -121,25 +116,25 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 15m<br>15m | landing, stencil |
+| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 16m<br>15m | landing, stencil |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Refuse an issue edited after the operator vetted it**<br>• A vetting is bound to the comment count, so an edited text passes as vetted | [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md) | darn · solid | T5 |  |  | 15m<br>15m | board |
+| T8 | **Refuse an issue edited after the operator vetted it**<br>• A vetting is bound to the comment count, so an edited text passes as vetted | [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md) | darn · solid | T5 |  |  | 16m<br>15m | board |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse a push whose content holds a secret**<br>• The check reads file names only, and a raw push by the orch passes none | [`risk-secret-content`](design-risk-secret-content.md) | darn · solid | T8 |  |  | 15m<br>14m | fabric |
+| T11 | **Refuse a push whose content holds a secret**<br>• The check reads file names only, and a raw push by the orch passes none | [`risk-secret-content`](design-risk-secret-content.md) | darn · solid | T8 |  |  | 16m<br>15m | fabric |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | T9<br>T11 |  |  | 15m<br>14m | farm |
+| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | T9<br>T11 |  |  | 16m<br>14m | farm |
 
 ### Enhancements (4)
 

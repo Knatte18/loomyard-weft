@@ -1,6 +1,6 @@
 # End the asking state when a permission dialog ends
 
-`ask-state-outlives-dialog` · Note · bug, shuttle, claude
+`ask-state-outlives-dialog` · Task · bug, shuttle, claude · draft
 
 ## Seen
 
