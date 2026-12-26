@@ -1,6 +1,6 @@
 # Turn auto off for a goal beam when its goal is reached
 
-`goal-project-sta-followup-808d44` · Task · enhancement, dobby · draft
+`goal-project-sta-followup-808d44` · Task · enhancement, dobby
 
 Depends on: [`goal-interview`](design-goal-interview.md), [`goal-evaluation`](design-goal-evaluation.md), [`wake-notice-flood`](design-wake-notice-flood.md)
 
