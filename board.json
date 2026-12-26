@@ -744,7 +744,8 @@
       "created": "2026-12-26T10:16:56Z",
       "revised": "2026-12-26T10:16:56Z",
       "profile": "light",
-      "recur": "monthly"
+      "recur": "monthly",
+      "recur_filed": "202612"
     },
     {
       "id": 3391,
@@ -785,6 +786,26 @@
       "created": "2026-12-26T10:17:45Z",
       "revised": "2026-12-26T10:17:45Z",
       "released": "2026-12-26T10:17:45Z",
+      "profile": "light"
+    },
+    {
+      "id": 3393,
+      "handle": "T15",
+      "slug": "docs-check-monthly-202612",
+      "title": "Check the docs against the code",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Correct what docs say wrongly about code that changed since the last check",
+      "body": "Correct what the docs say wrongly about the code.\n\n- **Scope:** `README.md`, `docs/` without `docs/research/` and `docs/benchmarks/`, and `contracts/specs/`.\n- **What to check:** only claims about code that changed since the last landed round of this job. When there is none, start from `c2fcc0054` (2026-12-25), the last sweep of the whole.\n- **How:** read the code for each claim before changing the text. The code is right unless a rule in `PATTERN.md` or a spec says otherwise; then file a note with both sides and leave the text.\n- Delete a text that no longer has a subject, rather than rewrite it. Add no new sections.\n\nThe change description lists each claim that was corrected. When nothing was wrong, change nothing and say so.\n",
+      "created": "2026-12-26T10:17:47Z",
+      "revised": "2026-12-26T10:17:47Z",
+      "released": "2026-12-26T10:17:47Z",
       "profile": "light"
     }
   ],
