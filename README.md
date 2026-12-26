@@ -73,7 +73,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 3h<br>26m | farm, gate |
+| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 3h<br>27m | farm, gate |
 
 ## [P4 One hub supports several languages](project-hub-several-languages.md) (5)
 
@@ -85,7 +85,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Let a tier name its own scoper and build**<br>• Two new tier keys, and the hub's languages derived from the tiers | [`tier-names-its-language`](design-tier-names-its-language.md) | darn · solid | Drift-Verify | neve | `A [1]` | 1h<br>1h | gate, config |
+| T5 | **Let a tier name its own scoper and build**<br>• Two new tier keys, and the hub's languages derived from the tiers | [`tier-names-its-language`](design-tier-names-its-language.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1h<br>1h | gate, config |
 
 ### Layer A (3)
 
