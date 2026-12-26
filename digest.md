@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:34:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:35:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 swappable-params-lens-ca1502
+
+- 12-26 10:35 board-write by operator: removed T4 swappable-params-lens-ca1502
+- 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: released, status draft → none, because operator left the choices to the orch 2026-12-26
+- 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: body, touches, because operator left the choices to the orch 2026-12-26; F5 settled here
+- 12-26 10:16 board-write by ly:orch: created T4 swappable-params-lens-ca1502 (task), because operator left the choices of U5 to the orch 2026-12-26; choices 1 and 3 taken
 
 ## view-reexec-port-gap
 
@@ -78,13 +86,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F5 csharp-farm-trial-decisions
 
 - 12-26 10:17 board-write by ly:orch: changed F5 csharp-farm-trial-decisions: status none → done, because operator left the choices to the orch 2026-12-26; each decided, written into swappable-params-lens-ca1502
-
-## swappable-params-lens-ca1502
-
-- 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
-- 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: released, status draft → none, because operator left the choices to the orch 2026-12-26
-- 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: body, touches, because operator left the choices to the orch 2026-12-26; F5 settled here
-- 12-26 10:16 board-write by ly:orch: created T4 swappable-params-lens-ca1502 (task), because operator left the choices of U5 to the orch 2026-12-26; choices 1 and 3 taken
 
 ## T9 security-threat-model-page
 
@@ -610,10 +611,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:50 settle by ly:RELAY: started an answerer for question #11578 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 10:36 settle by ly:RELAY: relayed ly:orch's answer to question #11566 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
 - 12-25 10:35 settle by ly:orch: decision add: Septim gives WSL 16 of its 32 threads, because The orch read .wslconfig on Septim on 2026-12-25: 32 hardware threads, 16 given to WSL. Raising it is the operator's decision and restarts WSL.
-- 12-25 10:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 10:34 settle by ly:RELAY: handed question #11566 on to ly:orch, because the answerer escalated: The question asks to get the farm server on the machine Septim up and to say when `lym gate status` shows it up. That is a step on another machine, which only the operator or someone with a view across runs can take, and the record says to change "no farm setting and nothing on Septim" (decision record, Goal, The report). darn reports that the first warm-up call at 11:31:49 +01:00 was refused with exit 1 (no farm connected to the listener), that no tier ran, that 'lym gate status' at 11:33:44 showed live true and up false, and that it does not fall back to Neve. The cause is to be read on Septim with `lym peer list` (failed or refused release, or a lacking setup script) and `lym farm --probe` (failed start probes). darn also asks whether the refused call counts against the repeats. The record allows "at most 10 calls in all, plus at most 2 repeats for a call that ended with no verdict or ran on another host" (Goal, The runs) and does not say whether a call refused before any tier started counts; darn counts it as no measurement unless told otherwise.
-- 12-25 10:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 10:34 settle by ly:RELAY: filed the user note step-farm-new-cpu-gate-45e14ae7 for farm-new-cpu-gate-times, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 
 ## F1 farm-new-cpu-ga-cab072-decisions
 
@@ -622,7 +619,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 step-farm-new-cpu-gate-45e14ae7
 
 - 12-25 10:56 board-write by operator: removed U2 step-farm-new-cpu-gate-45e14ae7
-- 12-25 10:34 board-write by ly:triage: changed U2 step-farm-new-cpu-gate-45e14ae7: triage_skip, because note step-farm-new-cpu-gate-45e14ae7 is type user; lym board entry-types makes no task of it, and it needs manual operator work
 
 ## Events with no entry
 
@@ -731,5 +727,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:56 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 10:44 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 10:35 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-new-cpu-gate-45e14ae7`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which is never a task, and its step on Septim only the operator can take, so I set a triage_skip on it and made no task.
-- 12-25 10:34 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-new-cpu-gate-45e14ae7, because the note-to-task row gives the module the line's notes
 
