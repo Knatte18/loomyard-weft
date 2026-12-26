@@ -2,8 +2,6 @@
 
 `goal-evaluation` · Task · feature, dobby, orch, stencil · running · Darn-Write
 
-Depends on: [`goal-project-start`](design-goal-project-start.md)
-
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
 

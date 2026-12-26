@@ -2,8 +2,6 @@
 
 `fixture-kill-wait-flake` · Task · bug, loom, testkit
 
-Depends on: [`goal-interview`](design-goal-interview.md)
-
 ## What was seen
 
 `TestWaitForFixtureProcessesToExit_KillsWhatOutlivesItsPatienceAndAPusherAtOnce/APlainProcessAfterItsPatience/fixture` in `internal/loomcli` failed once at a landing and passed when run again.
