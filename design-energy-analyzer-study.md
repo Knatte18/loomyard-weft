@@ -1,6 +1,6 @@
 # Study energy-state-analyzer for ideas lym or scribe can use
 
-`energy-analyzer-study` · Task · research, dotnet, gate · starting · Seed-IDE
+`energy-analyzer-study` · Task · research, dotnet, gate · starting · Open-IDE
 
 ## Operator order (2026-12-26)
 
