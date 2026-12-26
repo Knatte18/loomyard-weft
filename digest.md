@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:45:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:48:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 sandbox-repos-merge
+
+- 12-26 14:48 board-write by ly:orch: changed F2 sandbox-repos-merge: body, brief, title, because operator 2026-12-26: sbone stays alone, the rest go into one
+- 12-25 20:07 board-write by ly:orch: changed F2 sandbox-repos-merge: body, because The question of several languages is its own note now
+- 12-25 20:07 board-write by ly:orch: changed F2 sandbox-repos-merge: depends_on, because One sandbox hub for several languages needs a hub that supports them; agreed by the operator on 2026-12-25
+- 12-25 19:59 board-write by ly:orch: created F2 sandbox-repos-merge (note), because The operator asked for the note and for it to be parked
 
 ## U4 septim-gaming-mode-setup
 
@@ -658,12 +665,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:08 run-start by ly:DOBBY: started the run's first pass
 - 12-25 20:08 board-write by ly:orch: changed T9 several-languages-research: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
 - 12-25 20:07 board-write by ly:orch: created T9 several-languages-research (task), because The operator asked for research before hub-several-languages becomes a task (2026-12-25)
-
-## F2 sandbox-repos-merge
-
-- 12-25 20:07 board-write by ly:orch: changed F2 sandbox-repos-merge: body, because The question of several languages is its own note now
-- 12-25 20:07 board-write by ly:orch: changed F2 sandbox-repos-merge: depends_on, because One sandbox hub for several languages needs a hub that supports them; agreed by the operator on 2026-12-25
-- 12-25 19:59 board-write by ly:orch: created F2 sandbox-repos-merge (note), because The operator asked for the note and for it to be parked
 
 ## csharp-farm-trial
 
