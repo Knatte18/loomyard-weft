@@ -551,32 +551,6 @@
       "filed_by": "flaky-tests-weekly-2026w52"
     },
     {
-      "id": 3401,
-      "handle": "T17",
-      "slug": "bridge-first-send-flake",
-      "title": "Find why the relay once settled no accepted message at its start",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "slack"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/slackengine"
-      ],
-      "isolated": false,
-      "brief": "A slackengine bridge test failed once and passed again; the cause was not found, and the test reads the machine own peer links",
-      "body": "## What was seen\n\n`TestBridgeSend/RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRest` in `internal/slackengine` failed once at the landing of 0f6e709bd on 2026-12-16 and passed when run again.\nThe landing commit names the test but not its failure text, and it passed on the code of 2026-12-26.\n\n## What was found\n\n- The relay makes one bridge round at its start.\n  The test never advances the clock of the later rounds, so any error in that round leaves the test waiting until its 10 s bound.\n- Nothing in the round was found that can fail in between:\n  `settleAccepted` runs before the poll starts, the mailbox and Slack fakes answer at once, and one goroutine runs the round.\n- `newBridgeSender` takes `netstate.PeerDirs`, so the test reads the machine's own peer links.\n  A machine with an open mail link to one named `osl` holds the message back.\n  That read is newer than the failure, so it does not explain it.\n\n## Idea\n\n- Hand the peer directories to the relay in `RelayDeps`, so the test reads none of the machine's own.\n- On a new failure, keep its text: the relay logs a failed round as `bridge-send`.\n",
-      "status": "done",
-      "created": "2026-12-26T10:32:15Z",
-      "revised": "2026-12-26T10:33:56Z",
-      "released": "2026-12-26T10:34:06Z",
-      "profile": "light",
-      "filed_by": "flaky-tests-weekly-2026w52"
-    },
-    {
       "id": 3403,
       "handle": "T1",
       "slug": "bisect-test-fixer-fake",
@@ -603,27 +577,6 @@
       "released": "2026-12-26T10:43:06Z",
       "profile": "light",
       "filed_by": "pattern-code-disagreements"
-    },
-    {
-      "id": 3404,
-      "handle": "F1",
-      "slug": "changed-symbols-6b5229-decisions",
-      "title": "Decide whether to drop the changed-symbol list for review prompts",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "burler",
-        "quarry"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The study of 18 missed defects says no to building it",
-      "body": "Report: `docs/research/changed-symbols-review-check.md`\n\n## To decide\n\n**Drop the changed-symbol list for review prompts** (idea 3 of `docs/research/quarry/tsa-quarry-2026-10-24/report.md`)?\nThe report recommends dropping it.\n\n- Of 18 defects that reviews let through, the list would have pointed clearly at none.\n- It would have come near two, `534f80fae` and `03c507f52`, and in both the reviewers already had the place.\n- The `code-affected-set` lens and the fork pre-read already ask for the callers and readers of what a diff changes.\n\nOn a yes to dropping it, set the new report to `declined`, in its preamble and its entry in `docs/research/README.md`,\nand record in the quarry report that idea 3 is declined too.\nNothing is to be built.\n\n## Worth knowing\n\nIn 6 of 22 defects a reviewer or fixer had the right place and judged it harmless, or had the defect and left it.\nThe report proposes no change for this.\n",
-      "status": "done",
-      "created": "2026-12-26T10:44:08Z",
-      "revised": "2026-12-26T10:44:09Z",
-      "filed_by": "changed-symbols-review-check"
     },
     {
       "id": 3405,
@@ -654,32 +607,6 @@
       "revised": "2026-12-26T10:54:17Z",
       "released": "2026-12-26T10:54:19Z",
       "profile": "light"
-    },
-    {
-      "id": 3406,
-      "handle": "T6",
-      "slug": "drop-changed-symbol-list",
-      "title": "Record that the changed-symbol list for reviews is declined",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "touches": [
-        "docs/research/changed-symbols-review-check.md",
-        "docs/research/README.md",
-        "docs/research/quarry/tsa-quarry-2026-10-24"
-      ],
-      "isolated": false,
-      "brief": "Set the status in two research reports",
-      "body": "The orch declined the list on 2026-12-26, on the operator's word to take the choices: of 18 defects that reviews let through, it would have pointed clearly at none.\n\n- `docs/research/changed-symbols-review-check.md` and its entry in `docs/research/README.md`: status `declined`, with that reason in `outcome`.\n- `docs/research/quarry/tsa-quarry-2026-10-24/report.md`: the outcome says that the check is made and idea 3 is declined too, so nothing of the report is left open.\n\nChange nothing else.\n",
-      "status": "done",
-      "created": "2026-12-26T11:07:29Z",
-      "revised": "2026-12-26T11:07:29Z",
-      "released": "2026-12-26T11:07:31Z",
-      "profile": "docs"
     }
   ],
   "prime_owner": "neve",
