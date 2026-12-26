@@ -1,6 +1,6 @@
 # Run the first goal project, the game Snake, in lyt on a dev build
 
-`snake-goal-trial` · Task · research, workspaces, dobby · running · Drift-Baseline
+`snake-goal-trial` · Task · research, workspaces, dobby · running · Drift-Await
 
 ## Operator decision (2026-12-26)
 
