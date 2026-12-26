@@ -492,66 +492,6 @@
       "project": "goal-driven-projects"
     },
     {
-      "id": 3434,
-      "handle": "T4",
-      "slug": "usage-drop-within-window",
-      "title": "Take in an account usage that falls before its reset",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "claude",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/shuttleengine/claudeengine/accountstore.go",
-        "internal/shuttleengine/claudeengine/accountstore_test.go",
-        "internal/shuttleengine/claudeengine/selfreading.go",
-        "internal/shuttleengine/claudeengine/selfreading_test.go",
-        "internal/shuttleengine/claudeengine/accountverbs.go",
-        "internal/shuttleengine/claudeengine/accountverbs_test.go"
-      ],
-      "isolated": false,
-      "brief": "lym keeps the highest usage it has seen in a window, so an early reset of the quota leaves a too high figure and the account pick chooses wrong.",
-      "body": "## Seen\n\nOn 2026-12-26 lym read both Claude accounts of a machine at 26% of the seven-day window, for a day on end, while they really stood at 22% and 5%.\nEvery pick went to the account whose window resets first, although the other had far more left.\n\nThe provider had reset both accounts' usage early, and left each window's reset time as it was.\n\n## Cause\n\n- `mergeUsage` in `internal/shuttleengine/claudeengine/accountstore.go` replaces a window with the same reset time only by a higher percentage.\n  A real drop within a window is therefore never stored, from any source.\n- The higher figure was kept for a reason: an idle session's status line goes on reporting the figure of its last answer, stamped with a new read time.\n  At the same moment the sessions of one account reported between 9% and 22%.\n  So letting the newest status line reading win would make the figure jump, and is no fix.\n- lym's own reading from the usage endpoint (`selfreading.go`) is the account's true figure, but goes through the same merge.\n  It is also skipped while any status line has refreshed `ReadAt`, so an account with a running session never gets one.\n\n## Wanted\n\n- A reading lym takes from the usage endpoint replaces the stored window, lower or higher, when the reset time is the same.\n- Such a reading is taken at the staleness age even while sessions run on the account:\n  status line readings no longer put it off. The machine still sends at most one request per account within that age.\n- Between two such readings a status line still raises the figure, as today, and never lowers it.\n- A session that has had no answer since the last endpoint reading, such as one idle since before an early reset, never raises the figure with its old one.\n- With no usable token, or when the endpoint fails, today's behaviour stands.\n- A machine whose stored figure is already too high corrects itself at the first endpoint reading, with no step by hand.\n\n## Tests\n\nExtend the existing table of `TestMergeUsage` and the existing tests of the self reading and the status line, rather than adding new files.\nCover the drop at an unchanged reset time, the old figure of an idle session after such a drop, and the endpoint reading taken while a session runs.\nKeep the documented rules in the package's `doc.go` and doc comments true.\n",
-      "status": "done",
-      "created": "2026-12-26T17:44:06Z",
-      "revised": "2026-12-26T17:44:06Z",
-      "released": "2026-12-26T14:38:55Z",
-      "profile": "light"
-    },
-    {
-      "id": 3435,
-      "handle": "T5",
-      "slug": "dev-build-leaves-launchers",
-      "title": "Keep a dev build away from the desktop launchers",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "desktop",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/desktoplauncher",
-        "internal/dobbyengine/launcher.go",
-        "internal/machinecli",
-        "internal/claudecli/machine.go"
-      ],
-      "isolated": false,
-      "brief": "A dev build that starts one hub rewrites every desktop launcher to itself, so a click on another hub starts that hub with the dev build.",
-      "body": "## Seen\n\nOn 2026-12-26 a trial ran one sandbox hub on a dev build.\nWhen that build started the hub, it rewrote every desktop launcher of the machine to its own binary:\neach hub's, the all-hubs one and the Claude accounts'.\n\nA later click on another hub's launcher therefore started that hub with the dev build.\nIt reconciled the hub's config, seeded its stencils and specs, and wrote a `beam.autonomy` value the installed lym refuses.\n`lym beam status` and `lym beam autonomy` then failed in that hub.\n\n## Cause\n\n`Desktop.Add` and `Desktop.AddAccount` in `internal/desktoplauncher` write the path of the binary that runs them,\nand `Add` rewrites the launcher of every other live hub too.\nTheir callers in `internal/dobbyengine/launcher.go`, `internal/machinecli/start.go` and `internal/claudecli/machine.go` never ask which build is running.\n\n## Wanted\n\n- A dev build, as `buildinfo.IsDev` tells, writes, rewrites and removes no desktop launcher, from any of those callers.\n  What stands on the desktop stays as the installed lym wrote it.\n- A verb whose result names what it did with a launcher says that a dev build leaves the launchers alone.\n- The decision stands in one place, not once per caller.\n- The installed build's behaviour is unchanged.\n\n## Tests\n\nExtend the existing tests of these packages rather than adding new files.\nCover a dev build that starts a hub while other hubs' launchers stand.\nKeep the packages' `doc.go` files and the help texts of `lym machine start` and `lym claude account register` true.\n",
-      "status": "done",
-      "created": "2026-12-26T17:52:51Z",
-      "revised": "2026-12-26T17:52:51Z",
-      "released": "2026-12-26T17:52:54Z",
-      "profile": "light"
-    },
-    {
       "id": 3436,
       "handle": "T7",
       "slug": "dev-build-spares-other-hubs",
@@ -564,9 +504,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dev-build-leaves-launchers"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/hubreconcile",
         "internal/hubgeom",

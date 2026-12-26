@@ -2,8 +2,6 @@
 
 `dev-build-spares-other-hubs` · Task · bug, config, dobby · starting · Worktree-Create
 
-Depends on: [`dev-build-leaves-launchers`](design-dev-build-leaves-launchers.md)
-
 ## Seen
 
 On 2026-12-26 a dev build made for a trial in one sandbox hub was started in another hub by accident.
