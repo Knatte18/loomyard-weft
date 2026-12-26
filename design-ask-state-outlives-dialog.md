@@ -1,6 +1,6 @@
 # End the asking state when a permission dialog ends
 
-`ask-state-outlives-dialog` · Task · bug, shuttle, claude · starting · Seed-IDE
+`ask-state-outlives-dialog` · Task · bug, shuttle, claude · starting · Open-IDE
 
 ## Seen
 
