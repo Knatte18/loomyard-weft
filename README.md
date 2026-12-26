@@ -57,12 +57,17 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Gate halts: wait out a farm with no verdict, and give a budget halt a whole, single reason**<br>• A run halts for a human when the farm can give no verdict, instead of waiting for the farm and re-running the gate | [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md) | darn · solid | T1 |  |  | 5m<br>0m | gate, loom, darn, farm |
 
-### Draft (5)
+### Layer B (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict**<br>• The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says | [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md) | darn · solid | T1<br>T2 |  |  | 5m<br>0m | gate, farm, stencil |
+
+### Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver |  |  |  | 19h<br>1h | dobby, farm |
-| T4 | `draft` **Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict**<br>• The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says | [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md) | darn · solid | T1<br>T2 |  |  | 5m<br>0m | gate, farm, stencil |
 | T5 | `draft` **Tackler cannot judge a stop at a detached chain commit**<br>• The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached | [`tackler-detached-chain-head`](design-tackler-detached-chain-head.md) | darn · light |  |  |  | 4m<br>0m | landing, shed |
 | T6 | `draft` **quarry move refuses a destination under .scratch**<br>• lym quarry move refuses a destination under the .scratch link, so a dropped span goes through a throwaway file in a package | [`quarry-move-scratch-destination`](design-quarry-move-scratch-destination.md) | darn · light |  |  |  | 4m<br>0m | quarry |
 | T7 | `draft` **A task session cannot add or remove a throwaway worktree in the sandbox hub**<br>• A task session cannot add or remove a throwaway worktree in a sandbox hub, and entries do not learn of the limit | [`sandbox-worktree-from-task`](design-sandbox-worktree-from-task.md) | darn · light |  |  |  | 4m<br>0m | fabric, board |
@@ -112,7 +117,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B2 |  | **Test budget finding stops runs on packages whose tests they did not edit**<br>• A noisy CPU figure on a package with unedited tests can stop a run; b8f664df9 covers only CPU-only rises on a WSL or unknown farm | [`cpu-budget-noise-halts-run`](design-cpu-budget-noise-halts-run.md) |  | 5m<br>5m | gate, farm |
-| B4 |  | **Cold fixer reply claims every failure fixed when some were not**<br>• A cold fixer reply claimed every failure fixed when some were not; the gate labels the reply as older than its re-run but does not check the claim | [`cold-fixer-false-all-fixed`](design-cold-fixer-false-all-fixed.md) |  | 4m<br>4m | gate |
+| B4 |  | **Cold fixer reply claims every failure fixed when some were not**<br>• A cold fixer reply claimed every failure fixed when some were not; the gate labels the reply as older than its re-run but does not check the claim | [`cold-fixer-false-all-fixed`](design-cold-fixer-false-all-fixed.md) |  | 5m<br>5m | gate |
 
 ### Enhancements (5)
 
