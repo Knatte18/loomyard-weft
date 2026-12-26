@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:26:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:26:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 docs-check-weekly-2026w52
+
+- 12-26 14:26 board-write by ly:orch: created T5 docs-check-weekly-2026w52 (task), because the monthly round landed 2026-12-26, so week 52 needs no second one
 
 ## T1 chore-note-type
 
