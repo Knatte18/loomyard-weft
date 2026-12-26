@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T19:00:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T19:02:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 risk-peer-key-files
@@ -879,6 +879,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 19:02 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 18:33 board-write by operator: changed T12 risk-peer-key-files: depends_on; removed T11 risk-secret-content
 - 12-26 18:32 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 18:28 board-write by operator: changed T6 trust-screen-enter-unchecked: depends_on; removed T13 ask-state-outlives-dialog

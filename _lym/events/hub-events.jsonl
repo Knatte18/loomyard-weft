@@ -9477,3 +9477,4 @@
 {"time":"2026-12-26T19:00:18.58112735Z","id":"695530789add5f4d","machine":"neve","actor":"operator","handle":"T7","slug":"dev-build-spares-other-hubs","kind":"board-write","what":"removed T7 dev-build-spares-other-hubs","why":""}
 {"time":"2026-12-26T19:00:48.432754026Z","id":"62b255fb714edbe1","machine":"neve","actor":"operator","handle":"T12","slug":"risk-peer-key-files","kind":"board-write","what":"removed T12 risk-peer-key-files","why":""}
 {"time":"2026-12-26T19:00:54.608431776Z","id":"5fc1db50165527e3","machine":"neve","actor":"ly:board-tidy","handle":"E1","slug":"codex-engine-parity","kind":"board-write","what":"changed E1 codex-engine-parity: body","why":""}
+{"time":"2026-12-26T19:02:04.137415583Z","id":"379bbd95e4c20b0d","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
