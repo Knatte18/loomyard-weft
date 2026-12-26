@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  The stop's one decision finding is F5, and the task's scope is closed, so it is ruled here.
+  The entry asks that a run may start the interpreters of each hub language, whichever of them gate.scoper names.
+  A row that lists no source extension, such as none, stands for a language the table does not know.
+  The guard cannot tell that language's interpreters from foreign ones, so refusing none is the reading that never refuses a hub language.
+  Option (b) of the finding would make the result depend on which row gate.scoper names,
+  which the entry's operator decision of 2026-12-26 rules out.
+  The code, its test, docs/languages.md, docs/overview.md, the Python refusal, the shuttle template and the run-limits stencil already state the kept rule,
+  so the ruling leaves the fixer no work.
+  F1, the only BLOCKING finding, is closed: the verifier confirmed it, and languageMismatchFindings now counts a created file path of the plan's own row as evidence.
+  The fixer's report lists the other eleven findings as fixed and defers none; I did not re-check those fixes one by one.
+  The brief names no refusal and records live_red false. I ran no gate myself.
+verbs:
+  - |-
+    lym loom circling accept hub-languages-around-gate --why "F5 ruled: the guard's current rule stands. A row that lists no source extension stands for a language the table does not know, so the guard cannot tell its interpreters from foreign ones and refuses none, whichever row gate.scoper names. No fixer work is left, F1 is closed and the live gate is not red."
+rulings:
+  - finding: F5
+    call: |-
+      Keep the code as it is, option (a): a hub with any language row that lists no source extension, a none tier or a scoper that names no row included, has no foreign-script guard, whichever row gate.scoper names.
