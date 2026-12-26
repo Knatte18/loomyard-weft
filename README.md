@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 10:25 UTC; every age below is as of then.
+Rendered 2026-12-26 10:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Give a project a goal with checks and a budget that code holds**<br>• A project can carry checks, a budget and an approved goal; the approval covers its feature tasks, and a spent budget starts nothing new | [`project-goal-and-budget`](design-project-goal-and-budget.md) | darn · solid | Darn-Write | neve | `A [1]` | 1h<br>1h | board, dobby, orch |
+| T6 | **Give a project a goal with checks and a budget that code holds**<br>• A project can carry checks, a budget and an approved goal; the approval covers its feature tasks, and a spent budget starts nothing new | [`project-goal-and-budget`](design-project-goal-and-budget.md) | darn · solid | Drift-Verify | neve | `A [1]` | 1h<br>1h | board, dobby, orch |
 
 ### Layer A (2)
 
@@ -56,7 +56,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | T10<br>T13 |  |  | 1h<br>7m | dobby, orch, stencil |
+| T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | T10<br>T13 |  |  | 1h<br>9m | dobby, orch, stencil |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (5)
 
@@ -74,19 +74,19 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 16h<br>49m | farm, gate |
+| T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 16h<br>50m | farm, gate |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **After a wake from hibernation the orchs get notices that ask for nothing**<br>• The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same | [`wake-notice-flood`](design-wake-notice-flood.md) | darn · solid | T6<br>T12 |  |  | 1h<br>36m | dobby, orch |
+| T2 | **After a wake from hibernation the orchs get notices that ask for nothing**<br>• The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same | [`wake-notice-flood`](design-wake-notice-flood.md) | darn · solid | T6<br>T12 |  |  | 1h<br>38m | dobby, orch |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | U1 |  |  | 16h<br>49m | dobby, farm |
+| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | U1 |  |  | 16h<br>50m | dobby, farm |
 
 ### Operator steps (1)
 
@@ -120,29 +120,29 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Name swappable parameters in the C# numerics lens and describe CA1502**<br>• A lens line on arguments that can change places, and a doc section on .NET's complexity rule | [`swappable-params-lens-ca1502`](design-swappable-params-lens-ca1502.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 8m<br>7m | lenses, dotnet, docs |
-| T9 | **State the threat model on one page**<br>• docs/security.md says what lym defends against, what it does not, and which risks are accepted | [`security-threat-model-page`](design-security-threat-model-page.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 8m<br>8m | docs, pattern |
-| T13 | **Leave out darn prompt passages that cannot apply to the run**<br>• Render measurement, .NET and test rules only for a run they can apply to | [`darn-prompt-fitting-passages`](design-darn-prompt-fitting-passages.md) | darn · light | Darn-Write | neve | `A [1]` | 8m<br>8m | darn, stencil |
-| T14 | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md) | darn · light | Darn-Write | neve | `A [1]` | 7m<br>7m | testkit, gate |
-| T15 | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly-202612`](design-docs-check-monthly-202612.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 7m<br>7m | docs |
-| T16 | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly-202612`](design-open-studies-monthly-202612.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 7m<br>7m | docs |
+| T4 | **Name swappable parameters in the C# numerics lens and describe CA1502**<br>• A lens line on arguments that can change places, and a doc section on .NET's complexity rule | [`swappable-params-lens-ca1502`](design-swappable-params-lens-ca1502.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 9m<br>9m | lenses, dotnet, docs |
+| T9 | **State the threat model on one page**<br>• docs/security.md says what lym defends against, what it does not, and which risks are accepted | [`security-threat-model-page`](design-security-threat-model-page.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 9m<br>9m | docs, pattern |
+| T13 | **Leave out darn prompt passages that cannot apply to the run**<br>• Render measurement, .NET and test rules only for a run they can apply to | [`darn-prompt-fitting-passages`](design-darn-prompt-fitting-passages.md) | darn · light | Darn-Write | neve | `A [1]` | 9m<br>9m | darn, stencil |
+| T14 | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md) | darn · light | Darn-Write | neve | `A [1]` | 8m<br>8m | testkit, gate |
+| T15 | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly-202612`](design-docs-check-monthly-202612.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 8m<br>8m | docs |
+| T16 | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly-202612`](design-open-studies-monthly-202612.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 8m<br>8m | docs |
 
 ### Operator steps (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>22h | farm |
-| U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists eleven open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 1m<br>1m | docs |
-| U6 |  | **Say yes or no to what eight old studies propose**<br>• Eight choices left by the oldest open studies, each with a recommendation; answer the orch per number | [`open-studies-choices-202612`](design-open-studies-choices-202612.md) |  | 1m<br>1m | docs |
+| U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists eleven open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 3m<br>3m | docs |
+| U6 |  | **Say yes or no to what eight old studies propose**<br>• Eight choices left by the oldest open studies, each with a recommendation; answer the orch per number | [`open-studies-choices-202612`](design-open-studies-choices-202612.md) |  | 2m<br>2m | docs |
 
 ### Enhancements (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>2d | codex, shuttle |
-| E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 8m<br>8m | testkit, gate |
-| E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 8m<br>8m | docs |
-| E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 8m<br>8m | docs |
+| E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 9m<br>9m | testkit, gate |
+| E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 9m<br>9m | docs |
+| E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 9m<br>9m | docs |
 
 ### Features (2)
 

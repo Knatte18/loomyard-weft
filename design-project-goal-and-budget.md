@@ -1,6 +1,6 @@
 # Give a project a goal with checks and a budget that code holds
 
-`project-goal-and-budget` · Task · feature, board, dobby, orch · running · Darn-Write
+`project-goal-and-budget` · Task · feature, board, dobby, orch · running · Drift-Verify
 
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
