@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:17:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:17:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 swappable-params-lens-ca1502
+
+- 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: body, touches, because operator left the choices to the orch 2026-12-26; F5 settled here
+- 12-26 10:16 board-write by ly:orch: created T4 swappable-params-lens-ca1502 (task), because operator left the choices of U5 to the orch 2026-12-26; choices 1 and 3 taken
 
 ## U6 cherny-workflow-followup
 
@@ -43,10 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 security-threat-model-page
 
 - 12-26 10:16 board-write by ly:orch: created T9 security-threat-model-page (task), because operator left the choices of U6 to the orch 2026-12-26; choice 3 taken; waits on pattern-shorten over PATTERN.md
-
-## T4 swappable-params-lens-ca1502
-
-- 12-26 10:16 board-write by ly:orch: created T4 swappable-params-lens-ca1502 (task), because operator left the choices of U5 to the orch 2026-12-26; choices 1 and 3 taken
 
 ## T9 land-pull-in-flight-landing
 
