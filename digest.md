@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:31:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:31:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T16 open-studies-monthly-202612
@@ -593,6 +593,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:31 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 10:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 10:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `open-studies-choices-202612`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note has type user, which is never a task, and it waits on the operator's answers, so I set a triage_skip on it and made no task.
 - 12-26 10:24 settle by ly:AUTONOMY: started the triage agent ly:triage over open-studies-choices-202612, because the note-to-task row gives the module the line's notes
