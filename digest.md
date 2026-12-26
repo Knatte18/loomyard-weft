@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:34:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:35:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 goal-evaluation-followup-0364af
+
+- 12-26 12:35 board-write by ly:triage: changed T8 goal-evaluation-followup-0364af: body, handle E5 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because note goal-evaluation-followup-0364af alone: an enhancement note becomes a darn task, profile solid since it spans a darn setting, a recipe row and the profile (lym board entry-types)
+- 12-26 12:34 board-write by operator: created E5 goal-evaluation-followup-0364af (note)
 
 ## goal-evaluation
 
@@ -13,10 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
 - 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
 - 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
-
-## E5 goal-evaluation-followup-0364af
-
-- 12-26 12:34 board-write by operator: created E5 goal-evaluation-followup-0364af (note)
 
 ## unattended-nights
 
