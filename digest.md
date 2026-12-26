@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:15:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:16:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 swappable-params-lens-ca1502
+
+- 12-26 10:16 board-write by ly:orch: created T4 swappable-params-lens-ca1502 (task), because operator left the choices of U5 to the orch 2026-12-26; choices 1 and 3 taken
 
 ## T9 land-pull-in-flight-landing
 
