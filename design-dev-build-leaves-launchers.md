@@ -1,6 +1,6 @@
 # Keep a dev build away from the desktop launchers
 
-`dev-build-leaves-launchers` · Task · bug, desktop, dobby · landing · Finalize
+`dev-build-leaves-launchers` · Task · bug, desktop, dobby · done
 
 ## Seen
 
