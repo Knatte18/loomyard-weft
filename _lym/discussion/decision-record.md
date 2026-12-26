@@ -25,3 +25,9 @@ Rationale: The record's Goal asks to remove a stand-in that PATTERN-test-stand-i
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-9ec357 -->
+- Ruled by arbiter on 2026-12-26, on finding F1, at round 1 at Code-Bouncer of run bisect-test-fixer-fake: Keep the removal and accept the trailer's worded reason in place of a measured cause: the record asks for the removal and accepts the lost fixer hand-off, and the count read was the deleted fake's own field.
+<!-- /lym:ruling arbiter-r1-9ec357 -->
