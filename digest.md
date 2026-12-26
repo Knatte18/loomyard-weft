@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:32:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:32:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U5 accept-open-security-risks
@@ -901,6 +901,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 16:32 settle by ly:AUTONOMY: started the triage agent ly:triage over risk-unmarked-outside-text, risk-edit-after-vetting, risk-secret-content, because the note-to-task row gives the module the line's notes
 - 12-26 16:31 settle by ly:RELAY: dropped ly:snake-goal-trial:darn's reply #11929, because its forward has no entry in the relay record
 - 12-26 16:28 settle by ly:RELAY: dropped ly:snake-goal-trial:darn's reply #11917, because its forward has no entry in the relay record
 - 12-26 16:19 board-write by operator: changed T6 gate-scope-per-language: depends_on; changed T7 hub-languages-around-gate: depends_on; changed T9 farm-run-tier-language: depends_on; removed T5 tier-names-its-language
