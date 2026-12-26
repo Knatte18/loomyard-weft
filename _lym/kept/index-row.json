@@ -1,0 +1,16 @@
+{
+  "slug": "bridge-first-send-flake",
+  "handle": "T17",
+  "title": "Find why the relay once settled no accepted message at its start",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ebba275457ecdef2fd108cf81e495ba45eaea423",
+  "landing_time": "2026-12-26T11:10:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
