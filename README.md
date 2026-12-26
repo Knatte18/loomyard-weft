@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 11:07 UTC; every age below is as of then.
+Rendered 2026-12-26 11:08 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -108,8 +108,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Record that the changed-symbol list for reviews is declined**<br>• Set the status in two research reports | [`drop-changed-symbol-list`](design-drop-changed-symbol-list.md) | darn · docs | starting · Worktree-Create | neve |  | 0m<br>0m | docs |
-| T17 | **Find why the relay once settled no accepted message at its start**<br>• A slackengine bridge test failed once and passed again; the cause was not found, and the test reads the machine own peer links | [`bridge-first-send-flake`](design-bridge-first-send-flake.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 35m<br>33m | slack |
+| T6 | **Record that the changed-symbol list for reviews is declined**<br>• Set the status in two research reports | [`drop-changed-symbol-list`](design-drop-changed-symbol-list.md) | darn · docs | starting · Seed-Child | neve |  | 0m<br>0m | docs |
+| T17 | **Find why the relay once settled no accepted message at its start**<br>• A slackengine bridge test failed once and passed again; the cause was not found, and the test reads the machine own peer links | [`bridge-first-send-flake`](design-bridge-first-send-flake.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 35m<br>34m | slack |
 
 ### Layer A (1)
 
@@ -141,9 +141,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>21m | codex, shuttle |
-| E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 50m<br>50m | testkit, gate |
-| E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 50m<br>50m | docs |
-| E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 50m<br>50m | docs |
+| E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 51m<br>51m | testkit, gate |
+| E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 51m<br>51m | docs |
+| E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 51m<br>51m | docs |
 
 ### Features (2)
 
