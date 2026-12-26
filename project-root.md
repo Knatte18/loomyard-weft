@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Check the caret before Enter at the folder-trust screen**<br>• A lost arrow key makes lym confirm "No, exit" at the trust screen, and the session dies at launch | [`trust-screen-enter-unchecked`](design-trust-screen-enter-unchecked.md) | darn · light | Darn-Write | neve | `B [2]` | 19m<br>18m | claude, shuttle |
 | T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | Darn-Write | neve | `B [2]` | 37m<br>37m | config, dobby |
-| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | starting · Seed-Child | neve |  | 2h<br>1h | farm |
+| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | starting · Open-Window | neve |  | 2h<br>2h | farm |
 
 ## Enhancements (4)
 
