@@ -1,6 +1,6 @@
 # Keep the view server port open while it replaces itself
 
-`view-reexec-port-gap` · Task · bug, reconcile · running · Drift-Recheck
+`view-reexec-port-gap` · Task · bug, reconcile · running · Describe
 
 ## What was seen
 
