@@ -1,20 +1,15 @@
 # Let the tackler judge a stop whose log paths are missing
 
-The tackler's prompt now reads `none` for each log path that is missing:
-the stop step's trace copy, its captured stderr, the trace directory and the driver's own log.
-Before, one empty path made the stencil refuse the whole prompt.
-The tackler then never started, and a stop it could have settled went straight to the run's parent.
-This happened to a batten run whose process resolved no trace directory.
+A batten run halted, and the tackler never started, because its prompt could not be filled:
+the `driver_log` and `trace_dir` markers were empty, and the stencil refuses an empty marker.
+The stop went to the orch, although a resume would have been enough.
 
-Design decisions:
+`RenderTacklerPrompt` now fills a missing trace copy, stderr capture, trace directory or driver log with `none`,
+as it already did for the stop report.
+The header comment of `shed-template-tackler` says so.
 
-- The fallback sits in `RenderTacklerPrompt`, so it holds for every recipe, not only batten.
-  The stop report's path already had it, and the prompt already tells the tackler that a path reading `none` is absent.
-- The trace copy and the stderr capture get the same fallback, since the step loop can leave either one empty.
-- Every other marker is still required, so a missing run id, worktree or verdict path still fails the render.
-- Why no trace directory resolved in that batten process is not known, and this change does not address it.
-
-A new row in `TestTacklerCall_SpawnPath` settles a stop with all four log paths empty.
+The batten driver still passes empty paths when no trace directory resolves in its process.
+Why none resolved in that run has not been looked into.
 
 ## Merge danger
 
