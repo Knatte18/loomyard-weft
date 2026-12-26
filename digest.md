@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:54:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:54:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 describe-reads-earlier-text
@@ -628,7 +628,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:55 settle by ly:RELAY: relayed ly:orch's answer to question #11585 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
 - 12-25 10:54 settle by ly:RELAY: handed question #11585 on to ly:orch, because the answerer escalated: The records do not say whether the 16-thread limit on Septim has been raised, and they leave that to the parent's word (decision record, "Septim gives WSL 16 of its 32 threads": "Only if the parent says it has, run the same calls once more as the 32-thread round"; "Run the 16-thread pair again, together": "the 32-thread round still waits for the parent's word that the limit is raised"). Answering needs a view outside the run (the farm machine's state, and the operator's decision to raise the limit). If the parent answers yes, the recorded terms apply: the same calls, at most 10 plus 2 repeats, with the pair started together from one foreground command. Otherwise the report goes out with the 16-thread round alone and the limit as the first next step.
 - 12-25 10:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-25 10:54 settle by ly:RELAY: started an answerer for question #11585 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## F1 farm-new-cpu-ga-cab072-decisions
 
@@ -640,6 +639,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:54 settle by ly:triage: the triage agent settled its line: tasks made: `describe-reads-earlier-text` (`describe-reads-earlier-text`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `describe-reads-earlier-text`, because Made the enhancement note describe-reads-earlier-text a light darn task (T4) and released it, waiting on goal-interview and goal-evaluation as the line named, and on wake-notice-flood, which shares the goal-evaluation wait and internal/landingshed.
 - 12-26 10:53 settle by ly:AUTONOMY: started the triage agent ly:triage over describe-reads-earlier-text, because the note-to-task row gives the module the line's notes
 - 12-26 10:51 board-write by operator: changed T2 wake-notice-flood: depends_on; changed T7 goal-interview: depends_on; changed T10 goal-project-start: depends_on; changed F1 changed-symbols-6b5229-decisions: depends_on; removed T6 project-goal-and-budget; removed T8 changed-symbols-review-check
 - 12-26 10:46 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
