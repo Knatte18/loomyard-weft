@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:35:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:35:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 septim-six-gates
 
+- 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: released, status draft → none, because the operator approved it on 2026-12-26; its wait on the memory test holds it until then
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
 - 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
 - 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
