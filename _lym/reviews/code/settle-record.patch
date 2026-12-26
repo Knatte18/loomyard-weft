@@ -1,0 +1,3088 @@
+diff --git a/README.md b/README.md
+index 7552e9d00..57dfd75b4 100644
+--- a/README.md
++++ b/README.md
+@@ -119,7 +119,7 @@ for the beam's own landing and for the tasks started after that.
+ | Recipe | For |
+ |---|---|
+ | `tapestry` | A task big enough to need a discussion and a plan. |
+-| `darn` | A change one writer can make, test and commit; it replaces discussion, plan and implementation with one writer. |
++| `darn` | A change one writer can make, test and commit; it replaces discussion, plan and implementation with one writer. With the profile `groundwork` it studies whether something can and should be built instead: it lands no code, and its report becomes the entry, a **dossier**. |
+ | `arras` | A task whose decision record is already approved: the steps of `tapestry` after the discussion. |
+ | `motif` | Settling a design in a decision record, with no code. The entry is then a **Sketch**. |
+ | `raddle` | Splitting a Sketch into tasks, which are released to run. The run's parent approves the proposed split, unless `loom.raddle.auto_approve` is on. |
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 888af3183..0a0d62099 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -39,7 +39,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/checklist.go":           1030,
+ 	"internal/loomcli/decision.go":            1892,
+ 	"internal/loomcli/landingdeps.go":         1022,
+-	"internal/loomcli/wiring.go":              1407,
++	"internal/loomcli/wiring.go":              1396,
+ 	"internal/orchcli/start.go":               1005,
+ 	"internal/orchengine/watcher.go":          1116,
+ 	"internal/planparser/validate.go":         1404,
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 8a05715c3..774c157d5 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -189,7 +189,7 @@ Only these reach you:
+   a refused start, a pass that keeps failing, landings into a beam, the board tidy's report path,
+   and the warning that what lym posts to Slack cannot reach the operator, which names its way forward.
+   Put the report's removals and scope changes to the operator.
+-  Follow up a motif run's Sketch line and an empty landing's line under After landing.
++  Follow up a Sketch line, a dossier line and an empty landing's line under After landing.
+ - A line from the same senders opening `[dobby chase]`: a stall you left unsettled.
+ - A line from the same senders opening `[dobby nudge]`: a run left its row after dobby's nudge of the agent holding it.
+   It asks for nothing.
+@@ -293,7 +293,7 @@ Anything else the operator asks to be sent to Slack goes to `<shortname>:SLACK`
+ 
+ A task run lands with no action from you.
+ A successful landing reaches you only as the landing notice, sent when the task's `beam.land_notice` reads on,
+-and as a motif run's Sketch line or an empty landing's line, sent whatever it reads.
++and as a Sketch line, a dossier line or an empty landing's line, sent whatever it reads.
+ The landing notice wakes you at once;
+ it waits for the `[dobby report]` only while your own worktree's `beam.orch_wake_batched` lists `landing`.
+ When the operator says "when X lands, do Y",
+@@ -306,6 +306,9 @@ A records-stop line comes besides when the prime's records side did not pull.
+   Promote it to its raddle run yourself with `lym board promote` and no `depends_on`:
+   a raddle task waits on nothing, and the parts its run files carry the waits.
+   Leave it a Sketch only when its record says what it waits for.
++- A dossier line says a study's report is now its entry's body, and the operator judges it, at every autonomy level.
++  Read it with the command the line names, and give the operator its conclusion and largest risks in your pane.
++  Carry out their yes or no as `lym board entry-types` says for a `dossier`, and change nothing before it.
+ - An empty landing's line says none of the run's work reached its parent branch
+   and names where the run's records hold its change description.
+   Read that description through the command the line names, and file what it reports, such as a study's findings, on the board.
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index ef557c09b..14ad0bebc 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -4,7 +4,8 @@
+ # one gated writer reads the board entry, edits, tests and commits, Drift-Verify
+ # checks the writer's code against the sealed expectation and has a judge rule on each expected change, the Code-Review perch reviews the committed diff,
+ # Drift-Recheck checks again the code the perch's fixes committed,
+-# Describe rewrites the change description from the final diff, then PR-Review and Finalize land it.
++# Describe rewrites the change description from the final diff, then PR-Review and Finalize land it,
++# or, for a run that studied something and changed no code, Dossier-File puts its report on the board.
+ # The Drift rows carry entry_gate: drift.enabled, so a hub that leaves regression off records
+ # each of them Skipped and spawns or runs nothing for them. It is
+ # embedded into the binary by the sibling recipes.go rather than read from disk. The row names below are the
+@@ -27,8 +28,10 @@
+ # halts the run with the fix route and the parent's amendment in its reason.
+ # No compare sees a Finalize merge and its fixer.
+ # PR-Review carries no on_stuck because its Stuck halts the run, and no on_reroute, since its session fixes findings in place.
+-# PR-Review carries no entry_gate either: whether it opens a pull request follows beam.pull_request,
++# PR-Review's entry_gate is darn.dossier alone: whether it opens a pull request follows beam.pull_request,
+ # GitHub's rules for the parent branch and the origin, which the row reads in its own call.
++# Dossier-File runs only with darn.dossier on, and PR-Review and Finalize only with it off:
++# such a run makes its board entry a dossier holding the writer's report and lands nothing.
+ #
+ # Code-Bouncer, Code-Burler-Review and Code-Burler-Fix are the Code-Review perch, the same perch
+ # loom's recipe runs, with the same row names, segment, run_subdir, role_prefix, rubric and
+@@ -139,6 +142,7 @@ producers:
+         # and so does a bug the parent recorded, with lym loom decision add, under a title opening
+         # "No test seam", and an entry that fixes no bug, such as one that only adds tests pinning
+         # existing behaviour, recorded the same way under a title opening "No bug fixed".
++        # A run that ends as a dossier, with darn.dossier on, passes it at once, since it lands no fix.
+         # The check judges the tests by the red-first kind of the hub's language row, and a hub whose
+         # row names the kind none passes it, since the check cannot judge the tests there.
+         # A diff from the merge base that changes only prose, every path a .md file, passes with no record.
+@@ -305,7 +309,7 @@ producers:
+   - name: Describe
+     engine: Describe
+     entry_gate: budget.Code-Review
+-    on_done: PR-Review
++    on_done: Dossier-File
+     config:
+       # The clean gate goes first, so a session that changed a file of the worktree undoes the change
+       # before its session ends: Finalize refuses an uncommitted path, and no later row may commit or drop it.
+@@ -315,10 +319,19 @@ producers:
+         - name: description
+           attempts: 3
+ 
++  # Dossier-File is a Go row for a run whose writer wrote a report and no code: it makes the run's board
++  # entry a dossier whose body is that report, with no agent. It carries no on_stuck: its Stuck halts the
++  # run, with the way forward in its reason, and the report stays committed in the run's records.
++  - name: Dossier-File
++    engine: DossierFile
++    entry_gate: darn.dossier
++    on_done: PR-Review
++
+   # PR-Review lands the task through a GitHub pull request when the pull-request resolver says so.
+-  # It carries no entry_gate and no on_stuck, because its Stuck halts the run.
++  # It carries no on_stuck, because its Stuck halts the run.
+   - name: PR-Review
+     engine: PRReview
++    entry_gate: darn.dossier != true
+     on_done: Finalize
+ 
+   # Finalize merges the parent into the task branch with no parent lock held.
+@@ -332,6 +345,7 @@ producers:
+   # reroutes, and a conflict or a large merge lands through the gate.
+   - name: Finalize
+     engine: Finalize
++    entry_gate: darn.dossier != true
+     # Finalize is the recipe's sole terminal.
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+     # quietly, per shedengine.ProducerDef.OnDone's own field doc.
+diff --git a/contracts/specs/beam-triage-spec.md b/contracts/specs/beam-triage-spec.md
+index ce846aa0e..323f4ce60 100644
+--- a/contracts/specs/beam-triage-spec.md
++++ b/contracts/specs/beam-triage-spec.md
+@@ -13,7 +13,7 @@ Never take a note the line does not list.
+ ## Reading the notes
+ 
+ - Read each listed note with `lym board get <slug>` first.
+-- Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch,
++- Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch or a dossier,
+   holds a reason in `triage_skip`, or is titled `Decision for <slug>:`.
+ - A note whose `depends_on` names an open note stays a note, in no group: its task would wait on work no run does.
+   A note whose `depends_on` names only other open entries, such as an open task, joins a group like any other,
+diff --git a/contracts/specs/board-entry-types-spec.md b/contracts/specs/board-entry-types-spec.md
+index 13cfb0e66..d77a42c9e 100644
+--- a/contracts/specs/board-entry-types-spec.md
++++ b/contracts/specs/board-entry-types-spec.md
+@@ -13,9 +13,14 @@
+ - `feature`: a `motif` task only when it is new design whose scope needs real planning,
+   or whose design needs a Discussion with the operator; otherwise a `darn` task.
+   Making a task of a `feature` note is the `feature-note` row's, which `lym beam autonomy` prints.
+-- `research`: a `darn` task with profile `research`, or profile `driver` for a trial against a real hub.
++- `research`: a `darn` task with profile `research` or `groundwork`, which [Profiles](#profiles) tells apart,
++  or profile `driver` for a trial against a real hub.
+ - `sketch`: only its raddle task, made by promoting the Sketch with `lym board promote`,
+   which splits the Sketch's decision record into tasks or a project.
++- `dossier`: never a task itself. It is the report of a finished `groundwork` run, and the operator judges it.
++  On a yes, make a new task or project whose body holds the dossier's conclusion and names the dossier's slug,
++  never the whole report, and keep the dossier until that work is done.
++  On a no, delete the dossier.
+ - `user`: never a task.
+ - Any other type the hub adds: a `darn` task, unless the type's description, which `lym board labels` prints, says otherwise.
+ 
+@@ -47,6 +52,10 @@ A part that looks large raises the task's profile and stays in it.
+ - `lean`: an `arras` task whose plan is plain, such as mechanical steps in known patterns, with a lighter plan review.
+ - `docs`: documentation that writes no report.
+ - `research`: a study, bench, spike or measurement, or the analysis of a driver's report, whose writer commits a report.
++  Its report keeps its value after the decision it serves.
++- `groundwork`: a study of whether something can and should be built, whose report answers that and no more.
++  It lands no code, and its entry becomes a dossier that holds the report.
++  When in doubt between the two, take `research`.
+ - `driver`: work that runs things against a real hub, such as trials, walks and test drives,
+   whose writer commits its own report of what it ran and recorded.
+ 
+diff --git a/contracts/stencils/autonomy/autonomy-kind-notice.md b/contracts/stencils/autonomy/autonomy-kind-notice.md
+index aa52b9332..0b7c2599c 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-notice.md
++++ b/contracts/stencils/autonomy/autonomy-kind-notice.md
+@@ -9,6 +9,8 @@ A motif run's landing line says its entry is now a Sketch, which runs only once
+ Follow it up yourself: promote it with `lym board promote '{"slug":"<slug>"}'`, with no `depends_on`.
+ Its raddle run only splits the record into tasks and reads the board as it stands, so it waits on nothing;
+ the parts it files carry the waits.
++A line that says a run left its entry a dossier names a report the operator judges:
++give them its conclusion in your next report, and neither promote nor remove it without their word.
+ A `[dobby action]` line about a draft names an action that waits for nothing but its release.
+ The `release-draft` row of the table `lym beam autonomy` prints says who releases it.
+ Where that row gives you the release, release it with the line's command once nothing in its entry holds it back.
+diff --git a/contracts/stencils/beam/beam-template-board-tidy.md b/contracts/stencils/beam/beam-template-board-tidy.md
+index 7e1af3257..b4dd8154a 100644
+--- a/contracts/stencils/beam/beam-template-board-tidy.md
++++ b/contracts/stencils/beam/beam-template-board-tidy.md
+@@ -32,7 +32,7 @@ These tasks landed since the last tidy:
+    Draft a body in `.scratch/` first, and amend from the draft.
+    List a note whose whole work a landed task's commit already did in the report's removal list, and remove it no further:
+    whether it goes is decided after your turn.
+-   List only an entry of kind `note`: never a task, a project, a Sketch, a parked entry or one carrying `outsider_text`.
++   List only an entry of kind `note`: never a task, a project, a Sketch, a dossier, a parked entry or one carrying `outsider_text`.
+    Never list a recurring note, one carrying `recur`, either: no landing finishes its work, since it files a task each period.
+    A note whose work is only partly done is not listed; the report names it apart.
+ {{.upkeep}}
+diff --git a/contracts/stencils/darn/darn-fragment-dossier.md b/contracts/stencils/darn/darn-fragment-dossier.md
+new file mode 100644
+index 000000000..929cb7a4d
+--- /dev/null
++++ b/contracts/stencils/darn/darn-fragment-dossier.md
+@@ -0,0 +1,32 @@
++<!-- This is the darn writer's report passage, for a run whose darn.dossier is on.
++     internal/darnengine's DarnTable reads it for the writer's engine, fills dossier_path,
++     and appends it to the writer prompt's Step 4 list, followed by darn-fragment-study.
++     With darn.dossier off it is left out. -->
++
++## The dossier this run writes
++
++This run answers whether something can and should be built, and it lands no code.
++Its whole result is one report, which becomes the body of the task's board entry once you hand off.
++The operator reads it there and decides, so make no task or project of the finding yourself.
++
++Write the report as markdown to `{{.dossier_path}}`, your second output file beside the change description.
++Open it with the answer: whether to build it, and why, in a few sentences.
++Then state each of these, under a heading of its own:
++
++- whether it can be built, and what that conclusion rests on, such as a trial you ran, code you read or a source you cite;
++- what the work needs, such as the parts it changes, what has to be in place first and its rough size;
++- the largest risks, and what would show each one early;
++- whether the idea suits a goal project: one that works by itself towards checks that can be run.
++  Name those checks, or say what keeps the idea from having any.
++
++Say what you did not test, and which conclusion hangs on it.
++Write it for a reader who has only the report: this worktree is gone when the operator reads it.
++
++Commit nothing on the task branch, and leave no file changed or added in the worktree at your handoff:
++a branch that holds a change stops the run.
++Keep every trial program and its output in the scratch directory, also where a passage below says to commit a program,
++and put what a reader needs of them in the report.
++
++Every stop this prompt describes writes this file too, beside the change description:
++one line that names the stop.
++The change description itself says in a few lines what was studied and that no code changed.
+diff --git a/contracts/stencils/darn/darn-fragment-measurements.md b/contracts/stencils/darn/darn-fragment-measurements.md
+index 7b41e92b0..dd3001003 100644
+--- a/contracts/stencils/darn/darn-fragment-measurements.md
++++ b/contracts/stencils/darn/darn-fragment-measurements.md
+@@ -27,7 +27,7 @@
+    run none of them, do not stop, make what the record asks without them,
+    and name the ruling in the change description's design decisions.
+    With no such entry or ruling, run none of them and stop.
+-   Write the change description, your one output file, as a stop report in the final-summary spec's form,
++   Write the change description as a stop report in the final-summary spec's form,
+    naming the measurements the entry asks for and their scope, never as gate or tier calls,
+    and as the way forward `lym loom decision add` with an entry naming the calls it allows and their limits,
+    then `lym loom resume`, after which the resumed writer runs them under that entry;
+diff --git a/contracts/stencils/darn/darn-fragment-report.md b/contracts/stencils/darn/darn-fragment-report.md
+index b8a725301..ee5081cb8 100644
+--- a/contracts/stencils/darn/darn-fragment-report.md
++++ b/contracts/stencils/darn/darn-fragment-report.md
+@@ -1,6 +1,7 @@
+ <!-- This is the darn writer's report passage, for a run whose darn.report_dir is set.
+      internal/darnengine's DarnTable reads it for the writer's engine, fills report_dir, report_path, report_index and followup_slug,
+-     and appends it to the writer prompt's Step 4 list; an empty darn.report_dir leaves it out. -->
++     and appends it to the writer prompt's Step 4 list, followed by darn-fragment-study.
++     An empty darn.report_dir, or darn.dossier on, leaves it out. -->
+ 
+ ## The report this run commits
+ 
+@@ -17,21 +18,3 @@ The note carries the type label `feature`, and its slug is `{{.followup_slug}}`,
+ so a later spawn rewrites the same note.
+ Its body names the report's path and each of its findings that asks for a decision.
+ Make it wait on this task with `lym board set-deps`, so it waits until the report lands.
+-
+-The task's body says who runs each trial program it asks for, and from which directory: follow it.
+-The body lifts a standing rule of yours for those programs only by naming it.
+-Rules a body may lift include where scratch files go and the ban on processes started from the shell.
+-It may also have a program run with `TMUX` removed from its environment.
+-Every rule the body does not name still holds, and no body lifts a shell guard.
+-A run the body asks for may break a standing rule it does not lift.
+-Then ask your parent which wins, naming the rule, with `lym creel post --parent --expect-reply "<text>"`.
+-End your turn to wait for the answer.
+-With no parent, the standing rule wins,
+-and the report and the change description name each run it changed or left out.
+-The body may name no runner for a program.
+-Then ask your parent who runs each such program and from which directory, with the same call, and end your turn to wait.
+-With no parent, run the program yourself from your own pane under every standing rule,
+-and the report and the change description name that choice.
+-When the body names the operator as a program's runner, commit the program with the command that runs it.
+-Ask your parent the same way for the operator's run and its output, and end your turn to wait.
+-With no parent, the report names those runs as not yet made.
+diff --git a/contracts/stencils/darn/darn-fragment-study.md b/contracts/stencils/darn/darn-fragment-study.md
+new file mode 100644
+index 000000000..efa62b23a
+--- /dev/null
++++ b/contracts/stencils/darn/darn-fragment-study.md
+@@ -0,0 +1,21 @@
++<!-- This is the darn writer's passage on how to run a study, for a run that writes a report.
++     internal/darnengine's DarnTable reads it for the writer's engine
++     and puts it after darn-fragment-report or darn-fragment-dossier, which says where the report goes. -->
++
++The task's body says who runs each trial program it asks for, and from which directory: follow it.
++The body lifts a standing rule of yours for those programs only by naming it.
++Rules a body may lift include where scratch files go and the ban on processes started from the shell.
++It may also have a program run with `TMUX` removed from its environment.
++Every rule the body does not name still holds, and no body lifts a shell guard.
++A run the body asks for may break a standing rule it does not lift.
++Then ask your parent which wins, naming the rule, with `lym creel post --parent --expect-reply "<text>"`.
++End your turn to wait for the answer.
++With no parent, the standing rule wins,
++and the report and the change description name each run it changed or left out.
++The body may name no runner for a program.
++Then ask your parent who runs each such program and from which directory, with the same call, and end your turn to wait.
++With no parent, run the program yourself from your own pane under every standing rule,
++and the report and the change description name that choice.
++When the body names the operator as a program's runner, commit the program with the command that runs it.
++Ask your parent the same way for the operator's run and its output, and end your turn to wait.
++With no parent, the report names those runs as not yet made.
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index 718979d8e..505766434 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -19,7 +19,8 @@
+      make_change holds Step 4's list: `darnengine.DarnTable` fills it with darn-fragment-make-change,
+      or with darn-fragment-make-change-gated when a cold fixer clears the row's verify gate,
+      followed by darn-fragment-measurements and darn-fragment-docs-and-commits.
+-     report_directive holds darn-fragment-report, led by a blank line, when darn.report_dir is set.
++     report_directive holds darn-fragment-dossier when darn.dossier is on, and otherwise darn-fragment-report when darn.report_dir is set.
++     Either is led by a blank line and followed by darn-fragment-study.
+      It shares make_change's line, so an empty value leaves the prompt's bytes unchanged. -->
+ 
+ # Darn — make the change a board entry asks for, in one session
+@@ -65,11 +66,11 @@ Check whether landed work, another board entry or another run overtook or contra
+     That verb appends an `Added after Discussion` entry to the record and types a line into your pane naming it.
+     On any message from your parent, re-read the record, and follow the entry you find over the board entry's body.
+   - With no parent, while the scope is open, a `Decision for {{.slug}}:` note never settles the stop: an outdated entry with no `Added after Discussion` entry answering it stops you again, whatever note answers it.
+-    Write the change description, your one output file, as a stop report in the final-summary spec's form, naming the outdated entry, what overtook or contradicts it, and as the way forward `lym loom decision add` and then `lym loom resume`,
++    Write the change description as a stop report in the final-summary spec's form, naming the outdated entry, what overtook or contradicts it, and as the way forward `lym loom decision add` and then `lym loom resume`,
+     or, on a task a Code-Review round has run on, a ruling recorded with `lym loom decision rule` saying the scope is closed, and then `lym loom resume`.
+     Then create the stop marker, an empty file, at `{{.stop_marker_path}}`, and end your turn with no commit.
+ - When the task's body names a stop condition and you find it holds, you stop.
+-  Write the change description, your one output file, as the stop report with the content the body asks for, in the final-summary spec's form.
++  Write the change description as the stop report with the content the body asks for, in the final-summary spec's form.
+   Then create the stop marker, an empty file, at `{{.stop_marker_path}}`, and the condition stop marker, an empty file, at `{{.condition_stop_marker_path}}`, and end your turn with no commit.
+   Stop this way only on a condition the body's own text names, never on one you infer.
+ 
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 129f23909..bef49c3c4 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -78,6 +78,8 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"darn-fragment-make-change-gated", DarnFragmentMakeChangeGated, nil},
+ 		{"darn-fragment-measurements", DarnFragmentMeasurements, nil},
+ 		{"darn-fragment-docs-and-commits", DarnFragmentDocsAndCommits, nil},
++		{"darn-fragment-dossier", DarnFragmentDossier, []string{"dossier_path"}},
++		{"darn-fragment-study", DarnFragmentStudy, nil},
+ 		{"twill-judge-critical", TwillJudgeCritical, []string{"disposition_place", "dispute_evidence", "governing_input"}},
+ 		{"twill-judge-plain", TwillJudgePlain, []string{"disposition_place", "rejection_rule"}},
+ 		{"twill-writer-fork", TwillWriterFork, []string{"disposition_place", "explore_step", "format_step", "input_record", "last_file", "reviewed_files", "self_check_command", "self_check_step"}},
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 839477ef3..85030ffc0 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -91,6 +91,18 @@ var DarnFragmentDocsAndCommits []byte
+ //go:embed darn/darn-fragment-report.md
+ var DarnFragmentReport []byte
+ 
++// DarnFragmentDossier is the darn writer prompt's passage that has the writer write the report its board entry ends as.
++// It is rendered only for a run whose darn.yaml turns the dossier on.
++//
++//go:embed darn/darn-fragment-dossier.md
++var DarnFragmentDossier []byte
++
++// DarnFragmentStudy is the darn writer prompt's passage on how to run a study.
++// It is rendered only for a run that writes a report, after the passage that says where the report goes.
++//
++//go:embed darn/darn-fragment-study.md
++var DarnFragmentStudy []byte
++
+ // DarnFragmentSealedExpectation is the darn writer prompt's passage on the sealed drift expectation.
+ // It is rendered only for a run that sealed one before the writer starts.
+ //
+@@ -1256,6 +1268,8 @@ var entries = []registryEntry{
+ 	{"darn-fragment-measurements", &DarnFragmentMeasurements},
+ 	{"darn-fragment-docs-and-commits", &DarnFragmentDocsAndCommits},
+ 	{"darn-fragment-report", &DarnFragmentReport},
++	{"darn-fragment-dossier", &DarnFragmentDossier},
++	{"darn-fragment-study", &DarnFragmentStudy},
+ 	{"darn-fragment-sealed-expectation", &DarnFragmentSealedExpectation},
+ 	{"darn-fragment-bug-entry", &DarnFragmentBugEntry},
+ 	{"operatoragent-template-start", &OperatoragentTemplateStart},
+diff --git a/docs/overview.md b/docs/overview.md
+index 587b88d8a..e57d6461c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -626,7 +626,7 @@ User-facing modules each get one `lym <module>` namespace:
+   For a command after every landing, use `landing.deploy` instead; an action runs a script at one chosen moment.
+   The README renders tasks in sections by Running, Ready (waiting on nothing open) and dependency layer;
+   the entries of one layer can run in parallel.
+-  It then renders one section per note type label, Operator steps and then Sketches first,
++  It then renders one section per note type label, Operator steps, Sketches and then Dossiers first,
+   and leaves out every section with no entry.
+   No done entry stands in the README or a project's file; `lym board list`, `get` and `find` still show it until a prune.
+   Each section is one numbered table that links each slug to its design doc.
+@@ -734,9 +734,10 @@ User-facing modules each get one `lym <module>` namespace:
+   Seed-Child writes the profile's block for the task's recipe under the task's `run_settings`.
+   A task naming no profile takes its recipe's default profile,
+   or `light` when its Discussion was approved and `light` holds a block for the recipe.
+-  The starting profiles are the ladder `speed`, `light`, `solid` and `wide`, plus three darn-only ones:
++  The starting profiles are the ladder `speed`, `light`, `solid` and `wide`, plus four darn-only ones:
+   `docs` for documentation changes,
+   `research` for studies, whose writer commits a report under `docs/research`,
++  `groundwork` for a study of whether something can and should be built, whose report becomes its board entry, a dossier,
+   and `driver` for trials, walks and test drives against a real hub,
+   whose Sonnet writer commits a report of what it ran and recorded there.
+   No starting profile or default covers `pawl`, a beam's run.
+@@ -1885,7 +1886,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `Drift-Expect` seals the changes the task is expected to make.
+   One gated `Darn-Write` writer reads the record as its scope, edits, tests and commits;
+   its `drift` gate entry checks the code's changes against that expectation.
+-  For an entry labelled `bug`, its `red-first` gate entry runs `lym gate red-first`
++  For an entry labelled `bug`, unless the run ends as a dossier, its `red-first` gate entry runs `lym gate red-first`
+   and holds the handoff until a test the diff adds or changes fails on the merge base,
+   unless the parent or the run relay's answerer recorded an added decision titled `No test seam`,
+   or the parent one titled `No bug fixed` for a change that only adds tests pinning existing behaviour;
+@@ -2226,7 +2227,10 @@ User-facing modules each get one `lym <module>` namespace:
+   `Weave → Drift-Verify → Code-Review → Drift-Recheck → Describe → PR-Review → Finalize`.
+   `Code-Review` is the Code-Perch of `Code-Bouncer`, `Code-Burler-Review` and `Code-Burler-Fix`.
+   A darn run's tail is:
+-  `Darn-Write → Drift-Verify → Code-Review → Drift-Recheck → Describe → PR-Review → Finalize`.
++  `Darn-Write → Drift-Verify → Code-Review → Drift-Recheck → Describe → Dossier-File → PR-Review → Finalize`.
++  `Dossier-File` runs only with `darn.dossier` on, and `PR-Review` and `Finalize` only with it off.
++  It makes the writer's report `_lym/landing/dossier.md` the body of the run's board entry, which becomes a dossier.
++  It halts Stuck when the report is missing or blank, or when the task branch changes a path.
+   `Drift-Recheck` runs the `DriftVerify` engine again on code committed after `Drift-Verify`'s last check,
+   and its Stuck goes through the stop chain to the parent, with no route back to `Drift-Verify`.
+   It rules on each loosened check as `Drift-Verify` does, and an uncaused one makes it Stuck the same way.
+@@ -2353,6 +2357,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A run with no `Finalize` row ends by closing its entry.
+   A motif run makes the entry a Sketch, a note of the built-in type `sketch` that never runs and waits for triage.
+   A raddle run ends the entry done in its own Raddle-File, never as a Sketch.
++  A darn run with `darn.dossier` on makes the entry a dossier in its Dossier-File:
++  a note of the built-in type `dossier`, which never runs and waits for the operator's judgement.
+   `Finalize` runs the plan's verify command after a parent merge-in that changed the task tree.
+   A failure halts Stuck, with the command's output in the loom verify-output log.
+   A pending-verify marker keeps the gate armed across a resume until a verify passes.
+@@ -2752,7 +2758,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A done child's driver is waited for, up to `driver_exit_grace_s`, before teardown.
+   `Land` runs between `Run-Shed` and `Worktree-Teardown`, once the child run is done, under a hub-level land lock.
+   A child that landed no code only has the done entries pruned off the board, with no pull, deploy or notice.
+-  Such a child is one whose status history holds no finished `Finalize`, such as a motif run.
++  Such a child is one whose status history holds no finished `Finalize`, such as a motif run or a run that ended as a dossier.
+   Otherwise `Land` pulls the prime when the child's parent branch is the prime's branch.
+   It waits up to 10 min for the prime's tracked files to be clean.
+   Before a deploy it asks the prime's landing pusher to push at once,
+@@ -2987,7 +2993,7 @@ and with auto off one proposal, bar the notes that stay notes.
+ The hand-backs, chases, run notices, landing notices and lym settles a dobby sends its orch each carry an event class:
+ `hand-back`, `chase`, `run-notice`, `landing` or `lym-settle`.
+ A hand-back and a chase always wake the orch.
+-The line of a run that ended without landing, a motif run's Sketch line
++The line of a run that ended without landing, a motif run's Sketch line, the line of a run that ended as a dossier
+ and the line of a landing that changed no file of its parent branch are hand-backs.
+ The gate-hold notice is a run notice that always wakes the orch.
+ At every level, the worktree-wide `beam.orch_wake_batched` of the run's parent worktree lists the batchable classes,
+@@ -3044,7 +3050,7 @@ their new and due marks and the line's level;
+ on `operator` it mails the orch the line with the instruction to put its notes to the operator.
+ The verb reads each note again and leaves out, naming it, one the agent may not take:
+ a note whose `note-to-task` row at its own level and cell overrides gives the module no step,
+-one under another beam, a Sketch, a parked note, one with `outsider_text` or a `triage_skip`,
++one under another beam, a Sketch, a dossier, a parked note, one with `outsider_text` or a `triage_skip`,
+ a `feature` note the operator keeps and a note titled `Decision for <slug>:`.
+ It refuses a run agent's session, any machine but the worktree's owner machine,
+ and a worktree whose own level gives the module no `note-to-task` step.
+@@ -3071,7 +3077,7 @@ and releases it, bar a `feature` task.
+ While the module runs and no triage agent is in flight, the dobby also hands it
+ a sweep line over the notes triage did not take,
+ which starts one: a note triage does not cover, and a covered note still a note past `beam.triage_wait_h`.
+-A sweep line skips a Sketch, a note carrying `outsider_text`, a parked note, a note whose `triage_skip` holds a reason,
++A sweep line skips a Sketch, a dossier, a note carrying `outsider_text`, a parked note, a note whose `triage_skip` holds a reason,
+ a `feature` note the `feature-note` row keeps for the operator,
+ a `research` note the `research-note` row gives the orch, and a note titled `Decision for <slug>:`.
+ It also skips a note that waits for the agent that filed it, one triage does not cover included.
+@@ -3188,7 +3194,7 @@ with the note's `revised` time as it read it and the commit.
+ With auto on the dobby hands the module the report, and the module reads each listed note again with `lym board get`.
+ It removes one with `lym board remove`, its why naming the commit,
+ only where the `tidy-remove-note` row at the note's own level gives it the removal,
+-and only while the note is no Sketch, unparked, with no `outsider_text`,
++and only while the note is no Sketch and no dossier, unparked, with no `outsider_text`,
+ no `recur` and the `revised` time the agent read.
+ The agent's reading alone stands behind the commit, and the board's history is the way back from a wrong removal.
+ The module keeps each removal and skip in its cache as it goes,
+diff --git a/internal/autonomyengine/doc.go b/internal/autonomyengine/doc.go
+index 11fbc7df8..959055c14 100644
+--- a/internal/autonomyengine/doc.go
++++ b/internal/autonomyengine/doc.go
+@@ -30,7 +30,7 @@
+ //   - A board-tidy report has its removal list read from the report's `## Removals` section.
+ //     A listed note is removed with `lym board remove`, its why naming the commit,
+ //     only where the tidy-remove-note row gives the module the step at the note's own reading,
+-//     and only while it is an unparked note and no Sketch,
++//     and only while it is an unparked note, no Sketch and no dossier,
+ //     with no outsider text and no recurrence, and with the revised time the agent read.
+ //     The orch is then mailed the report with each note removed and each note skipped with why.
+ //     A line handed again before its mail went out is mailed with the removals and skips already made.
+diff --git a/internal/autonomyengine/handover_test.go b/internal/autonomyengine/handover_test.go
+index 29ccb9db2..37d467069 100644
+--- a/internal/autonomyengine/handover_test.go
++++ b/internal/autonomyengine/handover_test.go
+@@ -164,6 +164,7 @@ func TestModule_CarriesTheBoardPathWithAutoOn(t *testing.T) {
+ 		`{"id":4,"slug":"parked-note","title":"Parked","kind":"note","labels":["bug"],"depends_on":[],"revised":"`+agentRead+`","parked":"later"}`,
+ 		`{"id":5,"slug":"edited","title":"Edited","kind":"note","labels":["bug"],"depends_on":[],"revised":"2026-12-10T09:30:00Z"}`,
+ 		`{"id":6,"slug":"kept-by-cell","title":"Kept","kind":"note","labels":["bug"],"depends_on":[],"revised":"`+agentRead+`"}`,
++		`{"id":7,"slug":"studied","title":"Studied","kind":"note","labels":["dossier"],"depends_on":[],"revised":"`+agentRead+`"}`,
+ 	)
+ 	config := boardengine.Config{
+ 		Path: boardDir, Readme: "Home.md", DesignPrefix: "proposal-", SkipGit: true, StrandName: moduleSender,
+@@ -198,6 +199,7 @@ func TestModule_CarriesTheBoardPathWithAutoOn(t *testing.T) {
+ 		Level:       func() stopclass.Reading { return stopclass.Reading{Level: worktreeLevel, Read: true} },
+ 		Verb:        verbs.run,
+ 		IsSketch:    boardengine.IsSketch,
++		IsDossier:   boardengine.IsDossier,
+ 		StencilsDir: stencilsDir,
+ 		Paths:       autonomyengine.PathsAt(filepath.Join(root, "worktree")),
+ 	})
+@@ -321,19 +323,20 @@ func TestModule_CarriesTheBoardPathWithAutoOn(t *testing.T) {
+ 		"- `parked-note` revised `" + agentRead + "` commit `abc123`\n" +
+ 		"- `edited` revised `" + agentRead + "` commit `abc123`\n" +
+ 		"- `kept-by-cell` revised `" + agentRead + "` commit `abc123`\n" +
++		"- `studied` revised `" + agentRead + "` commit `abc123`\n" +
+ 		"\n## Filed\n\n- none\n"
+ 	if err := os.WriteFile(report, []byte(body), 0o644); err != nil {
+ 		t.Fatalf("os.WriteFile(%s) = %v; want nil", report, err)
+ 	}
+ 	readings := map[string]stopclass.Reading{
+-		"done-note": autoOn, "sketchy": autoOn, "parked-note": autoOn, "edited": autoOn,
++		"done-note": autoOn, "sketchy": autoOn, "parked-note": autoOn, "edited": autoOn, "studied": autoOn,
+ 		"kept-by-cell": operatorCell(stopclass.ActionTidyRemoveNote),
+ 	}
+ 	tidyLine := autonomyengine.Line{Kind: autonomyengine.LineTidy, Text: "board tidy after 3 landings: report " + report, ReportPath: report, NoteReadings: readings}
+ 	hand(tidyLine, autonomyengine.Outcome{Kind: autonomyengine.OutcomeMailed})
+ 	// The same report handed again, as after a failed write of the dobby's state, is answered mailed with no second mail.
+ 	hand(tidyLine, autonomyengine.Outcome{Kind: autonomyengine.OutcomeMailed})
+-	for slug, wantKept := range map[string]bool{"done-note": false, "sketchy": true, "parked-note": true, "edited": true, "kept-by-cell": true} {
++	for slug, wantKept := range map[string]bool{"done-note": false, "sketchy": true, "parked-note": true, "edited": true, "kept-by-cell": true, "studied": true} {
+ 		if _, kept, err := board.GetTask(slug); err != nil || kept != wantKept {
+ 			t.Errorf("GetTask(%s) = kept %t, %v; want kept %t", slug, kept, err, wantKept)
+ 		}
+@@ -361,7 +364,7 @@ func TestModule_CarriesTheBoardPathWithAutoOn(t *testing.T) {
+ 		{orchStrand, "kind: tidy; verdict: orch", "the module removed: `done-note` (commit abc123); it skipped: " +
+ 			"`edited` (it was revised after the board-tidy agent read it), " +
+ 			"`kept-by-cell` (the tidy-remove-note row gives the autonomy module no removal at its level), " +
+-			"`parked-note` (it is parked), `sketchy` (it is a Sketch)"},
++			"`parked-note` (it is parked), `sketchy` (it is a Sketch), `studied` (it is a dossier)"},
+ 	}
+ 	if len(mailed) != len(wantMails) {
+ 		t.Fatalf("the module mailed %d lines: %v; want %d", len(mailed), mailed, len(wantMails))
+diff --git a/internal/autonomyengine/module.go b/internal/autonomyengine/module.go
+index 502c8f2c7..1e677c0bf 100644
+--- a/internal/autonomyengine/module.go
++++ b/internal/autonomyengine/module.go
+@@ -34,6 +34,8 @@ type Deps struct {
+ 	Verb func(ctx context.Context, envelope any, args ...string) error
+ 	// IsSketch reports whether an entry of kind carrying labels is a Sketch, as the board reads it.
+ 	IsSketch func(kind string, labels []string) bool
++	// IsDossier reports whether an entry of kind carrying labels is a dossier, as the board reads it.
++	IsDossier func(kind string, labels []string) bool
+ 	// StencilsDir is the directory the module reads its stencils from.
+ 	StencilsDir string
+ 	// Paths holds the module's files.
+diff --git a/internal/autonomyengine/tidy.go b/internal/autonomyengine/tidy.go
+index fa2893a10..ea1bbad39 100644
+--- a/internal/autonomyengine/tidy.go
++++ b/internal/autonomyengine/tidy.go
+@@ -162,7 +162,7 @@ func (m *Module) tidyTaken(path string) (tidyMemory, error) {
+ 
+ // removeDone removes the note listed names, once the re-check reads it as the agent did, and returns why it skipped it.
+ // The note must be open with a reading in readings, at which the tidy-remove-note row gives the module the removal.
+-// As it reads now, it must be a note and no Sketch, and stand unparked.
++// As it reads now, it must be a note, no Sketch and no dossier, and stand unparked.
+ // It must carry no outsider text and no recurrence, and hold the revised time the agent read.
+ // The removal's why names the landed commit.
+ // A refusal of the note's read or removal is a skip with the refusal.
+@@ -182,7 +182,7 @@ func (m *Module) removeDone(ctx context.Context, listed removal, readings map[st
+ 	if err := m.deps.Verb(ctx, &got, "board", "get", listed.Slug); err != nil {
+ 		return "", fmt.Errorf("read the note %s again: %w", listed.Slug, err)
+ 	}
+-	if why := skipReason(got.OK, got.Error, got.Task, listed, m.deps.IsSketch); why != "" {
++	if why := m.skipReason(got.OK, got.Error, got.Task, listed); why != "" {
+ 		return why, nil
+ 	}
+ 	payload, err := json.Marshal(map[string]string{
+@@ -209,14 +209,16 @@ func (m *Module) removeDone(ctx context.Context, listed removal, readings map[st
+ 
+ // skipReason returns why the re-check keeps the entry a get printed, empty when the note may go.
+ // ok and refusal are the get's outcome, and entry what it printed, nil for no entry.
+-func skipReason(ok bool, refusal string, entry *boardEntry, listed removal, isSketch func(kind string, labels []string) bool) string {
++func (m *Module) skipReason(ok bool, refusal string, entry *boardEntry, listed removal) string {
+ 	switch {
+ 	case !ok:
+ 		return "it does not read: " + refusal
+ 	case entry == nil:
+ 		return "it is no longer on the board"
+-	case isSketch(entry.Kind, entry.Labels):
++	case m.deps.IsSketch(entry.Kind, entry.Labels):
+ 		return "it is a Sketch"
++	case m.deps.IsDossier(entry.Kind, entry.Labels):
++		return "it is a dossier"
+ 	case entry.Kind != kindNote:
+ 		return "it is no note"
+ 	case entry.Parked != "":
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index b4ba87702..7f3c06345 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -402,6 +402,7 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 		if onBoard {
+ 			view.DependencyPending = len(dependencies.Pending(entry)) > 0
+ 			view.AheadMarked = len(entry.AheadOf) > 0
++			view.Dossier = boardengine.IsDossier(entry.Kind, entry.Labels)
+ 		}
+ 		reachedParent := false
+ 		view.PairKept, view.KeptSince = reading.PairKept, keptSince(reading, records.Batten)
+diff --git a/internal/battencli/rig_test.go b/internal/battencli/rig_test.go
+index 851001ae4..3fa63a2e5 100644
+--- a/internal/battencli/rig_test.go
++++ b/internal/battencli/rig_test.go
+@@ -398,6 +398,8 @@ var intentionallyNil = map[string]string{
+ 	"RaddleFile.Notify":                   "raddle-only seam, batten runs no raddle row",
+ 	"RaddleFile.EndEntry":                 "raddle-only seam, batten runs no raddle row",
+ 	"RaddleFile.Commit":                   "raddle-only seam, batten runs no raddle row",
++	"DossierFile.ChangedPaths":            "darn-only seam, batten runs no DossierFile row",
++	"DossierFile.MakeDossier":             "darn-only seam, batten runs no DossierFile row",
+ 	"Drift.Config":                        "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.Status":                        "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.Head":                          "loom- and darn-only seam, batten has no Drift row",
+diff --git a/internal/battencli/startguard.go b/internal/battencli/startguard.go
+index 14a4e2f71..253f6923f 100644
+--- a/internal/battencli/startguard.go
++++ b/internal/battencli/startguard.go
+@@ -62,8 +62,9 @@ type startGuard struct {
+ 	// any other error is a failed probe, and nil means an entry of another recipe.
+ 	// A nil Raddle checks nothing.
+ 	Raddle func() error
+-	// StoredRecord judges the start of an entry whose recipe builds only from a stored decision record.
+-	// It returns a startRefusal when the entry holds none;
++	// StoredRecord judges the start of a dossier, which never runs.
++	// It also judges the start of an entry whose recipe builds only from a stored decision record.
++	// It returns a startRefusal for a dossier and for an entry of such a recipe that holds no record;
+ 	// any other error is a failed probe, and nil means an entry that holds one or whose recipe writes its own.
+ 	// A nil StoredRecord checks nothing.
+ 	StoredRecord func() error
+@@ -237,7 +238,7 @@ func entryRecordStored(boardDir string, entry boardengine.Task) (bool, error) {
+ }
+ 
+ // readStoredRecordStartRefusal reads the slug's board entry and judges its start.
+-// Only an entry whose recipe builds solely from a stored decision record is refused.
++// Only a dossier, and an entry whose recipe builds solely from a stored decision record, are refused.
+ // An absent entry passes.
+ // An entry whose recipe no task worktree runs passes too, and is refused later, when its child is seeded.
+ func readStoredRecordStartRefusal(location *lymcwd.Location, slug string) error {
+@@ -251,6 +252,9 @@ func readStoredRecordStartRefusal(location *lymcwd.Location, slug string) error
+ 		return nil
+ 	}
+ 	entry := tasks[index]
++	if boardengine.IsDossier(entry.Kind, entry.Labels) {
++		return startRefusal{fmt.Sprintf("%s is a dossier, which never runs; way forward: file a task or a project of its own with `lym board upsert`, whose body holds the dossier's conclusion and names the dossier", slug)}
++	}
+ 	board, err := boardengine.OpenHub(location.HubPath)
+ 	if err != nil {
+ 		return err
+@@ -327,6 +331,7 @@ func raddleStartRefusal(entry boardengine.Task, recordStored bool, store boarden
+ // It also refuses when the entry's slug collides with the raddle store.
+ // A run or step with no status file also checks recipes that build only from a stored decision record.
+ // It refuses an entry of such a recipe that holds none, naming the re-run as tapestry.
++// It refuses a dossier too, which never runs.
+ // A run or step with no status file refuses on a leftover task worktree, records worktree or local records branch.
+ // found and status describe the run's status file.
+ // taskWorktreePresent reports whether the task worktree is there, which only a status at Worktree-Create reads.
+diff --git a/internal/battencli/startguard_test.go b/internal/battencli/startguard_test.go
+index 5be594208..a5d0b8ab2 100644
+--- a/internal/battencli/startguard_test.go
++++ b/internal/battencli/startguard_test.go
+@@ -4,6 +4,7 @@
+ package battencli
+ 
+ import (
++	"cmp"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -790,7 +791,9 @@ func TestReadStoredRecordStartRefusal(t *testing.T) {
+ 		// recordFile writes the slug's decision record file into the board directory.
+ 		recordFile  bool
+ 		wantRefusal bool
+-		wantErr     bool
++		// wantText is the refusal's text when it is not the missing stored record's.
++		wantText string
++		wantErr  bool
+ 	}{
+ 		{name: "AArrasEntryWithNoStoredRecordIsRefused", board: entryOf(slug, shedrun.RecipeArras, false), wantRefusal: true},
+ 		{name: "AFlaggedArrasEntryWithNoRecordFileIsRefused", board: entryOf(slug, shedrun.RecipeArras, true), wantRefusal: true},
+@@ -801,6 +804,13 @@ func TestReadStoredRecordStartRefusal(t *testing.T) {
+ 		{name: "ASlugTheBoardLacksPasses", board: entryOf("other-slug", shedrun.RecipeArras, false)},
+ 		{name: "ARecipeNoTaskWorktreeRunsIsLeftToTheChildSeed", board: entryOf(slug, "no-such-recipe", false)},
+ 		{name: "ABoardThatDoesNotReadIsAnError", board: "{not json", rawBoard: true, wantErr: true},
++		{
++			name:        "ADossierIsRefused",
++			board:       fmt.Sprintf(`{"id":0,"slug":%q,"title":"J","kind":"note","labels":["dossier"]}`, slug),
++			wantRefusal: true,
++			wantText: "some-slug is a dossier, which never runs; way forward: file a task or a project of its own with `lym board upsert`, " +
++				"whose body holds the dossier's conclusion and names the dossier",
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -823,8 +833,9 @@ func TestReadStoredRecordStartRefusal(t *testing.T) {
+ 			var refused startRefusal
+ 			switch {
+ 			case tt.wantRefusal:
+-				if !errors.As(err, &refused) || err.Error() != refusal {
+-					t.Errorf("readStoredRecordStartRefusal() = %v; want the start refusal %q", err, refusal)
++				want := cmp.Or(tt.wantText, refusal)
++				if !errors.As(err, &refused) || err.Error() != want {
++					t.Errorf("readStoredRecordStartRefusal() = %v; want the start refusal %q", err, want)
+ 				}
+ 			case tt.wantErr:
+ 				if err == nil || errors.As(err, &refused) {
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index d31d3a6ad..38c99038a 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -60,6 +60,7 @@ import (
+ //lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
++//lym:seam internal/loomshed#DossierFileDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+ //lym:seam internal/loomshed#RaddleWriteDeps
+diff --git a/internal/beamcli/dobbyautonomy.go b/internal/beamcli/dobbyautonomy.go
+index b2e2e63d0..161231e56 100644
+--- a/internal/beamcli/dobbyautonomy.go
++++ b/internal/beamcli/dobbyautonomy.go
+@@ -54,6 +54,7 @@ func dobbyAutonomyModule(prime, worktree *lymcwd.Location, geom dobbyengine.Geom
+ 			return runLymVerbAs(ctx, worktree, strand, envelope, args...)
+ 		},
+ 		IsSketch:    boardengine.IsSketch,
++		IsDossier:   boardengine.IsDossier,
+ 		StencilsDir: fabriclayout.StencilsDir(prime.HubPath),
+ 		Paths:       autonomyengine.PathsAt(worktree.AnchorPath()),
+ 		Record: func(draft hubevents.Draft) {
+diff --git a/internal/beamcli/dobbyruns_test.go b/internal/beamcli/dobbyruns_test.go
+index 77e676411..69d70341f 100644
+--- a/internal/beamcli/dobbyruns_test.go
++++ b/internal/beamcli/dobbyruns_test.go
+@@ -66,13 +66,13 @@ func TestDobbyRuns_ReadsEveryRunOfOneHubAndTheRelaysRunState(t *testing.T) {
+ 	writeTextFile(t, finalizedChild, `{"state":"paused","current_producer":"Finalize","history":[{"producer":"Finalize","outcome":"done","output":"","at":"2026-10-31T10:00:00Z"}]}`)
+ 
+ 	// "ahead", "unreadable", "cancelling" and "paused" stay open on the board.
+-	// "landed" is done,
++	// "landed" is done, "unreadable" is a dossier,
+ 	// and the others are gone from it.
+ 	// "ahead" carries a plan-ahead mark and has no dependency.
+ 	board := `{"version":1,"entries":[` +
+ 		`{"id":1,"slug":"ahead","title":"Ahead","kind":"task","labels":["bug"],"ahead_of":["z"]},` +
+ 		`{"id":2,"slug":"landed","title":"Landed","kind":"task","labels":["bug"],"status":"done"},` +
+-		`{"id":3,"slug":"unreadable","title":"Unreadable","kind":"task","labels":["bug"]},` +
++		`{"id":3,"slug":"unreadable","title":"Unreadable","kind":"note","labels":["dossier"]},` +
+ 		`{"id":4,"slug":"cancelling","title":"Cancelling","kind":"task","labels":["bug"]},` +
+ 		`{"id":5,"slug":"paused","title":"Paused","kind":"task","labels":["bug"]}]}`
+ 	writeTextFile(t, filepath.Join(h.BoardDir(), "board.json"), board)
+@@ -113,7 +113,7 @@ func TestDobbyRuns_ReadsEveryRunOfOneHubAndTheRelaysRunState(t *testing.T) {
+ 			emptyLanding            bool
+ 			entryEnded, pairPresent bool
+ 			cancelMarker            bool
+-			motif                   bool
++			motif, dossier          bool
+ 			aheadMarked, depPending bool
+ 		}
+ 		type judged struct {
+@@ -138,13 +138,13 @@ func TestDobbyRuns_ReadsEveryRunOfOneHubAndTheRelaysRunState(t *testing.T) {
+ 			"cancelling": {pairPresent: true, cancelMarker: true},
+ 			"landed":     {pastLand: true, landed: true, commit: "abc123", emptyLanding: true, entryEnded: true, motif: true},
+ 			"unlanded":   {pastLand: true, entryEnded: true, pairPresent: true},
+-			"unreadable": {pastLand: true, landed: true},
++			"unreadable": {pastLand: true, landed: true, dossier: true},
+ 			"pairless":   {pastLand: true, entryEnded: true},
+ 		}
+ 		gotLandings := map[string]landing{}
+ 		for slug := range wantLandings {
+ 			view := bySlug[slug]
+-			gotLandings[slug] = landing{view.PastLand, view.Landed, view.LandingCommit, view.EmptyLanding, view.EntryEnded, view.PairPresent, view.CancelMarker, view.Motif, view.AheadMarked, view.DependencyPending}
++			gotLandings[slug] = landing{view.PastLand, view.Landed, view.LandingCommit, view.EmptyLanding, view.EntryEnded, view.PairPresent, view.CancelMarker, view.Motif, view.Dossier, view.AheadMarked, view.DependencyPending}
+ 		}
+ 		if !reflect.DeepEqual(gotLandings, wantLandings) {
+ 			t.Errorf("DobbyRuns() land readings = %+v; want %+v", gotLandings, wantLandings)
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index 327c5ff1c..59519002c 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -129,6 +129,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, vocabulary boardengine
+ 			Touches:      slices.Clone(task.Touches),
+ 			ModuleWaits:  moduleWaits,
+ 			Sketch:       boardengine.IsSketch(task.Kind, task.Labels),
++			Dossier:      boardengine.IsDossier(task.Kind, task.Labels),
+ 			OutsiderText: task.OutsiderText,
+ 			Parked:       parkedBy != "",
+ 			Level:        level,
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index eaad5b5a6..6387ca333 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -17,7 +17,7 @@ const (
+ 	// PullRequestKey decides whether a task's landing goes through a GitHub pull request.
+ 	PullRequestKey = "pull_request"
+ 	// LandNoticeKey decides whether dobby posts a line to the orch once a task's run lands or ends without landing.
+-	// A landed motif run's line goes whatever it reads, and so does the line of a landing that changed nothing.
++	// The lines of a landed motif run, of a run that ended as a dossier and of an empty landing go whatever it reads.
+ 	LandNoticeKey = "land_notice"
+ 	// AutonomyKey decides which steps about a task's work lym and the orch take without the operator.
+ 	AutonomyKey = "autonomy"
+diff --git a/internal/boardcli/picklists.go b/internal/boardcli/picklists.go
+index c1305d0fa..39311ad42 100644
+--- a/internal/boardcli/picklists.go
++++ b/internal/boardcli/picklists.go
+@@ -27,7 +27,7 @@ func pickListCommands(config *boardengine.Config, profiles func() (runprofile.Pr
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Print the type labels and the other labels configured in board.yaml, each list in file order
+ with its descriptions. An empty list prints as []. Takes no payload.
+-Every board also has the types user, for a step only the operator can take, and sketch, which only lym writes.
++Every board also has the types user, for a step only the operator can take, and sketch and dossier, which only lym writes.
+ Add a label with "lym config board --set labels.<name>=<description>", or edit both maps with "lym config board".
+ 
+ Output:
+@@ -51,7 +51,7 @@ Example:
+ 		Long: `Print every run profile in the hub's profiles.yaml, in name order, with its settings:
+ one block per recipe, each module name to config keys, the shape of a task's run_settings. An empty list prints as [].
+ Seed-Child writes only the task recipe's block; defaults maps a recipe to the profile its task takes naming none, a discussed task taking light instead.
+-docs, research and driver are darn-only; "lym board entry-types" says when to choose each profile.
++docs, research, groundwork and driver are darn-only; "lym board entry-types" says when to choose each profile.
+ Takes no payload. Edit the profiles with "lym config profiles".
+ 
+ Output:
+diff --git a/internal/boardcli/triagestart.go b/internal/boardcli/triagestart.go
+index 8c8d70807..30f073b9b 100644
+--- a/internal/boardcli/triagestart.go
++++ b/internal/boardcli/triagestart.go
+@@ -84,7 +84,7 @@ Fields:
+   "level" string — the line's autonomy level, ` + string(stopclass.LevelOff) + ` or ` + string(stopclass.LevelOn) + `; defaults to the worktree's own (optional)
+ 
+ It reads each note again and leaves out one whose note-to-task row, at the note's own level and cell overrides,
+-gives the autonomy module no step, one under another beam or no longer an open note, a Sketch, a parked note,
++gives the autonomy module no step, one under another beam or no longer an open note, a Sketch, a dossier, a parked note,
+ a note with outsider text or a triage_skip, a feature note the operator keeps and a note titled "Decision for <slug>:".
+ It names the notes it left out under "left_out" and starts the agent over the others.
+ The prompt opens the release write where the release-draft row gives the orch the release at every note's level.
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index f6efdeca1..c880c996b 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -1203,6 +1203,18 @@ func sketchPair(t *testing.T, result map[string]any) [2]string {
+ 	return pairs[0]
+ }
+ 
++// dossierPair returns the last but one type label the labels verb printed.
++// It fails t unless that label is the built-in dossier type with a description.
++func dossierPair(t *testing.T, result map[string]any) [2]string {
++	t.Helper()
++	pairs := labelPairs(t, result, "types")
++	at := len(pairs) - 2
++	if at < 0 || pairs[at][0] != "dossier" || pairs[at][1] == "" {
++		t.Fatalf("types = %v; want the described dossier type label last but one", pairs)
++	}
++	return pairs[at]
++}
++
+ // userPair returns the last type label the labels verb printed.
+ // It fails t unless that label is the built-in user type with a description, which follows a board's listed types.
+ func userPair(t *testing.T, result map[string]any) [2]string {
+@@ -1215,14 +1227,14 @@ func userPair(t *testing.T, result map[string]any) [2]string {
+ }
+ 
+ // stepLabelsMapShapedPrintsFileOrderWithDescriptions pins that labels prints map-shaped types and labels
+-// in file order with their descriptions, the listed types between the built-in sketch and user types.
++// in file order with their descriptions, the listed types between the built-in sketch and dossier types.
+ func stepLabelsMapShapedPrintsFileOrderWithDescriptions(t *testing.T, f *cliFixture) {
+ 	cwd := f.cwd
+ 	content := "readme: Home.md\ndesign_prefix: proposal-\ntypes:\n  enhancement: A new capability\n  bug: Something broken\nlabels:\n  quarry: The code index\n  board: The task board\n"
+ 	seedHubBoardConfig(t, filepath.Dir(cwd), content)
+ 
+ 	result := runJSON(t, 0, "labels")
+-	wantTypes := [][2]string{sketchPair(t, result), {"enhancement", "A new capability"}, {"bug", "Something broken"}, userPair(t, result)}
++	wantTypes := [][2]string{sketchPair(t, result), {"enhancement", "A new capability"}, {"bug", "Something broken"}, dossierPair(t, result), userPair(t, result)}
+ 	wantLabels := [][2]string{{"quarry", "The code index"}, {"board", "The task board"}}
+ 	if got := labelPairs(t, result, "types"); !slices.Equal(got, wantTypes) {
+ 		t.Fatalf("types = %v, want %v", got, wantTypes)
+@@ -1233,14 +1245,14 @@ func stepLabelsMapShapedPrintsFileOrderWithDescriptions(t *testing.T, f *cliFixt
+ }
+ 
+ // stepLabelsListShapedPrintsNamesWithEmptyDescriptions pins that labels prints list-shaped types and labels
+-// with empty descriptions, the listed types between the built-in sketch and user types.
++// with empty descriptions, the listed types between the built-in sketch and dossier types.
+ func stepLabelsListShapedPrintsNamesWithEmptyDescriptions(t *testing.T, f *cliFixture) {
+ 	cwd := f.cwd
+ 	content := "readme: Home.md\ndesign_prefix: proposal-\ntypes: [bug, enhancement]\nlabels: [quarry]\n"
+ 	seedHubBoardConfig(t, filepath.Dir(cwd), content)
+ 
+ 	result := runJSON(t, 0, "labels")
+-	wantTypes := [][2]string{sketchPair(t, result), {"bug", ""}, {"enhancement", ""}, userPair(t, result)}
++	wantTypes := [][2]string{sketchPair(t, result), {"bug", ""}, {"enhancement", ""}, dossierPair(t, result), userPair(t, result)}
+ 	wantLabels := [][2]string{{"quarry", ""}}
+ 	if got := labelPairs(t, result, "types"); !slices.Equal(got, wantTypes) {
+ 		t.Fatalf("types = %v, want %v", got, wantTypes)
+@@ -1266,7 +1278,7 @@ func stepProfiles(t *testing.T, f *cliFixture) {
+ 			t.Errorf("profile %q has no settings; got %v", name, profile)
+ 		}
+ 	}
+-	if want := []string{"docs", "driver", "light", "research", "solid", "speed", "wide"}; !slices.Equal(names, want) {
++	if want := []string{"docs", "driver", "groundwork", "light", "research", "solid", "speed", "wide"}; !slices.Equal(names, want) {
+ 		t.Errorf("profile names = %v, want %v", names, want)
+ 	}
+ 	if want := map[string]any{"tapestry": "solid", "motif": "solid", "arras": "solid", "darn": "light", "raddle": "light"}; !reflect.DeepEqual(result["defaults"], want) {
+@@ -1311,7 +1323,7 @@ func stepRunSettings(t *testing.T, f *cliFixture) {
+ 		{name: "a non-object value", payload: `{"slug":"bad","run_settings":3}`, wantErr: []string{"run_settings"}},
+ 		{name: "an unknown module", payload: `{"slug":"bad","run_settings":{"bogus":{"x":1}}}`, wantErr: []string{"bogus"}},
+ 		{name: "a profile that is not a string", payload: `{"slug":"bad","profile":3}`, wantErr: []string{"profile must be a string"}},
+-		{name: "an unknown profile", payload: `{"slug":"bad","profile":"heavy"}`, wantErr: []string{`"heavy"`, "known: docs, driver, light, research, solid, speed, wide", "lym config profiles --set heavy="}},
++		{name: "an unknown profile", payload: `{"slug":"bad","profile":"heavy"}`, wantErr: []string{`"heavy"`, "known: docs, driver, groundwork, light, research, solid, speed, wide", "lym config profiles --set heavy="}},
+ 	}
+ 	for _, tt := range refusals {
+ 		t.Run("refuses "+tt.name, func(t *testing.T) {
+@@ -1337,7 +1349,7 @@ func stepRunSettings(t *testing.T, f *cliFixture) {
+ 		t.Run(tt.name+" refuses an unknown profile", func(t *testing.T) {
+ 			result := runJSON(t, 1, tt.verb, tt.payload)
+ 			message, _ := result["error"].(string)
+-			for _, want := range []string{`"heavy"`, "known: docs, driver, light, research, solid, speed, wide"} {
++			for _, want := range []string{`"heavy"`, "known: docs, driver, groundwork, light, research, solid, speed, wide"} {
+ 				if !strings.Contains(message, want) {
+ 					t.Errorf("error %q lacks %q", message, want)
+ 				}
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 5e4834a53..fe34e6deb 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -546,7 +546,7 @@ func (b *Board) writePushed(ctx context.Context, message, what string, mutate fu
+ }
+ 
+ // SetRunStatus sets status on the entry slug under the write lock.
+-// It writes nothing when the entry is absent, done, or already carries status.
++// It writes nothing when the entry is absent, done, a dossier, or already carries status.
+ // It makes no event in the hub's event record.
+ func (b *Board) SetRunStatus(slug, status string) error {
+ 	return b.writeRunStatus(slug, status, func(Task) bool { return true })
+@@ -566,13 +566,13 @@ func (b *Board) ClaimRunStart(slug, status string) (claimed bool, err error) {
+ }
+ 
+ // writeRunStatus sets status on the entry slug under the write lock when admits accepts the entry as it stands there.
+-// It writes nothing when the entry is absent, done, or already carries status, and it makes no event.
++// It writes nothing when the entry is absent, done, a dossier, or already carries status, and it makes no event.
+ func (b *Board) writeRunStatus(slug, status string, admits func(task Task) bool) error {
+ 	silent := *b
+ 	silent.noEvent, silent.ownStatusWrite = true, true
+ 	_, _, err := silent.boardCriticalSection(func(store *Store) (any, error) {
+ 		task, found := store.GetTask(slug)
+-		if !found || isDone(task) || (task.Status != nil && *task.Status == status) || !admits(task) {
++		if !found || isDone(task) || IsDossier(task.Kind, task.Labels) || (task.Status != nil && *task.Status == status) || !admits(task) {
+ 			return noWrite{}, nil
+ 		}
+ 		return nil, store.SetStatus(slug, &status)
+diff --git a/internal/boardengine/broadrig_test.go b/internal/boardengine/broadrig_test.go
+index f5465337c..a3bd4f390 100644
+--- a/internal/boardengine/broadrig_test.go
++++ b/internal/boardengine/broadrig_test.go
+@@ -48,9 +48,9 @@ func newProjectBoard(t *testing.T, configure func(cfg *boardengine.Config)) *boa
+ 	return boardengine.New(cfg)
+ }
+ 
+-// withSketchVocabulary puts the sketch type first in cfg's types and makes board the only plain label.
++// withSketchVocabulary puts the sketch and dossier types first in cfg's types and makes board the only plain label.
+ func withSketchVocabulary(cfg *boardengine.Config) {
+-	cfg.Types = append([]boardengine.Label{{Name: boardengine.SketchType}}, testTypes...)
++	cfg.Types = append([]boardengine.Label{{Name: boardengine.SketchType}, {Name: boardengine.DossierType}}, testTypes...)
+ 	cfg.Labels = []boardengine.Label{{Name: "board"}}
+ }
+ 
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index caa7bdb2d..97ae72657 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -212,7 +212,8 @@ func ConfigSpec() configengine.Spec {
+ 
+ // LoadConfig returns the configuration of the board module named module, from the hub-wide layer stack under dirs.
+ // An absent `_lym/` under the hub's board dir is refused, as is an absent board.yaml under a present one.
+-// Unless board.yaml lists them, the built-in sketch type label leads the types and the built-in user one ends them.
++// Unless board.yaml lists them, the built-in sketch type label leads the types,
++// and the built-in dossier and user ones end them, in that order.
+ // A type label must begin with a letter, its notes' handle letter,
+ // which no other type label, tasks, projects or actions may take.
+ // A design_prefix that would let a design file take a decision record's name is refused.
+@@ -256,7 +257,8 @@ func LoadConfig(dirs configengine.Dirs, module string) (Config, error) {
+ 	if cfg.Labels, err = decodeLabels("labels", &raw.Labels); err != nil {
+ 		return Config{}, err
+ 	}
+-	cfg.Types = withUserType(withSketchType(cfg.Types))
++	cfg.Types = withBuiltInType(withSketchType(cfg.Types), Label{Name: DossierType, Description: dossierTypeDescription})
++	cfg.Types = withBuiltInType(cfg.Types, Label{Name: UserType, Description: userTypeDescription})
+ 	if err := validateTypeLetters(cfg.Types); err != nil {
+ 		return Config{}, err
+ 	}
+diff --git a/internal/boardengine/config_test.go b/internal/boardengine/config_test.go
+index 76929145d..a0f1b0978 100644
+--- a/internal/boardengine/config_test.go
++++ b/internal/boardengine/config_test.go
+@@ -48,8 +48,8 @@ func TestLoadConfig_ScalarKeysAndTemplateDefaults(t *testing.T) {
+ 			if !reflect.DeepEqual(cfg.IntakeTrustedLogins, []string{"work-login"}) {
+ 				t.Errorf("IntakeTrustedLogins = %v; want [work-login]", cfg.IntakeTrustedLogins)
+ 			}
+-			if got := cfg.Outputs().Types; !reflect.DeepEqual(got, []string{boardengine.SketchType, "bug", "enhancement", "feature", "research", boardengine.UserType}) {
+-				t.Errorf("type names = %v; want [sketch bug enhancement feature research user]", got)
++			if got := cfg.Outputs().Types; !reflect.DeepEqual(got, []string{boardengine.SketchType, "bug", "enhancement", "feature", "research", boardengine.DossierType, boardengine.UserType}) {
++				t.Errorf("type names = %v; want [sketch bug enhancement feature research dossier user]", got)
+ 			}
+ 			for _, l := range cfg.Types {
+ 				if l.Description == "" {
+@@ -193,7 +193,7 @@ labels:
+ 	if err != nil {
+ 		t.Fatalf("unexpected error: %v", err)
+ 	}
+-	wantTypes := []boardengine.Label{sketchLabel(t, cfg.Types), {Name: "idea", Description: "A thing to try"}, {Name: "bug", Description: "Broken"}, userLabel(t, cfg.Types)}
++	wantTypes := []boardengine.Label{sketchLabel(t, cfg.Types), {Name: "idea", Description: "A thing to try"}, {Name: "bug", Description: "Broken"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types)}
+ 	if !reflect.DeepEqual(cfg.Types, wantTypes) {
+ 		t.Errorf("Types = %v; want %v", cfg.Types, wantTypes)
+ 	}
+@@ -215,7 +215,7 @@ labels: [urgent, later]
+ 	if err != nil {
+ 		t.Fatalf("unexpected error: %v", err)
+ 	}
+-	wantTypes := []boardengine.Label{sketchLabel(t, cfg.Types), {Name: "bug"}, {Name: "idea"}, userLabel(t, cfg.Types)}
++	wantTypes := []boardengine.Label{sketchLabel(t, cfg.Types), {Name: "bug"}, {Name: "idea"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types)}
+ 	if !reflect.DeepEqual(cfg.Types, wantTypes) {
+ 		t.Errorf("Types = %v; want %v", cfg.Types, wantTypes)
+ 	}
+@@ -239,6 +239,7 @@ func TestLoadConfig_LabelsRefused(t *testing.T) {
+ 		{"a type on the action letter", "types:\n  audit: x\n", `"audit"`},
+ 		{"a type not beginning with a letter", "types:\n  '1st': x\n", `"1st"`},
+ 		{"a type on the sketch letter", "types:\n  spike: x\n", `"spike"`},
++		{"a type on the dossier letter", "types:\n  design: x\n", `"dossier"`},
+ 		{"a type on the operator step letter", "types:\n  urgent: x\n", `"user"`},
+ 	}
+ 	for _, tt := range tests {
+@@ -285,6 +286,16 @@ func sketchLabel(t *testing.T, types []boardengine.Label) boardengine.Label {
+ 	return types[0]
+ }
+ 
++// dossierLabel returns the last but one of types, the built-in dossier type label with its description.
++func dossierLabel(t *testing.T, types []boardengine.Label) boardengine.Label {
++	t.Helper()
++	at := len(types) - 2
++	if at < 0 || types[at].Name != boardengine.DossierType || types[at].Description == "" {
++		t.Fatalf("Types = %v; want the described dossier type label last but one", types)
++	}
++	return types[at]
++}
++
+ // userLabel returns the last of types, the built-in user type label with its description.
+ func userLabel(t *testing.T, types []boardengine.Label) boardengine.Label {
+ 	t.Helper()
+@@ -301,7 +312,7 @@ func TestLoadConfig_SketchListedInBoardYAML(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("LoadConfig() error = %v; want nil", err)
+ 	}
+-	want := []boardengine.Label{{Name: "bug", Description: "Broken"}, {Name: boardengine.SketchType, Description: "Approved, awaiting triage"}, userLabel(t, cfg.Types)}
++	want := []boardengine.Label{{Name: "bug", Description: "Broken"}, {Name: boardengine.SketchType, Description: "Approved, awaiting triage"}, dossierLabel(t, cfg.Types), userLabel(t, cfg.Types)}
+ 	if !reflect.DeepEqual(cfg.Types, want) {
+ 		t.Errorf("Types = %v; want %v", cfg.Types, want)
+ 	}
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 2ad2355a2..f61e43bb0 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -140,6 +140,7 @@
+ // Each entry but an action carries labels, validated against the types and labels maps in board.yaml.
+ // A note carries exactly one type label, and a task carries one or more.
+ // The sketch type label (SketchType) is built in, since lym itself writes it.
++// So is the dossier type label (DossierType).
+ // So is the user type label (UserType), handle letter U, of an operator step: one step only the operator can take.
+ // An operator step never runs and stays a note, so a write that makes it a task or a project is refused.
+ // Unlike a dependency on any other note, one on an operator step is met once it is closed done.
+@@ -361,7 +362,7 @@
+ // ClaimRunStart is how a start takes its entry: it leaves a draft task alone, so a draft set before the claim stands.
+ // The discussed flag is no scope either, and only StoreDecisionRecord writes it.
+ // The plan-ahead mark, ahead_of, is no scope, as run_settings and profile are not.
+-// MakeSketch's change, ending a Discussion-only run, passes.
++// MakeSketch's change, ending a Discussion-only run, passes, and so does MakeDossier's, which replaces the body too.
+ // Prune passes, since a held entry's dependency on a done entry that the same write removes is not a change.
+ // The refusal of a scope change is a *RunLockedError that matches ErrRunLocked through errors.Is.
+ // An abandoned run is ended with `lym batten cancel <slug>` from the prime.
+@@ -623,6 +624,18 @@
+ // That refusal applies only to a write that adds the label, makes the entry a task or project, or changes its recipe.
+ // The Bolt replayer never runs the promotion rule.
+ //
++// # Dossier
++//
++// An entry whose run studied whether something can and should be built ends as a dossier.
++// A dossier is a note of the built-in type `dossier`, handle letter D, whose body is the study's whole report.
++// Board.MakeDossier makes an entry a dossier in one write, dropping its run and recipe fields.
++// It refuses an absent or done entry, so its caller never takes a report for stored that is not.
++// A dossier never runs and takes no run status, and a write that makes it a task or a project is refused.
++// The work it leads to is an entry of its own, whose body holds the conclusion and names the dossier.
++// The dossier stays on the board until that work is done, and one answered with a no is removed.
++// An entry that depends on a dossier waits until the dossier is off the board.
++// Closing it done ends the wait only once a prune removes the entry.
++//
+ // # Raddle store
+ //
+ // A raddle run that files a Sketch's entries keeps a store on the Bolt beside board.json.
+diff --git a/internal/boardengine/dossier.go b/internal/boardengine/dossier.go
+new file mode 100644
+index 000000000..c391b076e
+--- /dev/null
++++ b/internal/boardengine/dossier.go
+@@ -0,0 +1,85 @@
++// dossier.go holds the dossier: the built-in dossier type label, and the write that makes an entry a dossier.
++
++package boardengine
++
++import (
++	"errors"
++	"fmt"
++	"slices"
++)
++
++// DossierType is the built-in type label of a dossier:
++// a note whose body is the whole report of a study of whether something can and should be built.
++// It never runs and is never made a task: the operator judges it.
++// Every board's vocabulary carries it, and its handle letter is D.
++const DossierType = "dossier"
++
++// dossierTypeDescription is the description of the built-in dossier type label when `board.yaml` does not list it.
++const dossierTypeDescription = "a report on whether something can and should be built, waiting for the operator's yes or no; only lym writes it"
++
++// ErrDossierRefused matches, through errors.Is, a MakeDossier the board refused:
++// the entry is absent or done, or the write is invalid.
++var ErrDossierRefused = errors.New("board refuses the entry as a dossier")
++
++// IsDossier reports whether an entry of kind carrying labels is a dossier: a note carrying the dossier type label.
++func IsDossier(kind string, labels []string) bool {
++	return kind == KindNote && slices.Contains(labels, DossierType)
++}
++
++// dossierOf returns t made a dossier whose body is report: a note of the dossier type with no run field.
++func dossierOf(t Task, vocab Vocabulary, report string) Task {
++	t = runEndNoteOf(t, vocab, DossierType)
++	t.Body = report
++	return t
++}
++
++// endsAsDossier reports whether the change from before to now turns a task into a dossier:
++// with no status, and with no scope change but the body's.
++func endsAsDossier(before, now Task, vocab Vocabulary, removedDone map[string]bool) bool {
++	return before.Kind == KindTask &&
++		IsDossier(now.Kind, now.Labels) &&
++		now.Status == nil &&
++		!scopeChanged(dossierOf(before, vocab, now.Body), now, removedDone)
++}
++
++// MakeDossier makes the entry slug a dossier under the write lock, with report as its whole body.
++// It ends the entry's run on the board: the entry leaves its run status in the same write.
++// It writes nothing when the entry is already a dossier holding report.
++// The dependents of the entry keep waiting on it.
++// The error of a refused write matches `ErrDossierRefused` under `errors.Is`.
++func (b *Board) MakeDossier(slug, report string) error {
++	_, _, err := b.boardCriticalSection(func(store *Store) (any, error) {
++		i, found := store.index(slug)
++		if !found {
++			return nil, fmt.Errorf("%w: no entry %q is on the board", ErrDossierRefused, slug)
++		}
++		current := store.tasks[i]
++		if isDone(current) {
++			return nil, fmt.Errorf("%w: entry %q is done", ErrDossierRefused, slug)
++		}
++		if IsDossier(current.Kind, current.Labels) && current.Body == report {
++			return noWrite{}, nil
++		}
++		incoming := dossierOf(current, b.vocab, report)
++		if err := store.validateWrite(store.tasks, incoming); err != nil {
++			return nil, fmt.Errorf("%w: %w", ErrDossierRefused, err)
++		}
++		store.tasks[i] = incoming
++		return nil, nil
++	}, nil)
++	return err
++}
++
++// checkDossierLabel refuses a task or a project that carries the dossier type label, or that replaces a dossier:
++// one write never turns a dossier into a task or a project, whatever labels it gives the entry.
++// prior is the entry held under the same slug before the write, or nil for a new entry.
++func checkDossierLabel(t Task, prior *Task) error {
++	if t.Kind == KindNote {
++		return nil
++	}
++	wasDossier := prior != nil && IsDossier(prior.Kind, prior.Labels)
++	if !wasDossier && !slices.Contains(t.Labels, DossierType) {
++		return nil
++	}
++	return fmt.Errorf("%s %q is a dossier or carries the %s type label, and a dossier never runs, so it stays a note; way forward: file a task or a project of its own with `lym board upsert`, whose body holds the dossier's conclusion and names the dossier", t.Kind, t.Slug, DossierType)
++}
+diff --git a/internal/boardengine/labels.go b/internal/boardengine/labels.go
+index b568899af..f23e10685 100644
+--- a/internal/boardengine/labels.go
++++ b/internal/boardengine/labels.go
+@@ -25,9 +25,18 @@ const (
+ 	LabelResearch = "research"
+ )
+ 
+-// Returns nil for an entry whose labels are configured, each listed once, and meet the type rules below.
++// withBuiltInType returns types with builtIn appended, unless types already has a label of that name.
++func withBuiltInType(types []Label, builtIn Label) []Label {
++	if slices.ContainsFunc(types, func(l Label) bool { return l.Name == builtIn.Name }) {
++		return types
++	}
++	return append(slices.Clone(types), builtIn)
++}
++
++// validateLabels returns nil for an entry whose labels are configured, each listed once, and meet the type rules below.
+ // A note carries exactly one type label, and a task or a project carries at least one.
+-// The user type label is allowed only on a note.
++// The user and dossier type labels are allowed only on a note.
++// A write that turns a dossier into a task or a project is refused, whatever labels it gives the entry.
+ // A project may not carry the sketch type label, and a task may carry it only with recipe raddle.
+ // It does not change the order of the labels.
+ // prior is the entry the board held under the same slug, or nil for a new entry.
+@@ -64,6 +73,9 @@ func validateLabels(t Task, prior *Task, v Vocabulary) error {
+ 	if err := checkUserLabel(t); err != nil {
+ 		return err
+ 	}
++	if err := checkDossierLabel(t, prior); err != nil {
++		return err
++	}
+ 	return checkSketchLabel(t, prior)
+ }
+ 
+diff --git a/internal/boardengine/labels_test.go b/internal/boardengine/labels_test.go
+index 8df547815..6df887728 100644
+--- a/internal/boardengine/labels_test.go
++++ b/internal/boardengine/labels_test.go
+@@ -12,7 +12,7 @@ import (
+ 
+ func TestValidateLabels(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	vocab := Vocabulary{Types: []string{"bug", "enhancement", SketchType}, Labels: []string{"undecided", "area"}}
++	vocab := Vocabulary{Types: []string{"bug", "enhancement", SketchType, DossierType}, Labels: []string{"undecided", "area"}}
+ 
+ 	tests := []struct {
+ 		name string
+@@ -44,6 +44,18 @@ func TestValidateLabels(t *testing.T) {
+ 			task:    Task{Slug: "p", Kind: KindProject, Labels: []string{SketchType}},
+ 			wantErr: []string{`"p"`, "lym board upsert"},
+ 		},
++		{
++			name:    "dossier label on a task promoted from a dossier",
++			task:    Task{Slug: "t", Kind: KindTask, Recipe: "darn", Labels: []string{DossierType}},
++			prior:   &Task{Slug: "t", Kind: KindNote, Labels: []string{DossierType}},
++			wantErr: []string{`"t"`, "file a task or a project of its own"},
++		},
++		{
++			name:    "dossier promoted with its dossier label swapped for another type",
++			task:    Task{Slug: "t", Kind: KindTask, Recipe: "darn", Labels: []string{"bug"}},
++			prior:   &Task{Slug: "t", Kind: KindNote, Labels: []string{DossierType}},
++			wantErr: []string{`"t"`, "file a task or a project of its own"},
++		},
+ 		{
+ 			name:  "legacy darn task keeps taking writes that leave its label, kind and recipe alone",
+ 			task:  Task{Slug: "t", Kind: KindTask, Recipe: "darn", Labels: []string{SketchType}, Brief: "edited"},
+diff --git a/internal/boardengine/recur.go b/internal/boardengine/recur.go
+index 4cdb3f061..c35517f54 100644
+--- a/internal/boardengine/recur.go
++++ b/internal/boardengine/recur.go
+@@ -83,9 +83,9 @@ func checkRecurChanges(strandName string, loaded, after []Task) error {
+ 	return nil
+ }
+ 
+-// checkRecur returns nil for a task with no recur, and for a note that is not a Sketch,
+-// names a known period in recur, and leaves its slug room within the slug length limit
+-// for the slug of a task it files.
++// checkRecur returns nil for a task with no recur, and for a note whose recur names a known period.
++// Such a note is neither a Sketch nor a dossier,
++// and its slug leaves room within the slug length limit for the slug of a task it files.
+ func checkRecur(t Task) error {
+ 	if t.Recur == "" {
+ 		return nil
+@@ -102,6 +102,10 @@ func checkRecur(t Task) error {
+ 		return fmt.Errorf("note %q is a Sketch and has recur %q, and only a raddle run's entry is a Sketch made a task; way forward: replace its %s label with another type label, or set \"recur\": \"\" to clear it",
+ 			t.Slug, t.Recur, SketchType)
+ 	}
++	if IsDossier(t.Kind, t.Labels) {
++		return fmt.Errorf("note %q is a dossier and has recur %q, and a dossier is never made a task; way forward: set \"recur\": \"\" to clear it",
++			t.Slug, t.Recur)
++	}
+ 	if limit := MaxSlugLength - recurSuffixLength; len(t.Slug) > limit {
+ 		return fmt.Errorf("note %q recurs, and its slug leaves no room for the period a task it files appends: a recurring note's slug holds at most %d characters; way forward: rename it with `lym board rename`",
+ 			t.Slug, limit)
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 1c6ba174f..7b9dbd29c 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -177,8 +177,8 @@ const (
+ const otherNotesHeading = "Other"
+ 
+ // leadingNoteTypes are the type labels whose sections lead the other note sections, in this order:
+-// operator steps and Sketches wait on the operator, and research follows them.
+-var leadingNoteTypes = []string{UserType, SketchType, LabelResearch}
++// operator steps, Sketches and dossiers wait on the operator, and research follows them.
++var leadingNoteTypes = []string{UserType, SketchType, DossierType, LabelResearch}
+ 
+ // typeHeadings gives the section heading of each note type label that does not follow the default.
+ // The default is the label capitalised with an s appended.
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 1b630ac77..5c38d6137 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -214,6 +214,7 @@ func checkRunDrafts(loaded, after []Task, runUnfinished func(slug string) bool)
+ // A held entry whose net change turns it into a Sketch, as the vocabulary's type labels judge it, passes.
+ // It passes only when its status is cleared and it makes no other scope change.
+ // That change ends its Discussion-only run; a title, body or other scope change alongside it is refused.
++// A net change that turns a held entry into a dossier passes on the same terms, with its body free to change.
+ // A beam project whose run holds nothing is refused only when it is absent from after.
+ // It is refused with a BeamRunLockedError also when its project, kind, recipe or beam differs.
+ // Its body change is refused with a ProjectRecordLockedError once ProjectRecordHeld accepts it;
+@@ -239,7 +240,7 @@ func checkRunLocks(loaded, after []Task, vocab Vocabulary, correctsBody bool, ow
+ 		}
+ 		now, kept := afterBySlug[before.Slug]
+ 		if RunHolds(before) {
+-			if kept && endsAsSketch(before, now, vocab, removedDone) {
++			if kept && (endsAsSketch(before, now, vocab, removedDone) || endsAsDossier(before, now, vocab, removedDone)) {
+ 				continue
+ 			}
+ 			if !kept || scopeChanged(before, now, removedDone) {
+diff --git a/internal/boardengine/sketch.go b/internal/boardengine/sketch.go
+index 04f46c4ad..07cc25393 100644
+--- a/internal/boardengine/sketch.go
++++ b/internal/boardengine/sketch.go
+@@ -41,7 +41,13 @@ func IsSketch(kind string, labels []string) bool {
+ // It clears the status, ahead_of, depends_on, isolated, recipe, profile and run settings.
+ // Every other field, the discussed flag and the account included, stays.
+ func sketchOf(t Task, vocab Vocabulary) Task {
+-	labels := []string{SketchType}
++	return runEndNoteOf(t, vocab, SketchType)
++}
++
++// runEndNoteOf returns t made the note its ended run leaves, with its run fields cleared.
++// Its labels are typeLabel followed by t's labels that vocab does not report as type labels.
++func runEndNoteOf(t Task, vocab Vocabulary, typeLabel string) Task {
++	labels := []string{typeLabel}
+ 	for _, label := range t.Labels {
+ 		if !vocab.IsType(label) {
+ 			labels = append(labels, label)
+diff --git a/internal/boardengine/sketch_test.go b/internal/boardengine/sketch_test.go
+index 6e6f65f4f..7acd7b9b8 100644
+--- a/internal/boardengine/sketch_test.go
++++ b/internal/boardengine/sketch_test.go
+@@ -1,5 +1,5 @@
+-// sketch_test.go pins the Sketch end of a Discussion-only run.
+-// It covers MakeSketch's one write on a run-held task and the entries it leaves alone.
++// sketch_test.go pins the runs that end as a note: the Sketch of a Discussion-only run and the dossier of a study.
++// It covers the one write of MakeSketch and MakeDossier on a run-held task and the entries each leaves alone.
+ // It also covers the migration of a task an older binary left discussed.
+ 
+ package boardengine_test
+@@ -81,6 +81,32 @@ func TestMakeSketch(t *testing.T) {
+ 		if got.Project != "grouping" || got.Brief != "short" || got.Body != "The body." || !slices.Equal(got.Issues, []int{3}) {
+ 			t.Errorf("entry project, brief, body, issues = %q, %q, %q, %v; want grouping, short, The body., [3]", got.Project, got.Brief, got.Body, got.Issues)
+ 		}
++
++		const report = "# Report\n\nIt can be built.\n"
++		mustUpsertEntry(t, b, map[string]any{"slug": "study", "title": "Study", "kind": "task", "labels": []string{"bug", "board"}, "recipe": "darn", "profile": "groundwork",
++			"depends_on": []string{"base"}, "brief": "short", "body": "The question."})
++		// The run's later rows still set their status, and a re-run of the filing row writes the same report.
++		for range 2 {
++			if err := b.SetRunStatus("study", boardengine.RunStatus("running", "Dossier-File")); err != nil {
++				t.Fatalf("SetRunStatus() error = %v; want nil", err)
++			}
++			if err := b.MakeDossier("study", report); err != nil {
++				t.Fatalf("MakeDossier() error = %v; want nil", err)
++			}
++		}
++		if err := b.SetRunStatus("study", boardengine.RunStatus("running", "Finalize")); err != nil {
++			t.Fatalf("SetRunStatus() error = %v; want nil", err)
++		}
++		dossier := mustGetEntry(t, b, "study")
++		if dossier.Kind != boardengine.KindNote || !slices.Equal(dossier.Labels, []string{boardengine.DossierType, "board"}) || dossier.Handle != "D1" {
++			t.Errorf("dossier kind, labels, handle = %q, %v, %q; want note, [dossier board], D1", dossier.Kind, dossier.Labels, dossier.Handle)
++		}
++		if dossier.Status != nil || dossier.Recipe != "" || dossier.Profile != "" || len(dossier.DependsOn) != 0 {
++			t.Errorf("dossier status, recipe, profile, depends_on = %v, %q, %q, %v; want none of them", dossier.Status, dossier.Recipe, dossier.Profile, dossier.DependsOn)
++		}
++		if dossier.Title != "Study" || dossier.Brief != "short" || dossier.Body != report {
++			t.Errorf("dossier title, brief, body = %q, %q, %q; want Study, short, %q", dossier.Title, dossier.Brief, dossier.Body, report)
++		}
+ 	})
+ 
+ 	t.Run("AbsentAndDoneEntriesStay", func(t *testing.T) {
+@@ -97,6 +123,11 @@ func TestMakeSketch(t *testing.T) {
+ 				t.Errorf("MakeSketch(%q) error = %v; want nil", slug, err)
+ 			}
+ 		}
++		for _, slug := range []string{"absent", "landed"} {
++			if err := b.MakeDossier(slug, "report"); !errors.Is(err, boardengine.ErrDossierRefused) {
++				t.Errorf("MakeDossier(%q) error = %v; want ErrDossierRefused", slug, err)
++			}
++		}
+ 		if got := mustGetEntry(t, b, "sketched"); !slices.Equal(got.Labels, []string{boardengine.SketchType}) || got.Kind != boardengine.KindNote {
+ 			t.Errorf("sketched entry kind, labels = %q, %v; want note, [sketch]", got.Kind, got.Labels)
+ 		}
+@@ -128,18 +159,27 @@ func TestRunLock_SketchExemptionIsTheWholeNetChange(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	running := boardengine.RunStatus("running", "Discussion-Review")
+-	vocab := boardengine.Vocabulary{Types: []string{boardengine.SketchType, "bug"}}
++	vocab := boardengine.Vocabulary{Types: []string{boardengine.SketchType, boardengine.DossierType, "bug"}}
+ 	before := boardengine.Task{Slug: "held", Title: "Held", Body: "Body", Kind: boardengine.KindTask, Labels: []string{"bug", "board"}, Recipe: "motif", Status: &running}
+ 	sketch := func(edit func(*boardengine.Task)) boardengine.Task {
+ 		now := boardengine.Task{Slug: "held", Title: "Held", Body: "Body", Kind: boardengine.KindNote, Labels: []string{boardengine.SketchType, "board"}}
+ 		edit(&now)
+ 		return now
+ 	}
++	dossier := func(edit func(*boardengine.Task)) boardengine.Task {
++		return sketch(func(task *boardengine.Task) {
++			task.Labels, task.Body = []string{boardengine.DossierType, "board"}, "Report"
++			edit(task)
++		})
++	}
+ 	tests := []struct {
+ 		name    string
+ 		after   boardengine.Task
+ 		wantErr bool
+ 	}{
++		{"DossierWithItsReportAsTheBodyPasses", dossier(func(*boardengine.Task) {}), false},
++		{"DossierWithATitleChangeIsRefused", dossier(func(task *boardengine.Task) { task.Title = "Renamed" }), true},
++		{"DossierThatKeepsItsRunStatusIsRefused", dossier(func(task *boardengine.Task) { task.Status = &running }), true},
+ 		{"PlainSketchPasses", sketch(func(*boardengine.Task) {}), false},
+ 		{"SketchWithATitleChangeIsRefused", sketch(func(task *boardengine.Task) { task.Title = "Renamed" }), true},
+ 		{"SketchWithABodyChangeIsRefused", sketch(func(task *boardengine.Task) { task.Body = "Rewritten" }), true},
+diff --git a/internal/boardengine/userstep.go b/internal/boardengine/userstep.go
+index 6b8ab751d..3ed84f410 100644
+--- a/internal/boardengine/userstep.go
++++ b/internal/boardengine/userstep.go
+@@ -17,14 +17,6 @@ const UserType = "user"
+ // userTypeDescription is the description of the built-in user type label.
+ const userTypeDescription = "a step only the operator can take, such as joining a machine as a peer or running a trial by hand; closing it done ends every wait on it"
+ 
+-// withUserType returns types with the built-in user type label appended, unless types already has that label.
+-func withUserType(types []Label) []Label {
+-	if slices.ContainsFunc(types, func(l Label) bool { return l.Name == UserType }) {
+-		return types
+-	}
+-	return append(slices.Clone(types), Label{Name: UserType, Description: userTypeDescription})
+-}
+-
+ // isUserStep reports whether entry is an operator step: a note carrying the user type label.
+ func isUserStep(entry Task) bool {
+ 	return entry.Kind == KindNote && slices.Contains(entry.Labels, UserType)
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 5f12c0c0a..190d86c1c 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -229,7 +229,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 	t.Parallel()
+ 	wantLocalKeys := map[string][]string{
+ 		"agents":   {"efforts"},
+-		"darn":     {"gate_fixer", "report_dir", "verify_attempts", "verify_budget_min", "writer", "writer_timeout_min", "writer_timeout_notice_min"},
++		"darn":     {"dossier", "gate_fixer", "report_dir", "verify_attempts", "verify_budget_min", "writer", "writer_timeout_min", "writer_timeout_notice_min"},
+ 		"drift":    {"enabled", "expect_model", "judge_ask_parent", "judge_interactive", "judge_model", "judge_parent_timeout_min", "scope"},
+ 		"hardener": {"concurrency", "fixer", "hard_max_bounces", "harness", "judge", "live_attempts", "llm_driving", "max_bounces", "packages", "reviewer", "seed", "substrate", "verify_attempts"},
+ 		"ide":      {"open_files", "render_markdown"},
+diff --git a/internal/darnengine/config.go b/internal/darnengine/config.go
+index a125422f1..3c86247d6 100644
+--- a/internal/darnengine/config.go
++++ b/internal/darnengine/config.go
+@@ -55,6 +55,9 @@ type Config struct {
+ 	// ReportDir is the worktree-relative directory the writer commits the task's report under;
+ 	// empty asks for no report file.
+ 	ReportDir string `yaml:"report_dir"`
++	// Dossier has the run end as a dossier: the writer's report becomes the body of its board entry, and no code lands.
++	// ReportDir is not used while it is on.
++	Dossier bool `yaml:"dossier"`
+ 	// TreeScope maps each worktree-relative tree path, without a trailing slash, to its test target at a tree-scoped site.
+ 	// An empty target means the tree has no tests of its own.
+ 	// Tree scope is on exactly when it holds a tree.
+@@ -82,6 +85,7 @@ func ConfigSpec() configengine.Spec {
+ 		"verify_budget_min":         configengine.CategoryNone,
+ 		"gate_fixer":                configengine.CategoryNone,
+ 		"report_dir":                configengine.CategoryNone,
++		"dossier":                   configengine.CategoryNone,
+ 		"tree_scope":                configengine.CategoryGuard,
+ 	}
+ 	retired := map[string]configengine.Category{
+diff --git a/internal/darnengine/doc.go b/internal/darnengine/doc.go
+index a2ed7224d..cd1aade45 100644
+--- a/internal/darnengine/doc.go
++++ b/internal/darnengine/doc.go
+@@ -20,7 +20,7 @@
+ // A break outside the listed trees reaches the parent unless the trees' tests or the guard-marked scans exercise it.
+ //
+ // DarnTable composes the darn writer session as a one-seat seat table from a DarnInputs, the Config and a model registry.
+-// The session is non-interactive and carries the change description as its one output file.
++// The session is non-interactive and carries the change description as its output file.
+ // The warning comes `darn.writer_timeout_notice_min` minutes before `darn.writer_timeout_min` runs out.
+ // The session is then told to hand its work over, and the run's parent gets one notice.
+ // A pause or machine sleep that moves the deadline out by more than the lead has both warnings given again.
+@@ -31,7 +31,9 @@
+ // Where that passes the board's slug length, the task's slug is cut short,
+ // and a hash of the full task slug goes before `-decisions`.
+ // The note names the report and its findings that ask for a decision, and waits on the task until it lands.
+-// With the key set, the writer also runs each trial program as the task's body says: by whom and from where.
++// With `darn.dossier` on, the writer commits nothing and writes its report as a second output file.
++// The run's board entry takes that report as its body, and `darn.report_dir` is not used.
++// With either key set, the writer runs each trial program as the task's body says: by whom and from where.
+ // The body lifts only the standing rules it names.
+ //
+ // The package is told every path it reads and imports no resolver.
+diff --git a/internal/darnengine/spec.go b/internal/darnengine/spec.go
+index 81c5ba8f6..7f8d49787 100644
+--- a/internal/darnengine/spec.go
++++ b/internal/darnengine/spec.go
+@@ -1,5 +1,5 @@
+ // spec.go implements DarnTable, the darn writer's seat-table builder, and DarnInputs, the told values it is built from.
+-// The writer is one non-interactive lead seat, producing the change description as its one output file.
++// The writer is one non-interactive lead seat, producing the change description and, for a dossier run, the report.
+ // DarnTable is a pure builder: it stats nothing it was not told to read, and spawns nothing.
+ 
+ package darnengine
+@@ -41,8 +41,14 @@ const (
+ 	docsAndCommitsStencil  = "darn-fragment-docs-and-commits"
+ )
+ 
+-// reportStencil is the passage that has the writer commit the task's report under the configured directory.
+-const reportStencil = "darn-fragment-report"
++// reportStencil and dossierStencil are the passages that say where the writer's report goes:
++// committed under the configured directory, or written to the file the run's board entry takes as its body.
++// studyStencil follows either and holds the rules on how to run the study.
++const (
++	reportStencil  = "darn-fragment-report"
++	dossierStencil = "darn-fragment-dossier"
++	studyStencil   = "darn-fragment-study"
++)
+ 
+ // sealedExpectationStencil and bugEntryStencil are the passages the writer's prompt carries only where they apply:
+ // the rules on a sealed drift expectation, and the red-first rules of an entry labelled bug.
+@@ -91,6 +97,8 @@ type DarnInputs struct {
+ 	Slug string
+ 	// DescriptionPath is the absolute path the writer writes the change description to.
+ 	DescriptionPath string
++	// DossierPath is the absolute path the writer writes its report to when Config.Dossier is on.
++	DossierPath string
+ 	// DecisionRecordPath is the absolute path of the decision record the writer reads as its scope.
+ 	DecisionRecordPath string
+ 	// StopMarkerPath is the absolute path the writer creates a marker at when it stops instead of making the change.
+@@ -124,8 +132,10 @@ type DarnInputs struct {
+ }
+ 
+ // DarnTable builds the seatengine.Table of one darn writer spawn: one lead that writes the change description.
+-// The lead is non-interactive, carries the change description as its one output file,
++// The lead is non-interactive, carries the change description as its output file,
+ // and its model is cfg.Writer, resolved against reg.
++// With cfg.Dossier on, in.DossierPath is a second output file,
++// and a passage after Step 4 has the writer write its report there.
+ // The table runs for cfg.WriterTimeoutMin minutes.
+ // The writer and the run's parent are warned cfg.WriterTimeoutNoticeMin minutes before that runs out.
+ // The parent's notice names darn.writer_timeout_min.
+@@ -137,7 +147,7 @@ type DarnInputs struct {
+ // With in.GateFixed, the writer and its subagents act only on what the verify gate's fixer leaves.
+ // Otherwise the prompt's Step 4 has the writer run the gate after each commit, and its subagents run none.
+ // Either way the writer asks its parent before the measurement calls of an entry whose deliverable is gate measurements.
+-// With cfg.ReportDir set, a passage after Step 4 has the writer commit the task's report under that directory.
++// With it off and cfg.ReportDir set, that passage has the writer commit the report under that directory instead.
+ // When the directory's index defines a report preamble, the report opens with it, with an open status.
+ // A friction directive that fails to render is logged and left empty, because the note is optional bookkeeping.
+ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Table, error) {
+@@ -152,6 +162,11 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 		{"ConditionStopMarkerPath", in.ConditionStopMarkerPath},
+ 		{"SubagentModel", in.SubagentModel},
+ 	}
++	outputs := []string{in.DescriptionPath}
++	if cfg.Dossier {
++		required = append(required, struct{ field, value string }{"DossierPath", in.DossierPath})
++		outputs = append(outputs, in.DossierPath)
++	}
+ 	for _, r := range required {
+ 		if r.value == "" {
+ 			return seatengine.Table{}, fmt.Errorf("darn: DarnTable: %s must not be empty", r.field)
+@@ -181,7 +196,7 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("darn: DarnTable: Step 4 list: %w", err)
+ 	}
+-	reportDirective, err := reportPassage(in.StencilsDir, engine, cfg.ReportDir, in.Slug)
++	reportDirective, err := reportPassage(in, engine, cfg)
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("darn: DarnTable: report passage: %w", err)
+ 	}
+@@ -221,7 +236,7 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 		Seats: []seatengine.Seat{{
+ 			Stencil:     darnStencilName,
+ 			ModelChoice: shuttleengine.NewModelChoice(resolved),
+-			Outputs:     []string{in.DescriptionPath},
++			Outputs:     outputs,
+ 			ConfigRole:  agentconfig.RoleDarn,
+ 			Skills:      in.LanguageSkills,
+ 		}},
+@@ -253,29 +268,43 @@ func makeChangeList(stencilsDir, engine string, gateFixed bool, subagentModel, m
+ 	return strings.TrimSpace(string(filled)), nil
+ }
+ 
+-// reportPassage returns the passage that has the writer commit the task's report under reportDir, worded for engine.
+-// The passage leads with a blank line, so it follows the Step 4 list on that list's line,
+-// and it names `<reportDir>/<slug>.md` as the report's path when the task names none.
+-// When `<reportDir>/README.md` defines a report preamble, it has the report open with it, with an open status.
+-// It names the slug of a research task's follow-up note,
++// reportPassage returns the passage that says where the writer's report goes and how to run the study, worded for engine.
++// The passage leads with a blank line, so it follows the Step 4 list on that list's line.
++// With cfg.Dossier on, the report goes to in.DossierPath.
++// Otherwise it is committed under cfg.ReportDir, at `<report dir>/<slug>.md` when the task names no path.
++// When `<report dir>/README.md` defines a report preamble, a committed report opens with it, with an open status.
++// A committed report's passage names the slug of a research task's follow-up note,
+ // which stays within the maximum slug length whatever the task slug's length.
+-// An empty reportDir returns "".
+-func reportPassage(stencilsDir, engine, reportDir, slug string) (string, error) {
+-	if reportDir == "" {
++// It returns "" when cfg asks for no report.
++func reportPassage(in DarnInputs, engine string, cfg Config) (string, error) {
++	var name string
++	var values map[string]string
++	switch {
++	case cfg.Dossier:
++		name = dossierStencil
++		values = map[string]string{"dossier_path": in.DossierPath}
++	case cfg.ReportDir != "":
++		name = reportStencil
++		values = map[string]string{
++			"report_dir":    cfg.ReportDir,
++			"report_path":   path.Join(cfg.ReportDir, in.Slug+".md"),
++			"report_index":  path.Join(cfg.ReportDir, reportIndexName),
++			"followup_slug": followupNoteSlug(in.Slug),
++		}
++	default:
+ 		return "", nil
+ 	}
+-	content, err := stencilstore.ReadForEngine(stencilsDir, engine, reportStencil)
+-	if err != nil {
+-		return "", err
++	var parts []string
++	for _, part := range []string{name, studyStencil} {
++		content, err := stencilstore.ReadForEngine(in.StencilsDir, engine, part)
++		if err != nil {
++			return "", err
++		}
++		parts = append(parts, strings.TrimSpace(stencil.StripLeadingComment(string(content))))
+ 	}
+-	filled, err := stencil.Fill(content, map[string]string{
+-		"report_dir":    reportDir,
+-		"report_path":   path.Join(reportDir, slug+".md"),
+-		"report_index":  path.Join(reportDir, reportIndexName),
+-		"followup_slug": followupNoteSlug(slug),
+-	})
++	filled, err := stencil.Fill([]byte(strings.Join(parts, "\n\n")), values)
+ 	if err != nil {
+-		return "", fmt.Errorf("fill stencil %s: %w", reportStencil, err)
++		return "", fmt.Errorf("fill stencils %s and %s: %w", name, studyStencil, err)
+ 	}
+ 	return "\n\n" + strings.TrimSpace(string(filled)), nil
+ }
+diff --git a/internal/darnengine/spec_test.go b/internal/darnengine/spec_test.go
+index bc6ca4b10..3c873a9c9 100644
+--- a/internal/darnengine/spec_test.go
++++ b/internal/darnengine/spec_test.go
+@@ -31,6 +31,7 @@ func newSpecInputs(t *testing.T) DarnInputs {
+ 		WorktreeRoot:    t.TempDir(),
+ 		Slug:            "fix-the-thing",
+ 		DescriptionPath: filepath.Join(t.TempDir(), "description.md"),
++		DossierPath:     dossierPath,
+ 
+ 		DecisionRecordPath: filepath.Join(t.TempDir(), "decision-record.md"),
+ 		StopMarkerPath:     filepath.Join(t.TempDir(), "stop-marker"),
+@@ -108,6 +109,12 @@ const (
+ 	step4Marker = "## Step 4"
+ )
+ 
++// The file a dossier run's report goes to, and a line of the study rules that both report passages carry.
++const (
++	dossierPath = "/pair/_lym/landing/dossier.md"
++	studyRule   = "The task's body says who runs each trial program it asks for"
++)
++
+ // Two task slugs at the board's slug length that differ only past the cut for the follow-up note's slug.
+ // That cut ends in a hyphen.
+ // The note slug of the first follows them.
+@@ -127,7 +134,9 @@ func TestDarnSpec(t *testing.T) {
+ 		configure func(in *DarnInputs)
+ 		// reportDir is the Config's darn.report_dir for the row;
+ 		// empty asks for no report file.
+-		reportDir    string
++		reportDir string
++		// dossier is the Config's darn.dossier for the row.
++		dossier      bool
+ 		parentName   string
+ 		wantInPrompt func(in DarnInputs) []string
+ 		// wantAfterStep4 lists values the prompt must carry after the Step 4 heading.
+@@ -143,7 +152,7 @@ func TestDarnSpec(t *testing.T) {
+ 			wantInPrompt: func(in DarnInputs) []string {
+ 				return []string{"fix-the-thing", in.DescriptionPath, filepath.ToSlash(in.SpecsDir), in.DecisionRecordPath, in.StopMarkerPath, in.ConditionStopMarkerPath, `model: "haiku"`, ungatedTestStep, ungatedSubagentGate, measureNoSubagent, measureNoParentWayForward}
+ 			},
+-			wantNotInPrompt: []string{gatedNoGateStep, reportPath, measureCall, sealedExpectationHeading, bugEntryHeading},
++			wantNotInPrompt: []string{gatedNoGateStep, reportPath, dossierPath, studyRule, measureCall, sealedExpectationHeading, bugEntryHeading},
+ 			wantNone:        1,
+ 			wantNoParent:    true,
+ 		},
+@@ -164,10 +173,21 @@ func TestDarnSpec(t *testing.T) {
+ 			configure:      func(in *DarnInputs) {},
+ 			reportDir:      reportDir,
+ 			wantInPrompt:   func(in DarnInputs) []string { return nil },
+-			wantAfterStep4: []string{reportPath, reportIndex, "`fix-the-thing-decisions`"},
++			wantAfterStep4: []string{reportPath, reportIndex, "`fix-the-thing-decisions`", studyRule},
+ 			wantNone:       1,
+ 			wantNoParent:   true,
+ 		},
++		{
++			name:            "a dossier run has the writer write its report to the dossier's file, whatever the report directory",
++			configure:       func(in *DarnInputs) {},
++			reportDir:       reportDir,
++			dossier:         true,
++			wantInPrompt:    func(in DarnInputs) []string { return nil },
++			wantAfterStep4:  []string{dossierPath, studyRule},
++			wantNotInPrompt: []string{reportPath, "`fix-the-thing-decisions`"},
++			wantNone:        1,
++			wantNoParent:    true,
++		},
+ 		{
+ 			name:           "a slug at the board's limit has its follow-up note slug cut to fit and hashed, with no doubled hyphen",
+ 			configure:      func(in *DarnInputs) { in.Slug = longSlug },
+@@ -249,7 +269,7 @@ func TestDarnSpec(t *testing.T) {
+ 			tt.configure(&in)
+ 			reg := newTestRegistry(t)
+ 			cfg := cfg
+-			cfg.ReportDir = tt.reportDir
++			cfg.ReportDir, cfg.Dossier = tt.reportDir, tt.dossier
+ 			table, err := DarnTable(in, cfg, reg)
+ 			if err != nil {
+ 				t.Fatalf("DarnTable() = _, %v; want nil error", err)
+@@ -276,8 +296,12 @@ func TestDarnSpec(t *testing.T) {
+ 			if len(lead.Requires) != 0 {
+ 				t.Errorf("lead Requires = %v; want none, a lone seat declares nothing", lead.Requires)
+ 			}
+-			if want := []string{in.DescriptionPath}; !slices.Equal(lead.Outputs, want) {
+-				t.Errorf("lead outputs = %v; want the description alone %v", lead.Outputs, want)
++			wantOutputs := []string{in.DescriptionPath}
++			if tt.dossier {
++				wantOutputs = append(wantOutputs, dossierPath)
++			}
++			if !slices.Equal(lead.Outputs, wantOutputs) {
++				t.Errorf("lead outputs = %v; want %v", lead.Outputs, wantOutputs)
+ 			}
+ 			if lead.ConfigRole != agentconfig.RoleDarn {
+ 				t.Errorf("lead config role = %q; want %q", lead.ConfigRole, agentconfig.RoleDarn)
+diff --git a/internal/darnengine/template.yaml b/internal/darnengine/template.yaml
+index 0bff275af..f0732274b 100644
+--- a/internal/darnengine/template.yaml
++++ b/internal/darnengine/template.yaml
+@@ -5,4 +5,5 @@ verify_attempts: 3  # how many times a verify gate, the writer's or a Code-Revie
+ verify_budget_min: 30  # minutes a verify gate, the writer's or a Code-Review fix round's, may run from its first check before the run's parent gets one notice naming its failures so far; the attempts go on, and 0 turns the notice off
+ gate_fixer: sonnet[medium]  # model-spec for the cold fixer of Darn-Write's verify gate, which clears a failing gate's mechanical findings before the writer hears of them; empty turns the fixer off
+ report_dir: ""  # worktree-relative directory the darn writer commits the task's report under, at the path the task names there or else at <slug>.md, so a finding reaches the parent branch instead of staying in the change description; empty asks for no report file
++dossier: false  # true ends a darn run as a dossier: the writer commits no code, its report becomes the body of the task's board entry, a note of the type dossier, and nothing lands; report_dir is not used then
+ tree_scope: {}  # maps a tree path to the target string the tree contributes, an empty target meaning the tree has no tests of its own; a diff wholly under these trees runs each darn verify site's own gate key over the touched trees' targets, and a docs-only or empty diff with no target runs nothing; tree scope is on exactly when a tree is listed; write it with lym config darn --set tree_scope.<tree>=<target>, remove a tree only in lym config darn's editor; a tree path holding ".", such as .github, is written in the editor
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index d026759cc..4fba8dced 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -31,7 +31,7 @@ const (
+ 	// PullRequestKey decides whether a task's landing goes through a GitHub pull request.
+ 	PullRequestKey = beamsetting.PullRequestKey
+ 	// LandNoticeKey decides whether dobby posts a line to the orch once a task's run lands or ends without landing.
+-	// A landed motif run's line goes whatever it reads, and so does the line of a landing that changed nothing.
++	// The lines of a landed motif run, of a run that ended as a dossier and of an empty landing go whatever it reads.
+ 	LandNoticeKey = beamsetting.LandNoticeKey
+ 	// AutonomyKey decides which steps lym and the orch take about a task's work without the operator.
+ 	AutonomyKey = beamsetting.AutonomyKey
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 5fd701621..4492b627b 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -498,9 +498,9 @@
+ //   - A run seen past its Land row that dobby remembered ahead of it with `beam.land_notice` on owes one line
+ //     through Deps.Notice to the nearest live orch.
+ //     A run whose `beam.land_notice` read off owes none.
+-//   - A remembered motif run that landed owes one line saying its entry is now a Sketch,
+-//     whatever `beam.land_notice` reads, since a Sketch runs only once it is promoted;
+-//     its line replaces the landed line.
++//   - A remembered motif run that landed owes one line saying its entry is now a Sketch, which runs only once promoted,
++//     and a remembered run that left its entry a dossier owes one saying so, since the operator judges it.
++//     Either line goes whatever `beam.land_notice` reads, and replaces the landed line.
+ //   - A remembered run whose landing changed no code path on its parent branch owes its landing line
+ //     whatever `beam.land_notice` reads, since none of its work landed.
+ //     The line names the run's committed change description in the run's records and the verb that restores it.
+@@ -508,7 +508,7 @@
+ //   - An owed line stays in the state record and is posted every tick until a post succeeds.
+ //   - A landing line whose delivery reads batched is recorded as a batched landing event and not posted.
+ //     Its memory is dropped only once that append succeeded; a failed one posts the line at once.
+-//     A Sketch line, the line of an empty landing and the line of a run that ended without landing are hand-backs,
++//     A Sketch or dossier line, the line of an empty landing and the line of a run that ended without landing are hand-backs,
+ //     so each always goes at once.
+ //   - A run first seen past its Land row gets no line, and a done board entry owes none by itself.
+ //
+@@ -528,7 +528,7 @@
+ //
+ //   - The hand-backs, chases, run notices, landing notices and lym settles the dobby sends the orch carry an event class.
+ //     A halt it reads is a hand-back, a `[dobby chase]` line a chase, and a run notice a run-notice.
+-//     The line of a run that landed is a landing, bar a motif run's Sketch line and the line of an empty landing;
++//     The line of a run that landed is a landing, bar a Sketch line, a dossier line and the line of an empty landing;
+ //     those lines and the line of a run that ended without landing are hand-backs.
+ //     A stop lym or one of its cold agents settled alone is a lym-settle, which its own site records.
+ //   - A hand-back, a chase and the gate-hold notice always wake the orch.
+@@ -868,7 +868,7 @@
+ //     Triage.Level the dobby's own `beam.autonomy`,
+ //     and Triage.Post sends a line to the dobby's own worktree's orch alone.
+ //     A post fails while that orch is not live, so the notes the line lists stay fresh for a later tick.
+-//   - A covered note is an open note under the dobby's own beam whose chain read, no Sketch,
++//   - A covered note is an open note under the dobby's own beam whose chain read, no Sketch or dossier,
+ //     not marked `outsider_text` and under no park, that holds a type label its `beam.triage_types` names
+ //     and whose `beam.triage_cadence` is not `off`.
+ //     Where the settlement table's note-to-task row, under the note's cell overrides, gives the autonomy module the note,
+@@ -957,7 +957,7 @@
+ //   - After the triage step, while the autonomy module runs and no triage record stands, the dobby hands it a sweep line,
+ //     over the notes triage did not take that the note-to-task row gives the module, at the first level that holds any.
+ //     Such a note is one triage does not cover, or a covered note still a note past `beam.triage_wait_h`.
+-//   - A sweep line skips a note whose chain did not read, a Sketch, a note marked `outsider_text` and a parked note.
++//   - A sweep line skips a note whose chain did not read, a Sketch, a dossier, a parked note and an `outsider_text` one.
+ //     It skips a note that waits for the agent that filed it, one triage does not cover included.
+ //     It also skips a note whose `triage_skip` holds a reason, a feature note the feature-note row keeps for the operator,
+ //     a research note the research-note row gives the orch,
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+index 18e9e6e85..e339a3103 100644
+--- a/internal/dobbyengine/intake_test.go
++++ b/internal/dobbyengine/intake_test.go
+@@ -260,7 +260,9 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		wrongType.Labels = []string{"docs"}
+ 		cadenceOff := bugNoteAt("cadence-off", "B4", filed)
+ 		cadenceOff.Triage.Cadence = beamsetting.TriageCadenceOff
+-		h.notes = []NoteView{immediate(bugNoteAt("mine", "B1", filed)), elsewhere, wrongType, cadenceOff}
++		dossier := immediate(bugNoteAt("dossier", "D5", filed))
++		dossier.Dossier = true
++		h.notes = []NoteView{immediate(bugNoteAt("mine", "B1", filed)), elsewhere, wrongType, cadenceOff, dossier}
+ 
+ 		h.tick(minute(1), false)
+ 
+@@ -268,7 +270,7 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		if len(lines) != 1 || !lists(lines[0], "mine") || lines[0].level != AutonomyOn {
+ 			t.Fatalf("triage lines = %+v; want one listing mine, stamped on", lines)
+ 		}
+-		for _, slug := range []string{"elsewhere", "wrong-type", "cadence-off"} {
++		for _, slug := range []string{"elsewhere", "wrong-type", "cadence-off", "dossier"} {
+ 			if lists(lines[0], slug) {
+ 				t.Errorf("triage line %q lists %s; want it left out", lines[0].line, slug)
+ 			}
+diff --git a/internal/dobbyengine/landnotice.go b/internal/dobbyengine/landnotice.go
+index e06c056f7..1d063e30e 100644
+--- a/internal/dobbyengine/landnotice.go
++++ b/internal/dobbyengine/landnotice.go
+@@ -1,6 +1,7 @@
+ // landnotice.go implements the landing notice for a run seen ahead of its Land row that lands or ends without landing:
+ // one line to the nearest live orch, or for a landing line under the batched report a batched event in its place.
+-// It goes when beam.land_notice read on for the run, and whatever that reads for a landed motif run or an empty landing.
++// It goes when beam.land_notice read on for the run.
++// It goes whatever that reads for a landed motif run, a run that ended as a dossier and an empty landing.
+ 
+ package dobbyengine
+ 
+@@ -29,7 +30,7 @@ type LandNoticeState struct {
+ 	// Line is the notice decided and not yet posted, posted again at each tick until a post succeeds.
+ 	Line string `json:"line,omitempty"`
+ 	// Class is the event class of the decided line, landing or hand-back.
+-	// It is hand-back for a run that ended without landing, a landed motif run's Sketch line and an empty landing's line.
++	// It is hand-back for a run that ended without landing, a Sketch line, a dossier line and an empty landing's line.
+ 	// A memory an older binary wrote holds none: its line wakes the orch and its event records no class.
+ 	Class string `json:"class,omitempty"`
+ 	// ClearOwed is set only by a state record an older binary wrote, once it had posted the run's line.
+@@ -116,6 +117,7 @@ func (d *daemon) unreadLandNoticeRuns(runs []RunView) map[string]bool {
+ // rememberRuns refreshes memory from the runs listed this tick.
+ // A run is remembered with the beam.land_notice reading in requests, when it has one.
+ // A remembered motif run that landed owes the Sketch line, whatever its reading.
++// A remembered run that left its entry a dossier owes the dossier line, whatever its reading.
+ // A remembered run whose landing changed nothing on its parent branch owes its landing line, whatever its reading.
+ // That line is a hand-back.
+ // Any other remembered run past its Land row that was read at least once gets its notice decided:
+@@ -148,6 +150,9 @@ func rememberRuns(memory map[string]LandNoticeState, runs []RunView, requests ma
+ 		case run.Motif && run.Landed:
+ 			// A hand-back always wakes the orch, which has the Sketch to follow up.
+ 			note.Line, note.Class = sketchNoticeLine(run), hubevents.ClassHandBack
++		case run.Dossier && run.Landed:
++			// A hand-back always wakes the orch, since a dossier waits for the operator's judgement.
++			note.Line, note.Class = dossierNoticeLine(run), hubevents.ClassHandBack
+ 		case run.Landed && run.EmptyLanding:
+ 			// None of the run's work reached its parent, so the orch must look at what the run left.
+ 			note.Line, note.Class = landNoticeLine(run), hubevents.ClassHandBack
+@@ -250,6 +255,12 @@ func sketchNoticeLine(run RunView) string {
+ 	return fmt.Sprintf("%s %s: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get %s shows it", runNoticePrefix, run.Slug, run.Slug)
+ }
+ 
++// dossierNoticeLine returns the line the notice of a run that left its entry a dossier posts.
++// It says the operator judges the dossier, and names the verb that shows it.
++func dossierNoticeLine(run RunView) string {
++	return fmt.Sprintf("%s %s: the run ended and left its entry a dossier, which the operator judges; lym board get %s shows it", runNoticePrefix, run.Slug, run.Slug)
++}
++
+ // landNoticeOutcome names how a run past its Land row ended.
+ func landNoticeOutcome(run RunView) string {
+ 	if run.Landed {
+diff --git a/internal/dobbyengine/landnotice_test.go b/internal/dobbyengine/landnotice_test.go
+index 1a8e45d20..aaeb52464 100644
+--- a/internal/dobbyengine/landnotice_test.go
++++ b/internal/dobbyengine/landnotice_test.go
+@@ -1,5 +1,5 @@
+ // landnotice_test.go pins the landing notice's text, its posts until one succeeds, memory upkeep and which runs get it
+-// under each reading of beam.land_notice: also a landed motif run and an empty landing, whose lines go whatever it reads,
++// under each reading of beam.land_notice, also a landed motif run, a dossier and an empty landing, which always tell,
+ // and a member landing under a recorded pull request, whose line carries no follow-up.
+ 
+ package dobbyengine
+@@ -56,6 +56,8 @@ func TestLandNotices(t *testing.T) {
+ 	landedMotif := RunView{Slug: "task", State: runStateDone, Producer: "Worktree-Teardown", PastLand: true, Landed: true, Motif: true}
+ 	unlandedMotif := RunView{Slug: "task", State: runStateDone, Producer: "Worktree-Teardown", PastLand: true, Motif: true}
+ 	const sketchLine = "[dobby notice] task: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get task shows it"
++	landedDossier := RunView{Slug: "task", State: runStateDone, Producer: "Worktree-Teardown", PastLand: true, Landed: true, Dossier: true}
++	const dossierLine = "[dobby notice] task: the run ended and left its entry a dossier, which the operator judges; lym board get task shows it"
+ 
+ 	tests := []struct {
+ 		name string
+@@ -109,6 +111,7 @@ func TestLandNotices(t *testing.T) {
+ 		{name: "ALandedMotifRunNeverReadAheadOfLandTellsOfItsSketch", failLookupThroughTick: 3, ticks: [][]RunView{{runningMotif}, {landedMotif}}, want: []string{sketchLine}},
+ 		{name: "AMotifRunEndingWithoutLandingFollowsTheSetting", ticks: [][]RunView{{runningMotif}, {unlandedMotif}}},
+ 		{name: "AMotifRunFirstSeenPastLandSendsNothing", ticks: [][]RunView{{landedMotif}, {landedMotif}}},
++		{name: "ARunThatEndedAsADossierTellsOfItWithTheNoticeOff", ticks: [][]RunView{{running}, {landedDossier}, {landedDossier}}, want: []string{dossierLine}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 7cdd2d612..aebd3e48f 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -142,6 +142,8 @@ type RunView struct {
+ 	ChangeDescription string
+ 	// Motif reports whether the run's child ran the motif recipe, whose landing leaves its entry a Sketch.
+ 	Motif bool
++	// Dossier reports whether the run's board entry is a dossier, the note a study run leaves in place of a landing.
++	Dossier bool
+ 	// ReachedParent reports whether the run's work already reached its parent branch.
+ 	// Then only its Land and Worktree-Teardown rows are left.
+ 	// It is read for a paused run only.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 01c54cdb8..043066d1d 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -5,7 +5,7 @@ board_tidy_every: 5  # dobby starts the board-tidy agent after this many landing
+ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before dobby gives up on it
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+ pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one) or trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through); the task's run_settings, else the nearest place up the board's project chain to the prime that sets it, else this template decides, so the prime's value is the hub's
+-land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; on wakes the orch at once, but the line of a landing that changed a file of its parent branch, bar a motif run's, goes to the batched report of the dobby of the task's parent worktree when that worktree's beam.orch_wake_batched lists landing, and every other line always wakes the orch; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads, and so does the line of a landing that changed no file of its parent branch; it is the one setting for landing mail, since no `[run watch]` line tells a landing; decided like beam.pull_request, so on in the hub's beam.yaml, which is the prime's, gives every task the notice, and a task turns its own off
++land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; on wakes the orch at once, but the line of a landing that changed a file of its parent branch, bar a motif run's, goes to the batched report of the dobby of the task's parent worktree when that worktree's beam.orch_wake_batched lists landing, and every other line always wakes the orch; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads, and so do the line of a run that ended as a dossier and the line of a landing that changed no file of its parent branch; it is the one setting for landing mail, since no `[run watch]` line tells a landing; decided like beam.pull_request, so on in the hub's beam.yaml, which is the prime's, gives every task the notice, and a task turns its own off
+ autonomy: "off"  # per task: which steps lym and the orch take about the task's work without the operator: off (the orch moves the start queue and sets the runs' own settings, while the operator makes and releases tasks from notes and takes the hub-wide steps) or on (the autonomy module and the orch take every step they may and never ask the operator); at every level the orch settles the halts of the runs it parents, bar a step only the operator can take, and `lym beam autonomy` shows every step; decided like beam.pull_request
+ autonomy_cells: {}  # the operator's overrides of single cells of the settlement table, one `<action>@<level>: <verdict>` entry each, as in `lym config beam --set autonomy_cells.queue-move@on=operator`; read per cell from the tracked beam.yaml of each beam on a task's chain and from the prime's Bolt beam.yaml, never a task worktree's file, a board entry's run_settings or a local or machine layer; a verdict only within what the row allows, which `lym beam autonomy` shows
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+@@ -19,7 +19,7 @@ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many ti
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
+ halt_chase_min: 10  # the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens, and so is a run that a pause lym set on its own has held past the quiet window; a stall is chased again after each further interval while it stands, unless the orch set a wait with `lym beam chase-wait`; a stall still standing this many minutes after its second chase is posted to Slack only when the orch has been down or has left its mail unread for this many minutes of awake time, once for each such silence; at least 1
+ intake_interval_min: 60  # while the settlement table's intake row gives the prime's autonomy module the step, the minutes between two listings of the hub repository's open issues by the prime's dobby on the prime's owner machine; a listing holding an issue written wholly by the hub's own GitHub account and those board.intake_trusted_logins lists starts the intake agent, and an issue any other account wrote to stays open and is reported once as waiting for the operator's vetting; only the prime's value applies; at least 5
+-orch_wake_batched: "lym-settle"  # at every autonomy level, the event classes of a run whose parent is this worktree that reach the orch in this worktree's dobby's batched report instead of waking it at once, as one comma-separated text of run-notice, landing and lym-settle; "" batches none; landing is left out by default, so a task whose beam.land_notice reads on wakes the orch once it lands; a hand-back, a chase, a gate-hold notice and a motif run's Sketch line always wake the orch; read from this worktree's beam.yaml alone, never a task's run_settings
++orch_wake_batched: "lym-settle"  # at every autonomy level, the event classes of a run whose parent is this worktree that reach the orch in this worktree's dobby's batched report instead of waking it at once, as one comma-separated text of run-notice, landing and lym-settle; "" batches none; landing is left out by default, so a task whose beam.land_notice reads on wakes the orch once it lands; a hand-back, a chase, a gate-hold notice, a motif run's Sketch line and the line of a run that ended as a dossier always wake the orch; read from this worktree's beam.yaml alone, never a task's run_settings
+ report_batch_min: 60  # the minutes between two batched reports of this worktree's dobby; each lists every batched event of its runs not yet reported, and none goes while there is none; at least 1
+ piecer: "haiku"  # the model-spec of the piecer, the cold agent this worktree's dobby starts for each run notice, bar a quiet one whose idle stall the dobby's nudge takes, and each chase of an operational stop of its runs, in place of waking the orch; a cheap model fits, since the piecer reads only its stop and never takes a content or design call; set sonnet here to give it a stronger model; read from this worktree's beam.yaml alone at each start
+ piecer_timeout_min: 10  # the minutes one piecer may run, not counting its waits at a usage limit, before dobby stops it and sends its stop on to the orch; its nudge verb waits half of this for a reply, capped at the piecer's keep-warm cap and at 55 minutes; at least 1
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index 61f4ac98c..6c1de7397 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -68,8 +68,10 @@ type NoteView struct {
+ 	// BundledFixesReading is the autonomy reading of the project bundled fixes go to, nil when the board names none.
+ 	// A task bundled from the note may move there.
+ 	BundledFixesReading *stopclass.Reading
+-	// Sketch reports whether the note is a Sketch, and OutsiderText whether it holds text an outsider wrote.
+-	Sketch       bool
++	// Sketch reports whether the note is a Sketch, and Dossier whether it is a dossier.
++	Sketch  bool
++	Dossier bool
++	// OutsiderText reports whether the note holds text an outsider wrote.
+ 	OutsiderText bool
+ 	// Parked reports whether the note stands under a park, its own or its project's.
+ 	Parked bool
+@@ -109,7 +111,7 @@ func (note NoteView) moduleTakes() bool {
+ }
+ 
+ // covered reports whether the triage covers note.
+-// Its chain must read, it must be no Sketch, hold no outsider's text and stand under no park.
++// Its chain must read, it must be no Sketch or dossier, hold no outsider's text and stand under no park.
+ // It must hold a type label its triage_types names, and its cadence must not be off.
+ // These rules change where the settlement table's note-to-task row gives the autonomy module the note.
+ // A note with a TriageSkip is not covered.
+@@ -117,7 +119,7 @@ func (note NoteView) moduleTakes() bool {
+ // Nor is a note titled `Decision for <slug>:`.
+ // The type labels that cover it are its triage_types together with bug and enhancement.
+ func (note NoteView) covered() bool {
+-	if note.ChainUnread || note.Sketch || note.OutsiderText || note.Parked || note.Triage.Cadence == beamsetting.TriageCadenceOff {
++	if note.ChainUnread || note.Sketch || note.Dossier || note.OutsiderText || note.Parked || note.Triage.Cadence == beamsetting.TriageCadenceOff {
+ 		return false
+ 	}
+ 	types := note.Triage.Types
+@@ -406,7 +408,7 @@ func (d *daemon) sweepTakes(note NoteView) bool {
+ 
+ // sweepCandidates returns the notes of notes a sweep line takes at now, each one takes answers true for.
+ // A note an earlier sweep line listed, in sweptAt, is not taken until wait has passed since.
+-// A note is taken only when its chain read and it is no Sketch.
++// A note is taken only when its chain read and it is no Sketch or dossier.
+ // It must hold no outsider's text and stand under no park.
+ // It must also carry no triage_skip, be no feature note the operator keeps and be no note titled `Decision for <slug>:`.
+ // A research note the orch promotes itself is not taken.
+@@ -417,7 +419,7 @@ func sweepCandidates(notes []NoteView, sweptAt map[string]time.Time, wait time.D
+ 	for _, note := range notes {
+ 		swept, listed := sweptAt[note.Slug]
+ 		switch {
+-		case note.ChainUnread, note.Sketch, note.OutsiderText, note.Parked, note.TriageSkip != "", note.operatorKeepsFeature(),
++		case note.ChainUnread, note.Sketch, note.Dossier, note.OutsiderText, note.Parked, note.TriageSkip != "", note.operatorKeepsFeature(),
+ 			note.orchPromotesResearch(), strings.HasPrefix(note.Title, decisionNoteTitlePrefix), listed && now.Sub(swept) < wait, !takes(note):
+ 			continue
+ 		case note.waitsForItsFiler(now), note.covered() && now.Sub(note.Created) < wait:
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index 879ec7956..af0514077 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -642,7 +642,7 @@ func (note NoteView) TriageNote() triageagent.Note {
+ // The empty beam is the prime.
+ // It leaves out a note under another beam and a note whose chain did not read.
+ // It leaves out one the note-to-task row does not give the autonomy module, at the note's own level and cell overrides.
+-// It also leaves out a Sketch, a parked note and a note with outsider text or a triage_skip.
++// It also leaves out a Sketch, a dossier, a parked note and a note with outsider text or a triage_skip.
+ // So it does a feature note the operator keeps and a note titled `Decision for <slug>:`.
+ func (note NoteView) StartLeavesOut(beam string) string {
+ 	switch {
+@@ -654,6 +654,8 @@ func (note NoteView) StartLeavesOut(beam string) string {
+ 		return "the note-to-task row gives the autonomy module no step at its level"
+ 	case note.Sketch:
+ 		return "it is a Sketch"
++	case note.Dossier:
++		return "it is a dossier"
+ 	case note.Parked:
+ 		return "it is parked"
+ 	case note.OutsiderText:
+diff --git a/internal/dobbyengine/triageagent_test.go b/internal/dobbyengine/triageagent_test.go
+index 9b6518123..5caade4ce 100644
+--- a/internal/dobbyengine/triageagent_test.go
++++ b/internal/dobbyengine/triageagent_test.go
+@@ -452,6 +452,8 @@ func TestTriageAgent(t *testing.T) {
+ 		feature.Slug, feature.Handle, feature.Labels = "feature-note", "R-feature", []string{"feature", "board"}
+ 		research := uncovered
+ 		research.Slug, research.Handle, research.Labels = "research-note", "R-research", []string{"research", "board"}
++		dossier := uncovered
++		dossier.Slug, dossier.Handle, dossier.Dossier = "dossier-note", "D-dossier", true
+ 		young := immediateNote("young")
+ 		young.Triage.Cadence = beamsetting.TriageCadenceBatch
+ 		// Past beam.triage_wait_h, and still within the beam.triage_batch_min it may wait for its run.
+@@ -459,7 +461,7 @@ func TestTriageAgent(t *testing.T) {
+ 		waiting.Triage.Cadence, waiting.Triage.BatchMin = beamsetting.TriageCadenceBatch, 72*60
+ 		waiting.Created = triageMinute(0).Add(-25 * time.Hour)
+ 		waiting.FiledByRun, waiting.FilerInFlight = true, true
+-		h.notes = []NoteView{uncovered, decision, parked, feature, research, young, waiting}
++		h.notes = []NoteView{uncovered, decision, parked, feature, research, dossier, young, waiting}
+ 
+ 		triageTick(h, triageMinute(1))
+ 
+@@ -467,7 +469,7 @@ func TestTriageAgent(t *testing.T) {
+ 		if record, _ := standingRecord(t, h); len(f.payloads) != 1 || !f.payloads[0].Sweep || !slices.Equal(f.payloads[0].Notes, wantNotes) ||
+ 			len(h.posts) != 0 || !record.Sweep {
+ 			t.Fatalf("start payloads %+v, posts %+v; want one sweep start over %+v alone, a sweep record and no post: "+
+-				"the decision, parked, feature, research, young covered and run-waiting notes stay out", f.payloads, h.posts, wantNotes)
++				"the decision, parked, feature, research, dossier, young covered and run-waiting notes stay out", f.payloads, h.posts, wantNotes)
+ 		}
+ 
+ 		writeTriageReport(h, "verdict: settled\nwhy: docs alone\nnotes:\n  docs-note: skipped\n")
+diff --git a/internal/fabriccli/doc.go b/internal/fabriccli/doc.go
+index 243169851..acc502aab 100644
+--- a/internal/fabriccli/doc.go
++++ b/internal/fabriccli/doc.go
+@@ -152,7 +152,7 @@
+ // It runs every verb in a hub under its own worktree's sandbox root, `.lym/harden-sandbox` at the worktree's anchor.
+ // The guard judges the directory the verb acts in: the cwd or a clone's `--into` destination.
+ //
+-// A darn writer on a run with the research or driver profile adds and removes its own bench pairs on the real hub.
++// A darn writer on a run with the research, groundwork or driver profile makes its own bench pairs on the real hub.
+ // A bench pair's slug is the task's slug, `-b` and a positive number.
+ // The writer runs `add` and `remove` from its task worktree or its records sibling,
+ // and an `add` takes neither `--parent` nor `--adopt-local`, so the pair forks from the task branch.
+diff --git a/internal/fabriccli/roleguard.go b/internal/fabriccli/roleguard.go
+index 133cf2dc2..f92634690 100644
+--- a/internal/fabriccli/roleguard.go
++++ b/internal/fabriccli/roleguard.go
+@@ -166,10 +166,10 @@ func isOwnPairPath(dir string, name agentname.Name) bool {
+ 
+ // benchPairProfiles are the run profiles whose darn writer makes its own bench pairs.
+ // Such a writer's work runs things on a real hub.
+-var benchPairProfiles = []string{runprofile.ResearchProfile, runprofile.DriverProfile}
++var benchPairProfiles = []string{runprofile.ResearchProfile, runprofile.GroundworkProfile, runprofile.DriverProfile}
+ 
+ // benchPairAdmitted reports whether the run of the task worktree at task may touch the bench pair benchSlug.
+-// It may when the run's identity record there names the darn recipe and the research or driver profile,
++// It may when the run's identity record there names the darn recipe and the research, groundwork or driver profile,
+ // and no batten run directory on the prime names benchSlug, which would make the pair another run's.
+ // A slug that only a board entry names is not caught.
+ // A non-nil error says why an otherwise admitted run is barred from the pair, or which read failed.
+@@ -229,7 +229,7 @@ func isBenchPairPath(dir string, name agentname.Name) bool {
+ 
+ // injectedPathsAreOwn reports whether the strand may push every non-empty path a detached push of cmd names.
+ // It may push its own worktree, that worktree's records sibling and a path under its own worktree's sandbox root.
+-// A darn writer on a research or driver run may also push a bench pair of its task or that pair's records sibling.
++// A darn writer on a research, groundwork or driver run may also push its task's bench pairs and their records siblings.
+ // A relative path is read against the directory the invocation acts in.
+ func injectedPathsAreOwn(cmd *cobra.Command, name agentname.Name, paths ...string) bool {
+ 	cwd, err := lymcwd.CwdFrom(cmd.Context())
+@@ -342,8 +342,8 @@ func readerVerb(cmd *cobra.Command) bool {
+ // a path flag on any other subcommand is refused.
+ // The hidden teardown child of a removal passes.
+ // A merge task's writer and a sampler session pass on the merge verbs.
+-// A darn writer on a research or driver run passes on adding and removing its own bench pairs from its task worktree.
+-// It also passes on a push of such a pair.
++// A darn writer on a research, groundwork or driver run passes on adding and removing its own bench pairs.
++// It does so from its task worktree, and it also passes on a push of such a pair.
+ // Without a path flag, any verb passes when the directory it acts in lies under
+ // the sandbox root of the role's own worktree.
+ // The guard stops a mistaken call.
+diff --git a/internal/fabriccli/roleguard_test.go b/internal/fabriccli/roleguard_test.go
+index cdeaf159f..e76811dd9 100644
+--- a/internal/fabriccli/roleguard_test.go
++++ b/internal/fabriccli/roleguard_test.go
+@@ -1,6 +1,6 @@
+ // roleguard_test.go pins the fabric command tree's sandboxed-role guard: which subcommands a task-session role may run,
+ // which strand names the guard lets through, which directories a task role may run a mutating verb in,
+-// and which bench pairs a research or driver run's darn writer may add, remove and push.
++// and which bench pairs a research, groundwork or driver run's darn writer may add, remove and push.
+ 
+ package fabriccli_test
+ 
+@@ -425,10 +425,11 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("a research or driver run's darn writer adds and removes only its own bench pairs, from its task worktree", func(t *testing.T) {
++	t.Run("a research, groundwork or driver run's darn writer adds and removes only its own bench pairs, from its task worktree", func(t *testing.T) {
+ 		const writer = "ly:slug:darn"
+ 		research := benchTaskWorktree(t, shedrun.RecipeDarn, runprofile.ResearchProfile)
+ 		driver := benchTaskWorktree(t, shedrun.RecipeDarn, runprofile.DriverProfile)
++		groundwork := benchTaskWorktree(t, shedrun.RecipeDarn, runprofile.GroundworkProfile)
+ 		if err := os.MkdirAll(research+weftname.Suffix, 0o755); err != nil {
+ 			t.Fatal(err)
+ 		}
+@@ -462,6 +463,7 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 		}{
+ 			{"AddFromTaskWorktree", writer, research, []string{"add", "slug-b1"}, false},
+ 			{"AddFromDriverRun", writer, driver, []string{"add", "slug-b1"}, false},
++			{"AddFromGroundworkRun", writer, groundwork, []string{"add", "slug-b1"}, false},
+ 			{"RemoveFromTaskWorktree", writer, research, []string{"remove", "slug-b2"}, false},
+ 			{"AddFromRecordsSibling", writer, research + weftname.Suffix, []string{"add", "slug-b1"}, false},
+ 			{"NumberedWriter", "ly:slug:darn-2", research, []string{"add", "slug-b1"}, false},
+diff --git a/internal/heddleengine/glossary-core.md b/internal/heddleengine/glossary-core.md
+index 827b28baf..a16b4fc20 100644
+--- a/internal/heddleengine/glossary-core.md
++++ b/internal/heddleengine/glossary-core.md
+@@ -18,6 +18,7 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
+ - **card**: one unit of a plan. Never for an entry.
+ - **decision record**: what a run's change must do, from Discussion or the entry. Never: log, logg.
+ - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
++- **dossier**: the report of a finished `groundwork` run, kept on the board as a note for the operator to judge. Never: Sketch.
+ - **change description**: the title and body a run lands under. Never: summary, log.
+ - **landing**: the merge of a run's task branch into its parent branch. Never: deploy, release.
+ - **peer**: a machine linked with this one after both were opted in, which exchanges gate tier runs with it as their roles allow. Never: node, cluster member, mesh member.
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 3f6c1e9b4..34fc69883 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -23,6 +23,7 @@ A term in everyday use also has a one-clause line in the core every orch prompt
+ - **decision record**: what a run's change must do, from Discussion or the entry. Never: log, logg.
+ - **support log**: Discussion's interview, rejected alternatives and review rounds, beside the decision record.
+ - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
++- **dossier**: the report of a finished `groundwork` run, kept on the board as a note until the operator has judged whether to build what it studied and that work is done. Never: Sketch, report for the note.
+ - **recipe**: the rows a run walks in order, such as tapestry, darn or sampler. Never: profile, profil, pipeline.
+ - **arras**: the recipe that builds a task from its stored decision record: tapestry's rows after Discussion.
+ - **row**: one step of a recipe, run by one producer and checked by its gates. Never: stage.
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index 850f5e61e..021fab5b5 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -93,13 +93,13 @@ const (
+ // The event classes, one per kind of run event the dobby or the driver sends the orch.
+ const (
+ 	// ClassHandBack is a driver's hand-back to the run's parent, the halt the dobby reads included,
+-	// or the notice of a run that ended without landing, of a landed motif run's Sketch or of an empty landing.
++	// or the notice of a run that ended without landing, of a Sketch or dossier a run left, or of an empty landing.
+ 	ClassHandBack = "hand-back"
+ 	// ClassChase is a chase of the orch over a standing stall.
+ 	ClassChase = "chase"
+ 	// ClassRunNotice is a run notice: a dead driver, a usage limit, an API-error stall, a quiet child or a held gate slot.
+ 	ClassRunNotice = "run-notice"
+-	// ClassLanding is the notice of a run that landed, bar a motif run's Sketch line and an empty landing's line.
++	// ClassLanding is the notice of a run that landed, bar a Sketch line, a dossier line and an empty landing's line.
+ 	ClassLanding = "landing"
+ 	// ClassLymSettle is a stop or action lym or one of its cold agents settled alone.
+ 	ClassLymSettle = "lym-settle"
+diff --git a/internal/loomcli/checklist_test.go b/internal/loomcli/checklist_test.go
+index 1a4bb10cb..add1a1025 100644
+--- a/internal/loomcli/checklist_test.go
++++ b/internal/loomcli/checklist_test.go
+@@ -474,7 +474,7 @@ func TestRenderChecklist(t *testing.T) {
+ 				"[ ] 7. Drift-Verify",
+ 				"[>] 8. Code-Review 2m rounds 0",
+ 				"  10:10 2m Code-Bouncer running",
+-				"[ ] 9. Drift-Recheck", "[ ] 10. Describe", "[ ] 11. PR-Review", "[ ] 12. Finalize",
++				"[ ] 9. Drift-Recheck", "[ ] 10. Describe", "[ ] 11. Dossier-File", "[ ] 12. PR-Review", "[ ] 13. Finalize",
+ 				"loom running | now working", "running Code-Bouncer, no wait recorded",
+ 			},
+ 		},
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index 9c554ff52..e504521fd 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -239,6 +239,33 @@ func darnDeps(l *lymcwd.Location, runID, recipe string) loomshed.DarnDeps {
+ 	}
+ }
+ 
++// dossierFileDeps returns the Dossier-File row's deps for the run slug at l.
++// Every closure reads or writes on demand and opens nothing at build time.
++func dossierFileDeps(l *lymcwd.Location, slug string) loomshed.DossierFileDeps {
++	mergeBase := taskMergeBase(l)
++	return loomshed.DossierFileDeps{
++		ReportPath: loomengine.DossierPath(l),
++		ChangedPaths: func() ([]string, error) {
++			base, err := mergeBase()
++			if err != nil {
++				return nil, err
++			}
++			handle, err := fabricengine.Open(l)
++			if err != nil {
++				return nil, err
++			}
++			return handle.ChangedPathsBothSides(base, "HEAD")
++		},
++		MakeDossier: func(report string) error {
++			board, err := openHubBoard(l)
++			if err != nil {
++				return err
++			}
++			return board.MakeDossier(slug, report)
++		},
++	}
++}
++
+ // wireTreeScope fills the verify Env fields that a recipe whose verify_source is tree_scope reads.
+ // Those are in addition to the fields filled for every recipe.
+ // It loads the hub-wide darn.yaml strictly.
+@@ -317,6 +344,7 @@ func (c *loomCLI) treeScopeSettings(location *lymcwd.Location) (int, loomshed.Ve
+ // subagentModel is loom.subagent_model: the model the writer's prompt names for the subagents it hands work to.
+ // pairSlug is the worktree's pair slug, empty on the prime.
+ // When it is set, a verify gate whose fixer setting holds a model-spec has the writer's prompt drop its gate runs.
++// A run that ends as a dossier has no red-first check, since it lands no fix.
+ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, frictionDir, subagentModel, pairSlug string, registry modelspec.Registry) error {
+ 	dirs := fabricengine.ConfigDirs(location)
+ 	cfg, err := darnengine.LoadConfig(dirs, "darn")
+@@ -329,6 +357,9 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 	}
+ 
+ 	c.env.Darn = darnDeps(location, c.runID, c.recipe)
++	if cfg.Dossier {
++		c.env.EntryLabels = func() ([]string, error) { return nil, nil }
++	}
+ 	darnTable := func(told loomshed.DarnTold) (seatengine.Table, error) {
+ 		gateFixed, err := writerFixerOn(c.recipe, darnWriteEngine, darnGateEntry, c.env.Setting, pairSlug)
+ 		if err != nil {
+@@ -364,6 +395,7 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 			FrictionDir:        frictionDir,
+ 			Slug:               seedSlug(location.WorktreeName),
+ 			DescriptionPath:    summaryparser.Path(loomengine.LandingDir(location)),
++			DossierPath:        loomengine.DossierPath(location),
+ 			DecisionRecordPath: loomengine.DiscussionDecisionRecord(location),
+ 			StopMarkerPath:     shedrun.StopMarker(location, c.runID),
+ 			PriorWork:          told.PriorWork,
+@@ -372,7 +404,7 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 			GateFixed:          gateFixed,
+ 			MeasureCall:        measureCall,
+ 			ExpectationSealed:  sealed,
+-			BugEntry:           slices.Contains(labels, gateslot.BugLabel),
++			BugEntry:           !cfg.Dossier && slices.Contains(labels, gateslot.BugLabel),
+ 
+ 			ConditionStopMarkerPath: shedrun.ConditionStopMarker(location, c.runID),
+ 		}, cfg, registry)
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index f70dc2eac..9eacb38b6 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -43,6 +43,8 @@
+ // At the implementer row the status also shows the implementer:`running · Weave · Weaver`.
+ // A finished run writes nothing when its recipe has a Finalize row, whose landing marked the entry done;
+ // it writes nothing with a RaddleFile row, whose filing ended the entry or turned it into its project.
++// A darn run with `darn.dossier` on has made its entry a dossier in its Dossier-File row,
++// and no status transition after that writes on the entry.
+ // A finished motif run makes its entry a Sketch, a note of the built-in type `sketch`, with its record stored.
+ // The board can refuse that as an invalid write.
+ // In that case the run warns, leaves the entry draft and mails its parent the refusal.
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index bc8482471..f76a6628b 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -143,6 +143,19 @@ When it leaves a push unpushed it prints why, and logs it.`,
+ 	return cmd
+ }
+ 
++// startRunPusher starts the pusher of the worktree at location for the run slug through start.
++// A failed start logs one warning per episode and never fails the caller.
++// The prime's target names no slug, whatever slug is passed.
++func startRunPusher(location *lymcwd.Location, slug string, start func(runpusher.Target) (bool, error)) {
++	runpusher.RestartPusher(func() (bool, error) {
++		target, err := runpusher.TargetOf(location, slug)
++		if err != nil {
++			return false, err
++		}
++		return start(target)
++	}, location.WorktreePath())
++}
++
+ // exemptPusherFromPauseGate lets a pusher of kind pass the pause gate when it may, and returns the restore.
+ // A hibernate's pause of the hub holds no such pusher either.
+ func exemptPusherFromPauseGate(kind runpusher.TargetKind) (restore func()) {
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 9c3c6268b..4424d730c 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -897,6 +897,8 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		// every closure reads the board, the status or the setting on a call, never at wire time.
+ 		RaddleWrite: raddleWriteEnv(location, loomCfg, weaverGeom.StencilsDir, weaverGeom.SpecsDir, registry, seedSlug(location.WorktreeName), settingLookup),
+ 		RaddleFile:  raddleFileDeps(location, seedSlug(location.WorktreeName)),
++		// DossierFile is filled for every recipe: it opens the board and the fabric on a call, never at wire time.
++		DossierFile: dossierFileDeps(location, seedSlug(location.WorktreeName)),
+ 		// DescriptionPath is the path of the change description.
+ 		DescriptionPath:  summaryparser.Path(loomengine.LandingDir(location)),
+ 		DescriptionTerms: func() ([]*regexp.Regexp, error) { return landingCfg.ForbiddenTerms(), nil },
+@@ -1196,19 +1198,6 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	return nil
+ }
+ 
+-// startRunPusher starts the pusher of the worktree at location for the run slug through start.
+-// A failed start logs one warning per episode and never fails the caller.
+-// The prime's target names no slug, whatever slug is passed.
+-func startRunPusher(location *lymcwd.Location, slug string, start func(runpusher.Target) (bool, error)) {
+-	runpusher.RestartPusher(func() (bool, error) {
+-		target, err := runpusher.TargetOf(location, slug)
+-		if err != nil {
+-			return false, err
+-		}
+-		return start(target)
+-	}, location.WorktreePath())
+-}
+-
+ // planReviewSegment is the name of the recipe segment whose rows read the arras.plan perch keys.
+ const planReviewSegment = "Plan-Review"
+ 
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 05bc36849..72ce33fe4 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -70,6 +70,7 @@ const wantDarnWriteCall = "lym gate test --wait --gate darn-write --stop-on-fail
+ //lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
++//lym:seam internal/loomshed#DossierFileDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+ //lym:seam internal/loomshed#RaddleWriteDeps
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index 2ad2e4f5b..0baa88ca5 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -92,6 +92,17 @@ func LandingDir(l *lymcwd.Location) string {
+ 	return filepath.Join(l.AnchorPath(), LandingDirRel())
+ }
+ 
++// dossierFileName is the file name of a study's report within the landing directory.
++// loomengine is the only package that declares it.
++const dossierFileName = "dossier.md"
++
++// DossierPath returns the path of the report that becomes the body of the dossier the run at l ends as.
++// The report sits beside the landing change description.
++// It is AnchorPath-anchored.
++func DossierPath(l *lymcwd.Location) string {
++	return filepath.Join(LandingDir(l), dossierFileName)
++}
++
+ // describeReviewDirName is the directory, inside the never-tracked landing directory, the Describe reviewer writes in.
+ const describeReviewDirName = "describe-review"
+ 
+diff --git a/internal/loomrecipe/darnrecipe_test.go b/internal/loomrecipe/darnrecipe_test.go
+index 78ac7bf3c..5836d1654 100644
+--- a/internal/loomrecipe/darnrecipe_test.go
++++ b/internal/loomrecipe/darnrecipe_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/envkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -75,10 +76,16 @@ func TestDarnPerch_SharesLoomsPerchBarTheAnswerKey(t *testing.T) {
+ 
+ func TestNewDarn_Routing(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	build := func(t *testing.T, reviewBudget int) map[string]shedengine.ProducerDef {
++	build := func(t *testing.T, reviewBudget int, dossier bool) map[string]shedengine.ProducerDef {
+ 		t.Helper()
+ 		env, paths := testEnv(t)
+ 		setCodeBudget(&env, reviewBudget)
++		env.Setting = func(module, key string) (any, error) {
++			if module == "darn" && key == "dossier" {
++				return dossier, nil
++			}
++			return envkit.TemplateSetting(module, key)
++		}
+ 		shed, err := New(shedrun.RecipeDarn, env, paths)
+ 		if err != nil {
+ 			t.Fatalf("New() error = %v; want nil", err)
+@@ -91,7 +98,7 @@ func TestNewDarn_Routing(t *testing.T) {
+ 	}
+ 
+ 	t.Run("Drift-Baseline follows Preflight and Drift-Await follows it, Drift-Expect follows Drift-Await, Darn-Write follows Drift-Expect, Drift-Verify and the perch follow Darn-Write, and Finalize declares no reroute", func(t *testing.T) {
+-		rows := build(t, 4)
++		rows := build(t, 4, false)
+ 		if preflight := rows[loomshed.NamePreflight]; preflight.OnDone != loomshed.NameRecordWrite {
+ 			t.Errorf("Preflight OnDone = %q; want %q", preflight.OnDone, loomshed.NameRecordWrite)
+ 		}
+@@ -122,8 +129,22 @@ func TestNewDarn_Routing(t *testing.T) {
+ 			t.Errorf("Drift-Recheck OnDone/OnStuck/Segment = %q/%q/%q; want %q/empty/empty", recheck.OnDone, recheck.OnStuck, recheck.Segment, loomshed.NameDescribe)
+ 		}
+ 		describe := rows[loomshed.NameDescribe]
+-		if describe.OnDone != loomshed.NamePRReview || describe.OnStuck != "" {
+-			t.Errorf("Describe OnDone/OnStuck = %q/%q; want %q/empty", describe.OnDone, describe.OnStuck, loomshed.NamePRReview)
++		if describe.OnDone != loomshed.NameDossierFile || describe.OnStuck != "" {
++			t.Errorf("Describe OnDone/OnStuck = %q/%q; want %q/empty", describe.OnDone, describe.OnStuck, loomshed.NameDossierFile)
++		}
++		if dossier := rows[loomshed.NameDossierFile]; dossier.OnDone != loomshed.NamePRReview || dossier.OnStuck != "" || dossier.Segment != "" {
++			t.Errorf("Dossier-File OnDone/OnStuck/Segment = %q/%q/%q; want %q/empty/empty", dossier.OnDone, dossier.OnStuck, dossier.Segment, loomshed.NamePRReview)
++		}
++		for _, dossier := range []bool{false, true} {
++			gated := build(t, 4, dossier)
++			for name, want := range map[string]bool{loomshed.NameDossierFile: dossier, loomshed.NamePRReview: !dossier, loomshed.NameFinalize: !dossier} {
++				if gated[name].EntryGate == nil {
++					t.Fatalf("%s EntryGate = nil; want a gate on darn.dossier", name)
++				}
++				if holds, _, err := gated[name].EntryGate(); err != nil || holds != want {
++					t.Errorf("%s EntryGate() with darn.dossier %v = %v, %v; want %v, nil", name, dossier, holds, err, want)
++				}
++			}
+ 		}
+ 		if describe.EntryGate == nil {
+ 			t.Fatal("Describe EntryGate = nil; want a gate on the Code-Review budget")
+@@ -131,8 +152,8 @@ func TestNewDarn_Routing(t *testing.T) {
+ 		if holds, _, err := describe.EntryGate(); err != nil || !holds {
+ 			t.Errorf("Describe EntryGate() with a review budget of 4 = %v, %v; want true, nil", holds, err)
+ 		}
+-		if prReview := rows[loomshed.NamePRReview]; prReview.OnDone != loomshed.NameFinalize || prReview.OnStuck != "" || prReview.Segment != "" || prReview.EntryGate != nil {
+-			t.Errorf("PR-Review OnDone/OnStuck/Segment/EntryGate set = %q/%q/%q/%v; want %q/empty/empty/false", prReview.OnDone, prReview.OnStuck, prReview.Segment, prReview.EntryGate != nil, loomshed.NameFinalize)
++		if prReview := rows[loomshed.NamePRReview]; prReview.OnDone != loomshed.NameFinalize || prReview.OnStuck != "" || prReview.Segment != "" {
++			t.Errorf("PR-Review OnDone/OnStuck/Segment = %q/%q/%q; want %q/empty/empty", prReview.OnDone, prReview.OnStuck, prReview.Segment, loomshed.NameFinalize)
+ 		}
+ 		if finalize := rows[loomshed.NameFinalize]; finalize.OnReroute != "" || finalize.OnDone != "" || finalize.OnStuck != "" {
+ 			t.Errorf("Finalize OnDone/OnStuck/OnReroute = %q/%q/%q; want all empty, so its Done ends the run", finalize.OnDone, finalize.OnStuck, finalize.OnReroute)
+@@ -146,7 +167,7 @@ func TestNewDarn_Routing(t *testing.T) {
+ 	})
+ 
+ 	t.Run("on_done from Record-Write walks Drift-Baseline, Drift-Await, Drift-Expect and Darn-Write, the route a goto back to Record-Write takes", func(t *testing.T) {
+-		rows := build(t, 4)
++		rows := build(t, 4, false)
+ 		row := loomshed.NameRecordWrite
+ 		for _, want := range []string{loomshed.NameDriftBaseline, loomshed.NameDriftAwait, loomshed.NameDriftExpect, loomshed.NameDarnWrite} {
+ 			row = rows[row].OnDone
+@@ -165,7 +186,7 @@ func TestNewDarn_Routing(t *testing.T) {
+ 	})
+ 
+ 	t.Run("a review budget of 0 keeps every edge and gates Describe off", func(t *testing.T) {
+-		rows := build(t, 0)
++		rows := build(t, 0, false)
+ 		if got := rows[loomshed.NameDriftVerify].OnDone; got != loomshed.NameCodeBouncer {
+ 			t.Errorf("Drift-Verify OnDone = %q; want %q", got, loomshed.NameCodeBouncer)
+ 		}
+diff --git a/internal/loomrecipe/fixture_test.go b/internal/loomrecipe/fixture_test.go
+index 05b171219..e956ebe39 100644
+--- a/internal/loomrecipe/fixture_test.go
++++ b/internal/loomrecipe/fixture_test.go
+@@ -705,6 +705,7 @@ var wantDarnProducerTable = []wantProducerRow{
+ 	{loomshed.NameCodeBurlerFix, "BurlerFix", burlerFixType},
+ 	{loomshed.NameDriftRecheck, "DriftVerify", driftVerifyType},
+ 	{loomshed.NameDescribe, "Describe", reflect.TypeOf(loomshed.NewDiscussionWrite("", nil, nil))},
++	{loomshed.NameDossierFile, "DossierFile", reflect.TypeOf(loomshed.NewDossierFile("", loomshed.DossierFileDeps{}))},
+ 	{loomshed.NamePRReview, "PRReview", reflect.TypeOf(&landingshed.PRReview{})},
+ 	{loomshed.NameFinalize, "Finalize", reflect.TypeOf(&landingshed.Finalize{})},
+ }
+diff --git a/internal/loomrecipe/recipe_test.go b/internal/loomrecipe/recipe_test.go
+index 75efe3c15..a040f75fc 100644
+--- a/internal/loomrecipe/recipe_test.go
++++ b/internal/loomrecipe/recipe_test.go
+@@ -98,10 +98,10 @@ func TestNew_ConstructionFailureNamesOffendingRow(t *testing.T) {
+ func TestRecipeEngines_ReportsExactlyLoomsOwnEngineSet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	// The literal lists the engines a loom row can reach from other recipes:
+-	// the darn recipe's record row and writer, the sampler recipe's session row, and the pawl recipe's rows;
++	// the darn recipe's record row, writer and dossier row, the sampler recipe's session row, and the pawl recipe's rows;
+ 	// the raddle recipe's writer and file follow, and the hardener recipe's fix row.
+ 	// The motif recipe's rows are all tapestry's.
+-	want := []string{"DarnWrite", "RecordWrite", "SamplerSession", "BeamUp", "BeamAwait", "BeamDown", "RaddleWrite", "RaddleFile", "HardenFix"}
++	want := []string{"DarnWrite", "RecordWrite", "DossierFile", "SamplerSession", "BeamUp", "BeamAwait", "BeamDown", "RaddleWrite", "RaddleFile", "HardenFix"}
+ 	seen := map[string]bool{}
+ 	for _, engine := range want {
+ 		seen[engine] = true
+@@ -195,7 +195,7 @@ func TestRecipeVariants(t *testing.T) {
+ 				loomshed.NamePreflight, loomshed.NameRecordWrite,
+ 				loomshed.NameDriftBaseline, loomshed.NameDriftAwait, loomshed.NameDriftExpect,
+ 				loomshed.NameDarnWrite, loomshed.NameDriftVerify, loomshed.NameCodeBouncer, loomshed.NameDriftRecheck,
+-				loomshed.NameDescribe, loomshed.NamePRReview, loomshed.NameFinalize,
++				loomshed.NameDescribe, loomshed.NameDossierFile, loomshed.NamePRReview, loomshed.NameFinalize,
+ 			),
+ 			onStuck:    codePerch,
+ 			engineRows: map[string]string{"SamplerSession": ""},
+@@ -828,7 +828,7 @@ func TestEntryNumbers(t *testing.T) {
+ 			"Discussion-Write": 1, "Discussion-Bouncer": 2, "Discussion-Burler-Review": 2, "Discussion-Burler-Fix": 2,
+ 		}},
+ 		{"batten", shedrun.RecipeBatten, map[string]int{"Run-Shed": 6, "Close-Window": 7, "Land": 8}},
+-		{"darn", shedrun.RecipeDarn, map[string]int{"Record-Write": 2, "Drift-Baseline": 3, "Drift-Await": 4, "Drift-Expect": 5, "Darn-Write": 6, "Drift-Verify": 7, "Code-Bouncer": 8, "Code-Burler-Review": 8, "Code-Burler-Fix": 8, "Drift-Recheck": 9, "Describe": 10, "PR-Review": 11, "Finalize": 12}},
++		{"darn", shedrun.RecipeDarn, map[string]int{"Record-Write": 2, "Drift-Baseline": 3, "Drift-Await": 4, "Drift-Expect": 5, "Darn-Write": 6, "Drift-Verify": 7, "Code-Bouncer": 8, "Code-Burler-Review": 8, "Code-Burler-Fix": 8, "Drift-Recheck": 9, "Describe": 10, "Dossier-File": 11, "PR-Review": 12, "Finalize": 13}},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			got := numbersOf(t, tt.recipe)
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 1fc66cdc8..d7bdc5bd4 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -104,6 +104,11 @@
+ // A Done session is then guarded by DarnDeps.CheckRecord, and findings halt the run Stuck with no re-prompt.
+ // Every restore keeps each `Added after Discussion` entry the record held.
+ //
++// The Dossier-File row's producer (NewDossierFile) ends a darn run whose writer wrote a report and no code.
++// It makes the run's board entry a dossier whose body is the report, with no agent.
++// A missing or blank report, a task branch that changes any path, and a board refusal each halt the run Stuck.
++// The report's file stays committed with the run's records, so no halt loses it.
++//
+ // The Sampler-Session row's producer (NewSamplerSession) keeps one interactive agent session in the run's worktree.
+ // It waits, with no timeout, for the done flag `lym loom sampler-done` writes into the sampler record.
+ // Judging a flag stops the session, then reads the code checkout:
+diff --git a/internal/loomshed/dossierfile.go b/internal/loomshed/dossierfile.go
+new file mode 100644
+index 000000000..4fa6e255e
+--- /dev/null
++++ b/internal/loomshed/dossierfile.go
+@@ -0,0 +1,97 @@
++// dossierfile.go implements the Dossier-File producer:
++// a Go row that makes the run's board entry a dossier holding the writer's report, with no agent.
++
++package loomshed
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// dossierRewriteWayForward ends a halt over a report that only a new writer session can supply.
++const dossierRewriteWayForward = "way forward: run \"lym loom goto --to " + NameDarnWrite + "\", then \"lym loom resume\", which has the writer write the report"
++
++// DossierFileDeps are the injected seams and the absolute path of the Dossier-File producer.
++type DossierFileDeps struct {
++	// ReportPath is the absolute path of the writer's report.
++	ReportPath string
++	// ChangedPaths returns the repository paths the task branch changes against its branch point.
++	ChangedPaths func() ([]string, error)
++	// MakeDossier makes the run's board entry a dossier with report as its body.
++	// A board refusal matches boardengine.ErrDossierRefused, and a repeat with the same report writes nothing.
++	MakeDossier func(report string) error
++}
++
++// dossierFile is the Dossier-File producer.
++type dossierFile struct {
++	name string
++	deps DossierFileDeps
++}
++
++var _ shedengine.ShedProducer = (*dossierFile)(nil)
++
++// NewDossierFile returns the producer of the Dossier-File row, identified as name.
++func NewDossierFile(name string, deps DossierFileDeps) shedengine.ShedProducer {
++	return &dossierFile{name: name, deps: deps}
++}
++
++// Call implements shedengine.ShedProducer.
++// Done means the run's entry is a dossier holding the whole report, and the pointer names the report's file.
++// A missing or blank report, a branch that changes a repository path, and a board refusal each halt the run Stuck.
++// The report's file is left as it is, so a call after a halt or a crash files the same report.
++func (p *dossierFile) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	if err := entryErr(ctx, p.name); err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++
++	report, err := os.ReadFile(p.deps.ReportPath)
++	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return "", shedengine.OutputPointer{}, p.fail(ctx, "read the report", err)
++	}
++	if strings.TrimSpace(string(report)) == "" {
++		return p.halt(ctx, fmt.Sprintf("the run's report %s is missing or empty; %s", p.deps.ReportPath, dossierRewriteWayForward))
++	}
++
++	changed, err := p.deps.ChangedPaths()
++	if err != nil {
++		return "", shedengine.OutputPointer{}, p.fail(ctx, "read the task branch's changes", err)
++	}
++	if len(changed) > 0 {
++		return p.halt(ctx, fmt.Sprintf("the task branch changes %s, and a run that ends as a dossier lands nothing; "+
++			"way forward: commit the removal of those changes on the task branch, then run \"lym loom resume\"", strings.Join(changed, ", ")))
++	}
++
++	err = p.deps.MakeDossier(string(report))
++	if errors.Is(err, boardengine.ErrDossierRefused) {
++		return p.halt(ctx, fmt.Sprintf("%v; the report is kept at %s; "+
++			"way forward: fix what the refusal names, or restore an absent or done entry of the run as an open task with \"lym board upsert\" or \"lym board set-status\", then run \"lym loom resume\"", err, p.deps.ReportPath))
++	}
++	if err != nil {
++		return "", shedengine.OutputPointer{}, p.fail(ctx, "make the board entry a dossier", err)
++	}
++
++	return shedengine.Done, shedengine.OutputPointer{Path: p.deps.ReportPath}, nil
++}
++
++// halt returns the Stuck verdict that halts the run with reason, or the cancellation error when ctx was cancelled.
++func (p *dossierFile) halt(ctx context.Context, reason string) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	if err := cancelErr(ctx, p.name); err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++	return shedengine.Stuck, shedengine.OutputPointer{Reason: reason, Halt: true}, nil
++}
++
++// fail returns the error of a failed step, or the cancellation error when ctx was cancelled.
++func (p *dossierFile) fail(ctx context.Context, step string, err error) error {
++	if cancelled := cancelErr(ctx, p.name); cancelled != nil {
++		return cancelled
++	}
++	return fmt.Errorf("loomshed: %s: %s: %w; way forward: the fault is transient, re-step the %s row", p.name, step, err, p.name)
++}
+diff --git a/internal/loomshed/dossierfile_test.go b/internal/loomshed/dossierfile_test.go
+new file mode 100644
+index 000000000..8177af012
+--- /dev/null
++++ b/internal/loomshed/dossierfile_test.go
+@@ -0,0 +1,90 @@
++// dossierfile_test.go covers the Dossier-File producer over a temp report and fake seams:
++// the report it files, and each stop that files none.
++
++package loomshed
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDossierFile_FilesTheWholeReportOrHaltsWithItKept(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const report = "# Report\n\nIt can be built.\n"
++	boom := errors.New("the disk is full")
++	tests := []struct {
++		name string
++		// report is the report's file, absent when empty.
++		report    string
++		changed   []string
++		boardErr  error
++		wantFiled []string
++		// wantReason lists what a Stuck's reason holds; nil wants Done or wantErr.
++		wantReason []string
++		wantErr    error
++	}{
++		{name: "AReportOnAnUnchangedBranchIsFiledWhole", report: report, wantFiled: []string{report}},
++		{name: "NoReport", wantReason: []string{"dossier.md", "way forward:", "--to Darn-Write"}},
++		{name: "ABlankReport", report: " \n", wantReason: []string{"dossier.md", "way forward:", "--to Darn-Write"}},
++		{name: "ABranchThatChangesCode", report: report, changed: []string{"a.go", "b.go"}, wantReason: []string{"a.go, b.go", "way forward:"}},
++		{name: "ABoardRefusal", report: report, boardErr: fmt.Errorf("%w: gone", boardengine.ErrDossierRefused), wantFiled: []string{report}, wantReason: []string{"gone", "dossier.md", "way forward:"}},
++		{name: "AFailedBoardWrite", report: report, boardErr: boom, wantFiled: []string{report}, wantErr: boom},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), "dossier.md")
++			if tt.report != "" {
++				if err := os.WriteFile(path, []byte(tt.report), 0o644); err != nil {
++					t.Fatalf("write the report: %v", err)
++				}
++			}
++			var filed []string
++			producer := NewDossierFile(NameDossierFile, DossierFileDeps{
++				ReportPath:   path,
++				ChangedPaths: func() ([]string, error) { return tt.changed, nil },
++				MakeDossier: func(report string) error {
++					filed = append(filed, report)
++					return tt.boardErr
++				},
++			})
++
++			outcome, pointer, err := producer.Call(context.Background())
++			if !errors.Is(err, tt.wantErr) {
++				t.Fatalf("Call() error = %v; want %v", err, tt.wantErr)
++			}
++			if !slices.Equal(filed, tt.wantFiled) {
++				t.Errorf("filed reports = %q; want %q", filed, tt.wantFiled)
++			}
++			if tt.wantErr != nil {
++				return
++			}
++			if tt.wantReason == nil {
++				if outcome != shedengine.Done || pointer.Path != path {
++					t.Errorf("Call() = %q, %+v; want Done naming %s", outcome, pointer, path)
++				}
++				return
++			}
++			if outcome != shedengine.Stuck || !pointer.Halt {
++				t.Errorf("Call() = %q, halt %v; want Stuck with a halt", outcome, pointer.Halt)
++			}
++			for _, want := range tt.wantReason {
++				if !strings.Contains(pointer.Reason, want) {
++					t.Errorf("reason = %q; want it to hold %q", pointer.Reason, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/loomshed/interruptpolicy.go b/internal/loomshed/interruptpolicy.go
+index 0b34cba14..da8b869a0 100644
+--- a/internal/loomshed/interruptpolicy.go
++++ b/internal/loomshed/interruptpolicy.go
+@@ -80,6 +80,9 @@ var InterruptPolicies = map[string]string{
+ 	// Every step of Raddle-File is idempotent, so a re-invocation finishes whatever a crash left.
+ 	NameRaddleFile: shedverbs.InterruptPolicyReinvoke,
+ 
++	// A re-invoked Dossier-File files the same report, which writes nothing once the entry holds it.
++	NameDossierFile: shedverbs.InterruptPolicyReinvoke,
++
+ 	// Each pawl row spawns no agent and is idempotent, so re-invoking an interrupted one repeats nothing.
+ 	pawlengine.NameBeamUp:    shedverbs.InterruptPolicyReinvoke,
+ 	pawlengine.NameBeamAwait: shedverbs.InterruptPolicyReinvoke,
+diff --git a/internal/loomshed/loomshed.go b/internal/loomshed/loomshed.go
+index e762c6b01..1fde088d4 100644
+--- a/internal/loomshed/loomshed.go
++++ b/internal/loomshed/loomshed.go
+@@ -56,6 +56,9 @@ const (
+ 	// NameRaddleFile is the raddle recipe's Go row that files the approved proposal on the board.
+ 	NameRaddleFile = "Raddle-File"
+ 
++	// NameDossierFile is the darn recipe's Go row that makes the run's entry a dossier holding the writer's report.
++	NameDossierFile = "Dossier-File"
++
+ 	NameDriftBaseline = "Drift-Baseline"
+ 	NameDriftAwait    = "Drift-Await"
+ 	NameDriftExpect   = "Drift-Expect"
+diff --git a/internal/reportengine/timing_test.go b/internal/reportengine/timing_test.go
+index 78b1287e2..fd46de3ee 100644
+--- a/internal/reportengine/timing_test.go
++++ b/internal/reportengine/timing_test.go
+@@ -337,7 +337,7 @@ var darnRowPhases = []struct{ row, phase string }{
+ 	{loomshed.NameCodeBurlerFix, PhaseReview},
+ 	{loomshed.NameDriftRecheck, PhaseReview},
+ 	{loomshed.NameDescribe, PhaseWrite},
+-	{loomshed.NameFinalize, PhasePublishFinalize},
++	{loomshed.NameDossierFile, PhasePublishFinalize},
+ 	{legacyFrictionReflectRow, PhasePublishFinalize},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+ 	{loomshed.NameFinalize, PhasePublishFinalize},
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index 7f103ef69..4a47b926b 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -101,6 +101,7 @@ func darnPhases() map[string]string {
+ 		loomshed.NameCodeBouncer:      PhaseReview,
+ 		loomshed.NameCodeBurlerReview: PhaseReview,
+ 		loomshed.NameCodeBurlerFix:    PhaseReview,
++		loomshed.NameDossierFile:      PhasePublishFinalize,
+ 		loomshed.NamePRReview:         PhasePublishFinalize,
+ 		loomshed.NameFinalize:         PhasePublishFinalize,
+ 		legacyFrictionReflectRow:      PhasePublishFinalize,
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index b99935798..07c839d32 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -30,6 +30,9 @@
+ // `docs` is a darn-only profile for documentation changes and config value edits that write no report.
+ // `research` is a darn-only profile for studies, benches and spikes:
+ // an Opus writer commits the study's report under `docs/research`.
++// `groundwork` is a darn-only profile for a study of whether something can and should be built.
++// It is `research` with the report made the body of the task's board entry, a dossier, instead of a committed file.
++// Its run lands no code, so its Code-Review perch is off.
+ // `driver` is a darn-only profile for work that runs things: trials, walks and test drives against a real hub.
+ // It is `research` with a Sonnet writer, which commits its own report of what it ran and recorded under `docs/research`.
+ // Any analysis of that report afterwards is a task of its own on `research`.
+diff --git a/internal/runprofile/runprofile.go b/internal/runprofile/runprofile.go
+index 3b6f42ba2..7d5ff3a3e 100644
+--- a/internal/runprofile/runprofile.go
++++ b/internal/runprofile/runprofile.go
+@@ -65,6 +65,10 @@ const DocsProfile = "docs"
+ // Its writer commits the study's report under the research directory.
+ const ResearchProfile = "research"
+ 
++// GroundworkProfile names the template's darn-only profile for a study of whether something can and should be built.
++// Its run lands no code, and its report becomes the body of the task's board entry.
++const GroundworkProfile = "groundwork"
++
+ // DriverProfile names the template's darn-only profile for trials, walks and test drives against a real hub.
+ // Its Sonnet writer commits a report of what it ran and recorded under the research directory.
+ const DriverProfile = "driver"
+diff --git a/internal/runprofile/runprofile_test.go b/internal/runprofile/runprofile_test.go
+index 310277519..cf151f92c 100644
+--- a/internal/runprofile/runprofile_test.go
++++ b/internal/runprofile/runprofile_test.go
+@@ -71,8 +71,8 @@ func TestLoad(t *testing.T) {
+ 		wantRefusal  []string
+ 	}{
+ 		{
+-			name:         "no file reads the template's ladder, docs, research, driver and defaults",
+-			wantNames:    []string{"docs", "driver", "light", "research", "solid", "speed", "wide"},
++			name:         "no file reads the template's ladder, docs, research, groundwork, driver and defaults",
++			wantNames:    []string{"docs", "driver", "groundwork", "light", "research", "solid", "speed", "wide"},
+ 			wantDefaults: map[string]string{"tapestry": "solid", "motif": "solid", "arras": "solid", "darn": "light", "raddle": "light"},
+ 		},
+ 		{
+@@ -256,10 +256,12 @@ func TestTemplateDarnOnlyProfiles(t *testing.T) {
+ 	tests := []struct {
+ 		profile string
+ 		darn    map[string]any
++		rounds  int
+ 	}{
+-		{runprofile.DocsProfile, map[string]any{"writer": "sonnet[medium]"}},
+-		{runprofile.ResearchProfile, map[string]any{"writer": "opus[medium]", "report_dir": "docs/research"}},
+-		{runprofile.DriverProfile, map[string]any{"writer": "sonnet[medium]", "report_dir": "docs/research"}},
++		{runprofile.DocsProfile, map[string]any{"writer": "sonnet[medium]"}, 1},
++		{runprofile.ResearchProfile, map[string]any{"writer": "opus[medium]", "report_dir": "docs/research"}, 1},
++		{runprofile.GroundworkProfile, map[string]any{"writer": "opus[medium]", "dossier": true}, 0},
++		{runprofile.DriverProfile, map[string]any{"writer": "sonnet[medium]", "report_dir": "docs/research"}, 1},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.profile, func(t *testing.T) {
+@@ -272,7 +274,7 @@ func TestTemplateDarnOnlyProfiles(t *testing.T) {
+ 			want := map[string]any{
+ 				"darn":  tt.darn,
+ 				"drift": map[string]any{"scope": "off"},
+-				"loom":  map[string]any{"code": map[string]any{"max_bounces": 1, "hard_max_bounces": 2, "reviewer_fan": "", "reviewer_model": "opus[medium]"}},
++				"loom":  map[string]any{"code": map[string]any{"max_bounces": tt.rounds, "hard_max_bounces": tt.rounds + 1, "reviewer_fan": "", "reviewer_model": "opus[medium]"}},
+ 			}
+ 			if !reflect.DeepEqual(got, want) {
+ 				t.Errorf("Settings(%s, darn) = %v; want %v", tt.profile, got, want)
+diff --git a/internal/runprofile/template.yaml b/internal/runprofile/template.yaml
+index 6646a4fb8..4cdab1205 100644
+--- a/internal/runprofile/template.yaml
++++ b/internal/runprofile/template.yaml
+@@ -14,6 +14,7 @@
+ # so it judges the entry's work items, decisions and acceptance steps as well as the diff.
+ # The darn-only profiles: docs for documentation that writes no report;
+ # research for studies, benches and spikes, whose Opus writer commits a report under docs/research;
++# groundwork for a study of whether something can and should be built, whose report becomes its board entry, a dossier, and lands no code, so no Code-Review round runs;
+ # driver for trials, walks and test drives against a real hub, whose Sonnet writer commits a report of what it ran and recorded.
+ #
+ # Seeded once when this file is absent; after that it is operator-owned.
+@@ -105,6 +106,11 @@ research:
+     darn: {writer: "opus[medium]", report_dir: "docs/research"}
+     drift: {scope: "off"}
+     loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: "", reviewer_model: "opus[medium]"}}
++groundwork:
++  darn:
++    darn: {writer: "opus[medium]", dossier: true}
++    drift: {scope: "off"}
++    loom: {code: {max_bounces: 0, hard_max_bounces: 1, reviewer_fan: "", reviewer_model: "opus[medium]"}}
+ driver:
+   darn:
+     darn: {writer: "sonnet[medium]", report_dir: "docs/research"}
+diff --git a/internal/shedrecipe/conformance_test.go b/internal/shedrecipe/conformance_test.go
+index d7d93031f..813e37582 100644
+--- a/internal/shedrecipe/conformance_test.go
++++ b/internal/shedrecipe/conformance_test.go
+@@ -188,6 +188,12 @@ func minimalEntries() map[string]minimalEntry {
+ 			envFailure("RaddleFile.Commit", func(e *Env) { e.RaddleFile.Commit = nil }),
+ 			keyFailure("gates"),
+ 		}},
++		"DossierFile": {env: newTestEnv, cfg: emptyConfig, failures: []constructionFailure{
++			envFailure("DossierFile.ReportPath", func(e *Env) { e.DossierFile.ReportPath = "dossier.md" }),
++			envFailure("DossierFile.ChangedPaths", func(e *Env) { e.DossierFile.ChangedPaths = nil }),
++			envFailure("DossierFile.MakeDossier", func(e *Env) { e.DossierFile.MakeDossier = nil }),
++			keyFailure("gates"),
++		}},
+ 		"Finalize": {env: withLanding, cfg: emptyConfig},
+ 		"Implementer": {env: newTestEnv, cfg: emptyConfig, failures: zeroFailures(
+ 			"ConfigDirs.Anchor", "WeaverRun", "WeaverDeps.Runner", "WeaverDeps.Fixer",
+diff --git a/internal/shedrecipe/entries_dossierfile.go b/internal/shedrecipe/entries_dossierfile.go
+new file mode 100644
+index 000000000..cfd300c04
+--- /dev/null
++++ b/internal/shedrecipe/entries_dossierfile.go
+@@ -0,0 +1,32 @@
++// entries_dossierfile.go implements dossierFileEntry, the Constructor for the "DossierFile" registry row:
++// the row that makes the run's board entry a dossier holding the writer's report.
++
++package shedrecipe
++
++import (
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// dossierFileEntry is the Constructor for the "DossierFile" registry row.
++// It takes no Config key and returns the DossierFile producer over Env.DossierFile.
++// The path of Env.DossierFile must be absolute and every seam non-nil.
++func dossierFileEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
++	const entry = "DossierFile"
++	if err := configRejectUnknown(cfg); err != nil {
++		return nil, err
++	}
++
++	deps := env.DossierFile
++	if err := requireAbsRoot(entry, "DossierFile.ReportPath", deps.ReportPath); err != nil {
++		return nil, err
++	}
++	if err := requireSeam(entry, "DossierFile.ChangedPaths", deps.ChangedPaths); err != nil {
++		return nil, err
++	}
++	if err := requireSeam(entry, "DossierFile.MakeDossier", deps.MakeDossier); err != nil {
++		return nil, err
++	}
++
++	return loomshed.NewDossierFile(row.Name, deps), nil
++}
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index 502ed2cc5..9d8cf6936 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -377,8 +377,13 @@ func newTestEnv(t *testing.T) Env {
+ 		},
+ 		RaddleWrite: validRaddleWriteEnv(dir),
+ 		RaddleFile:  validRaddleFileDeps(dir),
+-		Slug:        "test-slug",
+-		ScratchDir:  mustMkdir("scratch"),
++		DossierFile: loomshed.DossierFileDeps{
++			ReportPath:   filepath.Join(dir, "dossier.md"),
++			ChangedPaths: func() ([]string, error) { return nil, nil },
++			MakeDossier:  func(string) error { return nil },
++		},
++		Slug:       "test-slug",
++		ScratchDir: mustMkdir("scratch"),
+ 
+ 		ReviewCirclingCheckpoint: 3,
+ 
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index f8a808692..ef6ede2dc 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -359,6 +359,8 @@ type Env struct {
+ 	RaddleWrite RaddleWriteEnv
+ 	// RaddleFile is a whole-struct passthrough to loomshed.NewRaddleFile, read by the RaddleFile entry only.
+ 	RaddleFile loomshed.RaddleFileDeps
++	// DossierFile is a whole-struct passthrough to loomshed.NewDossierFile, read by the DossierFile entry only.
++	DossierFile loomshed.DossierFileDeps
+ 	// PlanIndex is the code index the "plan" gate resolves plan refs against,
+ 	// and the loom "discussion" gate resolves the symbols a decision record cites.
+ 	// It arrives as an interface so this package, and the recipe packages built on it, link no tree-sitter grammar.
+diff --git a/internal/shedrecipe/registry.go b/internal/shedrecipe/registry.go
+index 7fd853024..5cd05ff89 100644
+--- a/internal/shedrecipe/registry.go
++++ b/internal/shedrecipe/registry.go
+@@ -53,6 +53,7 @@ var registry = map[string]Constructor{
+ 	"DriftVerify":         driftVerifyEntry,
+ 	engineRaddleWrite:     raddleWriteEntry,
+ 	"RaddleFile":          raddleFileEntry,
++	"DossierFile":         dossierFileEntry,
+ }
+ 
+ // Engine names of the registry.
+diff --git a/internal/shedrecipe/registry_test.go b/internal/shedrecipe/registry_test.go
+index c08a9280b..e80adcbd9 100644
+--- a/internal/shedrecipe/registry_test.go
++++ b/internal/shedrecipe/registry_test.go
+@@ -98,6 +98,7 @@ func TestNames(t *testing.T) {
+ 			"DependencyAwait",
+ 			"Describe",
+ 			"DiscussionWrite",
++			"DossierFile",
+ 			"DriftAwait",
+ 			"DriftBaseline",
+ 			"DriftExpect",
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index c471fe6dc..b3fd6b2b5 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -446,6 +446,16 @@ func raddleFileDeps(dir string) loomshed.RaddleFileDeps {
+ 	}
+ }
+ 
++// dossierFileDeps returns the Dossier-File row's deps.
++// The report's path is absolute under dir, and every seam is a no-op or an empty answer.
++func dossierFileDeps(dir string) loomshed.DossierFileDeps {
++	return loomshed.DossierFileDeps{
++		ReportPath:   filepath.Join(dir, "dossier.md"),
++		ChangedPaths: func() ([]string, error) { return nil, nil },
++		MakeDossier:  func(string) error { return nil },
++	}
++}
++
+ // FullEnv returns a `shedrecipe.Env` with every path field an absolute path under one `t.TempDir()`.
+ // Every seam any registered engine requires is filled.
+ // A seam added to the registry's requirements must be filled here, and the nil-seam check fails on any left empty.
+@@ -709,6 +719,7 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 		},
+ 		RaddleWrite: raddleWriteEnv(dir),
+ 		RaddleFile:  raddleFileDeps(dir),
++		DossierFile: dossierFileDeps(dir),
+ 		Harden:      hardenCampaign(dir),
+ 
+ 		Drift:     driftDeps(mustMkdir(t, filepath.Join(dir, "drift"))),
+diff --git a/internal/testkit/envkit/envkit_test.go b/internal/testkit/envkit/envkit_test.go
+index 5dfe5fcd7..0605e7b3d 100644
+--- a/internal/testkit/envkit/envkit_test.go
++++ b/internal/testkit/envkit/envkit_test.go
+@@ -47,6 +47,7 @@ import (
+ //lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
++//lym:seam internal/loomshed#DossierFileDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+ //lym:seam internal/loomshed#RaddleWriteDeps
+@@ -133,6 +134,7 @@ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ //lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
++//lym:seam internal/loomshed#DossierFileDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+ //lym:seam internal/loomshed#RaddleWriteDeps
+@@ -192,6 +194,7 @@ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ //lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
++//lym:seam internal/loomshed#DossierFileDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+ //lym:seam internal/loomshed#RaddleWriteDeps
+diff --git a/internal/viewcli/records.go b/internal/viewcli/records.go
+index fa0f987ea..304d3f480 100644
+--- a/internal/viewcli/records.go
++++ b/internal/viewcli/records.go
+@@ -45,7 +45,7 @@ func recordsOf(prime *lymcwd.Location) func(slug string) ([]hubview.RunRecord, e
+ }
+ 
+ // readRecords reads the tracked records of the run of slug from its task worktree, in the order the view lists them:
+-// the decision record, the plan, the review findings, the friction notes and the change description.
++// the decision record, the plan, the review findings, the friction notes, the change description and the dossier.
+ // A record a row of the run's recipe writes and that is not written yet is listed with that row and no path.
+ func readRecords(prime *lymcwd.Location, slug string) ([]hubview.RunRecord, error) {
+ 	pair := pairOf(prime, slug)
+@@ -83,6 +83,7 @@ func readRecords(prime *lymcwd.Location, slug string) ([]hubview.RunRecord, erro
+ 	records = append(records, markdownFiles(groupFriction, lymDir, loomengine.LoomFrictionDir(pair), "")...)
+ 	single(hubview.RunRecord{Group: groupDescription, Label: "summary", Row: writer(loomshed.NameDescribe)},
+ 		summaryparser.Path(loomengine.LandingDir(pair)))
++	single(hubview.RunRecord{Group: groupDescription, Label: "dossier"}, loomengine.DossierPath(pair))
+ 	return records, nil
+ }
+ 
