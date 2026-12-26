@@ -1,0 +1,16 @@
+{
+  "slug": "security-threat-model-page",
+  "handle": "T9",
+  "title": "State the threat model on one page",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bb28b3ba22d69f5dbae9700ae788125082316e6b",
+  "landing_time": "2026-12-26T10:36:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
