@@ -1,6 +1,6 @@
 # Measure three and six whole gates at once on Septim
 
-`septim-six-gates` · Task · research, farm, gate · running · Drift-Recheck
+`septim-six-gates` · Task · research, farm, gate · running · Describe
 
 ## Operator decision (2026-12-25, changed 2026-12-26)
 
