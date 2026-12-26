@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:31:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:31:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 sandbox-worktree-from-task
+
+- 12-26 13:31 board-write by ly:orch: changed T7 sandbox-worktree-from-task: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
+- 12-26 13:31 board-write by ly:triage: changed T7 sandbox-worktree-from-task: body, handle E6 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note sandbox-worktree-from-task, an enhancement, is a darn task of its own that states the limit
 
 ## T6 quarry-move-scratch-destination
 
@@ -22,10 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-26 13:31 board-write by ly:orch: changed T2 farm-no-verdict-wait: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
 - 12-26 13:30 board-write by ly:triage: changed T2 farm-no-verdict-wait: body, handle B1 → T2, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B7 budget-halt-reason-truncated into farm-no-verdict-wait, because notes farm-no-verdict-wait and budget-halt-reason-truncated both change how a run halts on its gate; bundled by package, darn solid for a bundle
-
-## T7 sandbox-worktree-from-task
-
-- 12-26 13:31 board-write by ly:triage: changed T7 sandbox-worktree-from-task: body, handle E6 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note sandbox-worktree-from-task, an enhancement, is a darn task of its own that states the limit
 
 ## B4 cold-fixer-false-all-fixed
 
