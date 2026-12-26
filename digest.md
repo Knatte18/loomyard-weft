@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:14:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:14:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 goal-interview
+
+- 12-26 09:14 board-write by ly:orch: changed T7 goal-interview: released, status draft → none, because The operator approved the task and its release on 2026-12-26
+- 12-26 09:14 board-write by ly:orch: created T7 goal-interview (task), because Third of the five goal project tasks the operator approved on 2026-12-26
 
 ## T6 project-goal-and-budget
 
@@ -28,10 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 goal-project-start
 
 - 12-26 09:14 board-write by ly:orch: created T10 goal-project-start (task), because Fourth of the five goal project tasks the operator approved on 2026-12-26
-
-## T7 goal-interview
-
-- 12-26 09:14 board-write by ly:orch: created T7 goal-interview (task), because Third of the five goal project tasks the operator approved on 2026-12-26
 
 ## B1 gate-go-module-no-package
 
