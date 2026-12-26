@@ -472,7 +472,7 @@
       "isolated": false,
       "brief": "A project can carry checks, a budget and an approved goal; the approval covers its feature tasks, and a spent budget starts nothing new",
       "body": "Decided by the operator on 2026-12-26.\nThe project's body holds the whole design this is a part of.\n\n## The goal\n\n- The project's body states the goal and the checks under fixed headings, so each run in its beam reads them in the project record.\n- Each check has an id, is a must or a should, and is either a command with an expected result or something to do in the program and see.\n- Only the operator changes a check once the goal is approved.\n  The orch may accept \"as good as\" on a should when an independent agent agrees, and that is recorded for the final report.\n\n## The budget\n\n- Typed fields on the project hold it: hours since the approval, runs started and evaluations.\n- Code counts them and holds them, not the orch.\n- At a limit, running tasks land first and no new one starts; the orch and the operator hear which limit it was.\n- The orch makes as many tasks as it wants between two evaluations.\n\n## The approval\n\n- The operator's approval of the goal is recorded on the project, and only the operator gives it.\n- While it stands, it counts as the operator's yes for each `feature` task and note in that project:\n  the `feature-note` row then answers `orch` for them, in the triage, the draft offers and the release alike.\n- It opens the row for no entry outside the project.\n\nA project with no goal works as today.\n",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-26T09:14:11Z",
       "revised": "2026-12-26T09:14:11Z",
       "released": "2026-12-26T09:14:26Z",
