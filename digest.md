@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:30:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:30:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B4 cold-fixer-false-all-fixed
+
+- 12-26 13:30 board-write by ly:triage: changed B4 cold-fixer-false-all-fixed: triage_skip, because already fixed on main
 
 ## B2 cpu-budget-noise-halts-run
 
