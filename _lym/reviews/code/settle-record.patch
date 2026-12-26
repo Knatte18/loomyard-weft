@@ -1,0 +1,2627 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index 3012c445b..3f2975e15 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -83,6 +83,7 @@ var unboundedWaitFiles = []string{
+ 	"lymnet/farmserve/farmsocket.go",
+ 	"lymnet/farmserve/peerservice.go",
+ 	"lymnet/farmserve/freespace.go",
++	"lymnet/farmserve/gamingfollow.go",
+ 	"lymnet/farmlisten/accept.go",
+ 	"lymnet/farmlisten/drain.go",
+ 	"lymnet/farmserve/installedrelease.go",
+diff --git a/cmd/lym/farmkeys_linux.go b/cmd/lym/farmkeys_linux.go
+new file mode 100644
+index 000000000..ab8a2e324
+--- /dev/null
++++ b/cmd/lym/farmkeys_linux.go
+@@ -0,0 +1,27 @@
++// farmkeys_linux.go has a terminal hand over each key as it is pressed.
++
++package main
++
++import (
++	"os"
++
++	"golang.org/x/sys/unix"
++)
++
++// readKeysSingly has terminal hand over each key at once and show none, and reports whether it is a terminal.
++// Ctrl-C still interrupts the process.
++// The returned function gives the terminal back the mode it had.
++func readKeysSingly(terminal *os.File) (func(), bool) {
++	descriptor := int(terminal.Fd())
++	before, err := unix.IoctlGetTermios(descriptor, unix.TCGETS)
++	if err != nil {
++		return nil, false
++	}
++	single := *before
++	single.Lflag &^= unix.ICANON | unix.ECHO
++	single.Cc[unix.VMIN], single.Cc[unix.VTIME] = 1, 0
++	if err := unix.IoctlSetTermios(descriptor, unix.TCSETS, &single); err != nil {
++		return nil, false
++	}
++	return func() { _ = unix.IoctlSetTermios(descriptor, unix.TCSETS, before) }, true
++}
+diff --git a/cmd/lym/farmkeys_other.go b/cmd/lym/farmkeys_other.go
+new file mode 100644
+index 000000000..a3f6fcafa
+--- /dev/null
++++ b/cmd/lym/farmkeys_other.go
+@@ -0,0 +1,10 @@
++//go:build !linux
++
++// farmkeys_other.go takes no keys on a system that runs no farm window.
++
++package main
++
++import "os"
++
++// readKeysSingly reports that terminal hands over no single keys here.
++func readKeysSingly(*os.File) (func(), bool) { return nil, false }
+diff --git a/cmd/lym/farmshare.go b/cmd/lym/farmshare.go
+new file mode 100644
+index 000000000..5109a8bed
+--- /dev/null
++++ b/cmd/lym/farmshare.go
+@@ -0,0 +1,115 @@
++// farmshare.go shows the farm's share of a WSL machine's threads in `lym farm watch`.
++// It has the farm window's keys change that share.
++
++package main
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"sync"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/fswatch"
++	"github.com/Knatte18/lymnet/farmserve"
++	"github.com/Knatte18/lymnet/peerengine"
++)
++
++// farmShare is the part of the farm's view that shows the farm's share.
++// It is safe for concurrent use.
++type farmShare struct {
++	dirs peerengine.Dirs
++	// wake holds a signal once the share or a key changed what the lines say.
++	wake chan struct{}
++
++	mu    sync.Mutex
++	meter *farmserve.SliceMeter
++	// keys is nil while the view takes no keys.
++	keys *farmserve.ShareKeys
++}
++
++// startFarmShare follows the farm's share until ctx ends.
++// With takeKeys it also takes the keys pressed on standard input when that is a terminal.
++// It takes none under a strand, since the count is the operator's to change.
++// The returned function gives the terminal back its own mode.
++func startFarmShare(ctx context.Context, dirs peerengine.Dirs, takeKeys bool) (*farmShare, func(), error) {
++	meter, err := farmserve.NewSliceMeter()
++	if err != nil {
++		return nil, nil, err
++	}
++	share := &farmShare{dirs: dirs, wake: make(chan struct{}, 1), meter: meter}
++	// With no watch the view follows a change at its next poll.
++	if watcher, err := fswatch.Watch(filepath.Dir(dirs.RecordPath()),
++		filepath.Base(dirs.RecordPath()), filepath.Base(dirs.HostSharePath())); err == nil {
++		context.AfterFunc(ctx, func() { _ = watcher.Close() })
++		go func() {
++			for range watcher.Events() {
++				share.signal()
++			}
++		}()
++	}
++	restore := func() {}
++	if takeKeys && os.Getenv(agentname.StrandNameEnv) == "" {
++		if back, ok := readKeysSingly(os.Stdin); ok {
++			restore = back
++			share.keys = &farmserve.ShareKeys{}
++			go share.readKeys(os.Stdin)
++		}
++	}
++	return share, restore, nil
++}
++
++// signal has the view drawn anew.
++func (s *farmShare) signal() {
++	select {
++	case s.wake <- struct{}{}:
++	default:
++	}
++}
++
++// lines returns the lines of the share at now, for a farm in status.
++func (s *farmShare) lines(status farmserve.PeerStatus, now time.Time) []string {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	view, err := peerengine.ReadShareView(s.dirs, now)
++	if err != nil {
++		return []string{"The farm's share of the threads cannot be read: " + err.Error()}
++	}
++	return farmserve.ShareLines(view, s.meter.Read(now), status, s.keys)
++}
++
++// readKeys takes the keys pressed on terminal until it closes.
++func (s *farmShare) readKeys(terminal *os.File) {
++	pressed := make([]byte, 64)
++	for {
++		count, err := terminal.Read(pressed)
++		for _, key := range pressed[:count] {
++			s.press(key, time.Now())
++		}
++		if err != nil {
++			return
++		}
++	}
++}
++
++// press takes one key, and stores the count it chooses.
++func (s *farmShare) press(key byte, now time.Time) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	defer s.signal()
++	view, err := peerengine.ReadShareView(s.dirs, now)
++	if err != nil {
++		return
++	}
++	count, chosen := s.keys.Press(key, len(view.Machine))
++	if !chosen {
++		return
++	}
++	record, _, err := peerengine.SetGaming(s.dirs, peerengine.GamingChange{Threads: &count}, now, peerengine.HasFarmUser())
++	if err != nil {
++		s.keys.Note = "The count was not changed: " + err.Error()
++		return
++	}
++	s.keys.Note = peerengine.ThreadsNote(count, record)
++}
+diff --git a/cmd/lym/farmwatch.go b/cmd/lym/farmwatch.go
+index fe4b93aa7..82ba17dd9 100644
+--- a/cmd/lym/farmwatch.go
++++ b/cmd/lym/farmwatch.go
+@@ -5,7 +5,6 @@ package main
+ 
+ import (
+ 	"context"
+-	"errors"
+ 	"fmt"
+ 	"os"
+ 	"os/signal"
+@@ -14,6 +13,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+ 	"github.com/Knatte18/loomyard/internal/netstate"
++	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/statuspane"
+ 	"github.com/Knatte18/lymnet/farmserve"
+ 	"github.com/Knatte18/lymnet/peerengine"
+@@ -25,8 +25,9 @@ const showCursor = "\x1b[?25h"
+ 
+ // farmWatchCommand draws the farm server's status record until a signal ends it, and returns the exit code.
+ // While the farm does not run the view also names the setup step this machine lacks.
+-// While gaming mode is on it names the program that has it on.
++// On a WSL machine with the farm user it also shows the farm's share of the machine's threads.
+ // window says the view stands in the farm window, whose first line also says what closing it does.
++// That window also takes the keys that change the share.
+ func farmWatchCommand(window bool) int {
+ 	dirs, err := netstate.PeerDirs()
+ 	if err != nil {
+@@ -42,22 +43,39 @@ func farmWatchCommand(window bool) int {
+ 		// An sshd login sets no name, and the view only prints the script's path, so a placeholder stands for it.
+ 		distro = "<distro>"
+ 	}
++	var share *farmShare
++	if peerservice.InWSL() && peerengine.HasFarmUser() {
++		var restore func()
++		if share, restore, err = startFarmShare(ctx, dirs, window); err != nil {
++			fmt.Fprintln(os.Stderr, "lym farm:", err)
++			return 1
++		}
++		defer restore()
++		pane.Wake = share.wake
++		if share.keys != nil {
++			// An exec runs no deferred call, and the new process would take the single-key mode for the terminal's own.
++			binary := selfexec.New()
++			pane.Check = func() {
++				binary.CheckWith(restore, func(error) { readKeysSingly(os.Stdin) })
++			}
++		}
++	}
+ 	pane.Run(ctx, func() statuspane.Frame {
+ 		status, err := farmserve.ReadPeerStatus(statusDirs...)
+ 		now := time.Now()
+ 		missing := ""
+-		if status.Serving {
+-			policy, policyErr := peerengine.ReadRecordPolicy(dirs.RecordPath())
+-			status.Gaming = policy.GamingProgram(now)
+-			err = errors.Join(err, policyErr)
+-		} else {
++		if !status.Serving {
+ 			var stepErr error
+ 			missing, stepErr = peerengine.MissingFarmStep(dirs, peerengine.HasFarmUser(), distro)
+ 			if stepErr != nil {
+ 				missing = "The step this machine lacks cannot be read: " + stepErr.Error()
+ 			}
+ 		}
+-		return statuspane.Frame{Lines: farmserve.WatchLines(status, err, missing, window, now)}
++		lines := farmserve.WatchLines(status, err, missing, window, now)
++		if share != nil {
++			lines = append(append(lines, ""), share.lines(status, now)...)
++		}
++		return statuspane.Frame{Lines: lines}
+ 	})
+ 	fmt.Println(showCursor)
+ 	return 0
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 2d7f55116..3071f7c9f 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -131,7 +131,8 @@ While the farm is off, the shortcut turns it on:
+   see Finding machines on the local network below.
+ 
+ It runs nothing inside the distribution as root, except that it sets the CPUs of the farm user's processes so:
+-for gaming mode, and to give them all back when the window's script first reads gaming mode's settings.
++for the farm's thread count and gaming mode,
++and to give them all back when the window's script first reads settings that name no limit.
+ Its own window closes once every step succeeded, and otherwise stays and shows the failed step.
+ When the SSH port could not be set, the farm window does not open: mend the cause shown and double-click the shortcut again.
+ When the discovery port could not be set, as while `tailscale` is not connected, the farm window opens all the same,
+@@ -143,10 +144,50 @@ the shortcut asks and then runs `wsl --shutdown`.
+ That stops every WSL distribution of the machine, and the farm stays off until the shortcut turns it on again.
+ Starting the distribution another way, as with a WSL terminal, starts its peer service but points no port at it.
+ 
++### How many threads a WSL farm may use
++
++The farm has one thread count, which the operator changes in the farm window at any time:
++
++| Key | Count | With 32 threads and two caches of 16 |
++| --- | --- | --- |
++| `a` | every thread | 32, every CPU |
++| `t` | three quarters | 24, CPUs 8-31 |
++| `h` | half | 16, CPUs 16-31 |
++| `q` | a quarter | 8, CPUs 24-31 |
++| digits, then Enter | the number typed | |
++
++The choice takes effect within a few seconds, also for runs already going.
++The machine remembers it, so it is in force again each time the farm starts, until it is changed.
++A machine where none was ever chosen gives the farm every thread.
++`lym peer gaming --threads 24` sets the same count, and 0 means every thread.
++The verb and the window's keys refuse a lym strand.
++
++Which CPUs a count means follows from what Windows reports of the machine.
++The farm takes whole cores, both threads of each, from the highest CPU number down.
++It fills one group of cores that share a last-level cache before it takes from the next,
++and starts with the group that holds the highest CPU number.
++A count that would split a core is stored without that core, and the window and the verb say so.
++`lym peer gaming --cpu-order 0-15,16-31` has the farm take those groups in that order instead,
++and `--cpu-order ""` goes back to the caches.
++
++Below the farm's runs the window shows:
++
++- the remembered count, and whether gaming mode has lowered it or moved it to other CPUs, and for which program;
++- the CPUs the farm has right now, as read back from Windows, and the CPUs left to everything else;
++- the number of threads its runs may use in Linux, read from the farm user's cgroup;
++- a line that opens with `THIS DIFFERS` when what was read back is not what the farm is to have,
++  as for the few seconds a change takes, or the cause when it cannot be read;
++- about how many threads the farm uses, and the run slots in use out of those offered;
++- the keys, with the remembered count marked `*`.
++
++A farm set up by an earlier `lym` first needs its Windows script run again:
++until then the window cannot read the share and its keys do nothing.
++
+ ### Gaming mode on a WSL farm
+ 
+-On a farm machine that is also used for games, the farm can keep to some of the CPUs and offer fewer run slots
++On a farm machine that is also used for games, the farm can go down to fewer CPUs and offer fewer run slots
+ while a chosen program runs.
++Gaming mode never gives the farm more threads than its count.
+ The operator sets it on the farm machine, in the distribution, from a shell outside any lym session:
+ 
+ ```
+@@ -156,7 +197,8 @@ lym peer gaming --program game.exe --program 'D:\Games' --cpus 16-31 --slots 1
+ - `--program` names a program by its file name, or a folder for every program under it.
+   Gaming mode is on while one of them runs.
+   The flags of one call replace the list, and `--program ""` empties it.
+-- `--cpus` are the CPUs the farm prefers meanwhile, as Windows numbers them; `""`, the default, means every CPU.
++- `--cpus` are the CPUs the farm keeps to meanwhile, as Windows numbers them; `""`, the default, means no limit.
++  A list of more CPUs than the farm's count changes nothing.
+   A list naming a CPU the machine does not have is not applied at all,
+   and the script then writes the cause to `%ProgramData%\lymfarm\farm.log`.
+ - `--slots` is the most run slots the farm offers meanwhile; 0, the default, changes nothing.
+@@ -164,20 +206,25 @@ lym peer gaming --program game.exe --program 'D:\Games' --cpus 16-31 --slots 1
+ `lym peer gaming` alone shows the settings and the program that has gaming mode on.
+ A farm set up by an earlier `lym` first needs its Windows script run again, which the verb then names.
+ 
+-The script behind the shortcut `Farm on-off` keeps gaming mode for as long as the farm window is open.
+-It reads the settings each minute, looks at the running programs every 5 seconds, and with an empty list looks at none.
++A thread count chosen while a listed program runs is in force at once,
++in place of gaming mode's CPUs until that program ends.
++Gaming mode's slot limit stays.
++
++The script behind the shortcut `Farm on-off` keeps the count and gaming mode for as long as the farm window is open.
++It learns of a change at once, through a `lym farm gaming-follow` it keeps running in the distribution.
++It looks at the running programs every 5 seconds, and with an empty list looks at none.
+ Runs that hold a slot when gaming mode starts finish.
+-Once no listed program runs, the farm gets every CPU and its slots back.
+-The farm window names the program that has gaming mode on.
++Once no listed program runs, the farm gets the CPUs of its count and its slots back.
+ When the script stops without a word, the farm's slots come back after three minutes.
+ 
+ The CPUs are a preference on the Windows process `vmmemWSL`, so they hold for every WSL distribution of the machine.
+ Linux does not see that preference and still counts every CPU,
+ so the script also holds the farm user's processes to as many CPUs in Linux:
+ it sets `AllowedCPUs` of that user's systemd slice, as root, until the distribution stops,
+-and lifts it when gaming mode ends.
++and lifts it once the farm may use every CPU.
+ A script that starts also lifts a hold that a stopped one left,
+ and so replaces an `AllowedCPUs` limit set on that slice by hand.
++It likewise clears a CPU preference left on `vmmemWSL`, or replaces it with the one in force.
+ Without that hold, tests spread over more CPUs than the farm gets and cost several times the CPU seconds.
+ When setting it fails, the script writes the cause to `farm.log` and tries again each minute.
+ Another tool with a CPU rule on `vmmemWSL`, such as Process Lasso, overrides the preference,
+@@ -557,8 +604,10 @@ A farm server that starts removes the pairings an earlier build stored.
+ Below that it names the connected machines and shows what the farm server runs for them, one row per run:
+ the sending machine, its hub, the tier, the run slot, the start,
+ and the time run against the time the sender expects.
+-While gaming mode is on, it names the program that has it on.
+-It redraws at most once a second and ends with Ctrl-C.
++On a WSL farm it also shows the farm's share of the threads, see How many threads a WSL farm may use above;
++the farm window alone takes the keys.
++It draws a key or a change of the share at once, otherwise redraws at most once a second,
++and ends with Ctrl-C.
+ 
+ The hub view shows the same runs on every hub's page, as one group of its `gate-runs` panel,
+ and its `farm` panel lists this machine's peers, see [hub-view.md](hub-view.md).
+@@ -1141,7 +1190,7 @@ and the farm takes the hub's runs again once a signed release has reached it.
+ 
+ A tier run on the farm is sized by the farm machine, not by the caller's tier settings.
+ The farm names how many CPUs its runs may use with each lease,
+-fewer than the machine has while gaming mode holds it to some of them,
++fewer than the machine has while its thread count or gaming mode holds it to some of them,
+ and a run on it renders the tier's `{parallel}` with that count.
+ It also replaces a `GOMAXPROCS` the tier's env sets with that count;
+ a tier that sets none keeps Go's default on the farm.
+diff --git a/docs/overview.md b/docs/overview.md
+index eb203719b..b154df064 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -295,7 +295,7 @@ and `internal/fabricengine`'s package doc names it.
+ github.com/Knatte18/loomyard/
+ ├── cmd/lym/
+ │   ├── main.go                   entrypoint: routes the <module> argument to a module
+-│   └── farm.go                   hands lym's facts to the farm server's modes, which run ahead of the root, and serves `lym farm watch`, the terminal view of whether that machine's farm runs, which peers are connected and what it runs for them, the program that has gaming mode on, or the setup step it lacks while the farm does not run
++│   └── farm.go                   hands lym's facts to the farm server's modes, which run ahead of the root, and serves `lym farm watch`, the terminal view of whether that machine's farm runs, which peers are connected and what it runs for them, how many of a WSL machine's threads it may use, with the keys that change that in the farm window, or the setup step it lacks while the farm does not run
+ ├── lymnet/                       the network module, `lymnet`, a Go module of its own that the root module requires: what machines that work together need, with the farm as its first consumer, standing apart from the CLI's own packages
+ │   ├── farmcaller/               the calling machine's half of provisioning a gate farm: its toolchains, the dependencies and lock files of a worktree, and the channel that sends a farm what a hub's runs need
+ │   ├── farmlisten/               the caller's farm listener: the farm it holds for each peer, the unix socket the machine's peer service hands it farm connections on, the unix socket it relays gate calls' runs over with that socket's lease client, its state record and its lock
+@@ -415,7 +415,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/consoletitle/        the one join of a console window's title, `<T#> [<hub shortname>:<P#>] <name>` or `ORCH [...]` with a missing part left out, shared by VS Code and terminal windows, a stdlib-only leaf
+ ├── internal/machinename/         this machine's name, read from the machine file in the per-user config directory before the hostname rule (the hostname cut at the first dot and lowercased), the sole reader of the hostname and of that file, a leaf over the standard library and `internal/standalonestate`
+ ├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, `lym machine start`, which brings back what this machine owns in every live hub, keeps the desktop launchers and starts the peer service and the own-user farm server, `lym machine setup`, `lym machine release key` and `lym machine release trust`
+-├── internal/peercli/             the `lym peer` command: `start`, `slots`, which changes the machine's pool of run slots alone, `gaming`, which sets the programs that hold a WSL farm to chosen CPUs and fewer slots while they run, `join`, which opts the machine in and records its role, relaying between two peers included, and links it with a machine named by SSH destination or found on the local network, `leave`, `block`, `forget`, `keep-off`, `list`, the far end `admit` of a join over SSH and the forced command `link`, which relays a peer's SSH session to the peer service, thin calls into `lymnet/peerengine`
++├── internal/peercli/             the `lym peer` command: `start`, `slots`, which changes the machine's pool of run slots alone, `gaming`, which sets how many threads a WSL farm may use and the programs that lower that and its slots while they run, `join`, which opts the machine in and records its role, relaying between two peers included, and links it with a machine named by SSH destination or found on the local network, `leave`, `block`, `forget`, `keep-off`, `list`, the far end `admit` of a join over SSH and the forced command `link`, which relays a peer's SSH session to the peer service, thin calls into `lymnet/peerengine`
+ ├── internal/versioncli/          the `lym version` command: the running lym's build and the serial of the release this machine holds
+ ├── internal/netstate/            lym's resolver of the per-user state directory it hands to the release and peer packages, and the lock a signing deploy holds there while it installs and signs
+ ├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token and the Claude accounts, each with its fix
+diff --git a/internal/peercli/cli.go b/internal/peercli/cli.go
+index 6fe55e7ec..292adf2f7 100644
+--- a/internal/peercli/cli.go
++++ b/internal/peercli/cli.go
+@@ -348,23 +348,31 @@ Example:
+ 
+ 	gaming := &cobra.Command{
+ 		Use:         "gaming",
+-		Short:       "show or set which programs hold a WSL farm to chosen CPUs and fewer run slots while they run",
++		Short:       "show or set how many threads a WSL farm may use, and which programs lower that while they run",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `gaming shows this farm machine's gaming mode, with the program that has it on as
+-running. Each flag sets one value and leaves the others. --program names a
+-program by its file name, or a folder for every program under it; the flags of
+-one call replace the list, and --program "" empties it, which turns gaming mode
+-off. --cpus are the CPUs, as Windows numbers them, the farm prefers while a listed program
+-runs, and "" means every CPU. Linux is held to as many. --slots is the most run slots it offers meanwhile,
+-and 0 changes nothing. Runs that hold a slot finish.
+-A --cpus list naming a CPU the machine lacks is not applied, and the farm's
+-script writes the cause to %ProgramData%\lymfarm\farm.log on Windows.
+-
+-The farm's script on Windows reads a change within a minute while the farm is on.
++		Long: `gaming shows this farm machine's thread count and gaming mode, with the program
++that has it on as running. overridden is true while a count chosen since that
++program started stands in place of gaming mode's CPUs; its slot limit still
++holds. Each flag sets one value and leaves the others.
++
++--threads is how many threads the farm may use from now on, 0 for every one; the
++farm window's keys set the same count. It means whole cores, one last-level cache
++after another, from the highest CPU number down. --cpu-order names another order.
++
++Gaming mode lowers that while a listed program runs, and never raises it.
++--program names a program by its file name, or a folder for every program under
++it; the flags of one call replace the list, and --program "" empties it.
++--cpus are the CPUs, as Windows numbers them, the farm keeps to meanwhile, and ""
++means no limit. --slots is the most run slots it offers meanwhile, and 0 changes
++nothing. Runs that hold a slot finish. A --cpus list naming a CPU the machine
++lacks is not applied; %ProgramData%\lymfarm\farm.log on Windows names the cause.
++
++A change takes effect within seconds while the farm is on.
+ A change refuses in a process whose environment names a lym strand, and on a
+ machine that is no WSL farm with a farm user.
+ 
+ Example:
++  lym peer gaming --threads 24
+   lym peer gaming --program game.exe --program 'D:\Games' --cpus 16-31 --slots 1
+   lym peer gaming --program ""`,
+ 		Args: cobra.NoArgs,
+@@ -378,7 +386,9 @@ Example:
+ 		},
+ 	}
+ 	gaming.Flags().StringArray(programFlag, nil, "a `program` name or a folder that turns gaming mode on; repeat it for each entry")
+-	gaming.Flags().String(cpusFlag, "", "the `cpus` the farm prefers meanwhile, as in 0-7,16")
++	gaming.Flags().Int(threadsFlag, 0, "how many `threads` the farm may use, 0 for every one")
++	gaming.Flags().String(cpuOrderFlag, "", "the `cpus` a thread count takes first, group by group, as in 0-15,16-31; \"\" follows the caches")
++	gaming.Flags().String(cpusFlag, "", "the `cpus` the farm keeps to meanwhile, as in 0-7,16")
+ 	gaming.Flags().Int(slotsFlag, 0, "the most run `slots` the farm offers meanwhile")
+ 	peer.AddCommand(gaming)
+ 
+diff --git a/internal/peercli/cli_test.go b/internal/peercli/cli_test.go
+index f122f2d9e..d36e90d47 100644
+--- a/internal/peercli/cli_test.go
++++ b/internal/peercli/cli_test.go
+@@ -467,6 +467,7 @@ func TestPeerVerbs(t *testing.T) {
+ 		set := septim.record(t)
+ 		for _, refused := range [][]string{
+ 			{"--program", `Games\game`}, {"--program", `D:\Games\game.exe`}, {"--program", "game*"}, {"--cpus", "4-2"}, {"--cpus", "all"}, {"--slots", "-1"},
++			{"--threads", "-1"}, {"--cpu-order", "0-15,,16-31"},
+ 		} {
+ 			if code, out := septim.run(t, append([]string{"gaming"}, refused...)...); code == 0 || !strings.Contains(out, "way forward") {
+ 				t.Errorf("gaming %q exit = %d, output %q; want a refusal with its way forward", refused, code, out)
+@@ -480,7 +481,7 @@ func TestPeerVerbs(t *testing.T) {
+ 		// report tells which program runs, and returns what the host is to look for and the pool the policy file then offers.
+ 		report := func(program string) (peerengine.GamingWatch, peerengine.Policy) {
+ 			t.Helper()
+-			watch, err := peerengine.ReportGaming(septim.dirs, program, now, true)
++			watch, err := peerengine.ReportGaming(septim.dirs, farmkit.HostReport(t, program, farmkit.TwoCacheHost(), "0-31"), now, true)
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -513,6 +514,34 @@ func TestPeerVerbs(t *testing.T) {
+ 		if diff := cmp.Diff(peerengine.GamingWatch{Programs: []string{}, CPUs: []int{}}, watch); diff != "" || policy.Pool(now) != 4 {
+ 			t.Errorf("with an empty list the pool = %d, want 4, and ReportGaming() mismatch (-want +got):\n%s", policy.Pool(now), diff)
+ 		}
++
++		// The thread count holds with and without a listed program, which only ever lowers it.
++		for _, step := range []struct {
++			args    []string
++			program string
++			want    string
++			pool    int
++		}{
++			{[]string{"--threads", "25"}, "", "8-31", 4},
++			{[]string{"--program", "game.exe", "--cpus", "16-31"}, "game.exe", "16-31", 1},
++			{[]string{"--threads", "8"}, "", "24-31", 4},
++			{nil, "game.exe", "24-31", 1},
++			{[]string{"--threads", "0"}, "game.exe", "", 1},
++			{nil, "", "", 4},
++			{nil, "game.exe", "16-31", 1},
++		} {
++			if code, out := septim.run(t, append([]string{"gaming"}, step.args...)...); code != 0 {
++				t.Fatalf("gaming %q exit = %d, output %q; want 0", step.args, code, out)
++			}
++			watch, policy := report(step.program)
++			if got := peerengine.FormatCPUs(watch.CPUs); got != step.want || policy.Pool(now) != step.pool {
++				t.Errorf("after gaming %q with %q running the farm has the CPUs %q and %d slots; want %q and %d",
++					step.args, step.program, got, policy.Pool(now), step.want, step.pool)
++			}
++		}
++		if code, out := septim.run(t, "gaming", "--threads", "33"); code == 0 || !strings.Contains(out, "at most 32") {
++			t.Errorf("gaming with more threads than the machine has exit = %d, output %q; want a refusal naming 32", code, out)
++		}
+ 	})
+ 
+ 	t.Run("an SSH admission, a forget, a block and a leave keep the key lines in step and leave a foreign line", func(t *testing.T) {
+diff --git a/internal/peercli/doc.go b/internal/peercli/doc.go
+index d63533fd2..c7f18faa5 100644
+--- a/internal/peercli/doc.go
++++ b/internal/peercli/doc.go
+@@ -56,7 +56,12 @@
+ //
+ // `gaming` shows what gaming mode means on this machine as `programs`, `cpus` and `slots`.
+ // Its `running` is the program that has it on, empty while it is off.
+-// `--program`, `--cpus` and `--slots` each set their value alone.
++// Its `overridden` says a thread count chosen since that program started stands in place of gaming mode's CPUs.
++// Gaming mode's slot limit still holds then.
++// It also shows the farm's thread count as `threads`, 0 for every thread.
++// The order in which that count takes the CPUs is `cpu_order`.
++// `--program`, `--cpus`, `--slots`, `--threads` and `--cpu-order` each set their value alone.
++// A count that would split a core is stored without that core, which the `note` says.
+ // It refuses a change on a machine with no Windows script that could keep gaming mode.
+ //
+ // `leave`, `block` and `forget` also keep the operator's own `authorized_keys` matching the record:
+diff --git a/internal/peercli/gaming.go b/internal/peercli/gaming.go
+index 9dc5e762e..d78be240f 100644
+--- a/internal/peercli/gaming.go
++++ b/internal/peercli/gaming.go
+@@ -19,6 +19,10 @@ const (
+ 	programFlag = "program"
+ 	// cpusFlag is the gaming verb's flag that sets the CPUs the farm prefers.
+ 	cpusFlag = "cpus"
++	// threadsFlag is the gaming verb's flag that sets how many threads the farm may use at any time.
++	threadsFlag = "threads"
++	// cpuOrderFlag is the gaming verb's flag that sets the order a thread count takes the CPUs in.
++	cpuOrderFlag = "cpu-order"
+ )
+ 
+ // gamingChangeOf returns the change the gaming verb's flags name, and whether they name any.
+@@ -36,10 +40,19 @@ func gamingChangeOf(flags *pflag.FlagSet) (peerengine.GamingChange, bool) {
+ 		slots, _ := flags.GetInt(slotsFlag)
+ 		change.Slots = &slots
+ 	}
++	if flags.Changed(threadsFlag) {
++		threads, _ := flags.GetInt(threadsFlag)
++		change.Threads = &threads
++	}
++	if flags.Changed(cpuOrderFlag) {
++		order, _ := flags.GetString(cpuOrderFlag)
++		change.Order = &order
++	}
+ 	return change, change != peerengine.GamingChange{}
+ }
+ 
+-// runGaming shows this machine's gaming mode with the program that has it on, and returns the exit code.
++// runGaming shows the farm's thread count and this machine's gaming mode, with the program that has it on.
++// It returns the exit code.
+ // With changed set it first makes change, for which it refuses under a strand and on a machine that has no gaming mode.
+ // It then adds a note naming the root steps the machine lacks.
+ func runGaming(out io.Writer, d deps, change peerengine.GamingChange, changed bool) int {
+@@ -57,26 +70,32 @@ func runGaming(out io.Writer, d deps, change peerengine.GamingChange, changed bo
+ 	note := ""
+ 	if changed {
+ 		if _, inWSL := d.wsl(); !inWSL || record.Mode == peerengine.ModeOwnUser {
+-			return outputErr(out, gamingVerb, "gaming mode is kept by the Windows script of a WSL farm with a farm user, which this machine does not have; "+
+-				"way forward: run `lym peer slots <count>` to lower this machine's run slots instead")
++			return outputErr(out, gamingVerb, "the farm's thread count and gaming mode are kept by the Windows script of a WSL farm with a farm user, "+
++				"which this machine does not have; way forward: run `lym peer slots <count>` to lower this machine's run slots instead")
+ 		}
+ 		if !record.Farms() {
+-			return outputErr(out, gamingVerb, "gaming mode is kept by the Windows script of a farm, and this machine runs no tier runs for any sender; "+
++			return outputErr(out, gamingVerb, "the farm's thread count and gaming mode are kept by the Windows script of a farm, "+
++				"and this machine runs no tier runs for any sender; "+
+ 				"way forward: run `lym peer join --farm-for all` on this machine from a shell outside any lym session")
+ 		}
+ 		var written peerengine.PolicyWrite
+-		if record, written, err = peerengine.SetGaming(dirs, change, d.farmUser()); err != nil {
++		if record, written, err = peerengine.SetGaming(dirs, change, time.Now(), d.farmUser()); err != nil {
+ 			return outputErr(out, gamingVerb, err.Error())
+ 		}
+ 		note = joinNotes(policyNote(written), setupNote(d, dirs, record, false))
++		if change.Threads != nil {
++			note = joinNotes(peerengine.ThreadsNote(*change.Threads, record), note)
++		}
+ 	}
+ 	policy, err := peerengine.ReadRecordPolicy(dirs.RecordPath())
+ 	if err != nil {
+ 		return outputErr(out, gamingVerb, err.Error())
+ 	}
++	running := policy.GamingProgram(time.Now())
+ 	result := map[string]any{
+ 		"programs": append([]string{}, record.Gaming.Programs...), "cpus": record.Gaming.CPUs, "slots": record.Gaming.Slots,
+-		"running": policy.GamingProgram(time.Now()),
++		"running": running, "overridden": running != "" && policy.Gaming.Overridden,
++		"threads": record.Share.Threads, "cpu_order": record.Share.Order,
+ 	}
+ 	if note != "" {
+ 		result["note"] = note
+diff --git a/internal/statuspane/doc.go b/internal/statuspane/doc.go
+index 07cfab4be..8ad09ac97 100644
+--- a/internal/statuspane/doc.go
++++ b/internal/statuspane/doc.go
+@@ -6,7 +6,7 @@
+ // No line of an earlier, longer or wider frame survives on screen or in the scrollback that tmux pulls back.
+ // An unchanged pane wakes less and less often, as PATTERN-daemon-wakeups requires.
+ // A terminal resize redraws at once where the platform signals one, through the channel NotifyResize returns,
+-// and the idle wake rate is unchanged.
++// and a value on Pane.Wake polls at once; the idle wake rate is unchanged by either.
+ // By default a pane re-execs onto a replaced lym binary without an extra wake,
+ // and keeps its pane, its strand binding and its TMUX_PANE.
+ //
+diff --git a/internal/statuspane/pane.go b/internal/statuspane/pane.go
+index 821fc3196..172066699 100644
+--- a/internal/statuspane/pane.go
++++ b/internal/statuspane/pane.go
+@@ -48,6 +48,9 @@ type Pane struct {
+ 	After func(time.Duration) <-chan time.Time
+ 	// Resized receives a value per terminal resize and ends the wait between polls at once; nil means no resize signal.
+ 	Resized <-chan struct{}
++	// Wake receives a value when what the poll reads has changed, and ends the wait between polls at once;
++	// nil means no such signal.
++	Wake <-chan struct{}
+ }
+ 
+ // Run polls until ctx ends and redraws the pane in place whenever its text or size changes.
+@@ -57,7 +60,7 @@ type Pane struct {
+ // Each poll calls Check before reading the frame, on the poll's own wait and adding no wake of its own.
+ // The wait between polls starts at one second and doubles while a poll changes nothing, up to eight seconds.
+ // It returns to one second on a redraw.
+-// A value on Resized ends the wait at once, so the next poll redraws for the new size.
++// A value on Resized or Wake ends the wait at once, so the next poll draws the new size or text.
+ // It reads and writes nothing but its seams.
+ func (p Pane) Run(ctx context.Context, poll func() Frame) {
+ 	after := p.After
+@@ -99,6 +102,7 @@ func (p Pane) Run(ctx context.Context, poll func() Frame) {
+ 		case <-ctx.Done():
+ 		case <-after(wait):
+ 		case <-p.Resized:
++		case <-p.Wake:
+ 		}
+ 	}
+ }
+diff --git a/internal/statuspane/pane_test.go b/internal/statuspane/pane_test.go
+index 753834648..7f72bfa41 100644
+--- a/internal/statuspane/pane_test.go
++++ b/internal/statuspane/pane_test.go
+@@ -23,6 +23,8 @@ type paneStep struct {
+ 	sizeErr bool
+ 	// resize makes the wait after this step's poll end only through Resized.
+ 	resize bool
++	// wake makes the wait after this step's poll end only through Wake.
++	wake bool
+ }
+ 
+ // rendered returns the bytes one redraw of lines writes: cursor home, erase screen, erase history, then the lines.
+@@ -101,6 +103,17 @@ func TestPane_Run(t *testing.T) {
+ 			wantChecks:  5,
+ 			wantLast:    rendered("a", "b"),
+ 		},
++		{
++			name: "WakeDrawsAChangeWithoutWaitingOutTheBackOff",
++			steps: append(same(2, frameOf("a")),
++				paneStep{frame: frameOf("a"), cols: cols, rows: rows, wake: true},
++				paneStep{frame: frameOf("b"), cols: cols, rows: rows},
++			),
++			wantRedraws: 2,
++			wantWaits:   []time.Duration{time.Second, 2 * time.Second, 4 * time.Second, time.Second},
++			wantChecks:  4,
++			wantLast:    rendered("b"),
++		},
+ 		{
+ 			name:        "LineWiderThanTheColumnsIsDrawnUncut",
+ 			steps:       []paneStep{{frame: frameOf("abcdefghij"), cols: 4, rows: rows}},
+@@ -131,7 +144,7 @@ func TestPane_Run(t *testing.T) {
+ 				checks int
+ 				waits  []time.Duration
+ 			)
+-			resized := make(chan struct{}, 1)
++			resized, woken := make(chan struct{}, 1), make(chan struct{}, 1)
+ 			pane := Pane{
+ 				Out: &out,
+ 				Size: func() (int, int, error) {
+@@ -156,11 +169,16 @@ func TestPane_Run(t *testing.T) {
+ 						resized <- struct{}{}
+ 						return make(chan time.Time)
+ 					}
++					if tt.steps[polls-1].wake {
++						woken <- struct{}{}
++						return make(chan time.Time)
++					}
+ 					fired := make(chan time.Time, 1)
+ 					fired <- time.Time{}
+ 					return fired
+ 				},
+ 				Resized: resized,
++				Wake:    woken,
+ 			}
+ 
+ 			pane.Run(ctx, func() Frame {
+diff --git a/lymnet/farmserve/gamingfollow.go b/lymnet/farmserve/gamingfollow.go
+new file mode 100644
+index 000000000..b45dc5325
+--- /dev/null
++++ b/lymnet/farmserve/gamingfollow.go
+@@ -0,0 +1,79 @@
++// gamingfollow.go runs `lym farm gaming-follow`, which tells the Windows host at once that the operator chose anew.
++
++package farmserve
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"os/signal"
++	"path/filepath"
++	"reflect"
++	"syscall"
++	"time"
++
++	"github.com/Knatte18/lymnet/internal/watch"
++	"github.com/Knatte18/lymnet/peerengine"
++)
++
++const (
++	// gamingFollowFloor is the least wait between two reads of the record.
++	gamingFollowFloor = time.Second
++	// gamingFollowRecheck is the wait after which the record is read with no event, since a watch can lose one.
++	gamingFollowRecheck = time.Minute
++)
++
++// followGaming writes a line to out at once, and one each time the operator's choice in the peer record changed.
++// It returns nil once ctx ends, and an error once the record cannot be followed or a line cannot be written.
++// after gives the waits, as time.After does.
++func followGaming(ctx context.Context, dirs peerengine.Dirs, out io.Writer, after func(time.Duration) <-chan time.Time) error {
++	watcher, err := watch.Watch(filepath.Dir(dirs.RecordPath()), filepath.Base(dirs.RecordPath()))
++	if err != nil {
++		return fmt.Errorf("watch the peer record: %w", err)
++	}
++	defer func() { _ = watcher.Close() }()
++	var told *peerengine.GamingChoice
++	for {
++		record, err := peerengine.ReadRecord(dirs)
++		if err != nil {
++			return err
++		}
++		if choice := record.GamingChoice(); told == nil || !reflect.DeepEqual(*told, choice) {
++			if _, err := fmt.Fprintln(out, "changed"); err != nil {
++				return fmt.Errorf("write the change: %w", err)
++			}
++			told = &choice
++		}
++		select {
++		case <-ctx.Done():
++			return nil
++		case <-after(gamingFollowFloor):
++		}
++		select {
++		case <-ctx.Done():
++			return nil
++		case <-watcher.Events():
++		case <-after(gamingFollowRecheck):
++		}
++	}
++}
++
++// runGamingFollowMode runs the gaming follow mode over args, the mode word alone.
++// It ends with a signal, or once its standard input closes, as it does when the host's script ends.
++func runGamingFollowMode(host Host, args []string) int {
++	dirs, err := host.Peers()
++	if err != nil {
++		return fail(exitFailure, err)
++	}
++	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
++	defer stop()
++	go func() {
++		_, _ = io.Copy(io.Discard, os.Stdin)
++		stop()
++	}()
++	if err := followGaming(ctx, dirs, os.Stdout, time.After); err != nil {
++		return fail(exitFailure, args[0]+":", err)
++	}
++	return 0
++}
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index f74b16941..33d11f137 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -201,18 +201,27 @@ func ModeArgs(args []string) ([]string, bool) {
+ // It prints the packet the host is to announce as standard base64, and nothing when there is none.
+ // It exits 1 when it refuses an argument, or cannot keep or read what it needs.
+ //
+-// `lym farm gaming [<program>]` records which program, listed for gaming mode, runs on the Windows host.
+-// The program is its file name as standard base64 of UTF-8, and without it none runs.
+-// It prints what the host is to look for, a peerengine.GamingWatch as the base64 of its JSON.
+-// It exits 1 when it cannot record the report, and 2 when the program is no base64.
++// `lym farm gaming -report <report>` records which program, listed for gaming mode, runs on the Windows host.
++// It also records what the host read of its CPUs and of the ones the farm has.
++// The report is the standard base64 of the JSON peerengine.ParseGamingReport reads.
++// It prints what the host is to look for and do, a peerengine.GamingWatch as the base64 of its JSON.
++// It exits 1 when it cannot record the report, and 2 when it cannot read it.
++// `lym farm gaming [<program>]` is the form of an earlier host script.
++// It names the program alone, by its file name as standard base64 of UTF-8, and without it none runs.
++//
++// `lym farm gaming-follow` prints a line at once and at each change the operator makes to the farm's CPUs and slots.
++// It exits 0 once its standard input closes, or at SIGINT or SIGTERM.
++// It exits 1 when it cannot follow the peer record.
+ //
+ // `lym farm watch` shows in a terminal whether this machine's farm server runs and which peers are connected to it.
+ // It also shows what that server runs for them, one row per run.
+-// While gaming mode is on it names the program that has it on.
++// On a WSL farm with a farm user it shows the farm's share of the machine's threads, as read back from both systems.
+ // While the farm does not run it also names the setup step this machine lacks.
+ // It reads the server's status record, in either serving mode, and runs until SIGINT or SIGTERM, when it exits 0.
+-// It redraws at most once a second, and less often while nothing runs.
++// It draws a key or a change of the farm's share at once.
++// Otherwise it redraws at most once a second, and less often while nothing runs.
+ // Its `-window` flag is for the window that holds WSL up: the first line then also says that closing it stops the farm.
++// That window also takes the keys that change the farm's thread count, except under a strand.
+ // The program draws that view itself, so RunMode does not serve it.
+ //
+ // Every mode exits 2 on a command line it does not know.
+@@ -271,8 +280,10 @@ func RunMode(host Host, args []string) int {
+ 		return runTailnetFeedMode(host, args)
+ 	case len(args) > 1 && args[0] == peerengine.LocalNetworkMode:
+ 		return runLocalNetworkMode(host, args)
+-	case (len(args) == 1 || len(args) == 2) && args[0] == peerengine.GamingMode:
++	case len(args) > 0 && args[0] == peerengine.GamingMode:
+ 		return runGamingMode(host, args)
++	case len(args) == 1 && args[0] == peerengine.GamingFollowMode:
++		return runGamingFollowMode(host, args)
+ 	default:
+ 		return refuseUnknownMode(args)
+ 	}
+@@ -289,30 +300,40 @@ func refuseUnknownMode(args []string) int {
+ 	fmt.Fprintf(os.Stderr, "lym farm: unknown mode %q; way forward: run `lym farm %s`, `lym farm %s`, "+
+ 		"`lym farm %s <run directory>`, `lym farm %s <run directory> <toolchain parent>`, `lym farm %s [%s] <cause>`, "+
+ 		"`lym farm %s`, `lym farm %s <user>`, `lym farm %s`, `lym farm %s`, `lym farm %s <port> [<address>,<packet>]...`, "+
+-		"`lym farm %s [<program>]` or `lym farm %s [%s]`; "+
++		"`lym farm %s %s <report>`, `lym farm %s` or `lym farm %s [%s]`; "+
+ 		"the -test-listen, -test-peer and -test-recheck flags of `lym farm peer-service` exist for tests alone, "+
+ 		"as the serve mode's -test- flags do\n",
+ 		args, serveMode, probeMode, RunnerMode, CommandsMode, farmwire.RefuseReleaseMode, farmwire.RefusePreviousFlag,
+-		entryMode, keysMode, peerServiceMode, peerengine.TailnetFeedMode, peerengine.LocalNetworkMode, peerengine.GamingMode,
+-		peerengine.FarmWatchMode, peerengine.FarmWindowFlag)
++		entryMode, keysMode, peerServiceMode, peerengine.TailnetFeedMode, peerengine.LocalNetworkMode,
++		peerengine.GamingMode, peerengine.GamingReportFlag, peerengine.GamingFollowMode, peerengine.FarmWatchMode, peerengine.FarmWindowFlag)
+ 	return exitUsage
+ }
+ 
+-// runGamingMode runs the gaming mode over args: the mode word and, while a listed program runs, its name in base64.
+-// It prints what the Windows host is to look for.
++// runGamingMode runs the gaming mode over args: the mode word and the host's report, in either form.
++// It prints what the Windows host is to look for and do.
+ func runGamingMode(host Host, args []string) int {
+-	var program []byte
+-	if len(args) == 2 {
+-		var err error
+-		if program, err = base64.StdEncoding.DecodeString(args[1]); err != nil {
+-			return fail(exitUsage, args[0]+": the program's name is no base64:", err)
++	full := len(args) == 3 && args[1] == peerengine.GamingReportFlag
++	if len(args) > 2 && !full {
++		return refuseUnknownMode(args)
++	}
++	var report peerengine.GamingReport
++	if len(args) > 1 {
++		sent, err := base64.StdEncoding.DecodeString(args[len(args)-1])
++		if err != nil {
++			return fail(exitUsage, args[0]+": the report is no base64:", err)
++		}
++		report.Program = string(sent)
++		if full {
++			if report, err = peerengine.ParseGamingReport(sent); err != nil {
++				return fail(exitUsage, args[0]+":", err)
++			}
+ 		}
+ 	}
+ 	dirs, err := host.Peers()
+ 	if err != nil {
+ 		return fail(exitFailure, err)
+ 	}
+-	watch, err := peerengine.ReportGaming(dirs, string(program), time.Now(), peerengine.HasFarmUser())
++	watch, err := peerengine.ReportGaming(dirs, report, time.Now(), peerengine.HasFarmUser())
+ 	if err != nil {
+ 		return fail(exitFailure, args[0]+":", err)
+ 	}
+diff --git a/lymnet/farmserve/peerruns.go b/lymnet/farmserve/peerruns.go
+index 9ddec85c4..4ba727e70 100644
+--- a/lymnet/farmserve/peerruns.go
++++ b/lymnet/farmserve/peerruns.go
+@@ -86,9 +86,6 @@ type PeerStatus struct {
+ 	Runs []PeerRun
+ 	// Refused are the releases the servers refused for good, each above the one its server runs.
+ 	Refused []farmwire.ReleaseRefusal
+-	// Gaming is the program that has gaming mode on, "" while it is off.
+-	// No status record holds it, so a reader of the records leaves it empty.
+-	Gaming string
+ }
+ 
+ // WritePeerRuns writes record as the status record of this process in dir, which must exist.
+@@ -163,7 +160,6 @@ func readPeerRuns(dir string) (record PeerRuns, live bool, err error) {
+ 
+ // WatchLines renders status at now as the lines of a terminal view.
+ // The first line says whether the farm runs.
+-// While gaming mode is on, the next line names the program that has it on.
+ // Then stand the connected peers, unless status does not tell, and one line per run under a head line.
+ // readErr is why a status record was not read, nil when each was; its text follows the first line.
+ // missing names the step the machine lacks before its farm can run, empty for none.
+@@ -197,9 +193,6 @@ func WatchLines(status PeerStatus, readErr error, missing string, window bool, n
+ 		}
+ 		return lines
+ 	}
+-	if status.Gaming != "" {
+-		lines = append(lines, "Gaming mode is on, since "+printable(status.Gaming)+" runs.")
+-	}
+ 	switch {
+ 	case len(status.Connected) > 0:
+ 		lines = append(lines, "Connected machines: "+printable(strings.Join(status.Connected, ", ")))
+diff --git a/lymnet/farmserve/peerruns_test.go b/lymnet/farmserve/peerruns_test.go
+index d2b846c28..d84c49d09 100644
+--- a/lymnet/farmserve/peerruns_test.go
++++ b/lymnet/farmserve/peerruns_test.go
+@@ -83,15 +83,12 @@ func TestTheStatusRecordFollowsThePeersAndRunsAndRendersAsWatchLines(t *testing.
+ 
+ 	want := []string{
+ 		"The farm is running.",
+-		"Gaming mode is on, since game.exe runs.",
+ 		"Connected machines: neve, osl46",
+ 		"FROM   HUB  TIER   SLOT  STARTED   PROGRESS",
+ 		"neve   LYM  tier1  1     10:00:00  1m00s of 4m00s, 25%",
+ 		"osl46  AB   tier2  2,3   10:00:00  1m00s of 30s, 30s over",
+ 	}
+-	playing := recorded(2, "neve", "osl46")
+-	playing.Gaming = "game.exe"
+-	if got := lines(playing); !slices.Equal(got, want) {
++	if got := lines(recorded(2, "neve", "osl46")); !slices.Equal(got, want) {
+ 		t.Errorf("WatchLines() =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+ 	}
+ 
+diff --git a/lymnet/farmserve/watchshare.go b/lymnet/farmserve/watchshare.go
+new file mode 100644
+index 000000000..610b682dc
+--- /dev/null
++++ b/lymnet/farmserve/watchshare.go
+@@ -0,0 +1,330 @@
++// watchshare.go renders the farm's share of a WSL machine's threads for the farm window, and reads its keys.
++// It also measures the share in Linux, where the farm user's processes run.
++
++package farmserve
++
++import (
++	"bytes"
++	"errors"
++	"fmt"
++	"io/fs"
++	"math"
++	"os"
++	"os/user"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/lymnet/netdirs"
++	"github.com/Knatte18/lymnet/peerengine"
++)
++
++const (
++	// effectiveCPUsFile lists the CPUs the processes of a cgroup may run on.
++	effectiveCPUsFile = "cpuset.cpus.effective"
++	// cpuUseFile holds the CPU time a cgroup has used.
++	cpuUseFile = "cpu.stat"
++	// cpuUseKey opens the line of cpuUseFile that holds that time in microseconds.
++	cpuUseKey = "usage_usec "
++	// leastUseSpan is the shortest time the use of threads is measured over.
++	leastUseSpan = 500 * time.Millisecond
++	// longestCount is the most digits a typed count has.
++	longestCount = 4
++)
++
++const (
++	keyBackspace = 0x7f
++	keyCtrlH     = 0x08
++	keyEscape    = 0x1b
++)
++
++// The bytes that end a terminal's escape sequence lie in this range.
++const (
++	firstSequenceEnd = 0x40
++	lastSequenceEnd  = 0x7e
++)
++
++// escapeState says how far into a terminal's escape sequence the keys pressed are.
++type escapeState int
++
++const (
++	noEscape escapeState = iota
++	afterEscape
++	inSequence
++)
++
++// shareKeys are the farm window's single keys, each with the quarters of the machine's threads it stands for.
++var shareKeys = []struct {
++	key      byte
++	quarters int
++}{{'a', 4}, {'t', 3}, {'h', 2}, {'q', 1}}
++
++// ShareKeys turns the keys pressed in the farm window into thread counts.
++// The zero ShareKeys has nothing typed.
++type ShareKeys struct {
++	// Note is what the window says of the last count taken, empty for nothing.
++	Note string
++
++	typed  string
++	escape escapeState
++}
++
++// Press takes one key on a machine of threads threads, and returns the count it chose and whether it chose one.
++// A single key chooses its part of the threads, and digits choose a count once Enter follows them.
++// The bytes a terminal sends for a key such as Delete or an arrow choose and type nothing.
++// Every key clears Note.
++func (k *ShareKeys) Press(key byte, threads int) (int, bool) {
++	k.Note = ""
++	if k.takeSequenceByte(key) {
++		return 0, false
++	}
++	for _, offered := range shareKeys {
++		if key == offered.key {
++			k.typed = ""
++			return max(threads*offered.quarters/4, 1), threads > 0
++		}
++	}
++	switch {
++	case key >= '0' && key <= '9' && len(k.typed) < longestCount:
++		k.typed += string(key)
++	case key == keyBackspace || key == keyCtrlH:
++		k.typed = k.typed[:max(len(k.typed)-1, 0)]
++	case key == '\n' || key == '\r':
++		count, err := strconv.Atoi(k.typed)
++		k.typed = ""
++		return count, err == nil && count > 0 && threads > 0
++	}
++	return 0, false
++}
++
++// takeSequenceByte reports whether key is part of an escape sequence, and follows the sequence.
++// An escape also drops what is typed.
++func (k *ShareKeys) takeSequenceByte(key byte) bool {
++	switch {
++	case key == keyEscape:
++		k.typed, k.escape = "", afterEscape
++	case k.escape == afterEscape && (key == '[' || key == 'O'):
++		k.escape = inSequence
++	case k.escape == inSequence:
++		if key >= firstSequenceEnd && key <= lastSequenceEnd {
++			k.escape = noEscape
++		}
++	default:
++		k.escape = noEscape
++		return false
++	}
++	return true
++}
++
++// SliceReading is what Linux says of the farm user's processes.
++type SliceReading struct {
++	// CPUs is how many CPUs they may use, and Online how many Linux has; both are 0 when Fault is set.
++	CPUs, Online int
++	// Fault is why the CPUs are not known.
++	Fault error
++	// Used is how many threads' worth of CPU time they use now, below 0 while that is not known.
++	Used float64
++}
++
++// SliceMeter reads the cgroup of the farm user's processes.
++// It is not safe for concurrent use.
++type SliceMeter struct {
++	root, slice string
++	used        float64
++	usage       int64
++	at          time.Time
++}
++
++// NewSliceMeter returns the meter of this machine's farm user.
++func NewSliceMeter() (*SliceMeter, error) {
++	farmUser, err := user.Lookup(netdirs.FarmUserName)
++	if err != nil {
++		return nil, fmt.Errorf("look up the farm user: %w", err)
++	}
++	return &SliceMeter{root: cgroupRoot, slice: filepath.Join("user.slice", "user-"+farmUser.Uid+".slice"), used: -1}, nil
++}
++
++// Read returns what Linux says at now.
++// The use is that since the call before, so the first call does not know it.
++func (m *SliceMeter) Read(now time.Time) SliceReading {
++	reading := SliceReading{}
++	// A user with no process has no cgroup, and the one above would name CPUs that are not the user's.
++	if _, err := os.Stat(filepath.Join(m.root, m.slice)); errors.Is(err, fs.ErrNotExist) {
++		reading.Fault = errors.New("the farm user runs no process now")
++	} else {
++		reading.CPUs, reading.Fault = m.effectiveCPUs(m.slice)
++	}
++	if reading.Fault == nil {
++		reading.Online, reading.Fault = m.effectiveCPUs(".")
++	}
++	if reading.Fault != nil {
++		reading.CPUs, reading.Online = 0, 0
++	}
++	if span := now.Sub(m.at); span >= leastUseSpan {
++		usage, known := m.readUsage()
++		m.used = -1
++		if known && !m.at.IsZero() && usage >= m.usage {
++			m.used = float64(usage-m.usage) / float64(span.Microseconds())
++		}
++		m.usage, m.at = usage, now
++		if !known {
++			m.at = time.Time{}
++		}
++	}
++	reading.Used = m.used
++	return reading
++}
++
++// effectiveCPUs returns how many CPUs the processes of the cgroup at slice, a path under the root, may use.
++// A cgroup with no such file of its own has the CPUs of the nearest one above that has it.
++func (m *SliceMeter) effectiveCPUs(slice string) (int, error) {
++	for {
++		path := filepath.Join(m.root, slice, effectiveCPUsFile)
++		listed, err := os.ReadFile(path)
++		if errors.Is(err, fs.ErrNotExist) && slice != "." {
++			slice = filepath.Dir(slice)
++			continue
++		}
++		if err != nil {
++			return 0, err
++		}
++		cpus, err := peerengine.ParseCPUs(strings.TrimSpace(string(listed)))
++		if err != nil {
++			return 0, fmt.Errorf("read %s: %w", path, err)
++		}
++		return len(cpus), nil
++	}
++}
++
++// readUsage returns the CPU time in microseconds the farm user's processes have used, and whether it was read.
++func (m *SliceMeter) readUsage() (int64, bool) {
++	data, err := os.ReadFile(filepath.Join(m.root, m.slice, cpuUseFile))
++	if err != nil {
++		return 0, false
++	}
++	for line := range bytes.Lines(data) {
++		if text, found := strings.CutPrefix(string(line), cpuUseKey); found {
++			usage, err := strconv.ParseInt(strings.TrimSpace(text), 10, 64)
++			return usage, err == nil
++		}
++	}
++	return 0, false
++}
++
++// ShareLines renders the farm's share of the machine's threads as the lines of a terminal view:
++// the remembered count, what gaming mode does to it, the share as read back, and the farm's use of it.
++// status says how many run slots are in use, which stand there only while the farm serves.
++// With keys the last lines offer the counts and show what is typed; nil offers none.
++func ShareLines(view peerengine.ShareView, slice SliceReading, status PeerStatus, keys *ShareKeys) []string {
++	lines := []string{rememberedLine(view), gamingLine(view)}
++	lines = append(lines, heldLines(view, slice)...)
++	lines = append(lines, useLine(view, slice, status))
++	if keys != nil {
++		lines = append(lines, "")
++		lines = append(lines, keyLines(view, keys)...)
++	}
++	return lines
++}
++
++// rememberedLine says which count the farm remembers.
++func rememberedLine(view peerengine.ShareView) string {
++	switch {
++	case view.Threads == 0:
++		return "The farm's count: every thread of the machine."
++	case len(view.Machine) == 0:
++		return fmt.Sprintf("The farm's count: %d threads.", view.Threads)
++	}
++	return fmt.Sprintf("The farm's count: %s, of the machine's %d.", threadsText(view.Remembered), len(view.Machine))
++}
++
++// gamingLine says what gaming mode does to the farm's CPUs, and why.
++// Its slot limit holds whatever the line says.
++func gamingLine(view peerengine.ShareView) string {
++	program := printable(view.Program)
++	switch {
++	case view.Program == "":
++		return "Gaming mode is off: no listed program runs."
++	case view.Overridden:
++		return "Gaming mode's CPUs wait: the count was chosen while " + program + " runs, and stands until it ends."
++	case slices.Equal(view.InForce, view.Remembered):
++		return "Gaming mode is on, since " + program + " runs, and leaves the count as it is."
++	case len(view.InForce) == len(view.Remembered):
++		return "Gaming mode has moved the farm to " + threadsText(view.InForce) + ", since " + program + " runs."
++	}
++	return "Gaming mode has lowered it to " + threadsText(view.InForce) + ", since " + program + " runs."
++}
++
++// heldLines say which CPUs the farm has now on Windows and in Linux, and how that differs from what it is to have.
++func heldLines(view peerengine.ShareView, slice SliceReading) []string {
++	var lines []string
++	differs := false
++	if view.HeldFault != "" {
++		lines = append(lines, "Now on Windows: cannot be read: "+printable(view.HeldFault)+".")
++	} else {
++		left := "no CPU is left to everything else alone"
++		others := slices.DeleteFunc(slices.Clone(view.Machine), func(cpu int) bool { return slices.Contains(view.Held, cpu) })
++		if len(others) > 0 {
++			left = "CPUs " + peerengine.FormatCPUs(others) + " are left to everything else"
++		}
++		lines = append(lines, "Now on Windows: "+threadsText(view.Held)+"; "+left+".")
++		differs = !slices.Equal(view.Held, view.InForce)
++	}
++	if slice.Fault != nil {
++		lines = append(lines, "Now in Linux: cannot be read: "+slice.Fault.Error()+".")
++	} else {
++		lines = append(lines, fmt.Sprintf("Now in Linux: %d threads.", slice.CPUs))
++		differs = differs || (len(view.InForce) > 0 && slice.CPUs != min(len(view.InForce), slice.Online))
++	}
++	if differs {
++		lines = append(lines, "THIS DIFFERS from what the farm is to have, "+threadsText(view.InForce)+
++			`. When it stays so, %ProgramData%\`+peerengine.HostScriptLog+" on Windows may name the cause.")
++	}
++	return lines
++}
++
++// useLine says how many of its threads the farm uses now, and how many run slots.
++func useLine(view peerengine.ShareView, slice SliceReading, status PeerStatus) string {
++	line := "In use: the threads in use are not known yet"
++	if slice.Used >= 0 {
++		line = fmt.Sprintf("In use: about %d threads", int(math.Round(slice.Used)))
++		if slice.CPUs > 0 {
++			line = fmt.Sprintf("In use: about %d of %d threads", int(math.Round(slice.Used)), slice.CPUs)
++		}
++	}
++	if status.Serving {
++		held := 0
++		for _, run := range status.Runs {
++			held += len(run.Slots)
++		}
++		line += fmt.Sprintf(", and %d of %d run slots", held, view.Pool)
++	}
++	return line + "."
++}
++
++// keyLines offer the keys with their counts, mark the remembered one, and show what is typed and the last note.
++func keyLines(view peerengine.ShareView, keys *ShareKeys) []string {
++	if len(view.Machine) == 0 {
++		return []string{"The keys work once the farm's script on Windows has named the machine's CPUs."}
++	}
++	lines := []string{"Press a key to change the farm's count, which is marked *:"}
++	for _, offered := range shareKeys {
++		cpus := view.CPUsOf(max(len(view.Machine)*offered.quarters/4, 1))
++		mark := " "
++		if slices.Equal(cpus, view.Remembered) {
++			mark = "*"
++		}
++		lines = append(lines, fmt.Sprintf("%s %c  %s", mark, offered.key, threadsText(cpus)))
++	}
++	lines = append(lines, "  or type another count and press Enter: "+keys.typed)
++	if keys.Note != "" {
++		lines = append(lines, keys.Note)
++	}
++	return lines
++}
++
++// threadsText names cpus, which are sorted, by their count and their numbers on Windows.
++func threadsText(cpus []int) string {
++	return fmt.Sprintf("%d threads, CPUs %s", len(cpus), peerengine.FormatCPUs(cpus))
++}
+diff --git a/lymnet/farmserve/watchshare_test.go b/lymnet/farmserve/watchshare_test.go
+new file mode 100644
+index 000000000..83debe88f
+--- /dev/null
++++ b/lymnet/farmserve/watchshare_test.go
+@@ -0,0 +1,179 @@
++// watchshare_test.go covers the farm window's keys and the lines that show the farm's share of the threads.
++
++package farmserve
++
++import (
++	"bufio"
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/lymnet/peerengine"
++	"github.com/Knatte18/lymnet/testkit/farmkit"
++	"github.com/Knatte18/lymnet/testkit/tiercheck"
++)
++
++func TestTheFarmWindowsKeysChooseTheCountAndItsLinesShowTheShareReadBack(t *testing.T) {
++	tiercheck.Require(t, 0)
++	t.Parallel()
++	dirs := peerengine.Dirs{State: t.TempDir()}
++	now := time.Date(2026, 12, 26, 20, 0, 0, 0, time.Local)
++	meter := &SliceMeter{root: t.TempDir(), slice: "user.slice/user-7.slice", used: -1}
++	slice := filepath.Join(meter.root, meter.slice)
++	mustDo(t, os.MkdirAll(slice, 0o755))
++	write := func(dir, name, content string) {
++		t.Helper()
++		mustDo(t, os.WriteFile(filepath.Join(dir, name), []byte(content+"\n"), 0o644))
++	}
++	write(meter.root, "cpuset.cpus.effective", "0-31")
++	write(slice, "cpu.stat", "usage_usec 1000000")
++
++	set := func(change peerengine.GamingChange) peerengine.Record {
++		t.Helper()
++		record, _, err := peerengine.SetGaming(dirs, change, now, false)
++		mustDo(t, err)
++		return record
++	}
++	report := func(program, held string) {
++		t.Helper()
++		_, err := peerengine.ReportGaming(dirs, farmkit.HostReport(t, program, farmkit.TwoCacheHost(), held), now, false)
++		mustDo(t, err)
++	}
++	view := func() peerengine.ShareView {
++		t.Helper()
++		view, err := peerengine.ReadShareView(dirs, now)
++		mustDo(t, err)
++		return view
++	}
++	keys := &ShareKeys{}
++	press := func(pressed string) {
++		t.Helper()
++		for _, key := range []byte(pressed) {
++			if count, chosen := keys.Press(key, len(view().Machine)); chosen {
++				keys.Note = peerengine.ThreadsNote(count, set(peerengine.GamingChange{Threads: &count}))
++			}
++		}
++	}
++	lines := func() []string {
++		t.Helper()
++		current := view()
++		current.Pool = 4
++		status := PeerStatus{Serving: true, Runs: []PeerRun{{Slots: []int{1}}, {Slots: []int{2, 3}}}}
++		return ShareLines(current, meter.Read(now), status, keys)
++	}
++	wantLines := func(when string, want ...string) {
++		t.Helper()
++		got := lines()
++		for _, line := range want {
++			if !slices.Contains(got, line) {
++				t.Errorf("the lines %s =\n%s\nwant among them\n%s", when, strings.Join(got, "\n"), line)
++			}
++		}
++	}
++
++	// A cut file of the host's report counts as no report, and the next report replaces it.
++	mustDo(t, os.MkdirAll(filepath.Dir(dirs.HostSharePath()), 0o755))
++	mustDo(t, os.WriteFile(dirs.HostSharePath(), []byte(`{"cpus":`), 0o600))
++	press("t")
++	wantLines("before the host's first report", "The farm's count: every thread of the machine.",
++		"The keys work once the farm's script on Windows has named the machine's CPUs.")
++
++	programs, limit := []string{"game.exe"}, "16-31"
++	set(peerengine.GamingChange{Programs: &programs, CPUs: &limit})
++	report("", "0-31")
++
++	// The host's script learns of a key at once.
++	ctx, end := context.WithCancel(context.Background())
++	reader, writer := io.Pipe()
++	followed := make(chan error, 1)
++	go func() {
++		followed <- followGaming(ctx, dirs, writer, func(wait time.Duration) <-chan time.Time {
++			fired := make(chan time.Time, 1)
++			if wait == gamingFollowFloor {
++				fired <- now
++			}
++			return fired
++		})
++	}()
++	t.Cleanup(func() {
++		end()
++		_ = reader.Close()
++		<-followed
++	})
++	told := bufio.NewScanner(reader)
++	if !told.Scan() {
++		t.Fatalf("the follower wrote no first line: %v", told.Err())
++	}
++	press("t")
++	if !told.Scan() {
++		t.Fatalf("the follower wrote no line for a key: %v", told.Err())
++	}
++
++	wantLines("before the host followed the key",
++		"THIS DIFFERS from what the farm is to have, 24 threads, CPUs 8-31. "+
++			`When it stays so, %ProgramData%\lymfarm\farm.log on Windows may name the cause.`)
++	report("", "8-31")
++	write(slice, "cpuset.cpus.effective", "0-23")
++	write(slice, "cpu.stat", "usage_usec 121000000\nuser_usec 1")
++	now = now.Add(10 * time.Second)
++	want := []string{
++		"The farm's count: 24 threads, CPUs 8-31, of the machine's 32.",
++		"Gaming mode is off: no listed program runs.",
++		"Now on Windows: 24 threads, CPUs 8-31; CPUs 0-7 are left to everything else.",
++		"Now in Linux: 24 threads.",
++		"In use: about 12 of 24 threads, and 3 of 4 run slots.",
++		"",
++		"Press a key to change the farm's count, which is marked *:",
++		"  a  32 threads, CPUs 0-31",
++		"* t  24 threads, CPUs 8-31",
++		"  h  16 threads, CPUs 16-31",
++		"  q  8 threads, CPUs 24-31",
++		"  or type another count and press Enter: ",
++	}
++	if got := lines(); !slices.Equal(got, want) {
++		t.Errorf("ShareLines() =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
++	}
++
++	report("game.exe", "16-31")
++	wantLines("while a listed program runs", "The farm's count: 24 threads, CPUs 8-31, of the machine's 32.",
++		"Gaming mode has lowered it to 16 threads, CPUs 16-31, since game.exe runs.",
++		"Now on Windows: 16 threads, CPUs 16-31; CPUs 0-15 are left to everything else.")
++
++	// An arrow key, a Delete key and a corrected digit choose nothing by themselves.
++	press("\x1b[A\x1b[3~19\x7f1\r")
++	wantLines("after a typed count that splits a core", "The farm's count: 10 threads, CPUs 22-31, of the machine's 32.",
++		"Gaming mode's CPUs wait: the count was chosen while game.exe runs, and stands until it ends.",
++		"a count of 11 would split a core, so the farm's count is 10")
++
++	now = now.Add(4 * time.Minute)
++	wantLines("once the host's script fell silent",
++		"Now on Windows: cannot be read: the farm's script on Windows last said so at 20:00:10.")
++
++	// A gap in the reports and a feed that starts anew keep the choice, until the program itself starts anew.
++	reportRunning := func(seconds int) {
++		t.Helper()
++		running, err := peerengine.ParseGamingReport(fmt.Appendf(nil, `{"program":"game.exe","held":"22-31","age":%d}`, seconds))
++		mustDo(t, err)
++		_, err = peerengine.ReportGaming(dirs, running, now, false)
++		mustDo(t, err)
++	}
++	report("", "22-31")
++	reportRunning(3600)
++	wantLines("once the feed reports the program again",
++		"Gaming mode's CPUs wait: the count was chosen while game.exe runs, and stands until it ends.")
++	reportRunning(60)
++	wantLines("once the program started anew", "Gaming mode is on, since game.exe runs, and leaves the count as it is.")
++	// A count chosen before the list changed does not stand over what the list now names.
++	set(peerengine.GamingChange{Programs: &programs})
++	reportRunning(3600)
++	wantLines("after the list changed", "Gaming mode is on, since game.exe runs, and leaves the count as it is.")
++
++	mustDo(t, os.RemoveAll(slice))
++	wantLines("while the farm user runs nothing", "Now in Linux: cannot be read: the farm user runs no process now.")
++}
+diff --git a/lymnet/netdirs/netdirs.go b/lymnet/netdirs/netdirs.go
+index d9536ba93..ff0857bc1 100644
+--- a/lymnet/netdirs/netdirs.go
++++ b/lymnet/netdirs/netdirs.go
+@@ -115,6 +115,9 @@ const FarmWindowScriptName = "farm-window.sh"
+ // PeerTailnetFeedName is the file in the peers directory of a WSL distribution that holds its host's tailnet status.
+ const PeerTailnetFeedName = "tailnet-status.json"
+ 
++// PeerHostShareName is the file in the peers directory of a WSL farm that holds what its host last said of its CPUs.
++const PeerHostShareName = "host-cpus.json"
++
+ // FarmSetupRecordDir is the absolute directory on a farm machine that holds what each root step recorded of its last run.
+ // The root steps make it, owned by root, so no other user changes a record.
+ const FarmSetupRecordDir = "/var/lib/lymfarm-setup"
+diff --git a/lymnet/peerengine/block.go b/lymnet/peerengine/block.go
+index 6195cbd56..1dd178616 100644
+--- a/lymnet/peerengine/block.go
++++ b/lymnet/peerengine/block.go
+@@ -40,7 +40,7 @@ type Dropped struct {
+ 
+ // Leave takes this machine out: it clears the join, every role and every peer.
+ // Blocks, kept-off rows, the pool, the mode, the SSH port, the RAM root size and the gaming settings stay.
+-// So do the disk root settings.
++// So do the disk root settings, and the thread count with its order.
+ // Every key of this machine stays too.
+ // It rewrites the policy in the same step and removes every key line and confirmed host key.
+ // An error from a step after the record changed comes with the changed record.
+diff --git a/lymnet/peerengine/cpushare.go b/lymnet/peerengine/cpushare.go
+new file mode 100644
+index 000000000..932d134ad
+--- /dev/null
++++ b/lymnet/peerengine/cpushare.go
+@@ -0,0 +1,387 @@
++// cpushare.go holds how many of the machine's threads the farm may use, and which CPUs that count means.
++// It also holds what the Windows host last said of its CPUs, and the view that compares the two.
++
++package peerengine
++
++import (
++	"cmp"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"maps"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/lymnet/internal/records"
++)
++
++// ShareSettings is what the operator chose of the machine's threads for the farm.
++// The zero ShareSettings gives the farm every thread.
++type ShareSettings struct {
++	// Threads is how many threads the farm may use, 0 for every one.
++	Threads int `json:"threads,omitempty"`
++	// Order lists groups of CPUs in the order a count takes them, as in `0-15,16-31`; empty follows the machine's caches.
++	Order string `json:"order,omitempty"`
++	// ChosenAt is when Threads was last chosen.
++	// It is zero while it never was, and after a change of the listed programs that found no choice standing.
++	ChosenAt time.Time `json:"chosen_at,omitzero"`
++}
++
++// HostCPU is one hardware thread of the Windows host.
++type HostCPU struct {
++	// Number is the CPU's number as Windows counts it.
++	Number int `json:"number"`
++	// Core is equal for the threads of one core, and for no others.
++	Core int `json:"core"`
++	// Cache is equal for the CPUs that share a last-level cache, and for no others.
++	Cache int `json:"cache"`
++}
++
++// HostShare is what the Windows host said of its CPUs and of the ones the farm has.
++// The zero HostShare is no report.
++type HostShare struct {
++	// CPUs are the host's CPUs, empty while it never named them.
++	CPUs []HostCPU `json:"cpus"`
++	// Held lists the CPUs the farm has, as in `8-31`; empty when Fault is not.
++	Held string `json:"held,omitempty"`
++	// Fault is why the host could not read the CPUs the farm has.
++	Fault string `json:"fault,omitempty"`
++	// At is when the report arrived.
++	At time.Time `json:"at"`
++}
++
++// GamingReport is what the Windows host says in one report.
++type GamingReport struct {
++	// Program is the file name of the listed program that runs, empty for none.
++	Program string
++	// Age is how long Program has run, nil when the host does not say.
++	Age *time.Duration
++	// Share is what the host read of its CPUs, nil from a host script of an earlier build.
++	Share *HostShare
++}
++
++// ShareView is the farm's share of the machine's threads: what was chosen and what the Windows host read back.
++// Each list of CPUs is sorted.
++type ShareView struct {
++	// Machine are the host's CPUs, empty while it never named them.
++	Machine []int
++	// Threads is the remembered count, 0 for every thread.
++	Threads int
++	// Remembered are the CPUs the remembered count means, empty while Machine is.
++	Remembered []int
++	// InForce are the CPUs the farm is to have now, empty while neither the machine nor a limit names any.
++	InForce []int
++	// Program is the listed program that runs, empty for none.
++	Program string
++	// Overridden says a count was chosen since Program started, which stands until it ends.
++	Overridden bool
++	// Held are the CPUs the farm has, as the host read them back; empty when HeldFault is not.
++	Held []int
++	// HeldFault is why Held is not known.
++	HeldFault string
++	// Pool is the number of run slots the farm offers now.
++	Pool int
++
++	cpus  []HostCPU
++	order [][]int
++}
++
++// CPUsOf returns the CPUs a count of threads means on the view's machine, sorted.
++// Count is above zero.
++func (v ShareView) CPUsOf(count int) []int {
++	return pickCPUs(v.cpus, count, v.order)
++}
++
++// ReadShareView returns the farm's share at now.
++func ReadShareView(dirs Dirs, now time.Time) (ShareView, error) {
++	record, err := ReadRecord(dirs)
++	if err != nil {
++		return ShareView{}, err
++	}
++	host, err := readHostShare(dirs)
++	if err != nil {
++		return ShareView{}, err
++	}
++	order, err := parseCPUOrder(record.Share.Order)
++	if err != nil {
++		return ShareView{}, err
++	}
++	remembered, err := record.rememberedCPUs(host.CPUs)
++	if err != nil {
++		return ShareView{}, err
++	}
++	inForce, err := record.cpusInForce(host.CPUs, now)
++	if err != nil {
++		return ShareView{}, err
++	}
++	view := ShareView{
++		Machine: cpuNumbers(host.CPUs), Threads: record.Share.Threads, Program: policyOf(record).GamingProgram(now),
++		Pool: record.Pool(now), cpus: host.CPUs, order: order,
++	}
++	view.Overridden = view.Program != "" && record.GamingOn.Overridden
++	view.Remembered, view.InForce = remembered, inForce
++	if remembered == nil {
++		view.Remembered = view.Machine
++	}
++	if inForce == nil {
++		view.InForce = view.Machine
++	}
++	switch {
++	case host.At.IsZero():
++		view.HeldFault = "the farm's script on Windows has not said; `lym peer start` names the Windows script to run when it is of an earlier lym"
++	case !now.Before(host.At.Add(gamingReportAge)):
++		view.HeldFault = "the farm's script on Windows last said so at " + host.At.Local().Format("15:04:05")
++	case host.Fault != "":
++		view.HeldFault = host.Fault
++	default:
++		if view.Held, err = ParseCPUs(host.Held); err != nil {
++			return ShareView{}, err
++		}
++	}
++	return view, nil
++}
++
++// ThreadsNote returns how the count record holds differs from the count asked for, and "" when it does not.
++func ThreadsNote(asked int, record Record) string {
++	held := record.Share.Threads
++	if held == 0 || held == asked {
++		return ""
++	}
++	return fmt.Sprintf("a count of %d would split a core, so the farm's count is %d", asked, held)
++}
++
++// ParseGamingReport returns the report that data, the JSON of the host script, holds.
++func ParseGamingReport(data []byte) (GamingReport, error) {
++	var sent struct {
++		Program string `json:"program"`
++		// Age is how many whole seconds Program has run.
++		Age *int64 `json:"age"`
++		// CPUs holds `<number>:<core>:<cache>` per CPU, separated by commas.
++		CPUs  string `json:"cpus"`
++		Held  string `json:"held"`
++		Fault string `json:"fault"`
++	}
++	if err := json.Unmarshal(data, &sent); err != nil {
++		return GamingReport{}, fmt.Errorf("decode the host's report: %w", err)
++	}
++	held, err := ParseCPUs(sent.Held)
++	if err != nil {
++		return GamingReport{}, fmt.Errorf("the CPUs the host says the farm has: %w", err)
++	}
++	share := &HostShare{Held: FormatCPUs(held), Fault: sent.Fault}
++	if len(held) == 0 && share.Fault == "" {
++		share.Fault = "the farm's script on Windows named no CPU"
++	}
++	for entry := range strings.SplitSeq(sent.CPUs, ",") {
++		if entry == "" {
++			continue
++		}
++		var numbers [3]int
++		words := strings.Split(entry, ":")
++		if len(words) != len(numbers) {
++			return GamingReport{}, fmt.Errorf("the host's report names a CPU as %q; want its number, core and cache", entry)
++		}
++		for i, word := range words {
++			if numbers[i], err = strconv.Atoi(word); err != nil {
++				return GamingReport{}, fmt.Errorf("the host's report names a CPU as %q: %w", entry, err)
++			}
++		}
++		share.CPUs = append(share.CPUs, HostCPU{Number: numbers[0], Core: numbers[1], Cache: numbers[2]})
++	}
++	report := GamingReport{Program: sent.Program, Share: share}
++	if sent.Age != nil {
++		if *sent.Age < 0 {
++			return GamingReport{}, fmt.Errorf("the host's report says the program has run %d seconds", *sent.Age)
++		}
++		age := time.Duration(*sent.Age) * time.Second
++		report.Age = &age
++	}
++	return report, nil
++}
++
++// FormatCPUs returns cpus, which are sorted, as ParseCPUs reads them, with ranges as in `0-7,16`.
++func FormatCPUs(cpus []int) string {
++	var parts []string
++	for start := 0; start < len(cpus); {
++		end := start
++		for end+1 < len(cpus) && cpus[end+1] == cpus[end]+1 {
++			end++
++		}
++		part := strconv.Itoa(cpus[start])
++		if end > start {
++			part += "-" + strconv.Itoa(cpus[end])
++		}
++		parts = append(parts, part)
++		start = end + 1
++	}
++	return strings.Join(parts, ",")
++}
++
++// readHostShare returns the host's last report, the zero HostShare when there is none.
++// A file that does not decode counts as no report.
++func readHostShare(dirs Dirs) (HostShare, error) {
++	share, _, err := records.ReadJSON[HostShare](dirs.HostSharePath(), dirs.HostSharePath()+recordLockSuffix)
++	var syntax *json.SyntaxError
++	var mistyped *json.UnmarshalTypeError
++	switch {
++	case errors.As(err, &syntax) || errors.As(err, &mistyped):
++		return HostShare{}, nil
++	case err != nil:
++		return HostShare{}, fmt.Errorf("read what the Windows host said of its CPUs: %w", err)
++	}
++	return share, nil
++}
++
++// takeHostShare stores share as the host's report of now and returns the host's CPUs.
++// A share that names no CPU keeps those of the report before, and a nil share stores nothing.
++func takeHostShare(dirs Dirs, share *HostShare, now time.Time) ([]HostCPU, error) {
++	held, err := readHostShare(dirs)
++	if err != nil || share == nil {
++		return held.CPUs, err
++	}
++	next := *share
++	next.At = now.UTC()
++	if len(next.CPUs) == 0 {
++		next.CPUs = held.CPUs
++	}
++	if err := records.WriteJSON(dirs.HostSharePath(), dirs.HostSharePath()+recordLockSuffix, next); err != nil {
++		return nil, fmt.Errorf("store what the Windows host said of its CPUs: %w", err)
++	}
++	return next.CPUs, nil
++}
++
++// wholeThreads returns the count to remember for asked, 0 for every thread of machine.
++// It is the most threads up to asked that split no core, and at least one core.
++// With no machine known it is asked itself.
++func wholeThreads(machine []HostCPU, asked int, order string) (int, error) {
++	if asked < 0 {
++		return 0, fmt.Errorf("the thread count %d is below 0; way forward: name a count of 1 or more, or 0 for every thread", asked)
++	}
++	if asked == 0 || len(machine) == 0 {
++		return asked, nil
++	}
++	if asked > len(machine) {
++		return 0, fmt.Errorf("this machine has %d threads and not %d; way forward: name a count of at most %d, or 0 for every thread",
++			len(machine), asked, len(machine))
++	}
++	groups, err := parseCPUOrder(order)
++	if err != nil {
++		return 0, err
++	}
++	whole := len(pickCPUs(machine, asked, groups))
++	if whole == len(machine) {
++		return 0, nil
++	}
++	return whole, nil
++}
++
++// rememberedCPUs returns the CPUs of machine the remembered count means, nil for every CPU and while machine is empty.
++func (r Record) rememberedCPUs(machine []HostCPU) ([]int, error) {
++	if r.Share.Threads == 0 || r.Share.Threads >= len(machine) {
++		return nil, nil
++	}
++	order, err := parseCPUOrder(r.Share.Order)
++	if err != nil {
++		return nil, err
++	}
++	return pickCPUs(machine, r.Share.Threads, order), nil
++}
++
++// cpusInForce returns the CPUs of machine the farm is to have at now, nil for every CPU.
++// They are the remembered ones, or those of gaming mode while it is on and names no more of them.
++func (r Record) cpusInForce(machine []HostCPU, now time.Time) ([]int, error) {
++	remembered, err := r.rememberedCPUs(machine)
++	if err != nil || !r.gamingHolds(now) {
++		return remembered, err
++	}
++	limit, err := ParseCPUs(r.Gaming.CPUs)
++	if err != nil {
++		return nil, err
++	}
++	if len(limit) == 0 || (remembered != nil && len(limit) > len(remembered)) {
++		return remembered, nil
++	}
++	return limit, nil
++}
++
++// parseCPUOrder returns the groups of CPUs text lists, in its order; an empty text lists none.
++func parseCPUOrder(text string) ([][]int, error) {
++	if text == "" {
++		return nil, nil
++	}
++	var groups [][]int
++	for part := range strings.SplitSeq(text, ",") {
++		group, err := ParseCPUs(strings.TrimSpace(part))
++		if err == nil && len(group) == 0 {
++			err = errors.New("an entry between two commas is empty")
++		}
++		if err != nil {
++			return nil, fmt.Errorf("the CPU order %q: %w; way forward: list ranges of CPUs in the order the farm takes them, as in 0-15,16-31", text, err)
++		}
++		groups = append(groups, group)
++	}
++	return groups, nil
++}
++
++// pickCPUs returns the CPUs of machine that count threads mean, sorted.
++// They are whole cores, as many as count has room for and at least one.
++// The groups of order go first, each from its highest CPU number down.
++// The rest follow by last-level cache, the one with the highest CPU number first.
++func pickCPUs(machine []HostCPU, count int, order [][]int) []int {
++	var picked []int
++	for _, core := range coresInOrder(machine, order) {
++		if len(picked) > 0 && len(picked)+len(core) > count {
++			break
++		}
++		picked = append(picked, core...)
++	}
++	slices.Sort(picked)
++	return picked
++}
++
++// coresInOrder returns the CPUs of each core of machine, in the order a count takes them.
++func coresInOrder(machine []HostCPU, order [][]int) [][]int {
++	type core struct {
++		cpus []int
++		// group is the place in order of the first group that names a CPU of the core, past its end for none.
++		group, cache, highest int
++	}
++	cores := map[int]*core{}
++	cacheHighest := map[int]int{}
++	for _, cpu := range machine {
++		if cores[cpu.Core] == nil {
++			cores[cpu.Core] = &core{group: len(order), cache: cpu.Cache}
++		}
++		held := cores[cpu.Core]
++		held.cpus = append(held.cpus, cpu.Number)
++		held.highest = max(held.highest, cpu.Number)
++		cacheHighest[cpu.Cache] = max(cacheHighest[cpu.Cache], cpu.Number)
++		if at := slices.IndexFunc(order, func(group []int) bool { return slices.Contains(group, cpu.Number) }); at >= 0 {
++			held.group = min(held.group, at)
++		}
++	}
++	sorted := slices.SortedFunc(maps.Values(cores), func(a, b *core) int {
++		byGroup := cmp.Compare(a.group, b.group)
++		if byGroup == 0 && a.group == len(order) {
++			byGroup = cmp.Compare(cacheHighest[b.cache], cacheHighest[a.cache])
++		}
++		return cmp.Or(byGroup, cmp.Compare(b.highest, a.highest))
++	})
++	cpus := make([][]int, len(sorted))
++	for i, held := range sorted {
++		cpus[i] = held.cpus
++	}
++	return cpus
++}
++
++// cpuNumbers returns the numbers of cpus, sorted.
++func cpuNumbers(cpus []HostCPU) []int {
++	numbers := make([]int, len(cpus))
++	for i, cpu := range cpus {
++		numbers[i] = cpu.Number
++	}
++	slices.Sort(numbers)
++	return numbers
++}
+diff --git a/lymnet/peerengine/dirs.go b/lymnet/peerengine/dirs.go
+index 6a93e9a50..a441cded1 100644
+--- a/lymnet/peerengine/dirs.go
++++ b/lymnet/peerengine/dirs.go
+@@ -85,6 +85,11 @@ func (d Dirs) TailnetFeedPath() string {
+ 	return filepath.Join(d.State, netdirs.PeersDirName, netdirs.PeerTailnetFeedName)
+ }
+ 
++// HostSharePath returns the path of the file that holds what the Windows host last said of its CPUs.
++func (d Dirs) HostSharePath() string {
++	return filepath.Join(d.State, netdirs.PeersDirName, netdirs.PeerHostShareName)
++}
++
+ // KeyPath returns the path of this machine's private key file for peer in the credential directory.
+ func (d Dirs) KeyPath(peer string) string {
+ 	return filepath.Join(d.Release.Credential, peerKeyFileName(peer))
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index a42460bdd..9dbaea1ed 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -19,11 +19,20 @@
+ // whether it may at all, the bound, and when the operator last asked for the disk root to be emptied.
+ // DiskRootSettings.BoundMB gives the bound, DefaultDiskRootBoundMB or half the disk's free space while none is set.
+ //
+-// It also holds what gaming mode means on this machine, which SetGaming changes.
+-// That is the programs that turn it on, the CPUs the farm then prefers and the run slots it then offers.
+-// The Windows host sees the programs, and ReportGaming takes its report and returns the settings.
++// It also holds how many of the machine's threads the farm may use, which SetGaming changes and nothing else does.
++// The count means whole cores, taken from one last-level cache after another, from the highest CPU number down.
++// An order the operator set stands in place of that of the caches.
++// The Windows host names its CPUs with their cores and caches in its report, which lies in a file beside the record.
++//
++// It also holds what gaming mode means on this machine, which SetGaming changes too.
++// That is the programs that turn it on, the CPUs the farm then keeps to and the run slots it then offers.
++// Gaming mode lowers the thread count while it is on and never raises it.
++// A count set while a listed program runs stands in place of gaming mode's CPUs until that program ends.
++// Gaming mode's slot limit stays.
++// The Windows host sees the programs, and ReportGaming takes its report and returns what it is to do.
+ // A report that gaming mode is on counts for three minutes, and the policy carries it.
+ // Policy.Pool so lowers the pool while it is on, and the recorded pool stays as it is.
++// ReadShareView gives what was chosen beside the CPUs the host read back.
+ //
+ // The record also holds whether the operator joined the machine, and the role the join gave it.
+ // The machine's own half is that its hubs may send tier runs, that it runs them for every sender, and its pool.
+@@ -131,11 +140,12 @@
+ // Turning it on starts WSL, points the SSH and discovery ports at it, and opens the farm window once the SSH port is set.
+ // It hands over the status, and keeps the discovery port pointed, for as long as that window is open.
+ // It announces the SSH port on the local network for as long too.
+-// As long as the window is open it also keeps gaming mode, through the farm mode GamingMode:
+-// it looks for the listed programs every few seconds, and sets the preferred CPUs on the process that runs WSL.
++// As long as the window is open it also holds the farm to its thread count and keeps gaming mode, through GamingMode:
++// it looks for the listed programs every few seconds, and sets the farm's CPUs on the process that runs WSL.
++// It reads them back as often and reports a change, and GamingFollowMode tells it at once of the operator's next choice.
+ // It then holds the farm user's processes to as many CPUs in Linux, which cannot see that preference.
+ // Setting that hold, and lifting it, is the one step the host runs as root in the distribution on its own.
+-// It also lifts it when it first reads gaming mode's settings, since an earlier run may have left one.
++// It also lifts it when it first reads settings that name no limit, since an earlier run may have left one.
+ // Turning it off shuts WSL down.
+ // For a farm it also creates the farm user and its directories, and installs no package.
+ // Where the operator set no memory for WSL, it raises that to the Windows host's memory less a reserve for Windows.
+diff --git a/lymnet/peerengine/gaming.go b/lymnet/peerengine/gaming.go
+index c61681aef..814ed98a9 100644
+--- a/lymnet/peerengine/gaming.go
++++ b/lymnet/peerengine/gaming.go
+@@ -34,7 +34,7 @@ var drivePathPattern = regexp.MustCompile(`^[A-Za-z]:(\\[^\\]+)*$`)
+ type GamingSettings struct {
+ 	// Programs are the file names and the folders, as full Windows paths, of the programs that turn gaming mode on.
+ 	Programs []string `json:"programs,omitempty"`
+-	// CPUs are the CPUs the farm prefers while gaming mode is on, as in `0-7,16`; empty means every CPU.
++	// CPUs are the CPUs the farm prefers while gaming mode is on, as in `0-7,16`; empty means no limit.
+ 	CPUs string `json:"cpus,omitempty"`
+ 	// Slots are the run slots the farm offers at most while gaming mode is on; 0 changes nothing.
+ 	Slots int `json:"slots,omitempty"`
+@@ -46,6 +46,9 @@ type GamingState struct {
+ 	Program string `json:"program"`
+ 	// Until is when the report stops counting.
+ 	Until time.Time `json:"until"`
++	// Overridden says a thread count was chosen since the program started.
++	// The count then stands in place of gaming mode's CPUs until the program ends, and gaming mode's slot limit stays.
++	Overridden bool `json:"overridden,omitempty"`
+ }
+ 
+ // GamingChange is a change of the settings; a nil field leaves its setting as it is.
+@@ -54,27 +57,81 @@ type GamingChange struct {
+ 	Programs *[]string
+ 	CPUs     *string
+ 	Slots    *int
++	// Threads is how many threads the farm may use from now on, 0 for every one.
++	Threads *int
++	// Order is the order a count takes the CPUs in, as ShareSettings holds it.
++	Order *string
+ }
+ 
+ // GamingWatch is what the host script looks for and does.
+ type GamingWatch struct {
+ 	// Programs are the listed programs and folders, empty when there is nothing to look for.
+ 	Programs []string `json:"programs"`
+-	// CPUs are the numbers of the preferred CPUs, empty for every CPU and whenever Programs is empty.
++	// CPUs are the numbers of the CPUs the farm is to have now, empty for every CPU.
+ 	CPUs []int `json:"cpus"`
+ }
+ 
+-// SetGaming changes the gaming mode's settings and rewrites the policy in the same step.
++// GamingChoice is what the operator chose for the farm's CPUs and slots.
++type GamingChoice struct {
++	Settings GamingSettings
++	Share    ShareSettings
++	// Overridden says a thread count was chosen while a listed program runs.
++	Overridden bool
++}
++
++// GamingChoice returns what the operator chose, without what the host says by itself.
++func (r Record) GamingChoice() GamingChoice {
++	return GamingChoice{Settings: r.Gaming, Share: r.Share, Overridden: r.GamingOn != nil && r.GamingOn.Overridden}
++}
++
++// gamingHolds reports whether gaming mode is on at now and no thread count chosen since stands in place of its CPUs.
++func (r Record) gamingHolds(now time.Time) bool {
++	return r.GamingOn != nil && now.Before(r.GamingOn.Until) && !r.GamingOn.Overridden
++}
++
++// SetGaming changes the gaming mode's settings and the farm's share, and rewrites the policy in the same step.
+ // A list left empty also turns gaming mode off.
++// A thread count is stored without the threads that would split a core, once the host has named its CPUs.
++// One set while a listed program runs stands in place of gaming mode's CPUs until that program ends.
++// Gaming mode's slot limit stays.
++// A change of the list leaves an earlier count standing only where it already stands in place of those CPUs.
+ // It returns the record as this call wrote it.
+-func SetGaming(dirs Dirs, change GamingChange, farmUser bool) (Record, PolicyWrite, error) {
++func SetGaming(dirs Dirs, change GamingChange, now time.Time, farmUser bool) (Record, PolicyWrite, error) {
++	host, err := readHostShare(dirs)
++	if err != nil {
++		return Record{}, PolicyNone, err
++	}
+ 	return updateRecordAndPolicy(dirs, farmUser, func(record *Record) error {
++		if change.Order != nil {
++			order := strings.TrimSpace(*change.Order)
++			if _, err := parseCPUOrder(order); err != nil {
++				return err
++			}
++			record.Share.Order = order
++		}
++		if change.Threads != nil {
++			threads, err := wholeThreads(host.CPUs, *change.Threads, record.Share.Order)
++			if err != nil {
++				return err
++			}
++			record.Share.Threads = threads
++			record.Share.ChosenAt = now.UTC()
++			if record.gamingHolds(now) {
++				overridden := *record.GamingOn
++				overridden.Overridden = true
++				record.GamingOn = &overridden
++			}
++		}
+ 		if change.Programs != nil {
+ 			programs, err := gamingPrograms(*change.Programs)
+ 			if err != nil {
+ 				return err
+ 			}
+ 			record.Gaming.Programs = programs
++			// A count chosen before a program was listed was not chosen over it.
++			if record.GamingOn == nil || !record.GamingOn.Overridden {
++				record.Share.ChosenAt = time.Time{}
++			}
+ 		}
+ 		if change.CPUs != nil {
+ 			text := strings.TrimSpace(*change.CPUs)
+@@ -96,35 +153,50 @@ func SetGaming(dirs Dirs, change GamingChange, farmUser bool) (Record, PolicyWri
+ 	})
+ }
+ 
+-// ReportGaming records that program, a listed one, runs at now, or with an empty program that none does.
+-// It rewrites the policy in the same step and returns what to look for from now on.
+-func ReportGaming(dirs Dirs, program string, now time.Time, farmUser bool) (GamingWatch, error) {
+-	var settings GamingSettings
+-	_, _, err := updateRecordAndPolicy(dirs, farmUser, func(record *Record) error {
+-		settings = record.Gaming
+-		on := program != "" && len(settings.Programs) > 0
+-		if !on && record.GamingOn == nil {
+-			return errRecordUnchanged
+-		}
++// ReportGaming records the host's report of now: the listed program that runs, and the CPUs the host read.
++// It rewrites the policy in the same step and returns what to look for and to do from now on.
++// A thread count chosen since the reported program started stands in place of gaming mode's CPUs.
++// Gaming mode's slot limit stays.
++// When a report does not say how long its program has run, the report before decides.
++// A count then stands only if it stood there, for the same program, and that report still counted.
++func ReportGaming(dirs Dirs, report GamingReport, now time.Time, farmUser bool) (GamingWatch, error) {
++	machine, err := takeHostShare(dirs, report.Share, now)
++	if err != nil {
++		return GamingWatch{}, err
++	}
++	var current Record
++	_, _, err = updateRecordAndPolicy(dirs, farmUser, func(record *Record) error {
++		before := record.GamingOn
+ 		record.GamingOn = nil
+-		if on {
+-			record.GamingOn = &GamingState{Program: program, Until: now.Add(gamingReportAge).UTC()}
++		if report.Program != "" && len(record.Gaming.Programs) > 0 {
++			record.GamingOn = &GamingState{
++				Program: report.Program, Until: now.Add(gamingReportAge).UTC(),
++				Overridden: chosenSinceStart(report, before, record.Share.ChosenAt, now),
++			}
++		}
++		current = *record
++		if before == nil && record.GamingOn == nil {
++			return errRecordUnchanged
+ 		}
+ 		return nil
+ 	})
+ 	if err != nil && !errors.Is(err, errRecordUnchanged) {
+ 		return GamingWatch{}, err
+ 	}
+-	watch := GamingWatch{Programs: append([]string{}, settings.Programs...), CPUs: []int{}}
+-	if len(watch.Programs) == 0 {
+-		return watch, nil
+-	}
+-	cpus, err := ParseCPUs(settings.CPUs)
++	cpus, err := current.cpusInForce(machine, now)
+ 	if err != nil {
+ 		return GamingWatch{}, err
+ 	}
+-	watch.CPUs = append(watch.CPUs, cpus...)
+-	return watch, nil
++	return GamingWatch{Programs: append([]string{}, current.Gaming.Programs...), CPUs: append([]int{}, cpus...)}, nil
++}
++
++// chosenSinceStart reports whether a thread count, last chosen at chosenAt, was chosen since report's program started.
++// before is the state the report before left, nil for none, and it decides when report does not say the program's age.
++func chosenSinceStart(report GamingReport, before *GamingState, chosenAt, now time.Time) bool {
++	if report.Age != nil {
++		return !chosenAt.IsZero() && !chosenAt.Before(now.Add(-*report.Age))
++	}
++	return before != nil && before.Overridden && before.Program == report.Program && now.Before(before.Until)
+ }
+ 
+ // gamingPrograms returns entries as the settings hold them, each once.
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index b0b63e8f8..2711c58b6 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -116,7 +116,7 @@ func decodeHostScript(t *testing.T, windows string) (script, install string) {
+ 		}
+ 		return raw
+ 	}
+-	script = string(decode(`set "lymscript1=([A-Za-z0-9+/=]+)"\r\nset "lymscript2=([A-Za-z0-9+/=]+)"\r\nset "lymscript3=([A-Za-z0-9+/=]+)"`))
++	script = string(decode(`set "lymscript1=([A-Za-z0-9+/=]+)"\r\nset "lymscript2=([A-Za-z0-9+/=]+)"\r\nset "lymscript3=([A-Za-z0-9+/=]+)"\r\nset "lymscript4=([A-Za-z0-9+/=]+)"`))
+ 	raw := decode(`-EncodedCommand ([A-Za-z0-9+/=]+)`)
+ 	units := make([]uint16, len(raw)/2)
+ 	for i := range units {
+@@ -146,8 +146,9 @@ func checkHostStartsNoWSLUnasked(t *testing.T, windows, script, install, distro,
+ 		t.Errorf("the host script lacks %q, which keeps an announcement from starting a stopped distribution", want)
+ 	}
+ 	holdsCPUs := " -d " + distro + " -u root -e sh -c ('systemctl set-property --runtime user-$(id -u lymfarm).slice AllowedCPUs='+$allowed)\r\n"
++	follows := "'\r\n$start.Arguments='-d " + distro + " -u " + operator + " "
+ 	for _, call := range strings.Split(script, "wsl.exe")[1:] {
+-		if !strings.HasPrefix(call, " -d "+distro+" -u "+operator+" ") && !strings.HasPrefix(call, holdsCPUs) &&
++		if !strings.HasPrefix(call, " -d "+distro+" -u "+operator+" ") && !strings.HasPrefix(call, holdsCPUs) && !strings.HasPrefix(call, follows) &&
+ 			!strings.HasPrefix(call, " --list --running --quiet") && !strings.HasPrefix(call, " --shutdown") {
+ 			t.Errorf("a wsl.exe call of the host script continues %q; want it to run as the operator's user %s", call[:min(len(call), 40)], operator)
+ 		}
+@@ -381,7 +382,10 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 			"try{Send-Status}finally{Update-DiscoveryPort}",
+ 			// A report of gaming mode never starts a stopped distribution.
+ 			"if(-not (Test-Running)){return}\r\n$gaming.settings=Send-Playing $gaming.program",
+-			`--exec '/opt/operator''s/lym' farm gaming (`,
++			`--exec '/opt/operator''s/lym' farm gaming -report (`,
++			// Neither do the report of the CPUs the farm has and the process that follows the farm window's keys.
++			"if(-not (Test-Running)){return}\r\n$gaming.settings=Send-Playing $gaming.told",
++			"if($gaming.follower -or -not (Test-Running)){return}\r\n$start=", `--exec "/opt/operator''s/lym" farm gaming-follow'`,
+ 			// Gaming mode holds Linux to as many CPUs as Windows, gives them back, and starts no stopped distribution for it.
+ 			"if(-not (Test-Running)){return}\r\n$allowed=if($count){'0-'+($count-1)}else{'$(cat /sys/devices/system/cpu/online)'}\r\nwsl.exe ",
+ 			"{Update-LinuxCpus $minutely}", "if($gaming.linux){Invoke-Logged 'Give Linux every CPU back' {Set-LinuxCpus 0}}",
+@@ -459,6 +463,43 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 	})
+ }
+ 
++func TestAThreadCountMeansWholeCoresOfOneCacheAfterAnother(t *testing.T) {
++	tiercheck.Require(t, 0)
++	t.Parallel()
++	const siblingsApart = "0:0:0,1:1:0,2:2:0,3:3:0,4:0:0,5:1:0,6:2:0,7:3:0"
++	tests := []struct {
++		name, cpus, order string
++		count             int
++		want              string
++	}{
++		{"AQuarterIsHalfACache", farmkit.TwoCacheHost(), "", 8, "24-31"},
++		{"AHalfIsOneCache", farmkit.TwoCacheHost(), "", 16, "16-31"},
++		{"ThreeQuartersTakeFromTheNextCache", farmkit.TwoCacheHost(), "", 24, "8-31"},
++		{"EveryThreadIsNoLimit", farmkit.TwoCacheHost(), "", 32, ""},
++		{"AThreadThatSplitsACoreIsLeftOut", farmkit.TwoCacheHost(), "", 5, "28-31"},
++		{"OneThreadIsOneCore", farmkit.TwoCacheHost(), "", 1, "30-31"},
++		{"SiblingsNumberedApartStayTogether", siblingsApart, "", 4, "2-3,6-7"},
++		{"ASetOrderGoesFirst", farmkit.TwoCacheHost(), "0-15,16-31", 24, "0-15,24-31"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dirs, now := machineDirs(t, 0, false), time.Now()
++			report := farmkit.HostReport(t, "", tt.cpus, "0")
++			if _, err := peerengine.ReportGaming(dirs, report, now, false); err != nil {
++				t.Fatal(err)
++			}
++			if _, _, err := peerengine.SetGaming(dirs, peerengine.GamingChange{Threads: &tt.count, Order: &tt.order}, now, false); err != nil {
++				t.Fatal(err)
++			}
++			watch, err := peerengine.ReportGaming(dirs, report, now, false)
++			if got := peerengine.FormatCPUs(watch.CPUs); err != nil || got != tt.want {
++				t.Errorf("the CPUs of %d threads = %q, %v; want %q", tt.count, got, err, tt.want)
++			}
++		})
++	}
++}
++
+ func TestPolicyFileFollowsEveryChange(t *testing.T) {
+ 	tiercheck.Require(t, 0)
+ 	t.Parallel()
+diff --git a/lymnet/peerengine/record.go b/lymnet/peerengine/record.go
+index bf33869ae..63e63a084 100644
+--- a/lymnet/peerengine/record.go
++++ b/lymnet/peerengine/record.go
+@@ -118,6 +118,8 @@ type Record struct {
+ 	RAMRootMB int64 `json:"ram_root_mb,omitempty"`
+ 	// DiskRoot is what the operator allows this machine's farm to keep on disk.
+ 	DiskRoot DiskRootSettings `json:"disk_root,omitzero"`
++	// Share is how many of the machine's threads the farm may use, kept until the operator changes it.
++	Share ShareSettings `json:"share,omitzero"`
+ 	// Gaming is what gaming mode means on this machine.
+ 	Gaming GamingSettings `json:"gaming,omitzero"`
+ 	// GamingOn is the last report that gaming mode is on, nil once a report said it is off.
+diff --git a/lymnet/peerengine/setuprecord.go b/lymnet/peerengine/setuprecord.go
+index 652f5b6fb..01e2ac889 100644
+--- a/lymnet/peerengine/setuprecord.go
++++ b/lymnet/peerengine/setuprecord.go
+@@ -19,7 +19,7 @@ const (
+ 	PeerSetupRevision = 5
+ 	// WindowsSetupRevision is the revision the Windows script carries.
+ 	// It rises only when the script itself changes, never for a link, a block, a keep-off or a role.
+-	WindowsSetupRevision = 8
++	WindowsSetupRevision = 9
+ 	// statusFeedRevision is the Windows script revision at which the script first sets up the status feed.
+ 	statusFeedRevision = 4
+ )
+diff --git a/lymnet/peerengine/sshwords.go b/lymnet/peerengine/sshwords.go
+index 5347fb16a..e45a4f44a 100644
+--- a/lymnet/peerengine/sshwords.go
++++ b/lymnet/peerengine/sshwords.go
+@@ -28,6 +28,14 @@ const LocalNetworkMode = "local-network"
+ // A script on the host spells it and stays there across builds, so it never changes.
+ const GamingMode = "gaming"
+ 
++// GamingReportFlag follows GamingMode ahead of a report that also says what the host read of its CPUs.
++// A script on the host spells it and stays there across builds, so it never changes.
++const GamingReportFlag = "-report"
++
++// GamingFollowMode is the farm mode word by which a Windows host learns at once that the operator chose anew.
++// A script on the host spells it and stays there across builds, so it never changes.
++const GamingFollowMode = "gaming-follow"
++
+ // FarmEntryMode is the farm mode word the farm user's login runs, as in `lym farm entry`.
+ const FarmEntryMode = "entry"
+ 
+diff --git a/lymnet/peerengine/windowshost.go b/lymnet/peerengine/windowshost.go
+index cf81ae520..b0c1fd8e2 100644
+--- a/lymnet/peerengine/windowshost.go
++++ b/lymnet/peerengine/windowshost.go
+@@ -41,7 +41,7 @@ const (
+ 	noSSHPort = "0"
+ 	// addressWaitSeconds bounds each wait of a farm's start: for WSL's address and for the host's tailnet address.
+ 	addressWaitSeconds = 30
+-	// gamingPollSeconds is the wait between two looks at the running programs while gaming mode lists any.
++	// gamingPollSeconds is the wait between two looks at the running programs and at the CPUs the farm has.
+ 	gamingPollSeconds = 5
+ 	// byteOrderMark has Windows PowerShell read a script file as UTF-8.
+ 	byteOrderMark = "\ufeff"
+@@ -51,7 +51,8 @@ const (
+ // With no argument it turns the farm on, or asks and turns it off when the farm window is open.
+ // With `on` it turns the farm on or points the ports of a running one anew, and never asks.
+ // With `feed` it hands WSL the tailnet status each minute for as long as the farm window is open.
+-// It then keeps the discovery port pointed too, stands in for WSL on the local network, and keeps gaming mode.
++// It then keeps the discovery port pointed too, and stands in for WSL on the local network.
++// It also keeps gaming mode and holds the farm to its thread count.
+ const farmHostScript = `param([ValidateSet('switch','on','feed')][string]$Mode='switch')
+ ` + hostFunctions + localNetworkFunctions + farmFunctions + farmGamingFunctions + farmFeedMode + farmOffMode + farmOnMode
+ 
+@@ -183,22 +184,30 @@ function Get-Window{Get-CimInstance Win32_Process -Filter "Name='cmd.exe'"|?{$_.
+ function Stop-Feeder{Get-CimInstance Win32_Process -Filter "Name='powershell.exe'"|?{$_.ProcessId -ne $PID -and $_.CommandLine -match '{scriptfile}" feed'}|%{taskkill.exe /T /F /PID $_.ProcessId|Out-Null}}
+ `
+ 
+-// farmGamingFunctions are the functions by which the feed mode keeps gaming mode.
++// farmGamingFunctions are the functions by which the feed mode holds the farm to the CPUs the settings give it.
+ // Get-Playing returns the file name of a running program that is listed or lies under a listed folder, empty for none.
+-// Send-Playing tells WSL that name and returns the settings; both cross as base64, which no quoting or code page changes.
++// It stays with the program it returned before for as long as that one runs.
++// It also keeps the earliest start it has seen of the name it returns, for as long as it keeps returning that name.
++// Read-Share reads the host's CPUs, with their cores and caches, and the ones the process that runs WSL has now.
++// Send-Playing tells WSL the program, how long it has run and what Read-Share read, and returns the settings.
++// Both cross as base64, which no quoting or code page changes.
+ // Update-Playing does so at each change and each minute, which keeps the report from running out.
++// It also does so once the operator chose anew.
+ // A report that fails is tried again at the next minute.
++// Start-Follower runs a process in WSL that writes a line at each such choice, and Wait-Round ends early on one.
++// The follower ends once its input closes, and one that ended is started again at the next minute.
+ // Update-Preference sets the CPUs at a change only.
+-// With no CPUs set it touches no preference, unless it set one itself.
+-// While the settings name CPUs, its first call clears a preference that an earlier run of the feed may have left.
+-// The C# class sets the default CPU sets of a process, which no PowerShell command does.
++// Its first call with settings sets the preference even when they name no CPU.
++// That clears one that an earlier run of the feed may have left.
++// Update-Share reads the CPUs back and reports them once they changed.
++// The C# class reads and sets the default CPU sets of a process, which no PowerShell command does.
+ // Update-LinuxCpus has the farm user's processes keep to as many CPUs in Linux as the preference names on Windows.
+ // Linux would otherwise spread them over every CPU it counts, and each would wait for its turn on the few.
+ // It tries a hold that failed again at the next minute.
+ // Its first call with settings clears a hold that an earlier run of the feed may have left, whatever they name.
+ // Set-LinuxCpus sets that hold as root until the distribution stops, and a count of 0 gives every CPU back.
+ const farmGamingFunctions = `$faults=@{}
+-$gaming=@{open=$true;settings=$null;program='';told=$null;held=$null;linux=$null;tried=$null}
++$gaming=@{open=$true;settings=$null;program='';started=$null;told=$null;held=$null;linux=$null;tried=$null;share=$null;seen=$null;asked=$false;follower=$null;line=$null}
+ $cpuPreference=@'
+ using System;
+ using System.Collections.Generic;
+@@ -208,19 +217,40 @@ public static class CpuPreference {
+ [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr OpenProcess(uint access,bool inherit,int id);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool CloseHandle(IntPtr handle);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool SetProcessDefaultCpuSets(IntPtr process,uint[] ids,uint count);
++[DllImport("kernel32.dll",SetLastError=true)] static extern bool GetProcessDefaultCpuSets(IntPtr process,[Out] uint[] ids,uint count,out uint needed);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool GetSystemCpuSetInformation(IntPtr info,uint length,out uint needed,IntPtr process,uint flags);
+-static Dictionary<int,uint> Ids() {
++class Cpu { public int Number; public uint Id; public int Core; public int Cache; }
++static List<Cpu> Cpus() {
+ uint needed; GetSystemCpuSetInformation(IntPtr.Zero,0,out needed,IntPtr.Zero,0);
+ IntPtr info=Marshal.AllocHGlobal((int)needed);
+ try {
+ if (!GetSystemCpuSetInformation(info,needed,out needed,IntPtr.Zero,0)) throw new Win32Exception();
+-var ids=new Dictionary<int,uint>();
+-for (int at=0; at<needed; at+=Marshal.ReadInt32(info,at)) ids[Marshal.ReadInt16(info,at+12)*64+Marshal.ReadByte(info,at+14)]=(uint)Marshal.ReadInt32(info,at+8);
+-return ids;
++var cpus=new List<Cpu>();
++for (int at=0; at<needed; at+=Marshal.ReadInt32(info,at)) {
++int group=Marshal.ReadInt16(info,at+12);
++cpus.Add(new Cpu { Number=group*64+Marshal.ReadByte(info,at+14), Id=(uint)Marshal.ReadInt32(info,at+8), Core=group*256+Marshal.ReadByte(info,at+15), Cache=group*256+Marshal.ReadByte(info,at+16) });
++}
++return cpus;
+ } finally { Marshal.FreeHGlobal(info); }
+ }
++public static string Machine() {
++var parts=new List<string>();
++foreach (var cpu in Cpus()) parts.Add(cpu.Number+":"+cpu.Core+":"+cpu.Cache);
++return string.Join(",",parts);
++}
++public static int[] Get(int id) {
++var known=Cpus(); var sets=new uint[known.Count]; uint count;
++IntPtr process=OpenProcess(0x1000,false,id);
++if (process==IntPtr.Zero) throw new Win32Exception();
++try { if (!GetProcessDefaultCpuSets(process,sets,(uint)sets.Length,out count)) throw new Win32Exception(); }
++finally { CloseHandle(process); }
++var held=new List<int>();
++foreach (var cpu in known) if (count==0 || Array.IndexOf(sets,cpu.Id,0,(int)count)>=0) held.Add(cpu.Number);
++return held.ToArray();
++}
+ public static void Set(int id,int[] cpus) {
+-var known=Ids(); var sets=new uint[cpus.Length];
++var known=new Dictionary<int,uint>(); foreach (var cpu in Cpus()) known[cpu.Number]=cpu.Id;
++var sets=new uint[cpus.Length];
+ for (int i=0; i<cpus.Length; i++) if (!known.TryGetValue(cpus[i],out sets[i])) throw new ArgumentException("this machine has no CPU "+cpus[i]);
+ IntPtr process=OpenProcess(0x2000,false,id);
+ if (process==IntPtr.Zero) throw new Win32Exception();
+@@ -232,32 +262,83 @@ finally { CloseHandle(process); }
+ function Invoke-Logged($name,$body){
+ try{& $body;$faults[$name]=''}catch{if([string]$_ -ne $faults[$name]){$faults[$name]=[string]$_;Write-Fault $name $_}}}
+ function Get-Playing($programs){
+-if(-not $programs.Count){return ''}
+-foreach($process in Get-CimInstance Win32_Process -Property Name,ExecutablePath){
++if(-not $programs.Count){$gaming.started=$null;return ''}
++$found='';$starts=@{}
++foreach($process in Get-CimInstance Win32_Process -Property Name,ExecutablePath,CreationDate){
+ foreach($entry in $programs){
+ if($entry.Contains(':')){$listed=([string]$process.ExecutablePath).StartsWith($entry+'\',[StringComparison]::OrdinalIgnoreCase)}else{$listed=$process.Name -eq $entry}
+-if($listed){return $process.Name}}}
+-''}
++if(-not $listed){continue;}
++$name=[string]$process.Name
++if(-not $found -or $name -eq $gaming.told){$found=$name}
++if($process.CreationDate -and (-not $starts[$name] -or $process.CreationDate -lt $starts[$name])){$starts[$name]=$process.CreationDate}}}
++$started=$starts[$found]
++if($found -and $found -eq $gaming.program -and $gaming.started -and $gaming.started -lt $started){$started=$gaming.started}
++$gaming.started=$started
++$found}
++function Add-Preference{if(-not ('CpuPreference' -as [type])){Add-Type -TypeDefinition $cpuPreference}}
++function Read-Share{
++$share=@{cpus='';held='';fault=''}
++try{
++Add-Preference
++$share.cpus=[CpuPreference]::Machine()
++$machines=@(Get-Process vmmemWSL -ea 0)
++if(-not $machines.Count){throw 'the process vmmemWSL is not there'}
++$share.held=@($machines|%{[CpuPreference]::Get($_.Id)}|sort -Unique) -join ','
++}catch{$share.fault=[string]$_}
++$share}
+ function Send-Playing($program){
+-$answer=wsl.exe -d {distro} -u {user} --exec '{lym}' farm {gamingmode} ([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($program)))
++$age=$null
++if($program -and $gaming.started){$age=[long][Math]::Max(0,[Math]::Floor(([DateTime]::UtcNow-$gaming.started.ToUniversalTime()).TotalSeconds))}
++$report=@{program=[string]$program;age=$age;cpus=$gaming.share.cpus;held=$gaming.share.held;fault=$gaming.share.fault}|ConvertTo-Json -Compress
++$answer=wsl.exe -d {distro} -u {user} --exec '{lym}' farm {gamingmode} {reportflag} ([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($report)))
+ if($LASTEXITCODE -ne 0){throw ('telling WSL of gaming mode failed with exit code '+$LASTEXITCODE)}
+ [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($answer))|ConvertFrom-Json}
+ function Update-Playing($minutely){
+ if($gaming.settings){$gaming.program=Get-Playing $gaming.settings.programs}
+-if($minutely -or $gaming.program -ne $gaming.told){
++if($minutely -or $gaming.asked -or $gaming.program -ne $gaming.told){
++$gaming.asked=$false
+ $gaming.told=$gaming.program
+ if(-not (Test-Running)){return}
+ $gaming.settings=Send-Playing $gaming.program}}
++function Update-Share{
++$gaming.share=Read-Share
++$seen=$gaming.share.held+'|'+$gaming.share.fault
++if($seen -eq $gaming.seen){return}
++$gaming.seen=$seen
++if(-not (Test-Running)){return}
++$gaming.settings=Send-Playing $gaming.told}
++function Start-Follower{
++if($gaming.follower -or -not (Test-Running)){return}
++$start=New-Object Diagnostics.ProcessStartInfo
++$start.FileName='wsl.exe'
++$start.Arguments='-d {distro} -u {user} --exec "{lym}" farm {followmode}'
++$start.UseShellExecute=$false;$start.CreateNoWindow=$true
++$start.RedirectStandardInput=$true;$start.RedirectStandardOutput=$true
++$gaming.follower=[Diagnostics.Process]::Start($start)
++$gaming.line=$gaming.follower.StandardOutput.ReadLineAsync()}
++function Stop-Follower{
++$follower=$gaming.follower
++$gaming.follower=$null;$gaming.line=$null
++if($follower){try{$follower.StandardInput.Close();if(-not $follower.WaitForExit(2000)){$follower.Kill()}}catch{}}}
++function Wait-Round{
++if(-not $gaming.line){Start-Sleep {poll};return}
++$line=$null
++try{
++if(-not $gaming.line.Wait({poll}*1000)){return}
++$line=$gaming.line.Result}catch{}
++if($null -eq $line){Stop-Follower;Start-Sleep {poll};return}
++$gaming.asked=$true
++$gaming.line=$gaming.follower.StandardOutput.ReadLineAsync()}
+ function Set-Preference($cpus){
+-if(-not ('CpuPreference' -as [type])){Add-Type -TypeDefinition $cpuPreference}
++Add-Preference
+ $machines=@(Get-Process vmmemWSL -ea 0)
+ if($cpus.Count -and -not $machines.Count){throw 'the process vmmemWSL is not there'}
+ foreach($machine in $machines){[CpuPreference]::Set($machine.Id,[int[]]$cpus)}}
+ function Update-Preference{
+ if(-not $gaming.settings){return}
+-$cpus=@(if($gaming.program){$gaming.settings.cpus})
++$cpus=@($gaming.settings.cpus)
+ $wanted=$cpus -join ','
+-if($wanted -ne $gaming.held -and ($gaming.settings.cpus.Count -or $gaming.held)){
++if($wanted -ne $gaming.held){
+ Set-Preference $cpus
+ $gaming.held=$wanted}}
+ function Set-LinuxCpus($count){
+@@ -277,22 +358,27 @@ $gaming.linux=$wanted}
+ 
+ // farmFeedMode does the work of the feed mode while the farm window is open.
+ // It looks at the running programs only while gaming mode lists any.
++// The looks for the farm window and at the CPUs the farm has start no process, so they follow each short wait.
+ // It logs a step's failure once until that step fails in another way.
+ // It clears a CPU preference and a hold in Linux it set when it ends, since another window may still hold WSL up.
+ const farmFeedMode = `if($Mode -eq 'feed'){
++$gaming.share=Read-Share
+ $due=[DateTime]::UtcNow
+ while($true){
++Invoke-Logged 'Look for the farm window' {$gaming.open=[bool](Get-Window)}
++if(-not $gaming.open){break;}
+ $minutely=[DateTime]::UtcNow -ge $due
+ if($minutely){
+ $due=[DateTime]::UtcNow.AddMinutes(1)
+-Invoke-Logged 'Look for the farm window' {$gaming.open=[bool](Get-Window)}
+-if(-not $gaming.open){break;}
+ Invoke-Logged 'Feed the running farm' {try{Send-Status}finally{Update-DiscoveryPort}}
+-Invoke-Logged 'Stand in for WSL on the local network' {Update-LocalNetwork}}
++Invoke-Logged 'Stand in for WSL on the local network' {Update-LocalNetwork}
++Invoke-Logged 'Follow the choices of the farm window' {Start-Follower}}
+ Invoke-Logged 'Tell WSL of gaming mode' {Update-Playing $minutely}
+ Invoke-Logged 'Set the CPUs the farm prefers' {Update-Preference}
+ Invoke-Logged 'Hold Linux to as many CPUs' {Update-LinuxCpus $minutely}
+-Start-Sleep $(if($gaming.settings -and $gaming.settings.programs.Count){{poll}}else{60})}
++Invoke-Logged 'Tell WSL which CPUs the farm has' {Update-Share}
++Wait-Round}
++Stop-Follower
+ if($gaming.held){Invoke-Logged 'Give the farm every CPU back' {Set-Preference @()}}
+ if($gaming.linux){Invoke-Logged 'Give Linux every CPU back' {Set-LinuxCpus 0}}
+ exit 0}
+@@ -341,12 +427,12 @@ exit 1}
+ `
+ 
+ // writeHostScriptCommand is the PowerShell command that writes the host script to its file.
+-// The script comes in the variables lymscript1, lymscript2 and lymscript3.
++// The script comes in the variables lymscript1 to lymscript4.
+ const writeHostScriptCommand = `$ErrorActionPreference='Stop'
+ $dir=Join-Path $env:ProgramFiles '{hostdir}'
+ New-Item -ItemType Directory -Force -Path $dir|Out-Null
+ $script=Join-Path $dir '{scriptfile}'
+-[IO.File]::WriteAllBytes($script,[Convert]::FromBase64String($env:lymscript1+$env:lymscript2+$env:lymscript3))
++[IO.File]::WriteAllBytes($script,[Convert]::FromBase64String($env:lymscript1+$env:lymscript2+$env:lymscript3+$env:lymscript4))
+ `
+ 
+ // farmInstallCommand writes the farm's host script and makes the desktop shortcut that runs it.
+@@ -397,7 +483,7 @@ func renderHostScript(dirs Dirs, steps RootSteps) hostScript {
+ 		"{lanmode}", LocalNetworkMode, "{lansshport}", sshPort, "{lanrule}", localNetworkRule,
+ 		"{langroup}", netdirs.PeerLocalGroup, "{lanport}", strconv.Itoa(netdirs.PeerLocalPort),
+ 		"{farmuser}", netdirs.FarmUserName, "{onlinecpus}", OnlineCPUsFile,
+-		"{gamingmode}", GamingMode, "{poll}", strconv.Itoa(gamingPollSeconds), "{windowscript}", quoted(dirs.FarmWindowScriptPath()),
++		"{gamingmode}", GamingMode, "{reportflag}", GamingReportFlag, "{followmode}", GamingFollowMode, "{poll}", strconv.Itoa(gamingPollSeconds), "{windowscript}", quoted(dirs.FarmWindowScriptPath()),
+ 		"{window}", farmWindowTitle, "{rule}", sshRulePrefix, "{log}", HostScriptLog, "{seconds}", strconv.Itoa(addressWaitSeconds),
+ 		"{hostdir}", hostScriptDir, "{scriptfile}", file, "{shortcut}", FarmShortcutName, "{feedtask}", TailnetFeedTask,
+ 	)
+diff --git a/lymnet/peerengine/windowssetup.go b/lymnet/peerengine/windowssetup.go
+index 1407c6bca..0a72ef112 100644
+--- a/lymnet/peerengine/windowssetup.go
++++ b/lymnet/peerengine/windowssetup.go
+@@ -85,10 +85,11 @@ if %errorlevel% neq 0 set failed=1
+ // hostScriptStep puts the machine's host script in place, with the shortcut or the task that runs it.
+ const hostScriptStep = `
+ rem Write {scriptfile} under Program Files, and {hostscriptpurpose}.
+-rem    The script passes through three variables, since it may exceed the length cmd reads of a line.
++rem    The script passes through four variables, since it may exceed the length cmd reads of a line.
+ set "lymscript1={hostscript1}"
+ set "lymscript2={hostscript2}"
+ set "lymscript3={hostscript3}"
++set "lymscript4={hostscript4}"
+ powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand {hostinstall}
+ if %errorlevel% neq 0 set failed=1
+ `
+@@ -211,7 +212,7 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 		template, hostScriptPurpose = windowsSetupScript, `make the desktop shortcut "`+FarmShortcutName+`" that runs it`
+ 	}
+ 	host := renderHostScript(dirs, steps)
+-	third := len(host.content) / 3
++	quarter := len(host.content) / 4
+ 
+ 	earlierWatch := strings.Join([]string{path.Join(netdirs.FarmInstallDir, netdirs.FarmServerName), farmVerb, FarmWatchMode}, " ")
+ 	earlierWindows := "-d " + steps.Distro + " -u " + steps.User + " -e " + earlierHoldCommand +
+@@ -229,7 +230,8 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 		"{logontask}", earlierLogonTask, "{feedtask}", TailnetFeedTask,
+ 		"{earlier}", earlierSetupScriptName, "{keeper}", earlierKeeperTask, "{keeperhold}", earlierKeeperHoldArgs,
+ 		"{hostdir}", hostScriptDir, "{scriptfile}", host.file, "{hostinstall}", host.install,
+-		"{hostscript1}", host.content[:third], "{hostscript2}", host.content[third:2*third], "{hostscript3}", host.content[2*third:],
++		"{hostscript1}", host.content[:quarter], "{hostscript2}", host.content[quarter:2*quarter],
++		"{hostscript3}", host.content[2*quarter:3*quarter], "{hostscript4}", host.content[3*quarter:],
+ 		"{hostscriptpurpose}", hostScriptPurpose, "{shortcut}", FarmShortcutName,
+ 		"{window}", farmWindowTitle, "{earlierwindows}", earlierWindows,
+ 		"{install}", netdirs.FarmInstallDir, "{toolchains}", netdirs.FarmToolchainParent,
+diff --git a/lymnet/testkit/farmkit/hostcpus.go b/lymnet/testkit/farmkit/hostcpus.go
+new file mode 100644
+index 000000000..851a0f577
+--- /dev/null
++++ b/lymnet/testkit/farmkit/hostcpus.go
+@@ -0,0 +1,37 @@
++// hostcpus.go builds the reports of a Windows host on its CPUs.
++
++package farmkit
++
++import (
++	"encoding/json"
++	"fmt"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/lymnet/peerengine"
++)
++
++// TwoCacheHost names the CPUs of a host with 32 threads as its report does:
++// two threads to a core, numbered beside each other, and two last-level caches of 16 threads.
++func TwoCacheHost() string {
++	cpus := make([]string, 32)
++	for number := range cpus {
++		cpus[number] = fmt.Sprintf("%d:%d:%d", number, number/2, number/16)
++	}
++	return strings.Join(cpus, ",")
++}
++
++// HostReport returns the report of a host with cpus on which the listed program runs, "" for none.
++// held lists the CPUs the farm has, as in `8-31`.
++func HostReport(t *testing.T, program, cpus, held string) peerengine.GamingReport {
++	t.Helper()
++	data, err := json.Marshal(map[string]string{"program": program, "cpus": cpus, "held": held, "fault": ""})
++	if err != nil {
++		t.Fatal(err)
++	}
++	report, err := peerengine.ParseGamingReport(data)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return report
++}
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 3df44c642..bd3f2c04a 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -31,7 +31,9 @@ though Finalize's join watch (`internal/landingshed/finalize_join.go`), which sp
+   - the peer service's discovery loop (`lymnet/peerservice/discovery.go`) spawns one `tailscale` a minute,
+     and one every ten seconds after a failed read;
+     each wake also spawns one `ssh` for each login of a peer that has an SSH destination and no direct link;
+-  - a Windows host's status feed (`lymnet/peerengine/windowshost.go`) spawns its reads once a minute.
++  - a Windows host's status feed (`lymnet/peerengine/windowshost.go`) spawns its reads once a minute,
++    and otherwise only when a listed program, the farm's CPUs or the operator's choice changed;
++    it learns of a choice from one follower process it keeps, and its looks every five seconds spawn nothing.
+ - **One event source.** `internal/fswatch` is the one file-event source, and `lymnet/internal/watch` that of `lymnet`.
+   A tmux hook that touches a file is how tmux state becomes a file event.
+ - **Host wait.** A taker of the remote-refs lock waits out origin's host wait first,
+diff --git a/pattern/PATTERN-peer-join.md b/pattern/PATTERN-peer-join.md
+index 377095f0f..e44ea48a2 100644
+--- a/pattern/PATTERN-peer-join.md
++++ b/pattern/PATTERN-peer-join.md
+@@ -120,7 +120,10 @@ no strand joins, and no exchange opts a machine in or widens its role. (test)
+ - A change of the pool of run slots alone goes through `lym peer slots`, which changes no key and no hub.
+   It takes the yes at a terminal, or `--yes` in its place, and refuses a strand, `--yes` or not.
+ - What gaming mode does to the farm's CPUs and slots changes only through `lym peer gaming`, which refuses a strand.
+-  It never raises the pool.
++  It never raises the pool or the farm's thread count.
++- The farm's thread count changes only through `lym peer gaming` and the keys of the farm window,
++  which takes none under a strand; no exchange, run or host report changes it.
++  Review alone holds the window's refusal.
+ - Before its question a join asks the machines of the tailnet who they are.
+   The answering side records nothing but the key it made for the asker's name.
+   A join on a WSL machine that reads the tailnet only once its Windows script has run asks no one,
