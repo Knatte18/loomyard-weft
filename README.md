@@ -43,7 +43,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Add the groundwork profile, whose run turns its entry into a dossier note**<br>• A study of whether something can and should be built stores its report on the board as a dossier, and lands no code | [`groundwork-dossier`](design-groundwork-dossier.md) | darn · light | Drift-Verify | neve | `A [1]` | 24m<br>24m | board, profiles, darn, dobby |
+| T4 | **Add the groundwork profile, whose run turns its entry into a dossier note**<br>• A study of whether something can and should be built stores its report on the board as a dossier, and lands no code | [`groundwork-dossier`](design-groundwork-dossier.md) | darn · light | Code-Bouncer | neve | `A [1]` | 24m<br>24m | board, profiles, darn, dobby |
 
 ### Layer A (1)
 
@@ -74,7 +74,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 15h<br>2m | farm, gate |
+| T5 | **Measure three and six whole gates at once on Septim**<br>• Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying | [`septim-six-gates`](design-septim-six-gates.md) | darn · research | U1 |  |  | 15h<br>3m | farm, gate |
 
 ### Draft (5)
 
@@ -126,7 +126,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Shorten the pattern background files and rewrite them to the scribe rules**<br>• Keep rule, reason, exceptions and enforcing test; cut the rest, and cap the size of a background file | [`pattern-shorten`](design-pattern-shorten.md) | darn · solid | Darn-Write | neve | `A [1]` | 3m<br>3m | pattern, docs |
 | T13 | **Study energy-state-analyzer for ideas lym or scribe can use**<br>• Read the open source code quality analyzer for agents, and say what is worth taking over, and what is not | [`energy-analyzer-study`](design-energy-analyzer-study.md) | darn · research | Drift-Await | neve |  | 1m<br>1m | dotnet, gate |
-| T14 | **Study how the creator of Claude Code works today for ideas lym can use**<br>• Read the article on Boris Cherny, compare his way of working with what lym does, and say what is worth taking over | [`cherny-workflow-study`](design-cherny-workflow-study.md) | darn · research | Drift-Await | neve |  | 0m<br>0m | claude, orch |
+| T14 | **Study how the creator of Claude Code works today for ideas lym can use**<br>• Read the article on Boris Cherny, compare his way of working with what lym does, and say what is worth taking over | [`cherny-workflow-study`](design-cherny-workflow-study.md) | darn · research | Drift-Await | neve |  | 1m<br>1m | claude, orch |
 
 ### Operator steps (1)
 
