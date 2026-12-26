@@ -24,3 +24,9 @@ Operator decision (2026-12-26): it must hold for any combination of languages, m
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-25d141 -->
+- Ruled by arbiter on 2026-12-26, on finding F5, at round 1 at Code-Bouncer of run hub-languages-around-gate: Keep the code as it is, option (a): a hub with any language row that lists no source extension, a none tier or a scoper that names no row included, has no foreign-script guard, whichever row gate.scoper names.
+<!-- /lym:ruling arbiter-r1-25d141 -->
