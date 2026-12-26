@@ -1,0 +1,16 @@
+{
+  "slug": "landing-gate-fallback",
+  "handle": "T7",
+  "title": "Run the landing gate on this machine when the farm is gone",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9c90aafd953f59fceda1cd769913c8cd905fde76",
+  "landing_time": "2026-12-26T12:43:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
