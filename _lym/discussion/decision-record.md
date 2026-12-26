@@ -21,3 +21,9 @@ Operator decision (2026-12-26): it must hold for any combination of languages, m
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-cff582 -->
+- Ruled by arbiter on 2026-12-26, on finding F5, at round 1 at Code-Bouncer of run second-language-setup: Keep the order in joinRedFirstReports as built: changed tests the check cannot judge outrank green tests and a missing test of another language, and the gap that this lets such a fix pass is accepted, since the reverse would hold a fix tested in an unjudged language as having no test.
+<!-- /lym:ruling arbiter-r1-cff582 -->
