@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:32:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:32:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## septim-six-gates
 
+- 12-26 12:32 settle by ly:RELAY: relayed ly:orch's answer to question #11811 to ly:septim-six-gates:darn, because the orch answered the forward of the question
 - 12-26 12:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 12:32 settle by ly:orch: decision add: One round of four replaces the second round of six, because Round C filled the RAM root: five of six tier2 runs lost their verdict to 'no space left on device', and another task's run did too. The cause is space, so a repeat of six would cost other tasks' runs again and tell nothing new. Four tells whether one more than three fits, which the slot count hangs on.
 - 12-26 12:32 settle by ly:RELAY: handed question #11811 on to ly:orch, because the answerer escalated: The run's records do not answer this, and each item falls under a hand-on case. (1) The peak WSL memory and any OOM kill for round C, 2026-12-26T12:21:38Z to 12:31:07Z (above all 12:21:48Z to 12:24:50Z), must come from the parent: the entry says the writer "asks the parent for the peak memory of WSL and the CPUs the farm was allowed during each round". (2) and (3) Dropping round D and running one round of four instead is a design choice the record leaves open and changes the run's scope: the entry's "What to run" asks for "six at once, two rounds" and names no round of four. The asker recommends both changes and asks for them to be recorded, on the ground that round C ran the RAM root out of space and cost another task's tier1 its verdict, so a repeat of six would likely do the same, and four carries the same risk. It counts 13 of 19 calls used and 17 in all with four; the entry states "18 gate calls at most", so check that count. (4) Whether Septim is free is not in the records: the entry says "Before each round the writer asks the parent whether Septim is free, and waits for the answer." No round may start until the orch has answered that.
