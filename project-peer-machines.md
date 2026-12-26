@@ -1,6 +1,6 @@
 # P1 Approved lym machines run each other's gate tier runs
 
-Rendered 2026-12-26 18:11 UTC; every age below is as of then.
+Rendered 2026-12-26 18:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`peer-machines`](design-peer-machines.md) · Age 11d · Owner `neve`
