@@ -1,29 +1,40 @@
-# Send no notices after a wake that ask for nothing
+# Stop the notices that ask for nothing after a wake from hibernation
 
-After the machine wakes from hibernation, the orch no longer gets mail about things that settle by themselves.
+After a machine woke from hibernation, the orchs got mail that called for no step.
+The push summary counted the sleep as waiting time, so it warned before any pusher had run and sent the all-clear soon after.
+A question that an answerer handed on arrived together with a second mail about the same agent's ended turn.
 
-- **Push summary.** The threshold `fabric.push_notice_after_min` starts again when the machine wakes.
-  Before, a night asleep counted as waiting time, so the summary went out before any pusher had run, and an all-clear followed.
-- **Handed-on question.** When an answerer hands an agent's question on, the orch gets the question alone.
-  The held-turn notice batched while the answerer worked is no longer mailed ahead of it.
-  It is still recorded for the batched report.
-- **Landing gate that judged no code.** Its outage notice waits until the same threshold has passed since the last wake.
-  The landing keeps the parent lock and gates again meanwhile, as before.
+**Push summary** (`summarisePushes` in `internal/dobbyengine/pushsummary.go`):
+a wake of the machine now restarts the `push_notice_after_min` threshold, so the pushers get the whole of it to catch up.
+The restart has two limits:
 
-A question, a halt and a refused push still reach the orch at once.
+- A standing refused push gets no restart, since no retry clears it.
+  It still waits out the ordinary threshold, as before this change.
+- Once the owed period has had two thresholds of awake time, further sleeps no longer hold the summary back.
 
-## Design decisions
+**Handed-on questions** (`internal/relayengine`):
+while an answerer works on an agent's question, or the question is still being handed on,
+the agent's held-turn notice goes to the batched report only.
+The orch gets the question alone.
+The notice kept on the answerer's record is gone, and one already kept there when the new code takes over is not mailed.
 
-- The push threshold restarts at the wake instead of only leaving the sleep out.
-  A push owed for most of the threshold before the sleep would otherwise be reported moments after the wake.
-  The minutes a summary shows are still wall time since the push became owed.
-- The outage notice now goes out after the first pause, two minutes after the first failed call, also when there was no sleep.
-  The landing reads the wake from the sleeps the prime's dobby records, and a sleep that broke the gate call is recorded only at the dobby's next tick.
-  When that record cannot be read, the notice goes out with no further wait.
-- The relay no longer stores a held-turn notice on the answerer's entry, since nothing mails it.
-  A notice stored there by an older build is ignored.
+**Landing outage notice** (`internal/landingshed/finalize_outage.go`):
+the notice that the landing gate judged no code now goes out after the outage's first pause, not before it.
+It is held back while the machine woke within `push_notice_after_min`, and not sent if the outage ends first.
+The sleeps come from the record of the prime's dobby, read after the pause, through the new `Deps.WokeRecently` seam.
+When that record or the threshold cannot be read, there is no grace.
 
-The sleep case is covered with recorded sleep intervals; no real hibernation was run.
+A sleep that ends after the current time, as after a wall clock that was set back, does not count as a recent wake
+(`pauserecord.WokeWithin`).
+
+## To check
+
+- A wake holding back the report of a refused push:
+  see the `refusedStands` condition in `internal/dobbyengine/pushsummary.go`.
+- No test covers the two-threshold limit on repeated sleeps, a held-turn notice arriving while a failed hand-on is retried,
+  or a sleep that ends in the future.
+- `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` in `cmd/lym`, whose ratchet entry this change lowers, was not run.
+  Run it with `go test ./cmd/lym -run '^TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet$'`.
 
 ## Merge danger
 
