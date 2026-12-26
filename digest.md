@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:43:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:43:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ask-state-outlives-dialog
 
+- 12-26 17:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:43 settle by ly:RELAY: batched the held-turn notice #11983 of ly:ask-state-outlives-dialog:darn, because an answerer works on its question #11982
 - 12-26 17:42 settle by ly:RELAY: started an answerer for question #11982 from ly:ask-state-outlives-dialog:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 17:31 run-start by ly:DOBBY: started the run's first pass
