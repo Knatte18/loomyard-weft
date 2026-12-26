@@ -1,6 +1,6 @@
 # Send a farm run in its tier's language
 
-`farm-run-tier-language` · Task · feature, gate, farm · draft
+`farm-run-tier-language` · Task · feature, gate, farm
 
 Depends on: [`tier-names-its-language`](design-tier-names-its-language.md)
 
