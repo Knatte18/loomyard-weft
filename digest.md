@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:26:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:26:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 docs-check-weekly
+
+- 12-26 14:26 board-write by operator: changed E3 docs-check-weekly: recur_filed, because recurring note docs-check-weekly owes a task for the period at 2026-12-26T14:26:51Z
+- 12-26 14:26 board-write by ly:orch: changed E3 docs-check-weekly: recur, because operator 2026-12-26: once a month is too seldom
+- 12-26 14:26 board-write by ly:orch: renamed docs-check-monthly to docs-check-weekly, because operator 2026-12-26: weekly in place of monthly
 
 ## T1 chore-note-type
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-26 14:26 board-write by ly:orch: changed E4 open-studies-weekly: recur, because operator 2026-12-26: once a month is too seldom
 - 12-26 14:26 board-write by ly:orch: renamed open-studies-monthly to open-studies-weekly, because operator 2026-12-26: weekly in place of monthly
-
-## E3 docs-check-weekly
-
-- 12-26 14:26 board-write by ly:orch: changed E3 docs-check-weekly: recur, because operator 2026-12-26: once a month is too seldom
-- 12-26 14:26 board-write by ly:orch: renamed docs-check-monthly to docs-check-weekly, because operator 2026-12-26: weekly in place of monthly
 
 ## T6 open-studies-weekly-2026w52
 
