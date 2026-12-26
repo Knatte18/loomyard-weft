@@ -11,9 +11,11 @@ It finds that lym has the middle of goal-driven work, and lacks a goal with chec
 - **Research first, before there is a goal project:** a dedicated research agent studies the idea and judges whether it is feasible as a goal project. It can run from anywhere, in a project or on `main`, so the operator does not wait for it. A dedicated agent is more thorough than the research a Discussion does itself.
 - **Then the operator judges the result.** On a yes the goal project is made, and it starts with the interview, which builds mostly on that research.
 - **The research is not committed to the code repository.** That holds what is; a study of whether something future can be done belongs on the board.
-- **It is stored as a note of its own type on the board**, not on a task: as a Sketch is a Discussion's record stored on the board.
-- **It gets a darn profile of its own** (the operator's suggestion): the `research` profile keeps committing its report to the code repository, since much of what those tasks find belongs there. The new one studies whether something future can be done, and its report goes to the board.
+- **It is stored as a `dossier` note on the board**, a new note type with handle D. The run lands no code, and its entry becomes the dossier when it is done, as a motif run's entry becomes a Sketch.
+- **It runs as a darn task with a new profile, `groundwork`.** The line to `research`: a report that keeps its value after the decision is `research` and goes to the code repository; one that answers whether something can and should be built is `groundwork` and becomes a dossier; in doubt `research`. A goal project always starts with `groundwork`.
+- **A dossier's life:** triage makes no task of it, since the operator judges it. On a yes, the project body gets the conclusion and a pointer, never the whole report, since every run under a beam project reads the project record; the interview reads the whole dossier, and it stays until the project is done. On a no, it is deleted. An idea that is no goal project can use it too, and a yes then becomes an ordinary task or project.
 - **Then the interview:** a `motif` run with the interactive Discussion that exists, `motif.discussion.interactive`. It brings out as much as possible of what the operator wants and pictures. After it, the rest runs by itself.
+- **The interview gets three additions for a goal project**, while other `motif` runs stay as they are: questions on what the operator pictures, such as look, feel, examples and what would disappoint; the checks, each a must or a should, and the budget in the record; and the operator, not the review, approving the record.
 - **The evaluation** is first tried as an ordinary task, before a new role is built.
 - **Not one single cold agent run once as the evaluator:** each cold start finds a few new things, so it finds too little per run and can cause many heavy, costly loops.
 - **When the goal is reached:** when every check passes. Other findings become notes.
@@ -32,11 +34,13 @@ It finds that lym has the middle of goal-driven work, and lacks a goal with chec
   - The budget is the one above, and two evaluations in a row with no progress also stop the work.
   - The parts are built first, and the demo game is the first real use.
 
-## Open
+## Proposed tasks, waiting for the operator's yes
 
-- **Details of the new profile and note type** (proposed, not answered): the run lands no code, and its entry becomes the new note type when it is done, as a motif run's entry becomes a Sketch. The type needs a name other than `research`, since an R note is a study not yet done and triage makes a task of it; the operator likes `feasibility` as the profile name (2026-12-26); proposed for the note type: `outlook`, handle O, since F is taken by `feature`. The line between the profiles (proposed): a report that keeps its value after the decision is `research` and goes to the code repository; one that only answers whether something can and should be built is `feasibility` and goes to the board; in doubt `research`. Two profiles rather than one that does both (proposed), since where the report goes and what the entry becomes must be known before the run starts. Triage makes no task of such a note: the operator judges it. On a yes, the project body gets the conclusion and a pointer, and the note stays until the project is done; on a no, it is deleted. The whole report stays out of the project body, since every run under a beam project reads the project record. A plain project takes edits of its body; it locks once the project is a beam whose run has begun its project record, and then changes go through `lym loom decision add`.
-
-- **What the interactive Discussion lacks for a goal** (proposed): questions about what the operator pictures, such as look, feel, examples and what would disappoint; the checks and the budget in the record; and the operator, not the review, approving the record and getting its unclear points. Other `motif` runs stay as they are.
+1. Profile `groundwork` and note type `dossier`. Stands alone.
+2. The goal on a project: its checks, the budget as fields that code reads and holds, and the approved goal as the yes for `feature` tasks in that project.
+3. The goal interview, with the three additions. After 2.
+4. The start: on the approval, one step gives the project its own beam, dobby and orch, with auto on for that beam alone. After 2.
+5. The evaluation: when the work runs dry it starts as an ordinary task with a fixed brief, files marked notes, and settles whether the goal is reached, stuck or out of budget. After 2 and 4.
 
 ## Findings that change the design in `project-goal`
 
