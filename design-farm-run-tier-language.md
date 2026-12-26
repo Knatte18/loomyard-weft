@@ -11,3 +11,5 @@ Read `docs/research/hub-several-languages.md` first: task 8 of its list is this 
 - An unreadable toolchain keeps only that language's tiers at home, and the kept-off check judges the tier's language.
 
 A farm or caller of an earlier build must keep working with the new one.
+
+Operator decision (2026-12-26): it must hold for any combination of the languages lym supports, more than two in one hub included, whichever of them `gate.scoper` names.
