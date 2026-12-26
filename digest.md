@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:31:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:31:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ask-state-outlives-dialog
@@ -924,6 +924,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 17:31 board-write by operator: changed T13 ask-state-outlives-dialog: depends_on; removed T7 hub-languages-around-gate
 - 12-26 17:13 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 17:11 board-write by operator: changed T12 risk-peer-key-files: depends_on; removed T9 farm-run-tier-language
 - 12-26 17:05 board-write by operator: changed T8 risk-edit-after-vetting: depends_on; changed T11 risk-secret-content: depends_on; changed T12 risk-peer-key-files: depends_on; changed T13 ask-state-outlives-dialog: depends_on; removed T4 accepted-risks-on-page; removed T5 risk-unmarked-outside-text
