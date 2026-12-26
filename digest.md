@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:31:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:31:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 risk-unmarked-outside-text
+
+- 12-26 16:31 board-write by ly:orch: created E5 risk-unmarked-outside-text (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## T4 accepted-risks-on-page
 
