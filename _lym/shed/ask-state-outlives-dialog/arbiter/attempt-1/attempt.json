@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-26T19:07:20.371027054+01:00",
+  "deadline": "2026-12-26T19:37:20.371027054+01:00",
+  "strand_guid": "a9c30b1997186c16c75012eb673ef5c7",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/ask-state-outlives-dialog/_lym/shed/ask-state-outlives-dialog/drive-reports/drive-envelope-20261226-190720-653d.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/ask-state-outlives-dialog/_lym/shed/ask-state-outlives-dialog/drive-reports/drive-report-20261226-190720-1356.md",
+  "snapshot": {
+    "head": "7273484f8541a758decd976b80313988161fcdd1",
+    "branch": "ask-state-outlives-dialog",
+    "dirty": {}
+  }
+}
