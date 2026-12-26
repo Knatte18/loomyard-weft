@@ -622,9 +622,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Read the findings with the orch, and say yes or no to each idea",
-      "body": "## The step\n\n1. The orch gives a short summary in chat of `docs/research/energy-analyzer-study.md`: the ideas worth taking over, what each gives and costs, and its recommendation.\n2. The operator says yes or no to each idea.\n3. The orch makes tasks of those with a yes. Ideas for the scribe plugin go to `scr:orch` by mail.\n4. The orch updates the report's status and closes this note.\n\nIf the study finds nothing worth taking, the orch says so, and the note is closed on the operator's word.\n",
+      "body": "## The step\n\n1. The orch gives a short summary in chat of `docs/research/energy-analyzer-study.md`: the ideas worth taking over, what each gives and costs, and its recommendation.\n2. The operator says yes or no to each idea.\n3. The orch makes tasks of those with a yes. Ideas for the scribe plugin go to `scr:orch` by mail.\n4. The orch updates the report's status and closes this note.\n\nIf the study finds nothing worth taking, the orch says so, and the note is closed on the operator's word.\n\n## The choices\n\n1. Lines in scribe's `code-quality` and the C# `numerics` lens on parameters a caller can swap, and on boolean flags.\n2. Lines in scribe's `code-quality` on treating a finding: keep the better code, never loosen a rule to pass, keep a long `switch`.\n3. .NET's own complexity rule, CA1502, as a build error in a C# repository, and a section on it in `docs/dotnet-hub.md`.\n4. A report of functions a change makes too long, measured against the merge base. The report advises to wait until C# runs show the need.\n5. Refactoring tasks for the files that change most often and are longest, such as `internal/loomcli/wiring.go` and `internal/battencli/wire.go`.\n6. One trial by hand of the tool's `--duplicates` on a C# repository, which downloads and runs an outside program.\n",
       "created": "2026-12-26T09:39:02Z",
-      "revised": "2026-12-26T09:39:02Z",
+      "revised": "2026-12-26T10:03:37Z",
       "triage_skip": "triage agent 2026-12-26: a user note is never a task; it needs the operator to say yes or no to each idea of the energy-analyzer study."
     },
     {
@@ -646,26 +646,6 @@
       "created": "2026-12-26T09:39:05Z",
       "revised": "2026-12-26T09:39:05Z",
       "triage_skip": "triage agent 2026-12-26: a user note, never a task; it is the operator saying yes or no to each idea of the Cherny study with the orch"
-    },
-    {
-      "id": 3386,
-      "handle": "F1",
-      "slug": "energy-analyzer-study-decisions",
-      "title": "Decide which ideas from the energy-state-analyzer study to take over",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "dotnet",
-        "lint"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Six ideas for lym, scribe and C# repositories, two of them only lines in a skill or a lens",
-      "body": "The report is `docs/research/energy-analyzer-study.md`.\nIt finds six ideas worth taking over, the best first; each asks for a yes or a no:\n\n1. Lines in scribe's `code-quality` and the C# `numerics` lens on parameters a caller can swap, and on boolean flags.\n2. Lines in scribe's `code-quality` on treating a finding: keep the better code, never loosen a rule to pass, keep a long `switch`.\n3. .NET's own complexity rule, CA1502, as a build error in a C# repository, and a section on it in `docs/dotnet-hub.md`.\n4. A report of functions a change makes too long, measured against the merge base. The report advises to wait until C# runs show the need.\n5. Refactoring tasks for the files that change most often and are longest, such as `internal/loomcli/wiring.go` and `internal/battencli/wire.go`.\n6. One trial by hand of the tool's `--duplicates` on a C# repository, which downloads and runs an outside program.\n\nThe report advises against using the tool itself in lym's gates.\nThe user note `energy-analyzer-followup` covers the same walk through the findings with the operator; one of the two can be closed.\n",
-      "created": "2026-12-26T09:42:58Z",
-      "revised": "2026-12-26T09:42:59Z",
-      "filed_by": "energy-analyzer-study"
     },
     {
       "id": 3387,
