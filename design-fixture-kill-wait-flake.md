@@ -1,6 +1,6 @@
 # Give a killed fixture process its own bound to disappear
 
-`fixture-kill-wait-flake` · Task · bug, loom, testkit · draft
+`fixture-kill-wait-flake` · Task · bug, loom, testkit
 
 Depends on: [`goal-interview`](design-goal-interview.md)
 
