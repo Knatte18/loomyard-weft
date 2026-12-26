@@ -1,6 +1,6 @@
 # Evaluate a goal project when its work runs dry, until its goal is reached
 
-`goal-evaluation` · Task · feature, dobby, orch, stencil · running · Describe
+`goal-evaluation` · Task · feature, dobby, orch, stencil · running · PR-Review
 
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
