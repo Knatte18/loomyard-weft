@@ -110,22 +110,17 @@ The operator clicks through it once; the orch turns the list into a few tasks
 
 Owner `neve`
 
-### Running (6)
+### Running (7)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Record the decisions on eight old studies**<br>• Set status and outcome in eight open research reports | [`settle-eight-open-studies`](design-settle-eight-open-studies.md) | darn · docs | starting · Worktree-Create | neve |  | 1m<br>1m | docs |
 | T4 | **Name swappable parameters in the C# numerics lens and describe CA1502**<br>• A lens line on arguments that can change places, and a doc section on .NET's complexity rule | [`swappable-params-lens-ca1502`](design-swappable-params-lens-ca1502.md) | darn · light | landing · Finalize | neve | `A [1]` | 16m<br>15m | lenses, dotnet, docs |
 | T8 | **Check whether a list of changed symbols would have caught missed defects**<br>• Judge past reviews before anything is built into the review prompts | [`changed-symbols-review-check`](design-changed-symbols-review-check.md) | darn · research | starting · Worktree-Create | neve |  | 1m<br>1m | burler, quarry |
 | T9 | **State the threat model on one page**<br>• docs/security.md says what lym defends against, what it does not, and which risks are accepted | [`security-threat-model-page`](design-security-threat-model-page.md) | darn · light | Describe | neve | `A [1]` | 16m<br>16m | docs, pattern |
 | T13 | **Leave out darn prompt passages that cannot apply to the run**<br>• Render measurement, .NET and test rules only for a run they can apply to | [`darn-prompt-fitting-passages`](design-darn-prompt-fitting-passages.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 16m<br>16m | darn, stencil |
 | T14 | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md) | darn · light | Darn-Write | neve | `A [1]` | 15m<br>15m | testkit, gate |
 | T15 | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly-202612`](design-docs-check-monthly-202612.md) | darn · light | landing · Finalize | neve | `A [1]` | 15m<br>15m | docs |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Record the decisions on eight old studies**<br>• Set status and outcome in eight open research reports | [`settle-eight-open-studies`](design-settle-eight-open-studies.md) | darn · docs |  | 1 |  | 1m<br>1m | docs |
 
 ### Layer A (1)
 
