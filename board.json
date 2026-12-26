@@ -637,6 +637,27 @@
       "body": "Imported from [issue #564](https://github.com/Knatte18/loomyard/issues/564).\n\nA run was asked to report, for each gate call, the time spent sending and the number of packages sent.\nThe note says:\n\n\u003e They stand only in the gate's run records, which a run may not read, and no verb reports them, so the report lacks both.\n\nA run that measures the farm cannot get these figures through any permitted path.\n\nWhat to do: have a lym verb, or the gate's own output, report the send time and the packages sent of each gate call.\n\nProvenance: csharp-farm-trial/Darn-Write.md\n",
       "created": "2026-12-26T13:27:26Z",
       "revised": "2026-12-26T13:27:26Z"
+    },
+    {
+      "id": 3421,
+      "handle": "B8",
+      "slug": "vet-toolchain-crash-unseen",
+      "title": "A Go toolchain crash on a farm machine fails the gate call",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "farm"
+      ],
+      "issues": [
+        565
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A go vet crash in go/types on a farm machine failed the call; the toolchain-crash check matches only compiler, linker and assembler frames",
+      "body": "Imported from [issue #565](https://github.com/Knatte18/loomyard/issues/565).\n\nA gate call failed because `go vet` itself crashed on a farm machine while compiling `internal/ideengine`, a package the change under test did not touch.\nThe note quotes `fatal error: fault`, a SIGSEGV in `go/types.(*PkgName).Pkg`.\nThe same call passed on the next run.\n\nA toolchain or machine crash says nothing about the change, yet it failed the call, and the agent had to diagnose it and run the gate again.\n\nWhat to do: have the gate recognise a crash of the Go toolchain, re-run that step once, and report the crash with the machine's name,\nso that repeated crashes on one machine show up as a machine fault.\n\nProvenance: wake-notice-flood/burler-code-r1.md\n",
+      "created": "2026-12-26T13:27:31Z",
+      "revised": "2026-12-26T13:27:31Z"
     }
   ],
   "prime_owner": "neve",
