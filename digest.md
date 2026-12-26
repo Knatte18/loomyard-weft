@@ -3,15 +3,16 @@
 The important events of the 24 hours up to 2026-12-26T16:32:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## accepted-risks-on-page
+
+- 12-26 16:32 run-start by ly:DOBBY: started the run's first pass
+- 12-26 16:32 board-write by ly:orch: changed T4 accepted-risks-on-page: released, status draft → none, because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+- 12-26 16:31 board-write by ly:orch: created T4 accepted-risks-on-page (task), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
+
 ## U5 accept-open-security-risks
 
 - 12-26 16:32 board-write by ly:orch: changed U5 accept-open-security-risks: status none → done, because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8. Filed as accepted-risks-on-page and four risk notes.
 - 12-26 10:23 board-write by ly:triage: changed U5 accept-open-security-risks: triage_skip, because accept-open-security-risks: board entry-types makes a user note no task, and triage-rules skips a note that needs much operator input
-
-## T4 accepted-risks-on-page
-
-- 12-26 16:32 board-write by ly:orch: changed T4 accepted-risks-on-page: released, status draft → none, because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-- 12-26 16:31 board-write by ly:orch: created T4 accepted-risks-on-page (task), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## E8 risk-peer-key-files
 
