@@ -76,3 +76,7 @@ The measurement of disk against RAM is the entry `farm-disk-measure`.
 <!-- lym:ruling arbiter-r1-01ee2e -->
 - Ruled by arbiter on 2026-12-26, on finding F15, at round 1 at Code-Bouncer of run farm-disk-storage: No change to the setup scripts. The entry's "and the setup scripts with it" reaches what the disk root makes wrong or missing there, and that is nothing: the disk root lies below the install directory the Windows script already makes, the server makes the root itself, the RAM root keeps its size for a hub on \`ram\` and takes memory only for its files, and no comment in the script is made false. A comment-only edit would raise WindowsSetupRevision and have the operator run the script again on every WSL farm machine for no effect.
 <!-- /lym:ruling arbiter-r1-01ee2e -->
+
+<!-- lym:ruling arbiter-r2-c21914 -->
+- Ruled by arbiter on 2026-12-26, on finding F2, at round 2 at Code-Bouncer of run farm-disk-storage: No change to the setup scripts, as ruled on F15 of round 1: the disk root lies below the install directory the Windows script already makes, the server makes the root itself, and no statement in the script is made false, while a comment-only edit would raise WindowsSetupRevision and have the operator run the script again on every WSL farm machine for no effect.
+<!-- /lym:ruling arbiter-r2-c21914 -->
