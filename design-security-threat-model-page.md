@@ -1,6 +1,6 @@
 # State the threat model on one page
 
-`security-threat-model-page` · Task · enhancement, docs, pattern · running · Preflight
+`security-threat-model-page` · Task · enhancement, docs, pattern · running · Record-Write
 
 Grounds: `docs/research/cherny-workflow-study.md`, item 3. The operator left the choice to the orch on 2026-12-26.
 
