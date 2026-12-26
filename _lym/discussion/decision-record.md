@@ -59,6 +59,21 @@ Decided by the orch on 2026-12-26, on the operator's word to take the choice.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class design, severity BLOCKING, open in rounds 1)
+  - F9 (class decision, severity MEDIUM, open in rounds 1)
+  - evaluation-filed-while-parked-task-runs (class design, severity MEDIUM, open in rounds 1)
+  - evaluation-source-change-unguarded (class decision, severity MEDIUM, open in rounds 1)
+  - every-machine-files-evaluation (class scope, severity MEDIUM, open in rounds 1)
+  - no-final-report-prompt-at-limit (class design, severity MEDIUM, open in rounds 1)
+  - not-tried-check-stalls-project (class design, severity MEDIUM, open in rounds 1)
+  - run-between-filing-and-start-unevaluated (class design, severity MEDIUM, open in rounds 1)
+  - unmarked-evaluator-note-accepted (class design, severity MEDIUM, open in rounds 1)
+  - verify-skill-rule-misses-task-makers (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
