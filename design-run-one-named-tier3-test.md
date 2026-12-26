@@ -1,6 +1,6 @@
 # Gate refuses a run session's tier 3 call that names one test
 
-`run-one-named-tier3-test` · Task · enhancement, gate · running · Drift-Await
+`run-one-named-tier3-test` · Task · enhancement, gate · running · Drift-Expect
 
 Depends on: [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md)
 
