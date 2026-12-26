@@ -1,6 +1,6 @@
 # Check the docs against the code
 
-`docs-check-monthly-202612` · Task · enhancement, docs · running · Darn-Write
+`docs-check-monthly-202612` · Task · enhancement, docs · running · Drift-Verify
 
 Correct what the docs say wrongly about the code.
 
