@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "caa2c3168f5b9cfec58721965a3d5f7335cab3ba",
+  "added_decisions": [
+    {
+      "title": "No restore measurement in this run",
+      "digest": "0532a4c497bfe424b8cdc02c3ff13827c47083c1a6db3e5e49df6b7c3b77f36c"
+    }
+  ]
+}
