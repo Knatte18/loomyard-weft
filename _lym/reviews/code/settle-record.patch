@@ -1,0 +1,2093 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index aa31abf3f..24f009b41 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -12,6 +12,7 @@ package main
+ import (
+ 	"io"
+ 	"os"
++	"path/filepath"
+ 	"runtime/debug"
+ 	"sync"
+ 	"testing"
+@@ -64,6 +65,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reviewcli"
+ 	"github.com/Knatte18/loomyard/internal/rewritecli"
+ 	"github.com/Knatte18/loomyard/internal/sandboxcli"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/selfreportcli"
+ 	"github.com/Knatte18/loomyard/internal/shedcli"
+ 	"github.com/Knatte18/loomyard/internal/shortcutcli"
+@@ -275,7 +277,10 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 				heddleengine.InstallOrchRoleReader(orchRoleReader)
+ 				// A records replay merges heddle.json by entry through heddle's Bolt replayer.
+ 				// That replayer also claims HEDDLE.md and the files it indexes and renders them afresh after each replay.
+-				fabricengine.RegisterBoltReplayer(heddleengine.Replayer{})
++				// A dev build renders them only in its sandboxes.
++				fabricengine.RegisterBoltReplayer(heddleengine.Replayer{KeepsPages: func(boltDir string) bool {
++					return sandboxhub.DevBuildLeaves(filepath.Dir(boltDir))
++				}})
+ 				// Every Claude session launched in a hub appends the passages heddle stores for its engine and role, an orch session's orch-prompt ones included.
+ 				shuttleengine.InstallPassageReader(heddlePassageReader(heddleRenderer))
+ 			}
+diff --git a/cmd/lym/stencilseed.go b/cmd/lym/stencilseed.go
+index f797114bb..ecde9e3a6 100644
+--- a/cmd/lym/stencilseed.go
++++ b/cmd/lym/stencilseed.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/preflight"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/stencilsource"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
+ )
+@@ -110,7 +111,12 @@ func stencilSeedTarget(ctx context.Context) (hub, worktree string, ok bool) {
+ // After a write that committed, it calls startBoardPusher with the Bolt checkout,
+ // so that the seed commits reach origin without waiting for a later board write.
+ // The pass is best-effort: a skipped pull or a failure is only logged.
++// A dev build in a hub that is not its sandbox seeds nothing.
+ func seedStencilsAt(hub, worktree string, mode stencilstore.Mode, running buildvcs.Identity, startBoardPusher func(boltDir string) error) {
++	if sandboxhub.DevBuildLeaves(hub) {
++		return
++	}
++
+ 	sourceDir := filepath.Join(worktree, "contracts", "stencils")
+ 	if _, err := os.Stat(sourceDir); err != nil {
+ 		// The empty string means "no source tree here",
+diff --git a/cmd/lym/stencilseed_integration_test.go b/cmd/lym/stencilseed_integration_test.go
+index df7857649..5df46e7f2 100644
+--- a/cmd/lym/stencilseed_integration_test.go
++++ b/cmd/lym/stencilseed_integration_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -379,7 +380,8 @@ func TestStencilSeeding_HubScenario(t *testing.T) {
+ // TestSeedStencils_NoOpAndEnvelopeUnderRoot requires that seeding stays a no-op under testing.Testing(),
+ // or every untagged cmd/lym test driving a Runnable command would spawn git.
+ // A pre-run seed must also never widen a command's envelope with a "mutations" or "partial" key.
+-// It chdirs, which is process-global state, so it does not run in parallel.
++// A dev build's seed pass is a no-op too in a hub that is not its sandbox, and warns of it once.
++// It chdirs and stamps the build channel, which are process-global state, so it does not run in parallel.
+ func TestSeedStencils_NoOpAndEnvelopeUnderRoot(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	hub := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+@@ -409,4 +411,27 @@ func TestSeedStencils_NoOpAndEnvelopeUnderRoot(t *testing.T) {
+ 			t.Errorf("board list envelope carries a %q key; want none -- a pre-run seed must never widen a command's envelope", key)
+ 		}
+ 	}
++
++	channel := buildinfo.Channel
++	t.Cleanup(func() { buildinfo.Channel = channel })
++	buildinfo.Channel = buildinfo.ChannelDev
++	tip := gitkit.RevParse(t, hub.BoardDir(), "HEAD")
++	logs := logcapture.Capture(t)
++	for range 2 {
++		seedStencilsAt(hub.Path, hub.PrimeWorktree(), stencilstore.ModeDev, buildvcs.Identity{}, func(boltDir string) error {
++			t.Errorf("a dev build started the board pusher of %s; want none", boltDir)
++			return nil
++		})
++	}
++	for _, dir := range []string{stencilsDir, fabriclayout.SpecsDir(hub.Path)} {
++		if _, err := os.Stat(dir); !os.IsNotExist(err) {
++			t.Errorf("stat %s after a dev build's seed pass = %v; want it still absent", dir, err)
++		}
++	}
++	if got := gitkit.RevParse(t, hub.BoardDir(), "HEAD"); got != tip {
++		t.Errorf("board head after a dev build's seed pass = %s; want %s", got, tip)
++	}
++	if got := strings.Count(logs.String(), "nothing was reconciled"); got != 1 {
++		t.Errorf("a dev build warned %d times that nothing was reconciled; want 1:\n%s", got, logs.String())
++	}
+ }
+diff --git a/docs/getting-started.md b/docs/getting-started.md
+index e3f547a0f..3eac0dd4f 100644
+--- a/docs/getting-started.md
++++ b/docs/getting-started.md
+@@ -53,6 +53,8 @@ On another machine, a plain `lym fabric clone <project-url>` joins such a hub.
+ `update-plugins.sh` is the route to production.
+ It refuses a dirty tree, and a `HEAD` that is not on `origin/main`.
+ `./deploy-dev` builds the working tree into `.dev-bin` instead, to try a change without touching production.
++Try it in a hub that `creel.sandbox_hubs` of this hub lists:
++in any other hub, this one included, a dev build starts no beam and leaves the config, stencils and specs as they stand.
+ `lym fabric clone --help` describes `--shortname`, `--subpath` for a monorepo, `--reset` and `--single-repo`.
+ 
+ ### Hazards of one repository
+diff --git a/docs/overview.md b/docs/overview.md
+index dc07a05c3..916527099 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -421,7 +421,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token and the Claude accounts, each with its fix
+ ├── internal/sleepjournal/        the machine's suspends and hibernates read from systemd-sleep's journal entries, spawning no process, a stdlib-only leaf
+ ├── internal/lymdirs/             the two directory-name tokens (`_lym` durable, `.lym` ephemeral), a leaf that imports only the network module's names
+-├── internal/buildinfo/           the ldflags-stamped build channel, a zero-import leaf
++├── internal/buildinfo/           the ldflags-stamped build channel and the worktree a dev build was made in, a zero-import leaf
+ ├── internal/buildvcs/            the running binary's VCS identity, a stdlib-only leaf
+ ├── internal/standalonestate/     target-path-to-hash8-and-state-directory derivation, also resolving the per-user config directory, a stdlib-only leaf
+ ├── internal/segmentcolor/        the loom segments, lym's color palette and its tmux colors, a stdlib-only leaf
+@@ -452,7 +452,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/viewcli/             the `lym view` CLI command (`open`, `serve`) and the hubs it hands the hub view
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+-├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks and set a task's profile on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, the deferral also admitted to the owning hub's orch, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row and its config write rules, the host runner of a row's lym child and the in-process reader of a sandbox task's records
++├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks and set a task's profile on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, the deferral also admitted to the owning hub's orch, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; which hubs a dev build may bring up and write the hub-wide files of; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row and its config write rules, the host runner of a row's lym child and the in-process reader of a sandbox task's records
+ ├── internal/sandboxcli/          the `lym sandbox` command, which reads its command line into a request of `internal/sandboxhub`'s table and runs the admitted row
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, and the shortnames of the hubs of the machine this hub owns as sandboxes
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, the Go client with its reply probe, and the peer service's machine mail over the hubs' daemons
+@@ -1548,7 +1548,8 @@ User-facing modules each get one `lym <module>` namespace:
+   followed by the shortname when another live hub has the same name.
+   The verb also keeps one launcher per Claude account the machine-wide registry holds,
+   adding a missing one and removing an unregistered one.
+-  A dev build leaves every launcher as it stands.
++  A dev build leaves every launcher as it stands,
++  and refuses before the first hub when one it would start is not its sandbox.
+   `lym machine setup [--language <row>]...` reports what this machine lacks for lym and its live hubs,
+   one line per item with the hubs that need it and its fix,
+   shows the commands that install what has a route,
+@@ -1591,6 +1592,11 @@ User-facing modules each get one `lym <module>` namespace:
+   each hub of the machine its `creel.sandbox_hubs` lists,
+   as `internal/sandboxhub` decides, while every other hub refuses them those writes.
+   The listed hub still refuses them a write of its `creel` config, whose hub lists would let them reach their own hub.
++  The same list names the sandboxes of a dev build made in the hub, beside its worktree's own harden sandboxes.
++  In any other hub, the one it was made in included, a dev build refuses `lym beam start`, `lym beam start-goal`,
++  `lym machine start` and `lym adopt`,
++  as well as `lym stencil sync`, `lym config preset` and an applied `lym config reconcile`,
++  and every other verb leaves the hub's config, stencils and specs as they stand and warns of it once.
+   A run drives such a hub with `lym sandbox <shortname> <verb path>`, through one row of a closed verb table.
+   Every Claude session shuttle launches gets, through one `append-system-prompt.txt` file,
+   the sentence that tells it to follow `[creel]` mail and how to reply;
+@@ -1887,7 +1893,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `diff` shows upstream changes not yet taken or, with `--all` or `--exit-code`, board edits not yet ported back.
+   `changed <slug>` lists the stencils whose board copies changed since that task's run started,
+   and tells a copy lym rewrote, as after an update, from one changed by hand.
+-  `sync` force-refreshes every stencil against the shipped registry, even from a `-dev` or unstamped build.
++  `sync` force-refreshes every stencil against the shipped registry, even from an unstamped build,
++  and from a `-dev` build in its sandbox hubs alone.
+   It commits under its own `lym: sync <subtree> (...)` subject.
+   `promote` copies a board-copy edit back into the worktree's `contracts/stencils/` source tree.
+   The port-back drift warning classifies a differing board copy as hand-edited, source-ahead, both, neither or behind.
+@@ -1901,7 +1908,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The root pre-run seeds both subtrees only when a write is due.
+   A board copy moves forward only, by the build ancestry or commit time recorded in its banner (the writer keys).
+   It moves only from a clean, stamped production binary;
+-  an unstamped or dev build seeds an absent file and warns instead of refreshing.
++  an unstamped build, or a dev build in its sandbox, seeds an absent file and warns instead of refreshing.
+   A due write pulls Bolt first and writes nothing when Bolt cannot be brought up to date.
+   Each seed commit is labelled `lym: seed <subtree> (<revision> <channel> <executable>)`.
+   A seed commit that conflicts at push is dropped and regenerated.
+diff --git a/internal/adoptcli/beamhub_integration_test.go b/internal/adoptcli/beamhub_integration_test.go
+index 0bbafd6d7..5200817b9 100644
+--- a/internal/adoptcli/beamhub_integration_test.go
++++ b/internal/adoptcli/beamhub_integration_test.go
+@@ -13,9 +13,11 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+@@ -27,8 +29,8 @@ import (
+ )
+ 
+ func TestBeamHubFlow(t *testing.T) {
++	// Not parallel: the first step stamps the process's build channel.
+ 	tiergate.Require(t, 1)
+-	t.Parallel()
+ 	boardkit.InstallReplay(t)
+ 
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+@@ -43,6 +45,28 @@ func TestBeamHubFlow(t *testing.T) {
+ 	// each builds on the board entries, owners and holds the steps before it left,
+ 	// so a failed step ends the flow.
+ 	if !t.Run("AnAdoptFromABeamRefusesASlugOffTheBoardAndOneFromATaskPairNamesThePrime", func(t *testing.T) {
++		// A dev build refuses a hub that is not its sandbox before any of the verb's own refusals, and writes nothing.
++		channel := buildinfo.Channel
++		t.Cleanup(func() { buildinfo.Channel = channel })
++		buildinfo.Channel = buildinfo.ChannelDev
++		state := func() string {
++			return gitkit.RevParse(t, h.BoardDir(), "HEAD") + gitkit.GitStatusPorcelain(t, h.BoardDir())
++		}
++		before := state()
++
++		for _, args := range [][]string{{"root"}, {"--here"}, {"check", "root"}} {
++			var out bytes.Buffer
++			clihelp.ExecuteIn(Command(), h.PrimeWorktree(), &out, args)
++
++			for _, want := range []string{"this lym is a dev build", "run the installed lym", "creel.sandbox_hubs"} {
++				envelope.RequireErr(t, out.String(), want)
++			}
++		}
++		if after := state(); after != before {
++			t.Errorf("board head and changes after a dev build's adopt = %q; want %q", after, before)
++		}
++		buildinfo.Channel = channel
++
+ 		primeName, err := fabricengine.PrimeName(h.Location)
+ 		if err != nil {
+ 			t.Fatalf("prime name: %v", err)
+diff --git a/internal/adoptcli/check.go b/internal/adoptcli/check.go
+index f86b3dbb7..cb28eb3ac 100644
+--- a/internal/adoptcli/check.go
++++ b/internal/adoptcli/check.go
+@@ -34,6 +34,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+@@ -513,6 +514,10 @@ func checkCmd() *cobra.Command {
+ 				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+ 				return nil
+ 			}
++			if err := sandboxhub.RefuseDevBuild(prime.HubPath); err != nil {
++				clihelp.SetExit(ctx, output.Err(out, fmt.Sprintf("lym adopt check: %v", err)))
++				return nil
++			}
+ 			deps, err := hubHoldCheckDeps(prime, nil, false)
+ 			if err != nil {
+ 				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+diff --git a/internal/adoptcli/cli.go b/internal/adoptcli/cli.go
+index 6276522b7..d539c40b5 100644
+--- a/internal/adoptcli/cli.go
++++ b/internal/adoptcli/cli.go
+@@ -4,11 +4,13 @@ package adoptcli
+ 
+ import (
+ 	"context"
++	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -28,7 +30,7 @@ moves with its pair and the runs whose parent is its worktree; a nested beam kee
+ is never named: it moves with its beam or with root. --all names root and every open
+ self-driven beam. It runs from the prime and from any beam.
+ 
+-It runs every step in this process and prints each as it ends: one pushed Bolt commit writes
++It prints each step as it ends: one pushed Bolt commit writes
+ the hold, the owners and this machine's registry entry; each beam's pair is added from origin and
+ each run another machine left is taken over from origin with a pushed takeover entry; the catch-up
+ over the hub, the deploy when root is a subject and the workspace follow; the hub's adopt gate then
+@@ -38,6 +40,7 @@ each orch down; an orch session passes it by default. The envelope then names
+ one files a fix task and keeps the hold, with its try counts, under it, and the call exits
+ non-zero. A re-run goes on from the tracked state. While another machine holds the hub, a plain
+ adopt refuses, naming it and its time. --take-hold moves that hold here and is the operator's alone.
++A dev build refuses outside its sandbox hubs.
+ 
+ --here adopts the subject of the worktree it runs in, root in the prime and the beam in a
+ beam: it pulls Bolt and ends owned_here when no other machine owns the subject; in any other
+@@ -73,6 +76,10 @@ Example:
+ 				clihelp.SetExit(ctx, runArchives(deps, req, flags, out))
+ 				return nil
+ 			}
++			if err := sandboxhub.RefuseDevBuild(prime.HubPath); err != nil {
++				clihelp.SetExit(ctx, output.Err(out, fmt.Sprintf("lym adopt: %v", err)))
++				return nil
++			}
+ 			deps, err := hubCallerDeps(prime)
+ 			if err != nil {
+ 				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+diff --git a/internal/adoptcli/doc.go b/internal/adoptcli/doc.go
+index 24f27265b..a930b8ccf 100644
+--- a/internal/adoptcli/doc.go
++++ b/internal/adoptcli/doc.go
+@@ -15,6 +15,7 @@
+ // `lym adopt root` also moves the tasks of the grouping projects below root, and never a beam's members.
+ // A refusal names the verb that does the job instead.
+ // An anchor change standing under the subjects, or under the runs this machine holds, is refused before any write.
++// A dev build in a hub that is not its sandbox refuses every form but `--archives`, the hidden check included.
+ //
+ // The steps run in this order: hold, pairs, takeover, catchup, deploy, workspace, check, beam.
+ // A failing catch-up or deploy ends the adopt with the hold standing.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index d7eaccc1b..c81d59f6a 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/specverb"
+ 	"github.com/spf13/cobra"
+ )
+@@ -389,6 +390,7 @@ orch back and its dobby stays down, so the operator can follow a halted Finalize
+ the orch.
+ 
+ It refuses a task pair, naming the beam it belongs to, and a slug with no pair here.
++A dev build refuses every hub that is not its sandbox, before it writes anything.
+ It prints the outcome per beam and exits non-zero when any beam failed to come up.
+ 
+ Example:
+@@ -426,6 +428,9 @@ func start(cmd *cobra.Command, slug string, all, noPrimeClaim bool) (*startResul
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if err := sandboxhub.RefuseDevBuild(location.HubPath); err != nil {
++		return nil, fmt.Errorf("lym beam start: %w", err)
++	}
+ 	targets, err := startTargets(location, slug, all)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/internal/beamcli/cli_integration_test.go b/internal/beamcli/cli_integration_test.go
+index 66c23d804..f47c11778 100644
+--- a/internal/beamcli/cli_integration_test.go
++++ b/internal/beamcli/cli_integration_test.go
+@@ -12,6 +12,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamcli"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+@@ -28,8 +29,8 @@ import (
+ )
+ 
+ func TestCLI_EachVerbReachesItsOwnRefusal(t *testing.T) {
++	// Not parallel: the dev build rows stamp the process's build channel.
+ 	tiergate.Require(t, 1)
+-	t.Parallel()
+ 
+ 	h := hubforge.CopyRegistered(t, beamcli.BeamHub)
+ 	boardkit.InstallReplay(t)
+@@ -102,12 +103,30 @@ func TestCLI_EachVerbReachesItsOwnRefusal(t *testing.T) {
+ 
+ 	// The start and stop rows come first: they assert a hub no verb has reconciled.
+ 	tests := []struct {
+-		name  string
+-		cwd   string
+-		args  []string
+-		want  []string
+-		check func(t *testing.T, out string)
++		name string
++		// channel is the build channel the verb runs under; empty is the test binary's own.
++		channel string
++		cwd     string
++		args    []string
++		want    []string
++		check   func(t *testing.T, out string)
+ 	}{
++		{
++			name:    "StartFromADevBuildInAHubThatIsNotItsSandbox",
++			channel: buildinfo.ChannelDev,
++			cwd:     h.PrimeWorktree(),
++			args:    []string{"start", "--all"},
++			want:    []string{"lym beam start: this lym is a dev build", "run the installed lym", "creel.sandbox_hubs"},
++			check:   startWroteNothing,
++		},
++		{
++			name:    "StartGoalFromADevBuildInAHubThatIsNotItsSandbox",
++			channel: buildinfo.ChannelDev,
++			cwd:     h.PrimeWorktree(),
++			args:    []string{"start-goal", "b"},
++			want:    []string{"lym beam start-goal: this lym is a dev build", "run the installed lym", "creel.sandbox_hubs"},
++			check:   startWroteNothing,
++		},
+ 		{
+ 			name:  "StartInATaskPairOfABeamNamesTheBeamAndItsPath",
+ 			cwd:   h.PairCodeWorktree("task-in-b"),
+@@ -207,6 +226,11 @@ func TestCLI_EachVerbReachesItsOwnRefusal(t *testing.T) {
+ 	for _, tt := range tests {
+ 		// The rows share their hubs, so they run in sequence.
+ 		t.Run(tt.name, func(t *testing.T) {
++			if tt.channel != "" {
++				channel := buildinfo.Channel
++				t.Cleanup(func() { buildinfo.Channel = channel })
++				buildinfo.Channel = tt.channel
++			}
+ 			var out bytes.Buffer
+ 			exit := clihelp.ExecuteIn(beamcli.Command(), tt.cwd, &out, tt.args)
+ 
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 40ee4df6c..1e897974b 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -74,6 +74,7 @@
+ //
+ // `start-goal <slug>` takes the steps of `create` for a project whose goal the operator has approved.
+ // It refuses a project with no approval, with a reached goal, or with a budget that has reached a limit.
++// A dev build refuses it in a hub that is not its sandbox.
+ // The beam is self-driven and owned by this machine, and a root-driven beam becomes so.
+ // The beam's run turns auto on for that beam alone and starts its dobby and orch when it brings the beam up.
+ // For a beam that is up already, the verb turns auto on and brings the two up itself.
+@@ -182,6 +183,7 @@
+ // A beam that fails to come up records its error on its entry, the others still start, and the verb exits non-zero.
+ // A beam held by its own pawl run's landing gets its orch back, and its dobby stays down.
+ // The verb is idempotent.
++// A dev build refuses it in a hub that is not its sandbox.
+ //
+ // # stop
+ //
+diff --git a/internal/beamcli/startgoal.go b/internal/beamcli/startgoal.go
+index 872f8602e..e1a3f0765 100644
+--- a/internal/beamcli/startgoal.go
++++ b/internal/beamcli/startgoal.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+@@ -285,6 +286,7 @@ at its Beam-Up row. For a beam already brought up, the verb does both itself. A
+ step whose result stands is skipped, so run it again after a stop halfway.
+ 
+ It refuses, each naming its way forward, what "lym beam create" refuses, and:
++  - a dev build in a hub that is not its sandbox
+   - a project whose goal the operator has not approved with "lym board approve-goal"
+   - a project whose goal is reached
+   - a project whose budget has reached a limit
+@@ -305,6 +307,9 @@ Example:
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			return runVerb(cmd, func(_ context.Context, acting string, prime *lymcwd.Location) (any, error) {
++				if err := sandboxhub.RefuseDevBuild(prime.HubPath); err != nil {
++					return nil, fmt.Errorf("%s: %w", startGoalVerb, err)
++				}
+ 				deps, err := hubStartGoalDeps(prime, acting)
+ 				if err != nil {
+ 					return nil, err
+diff --git a/internal/buildinfo/buildinfo.go b/internal/buildinfo/buildinfo.go
+index a3dde927b..62e000ad1 100644
+--- a/internal/buildinfo/buildinfo.go
++++ b/internal/buildinfo/buildinfo.go
+@@ -1,4 +1,4 @@
+-// buildinfo.go declares the ldflags-stamped build-channel variable and the exact-match accessors that read it.
++// buildinfo.go declares the ldflags-stamped build variables and the exact-match accessors that read the channel.
+ 
+ package buildinfo
+ 
+@@ -15,6 +15,10 @@ const (
+ // Empty is neither dev nor production.
+ var Channel string
+ 
++// Checkout is the absolute root of the worktree a dev build was made in, stamped as Channel is.
++// It is empty in every other binary.
++var Checkout string
++
+ // IsDev reports whether Channel is exactly ChannelDev.
+ func IsDev() bool {
+ 	return Channel == ChannelDev
+diff --git a/internal/buildinfo/doc.go b/internal/buildinfo/doc.go
+index d008dc6e9..5122dd765 100644
+--- a/internal/buildinfo/doc.go
++++ b/internal/buildinfo/doc.go
+@@ -2,6 +2,7 @@
+ 
+ // Package buildinfo reports the build channel of a binary, through IsDev() and IsProduction().
+ // An unstamped binary is neither dev nor production.
++// Checkout names the worktree a dev build was made in.
+ //
+ // It is an import-free leaf, so that reading the build channel carries no cycle risk.
+ // Its accessors return plain booleans, and must not return a stencil mode:
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 2d3d9ae0e..19b513808 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -767,6 +767,8 @@ an absent one from the prime. Keys the template lacks are removed.
+ --apply with it runs only from the hub's prime worktree,
+ outside a task session, and commits the files in ` + fabriclayout.BoltDirName + `;
+ the board's background pusher pushes the commit.
++A dev build applies a reconcile, with or without --layer, only in a hub that is
++its sandbox.
+ Reconcile is refused in the board dir itself.
+ 
+ Beside "lym config <module> --unset <key>", this verb is the one way to remove
+diff --git a/internal/configcli/configcli_integration_test.go b/internal/configcli/configcli_integration_test.go
+index 421989de9..f67f6bf40 100644
+--- a/internal/configcli/configcli_integration_test.go
++++ b/internal/configcli/configcli_integration_test.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+@@ -549,23 +550,36 @@ func TestConfigOverRealHub(t *testing.T) {
+ 		}
+ 
+ 		refusals := []struct {
+-			name    string
++			name string
++			// channel is the build channel the verb runs under; empty is the test binary's own.
++			channel string
+ 			cwd     string
+ 			args    []string
+ 			wantErr string
+ 		}{
+-			{name: "apply from a task pair", cwd: codeWorktreePath, args: []string{"--layer", "default", "--apply"}, wantErr: "prime worktree"},
+-			{name: "the board dir", cwd: boardDir, args: []string{"--apply"}, wantErr: "lym config reconcile --layer default"},
+-			{name: "a layer other than default", cwd: primeWorktreePath, args: []string{"--layer", "local", "--apply"}, wantErr: "--layer default alone"},
+-			{name: "the board dir with a layer other than default", cwd: boardDir, args: []string{"--layer", "local"}, wantErr: "prime worktree"},
+-		}
++			{name: "a dev build's default layer in a hub that is not its sandbox", channel: buildinfo.ChannelDev, cwd: primeWorktreePath, args: []string{"reconcile", "--layer", "default", "--apply"}, wantErr: "run the installed lym"},
++			{name: "a dev build's own files in a hub that is not its sandbox", channel: buildinfo.ChannelDev, cwd: codeWorktreePath, args: []string{"reconcile", "--apply"}, wantErr: "run the installed lym"},
++			{name: "a dev build's preset in a hub that is not its sandbox", channel: buildinfo.ChannelDev, cwd: primeWorktreePath, args: []string{"preset", "python"}, wantErr: "run the installed lym"},
++			{name: "apply from a task pair", cwd: codeWorktreePath, args: []string{"reconcile", "--layer", "default", "--apply"}, wantErr: "prime worktree"},
++			{name: "the board dir", cwd: boardDir, args: []string{"reconcile", "--apply"}, wantErr: "lym config reconcile --layer default"},
++			{name: "a layer other than default", cwd: primeWorktreePath, args: []string{"reconcile", "--layer", "local", "--apply"}, wantErr: "--layer default alone"},
++			{name: "the board dir with a layer other than default", cwd: boardDir, args: []string{"reconcile", "--layer", "local"}, wantErr: "prime worktree"},
++		}
++		channel := buildinfo.Channel
++		t.Cleanup(func() { buildinfo.Channel = channel })
++		headBeforeRefusals := boardHead(t, boardDir)
+ 		for _, refusal := range refusals {
++			buildinfo.Channel = refusal.channel
+ 			var out bytes.Buffer
+-			if code := clihelp.ExecuteIn(Command(), refusal.cwd, &out, append([]string{"reconcile"}, refusal.args...)); code != 1 {
+-				t.Errorf("reconcile from %s = %d; want 1; output: %s", refusal.name, code, out.String())
++			if code := clihelp.ExecuteIn(Command(), refusal.cwd, &out, refusal.args); code != 1 {
++				t.Errorf("lym config, %s = %d; want 1; output: %s", refusal.name, code, out.String())
+ 			}
+ 			assertJSONErrContains(t, out.String(), refusal.wantErr)
+ 		}
++		buildinfo.Channel = channel
++		if head := boardHead(t, boardDir); head != headBeforeRefusals {
++			t.Errorf("Bolt checkout HEAD = %s after refused writes; want %s", head, headBeforeRefusals)
++		}
+ 		if code, _ := runReconcileCLI(t, codeWorktreePath, "--layer", "default"); code != 0 {
+ 			t.Errorf("dry-run reconcile --layer default from a task pair = %d; want 0", code)
+ 		}
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index c1ad4d7c3..60cb28de2 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -107,6 +107,7 @@
+ // `--apply` with `--layer default` passes the default-layer write guard, commits and pushes in the background.
+ // It also removes a retired module's hub file that holds no key.
+ // A reconcile never reads or writes a machine file.
++// A dev build applies a reconcile, with or without `--layer default`, only in a hub that is its sandbox.
+ //
+ // # Presets
+ //
+@@ -117,4 +118,5 @@
+ // A key's value replaces the one the hub file held, and a module the preset does not name is left as it was.
+ // It takes the default-layer write guard.
+ // Running it again writes every key anew.
++// A dev build writes it only in a hub that is its sandbox.
+ package configcli
+diff --git a/internal/configcli/preset.go b/internal/configcli/preset.go
+index 4cfc0fc94..e79cf050a 100644
+--- a/internal/configcli/preset.go
++++ b/internal/configcli/preset.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+@@ -34,6 +35,7 @@ func presetCommand() *cobra.Command {
+ 			"layer as `lym config <module> --layer default --set` writes them, replacing\n" +
+ 			"the value a key held, and committed in " + fabriclayout.BoltDirName + ".\n" +
+ 			"It runs from the hub's prime worktree, outside a task session.\n" +
++			"A dev build writes it only in a hub that is its sandbox.\n" +
+ 			"Afterwards set what the preset cannot know, such as the directories a tier's\n" +
+ 			"whole run tests.\n\n" +
+ 			"Languages with a preset: " + strings.Join(languages, ", ") + ".",
+@@ -54,6 +56,12 @@ func runPreset(ctx context.Context, out io.Writer, language, why string) int {
+ 		return output.Err(out, err.Error())
+ 	}
+ 	dirs := dirsOf(l)
++	// A preset's values are the binary's own, and a worktree of no hub meets the preset's own refusal.
++	if dirs.board != "" {
++		if refusal := sandboxhub.RefuseDevBuild(l.HubPath); refusal != nil {
++			return output.Err(out, refusal.Error())
++		}
++	}
+ 	dirs.hubWriteGuard = realHubWriteGuard(l)
+ 	dirs.why = why
+ 	code, written := applyPreset(dirs, out, langtable.Shipped(), language, commit)
+diff --git a/internal/configcli/reconcile.go b/internal/configcli/reconcile.go
+index 22a6508fb..c1a06358c 100644
+--- a/internal/configcli/reconcile.go
++++ b/internal/configcli/reconcile.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ )
+ 
+ // runReconcile runs lym config reconcile and returns the exit code: 0 on success, 1 on any error.
+@@ -46,11 +47,23 @@ func runReconcile(ctx context.Context, out io.Writer, apply bool, layer string)
+ 	}
+ 	if layer != "" {
+ 		guard := realHubWriteGuard(l)
+-		return reconcileDefaultLayer(l, out, apply, func() (string, error) { return guard("") })
++		return reconcileDefaultLayer(l, out, apply, func() (string, error) {
++			if refusal := sandboxhub.RefuseDevBuild(l.HubPath); refusal != nil {
++				return refusal.Error(), nil
++			}
++			return guard("")
++		})
+ 	}
+ 
+ 	baseDir := baseDirOf(l)
+ 
++	// An apply rewrites tracked files by the binary's own templates.
++	if apply && dirsOf(l).board != "" {
++		if refusal := sandboxhub.RefuseDevBuild(l.HubPath); refusal != nil {
++			return output.Err(out, refusal.Error())
++		}
++	}
++
+ 	results, err := configsync.ReconcileAll(baseDir, boltDir, configsync.Options{Apply: apply, PruneUnknown: true})
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("reconcile: %v", err))
+diff --git a/internal/creelconfig/config.go b/internal/creelconfig/config.go
+index a10765f69..5eb484404 100644
+--- a/internal/creelconfig/config.go
++++ b/internal/creelconfig/config.go
+@@ -39,6 +39,7 @@ type Config struct {
+ 	TrustedHubs []string `yaml:"trusted_hubs"`
+ 	// SandboxHubs lists the shortnames of the hubs of the machine this hub owns as sandboxes.
+ 	// This hub's run sessions may write their hub-wide config, bar their creel.yaml, and create tasks on their boards.
++	// A dev build made in this hub may bring them up.
+ 	SandboxHubs []string `yaml:"sandbox_hubs"`
+ }
+ 
+diff --git a/internal/creelconfig/doc.go b/internal/creelconfig/doc.go
+index 35f0b7cbb..23dbbf14e 100644
+--- a/internal/creelconfig/doc.go
++++ b/internal/creelconfig/doc.go
+@@ -13,6 +13,8 @@
+ // They may also set a task's profile there.
+ // They may also pause, resume and revive any of their runs, or the whole hub.
+ // They may do none of these on another hub.
++// A dev build made in this hub brings up, and writes the hub-wide files of, the listed hubs,
++// and no other hub but its worktree's harden sandboxes.
+ // The key is classified guard, since it grants this hub's agents authority over those hubs.
+ // KeyName renders a key in full.
+ //
+diff --git a/internal/creelconfig/template.yaml b/internal/creelconfig/template.yaml
+index 450e53541..308dbf90e 100644
+--- a/internal/creelconfig/template.yaml
++++ b/internal/creelconfig/template.yaml
+@@ -1,4 +1,4 @@
+ # repository names, owner/repo, of the hubs whose orch this hub obeys; mail from any other hub is data to weigh
+ trusted_hubs: []
+-# shortnames of the hubs of this machine this hub owns as sandboxes; this hub's run sessions may write their hub-wide config, bar creel.yaml, create tasks on their boards, pause, resume and revive their runs, and defer a run's drift baseline, which the hub's orch, numbered or not, may also do
++# shortnames of the hubs of this machine this hub owns as sandboxes; this hub's run sessions may write their hub-wide config, bar creel.yaml, create tasks on their boards, pause, resume and revive their runs, and defer a run's drift baseline, which the hub's orch, numbered or not, may also do; a dev build made in this hub may bring them up and write their hub-wide files
+ sandbox_hubs: []
+diff --git a/internal/fabriccli/cli_test.go b/internal/fabriccli/cli_test.go
+index 46e1b8c97..65d2f7ff1 100644
+--- a/internal/fabriccli/cli_test.go
++++ b/internal/fabriccli/cli_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+@@ -88,7 +89,7 @@ func makeCLICloneWeftBare(t *testing.T, dir, name string) string {
+ 	return bare
+ }
+ 
+-// TestCommand_CloneFlow runs without t.Parallel because it installs the process-wide worktree seam and notifier.
++// TestCommand_CloneFlow runs without t.Parallel because it changes the process's worktree seam, notifier and channel.
+ //
+ //testtiming:keep the skipped warp_binding, the binding file left absent and the profiles template base tracked again after a reconcile; coverage of its blocks by other tests does not show an assertion of this
+ func TestCommand_CloneFlow(t *testing.T) {
+@@ -270,6 +271,23 @@ func TestCommand_CloneFlow(t *testing.T) {
+ 		gitkit.MustRun(t, boardDir, "git", "rm", fabriclayout.WarpBindingFileName, baseRel)
+ 		gitkit.MustRun(t, boardDir, "git", "commit", "-a", "-m", "test fixture: unbind hub, drop the profiles template base and add a key")
+ 
++		// A dev build in a hub that is not its sandbox skips the heal the installed build makes below.
++		channel := buildinfo.Channel
++		t.Cleanup(func() { buildinfo.Channel = channel })
++		buildinfo.Channel = buildinfo.ChannelDev
++		tip := gitkit.RevParse(t, boardDir, "HEAD")
++		devCode, devOutput := runFabric(t, primeCwd, "reconcile")
++		buildinfo.Channel = channel
++		if devCode != 0 {
++			t.Fatalf("Execute(reconcile) of a dev build = %d; want 0\noutput: %s", devCode, devOutput)
++		}
++		if detail, _ := envelope.RequireOK(t, devOutput).Raw["hub_config_detail"].(string); !strings.Contains(detail, "run the installed lym") {
++			t.Errorf("Execute(reconcile) of a dev build hub_config_detail = %q; want it to name the installed lym", detail)
++		}
++		if got, status := gitkit.RevParse(t, boardDir, "HEAD"), gitkit.GitStatusPorcelain(t, boardDir); got != tip || status != "" {
++			t.Errorf("board after a dev build's reconcile: head %s, changes %q; want head %s and none", got, status, tip)
++		}
++
+ 		code, output := runFabric(t, primeCwd, "reconcile")
+ 		if code != 0 {
+ 			t.Fatalf("Execute(reconcile) = %d; want 0\noutput: %s", code, output)
+@@ -296,6 +314,45 @@ func TestCommand_CloneFlow(t *testing.T) {
+ 		if kept, err := os.ReadFile(boardPath); err != nil || !strings.Contains(string(kept), newerKey) {
+ 			t.Errorf("board.yaml = %q, %v after reconcile; want the key the template lacks kept", kept, err)
+ 		}
++
++		// A dev build that joins the hub leaves its config as origin holds it.
++		gitkit.MustRun(t, boardDir, "git", "rm", baseRel)
++		gitkit.MustRun(t, boardDir, "git", "commit", "-m", "test fixture: drop the profiles template base")
++		gitkit.MustRun(t, boardDir, "git", "push", "origin", "HEAD")
++		// The join needs the anchor marker on origin, which only the prime's records branch carries.
++		gitkit.MustRun(t, weftname.SiblingPath(hubPath, "clonecli-warp"), "git", "push", "origin", "HEAD")
++		buildinfo.Channel = buildinfo.ChannelDev
++
++		code, output = runFabric(t, callerCwd, "clone", "--into", t.TempDir(), "--subpath", "backend", weftBare, warpBare)
++		if code != 0 {
++			t.Fatalf("Execute(clone) of a dev build = %d; want 0\noutput: %s", code, output)
++		}
++
++		joined, _ := envelope.RequireOK(t, output).Raw["hub"].(string)
++		hubforge.RegisterTeardown(t, joined)
++		joinedBoard := fabriclayout.BoardDir(joined)
++		if slices.Contains(gitkit.LsFiles(t, joinedBoard), baseRel) {
++			t.Errorf("the board a dev build joined tracks %q; want its config left as it stood", baseRel)
++		}
++		stamp := hubreconcile.Geometry{BoardDir: joinedBoard}.StampPath()
++		if _, err := os.Stat(stamp); !os.IsNotExist(err) {
++			t.Errorf("Stat(%s) = %v; want no build stamp from a dev build", stamp, err)
++		}
++
++		// A new hub gets every per-worktree repo default from the clone, since no later walk of a dev build seeds it.
++		newWeft := filepath.ToSlash(makeCLICloneWeftBare(t, fixtures, "devnew-weft"))
++		code, output = runFabric(t, callerCwd, "clone", "--shortname", "dev", "--into", t.TempDir(), "--subpath", "backend", newWeft, warpBare)
++		if code != 0 {
++			t.Fatalf("Execute(clone) of a new hub by a dev build = %d; want 0\noutput: %s", code, output)
++		}
++		fresh, _ := envelope.RequireOK(t, output).Raw["hub"].(string)
++		hubforge.RegisterTeardown(t, fresh)
++		freshTracked := gitkit.LsFiles(t, fabriclayout.BoardDir(fresh))
++		for _, module := range []string{"beam", "loom"} {
++			if rel := filepath.ToSlash(configengine.ConfigFileRel(module)); !slices.Contains(freshTracked, rel) {
++				t.Errorf("the board of a dev build's new hub does not track %s", rel)
++			}
++		}
+ 	})
+ }
+ 
+diff --git a/internal/fabriccli/clone.go b/internal/fabriccli/clone.go
+index d32747fed..bcd037b13 100644
+--- a/internal/fabriccli/clone.go
++++ b/internal/fabriccli/clone.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubreconcile"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ )
+ 
+ // CloneAndWireFromLocalBares clones a hub named shortname under container from two local bare repositories and wires it.
+@@ -55,6 +56,8 @@ func CloneAndWireFromLocalOrigin(container, origin, shortname string) (hubPath,
+ // The warning of a failed render into the prime goes in SeamWarning,
+ // or in the error when the hub reconcile that follows fails.
+ //
++// A dev build that joins a hub that is not its sandbox reconciles no config there.
++//
+ // A failure before the board push removes a seeded hub.
+ // On error, the clone is left intact, and the operator completes the wiring with `lym fabric reconcile`.
+ // The result's Mutations records every change the call made.
+@@ -68,25 +71,12 @@ func CloneAndWire(cwd string, opts fabriclayout.CloneOptions) (res fabricengine.
+ 	rec.Extend(res.Mutated())
+ 	defer func() { res.Mutations = rec.Snapshot() }()
+ 
++	// A new hub has no settings a dev build could change, and no verb runs in it without its first config.
++	leaveConfig := hubreconcile.BoardHoldsConfig(res.BoardDir) && sandboxhub.DevBuildLeaves(res.HubPath)
+ 	// The whole-repo commit below carries every file this call wrote.
+-	// The markers come first, since a new hub is told apart by a board that holds no config yet.
+-	markers, err := hubreconcile.MarkReinterpretationsOnFirstWrite(res.BoardDir)
+-	if err != nil {
+-		return fabricengine.CloneResult{}, fabricengine.AbandonSeededClone(res, rec, err)
+-	}
+-	for _, marker := range markers {
+-		rec.Append(fabriclayout.KindFileWritten, filepath.Join(res.BoardDir, marker), "")
+-	}
+-	hubWideResults, err := configsync.ReconcileHubWideAt(res.BoardDir, res.WeftBase, configsync.HubWideOptions{Apply: true})
+-	if err != nil {
+-		return fabricengine.CloneResult{}, fabricengine.AbandonSeededClone(res, rec, err)
+-	}
+-	for _, hubWideResult := range hubWideResults {
+-		if hubWideResult.Applied {
+-			rec.Append(fabriclayout.KindFileWritten, configengine.ConfigFile(res.BoardDir, hubWideResult.Module), "")
+-		}
+-		if hubWideResult.WroteTemplateBase {
+-			rec.Append(fabriclayout.KindFileWritten, configengine.TemplateBaseFile(res.BoardDir, hubWideResult.Module), "")
++	if !leaveConfig {
++		if err := writeCloneHubConfig(res, rec); err != nil {
++			return fabricengine.CloneResult{}, fabricengine.AbandonSeededClone(res, rec, err)
+ 		}
+ 	}
+ 	b := fabricengine.NewBolt(res.BoardDir)
+@@ -119,15 +109,17 @@ func CloneAndWire(cwd string, opts fabriclayout.CloneOptions) (res fabricengine.
+ 	// .lym is excluded through the warp's .git/info/exclude by WireJunctionsWith above, not a .gitignore entry.
+ 	// A committed .gitignore entry in the user's own repo would advertise that LYM is in use,
+ 	// and a warp→weft junction must never leave a tracked artifact behind in the user's repo.
+-	results, err := configsync.ReconcileAll(res.WeftBase, res.BoardDir, configsync.Options{Apply: true})
+-	if err != nil {
+-		return fabricengine.CloneResult{}, err
+-	}
+ 	var relPaths []string
+-	for _, r := range results {
+-		if r.Applied && r.Layer == configengine.LayerWorktree {
+-			rec.Append(fabriclayout.KindFileWritten, configengine.ConfigFile(res.WeftBase, r.Module), "")
+-			relPaths = append(relPaths, configengine.ConfigFileRel(r.Module))
++	if !leaveConfig {
++		results, err := configsync.ReconcileAll(res.WeftBase, res.BoardDir, configsync.Options{Apply: true})
++		if err != nil {
++			return fabricengine.CloneResult{}, err
++		}
++		for _, r := range results {
++			if r.Applied && r.Layer == configengine.LayerWorktree {
++				rec.Append(fabriclayout.KindFileWritten, configengine.ConfigFile(res.WeftBase, r.Module), "")
++				relPaths = append(relPaths, configengine.ConfigFileRel(r.Module))
++			}
+ 		}
+ 	}
+ 
+@@ -166,6 +158,36 @@ func CloneAndWire(cwd string, opts fabriclayout.CloneOptions) (res fabricengine.
+ 	return res, nil
+ }
+ 
++// writeCloneHubConfig writes the hub-wide config of the clone res, uncommitted, and records in rec each file it wrote.
++// A board that holds no config yet also gets every reinterpretation's marker.
++// A dev build in a hub that is not its sandbox also writes every repo default of such a board.
++func writeCloneHubConfig(res fabricengine.CloneResult, rec *fabricengine.Mutations) error {
++	// Such a dev build gets no later seeding, so a new hub's repo defaults are written here.
++	// The board is read before the first write, which would make it hold config.
++	seedDefaults := !hubreconcile.BoardHoldsConfig(res.BoardDir) && sandboxhub.RefuseDevBuild(res.HubPath) != nil
++	// The markers come first, since a new hub is told apart by a board that holds no config yet.
++	markers, err := hubreconcile.MarkReinterpretationsOnFirstWrite(res.BoardDir)
++	if err != nil {
++		return err
++	}
++	for _, marker := range markers {
++		rec.Append(fabriclayout.KindFileWritten, filepath.Join(res.BoardDir, marker), "")
++	}
++	results, err := configsync.ReconcileHubWideAt(res.BoardDir, res.WeftBase, configsync.HubWideOptions{Apply: true, SeedDefaults: seedDefaults})
++	if err != nil {
++		return err
++	}
++	for _, result := range results {
++		if result.Applied {
++			rec.Append(fabriclayout.KindFileWritten, configengine.ConfigFile(res.BoardDir, result.Module), "")
++		}
++		if result.WroteTemplateBase {
++			rec.Append(fabriclayout.KindFileWritten, configengine.TemplateBaseFile(res.BoardDir, result.Module), "")
++		}
++	}
++	return nil
++}
++
+ // absentRepoDefaults returns the per-worktree modules whose repo default is absent under boardDir.
+ func absentRepoDefaults(boardDir string) []string {
+ 	var absent []string
+diff --git a/internal/fabriccli/doc.go b/internal/fabriccli/doc.go
+index acc502aab..865689ea8 100644
+--- a/internal/fabriccli/doc.go
++++ b/internal/fabriccli/doc.go
+@@ -30,6 +30,9 @@
+ // A plain one-URL clone of an origin holding that board joins it.
+ // A failure between a seeded clone and its board push removes the seeded hub.
+ //
++// A dev build that joins a hub that is not its sandbox leaves that hub's config as it stands.
++// It writes the first config of a new hub, the repo defaults included.
++//
+ // # Add
+ //
+ // `lym fabric add --parent <slug>` forks the pair from that live pair of the hub.
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index 717f139c0..f8be91ce4 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -11,9 +11,7 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 
+-	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+-	"github.com/Knatte18/loomyard/internal/configsync"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -285,7 +283,8 @@ It also heals every hub-wide config file, such as fabric.yaml or gate.yaml, at
+ the hub's board dir: an absent board.yaml is seeded from the prime worktree's copy
+ when it has one, and the written files are committed in ` + fabriclayout.BoltDirName + ` and pushed. The
+ board is pulled first; when it cannot be brought up to date nothing is written
+-and the reason is reported under hub_config_detail without failing the verb.
++and the reason is reported under hub_config_detail without failing the verb. The
++same holds for a dev build in a hub that is not its sandbox.
+ The envelope reports each module under hub_config, a commit or push failure of
+ the hub-wide config under hub_config_detail, which fails the verb with the
+ envelope kept, how the recorded warp binding compares with the warp origin under
+@@ -640,9 +639,9 @@ func runPairs(ctx context.Context, out io.Writer, _ []string) int {
+ 
+ // runReconcile executes the fabric reconcile subcommand, repairing all warp↔weft pairs.
+ // It reports as warp_binding how the recorded warp-URL binding compares with the warp origin, compared once per hub.
+-// A hub-wide config heal skipped because the Bolt checkout could not be brought up to date
+-// is reported under hub_config_detail;
+-// it is no failure.
++// A skipped hub-wide config heal is reported under hub_config_detail and is no failure.
++// It is skipped when the Bolt checkout could not be brought up to date.
++// A dev build in a hub that is not its sandbox skips it too.
+ func runReconcile(ctx context.Context, out io.Writer, _ []string) int {
+ 	// Nothing has been mutated yet at cwd/location resolution: a bare output.Err carries no record.
+ 	_, l, err := resolveWarpLocation(ctx)
+@@ -676,39 +675,10 @@ func runReconcile(ctx context.Context, out io.Writer, _ []string) int {
+ 		primeBaseDir = filepath.Join(l.HubPath, primeName, primeLoc.AnchorRel)
+ 	}
+ 
+-	// The files are written and committed under the board write lock.
+-	// A commit or push failure leaves the file for the next board sync.
+-	var hubWideResults []configsync.Result
+-	var reconcileErr error
+-	hubConfigBolt := fabricengine.NewBolt(boltDir)
+-	healed, commitErr := hubConfigBolt.PullThenCommitWritten(context.Background(), []fabricengine.BoltWrite{{
+-		Message: "fabric reconcile: hub-wide config",
+-		Write: func() ([]string, error) {
+-			results, written, err := writeHubWideConfig(boltDir, primeBaseDir)
+-			if err != nil {
+-				reconcileErr = err
+-				return nil, err
+-			}
+-			hubWideResults = results
+-			return written, nil
+-		},
+-	}}, rec)
+-	if reconcileErr != nil {
++	heal, err := healHubWideConfig(l.HubPath, primeBaseDir, rec)
++	if err != nil {
+ 		// ReconcileHubWideAt can fail after a partial write, so this emits whatever rec holds rather than a bare error.
+-		return errWithRecord(out, rec.Snapshot(), reconcileErr)
+-	}
+-	if commitErr != nil && hubWideResults == nil {
+-		// The write step never ran.
+-		return errWithRecord(out, rec.Snapshot(), commitErr)
+-	}
+-	heal := hubConfigHeal{results: hubWideResults, commitErr: commitErr}
+-	if commitErr == nil && healed.Skipped != "" {
+-		heal.skipDetail = healed.SkipDetail
+-	} else if commitErr == nil {
+-		heal.pushErr = hubConfigBolt.PushRecorded(fabricengine.SyncOptions{}, rec)
+-		if heal.pushErr == nil {
+-			boardengine.SettleOwedPush(boltDir)
+-		}
++		return errWithRecord(out, rec.Snapshot(), err)
+ 	}
+ 
+ 	// A failure past the heal still reports why the heal did not run:
+diff --git a/internal/fabriccli/reconcilereport.go b/internal/fabriccli/reconcilereport.go
+index 557bed1ac..6d63725e7 100644
+--- a/internal/fabriccli/reconcilereport.go
++++ b/internal/fabriccli/reconcilereport.go
+@@ -1,20 +1,69 @@
+ // reconcilereport.go turns a reconcile's pair walk and hub-wide config heal into the verb's envelope fields
+ // and the error that fails the verb, with the way forward a failed board commit or push names.
+-// It also holds the write the heal commits.
++// It also holds the heal and the write it commits.
+ 
+ package fabriccli
+ 
+ import (
++	"context"
+ 	"fmt"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/configsync"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubreconcile"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ )
+ 
++// healHubWideConfig seeds the absent hub-wide config files of the hub at hubPath, from primeBaseDir where it holds them.
++// It pulls the board first, commits what it wrote and pushes it.
++// rec takes every change it made, also when it returns an error.
++// A dev build in a hub that is not its sandbox changes nothing, and the heal's skipDetail says why.
++func healHubWideConfig(hubPath, primeBaseDir string, rec *fabricengine.Mutations) (hubConfigHeal, error) {
++	if refusal := sandboxhub.RefuseDevBuild(hubPath); refusal != nil {
++		return hubConfigHeal{skipDetail: fmt.Sprintf("the hub-wide config was not reconciled: %v", refusal)}, nil
++	}
++
++	// The files are written and committed under the board write lock.
++	// A commit or push failure leaves the file for the next board sync.
++	boltDir := fabriclayout.BoltDir(hubPath)
++	var heal hubConfigHeal
++	var reconcileErr error
++	bolt := fabricengine.NewBolt(boltDir)
++	healed, commitErr := bolt.PullThenCommitWritten(context.Background(), []fabricengine.BoltWrite{{
++		Message: "fabric reconcile: hub-wide config",
++		Write: func() ([]string, error) {
++			results, written, err := writeHubWideConfig(boltDir, primeBaseDir)
++			if err != nil {
++				reconcileErr = err
++				return nil, err
++			}
++			heal.results = results
++			return written, nil
++		},
++	}}, rec)
++	switch {
++	case reconcileErr != nil:
++		return hubConfigHeal{}, reconcileErr
++	case commitErr != nil && heal.results == nil:
++		// The write step never ran.
++		return hubConfigHeal{}, commitErr
++	case commitErr != nil:
++		heal.commitErr = commitErr
++	case healed.Skipped != "":
++		heal.skipDetail = healed.SkipDetail
++	default:
++		heal.pushErr = bolt.PushRecorded(fabricengine.SyncOptions{}, rec)
++		if heal.pushErr == nil {
++			boardengine.SettleOwedPush(boltDir)
++		}
++	}
++	return heal, nil
++}
++
+ // writeHubWideConfig seeds the absent hub-wide config files of boardDir, from primeBaseDir where it holds them.
+ // A board with no config first gets every reinterpretation's marker.
+ // It returns one result per hub-wide module and the board-relative paths it wrote.
+diff --git a/internal/heddlecli/cli_integration_test.go b/internal/heddlecli/cli_integration_test.go
+index f79e5a9f5..50071f989 100644
+--- a/internal/heddlecli/cli_integration_test.go
++++ b/internal/heddlecli/cli_integration_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -276,9 +277,33 @@ func entrySlugs(t *testing.T, env envelope.Envelope) []string {
+ 	return slugs
+ }
+ 
++// requireDevBuildRendersNoBoltPage fails when a dev build's set in a hub that is not its sandbox changes the overview.
++// It sets the process's build channel and puts it back before it returns.
++func requireDevBuildRendersNoBoltPage(t *testing.T) {
++	t.Helper()
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	overview := filepath.Join(fabriclayout.BoltDir(h.Path), heddleengine.OverviewFileName)
++	before, err := os.ReadFile(overview)
++	if err != nil && !errors.Is(err, os.ErrNotExist) {
++		t.Fatalf("read %s: %v", overview, err)
++	}
++	channel := buildinfo.Channel
++	t.Cleanup(func() { buildinfo.Channel = channel })
++	buildinfo.Channel = buildinfo.ChannelDev
++
++	requireOK(t, runVerb((&recorder{}).cli(), primeCwd(h), "text", "set", "rules", "--text-file", "-", "--order", "1", "--targets", "claude-file"))
++	buildinfo.Channel = channel
++
++	if after, err := os.ReadFile(overview); (err != nil && !errors.Is(err, os.ErrNotExist)) || string(after) != string(before) {
++		t.Errorf("%s = %q, %v after a dev build's set; want %q", heddleengine.OverviewFileName, after, err, before)
++	}
++}
++
++// TestHeddleCLI does not run in parallel: its dev build check sets the process's build channel.
++// That check ends before the parallel flows resume.
+ func TestHeddleCLI(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	t.Parallel()
++	requireDevBuildRendersNoBoltPage(t)
+ 
+ 	// The flow opens with the checks that need a hub no write has touched:
+ 	// no heddle.json, a clean Bolt checkout and a prime with no rendered file.
+diff --git a/internal/heddlecli/doc.go b/internal/heddlecli/doc.go
+index de5498b8b..0e62f5437 100644
+--- a/internal/heddlecli/doc.go
++++ b/internal/heddlecli/doc.go
+@@ -28,6 +28,7 @@
+ // An entry aimed at `claude-settings` holds one JSON object and names no text target beside it.
+ // An entry aimed at `board-policy-skill` adds a hub rule to the `board-policy` skill, after lym's own policy.
+ // Both save the change under the Bolt write lock and render `HEDDLE.md` and the files it indexes.
++// A dev build in a hub that is not its sandbox saves the change and leaves those files as they stand.
+ // They then render every file target into every live worktree of the hub: the prime, beams and task pairs.
+ // So an agent in a running worktree takes the change at its next compaction instead of waiting for a hand render.
+ // A worktree git marks prunable, or one still being made in a worktree staging directory, is skipped.
+diff --git a/internal/heddlecli/verbs.go b/internal/heddlecli/verbs.go
+index 144831ab4..89dc4f9eb 100644
+--- a/internal/heddlecli/verbs.go
++++ b/internal/heddlecli/verbs.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -606,6 +607,7 @@ func (c *heddleCLI) renderInto(location *lymcwd.Location) (heddleengine.Report,
+ 
+ // saveLocked loads file, applies change and saves it under the Bolt write lock.
+ // The lock also covers the overview and the orch prompt file it renders.
++// A dev build in a hub that is not its sandbox saves file and renders none of them.
+ func (c *heddleCLI) saveLocked(file storeFile, change func(*heddleengine.Store) error) error {
+ 	lockPath, err := fabricengine.BoltLockPath(c.boltDir, fabriclayout.BoardWriteLockFile)
+ 	if err != nil {
+@@ -623,6 +625,9 @@ func (c *heddleCLI) saveLocked(file storeFile, change func(*heddleengine.Store)
+ 	if err := applyChange(file, change); err != nil {
+ 		return err
+ 	}
++	if sandboxhub.DevBuildLeaves(filepath.Dir(c.boltDir)) {
++		return nil
++	}
+ 	for _, bolt := range heddleengine.BoltFiles() {
+ 		if _, err := bolt.Render(c.boltDir); err != nil {
+ 			return fmt.Errorf("heddle: %s is saved but %s was not rendered: %w; way forward: run the verb again once the cause is fixed", file.name, bolt.Name, err)
+diff --git a/internal/heddleengine/doc.go b/internal/heddleengine/doc.go
+index ddb8e5a6b..1937600e8 100644
+--- a/internal/heddleengine/doc.go
++++ b/internal/heddleengine/doc.go
+@@ -63,6 +63,7 @@
+ // HEDDLE.md indexes them: a section per file, listing each entry that feeds it by order, source and slug.
+ // They hold no state of their own:
+ // every `lym heddle` write, Bolt replay and hub config reconcile renders them all afresh.
++// A dev build in a hub that is not its sandbox renders none of them.
+ // The orch role is not this package's: it comes from the reader InstallOrchRoleReader installs;
+ // with none installed ORCH.md is not written.
+ //
+diff --git a/internal/heddleengine/replayer.go b/internal/heddleengine/replayer.go
+index 741e45d86..b24ad56db 100644
+--- a/internal/heddleengine/replayer.go
++++ b/internal/heddleengine/replayer.go
+@@ -14,8 +14,12 @@ import (
+ )
+ 
+ // Replayer is heddle's Bolt replayer, named heddle.
+-// It holds no state, claims the store file and every file heddle renders at the Bolt root, and is no run ledger.
+-type Replayer struct{}
++// It claims the store file and every file heddle renders at the Bolt root, and is no run ledger.
++// The zero value renders those files afresh on every replay.
++type Replayer struct {
++	// KeepsPages reports whether the rendered files of the Bolt checkout at boltDir stay as they stand; nil keeps none.
++	KeepsPages func(boltDir string) bool
++}
+ 
+ var _ fabricengine.BoltReplayer = Replayer{}
+ 
+@@ -62,10 +66,10 @@ type replayRun struct {
+ // A change to an entry origin no longer holds is reported lost.
+ // An invalid entry is reported refused and the rest of the commit still lands.
+ // Every unknown key stays as origin holds it, and no store is written when no change survived.
+-// It then renders every file heddle shows at the Bolt root from what origin now holds.
++// It then renders every file heddle shows at the Bolt root from what origin now holds, unless KeepsPages keeps them.
+ // So the commit's own copies never land, and a replay that changed neither the store nor any of those files is empty.
+ // The caller must hold the Bolt write and push locks, since Apply takes no lock.
+-func (Replayer) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayResult, error) {
++func (r Replayer) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayResult, error) {
+ 	var baseBytes, parentBytes, commitBytes []byte
+ 	for _, file := range req.Files {
+ 		if file.Path == FileName {
+@@ -109,16 +113,27 @@ func (Replayer) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayResult
+ 			return fabriclayout.ReplayResult{}, fmt.Errorf("save %s: %w", FileName, err)
+ 		}
+ 	}
++	rendered := false
++	if r.KeepsPages == nil || !r.KeepsPages(req.Dir) {
++		if rendered, err = renderReplayedPages(req.Dir); err != nil {
++			return fabriclayout.ReplayResult{}, err
++		}
++	}
++	run.result.Empty = !run.applied && !rendered
++	return run.result, nil
++}
++
++// renderReplayedPages renders every file heddle shows at the root of boltDir and reports whether any of them changed.
++func renderReplayedPages(boltDir string) (bool, error) {
+ 	rendered := false
+ 	for _, file := range BoltFiles() {
+-		changed, err := file.Render(req.Dir)
++		changed, err := file.Render(boltDir)
+ 		if err != nil {
+-			return fabriclayout.ReplayResult{}, fmt.Errorf("render %s: %w", file.Name, err)
++			return false, fmt.Errorf("render %s: %w", file.Name, err)
+ 		}
+ 		rendered = rendered || changed
+ 	}
+-	run.result.Empty = !run.applied && !rendered
+-	return run.result, nil
++	return rendered, nil
+ }
+ 
+ // lost adds a lost finding for entry's field to the result, with its reason and local value.
+diff --git a/internal/heddleengine/replayer_test.go b/internal/heddleengine/replayer_test.go
+index 6d34ac651..84b0958fe 100644
+--- a/internal/heddleengine/replayer_test.go
++++ b/internal/heddleengine/replayer_test.go
+@@ -193,6 +193,20 @@ func TestReplayer(t *testing.T) {
+ 		if !strings.Contains(string(data), "| **repo** | `c` |") {
+ 			t.Errorf("%s = %q; want it to name the entry the commit added", OverviewFileName, data)
+ 		}
++
++		// Kept pages stand while the store takes the change.
++		kept := Replayer{KeepsPages: func(boltDir string) bool { return boltDir == dir }}
++		d := replayEntry("d", "D", 4)
++		result, err = kept.Apply(fabriclayout.ReplayRequest{
++			Dir:   dir,
++			Files: []fabriclayout.ReplayFile{{Path: FileName, Base: storeBytes(t, a, b, c), Before: storeBytes(t, a, b, c), After: storeBytes(t, a, b, c, d)}},
++		})
++		if _, held := loadStore(t, dir).Get("d"); err != nil || result.Empty || !held {
++			t.Fatalf("Apply() keeping the pages = %+v, %v, d held %v; want the entry added", result, err, held)
++		}
++		if after, err := os.ReadFile(filepath.Join(dir, OverviewFileName)); err != nil || !bytes.Equal(after, data) {
++			t.Errorf("%s = %q, %v; want it as it stood, %q", OverviewFileName, after, err, data)
++		}
+ 	})
+ 
+ 	t.Run("CommitsOwnOverviewNeverLands", func(t *testing.T) {
+diff --git a/internal/hubgeom/hubgeom.go b/internal/hubgeom/hubgeom.go
+index bf307a21b..0d546269e 100644
+--- a/internal/hubgeom/hubgeom.go
++++ b/internal/hubgeom/hubgeom.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/preflight"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ )
+ 
+ // ReconcileGeometry builds the hubreconcile.Geometry for l.
+@@ -72,6 +73,9 @@ func ReconcileCellNames(l *lymcwd.Location) error {
+ 		}
+ 	}
+ 	if !hubreconcile.CellNamesCurrent(geometry.BoardDir) || !prime && !hubreconcile.CellNamesCurrent(l.AnchorPath()) {
++		if refusal := sandboxhub.RefuseDevBuild(l.HubPath); refusal != nil {
++			return fmt.Errorf("the autonomy cells of the hub or of this worktree still use the earlier level names: %w", refusal)
++		}
+ 		return errors.New("the autonomy cells of the hub or of this worktree still use the earlier level names, since the config reconcile skipped them; " +
+ 			"way forward: finish any merge in progress here, check that the hub's records remote answers, then run the command again")
+ 	}
+diff --git a/internal/hubreconcile/doc.go b/internal/hubreconcile/doc.go
+index 82e5541d4..f274a0189 100644
+--- a/internal/hubreconcile/doc.go
++++ b/internal/hubreconcile/doc.go
+@@ -12,6 +12,10 @@
+ // So does a per-worktree module whose repo default is absent or whose file the prime's anchor holds.
+ // A lock still held after Options' wait returns *LockTimeoutError and touches nothing.
+ //
++// A dev build in a hub that is not its sandbox, as `internal/sandboxhub` decides, takes no lock and writes nothing:
++// no config, marker, stamp or rendered page.
++// Ensure then returns nil, and the caller goes on with the config as it stands.
++//
+ // # The walk
+ //
+ // The walk pulls the board, reconciles and commits the board's config, then reconciles each code worktree the hub lists.
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index cd3efac75..975162650 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -17,6 +17,7 @@ import (
+ 
+ 	"gopkg.in/yaml.v3"
+ 
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+@@ -1394,7 +1395,7 @@ func (refusingSeam) Made(fabriclayout.WorktreeEvent) error {
+ func (refusingSeam) TookIn(fabriclayout.WorktreeEvent) error { return nil }
+ 
+ func TestEnsure_WithoutANotifierOrAWorkingSeam(t *testing.T) {
+-	// Not parallel: it swaps the process's notifier and worktree seam and captures the logger.
++	// Not parallel: it swaps the process's notifier, worktree seam and build channel and captures the logger.
+ 	tiergate.Require(t, 1)
+ 
+ 	h := newStaleHub(t)
+@@ -1418,6 +1419,35 @@ func TestEnsure_WithoutANotifierOrAWorkingSeam(t *testing.T) {
+ 	before := newestWrite()
+ 	logs := logcapture.Capture(t)
+ 
++	// A dev build in a hub that is not its sandbox leaves the stale hub as it stands, by the walk and by the pair call.
++	channel := buildinfo.Channel
++	t.Cleanup(func() { buildinfo.Channel = channel })
++	buildinfo.Channel = buildinfo.ChannelDev
++	checkouts := []string{board, prime, pair}
++	state := func() (snapshot []string) {
++		for _, dir := range checkouts {
++			snapshot = append(snapshot, gitkit.RevParse(t, dir, "HEAD"), gitkit.GitStatusPorcelain(t, dir))
++		}
++		return snapshot
++	}
++	stale := state()
++	for _, opts := range []hubreconcile.Options{{}, {Pair: pair}} {
++		if err := hubreconcile.Ensure(geom, opts); err != nil {
++			t.Fatalf("Ensure(%+v) of a dev build = %v; want nil", opts, err)
++		}
++	}
++	if got := state(); !slices.Equal(got, stale) {
++		t.Errorf("heads and changes after a dev build = %q; want %q", got, stale)
++	}
++	if got := readOrEmpty(t, pairLoomLocal); got != oldLoomKey {
++		t.Errorf("%s = %q after a dev build; want %q", pairLoomLocal, got, oldLoomKey)
++	}
++	assertStamped(t, geom, false, "after a dev build")
++	if got := strings.Count(logs.String(), "nothing was reconciled"); got != 1 {
++		t.Errorf("a dev build warned %d times that nothing was reconciled; want 1:\n%s", got, logs.String())
++	}
++	buildinfo.Channel = channel
++
+ 	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
+ 		t.Fatalf("Ensure() error = %v; want nil whatever the seam, the notifier and the board's remote do", err)
+ 	}
+diff --git a/internal/hubreconcile/hubreconcile.go b/internal/hubreconcile/hubreconcile.go
+index 459fbcc60..9570de978 100644
+--- a/internal/hubreconcile/hubreconcile.go
++++ b/internal/hubreconcile/hubreconcile.go
+@@ -56,6 +56,7 @@ type Options struct {
+ // A build stamp naming the running build returns nil with no lock and no git.
+ // A per-worktree module with an absent repo default, or with a file in the prime's anchor, makes the stamp stale.
+ // Options.Pair selects the unconditional single-pair call instead of the stamp-gated walk over the whole hub.
++// A dev build in a hub that is not its sandbox writes nothing and returns nil, with one warning.
+ func Ensure(geom Geometry, opts Options) error {
+ 	return ensure(geom, opts, walkHooks{})
+ }
+diff --git a/internal/hubreconcile/reinterpret.go b/internal/hubreconcile/reinterpret.go
+index db31a6778..8bda6447c 100644
+--- a/internal/hubreconcile/reinterpret.go
++++ b/internal/hubreconcile/reinterpret.go
+@@ -11,6 +11,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"sync/atomic"
+ 
+@@ -101,16 +102,21 @@ func applyReinterpretations(modules []configreg.Module, boardDir string, worktre
+ // entryCarry rewrites one board entry's run_settings across a reinterpretation's change.
+ type entryCarry = func(settings map[string]any) (map[string]any, []string)
+ 
++// BoardHoldsConfig reports whether the board at boardDir holds a registered module's config file.
++func BoardHoldsConfig(boardDir string) bool {
++	return slices.ContainsFunc(configreg.Modules(), func(module configreg.Module) bool {
++		return fileExists(configengine.ConfigFile(boardDir, module.Name))
++	})
++}
++
+ // MarkReinterpretationsOnFirstWrite marks every registered reinterpretation on a board that has no config yet.
+ // That is a board at boardDir holding no registered module's config file.
+ // Such a hub holds no earlier value whose meaning changed, so no change is to be applied to what is written there next.
+ // It must therefore run before the board's first config write.
+ // It returns the board-relative paths of the markers it wrote.
+ func MarkReinterpretationsOnFirstWrite(boardDir string) (written []string, err error) {
+-	for _, module := range configreg.Modules() {
+-		if fileExists(configengine.ConfigFile(boardDir, module.Name)) {
+-			return nil, nil
+-		}
++	if BoardHoldsConfig(boardDir) {
++		return nil, nil
+ 	}
+ 	for _, module := range reinterpretationModules() {
+ 		for _, change := range module.Reinterpretations {
+diff --git a/internal/hubreconcile/seam_enforcement_test.go b/internal/hubreconcile/seam_enforcement_test.go
+index 9f8a073a4..f8cf20b81 100644
+--- a/internal/hubreconcile/seam_enforcement_test.go
++++ b/internal/hubreconcile/seam_enforcement_test.go
+@@ -26,6 +26,7 @@ var hubreconcileAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/hubevents",
+ 	"github.com/Knatte18/loomyard/internal/lock",
+ 	"github.com/Knatte18/loomyard/internal/logger",
++	"github.com/Knatte18/loomyard/internal/sandboxhub",
+ 	"github.com/Knatte18/loomyard/internal/yamlengine",
+ }
+ 
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index d8ca81bf9..0d6dba885 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/heddleengine"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ )
+ 
+ // walkHooks are test seams run at fixed points of the walk; a nil hook is skipped.
+@@ -45,6 +46,7 @@ type walkHooks struct {
+ 
+ // ensure brings the hub's config up to the running build, under the hub lock.
+ // It returns at once when the build stamp is current, except for a pair call, which reconciles only that pair.
++// It writes nothing for a dev build in a hub that is not its sandbox.
+ func ensure(geom Geometry, opts Options, hooks walkHooks) error {
+ 	running := runningStamp()
+ 	pairCall := opts.Pair != ""
+@@ -54,6 +56,9 @@ func ensure(geom Geometry, opts Options, hooks walkHooks) error {
+ 			return nil
+ 		}
+ 	}
++	if sandboxhub.DevBuildLeaves(filepath.Dir(geom.BoardDir)) {
++		return nil
++	}
+ 
+ 	wait := opts.LockWait
+ 	if wait == 0 {
+diff --git a/internal/machinecli/cli.go b/internal/machinecli/cli.go
+index 4d4feb99f..ff2812f97 100644
+--- a/internal/machinecli/cli.go
++++ b/internal/machinecli/cli.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/machinesetup"
+ 	"github.com/Knatte18/loomyard/internal/netstate"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+@@ -71,6 +72,8 @@ type deps struct {
+ 	liveHubEntries func() ([]hubregistry.Entry, error)
+ 	// lookupHub returns the path of the one hub the records of hubs hold under shortname.
+ 	lookupHub func(shortname string) (string, error)
++	// refuseDevBuild returns why this binary may not bring up the hub at hubPath, or nil when it may.
++	refuseDevBuild func(hubPath string) error
+ 	// hubStart returns the prime of the hub at hub and the start deps over it, whose owner reads go through the registry.
+ 	hubStart func(hub string) (*lymcwd.Location, dobbyengine.StartDeps, error)
+ 	// identity returns this machine's identity, which reads a recorded machine name as this machine or another.
+@@ -130,7 +133,8 @@ func productionDeps() deps {
+ 			}
+ 			return liveHubEntries(dir)
+ 		},
+-		lookupHub: lookupHub,
++		lookupHub:      lookupHub,
++		refuseDevBuild: sandboxhub.RefuseDevBuild,
+ 		hubStart: func(hub string) (*lymcwd.Location, dobbyengine.StartDeps, error) {
+ 			prime, err := hubgeom.PrimeOfHub(hub)
+ 			if err != nil {
+@@ -225,12 +229,12 @@ trusts.`,
+ 		Short:       "bring back every hub this machine owns, or the hub shortname names",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `start brings back what this machine owns in every hub the machine record lists
+-as live, or in the one hub shortname names, from any directory. In each hub it
++as live, or in the one hub shortname names. In each hub it
+ pulls the board and starts, through lym beam start in the hub's prime, the prime
+ and every beam this machine owns: the prime with --all when this machine owns it,
+ else each owned beam by its slug. A prime or beam another machine owns is
+ skipped, naming that machine, and so is one with no recorded owner: the verb
+-claims nothing, never runs lym s and resumes no run; the orchs and dobbies take
++claims nothing and resumes no run; the orchs and dobbies take
+ the runs up.
+ 
+ In each hub where it started a worktree it opens the hub's VS Code workspace file
+@@ -244,8 +248,8 @@ hub's launcher is written while this machine owns anything in the hub and remove
+ once it owns nothing there, a launcher whose hub the machine record no longer
+ lists as live is removed, and the all-hubs launcher goes with the last hub's.
+ It keeps one launcher per registered Claude account, which runs lym claude login
+-<n>: a missing one is added and one no longer registered is removed. A dev build
+-changes no launcher and warns of it.
++<n>: missing ones are added and unregistered ones removed. A dev build
++changes no launcher, and starts no hub if any of them is not its sandbox.
+ 
+ On a machine that lym peer join opted in it starts the peer service too, and
+ while the join serves under this user and runs tier runs for a peer that has a
+diff --git a/internal/machinecli/doc.go b/internal/machinecli/doc.go
+index ffb447656..10bc6168e 100644
+--- a/internal/machinecli/doc.go
++++ b/internal/machinecli/doc.go
+@@ -19,6 +19,7 @@
+ //
+ // `lym machine start [<shortname>]` brings back what this machine owns, from any directory.
+ // It reaches every hub the records of hubs list as live, or the one hub they resolve for shortname.
++// A dev build refuses before it touches the first hub when one of them is not its sandbox.
+ // It pulls each hub's board.
+ // A prime or beam another machine owns is skipped, naming that machine and `lym adopt`.
+ // One with no recorded owner is skipped too, since starting a prime with none would claim it.
+diff --git a/internal/machinecli/start.go b/internal/machinecli/start.go
+index 5ca493694..af4ddca45 100644
+--- a/internal/machinecli/start.go
++++ b/internal/machinecli/start.go
+@@ -191,6 +191,11 @@ func runStart(out io.Writer, d deps, shortname string) int {
+ 		}
+ 		targets = []hubregistry.Entry{{HubPath: hub, Shortname: shortname}}
+ 	}
++	for _, target := range targets {
++		if err := d.refuseDevBuild(target.HubPath); err != nil {
++			return output.Err(out, fmt.Sprintf("lym machine start: %v", err))
++		}
++	}
+ 	lymPath, err := d.lymBinary()
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("lym machine start: resolve the running lym binary: %v; way forward: run lym machine start from an installed lym", err))
+diff --git a/internal/machinecli/start_test.go b/internal/machinecli/start_test.go
+index a3c063217..893508759 100644
+--- a/internal/machinecli/start_test.go
++++ b/internal/machinecli/start_test.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/termwindow"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -122,6 +123,8 @@ type startCalls struct {
+ 	beamStarts []string
+ 	workspaces []string
+ 	terminals  []terminalCall
++	// pulls counts the board pulls.
++	pulls int
+ }
+ 
+ // newStartDeps returns deps over fixtures under root, with a terminal launcher, and a freedesktop desktop in root.
+@@ -157,9 +160,10 @@ func newStartDeps(t *testing.T, root string, fixtures ...hubFixture) (deps, *sta
+ 			}
+ 			return "", errors.New("the machine record holds no hub under " + shortname)
+ 		},
+-		pull:       func(string) (fabriclayout.BoltSkip, string, error) { return "", "", nil },
+-		readOwners: func(boardDir string) (boardengine.Owners, error) { return byBoard[boardDir].owners(), nil },
+-		identity:   func() (machinename.Identity, error) { return startHereIdentity, nil },
++		refuseDevBuild: func(string) error { return nil },
++		pull:           func(string) (fabriclayout.BoltSkip, string, error) { calls.pulls++; return "", "", nil },
++		readOwners:     func(boardDir string) (boardengine.Owners, error) { return byBoard[boardDir].owners(), nil },
++		identity:       func() (machinename.Identity, error) { return startHereIdentity, nil },
+ 		hubStart: func(hub string) (*lymcwd.Location, dobbyengine.StartDeps, error) {
+ 			prime, err := lymcwd.NamedWorktree(hub, byHub[hub].prime())
+ 			return prime, byHub[hub].startDeps(), err
+@@ -437,7 +441,7 @@ func TestStart_StartsOnlyWhatThisMachineOwns(t *testing.T) {
+ 	}
+ }
+ 
+-// The dev build row stamps the process-global build channel, so neither the test nor that row runs in parallel.
++// The dev build rows stamp the process-global build channel, so neither the test nor those rows run in parallel.
+ // The other rows wait until the test function has returned.
+ func TestStart_WindowAndHubFailuresLeaveTheRestStarted(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -450,7 +454,9 @@ func TestStart_WindowAndHubFailuresLeaveTheRestStarted(t *testing.T) {
+ 		// devBuild stamps the dev channel and takes the machine's real desktop lookup.
+ 		devBuild bool
+ 		wantCode int
+-		check    func(t *testing.T, result startResult, calls *startCalls)
++		// wantErr are texts the error envelope's message holds.
++		wantErr []string
++		check   func(t *testing.T, result startResult, calls *startCalls)
+ 	}{
+ 		{
+ 			name: "ATerminalThatDoesNotOpenCarriesTheAttachCommand",
+@@ -489,7 +495,27 @@ func TestStart_WindowAndHubFailuresLeaveTheRestStarted(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name:     "ADevBuildSaysItLeavesTheLaunchersAndTheHubStarts",
++			name: "ADevBuildTouchesNoHubWhenOneIsNotItsSandbox",
++			hubs: []hubFixture{ownedPrime, {shortname: "mx", primeOwner: startHere}},
++			mutate: func(d *deps) {
++				d.refuseDevBuild = func(hubPath string) error {
++					if filepath.Base(hubPath) == "ly-LYMHUB" {
++						return nil
++					}
++					return sandboxhub.RefuseDevBuild(hubPath)
++				}
++			},
++			devBuild: true,
++			wantCode: 1,
++			wantErr:  []string{"mx-LYMHUB", "run the installed lym", "creel.sandbox_hubs"},
++			check: func(t *testing.T, _ startResult, calls *startCalls) {
++				if calls.pulls != 0 || len(calls.beamStarts) != 0 {
++					t.Errorf("%d pulls and beam starts %q; want none", calls.pulls, calls.beamStarts)
++				}
++			},
++		},
++		{
++			name:     "ADevBuildSaysItLeavesTheLaunchersAndItsSandboxStarts",
+ 			hubs:     []hubFixture{ownedPrime},
+ 			devBuild: true,
+ 			check: func(t *testing.T, result startResult, calls *startCalls) {
+@@ -531,11 +557,16 @@ func TestStart_WindowAndHubFailuresLeaveTheRestStarted(t *testing.T) {
+ 				d.desktop = desktoplauncher.Locate
+ 			}
+ 
+-			code, result, _ := runStartVerb(t, d)
++			code, result, message := runStartVerb(t, d)
+ 
+ 			if code != tt.wantCode {
+ 				t.Errorf("start exit = %d; want %d", code, tt.wantCode)
+ 			}
++			for _, want := range tt.wantErr {
++				if !strings.Contains(message, want) {
++					t.Errorf("start error = %q; want it to hold %q", message, want)
++				}
++			}
+ 			tt.check(t, result, calls)
+ 		})
+ 	}
+diff --git a/internal/sandboxhub/devbuild.go b/internal/sandboxhub/devbuild.go
+new file mode 100644
+index 000000000..91aa06a25
+--- /dev/null
++++ b/internal/sandboxhub/devbuild.go
+@@ -0,0 +1,99 @@
++// devbuild.go decides which hubs a dev build may bring up and write the tracked hub-wide files of.
++
++package sandboxhub
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++	"slices"
++	"sync"
++
++	"github.com/Knatte18/loomyard/internal/buildinfo"
++	"github.com/Knatte18/loomyard/internal/creelconfig"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hardenshed"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// warnedHubs holds the path of each hub this process has warned about leaving as it stands.
++var warnedHubs sync.Map
++
++// RefuseDevBuild returns why the running binary may not bring up the hub at hubPath or write its tracked hub-wide files.
++// It returns nil for a binary that is no dev build, and for a dev build in one of its sandboxes.
++// Those are the hubs that creel.sandbox_hubs of the hub it was built in lists,
++// and the hubs under the harden sandbox root of the worktree it was built in.
++// The hub it was built in is never one, and a list that does not read lists no hub.
++func RefuseDevBuild(hubPath string) error {
++	if !buildinfo.IsDev() {
++		return nil
++	}
++	permitted, err := devBuildMayWrite(buildinfo.Checkout, hubPath)
++	if permitted {
++		return nil
++	}
++	refusal := fmt.Errorf("this lym is a dev build and the hub %s is not its sandbox; "+
++		"way forward: run the installed lym here, or, to try the dev build, run it in a hub that %s of the hub it was built in lists",
++		hubPath, creelconfig.KeyName(creelconfig.SandboxHubsKey))
++	if err != nil {
++		return fmt.Errorf("%w; no sandbox was found because: %w", refusal, err)
++	}
++	return refusal
++}
++
++// DevBuildLeaves reports whether the running binary leaves the tracked hub-wide files of the hub at hubPath alone.
++// It does for exactly the hubs RefuseDevBuild refuses.
++// The first true answer for a hub logs one warning that nothing is reconciled there.
++func DevBuildLeaves(hubPath string) bool {
++	refusal := RefuseDevBuild(hubPath)
++	if refusal == nil {
++		return false
++	}
++	if _, warned := warnedHubs.LoadOrStore(filepath.Clean(hubPath), true); !warned {
++		logger.Warn("sandboxhub: nothing was reconciled, so the hub's config, stencils and specs stay as they stand", "hub", hubPath, "cause", refusal)
++	}
++	return true
++}
++
++// devBuildMayWrite reports whether the hub at hubPath is a sandbox of a dev build made in the worktree at checkout.
++func devBuildMayWrite(checkout, hubPath string) (bool, error) {
++	if checkout == "" {
++		return false, errors.New("the build does not say which worktree it was made in; way forward: build it again with ./deploy-dev")
++	}
++	built, err := lymcwd.NamedWorktree(filepath.Dir(checkout), filepath.Base(checkout))
++	if err != nil {
++		return false, fmt.Errorf("place the worktree %s the build was made in: %w", checkout, err)
++	}
++	if resolvedPath(built.HubPath) == resolvedPath(hubPath) {
++		return false, nil
++	}
++	if liesUnder(hardenshed.SandboxRoot(built.AnchorPath()), hubPath) {
++		return true, nil
++	}
++	target, _ := fabricengine.ReadShortname(fabriclayout.BoltDir(hubPath))
++	if target == "" {
++		return false, nil
++	}
++	sandboxes, err := sandboxesOfHub(built.HubPath)
++	if err != nil || !slices.Contains(sandboxes, target) {
++		return false, err
++	}
++	return recordedAt(target, hubPath)
++}
++
++// liesUnder reports whether path lies below root once the links in both are resolved.
++func liesUnder(root, path string) bool {
++	rel, err := filepath.Rel(resolvedPath(root), resolvedPath(path))
++	return err == nil && rel != "." && filepath.IsLocal(rel)
++}
++
++// resolvedPath returns path with its links resolved, or path cleaned when it does not resolve.
++func resolvedPath(path string) string {
++	resolved, err := filepath.EvalSymlinks(path)
++	if err != nil {
++		return filepath.Clean(path)
++	}
++	return resolved
++}
+diff --git a/internal/sandboxhub/doc.go b/internal/sandboxhub/doc.go
+index 3891f0114..4335572c3 100644
+--- a/internal/sandboxhub/doc.go
++++ b/internal/sandboxhub/doc.go
+@@ -1,5 +1,5 @@
+ // Package sandboxhub decides what a run session of one hub may do on a hub of the machine it owns as a sandbox.
+-// It also runs what it admits.
++// It also runs what it admits, and decides which hubs a dev build may write and bring up.
+ //
+ // # The permit
+ //
+@@ -17,6 +17,19 @@
+ // Like the refusals it lifts, the permit guards a mistaken write, not a determined agent:
+ // it reads the strand name the caller passes and nothing else about the session.
+ //
++// # Dev builds
++//
++// A dev build writes the tracked hub-wide files of its sandboxes alone, and brings up no other hub.
++// Its sandboxes are the hubs that creel.sandbox_hubs of the hub it was built in lists.
++// As for a run session, the machine record must hold such a hub under its shortname.
++// A throwaway hub under the harden sandbox root of the worktree it was built in is one too, with no list naming it.
++// The hub it was built in is never one, also when it lists itself.
++// A list that does not read lists no hub, and a dev build that does not say where it was made has no sandbox.
++// [RefuseDevBuild] and [DevBuildLeaves] are the one place that decides this.
++// A verb that brings a hub or a beam up refuses on the first.
++// A write of config, stencils, specs or a marker is left out on the second, with one warning per hub and process.
++// A production build and a build with no channel are never refused.
++//
+ // # The verb table
+ //
+ // `lym sandbox <shortname> <verb path> [<slug>] [<payload>] [flags]` drives a sandbox through one row of a closed table.
+diff --git a/internal/sandboxhub/sandboxhub.go b/internal/sandboxhub/sandboxhub.go
+index dedd85468..2904a4993 100644
+--- a/internal/sandboxhub/sandboxhub.go
++++ b/internal/sandboxhub/sandboxhub.go
+@@ -84,7 +84,12 @@ func mayWrite(strandName, hubPath string,
+ 	if err != nil || !permitted {
+ 		return false, err
+ 	}
+-	recorded, err := recordedHub(target)
++	return recordedAt(target, hubPath)
++}
++
++// recordedAt reports whether the machine record of hubs holds shortname at hubPath.
++func recordedAt(shortname, hubPath string) (bool, error) {
++	recorded, err := recordedHub(shortname)
+ 	if err != nil {
+ 		return false, err
+ 	}
+@@ -93,7 +98,7 @@ func mayWrite(strandName, hubPath string,
+ 			"way forward: write the hub at %s instead; or, to keep %s, the operator deletes or moves the directory %s "+
+ 			"from a shell outside any lym session and runs lym creel inbox once in a worktree of %s, "+
+ 			"since no lym verb removes a hub or changes a recorded shortname",
+-			target, recorded, hubPath, recorded, hubPath, recorded, hubPath)
++			shortname, recorded, hubPath, recorded, hubPath, recorded, hubPath)
+ 	}
+ 	return true, nil
+ }
+@@ -121,9 +126,14 @@ func recordedSandboxes(owner string) ([]string, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	return sandboxesOfHub(hubPath)
++}
++
++// sandboxesOfHub answers creel.sandbox_hubs of the hub at hubPath.
++func sandboxesOfHub(hubPath string) ([]string, error) {
+ 	cfg, err := creelconfig.LoadConfig(configengine.Dirs{Board: fabriclayout.BoltDir(hubPath)})
+ 	if err != nil {
+-		return nil, fmt.Errorf("read %s of the hub %s: %w", creelconfig.KeyName(creelconfig.SandboxHubsKey), owner, err)
++		return nil, fmt.Errorf("read %s of the hub %s: %w", creelconfig.KeyName(creelconfig.SandboxHubsKey), hubPath, err)
+ 	}
+ 	return cfg.SandboxHubs, nil
+ }
+diff --git a/internal/sandboxhub/sandboxhub_test.go b/internal/sandboxhub/sandboxhub_test.go
+index 02d219450..dd0905d38 100644
+--- a/internal/sandboxhub/sandboxhub_test.go
++++ b/internal/sandboxhub/sandboxhub_test.go
+@@ -10,9 +10,11 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hardenshed"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+@@ -111,7 +113,7 @@ func TestChildStatus(t *testing.T) {
+ }
+ 
+ func TestRunMayWrite(t *testing.T) {
+-	// Not parallel: it sets the per-user state directory through the environment.
++	// Not parallel: it sets the per-user state directory through the environment, and the process's build channel.
+ 	tiergate.Require(t, 0)
+ 
+ 	stateDir := t.TempDir()
+@@ -138,7 +140,7 @@ func TestRunMayWrite(t *testing.T) {
+ 		}
+ 		return hub
+ 	}
+-	owner := newHub("ly", "sandbox_hubs:\n  - lyt\n  - lyu\n")
++	owner := newHub("ly", "sandbox_hubs:\n  - lyt\n  - lyu\n  - ly\n")
+ 	sandbox := newHub("lyt", "")
+ 	secondClone := newHub("lyt", "")
+ 	unrecorded := newHub("lyu", "")
+@@ -194,4 +196,46 @@ func TestRunMayWrite(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	checkout := filepath.Join(owner, "worktree")
++	unreadable := newHub("lyx", "sandbox_hubs: {\n")
++	hardenHub := filepath.Join(hardenshed.SandboxRoot(checkout), "hub-1", "throwaway")
++	if err := os.MkdirAll(hardenHub, 0o755); err != nil {
++		t.Fatalf("MkdirAll(%s) = %v; want nil", hardenHub, err)
++	}
++	channel, builtIn := buildinfo.Channel, buildinfo.Checkout
++	t.Cleanup(func() { buildinfo.Channel, buildinfo.Checkout = channel, builtIn })
++	builds := []struct {
++		name     string
++		channel  string
++		checkout string
++		hubPath  string
++		refused  bool
++	}{
++		{name: "DevBuildInAListedHub", channel: buildinfo.ChannelDev, checkout: checkout, hubPath: sandbox},
++		{name: "DevBuildInAHardenSandboxOfItsWorktree", channel: buildinfo.ChannelDev, checkout: checkout, hubPath: hardenHub},
++		{name: "DevBuildInAnUnlistedHub", channel: buildinfo.ChannelDev, checkout: checkout, hubPath: other, refused: true},
++		{name: "DevBuildInASecondCloneOfAListedHub", channel: buildinfo.ChannelDev, checkout: checkout, hubPath: secondClone, refused: true},
++		{name: "DevBuildInTheHubItWasMadeInThatListsItself", channel: buildinfo.ChannelDev, checkout: checkout, hubPath: owner, refused: true},
++		{name: "DevBuildWhoseListDoesNotRead", channel: buildinfo.ChannelDev, checkout: filepath.Join(unreadable, "worktree"), hubPath: sandbox, refused: true},
++		{name: "DevBuildThatNamesNoWorktree", channel: buildinfo.ChannelDev, hubPath: sandbox, refused: true},
++		{name: "ProductionBuildInAnUnlistedHub", channel: buildinfo.ChannelProduction, hubPath: other},
++		{name: "BuildWithNoChannelInAnUnlistedHub", hubPath: other},
++	}
++	for _, tt := range builds {
++		buildinfo.Channel, buildinfo.Checkout = tt.channel, tt.checkout
++
++		err := sandboxhub.RefuseDevBuild(tt.hubPath)
++
++		if (err != nil) != tt.refused {
++			t.Errorf("%s: RefuseDevBuild(%s) = %v; want a refusal: %v", tt.name, tt.hubPath, err, tt.refused)
++			continue
++		}
++		if tt.refused && (!strings.Contains(err.Error(), "way forward: run the installed lym") || !strings.Contains(err.Error(), "creel.sandbox_hubs")) {
++			t.Errorf("%s: RefuseDevBuild(%s) = %v; want it to name the installed lym and creel.sandbox_hubs", tt.name, tt.hubPath, err)
++		}
++		if got := sandboxhub.DevBuildLeaves(tt.hubPath); got != tt.refused {
++			t.Errorf("%s: DevBuildLeaves(%s) = %v; want %v", tt.name, tt.hubPath, got, tt.refused)
++		}
++	}
+ }
+diff --git a/internal/stencilcli/cli.go b/internal/stencilcli/cli.go
+index 7f8e622f1..71517aafb 100644
+--- a/internal/stencilcli/cli.go
++++ b/internal/stencilcli/cli.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/stencilsource"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
+ )
+@@ -136,7 +137,7 @@ Examples:
+ 
+ 	syncCmd := &cobra.Command{
+ 		Use:         "sync",
+-		Short:       "force-refresh every stencil and deployed spec against the shipped registry, even from a -dev or unstamped build",
++		Short:       "force-refresh every stencil and deployed spec against the shipped registry, even from an unstamped build, and from a -dev build in its sandbox hubs alone",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+@@ -144,6 +145,10 @@ Examples:
+ 			}
+ 
+ 			out := cmd.OutOrStdout()
++			if err := sandboxhub.RefuseDevBuild(l.HubPath); err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("lym stencil sync: %v", err)))
++				return nil
++			}
+ 			stencilsDir := fabriclayout.StencilsDir(l.HubPath)
+ 			sourceDir := resolveSourceDir(l)
+ 
+diff --git a/internal/stencilcli/cli_integration_test.go b/internal/stencilcli/cli_integration_test.go
+index 79ed4ddf7..4f9bb5e23 100644
+--- a/internal/stencilcli/cli_integration_test.go
++++ b/internal/stencilcli/cli_integration_test.go
+@@ -20,6 +20,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/contracts/specs"
+ 	"github.com/Knatte18/loomyard/contracts/stencils"
++	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+@@ -111,16 +112,16 @@ type hubStep struct {
+ // The first sync seeds every board copy, and the source-tree refusals run before any step creates contracts/stencils/.
+ // Each later step edits a board copy of its own, so no step disturbs another.
+ // The steps share one hub and one worktree, so none calls t.Parallel.
+-// The scenario itself does.
+-// It touches no state outside its own hub, except the logger output the last step swaps and restores.
++// The scenario does not either, since its first step sets the process's build channel.
++// The last step swaps the logger output and restores it.
+ func TestStencilCLI_Scenario(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	t.Parallel()
+ 
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	worktree := h.PrimeWorktree()
+ 
+ 	steps := []hubStep{
++		{"dev_build_refuses_sync", stepDevBuildRefusesSync},
+ 		{"list_after_first_sync", stepListAfterFirstSync},
+ 		{"second_sync_is_idempotent", stepSecondSyncIsIdempotent},
+ 		{"unstamped_sync_records_no_writer", stepUnstampedSyncRecordsNoWriter},
+@@ -138,6 +139,24 @@ func TestStencilCLI_Scenario(t *testing.T) {
+ 	}
+ }
+ 
++// stepDevBuildRefusesSync runs a dev build's sync in a hub that is not its sandbox, before any copy is seeded.
++// It asserts the refusal and that the board is left as it stood.
++func stepDevBuildRefusesSync(t *testing.T, h *hubforge.Hub, worktree string) {
++	channel := buildinfo.Channel
++	t.Cleanup(func() { buildinfo.Channel = channel })
++	buildinfo.Channel = buildinfo.ChannelDev
++	head, status := gitkit.RevParse(t, h.BoardDir(), "HEAD"), gitkit.GitStatusPorcelain(t, h.BoardDir())
++
++	env, code, raw := runCLI(t, worktree, "sync")
++
++	if refusal, _ := env["error"].(string); code != 1 || !strings.Contains(refusal, "run the installed lym") {
++		t.Errorf("stencil sync of a dev build = %d, %s; want a refusal naming the installed lym", code, raw)
++	}
++	if got, after := gitkit.RevParse(t, h.BoardDir(), "HEAD"), gitkit.GitStatusPorcelain(t, h.BoardDir()); got != head || after != status {
++		t.Errorf("board after a dev build's sync: head %s, changes %q; want head %s, changes %q", got, after, head, status)
++	}
++}
++
+ // stepListAfterFirstSync runs the hub's first sync.
+ // It asserts that list names every registered stencil and spec, and that every stencil is in the untouched state.
+ func stepListAfterFirstSync(t *testing.T, h *hubforge.Hub, worktree string) {
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 0feadb691..7961b5e78 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -16,6 +16,9 @@ Other code reads a layer file itself in two cases only:
+ 
+ Callers take their config from `Load` or `LoadOrTemplate`, except as [Strictness](#strictness) lists.
+ Only `hubreconcile.Ensure` reconciles a hub's config after a binary change.
++Code that writes a hub's tracked config, stencils or specs from the running binary's own templates
++first asks `sandboxhub.DevBuildLeaves` or `sandboxhub.RefuseDevBuild`,
++so a dev build rewrites no hub but its sandboxes.
+ 
+ - The config registry never restates a key: `LocalKeys` and `LocalDenied` derive from `ConfigSpec().Categories`.
+ - No reconcile reads, rewrites or removes a machine file.
+@@ -153,7 +156,6 @@ a value the hub chose keeps its meaning or is flagged.
+ 
+ Moving a key ships a move table on the module's `ConfigSpec`, which `configsync` applies on every reconcile
+ and the walk carries to the board's `run_settings`.
+-The walk's renames of old values run with no marker, as `internal/hubreconcile`'s package doc describes.
+ A name that comes back with another meaning needs a mark that tells its old uses from its new ones,
+ as the current `beam.autonomy` level `off` does for `beam.autonomy_cells` entries.
+ 
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index fa72369a1..3fa8adbae 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -22,7 +22,7 @@ All are under `internal/`.
+ 
+ | Package | Rule, or why an import is admitted |
+ |---|---|
+-| `buildinfo` | Exposes only `Channel`, its values `ChannelProduction` and `ChannelDev`, and the accessors `IsDev()` and `IsProduction()`. Review holds this. |
++| `buildinfo` | Exposes only `Channel`, its values `ChannelProduction` and `ChannelDev`, `Checkout`, and the accessors `IsDev()` and `IsProduction()`. Review holds this. |
+ | `standalonestate` | Never resolves a working directory, and `Derive` creates nothing on disk. |
+ | `fabricvocab` | Holds only the vocabulary predicates and their data, because the owner-set row exempts the whole package from the bare-token rule. |
+ | `fabriclayout` | Runs no git, starts no process, touches no filesystem and takes no lock. It holds fabric's names, path constants, pure path functions, plain option and result types and the mutation record data, so a caller that needs only these leaves the engine's gate scope. |
+diff --git a/tools/deploy/doc.go b/tools/deploy/doc.go
+index e8439a0e3..1c6af2899 100644
+--- a/tools/deploy/doc.go
++++ b/tools/deploy/doc.go
+@@ -34,6 +34,9 @@
+ //
+ // -dev (deploy-dev / deploy-dev.cmd) builds the working tree as-is for internal tests:
+ // it writes lym into <repoRoot>/.dev-bin and touches nothing else.
++// The build is stamped with the checkout it was made from.
++// It brings up only the sandboxes of that checkout, and writes the hub-wide files of no other hub.
++// `internal/sandboxhub` decides which hubs they are.
+ //
+ //	go run ./tools/deploy        # production: plugins + lym into the Go bin dir
+ //	go run ./tools/deploy -dev   # dev: lym into <repoRoot>/.dev-bin
+diff --git a/tools/deploy/main.go b/tools/deploy/main.go
+index 17de4e60a..baedbd131 100644
+--- a/tools/deploy/main.go
++++ b/tools/deploy/main.go
+@@ -44,12 +44,33 @@ func run(dev bool) error {
+ 	}
+ 	// Stamp internal/buildinfo.Channel so a dev-installed binary seeds but does not refresh an untouched stencil.
+ 	// Only a production-stamped binary refreshes one.
++	// A dev build also carries the checkout it is made from, which tells it the hubs it may write.
+ 	if dev {
+-		return buildAndInstall(root, destDir, "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=dev")
++		checkout, err := checkoutFlag(root)
++		if err != nil {
++			return err
++		}
++		return buildAndInstall(root, destDir, "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=dev "+checkout)
+ 	}
+ 	return deployProduction(root, destDir, "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=production")
+ }
+ 
++// checkoutFlag returns the linker flag that stamps a build with the checkout at root, its links resolved.
++// The flag is quoted as the linker flag list reads it, so a path holding both quote characters has none.
++func checkoutFlag(root string) (string, error) {
++	checkout, err := filepath.EvalSymlinks(root)
++	if err != nil {
++		return "", fmt.Errorf("resolve the checkout %s: %w", root, err)
++	}
++	if !strings.Contains(checkout, "'") {
++		return "-X 'github.com/Knatte18/loomyard/internal/buildinfo.Checkout=" + checkout + "'", nil
++	}
++	if strings.Contains(checkout, `"`) {
++		return "", fmt.Errorf("the checkout path %s holds both a single and a double quote, which the build cannot stamp; move the checkout to a path without them", checkout)
++	}
++	return `-X "github.com/Knatte18/loomyard/internal/buildinfo.Checkout=` + checkout + `"`, nil
++}
++
+ // deployProduction deploys the checkout at root, which must be clean and pushed, with lym going into destDir.
+ // It signs a release when this machine holds a release key.
+ func deployProduction(root, destDir, ldflags string) error {
+diff --git a/tools/deploy/main_test.go b/tools/deploy/main_test.go
+index cc4ff5cd7..9541b4a86 100644
+--- a/tools/deploy/main_test.go
++++ b/tools/deploy/main_test.go
+@@ -142,6 +142,7 @@ func TestLdflagsPath_MatchesBuildinfoChannel(t *testing.T) {
+ 	wantLdflags := []string{
+ 		"-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=dev",
+ 		"-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=production",
++		"-X 'github.com/Knatte18/loomyard/internal/buildinfo.Checkout=",
+ 	}
+ 
+ 	mainSrc, err := os.ReadFile(filepath.Join(root, "tools", "deploy", "main.go"))
+@@ -172,6 +173,10 @@ func TestLdflagsPath_MatchesBuildinfoChannel(t *testing.T) {
+ 			"error, no test failure, and no visible symptom until someone notices stencils "+
+ 			"refreshing when they should not", wantLdflag)
+ 	}
++	if !declaresExportedVar(file, "Checkout") {
++		t.Errorf("internal/buildinfo/buildinfo.go declares no exported var Checkout; the linker " +
++			"silently ignores an unmatched -X, so a -dev build would find no hub that is its sandbox")
++	}
+ }
+ 
+ func TestLymMainPackage_MatchesModulePath(t *testing.T) {
