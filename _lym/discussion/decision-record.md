@@ -26,4 +26,12 @@ Operator decision (2026-12-26): it must hold for any combination of languages, m
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - batch-key-drops-dependents-other-language-tier0 (class design, severity MEDIUM, open in rounds 1)
+  - every-row-test-skips-scope-derivation (class scope, severity MEDIUM, open in rounds 1)
+  - redfirst-skips-tier-own-build (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
