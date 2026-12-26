@@ -1,6 +1,6 @@
 # Shorten the pattern background files and rewrite them to the scribe rules
 
-`pattern-shorten` · Task · enhancement, pattern, docs · running · Drift-Baseline
+`pattern-shorten` · Task · enhancement, pattern, docs · running · Drift-Await
 
 ## Operator decision (2026-12-26)
 
