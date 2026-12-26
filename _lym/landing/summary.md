@@ -1,64 +1,61 @@
-# Give a project a goal, a budget and the operator's approval
+# Give a project a goal with checks and a budget that code holds
 
-A project can now state what it is to reach, how that is checked and what it may cost, and the operator approves it once.
-Under that approval the orch may make and release the project's `feature` work without asking for each entry.
+A project's body can now state a goal under `## Goal` and its checks under `## Checks`, and the project can carry a
+`budget` of hours, run starts and evaluations.
+An evaluation is a start of a task carrying the new `evaluation` field, set on each task that evaluates the goal.
+The operator approves the goal once; from then on lym holds the budget, and the work inside the approval needs
+no further go-ahead for `feature` entries.
 A project with no goal works as before.
 
-## The goal
+`lym board policy goal` prints the form and the rules, from `contracts/specs/board-policy-goal-spec.md`.
 
-- The project's body states the goal under `## Goal` and the checks under `## Checks`.
-  Each check has an id, is a must or a should, and is either a command with an expected result
-  or something to do in the program and see.
-- The new spec `board-policy-goal-spec.md`, printed by `lym board policy goal`, is the one text of the form and its rules.
-- `lym board goal <slug>` prints a project's goal, checks, budget, what is used and what is accepted,
-  and refuses a body it cannot read.
-  For a task or a note it prints the approved goal the entry stands under.
+## What changes
 
-## The approval
+- **Goal and checks.** Each check is a must or a should, and is a command with its expected result or a step to do
+  in the program with what to see.
+- **New verbs.** `lym board goal` shows the goal, its checks and what is used of the budget.
+  `lym board approve-goal` records the operator's approval, or takes it back with `--withdraw`.
+  `lym board accept-check` records a should accepted as good enough:
+  only the operator or an orch may accept, never a must, and only naming an independent agent that agreed.
+- **After approval,** only the operator changes the goal, a check or the budget.
+  The rest of the body stays editable.
+- **Budget.** The board's claim counts each start of a task's run.
+  That claim and batten's start guard both refuse a start at a limit.
+  Running tasks land, the dobby starts no new one, and the orch and the operator are told which limit was reached.
+  `lym beam status` shows the limit a released task waits on.
+- **Feature entries.** While the approval stands, the `feature-note` row reads `orch` for entries of that project,
+  in triage, in draft-release offers and in the triage agent's releases.
 
-- `lym board approve-goal` records the approval on the project, and `--withdraw` takes it back.
-  Every lym session is refused, so only the operator gives it, from a plain shell.
-- While it stands, every other session is refused a change to the goal, a check or the budget.
-  The rest of the body still takes edits, and the operator's own change keeps the approval.
-- `lym board accept-check` lets the orch or the operator accept a should as good enough.
-  It records the reason and the independent agent that agreed, and refuses a must.
-  A check the operator later changes is accepted no longer.
-- The `feature-note` row answers `orch` for each entry under an approved goal, at both levels:
-  the triage takes such a note, the draft offers name such a task, and the triage agent may release it.
-  An entry outside the project is not affected.
+## Decisions to know
 
-## The budget
-
-- The project's `budget` field holds `hours`, `runs` and `evaluations`.
-  A task carrying `evaluation` counts as an evaluation, and as a run.
-- The board counts a start in the same write that claims the task, so starts at once cannot pass a limit together.
-- At a limit no further task of the project starts, by the dobby or by hand, while the runs in flight go on and land.
-  The orch gets one notice naming the limit, and the operator a user note that closes once the limit is raised.
-
-## Design decisions
-
-- Starts are stored as a list, not a number, so the merge of two machines' boards keeps the starts of both.
-  `entrymerge.Field` gained an optional `Join` for this.
-- An entry belongs to the nearest approved goal above it, so the tasks of a project inside the project count too.
-- A front task is neither counted nor held, since a running task may need it to land.
-- An approval after a withdrawal counts from zero, and changing a limit does not.
-- The refusals rest on the session's strand name, as the park's do: they stop a mistaken write, not a determined one.
+- A task's start is counted and held by the budget of each project above it with an approved goal, nested ones included,
+  also after that project is done.
+  The approval's yes to `feature` entries ends when the project is done.
+- A front task is neither counted nor refused, since a running task may need it to land.
+- When two machines' boards are merged, their counted starts are joined.
+  A change that would leave an approval over a goal or budget other than the approved one is refused,
+  and an acceptance of a check that has since changed is dropped.
 
 ## To check by hand
 
-- No test suite was run while this was written; the packages were only compiled and vetted.
-- The approval, the hold at a limit and the user note have not been tried on a live hub.
-- Every machine of a hub needs this build before a goal is approved there:
-  an older one neither counts starts nor holds the limits.
+- A goal or check the operator changes later reaches the project record the runs read only if the beam's orch adds it
+  with `lym loom decision add`:
+  `contracts/specs/board-policy-goal-spec.md` asks for that, and no code does it.
+- Marking a project done does not lift its reached budget: `Goals.StartRefusal` and `countGoalRun`
+  in `internal/boardengine/goalbudget.go`.
+- A `## ` or `# ` line inside a fenced code block does not cut the goal section short: `bodySection` in
+  `internal/boardengine/goal.go`.
+- Retrying the start that used the last run, after its status write failed, is not refused by its own count:
+  `Goals.StartRefusal`.
+- A goal nested under another does not escape the outer budget: `Goals.approvedAbove` and `countGoalRun`.
+- A replay does not merge an approval over a goal the operator never saw: `checkReplayedApproval` and
+  `dropStaleAcceptances` in `internal/boardengine/goalapproval.go`.
+- The triage agent's prompt allows releasing a `feature` task under an approved goal: `ReleaseWrite` in
+  `internal/triageagent/agent.go`.
 
-## New tests
-
-- `internal/boardengine/goal_test.go` is new, since no test covered a project's goal:
-  - `TestParseGoal`: the form of the goal and its checks.
-  - `TestGoalGuards`: who may approve, change and accept.
-  - `TestClaimRunStart_CountsOnTheBudgetOfTheApprovedGoal`: the counting, and the refusal at a limit.
-- `TestStartReady_ReachedBudget` in `internal/dobbyengine/starts_test.go`:
-  telling the orch and the operator of a reached budget, once per limit.
+The test `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` in `cmd/lym`, whose line limit for
+`internal/boardcli/cli.go` this change lowers, was not run.
+Run it with `go test ./cmd/lym -run '^TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet$'`.
 
 ## Merge danger
 
