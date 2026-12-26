@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:35:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:36:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pattern-code-disagreements
+
+- 12-26 10:36 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:32 board-write by ly:orch: changed T11 pattern-code-disagreements: released, status draft → none, because operator left the choices to the orch 2026-12-26
+- 12-26 10:31 board-write by ly:orch: created T11 pattern-code-disagreements (task), because left open by pattern-shorten e779db993; waits over PATTERN.md
 
 ## T4 swappable-params-lens-ca1502
 
@@ -28,11 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: released, status draft → none, because Release of the task from note fixture-kill-wait-flake: no feature label and no operator hold (triage-rules, releasing a task)
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: depends_on, because The triage line names a wait of note fixture-kill-wait-flake on goal-interview, which touches internal/loomcli
 - 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: handle B1 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note fixture-kill-wait-flake: a lone bug note becomes a light darn task (board entry-types, by type)
-
-## T11 pattern-code-disagreements
-
-- 12-26 10:32 board-write by ly:orch: changed T11 pattern-code-disagreements: released, status draft → none, because operator left the choices to the orch 2026-12-26
-- 12-26 10:31 board-write by ly:orch: created T11 pattern-code-disagreements (task), because left open by pattern-shorten e779db993; waits over PATTERN.md
 
 ## T8 changed-symbols-review-check
 
@@ -610,7 +611,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:50 settle by ly:RELAY: started an answerer for question #11578 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 10:36 settle by ly:RELAY: relayed ly:orch's answer to question #11566 to ly:farm-new-cpu-gate-times:darn, because the orch answered the forward of the question
-- 12-25 10:35 settle by ly:orch: decision add: Septim gives WSL 16 of its 32 threads, because The orch read .wslconfig on Septim on 2026-12-25: 32 hardware threads, 16 given to WSL. Raising it is the operator's decision and restarts WSL.
 
 ## F1 farm-new-cpu-ga-cab072-decisions
 
@@ -726,5 +726,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:58 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 10:56 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 10:44 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-25 10:35 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-new-cpu-gate-45e14ae7`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which is never a task, and its step on Septim only the operator can take, so I set a triage_skip on it and made no task.
 
