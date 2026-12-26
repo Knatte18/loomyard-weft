@@ -1,6 +1,6 @@
 # The failed-batch landing test fakes the seat engine
 
-`bisect-test-fixer-fake` · Task · bug, testkit · running · Record-Write
+`bisect-test-fixer-fake` · Task · bug, testkit · running · Drift-Baseline
 
 `internal/loomcli/finalize_queue_bisect_test.go` runs the culprit leader through its fixer step on `spentFixerSeats`, declared in `finalize_queue_integration_test.go`. The type stands in for `internal/seatengine`, a module of this repository, which `PATTERN-test-stand-ins` bars. It came with `cf0119f0a`, two days after the rule (`6cd2546f7`), and its comment claimed a stated exception that the rule does not hold. The comment is corrected; the fake stands.
 
