@@ -24,6 +24,12 @@ That raises the row's limit after the kill from 100 ms to 10 s, which the weekly
 
 ## Decisions
 
+### Added after Discussion (answerer, 2026-12-26): No test seam: the defect and its fix are both in the test helper waitForFixtureProcessesToExit
+
+Decision: Record that no test seam exists for this bug entry. The defect and its fix, commit fc824689a, are both in internal/loomcli/smoke_helpers_test.go, so no red-first test is owed and none is added.
+
+Rationale: The run's diff changes only internal/loomcli/smoke_helpers_test.go. The red-first gate runs the diff's tests under an overlay of the base's production files (internal/gatecli/redfirst.go, runGoOverlayRedFirst), so a _test.go file keeps its working-tree text. Any test of the helper would therefore run with the fix and pass on the base. It rests on: Board entry and record Goal: '`waitForFixtureProcessesToExit` in `internal/loomcli/smoke_helpers_test.go` uses its one `patience` for two waits' and 'Give the second wait its own bound, the `fixtureProcessPatience` every other caller already passes.'
+
 ## Constraints
 
 ## Auto-mode assumptions
