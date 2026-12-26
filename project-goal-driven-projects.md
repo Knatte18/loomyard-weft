@@ -1,6 +1,6 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-26 09:54 UTC; every age below is as of then.
+Rendered 2026-12-26 09:55 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 15h · Owner `neve`
@@ -45,7 +45,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Add the groundwork profile, whose run turns its entry into a dossier note**<br>• A study of whether something can and should be built stores its report on the board as a dossier, and lands no code | [`groundwork-dossier`](design-groundwork-dossier.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 40m<br>40m | board, profiles, darn, dobby |
+| T4 | **Add the groundwork profile, whose run turns its entry into a dossier note**<br>• A study of whether something can and should be built stores its report on the board as a dossier, and lands no code | [`groundwork-dossier`](design-groundwork-dossier.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 41m<br>41m | board, profiles, darn, dobby |
 
 ## Layer A (1)
 
