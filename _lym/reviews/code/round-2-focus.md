@@ -1,0 +1,7 @@
+---
+round: 2
+focus:
+  - "In `contracts/stencils/darn/darn-fragment-report.md`, read the passage on a program the operator runs, together with the sentence on committing no raw data, extracted table or one-off script. Can a writer follow it for both a shell script and a program that must be compiled, such as a Go probe, without breaking the `lym-build-places` entry in `internal/heddleengine/shipped.json` (never build, restore or compile under `.scratch`, `.lym` or `_lym`), and does the parent still get an absolute path and a command that work?"
+  - "Do the reports on reading block v2 stand alone now that the `block-v2.md` and `block-v2-gap.md` files are deleted? Check `docs/research/codex/v2/codex-v2-p1-bench-2026-10-27/report.md`, `codex-v2-p2-bench-2026-10-27/report.md`, `codex-v2-p4-bench-2026-10-27/report.md`, `codex-p2-gap-texts-bench-2026-10-27/report.md` (same folder) and `docs/research/codex/review/codex-code-review-bench-2026-10-28/report.md`. Compare any quoted block text word for word with `git show 81f3798b9:docs/research/codex/v2/codex-v2-p1-bench-2026-10-27/data/prompts/block-v2.md`, and check that relative links resolve."
+  - "In `docs/research/glyph/glyph-audit-2026-10-17/report.md`, is what remains free of extracted per-fork and per-file data, does every claim in the report still have its support, and do the sentences describing what was kept and where the whole output is (commit `81f3798b9`, under `docs/research/glyph/glyph-audit-2026-10-17/`) match the file?"
+---
