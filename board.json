@@ -397,7 +397,7 @@
       "isolated": false,
       "brief": "One step gives the project its own beam, dobby and orch, with auto on for that beam alone",
       "body": "Decided by the operator on 2026-12-26.\nThe project's body holds the whole design this is a part of.\n\n## What it does\n\nOnce the operator has approved a project's goal, one step makes the project ready to run by itself:\n\n- its own beam, with a dobby and an orch that run;\n- auto on for that beam alone, whatever the rest of the repository has;\n- whether the end goes through a pull request, as set for the project.\n\nToday a new beam gets no dobby or orch before `lym adopt \u003cslug\u003e` and `lym beam start \u003cslug\u003e`,\nso auto set for that beam alone does nothing until then.\n\n## Bounds\n\n- The step refuses a project whose goal the operator has not approved.\n- The approval is what turns auto on: no agent can turn it on for a beam in another way than today.\n- Auto goes off for the beam when the goal is reached or a limit ends the work.\n- A step that stops halfway can be run again and goes on from there.\n- The beam lands on its parent only on the operator's approval, with a pull request or without.\n",
-      "status": "running · Preflight",
+      "status": "running · Record-Write",
       "created": "2026-12-26T09:14:15Z",
       "revised": "2026-12-26T09:14:15Z",
       "released": "2026-12-26T09:14:31Z",
