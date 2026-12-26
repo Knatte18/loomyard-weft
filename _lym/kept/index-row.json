@@ -1,0 +1,16 @@
+{
+  "slug": "dotnet-all-targets-one-project",
+  "handle": "T7",
+  "title": "A whole run of a .NET tier whose all_targets names two projects fails with MSB1008",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ebf2973cc6240020144820b3fc332d507d743922",
+  "landing_time": "2026-12-26T09:09:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
