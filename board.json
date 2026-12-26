@@ -766,6 +766,26 @@
       "released": "2026-12-26T10:43:06Z",
       "profile": "light",
       "filed_by": "pattern-code-disagreements"
+    },
+    {
+      "id": 3404,
+      "handle": "F1",
+      "slug": "changed-symbols-6b5229-decisions",
+      "title": "Decide whether to drop the changed-symbol list for review prompts",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "burler",
+        "quarry"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The study of 18 missed defects says no to building it",
+      "body": "Report: `docs/research/changed-symbols-review-check.md`\n\n## To decide\n\n**Drop the changed-symbol list for review prompts** (idea 3 of `docs/research/quarry/tsa-quarry-2026-10-24/report.md`)?\nThe report recommends dropping it.\n\n- Of 18 defects that reviews let through, the list would have pointed clearly at none.\n- It would have come near two, `534f80fae` and `03c507f52`, and in both the reviewers already had the place.\n- The `code-affected-set` lens and the fork pre-read already ask for the callers and readers of what a diff changes.\n\nOn a yes to dropping it, set the new report to `declined`, in its preamble and its entry in `docs/research/README.md`,\nand record in the quarry report that idea 3 is declined too.\nNothing is to be built.\n\n## Worth knowing\n\nIn 6 of 22 defects a reviewer or fixer had the right place and judged it harmless, or had the defect and left it.\nThe report proposes no change for this.\n",
+      "created": "2026-12-26T10:44:08Z",
+      "revised": "2026-12-26T10:44:08Z",
+      "filed_by": "changed-symbols-review-check"
     }
   ],
   "prime_owner": "neve",
