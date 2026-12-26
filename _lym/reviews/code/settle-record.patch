@@ -1,0 +1,156 @@
+diff --git a/contracts/stencils/shed/shed-template-tackler.md b/contracts/stencils/shed/shed-template-tackler.md
+index acd9beabb..729b265ce 100644
+--- a/contracts/stencils/shed/shed-template-tackler.md
++++ b/contracts/stencils/shed/shed-template-tackler.md
+@@ -8,9 +8,10 @@
+      {{.recipe}} the one-line description of the recipe the run belongs to,
+      {{.goto_rows}} the rows a `resume` may name in its `goto`,
+      {{.envelope_path}} the stop envelope,
+-     {{.report_path}} the shed driver's stop report so far (the literal `none` when absent),
++     {{.report_path}} the shed driver's stop report so far,
+      {{.trace_copy}} the copy of the stop step's trace, {{.stderr_path}} the stop step's captured stderr,
+-     {{.trace_dir}} the directory of the child traces, {{.driver_log}} the shed driver's own log,
++     {{.trace_dir}} the directory of the child traces, {{.driver_log}} the shed driver's own log
++     (each of these five the literal `none` when absent),
+      {{.verdict_path}} the file the tackler always writes, {{.case_brief_path}} the file it writes on an escalate,
+      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
+      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
+diff --git a/internal/sheddriver/tackler_test.go b/internal/sheddriver/tackler_test.go
+index 835cf1af3..ef98c6f6a 100644
+--- a/internal/sheddriver/tackler_test.go
++++ b/internal/sheddriver/tackler_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -148,6 +149,8 @@ type tacklerFixture struct {
+ 	reportPath     string
+ 	gotoRoutedFrom bool
+ 	noSnapshot     bool
++	// The log paths the prompt points at, each empty for a log that does not exist.
++	traceDir, driverLog, traceCopy, stderrPath string
+ 	// gotoGuard is the told goto guard the deps carry, nil for none.
+ 	gotoGuard shedengine.GotoGuard
+ 	// stencilsDir, when set, is where the call reads its stencils;
+@@ -179,6 +182,10 @@ func newTacklerFixture(t *testing.T) *tacklerFixture {
+ 		producers:      []string{"Plan-Draft", "Plan-Write", "Plan-Bouncer", "PR-Gate"},
+ 		envelope:       filepath.Join(root, "stop-envelope.json"),
+ 		reportPath:     filepath.Join(root, "report.md"),
++		traceDir:       filepath.Join(root, "traces"),
++		driverLog:      filepath.Join(root, "driver.log"),
++		traceCopy:      filepath.Join(root, "step.trace.log"),
++		stderrPath:     filepath.Join(root, "step.stderr.log"),
+ 		gotoRoutedFrom: true,
+ 	}
+ }
+@@ -223,8 +230,8 @@ func (f *tacklerFixture) deps() TacklerDeps {
+ 			Slug:       "operator-surface-task",
+ 			ParentName: "tst:beam-b:orch",
+ 			Worktree:   f.root,
+-			TraceDir:   filepath.Join(f.root, "traces"),
+-			DriverLog:  filepath.Join(f.root, "driver.log"),
++			TraceDir:   f.traceDir,
++			DriverLog:  f.driverLog,
+ 		},
+ 		StencilsDir: stencilsDir,
+ 		Shuttle:     f.fake,
+@@ -243,8 +250,8 @@ func (f *tacklerFixture) settle() (TacklerEnvelope, error) {
+ 		RunID:        tacklerTestRun,
+ 		EnvelopePath: f.envelope,
+ 		ReportPath:   f.reportPath,
+-		TraceCopy:    filepath.Join(f.root, "step.trace.log"),
+-		StderrPath:   filepath.Join(f.root, "step.stderr.log"),
++		TraceCopy:    f.traceCopy,
++		StderrPath:   f.stderrPath,
+ 	})
+ 	if err != nil {
+ 		f.t.Fatalf("NewTacklerCall() error = %v; want nil", err)
+@@ -336,6 +343,13 @@ func TestTacklerCall_SpawnPath(t *testing.T) {
+ 			setup:       func(f *tacklerFixture) { f.reportPath = "" },
+ 			wantVerdict: TacklerVerdictResume, wantStarts: 1,
+ 		},
++		{
++			name: "a stop with no log paths still gets its verdict",
++			setup: func(f *tacklerFixture) {
++				f.traceDir, f.driverLog, f.traceCopy, f.stderrPath = "", "", "", ""
++			},
++			wantVerdict: TacklerVerdictResume, wantStarts: 1,
++		},
+ 		{
+ 			name:      "start error reads hand-back died",
+ 			setup:     func(f *tacklerFixture) { f.fake.startErr = errors.New("no pane") },
+@@ -472,15 +486,28 @@ func TestTacklerCall_SpawnPath(t *testing.T) {
+ 			if len(spec.Skills)+len(spec.Requires) != 0 || spec.Interactive || spec.ForkSubagents || spec.Parent != "" || spec.NameOverride != "" || spec.Display != (render.Display{}) {
+ 				t.Errorf("spec = %+v; want no skills, requirements, interactivity, forks, parent, name override or display", spec)
+ 			}
+-			wantReport := f.reportPath
+-			if wantReport == "" {
+-				wantReport = "`none`"
+-			}
+-			for _, want := range []string{"tst:beam-b:orch", "operator-surface-task", "test: a recipe for the tackler tests", wantReport, f.root, filepath.Join(f.root, "traces"), filepath.Join(f.root, "driver.log"), TacklerCaseBriefPath(f.attemptDir(1))} {
++			for _, want := range []string{"tst:beam-b:orch", "operator-surface-task", "test: a recipe for the tackler tests", f.root, TacklerCaseBriefPath(f.attemptDir(1))} {
+ 				if !strings.Contains(spec.Prompt, want) {
+ 					t.Errorf("prompt does not carry %q", want)
+ 				}
+ 			}
++			absent := 0
++			for _, path := range []string{f.reportPath, f.traceDir, f.driverLog, f.traceCopy, f.stderrPath} {
++				if path == "" {
++					absent++
++				} else if !strings.Contains(spec.Prompt, path) {
++					t.Errorf("prompt does not carry %q", path)
++				}
++			}
++			template, err := stencilstore.Read(stencilkit.Seed(t), "shed-template-tackler")
++			if err != nil {
++				t.Fatalf("read the tackler stencil: %v", err)
++			}
++			// The stencil's own text may quote the word, outside the header comment the prompt drops.
++			_, body, _ := strings.Cut(string(template), "-->")
++			if got, want := strings.Count(spec.Prompt, "`none`"), strings.Count(body, "`none`")+absent; got != want {
++				t.Errorf("prompt holds `none` %d times; want %d", got, want)
++			}
+ 			if strings.Contains(spec.Prompt, "{{.") {
+ 				t.Error("prompt left a marker unfilled")
+ 			}
+diff --git a/internal/sheddriver/tacklerprompt.go b/internal/sheddriver/tacklerprompt.go
+index 2a7cf03f6..bbca94563 100644
+--- a/internal/sheddriver/tacklerprompt.go
++++ b/internal/sheddriver/tacklerprompt.go
+@@ -18,7 +18,7 @@ import (
+ const tacklerStencilName = "shed-template-tackler"
+ 
+ // TacklerPromptInput carries what the tackler stencil's markers are filled from.
+-// ReportPath and ParentName may be empty;
++// ParentName, ReportPath, TraceCopy, StderrPath, TraceDir and DriverLog may be empty;
+ // every other field is required.
+ type TacklerPromptInput struct {
+ 	RunID string
+@@ -44,7 +44,7 @@ type TacklerPromptInput struct {
+ // It fills the tackler stencil in stencilsDir with the input and the edit directive of engine.
+ // It also fills in the hand-back parent directive, naming the input's parent.
+ // The hand-back directive is rendered because the verdict file is the tackler's only channel.
+-// An empty report path is filled as the literal "none".
++// An empty report or log path is filled as the literal "none".
+ func RenderTacklerPrompt(stencilsDir, engine string, in TacklerPromptInput) (string, error) {
+ 	for _, required := range []struct{ marker, value string }{{"recipe", in.Recipe}, {"goto_rows", in.GotoRows}} {
+ 		if required.value == "" {
+@@ -71,10 +71,10 @@ func RenderTacklerPrompt(stencilsDir, engine string, in TacklerPromptInput) (str
+ 		"worktree":                 in.Worktree,
+ 		"envelope_path":            in.EnvelopePath,
+ 		"report_path":              pathOrNone(in.ReportPath),
+-		"trace_copy":               in.TraceCopy,
+-		"stderr_path":              in.StderrPath,
+-		"trace_dir":                in.TraceDir,
+-		"driver_log":               in.DriverLog,
++		"trace_copy":               pathOrNone(in.TraceCopy),
++		"stderr_path":              pathOrNone(in.StderrPath),
++		"trace_dir":                pathOrNone(in.TraceDir),
++		"driver_log":               pathOrNone(in.DriverLog),
+ 		"verdict_path":             in.VerdictPath,
+ 		"case_brief_path":          in.CaseBriefPath,
+ 		parentdirective.MarkerName: directive,
