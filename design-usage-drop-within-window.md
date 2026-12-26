@@ -1,6 +1,6 @@
 # Take in an account usage that falls before its reset
 
-`usage-drop-within-window` · Task · bug, claude, shuttle · running · Drift-Baseline
+`usage-drop-within-window` · Task · bug, claude, shuttle · running · Drift-Await
 
 ## Seen
 
