@@ -1,0 +1,478 @@
+diff --git a/cmd/lym/testonlycode_linux_test.go b/cmd/lym/testonlycode_linux_test.go
+index 9208397c3..317338b3d 100644
+--- a/cmd/lym/testonlycode_linux_test.go
++++ b/cmd/lym/testonlycode_linux_test.go
+@@ -59,8 +59,6 @@ var testSupportPackages = []scankit.Entry{
+ // a _test.go file of its package cannot serve them, and a kit cannot hold it.
+ // A kit cannot hold it because it reads its package's own state or writes a record its package alone writes.
+ // The reason names the tests that use it.
+-// A second, temporary kind of entry is a function that only tests reach so far.
+-// Its reason says its production caller is not written yet, and the change that adds the caller removes the entry.
+ var testOnlyCodeAllowed = []scankit.Entry{
+ 	{Key: "internal/loomrecipe.RecipeEngines", Why: "oracle of internal/shedrecipe's coverage guard test"},
+ 	{Key: "internal/shedrecipe.Names", Why: "oracle of internal/shedbuild's engine test and internal/shedrecipe's coverage guard test"},
+diff --git a/docs/benchmarks/running-tests.md b/docs/benchmarks/running-tests.md
+index 2ba213c9e..6e3532324 100644
+--- a/docs/benchmarks/running-tests.md
++++ b/docs/benchmarks/running-tests.md
+@@ -15,7 +15,8 @@ A test that is merely slow — a big table-driven case, a large in-memory fixtur
+ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier5`, and `lym gate test --tier <n>` runs one over a scope lym computes or `--all`.
+ 
+ - **`tier0` — the default offline loop** (`lym gate test --tier 0`): pure-unit and static-guard tests only.
+-  No `git init` / `git worktree add` / fixture-tree copies anywhere in a `tier0` test — that is the tier's **premise** (a cheap, expected-to-fail `git rev-parse` on an error path, e.g. via `hubgeometry.Resolve`, is still allowed and does not violate it).
++  No `git init` / `git worktree add` / fixture-tree copies anywhere in a `tier0` test — that is the tier's **premise**.
++  A git call that is expected to fail counts too: a test that makes one is `tier1`.
+   Machine- enforced by `cmd/lym/tierpurity_test.go` (`TestTierPurity_UntaggedTestsSpawnNothing`).
+   Fast again: measured median ~29 s on Windows (Cortex XDR), ~1 s on Linux.
+   This is what you run constantly and what must stay fast.
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index d232f91eb..a2a46ed12 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -290,7 +290,7 @@ It listens behind the Windows host's port proxy, which hands it every connection
+ so no connection it accepts tells it who called:
+ it serves a caller whose key it holds, and over the tailnet learns a peer only by dialling it.
+ A connection through a relay is learned on either side, on the relay's introduction.
+-While the feed is older than three minutes it dials no one and keeps the peers it knows.
++While the feed is older than three minutes no discovery round dials a peer of the status, and it keeps the peers it knows.
+ 
+ On a new WSL machine `lym peer join` records the role on its yes, writes the Windows script and starts nothing.
+ The role takes effect once the scripts it names have run:
+diff --git a/internal/buildinfo/doc.go b/internal/buildinfo/doc.go
+index 1d2523b69..d008dc6e9 100644
+--- a/internal/buildinfo/doc.go
++++ b/internal/buildinfo/doc.go
+@@ -10,6 +10,6 @@
+ //
+ // Told-geometry tier: buildinfo is told nothing and resolves nothing.
+ // It carries a build-time stamp, so it requires no resolution tier.
+-// A test enforces that it imports nothing outside the standard library.
++// A test enforces that it imports nothing, not even the standard library.
+ // See PATTERN-cwd-resolution.
+ package buildinfo
+diff --git a/internal/buildinfo/leaf_enforcement_test.go b/internal/buildinfo/leaf_enforcement_test.go
+index 6ce809ef7..00f7de4ab 100644
+--- a/internal/buildinfo/leaf_enforcement_test.go
++++ b/internal/buildinfo/leaf_enforcement_test.go
+@@ -1,7 +1,5 @@
+ // leaf_enforcement_test.go enforces the Buildinfo Leaf Invariant:
+ // production code in internal/buildinfo imports nothing at all, not even the standard library.
+-// The check is an allowlist: any import found fails the test,
+-// so a future stray dependency is caught with no list to maintain.
+ 
+ package buildinfo
+ 
+@@ -12,10 +10,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// allowedImports is empty: no non-stdlib import is permitted.
+-var allowedImports = []string{}
+-
+-func TestLeafInvariant_AllowlistOnly(t *testing.T) {
++func TestLeafInvariant_ImportsNothing(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	scankit.AssertImportAllowlist(t, "internal/buildinfo", allowedImports...)
++	scanned := scankit.Walk(t, scankit.Options{Roots: []string{"internal/buildinfo"}}, func(f *scankit.File) {
++		for _, spec := range f.AST(t, scankit.SharedMode).Imports {
++			t.Errorf("%s imports %s; internal/buildinfo imports nothing, not even the standard library", f.Rel, spec.Path.Value)
++		}
++	})
++	scankit.RequireFloor(t, scanned, 1, "import scan of internal/buildinfo")
+ }
+diff --git a/internal/gatecli/stepsdoc.go b/internal/gatecli/stepsdoc.go
+index 0d4f7da0d..4314ca933 100644
+--- a/internal/gatecli/stepsdoc.go
++++ b/internal/gatecli/stepsdoc.go
+@@ -85,7 +85,9 @@
+ // under `--card` for the cards' scope, and under a computed or `--base` scope for each base's impacted set and tiers.
+ // Under `--card`, the step also takes a dependent package's guard test when the listed run of the test's tier
+ // holds the cards' packages alone.
+-// A guard test's tier comes from its file's `tierN` build tag, a file naming none counting as `tier0`.
++// A guard test's tier is the lowest that its file's functions name in an opening `tiergate.Require` call.
++// The network module's form of that call is `tiercheck.Require`.
++// A file with no such call has the tier its `tierN` build tag names, and `tier0` when it names none.
+ // There is one run per tier that holds guard tests, in ascending order.
+ // Each run is the tier's command with the group's packages as `{targets}`;
+ // `-run '^(<names>)$'` follows any words from `--`, so the guard's own pattern wins.
+diff --git a/internal/loomcli/finalize_queue_bisect_test.go b/internal/loomcli/finalize_queue_bisect_test.go
+index ef92d83d6..594a29895 100644
+--- a/internal/loomcli/finalize_queue_bisect_test.go
++++ b/internal/loomcli/finalize_queue_bisect_test.go
+@@ -31,8 +31,7 @@ func (q *queueHub) failingGate(leader string) (gate, record, marks string) {
+ }
+ 
+ // aFailedBatchBisects covers which run a failed batch gate blames and what then lands, over real git.
+-// The culprit leader's fixer step runs on fake seats.
+-// That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
++// The culprit leader's fixer step runs on a fake of the seat engine, which PATTERN-test-stand-ins does not admit.
+ // Its steps run one after another, and the first removes the entries earlier phases left.
+ func (q *queueHub) aFailedBatchBisects(t *testing.T) {
+ 	q.phase(t, "ABatchWhoseThirdRunFailsLandsTheFirstTwo", func(q *queueHub) {
+diff --git a/internal/lymcwd/enforcement_test.go b/internal/lymcwd/enforcement_test.go
+index aa25b491a..b9b791f77 100644
+--- a/internal/lymcwd/enforcement_test.go
++++ b/internal/lymcwd/enforcement_test.go
+@@ -524,9 +524,8 @@ func TestEnforcement_BoltDirNameDeclaredOnce(t *testing.T) {
+ 	}
+ }
+ 
+-// weftnameImportOwners is the set of directories permitted to import internal/weftname:
+-// the narrower owner set fabric-vocabulary-rule's rule (3) grants,
+-// excluding boardengine and configsync (owners for the bare-token rule but not for this import rule).
++// weftnameImportOwners is the set of directories permitted to import internal/weftname.
++// An owner for the bare-token rule, such as internal/boardengine, is not thereby an owner here.
+ var weftnameImportOwners = map[string]bool{
+ 	"internal/fabricengine": true,
+ 	"internal/fabriccli":    true,
+@@ -587,7 +586,7 @@ func vocabScanAllowlisted(rel string) bool {
+ // fabricVocabularyFailures applies the fabric-vocabulary rules to the tree under base (the module
+ // root when empty) and returns one failure line per violation plus how many files it visited.
+ //
+-// Bare weft/warp rule, outside the owner set (configsync's literal-and-comment carve-out aside):
++// Bare weft/warp rule, outside the owner set:
+ // every *_test.go file anywhere; every non-test .go file under internal/, the network module and the doc roots; every
+ // .md and .yaml file under the doc roots; every .md under internal/; README.md, which may name the records repository loomyard-weft.
+ // The production .go scope is every non-test .go file under internal/, the network module and cmd/.
+@@ -734,8 +733,7 @@ func importsWeftname(f *ast.File) bool {
+ // and the root README.md, minus vocabScanAllowlist.
+ // The host-phrase rule fails any production file or markdown body in its scope, owner set or not --
+ // host is retired, not merely scoped, so the owner set never carves out a host hit.
+-// The import rule's owners are {fabricengine, fabriccli, fabriclayout, gitkit, hubforge}.
+-// It fails any other file that imports internal/weftname,
++// The import rule fails any file outside weftnameImportOwners that imports internal/weftname,
+ // except weftnameTestImporter, which tests weftname.SiblingPath.
+ // The walk is plain, not a //go:embed parse, so a future non-embedded template is policed rather than silently skipped.
+ //
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 85a4deff5..0241021d6 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -175,7 +175,7 @@
+ //
+ // The wait, check, @strand, @strand_color, @lym_unseen and @lym_orch_dir options are display only.
+ // PATTERN-reed-panes states the rule.
+-// A Go decision reads only these options:
++// Go decisions read other options, among them:
+ //
+ //   - pane options: @lym_strand_name and @lym_rc
+ //   - session options: @lym_follow, @lym_button_spec, @lym_button_dir and @lym_button_answer
+diff --git a/internal/shuttlecli/modelpin_test.go b/internal/shuttlecli/modelpin_test.go
+index 454524688..6b4fd5bcf 100644
+--- a/internal/shuttlecli/modelpin_test.go
++++ b/internal/shuttlecli/modelpin_test.go
+@@ -1,6 +1,6 @@
+ // modelpin_test.go guards the smoke suite's model pin: a site starting a real `claude` must pass smokeClaudeModel,
+ // so no live spawn runs on the account-default model.
+-// It is an untagged source scan, to run on every `go test`: behind `//go:build llm` it would run only as money is spent.
++// It is a source scan at tier0, so it runs without spending money.
+ 
+ package shuttlecli
+ 
+@@ -15,7 +15,7 @@ import (
+ )
+ 
+ // modelPinConstantName is the shared constant every real-`claude` spawn site in the smoke suite must thread.
+-// Named as a string, not an identifier, because the constant is declared in a `//go:build llm` file.
++// Named as a string, not an identifier, because the scan looks for the name in source text.
+ const modelPinConstantName = "smokeClaudeModel"
+ 
+ // wantSpawnSiteCount is how many sites in the smoke suite start a real `claude`.
+diff --git a/internal/testkit/llmkit/llmkit.go b/internal/testkit/llmkit/llmkit.go
+index 0c57d0c7b..8f9b0212b 100644
+--- a/internal/testkit/llmkit/llmkit.go
++++ b/internal/testkit/llmkit/llmkit.go
+@@ -1,6 +1,6 @@
+ // Package llmkit locates the LLM binary for a test and skips the test when it is absent.
+ //
+-// Only `llm`-tagged test files may import it.
++// Only test files of `tier3` tests and support files may import it.
+ // It is exempt from the Testkit Invariant's `os/exec` ban.
+ // The exemption is bounded to `exec.LookPath`: it locates a binary and starts nothing.
+ package llmkit
+diff --git a/lymnet/peerservice/discovery.go b/lymnet/peerservice/discovery.go
+index 126ea2d32..0caabafe8 100644
+--- a/lymnet/peerservice/discovery.go
++++ b/lymnet/peerservice/discovery.go
+@@ -223,7 +223,7 @@ var ErrNotJoined = errors.New("peerservice: this machine has not joined")
+ // and the log says once per episode how to give it one.
+ // With HiddenSource it listens on WSLAddress alone and answers every connection, and dials as above.
+ // A caller whose proven key the record does not hold is then learned by no connection it opens over the tailnet.
+-// While the status feed is stale it dials no one and ends no link.
++// While the status feed is stale no discovery round dials a peer of the status, and no link ends.
+ // While a hub's listener takes farm connections, it keeps one for that hub to each linked peer that farms for it.
+ // With or without a tailnet, it listens on the link socket and serves there a peer admitted over SSH.
+ // At each read it also opens a session to each peer with an SSH destination that no link is open to.
+@@ -347,7 +347,7 @@ func (l *loop) refresh() (time.Duration, error) {
+ 	switch {
+ 	case errors.Is(err, tailnet.ErrStaleFeed):
+ 		d.setStatus(tailnet.Status{})
+-		d.warnOnce("feed", "peerservice: the status feed of the Windows host is not read, so discovery dials no one; "+
++		d.warnOnce("feed", "peerservice: the status feed of the Windows host is not read, so no discovery round dials a peer of the status; "+
+ 			FeedWayForward(record.Mode == peerengine.ModeOwnUser), nil)
+ 		return statusRecheck, nil
+ 	case err != nil && !errors.Is(err, tailnet.ErrNoTailscale):
+diff --git a/lymnet/peerservice/doc.go b/lymnet/peerservice/doc.go
+index cc54566d1..f84fde705 100644
+--- a/lymnet/peerservice/doc.go
++++ b/lymnet/peerservice/doc.go
+@@ -21,7 +21,7 @@
+ // Such a connection never vouches for its caller.
+ // A proven key the record holds is served, and a blocked key is told of its block.
+ // Any other caller is told that it is unlearned, and nothing is recorded of it.
+-// While the feed of the status is stale it dials no one, ends no link and keeps every entry.
++// While the feed of the status is stale no discovery round dials its peers, no link ends and every entry stays.
+ // FeedWayForward words how to get the feed, and the host's part on the local network, back.
+ // Kick has each online peer of the current status dialled at once.
+ // A change of the peer record calls for a Kick.
+diff --git a/pattern/PATTERN-child-processes.md b/pattern/PATTERN-child-processes.md
+index eaf6a48cc..481f1e4d8 100644
+--- a/pattern/PATTERN-child-processes.md
++++ b/pattern/PATTERN-child-processes.md
+@@ -19,11 +19,15 @@ The level is `Info` for a lifecycle spawn and `Debug` for a spawn inside a polli
+   resolves it through `selfexec.LymBinary`, or `selfexec.ResolveLymBinary` over an injectable lookup,
+   which refuses the running test binary.
+   `os.Executable` is called directly only by a read of the binary itself, such as a build identity or a commit label,
+-  and by two kinds of site:
+-  the drive wiring in `internal/loomcli` and the wire in `internal/battencli`, which each resolve the path once,
+-  and the geometry builders in `internal/hubgeom`,
+-  which hand it to a spawner that refuses to start under `go test`.
++  and by three kinds of site:
++  the drive wiring in `internal/loomcli` and the wire in `internal/battencli`, which each resolve the path once;
++  the geometry builders in `internal/hubgeom`,
++  which hand it to a spawner that refuses to start under `go test`;
++  and the farm modes in `lymnet/farmserve`, which may import no lym package, `selfexec` included.
++  A farm mode takes from the path only its own runner and install directory,
++  and under `go test` it runs only in a test binary that serves the farm modes itself.
+   As a backstop, `testmain.Main` exits 2 on a positional first argument.
++  `cmd/testtiming`, which is no `lym` command, also calls it, to run itself again under a memory cap.
+ - A retry loop around a real spawn caps attempt COUNT, not only elapsed time.
+ - Logging inside a loop or a poll follows the Level policy in `internal/logger`'s package doc.
+ 
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index 5cd45d90d..f77df1518 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -58,8 +58,8 @@ Deviations, whose imports show what they use:
+   for the stencils a run recorded at its start), `peercli` (`lymnet/peerengine`), `viewcli` (`internal/hubview`),
+   `reviewcli` (`internal/reviewtask`) and `sandboxcli` (`internal/sandboxhub`).
+ - With no engine package of its own, calling other packages:
+-  `adoptcli`, `battencli`, `beamcli`, `cleanupcli`, `hardencli`, `machinecli`, `quarrycli`, `shedcli`
+-  and `versioncli`.
++  `adoptcli`, `battencli`, `beamcli`, `claudecli`, `cleanupcli`, `gatecli`, `hardencli`, `helpcli`, `machinecli`,
++  `quarrycli`, `shedcli` and `versioncli`.
+ - `tendercli` uses `tenderengine`, and mounts one root command, `tender`.
+ - `shortcutcli` mounts one root command per shortcut from its embedded file, with no `Command()`;
+   a shortcut is an alias stretched to a sequence of argvs, so the module guards skip its group.
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index d30dbd815..3dd7d5110 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -4,8 +4,16 @@
+ 
+ `internal/configengine`'s package doc describes the layers, their refusals and the move tables.
+ 
+-Only `internal/configengine` reads or stacks a module's layer files and forms their paths, and only it
++Only `internal/configengine` stacks a module's layer files and forms their paths, and only it
+ judges the layers against the template, through its effective template.
++Other code reads a layer file itself in two cases only:
++
++- to print, rewrite, compare or check that one file, as `lym config`, a reconcile, a reinterpretation,
++  Seed-Child's run settings and a search for a retired key do;
++  the only value lym takes from such a read is the retired `gate.farm.slots`, for `lym peer join`;
++- in `dobbyengine`'s lookup of `beam.autonomy_cells`, which decides each cell over tracked files alone
++  and reports a file it cannot read instead of failing.
++
+ Callers take their config from `Load` or `LoadOrTemplate`, except as [Strictness](#strictness) lists.
+ Only `hubreconcile.Ensure` reconciles a hub's config after a binary change.
+ 
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 3e173c351..3df44c642 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -16,11 +16,22 @@ though Finalize's join watch (`internal/landingshed/finalize_join.go`), which sp
+   A configured interval below the floor is floored with one Warn naming the key and the floor, and is never refused.
+ - **Backoff.** A wake that spawns a process or captures a pane doubles its wait from a base to a named ceiling
+   while nothing changes, and returns to the base on a change or an event.
+-  These waits keep a fixed interval while they spawn:
+-  shuttle's load-turn hold, which reads reed's status;
+-  the peer service's discovery loop (`lymnet/peerservice/discovery.go`),
+-  once a minute and every ten seconds after a failed read;
+-  and a Windows host's status feed (`lymnet/peerengine/windowshost.go`), once a minute.
++  These waits keep a fixed interval while they spawn, each within the bound given:
++  - shuttle's `Wait` reads the run's files every `shuttle.poll_interval_ms`,
++    and reed's status, which spawns, only every `shuttle.liveness_every_n_polls` polls;
++    in a state that needs the pane it also captures it at its polls,
++    as while a dialog stands on it or a turn start holds a gate send;
++  - dobby's loop (`internal/dobbyengine/loop.go`) reads its runs, and so reed's status,
++    every `notice_probe_s` while a run is in flight,
++    and doubles its wait up to a minute while none is;
++  - shuttle's load-turn hold reads reed's status every `shuttle.poll_interval_ms` while a load turn is open
++    or a usage limit holds it, and doubles its wait after an API error;
++  - `lym orch watch` reads its strand's status every `orch.poll_interval_ms`,
++    and ends after `maxConsecutiveTickErrors` failed ticks in a row;
++  - the peer service's discovery loop (`lymnet/peerservice/discovery.go`) spawns one `tailscale` a minute,
++    and one every ten seconds after a failed read;
++    each wake also spawns one `ssh` for each login of a peer that has an SSH destination and no direct link;
++  - a Windows host's status feed (`lymnet/peerengine/windowshost.go`) spawns its reads once a minute.
+ - **One event source.** `internal/fswatch` is the one file-event source, and `lymnet/internal/watch` that of `lymnet`.
+   A tmux hook that touches a file is how tmux state becomes a file event.
+ - **Host wait.** A taker of the remote-refs lock waits out origin's host wait first,
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index a4ef14584..199e6d9c6 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -8,14 +8,11 @@ Rule: Naming the wired composite: "fabric". (test)
+ "repo" alone never substitutes for warp.
+ `host` is retired in the fabric sense, everywhere.
+ 
+-- Bare side tokens belong to `owners` in `internal/fabricvocab`,
+-  and to `internal/configsync` in string literals and comments only, test files included.
+-  Together they are the owner set.
++- Bare side tokens belong to the owner set alone, `owners` in `internal/fabricvocab`, test files included.
+ - A non-owner file carries no side-named spelling, owner-set exports included.
+-- `internal/weftname` is imported only from the owner set and `internal/lymcwd`.
+-- `TestEnforcement_FabricVocabulary` in `internal/lymcwd` enforces it;
++- `internal/weftname` is imported only from the packages in `weftnameImportOwners`, not from every owner.
++- `TestEnforcement_FabricVocabulary` in `internal/lymcwd` enforces it and holds `weftnameImportOwners`;
+   `fabricVocabularyFailures` states its scope; `README.md` may spell the records repository's proper name.
+-  The sets it scans by, `owners` and `weftnameImportOwners`, are narrower than the text above.
+ 
+ ## Git through fabric
+ 
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index 38d64fa17..fa72369a1 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -4,12 +4,13 @@ Each package named below imports a closed set and never a feature package; a rev
+ 
+ ## Sets held by a test
+ 
+-Each of these has a `TestLeafInvariant_*` test in its own directory, and the test's allowlist is the set.
++Each of these has a `TestLeafInvariant_*` test in its own directory, and the test holds the set.
+ The tests are in `leaf_enforcement_test.go`, bar `shellguard`'s in `rows_test.go`
+ and `machinename`'s in `machinename_test.go`.
+ They see only direct imports of production files.
+ 
+-- Standard library only: `buildinfo`, `claudeimports`, `consoletitle`, `dotgit`, `durfmt`, `fabricvocab`, `gocmdenv`,
++- No import at all, not even the standard library: `buildinfo`.
++- Standard library only: `claudeimports`, `consoletitle`, `dotgit`, `durfmt`, `fabricvocab`, `gocmdenv`,
+   `gopanic`, `haltnote`, `lensreport`, `secretpath`, `segmentcolor`, `sleepjournal`, `standalonestate`, `stopclass`,
+   `toolfloor`.
+ - A wider set: `agentconfig`, `fabriccore`, `fabriclayout`, `friction`, `fswatch`, `gitkit`, `lenses`, `lymtemp`,
+@@ -21,7 +22,7 @@ All are under `internal/`.
+ 
+ | Package | Rule, or why an import is admitted |
+ |---|---|
+-| `buildinfo` | Imports nothing at all, not even the standard library, and exposes only `Channel`, its values `ChannelProduction` and `ChannelDev`, and the accessors `IsDev()` and `IsProduction()`. Review holds both. |
++| `buildinfo` | Exposes only `Channel`, its values `ChannelProduction` and `ChannelDev`, and the accessors `IsDev()` and `IsProduction()`. Review holds this. |
+ | `standalonestate` | Never resolves a working directory, and `Derive` creates nothing on disk. |
+ | `fabricvocab` | Holds only the vocabulary predicates and their data, because the owner-set row exempts the whole package from the bare-token rule. |
+ | `fabriclayout` | Runs no git, starts no process, touches no filesystem and takes no lock. It holds fabric's names, path constants, pure path functions, plain option and result types and the mutation record data, so a caller that needs only these leaves the engine's gate scope. |
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 34acfc710..5403b1c0e 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -55,8 +55,10 @@ A lock file is never-tracked state, and never sits beside a tracked file.
+ - A push lock lives in the git dir,
+   and a push round's queued pushes and their outcomes live beside it in the repository's common git dir,
+   since every worktree and process of that repository shares the round.
+-- No `*.lock` or `*.swaplock` ignore in `.git/info/exclude` or a `.gitignore` hides a stray lock,
+-  so a stray one shows in `git status`.
++- lym writes no ignore of a lock file's name, to `.git/info/exclude` or a `.gitignore`,
++  so a stray lock shows in `git status`.
++  Bound: an older hub's exclude file may still hide the names in `earlierLayoutLockFiles` (`internal/fabriccore`),
++  which no current code writes beside a tracked file.
+ - `internal/lock` refuses a lock path beside a file under `_lym` or in a Bolt checkout,
+   a `_bolt` directory holding a `.git` entry (`TestAcquire_LockInTrackedTree`).
+ 
+diff --git a/pattern/PATTERN-peer-join.md b/pattern/PATTERN-peer-join.md
+index 81b48bb0d..377095f0f 100644
+--- a/pattern/PATTERN-peer-join.md
++++ b/pattern/PATTERN-peer-join.md
+@@ -11,10 +11,13 @@ a peer found so is added only for a key a connection proved, from an address thi
+ and Linking through a relay below holds the rule for an introduced peer. (test)
+ 
+ - The tailnet status is read through `lymnet/tailnet` alone.
++- A tagged machine, one with no tailnet address and one with no `tailscale` run no discovery on the tailnet.
+ - The test-only flags of the `lym farm peer-service` mode bind and dial loopback addresses alone.
+ - A blocked key, node or name is refused before anything else.
+ - A proven name stays with its key: a new key under it is refused,
+   and a peer that proves its key keeps its entry under a new name.
++- A record holds at most 64 peers, and a full one learns no other.
++- What a peer says of itself writes only its own entry, never this machine's role.
+ 
+ `TestDiscoveryBindsOnlyTheTailnetAddressesItReadAndAnswersOnlyItsOwnUser` in `lymnet/peerservice`
+ and `TestTailnetStatusHoldsDiscoveryToItsOwnUsersUntaggedPeers` in `lymnet/tailnet` hold the bind and the user check.
+@@ -26,9 +29,20 @@ and `TestJoinedMachinesLinkAndNoOtherDoes` in `lymnet/peerservice` holds the lin
+ In a WSL distribution with no `tailscale` of its own,
+ the Windows host's port proxy hands every connection from the host's address,
+ so the user check on the connecting address does not hold there.
+-`lymnet/peerservice`'s `doc.go`, under Discovery, says what such a connection may still do,
+-and `TestJoinedMachinesLinkAndNoOtherDoes` holds that.
+-An unlearned caller is still told what the answering hello holds.
++These rules hold there instead,
++the first by `TestDiscoveryBindsOnlyTheTailnetAddressesItReadAndAnswersOnlyItsOwnUser`
++and the others by `TestJoinedMachinesLinkAndNoOtherDoes`:
++
++- Discovery listens on the distribution's own address, which the port proxy reaches, and on no other.
++- Over the tailnet a peer is learned only by dialling it: an accepted connection never vouches for its caller.
++  A connection through a relay is learned on either side, on the relay's introduction.
++- On an accepted connection a proven key the record holds is served, and a blocked key is told of its block.
++  Any other caller is told what the answering hello holds and that it is unlearned,
++  and nothing but the key made for its name is recorded of it.
++- With a host status older than three minutes no discovery round dials a peer of that status,
++  no link ends and every entry stays;
++  a peer with an SSH destination and no direct link is still dialled,
++  and a farm or relay connection beside a held link still opens.
+ 
+ Review alone holds these bounds:
+ 
+@@ -43,9 +57,11 @@ Rule: Announcing a machine on a local network:
+ only once it joined, with its name, SSH port and host key fingerprint alone;
+ hearing an announcement links nothing and changes no peer record. (test)
+ 
++- Announcements go out and are taken on interfaces with a private address alone, never on the tailnet's.
+ - A join by name logs in only to a machine that shows the announced host key, once the operator confirmed that key.
+   A name that two host keys claim is refused.
+-- A login at an announced address takes the recorded host key and no other.
++- An announcement of a recorded host key gives only the address to log in at.
++  The login takes the recorded host key and no other, and the connection proves the peer key as any does.
+ - In a WSL distribution what the Windows host heard is stored, and an announcement handed out,
+   only on a machine that joined, and a host never starts a stopped distribution for either.
+ 
+@@ -64,7 +80,8 @@ the session proves the same keys as any connection, and nothing is learned over
+ - The far machine records nothing before the yes,
+   and admits only when what it receives names the machine the login asked for.
+ - The key line it writes is restricted to one forced command.
+-- The peer service serves the SSH link's socket only for a proven key of an entry admitted over SSH.
++- That command reaches the peer service through a socket only the operator's user reaches,
++  and the service serves it only for a proven key of an entry admitted over SSH.
+ 
+ Held by `TestPeerJoin` and `TestPeerVerbs` in `internal/peercli`,
+ by `TestJoinedMachinesLinkAndNoOtherDoes` in `lymnet/peerservice`,
+@@ -77,6 +94,8 @@ only a machine the operator joined with `--relay`, between peers it is linked wi
+ the two ends prove their keys and encrypt end to end. (test)
+ 
+ - An introduction holds a name, a key and a role, and passes over a proven link alone.
++  One that comes over a relayed link is refused, so no connection passes two relays.
++- The far end must prove the very name and key the relay introduced.
+ - An introduced key counts as recorded only once a connection has proved it.
+ - An introduction never replaces a recorded key or name, and a block holds whichever relay introduces the machine.
+ - A block or a forget of a relay drops the peers known through it alone.
+diff --git a/pattern/PATTERN-reed-panes.md b/pattern/PATTERN-reed-panes.md
+index afb6a1a29..73acc5067 100644
+--- a/pattern/PATTERN-reed-panes.md
++++ b/pattern/PATTERN-reed-panes.md
+@@ -149,8 +149,9 @@ Creel decides what is delivered and when, shuttle knows the provider, and reed d
+ - `internal/creelengine` names no tmux command, checked by review.
+ - Reed never imports creel.
+ 
+-## Wait mark display only
++## Display-only options
+ 
+-Rule: Marking a pane waiting: only reed's `SetWaitMark`; no Go decision reads `@lym_wait` or `@lym_wait_start`.
++Rule: Marking a pane waiting: only reed's `SetWaitMark`;
++no Go decision reads an option that `internal/reedengine/doc.go` lists as display only, the wait mark's included.
+ 
+ Held by review alone; no test enforces it.
