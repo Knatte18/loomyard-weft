@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:33:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:34:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## second-language-setup
+
+- 12-26 18:34 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
+- 12-26 18:29 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-26 17:49 run-start by ly:DOBBY: started the run's first pass
+- 12-26 14:39 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T10 second-language-setup (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## risk-peer-key-files
 
@@ -10,15 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: depends_on, because triage of note risk-peer-key-files: its own wait, the wait the triage line names, and the end of the docs/security.md chain
 - 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: handle E8 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note risk-peer-key-files: an enhancement note becomes a darn task, profile solid for a security bound that deletes key files
 - 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## second-language-setup
-
-- 12-26 18:29 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-26 17:49 run-start by ly:DOBBY: started the run's first pass
-- 12-26 14:39 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T10 second-language-setup (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## trust-screen-enter-unchecked
 
