@@ -1,6 +1,6 @@
 # Check the caret before Enter at the folder-trust screen
 
-`trust-screen-enter-unchecked` · Task · bug, claude, shuttle · running · Drift-Expect
+`trust-screen-enter-unchecked` · Task · bug, claude, shuttle · running · Darn-Write
 
 ## What was seen
 
