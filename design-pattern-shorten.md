@@ -1,6 +1,6 @@
 # Shorten the pattern background files and rewrite them to the scribe rules
 
-`pattern-shorten` · Task · enhancement, pattern, docs · running · Preflight
+`pattern-shorten` · Task · enhancement, pattern, docs · running · Record-Write
 
 ## Operator decision (2026-12-26)
 
