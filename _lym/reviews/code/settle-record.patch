@@ -1,0 +1,2358 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 774c157d5..851b0ac35 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -88,6 +88,8 @@ one row per kind of decision, one column each for auto off and auto on.
+ Run it when a session starts, and again before a step this role leaves to the operator,
+ since the operator changes the level by hand at any time.
+ Only the operator sets or unsets the level: never set or unset `beam.autonomy` or `beam.autonomy_cells` yourself.
++The one exception is `lym beam start-goal` under a goal the operator approved, which turns auto on for that beam:
++the approval is the operator's word for it.
+ 
+ A rule of this role that leaves a step to the operator names the table row of that step, never a level.
+ Before you put a step or a choice to the operator, look its row up in `lym beam autonomy` and act on its cell at the level printed:
+diff --git a/contracts/orchrole/role-beams.md b/contracts/orchrole/role-beams.md
+index 523714602..262cf8bd1 100644
+--- a/contracts/orchrole/role-beams.md
++++ b/contracts/orchrole/role-beams.md
+@@ -21,13 +21,25 @@ A new beam starts with `beam.pull_request: off` in its own `beam.yaml`, whatever
+ so its tasks land with no pull request unless GitHub's rules for the beam's branch require one.
+ Set another value only on the operator's word, with `lym config beam --set pull_request=<value>` in the beam's worktree,
+ once its Beam-Up row is done: a value set before that is overwritten.
+-The beam's own landing reads the new value.
++The beam's own landing reads the new value, unless the project's `end_pull_request` is true: it then reads `review`.
+ Among its tasks it reaches only those started after it, since a task's worktree forks the beam's `beam.yaml`.
+ For a task already running, run the same command in that task's worktree.
+ When that task's `run_settings` or run profile set the key, add `--layer local`: the local file holds that value and wins.
+ A `beam.pull_request` in the `run_settings` of a grouping project under the beam loses to that forked value too,
+ so set it in the task's own `run_settings` before the task starts.
+ 
++For a project whose goal the operator has approved, run `lym beam start-goal <slug>` in place of `lym beam create`,
++from the same worktree and with the same `--anchor`.
++The approval is the operator's yes to it.
++The beam then runs its own dobby and orch from the start, with auto on for that beam alone.
++Run it again when it stopped halfway: it goes on from there.
++It refuses a goal that is not approved and a budget at its limit.
++The beam's dobby turns auto off when a limit is reached.
++You never turn it on again yourself, not with this verb either,
++which refuses you a beam with auto turned off, also one the operator set back to inherit,
++and one that reads off after its dobby has read the approved goal:
++once the operator has raised the limit, they run the verb.
++
+ A release never makes a beam.
+ The beam's orch appears only once the beam's run reaches its Beam-Up row, later than the create.
+ `lym beam start <slug>` brings an existing beam's dobby and orch back up;
+diff --git a/contracts/specs/board-policy-goal-spec.md b/contracts/specs/board-policy-goal-spec.md
+index a6fa24476..708fea271 100644
+--- a/contracts/specs/board-policy-goal-spec.md
++++ b/contracts/specs/board-policy-goal-spec.md
+@@ -55,13 +55,29 @@ A front task is the exception: it still starts and is not counted, since a runni
+ A done project's budget still holds the tasks left in it.
+ The orch and the operator are told which limit it was.
+ 
++## How the work ends
++
++The project's `end_pull_request` field says whether its beam lands through a pull request:
++`lym board upsert '{"slug":"<slug>","end_pull_request":true}'`.
++Ask the operator which they want before they approve the goal.
++
++- With `true`, the beam's own landing reads `beam.pull_request` as `review`,
++  so it waits until the operator approves or merges the beam's pull request on GitHub.
++- Without it, the beam's own `beam.pull_request` decides, which a new beam starts with as `off`.
++- Either way the beam lands only on the operator's word, and the field never reaches the beam's tasks.
++
+ ## The approval
+ 
+ - Only the operator approves a goal, with `lym board approve-goal <slug>` in a shell outside any lym session.
+ - While the approval stands, it is the operator's yes to each `feature` task and note in the project,
+   and the `feature-note` row of `lym beam autonomy` gives those to the orch.
+   It says nothing about an entry outside the project.
+-- After it, only the operator changes the goal, a check or the budget.
++- After it, `lym beam start-goal <slug>` makes the project a beam that runs by itself:
++  its own dobby and orch, with auto on for that beam alone.
++  The approval is the operator's yes to that, and nothing else lets an agent turn auto on.
++- The beam's dobby turns auto off when a limit is reached or the approval is withdrawn.
++  Only the operator turns it on again, with the same command once the limit is raised.
++- After the approval, only the operator changes the goal, a check, the budget or `end_pull_request`.
+   Propose such a change to them; the rest of the body stays open to edits.
+ - Once the project's beam has its project record,
+   the beam's orch also records the operator's change of the goal or a check there with `lym loom decision add <beam-slug>`,
+diff --git a/docs/overview.md b/docs/overview.md
+index f0ebd85f2..073421ae3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -681,7 +681,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The board refuses a `bug` or `enhancement` task on recipe `motif` with no `motif_reason`.
+   A project may state a goal with checks in its body and carry a `budget` of hours, runs and evaluations,
+   in the form `lym board policy goal` prints; `lym board goal <slug>` shows them with what is used.
+-  The operator approves the goal with `lym board approve-goal`, and from then on alone changes the goal, its checks or the budget.
++  Its `end_pull_request` says whether the project's beam lands through a pull request the operator approves.
++  The operator approves the goal with `lym board approve-goal`, and from then on alone changes any of these.
+   The board counts each run started under an approved goal, and refuses a start once a limit is reached.
+   `lym board accept-check` records a should accepted as good enough, with the independent agent that agreed.
+   Agents use the board through the `ly:board` skill.
+@@ -1207,6 +1208,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym beam create <slug>` makes a root-driven beam, whose tasks and landing the dobby and orch
+   of the nearest self-driven worktree above it drive, the prime's at the top.
+   `lym adopt <slug>` makes it self-driven, with a dobby and orch of its own.
++  `lym beam start-goal <slug>` makes a project whose goal the operator has approved a self-driven beam at once,
++  with auto on for that beam alone, and a second run finishes one that stopped halfway.
+   `lym beam root-drive <slug>` makes a self-driven beam root-driven again, on the machine that owns the beam:
+   it takes the beam's orch and dobby down, clears its owner and sets its root-driven mark,
+   and the dobby and orch of the nearest self-driven worktree above it then drive its tasks,
+@@ -1241,6 +1244,7 @@ User-facing modules each get one `lym <module>` namespace:
+   its Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`,
+   and its Beam-Up sets `beam.pull_request: off` in the new beam's own `beam.yaml`, whatever its parent has set,
+   removes the accounts and the `beam.autonomy` that file forked with, so the beam inherits them,
++  except that it sets `beam.autonomy: on` instead for a self-driven beam under an approved goal,
+   and marks it.
+   The create envelope names how the beam gets an orch of its own:
+   for a root-driven beam `lym adopt <slug>` and then `lym beam start <slug>`,
+@@ -1355,6 +1359,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Once the budget of an approved goal reaches a limit, the dobby starts no further task of that project;
+   its runs in flight go on and land, and a front task still starts.
+   The orch gets one notice naming the limit, and the operator a user note, which lym closes once the limit is raised.
++  When the project is the dobby's own beam, the dobby also turns auto off for that beam,
++  and so it does when the approval is withdrawn; the operator's `lym beam start-goal` turns it on again.
+   A front task's `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`,
+   from a closed action table and on the subject's owner machine only.
+   See the `internal/beamcli` package documentation.
+@@ -2936,15 +2942,17 @@ With auto off the orch moves the start queue and sets the runs' own settings,
+ and asks the operator in chat about new directions, hub config, heddle and deploy.
+ With auto on the orch decides every action the table at the end of this section gives it,
+ reporting afterwards where the table says so.
+-Only the operator sets the level or an override, by hand:
+-a message from the operator, on Slack or in the pane, never changes the level,
+-lym never changes it on its own, and the table gives the orch no level change.
++Only the operator sets the level or an override, by hand, save for a self-driven beam under a goal the operator approved:
++`lym beam start-goal` or the beam's Beam-Up turns auto on for that beam,
++and its dobby turns auto off when a limit is reached or the approval is withdrawn.
++A message from the operator, on Slack or in the pane, never changes the level,
++lym changes it on its own in no other case, and the table gives the orch no level change.
+ A level that does not read answers the `off` cell.
+ A notice stamped `halts`, `true` or `false` reads as `off`, and `full` or `unattended` as `on`.
+ A stored `halts` or `full` still reads as `off` or `on`, and the config reconcile rewrites it.
+ "Full auto" names auto on while the operator is away, which no key stores.
+ A beam that sets no level of its own inherits the nearest one set above it, up to the prime's,
+-and a new beam starts that way.
++and a new beam starts that way, unless its Beam-Up turns auto on under an approved goal.
+ Reed's status bar shows the level as the `auto` toggle, lit with auto on and in brackets while it is inherited.
+ A click on it goes through off, on and inherit in a beam, and through off and on in the prime, at once;
+ inherit removes the beam's own level, so a later change above reaches the beam.
+@@ -3269,7 +3277,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `project-or-wide` | make a project, or set profile `wide` | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `profile-or-project` | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.autonomy | operator | operator | text: contracts/orchrole/orch-role.md |
+ | `profile-triage-keys` | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.triage_cadence, beam.triage_types, beam.triage_quiet_min, beam.triage_batch_min or beam.triage_batch_count | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+-| `set-autonomy` | set or unset beam.autonomy in a worktree's beam.yaml or a task's `run_settings`, or beam.autonomy_cells in a beam's or the prime's beam.yaml | operator | operator | text: contracts/orchrole/orch-role.md |
++| `set-autonomy` | set or unset beam.autonomy in a worktree's beam.yaml or a task's `run_settings`, or beam.autonomy_cells in a beam's or the prime's beam.yaml; `lym beam start-goal` under a goal the operator approved turns auto on for that beam, and the approval is the operator's word for it | operator | operator | text: contracts/orchrole/orch-role.md |
+ | `set-triage-keys` | set beam.triage_cadence, beam.triage_types, beam.triage_quiet_min, beam.triage_batch_min or beam.triage_batch_count, in a worktree's beam.yaml or a task's `run_settings`, or beam.orch_wake_batched or beam.report_batch_min in a worktree's beam.yaml | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `set-other-key` | set any other per-worktree config key or `run_settings` key | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `set-capacity` | set a capacity key, such as beam.max_runs or beam.gate_host | orch, reports | orch, reports | text: contracts/orchrole/orch-role.md |
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index 1d5d8760e..63807002b 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -135,14 +135,14 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 		t.Errorf("DobbyTasks() HeldBy = %q, %q; want the hold's machine for the released task and none for the draft", released.HeldBy, bySlug["open-dep"].HeldBy)
+ 	}
+ 	reached := []boardengine.ReachedLimit{{Name: "runs", Used: 1, Limit: 1}}
+-	if goal := bySlug["goal"]; !slices.Equal(goal.BudgetReached, reached) || goal.GoalBeam != "beam-dep" {
+-		t.Errorf("DobbyTasks() goal BudgetReached, GoalBeam = %v, %q; want %v, %q", goal.BudgetReached, goal.GoalBeam, reached, "beam-dep")
++	if goal := bySlug["goal"]; !slices.Equal(goal.BudgetReached, reached) || goal.GoalBeam != "beam-dep" || !goal.GoalStands {
++		t.Errorf("DobbyTasks() goal BudgetReached, GoalBeam, GoalStands = %v, %q, %v; want %v, %q, true", goal.BudgetReached, goal.GoalBeam, goal.GoalStands, reached, "beam-dep")
+ 	}
+ 	if spent, front := bySlug["spent"], bySlug["spent-front"]; !slices.Equal(spent.BudgetReached, reached) || front.BudgetReached != nil {
+ 		t.Errorf("DobbyTasks() BudgetReached of a task and a front task = %v, %v; want %v and none", spent.BudgetReached, front.BudgetReached, reached)
+ 	}
+-	if closed := bySlug["closed"]; !slices.Equal(closed.BudgetReached, reached) {
+-		t.Errorf("DobbyTasks() BudgetReached of a done project that holds a task = %v; want %v", closed.BudgetReached, reached)
++	if closed := bySlug["closed"]; !slices.Equal(closed.BudgetReached, reached) || closed.GoalStands {
++		t.Errorf("DobbyTasks() BudgetReached, GoalStands of a done project that holds a task = %v, %v; want %v, false", closed.BudgetReached, closed.GoalStands, reached)
+ 	}
+ 	if draft := bySlug["open-dep"]; draft.Parent != "" {
+ 		t.Errorf("DobbyTasks() draft Parent = %q; want none read for a task with a status", draft.Parent)
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 987922acd..0903e2c76 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -854,7 +854,7 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 			view.Lane, view.LaneBeam = task.Lane, laneBeam(tasks, task)
+ 		}
+ 		if task.GoalStands() {
+-			view.BudgetReached, view.GoalBeam = boardengine.ReachedLimits(task, now), laneBeam(tasks, task)
++			view.GoalStands, view.BudgetReached, view.GoalBeam = true, boardengine.ReachedLimits(task, now), laneBeam(tasks, task)
+ 		}
+ 		view.PendingDependencies = dependencies.Pending(task)
+ 		released := task.Kind == boardengine.KindTask && boardengine.IsEmptyStatus(task.Status)
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 98b505ce1..d7eaccc1b 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -42,13 +42,13 @@ func Command() *cobra.Command {
+ beam's own branch and land back into it, and it is one unit of two parts, its dobby
+ and its orch, that run on the machine owning it. The dobby drives the runs of the
+ beam's tasks, and the orch is the session that works the beam with the operator.
+-"lym beam start" brings both up and "lym beam stop" takes both down. Create and
+-status run from the hub's prime worktree and from any beam, ready, land,
++"lym beam start" brings both up and "lym beam stop" takes both down. Create,
++start-goal and status run from the hub's prime worktree and from any beam, ready, land,
+ merge-parent and chase-wait from anywhere in the hub, and all act on the prime's
+ location.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+-	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), rootDriveCmd(), statusCmd(), autonomyCmd(), chaseWaitCmd(), dobbyCmd(), autonomySetCmd(), triageRulesCmd())
++	beam.AddCommand(createCmd(), startGoalCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), rootDriveCmd(), statusCmd(), autonomyCmd(), chaseWaitCmd(), dobbyCmd(), autonomySetCmd(), triageRulesCmd())
+ 	return beam
+ }
+ 
+diff --git a/internal/beamcli/cli_integration_test.go b/internal/beamcli/cli_integration_test.go
+index a0083ecb8..66c23d804 100644
+--- a/internal/beamcli/cli_integration_test.go
++++ b/internal/beamcli/cli_integration_test.go
+@@ -170,6 +170,12 @@ func TestCLI_EachVerbReachesItsOwnRefusal(t *testing.T) {
+ 			args: []string{"create", "t"},
+ 			want: []string{"is a task"},
+ 		},
++		{
++			name: "StartGoalFromABeamReachesTheVerbsOwnRefusal",
++			cwd:  h.PairCodeWorktree("b"),
++			args: []string{"start-goal", "t"},
++			want: []string{"lym beam start-goal", "is a task"},
++		},
+ 		{
+ 			name: "CreateFromThePrimeNamesTheParentWorktree",
+ 			cwd:  h.PrimeWorktree(),
+diff --git a/internal/beamcli/create.go b/internal/beamcli/create.go
+index fdd593e78..23f2dcef0 100644
+--- a/internal/beamcli/create.go
++++ b/internal/beamcli/create.go
+@@ -1,6 +1,7 @@
+ // create.go implements `lym beam create`: it makes a project entry a beam on this machine, claiming an unclaimed root,
+ // and starts the beam's pawl run as a detached first pass.
+-// A new beam is root-driven, and a step whose result already stands is skipped.
++// A new beam is root-driven unless the calling verb asks for a self-driven one.
++// A step whose result already stands is skipped.
+ 
+ package beamcli
+ 
+@@ -13,7 +14,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/vscode"
+ )
+ 
++// createVerb is the command line of `lym beam create` without its slug.
++const createVerb = "lym beam create"
++
+ // createDeps holds the seam of every create step.
++// Verb is the command line, without its slug, that every refusal names and tells the reader to run again.
++// SelfDriven makes the beam self-driven, a root-driven one included; false makes a new beam root-driven.
+ // Acting names the worktree the verb runs from, and PrimeName the hub's prime.
+ // Identity reads this machine's identity, and a nil Identity reads the name Machine returns alone.
+ // ParentOf names the slug of the pair a slug was forked from, "" for the prime.
+@@ -27,6 +33,8 @@ import (
+ // ResolveAccount resolves afresh the Claude account the slug's orch runs under.
+ // OrchDown reports whether the slug's pair was brought up as a beam and its orch is not live.
+ type createDeps struct {
++	Verb           string
++	SelfDriven     bool
+ 	Acting         string
+ 	PrimeName      string
+ 	Machine        func() (string, error)
+@@ -65,22 +73,26 @@ type createResult struct {
+ // A non-empty anchor is the directory the beam's pair takes as its anchor, recorded in the run's seed; empty keeps its parent's.
+ func create(deps createDeps, slug, anchor string) (createResult, error) {
+ 	result := createResult{Slug: slug, Worktree: deps.WorktreePath(slug)}
+-
+-	if err := refuseCreateHere(deps, deps.Acting, slug); err != nil {
++	owners, here, err := judgeCreate(deps, slug)
++	if err != nil {
+ 		return result, err
+ 	}
+-	here, err := deps.Machine()
+-	if err != nil {
+-		return result, fmt.Errorf("lym beam create: read this machine's name: %w", err)
++	return result, createSteps(deps, owners, here, slug, anchor, &result)
++}
++
++// judgeCreate refuses a create of the entry slug that may not run here, and changes nothing.
++// It returns the board's owners and this machine's name as it read them.
++func judgeCreate(deps createDeps, slug string) (owners boardengine.Owners, here string, err error) {
++	if err := refuseCreateHere(deps, deps.Acting, slug); err != nil {
++		return owners, "", err
+ 	}
+-	owners, err := deps.ReadOwners()
+-	if err != nil {
+-		return result, fmt.Errorf("lym beam create: read the board's owners: %w", err)
++	if here, err = deps.Machine(); err != nil {
++		return owners, "", fmt.Errorf("%s: read this machine's name: %w", deps.Verb, err)
+ 	}
+-	if err := judgeCreateEntry(deps, owners, here, slug); err != nil {
+-		return result, err
++	if owners, err = deps.ReadOwners(); err != nil {
++		return owners, here, fmt.Errorf("%s: read the board's owners: %w", deps.Verb, err)
+ 	}
+-	return result, createSteps(deps, owners, here, slug, anchor, &result)
++	return owners, here, judgeCreateEntry(deps, owners, here, slug)
+ }
+ 
+ // refuseCreateHere refuses a create run from any worktree but the beam's parent.
+@@ -89,9 +101,10 @@ func create(deps createDeps, slug, anchor string) (createResult, error) {
+ // When the parent beam's pair is absent on this machine, it names the command that brings the pair first:
+ // its create, or its adopt when its branch is on origin.
+ func refuseCreateHere(deps createDeps, acting, slug string) error {
++	verb := deps.Verb
+ 	parent, err := deps.ParentBeam(slug)
+ 	if err != nil {
+-		return fmt.Errorf("lym beam create: read the beam %s belongs to: %w; way forward: fix the cause it names, then run `lym beam create %s` again", slug, err, slug)
++		return fmt.Errorf("%s: read the beam %s belongs to: %w; way forward: fix the cause it names, then run `%s %s` again", verb, slug, err, verb, slug)
+ 	}
+ 	want := deps.PrimeName
+ 	if parent != "" {
+@@ -103,35 +116,36 @@ func refuseCreateHere(deps createDeps, acting, slug string) error {
+ 	if parent != "" && !deps.PairPresent(parent) {
+ 		onOrigin, err := deps.BranchOnOrigin(parent)
+ 		if err != nil {
+-			return fmt.Errorf("lym beam create: read whether the branch of the parent beam %s is on origin: %w; way forward: fix the cause it names, then run `lym beam create %s` again", parent, err, slug)
++			return fmt.Errorf("%s: read whether the branch of the parent beam %s is on origin: %w; way forward: fix the cause it names, then run `%s %s` again", verb, parent, err, verb, slug)
+ 		}
+-		command := "lym beam create " + parent
++		command := createVerb + " " + parent
+ 		if onOrigin {
+ 			command = "lym adopt " + parent
+ 		}
+-		return fmt.Errorf("lym beam create: %s belongs to the beam %s, whose pair is not on this machine; way forward: run `%s`, then run `lym beam create %s` in %s", slug, parent, command, slug, deps.WorktreePath(parent))
++		return fmt.Errorf("%s: %s belongs to the beam %s, whose pair is not on this machine; way forward: run `%s`, then run `%s %s` in %s", verb, slug, parent, command, verb, slug, deps.WorktreePath(parent))
+ 	}
+-	return fmt.Errorf("lym beam create: %s is created from its parent's worktree, %s, and not from %s; way forward: run `lym beam create %s` in %s", slug, deps.WorktreePath(want), acting, slug, deps.WorktreePath(want))
++	return fmt.Errorf("%s: %s is created from its parent's worktree, %s, and not from %s; way forward: run `%s %s` in %s", verb, slug, deps.WorktreePath(want), acting, verb, slug, deps.WorktreePath(want))
+ }
+ 
+ // judgeCreateEntry refuses the entry slug unless it is an open project.
+ // Its beam must not be another machine's, and its parent must not be owned by another machine.
+ func judgeCreateEntry(deps createDeps, owners boardengine.Owners, here, slug string) error {
++	verb := deps.Verb
+ 	entry, held := owners.Entries[slug]
+ 	switch {
+ 	case !held || (!entry.IsTask && !entry.IsProject):
+-		return fmt.Errorf("lym beam create: %q is not a project entry, as an absent entry or a note is not; way forward: make one with `lym board upsert` as a project under a slug of its own, then run `lym beam create` on that slug", slug)
++		return fmt.Errorf("%s: %q is not a project entry, as an absent entry or a note is not; way forward: make one with `lym board upsert` as a project under a slug of its own, then run `%s` on that slug", verb, slug, verb)
+ 	case entry.IsTask:
+-		return fmt.Errorf("lym beam create: %q is a task, and a beam is made from a project entry; way forward: make a project entry with `lym board upsert` under a slug of its own, then run `lym beam create <that slug>`", slug)
++		return fmt.Errorf("%s: %q is a task, and a beam is made from a project entry; way forward: make a project entry with `lym board upsert` under a slug of its own, then run `%s <that slug>`", verb, slug, verb)
+ 	case entry.Done:
+-		return fmt.Errorf("lym beam create: the project %q is done and already landed; way forward: make a new project entry with `lym board upsert` under a slug of its own, then run `lym beam create` on it", slug)
++		return fmt.Errorf("%s: the project %q is done and already landed; way forward: make a new project entry with `lym board upsert` under a slug of its own, then run `%s` on it", verb, slug, verb)
+ 	}
+ 	identity, err := identityOrName(deps.Identity, here)
+ 	if err != nil {
+-		return fmt.Errorf("lym beam create: read this machine's identity: %w", err)
++		return fmt.Errorf("%s: read this machine's identity: %w", verb, err)
+ 	}
+ 	if entry.Beam && boardengine.OwnedElsewhere(entry.Owner, owners.Registry, identity) {
+-		return fmt.Errorf("lym beam create: the beam %s is owned by machine %s; way forward: run `lym beam create %s` on %s, or run `lym adopt %s` here to take the beam over and then `lym beam create %s`", slug, entry.Owner, slug, entry.Owner, slug, slug)
++		return fmt.Errorf("%s: the beam %s is owned by machine %s; way forward: run `%s %s` on %s, or run `lym adopt %s` here to take the beam over and then `%s %s`", verb, slug, entry.Owner, verb, slug, entry.Owner, slug, verb, slug)
+ 	}
+ 	return judgeParentOwner(deps, owners, here, slug)
+ }
+@@ -139,25 +153,26 @@ func judgeCreateEntry(deps createDeps, owners boardengine.Owners, here, slug str
+ // judgeParentOwner refuses the entry slug when its parent reads as owned by another machine.
+ // The refusal names the adopt of the parent's subject: the nearest beam above it, else `root`.
+ func judgeParentOwner(deps createDeps, owners boardengine.Owners, here, slug string) error {
++	verb := deps.Verb
+ 	parent, err := deps.ParentOf(slug)
+ 	if err != nil {
+-		return fmt.Errorf("lym beam create: read the parent of %s: %w", slug, err)
++		return fmt.Errorf("%s: read the parent of %s: %w", verb, slug, err)
+ 	}
+ 	owner, subject := owners.Prime, boardengine.RootSubject
+ 	if parent != "" {
+ 		if owner, err = owners.Effective(parent, deps.ParentOf); err != nil {
+-			return fmt.Errorf("lym beam create: read the owner of %s: %w", parent, err)
++			return fmt.Errorf("%s: read the owner of %s: %w", verb, parent, err)
+ 		}
+ 		if subject, err = owners.AdoptSubject(parent, deps.ParentOf); err != nil {
+-			return fmt.Errorf("lym beam create: read what adopting %s takes: %w", parent, err)
++			return fmt.Errorf("%s: read what adopting %s takes: %w", verb, parent, err)
+ 		}
+ 	}
+ 	identity, err := identityOrName(deps.Identity, here)
+ 	if err != nil {
+-		return fmt.Errorf("lym beam create: read this machine's identity: %w", err)
++		return fmt.Errorf("%s: read this machine's identity: %w", verb, err)
+ 	}
+ 	if boardengine.OwnedElsewhere(owner, owners.Registry, identity) {
+-		return fmt.Errorf("lym beam create: the parent of %s is owned by machine %s, which owns whatever is made under it; way forward: run `lym adopt %s` here to take it over, then `lym beam create %s`", slug, owner, subject, slug)
++		return fmt.Errorf("%s: the parent of %s is owned by machine %s, which owns whatever is made under it; way forward: run `lym adopt %s` here to take it over, then `%s %s`", verb, slug, owner, subject, verb, slug)
+ 	}
+ 	return nil
+ }
+@@ -168,22 +183,24 @@ func judgeParentOwner(deps createDeps, owners boardengine.Owners, here, slug str
+ // The beam flag and the project recipe are recorded, and the beam's VS Code windows get a colour when they have none.
+ // A new beam is marked root-driven and records no owner, so it reads the owner of the worktree above it.
+ // A project that is a beam already keeps its mark, and a self-driven one records this machine as its owner.
++// With SelfDriven, the beam is self-driven and owned here, whatever mark it had.
+ // A beam recorded with no colour, or a self-driven one recorded for no owner here, is recorded again.
+ // A done run whose pair is gone is removed first when it ran the motif recipe,
+ // since a motif run that wrote the project's decision record leaves a done record under the same slug.
+ // Any other done run stays.
+ // Before the run starts, the beam's Claude account is resolved afresh, since the orch is launched on it.
+ func createSteps(deps createDeps, owners boardengine.Owners, here, slug, anchor string, result *createResult) error {
+-	rerun := "run `lym beam create " + slug + "` again"
++	verb := deps.Verb
++	rerun := "run `" + verb + " " + slug + "` again"
+ 
+ 	if owners.Prime == "" {
+ 		write, err := deps.SetOwners(boardengine.OwnerRequest{Machine: here, Prime: true})
+ 		if err != nil {
+-			return fmt.Errorf("lym beam create: record this machine as the hub's prime owner: %w; way forward: fix the cause it names, then %s", err, rerun)
++			return fmt.Errorf("%s: record this machine as the hub's prime owner: %w; way forward: fix the cause it names, then %s", verb, err, rerun)
+ 		}
+ 		if _, lost := write.Lost[boardengine.OwnerWritePrime]; lost {
+ 			if owners, err = deps.ReadOwners(); err != nil {
+-				return fmt.Errorf("lym beam create: read the board's owners: %w", err)
++				return fmt.Errorf("%s: read the board's owners: %w", verb, err)
+ 			}
+ 			if err := judgeParentOwner(deps, owners, here, slug); err != nil {
+ 				return err
+@@ -195,30 +212,31 @@ func createSteps(deps createDeps, owners boardengine.Owners, here, slug, anchor
+ 
+ 	identity, err := identityOrName(deps.Identity, here)
+ 	if err != nil {
+-		return fmt.Errorf("lym beam create: read this machine's identity: %w", err)
++		return fmt.Errorf("%s: read this machine's identity: %w", verb, err)
+ 	}
+ 	entry := owners.Entries[slug]
+-	result.RootDriven = entry.RootDriven || !entry.Beam
+-	recorded := entry.Beam && entry.BeamColor != "" && (entry.RootDriven || owners.Registry.ReadsAsHere(entry.Owner, identity))
++	result.RootDriven = !deps.SelfDriven && (entry.RootDriven || !entry.Beam)
++	recorded := entry.Beam && entry.BeamColor != "" && entry.RootDriven == result.RootDriven &&
++		(entry.RootDriven || owners.Registry.ReadsAsHere(entry.Owner, identity))
+ 	if !recorded {
+-		write, err := deps.SetOwners(boardengine.OwnerRequest{Machine: here, Slugs: []string{slug}, Beam: true, RootDriven: true, BeamColor: vscode.PickBeamColor, ParentOf: deps.ParentOf})
++		write, err := deps.SetOwners(boardengine.OwnerRequest{Machine: here, Slugs: []string{slug}, Beam: true, RootDriven: !deps.SelfDriven, SelfDriven: deps.SelfDriven, BeamColor: vscode.PickBeamColor, ParentOf: deps.ParentOf})
+ 		if err != nil {
+-			return fmt.Errorf("lym beam create: record this machine as the owner of %s with the beam flag: %w; way forward: fix the cause it names, then %s", slug, err, rerun)
++			return fmt.Errorf("%s: record this machine as the owner of %s with the beam flag: %w; way forward: fix the cause it names, then %s", verb, slug, err, rerun)
+ 		}
+ 		if owner, lost := write.Lost[slug]; lost {
+-			return fmt.Errorf("lym beam create: another machine recorded %s as the owner of %s while this write was in flight; way forward: run `lym adopt %s` to take the beam over, then `lym beam create %s`", owner, slug, slug, slug)
++			return fmt.Errorf("%s: another machine recorded %s as the owner of %s while this write was in flight; way forward: run `lym adopt %s` to take the beam over, then `%s %s`", verb, owner, slug, slug, verb, slug)
+ 		}
+ 		result.OwnerRecorded = true
+ 	}
+ 
+ 	state, found, err := deps.RunStatus(slug)
+ 	if err != nil {
+-		return fmt.Errorf("lym beam create: read the pawl run of %s: %w; way forward: fix the cause it names, then %s", slug, err, rerun)
++		return fmt.Errorf("%s: read the pawl run of %s: %w; way forward: fix the cause it names, then %s", verb, slug, err, rerun)
+ 	}
+ 	if found && state == shedengine.StateDone && !deps.PairPresent(slug) {
+ 		cleared, err := deps.ClearMotifRun(slug)
+ 		if err != nil {
+-			return fmt.Errorf("lym beam create: remove the done motif run of %s: %w; way forward: fix the cause it names, then %s", slug, err, rerun)
++			return fmt.Errorf("%s: remove the done motif run of %s: %w; way forward: fix the cause it names, then %s", verb, slug, err, rerun)
+ 		}
+ 		result.MotifRunCleared = cleared
+ 	}
+@@ -226,22 +244,27 @@ func createSteps(deps createDeps, owners boardengine.Owners, here, slug, anchor
+ 		result.RunLive = true
+ 	} else {
+ 		if err := deps.ResolveAccount(slug); err != nil {
+-			return fmt.Errorf("lym beam create: resolve the Claude account the orch of %s runs under: %w; way forward: fix the cause it names, then %s", slug, err, rerun)
++			return fmt.Errorf("%s: resolve the Claude account the orch of %s runs under: %w; way forward: fix the cause it names, then %s", verb, slug, err, rerun)
+ 		}
+ 		envelope, err := deps.StartRun(slug, anchor)
+ 		if err != nil {
+-			return fmt.Errorf("lym beam create: start the pawl run of %s: %w; way forward: fix the cause it names, then %s", slug, err, rerun)
++			return fmt.Errorf("%s: start the pawl run of %s: %w; way forward: fix the cause it names, then %s", verb, slug, err, rerun)
+ 		}
+ 		result.FirstPass = envelope
+ 		if ok, _ := envelope["ok"].(bool); !ok {
+-			return fmt.Errorf("lym beam create: the first pass of %s did not start: %v; way forward: fix the cause it names, then %s", slug, envelope["error"], rerun)
++			return fmt.Errorf("%s: the first pass of %s did not start: %v; way forward: fix the cause it names, then %s", verb, slug, envelope["error"], rerun)
+ 		}
+ 		result.RunStarted = true
+ 	}
+-	result.WayForward = fmt.Sprintf("run `lym batten status %s` to follow the run", slug) + orchNextStep(deps, slug, *result)
++	result.WayForward = followRun(slug) + orchNextStep(deps, slug, *result)
+ 	return nil
+ }
+ 
++// followRun names the command that follows the pawl run of slug.
++func followRun(slug string) string {
++	return fmt.Sprintf("run `lym batten status %s` to follow the run", slug)
++}
++
+ // orchNextStep returns the clause that names how the beam slug gets its orch, empty when nothing is left to do.
+ // A root-driven beam runs no orch until an adopt makes it self-driven, and `lym beam start` refuses it before that.
+ // A self-driven beam can have its orch down only when its run is live and has brought the beam up.
+diff --git a/internal/beamcli/create_test.go b/internal/beamcli/create_test.go
+index 156cd1494..1223fb373 100644
+--- a/internal/beamcli/create_test.go
++++ b/internal/beamcli/create_test.go
+@@ -79,6 +79,7 @@ func newCreateWorld() *createWorld {
+ // deps returns create seams that read and write the world.
+ func (w *createWorld) deps() createDeps {
+ 	return createDeps{
++		Verb:        createVerb,
+ 		Acting:      w.acting,
+ 		PrimeName:   primeName,
+ 		Machine:     func() (string, error) { return here, nil },
+@@ -108,7 +109,7 @@ func (w *createWorld) deps() createDeps {
+ 				return boardengine.OwnerWrite{}, errors.New("the beam owner write carries no colour picker")
+ 			}
+ 			entry := w.owners.Entries[slug]
+-			if !entry.Beam {
++			if !entry.Beam || req.SelfDriven {
+ 				entry.RootDriven = req.RootDriven
+ 			}
+ 			entry.Beam = req.Beam
+diff --git a/internal/beamcli/deps.go b/internal/beamcli/deps.go
+index 7610f5e24..a94ade688 100644
+--- a/internal/beamcli/deps.go
++++ b/internal/beamcli/deps.go
+@@ -38,7 +38,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+ 
+-// hubCreateDeps fills createDeps over the hub the prime belongs to.
++// hubCreateDeps fills createDeps over the hub the prime belongs to, for `lym beam create`.
++// The caller sets Acting.
+ func hubCreateDeps(prime *lymcwd.Location) (createDeps, error) {
+ 	config, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(prime))
+ 	if err != nil {
+@@ -48,6 +49,7 @@ func hubCreateDeps(prime *lymcwd.Location) (createDeps, error) {
+ 	boardDir := fabriclayout.BoardDir(prime.HubPath)
+ 
+ 	return createDeps{
++		Verb:       createVerb,
+ 		PrimeName:  prime.WorktreeName,
+ 		Machine:    machinename.Name,
+ 		Identity:   machinename.ReadIdentity,
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index e9df98001..f267cf36d 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -595,7 +595,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 	deps.RunParent, deps.DrivenDescribe, deps.CutOffStarts = parents.Of, drivenDescriber(prime), &dobbyCutOffStarts{prime: prime, own: &runnerAgentShuttle{worktree: worktree}, driven: deps.DrivenBeams}
+ 	if geom.Slug != "" {
+ 		// The removed worktree's config is gone by the time this stops a strand, so the runner is built over the prime.
+-		deps.PrimeTidyShuttle = &runnerAgentShuttle{worktree: prime}
++		deps.PrimeTidyShuttle, deps.TurnAutoOff = &runnerAgentShuttle{worktree: prime}, beamAutoOff(worktree)
+ 		deps.BeamReady = func() (bool, error) { return hubLandDeps(prime).Ready(geom.Slug) }
+ 		deps.PullRequestRecorded = func() (bool, error) { return beamPullRequestRecorded(worktree, geom.Slug) }
+ 		if describe, err := beamDescribeDeps(prime, worktree, geom.Slug, dirs); err != nil {
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 9922613e7..b92e21128 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -1,5 +1,6 @@
+ // Package beamcli is the beam module, whose verbs are:
+ //   - `lym beam create <slug>` makes a beam from a board project entry;
++//   - `lym beam start-goal <slug>` makes a project with an approved goal ready to run by itself;
+ //   - `lym beam describe <slug>` records the change description the beam's orch wrote;
+ //   - `lym beam pr open <slug>`, `update`, `status` and `close` open, update, read and close its pull request;
+ //   - `lym beam ready <slug>` flags that a beam is ready to merge;
+@@ -64,9 +65,22 @@
+ // The verb makes, marks and pushes no pair itself: the run does.
+ // A new beam starts with `beam.pull_request: off` in its own beam.yaml, whatever its parent has set.
+ // It starts with no `beam.autonomy` of its own, so it inherits the level above it.
++// A self-driven beam under an approved goal is the exception: it starts with auto on.
+ // Both are written once, so a value set on the beam later stays.
+ // `--anchor <dir>` is recorded in the run's seed on the first pass only, and a resume keeps it.
+-// Dobby never starts a beam project; only this verb or a hand pass starts or resumes its run.
++// Dobby never starts a beam project; only this verb, `start-goal` or a hand pass starts or resumes its run.
++//
++// # start-goal
++//
++// `start-goal <slug>` takes the steps of `create` for a project whose goal the operator has approved.
++// It refuses a project with no approval, or with a budget that has reached a limit.
++// The beam is self-driven and owned by this machine, and a root-driven beam becomes so.
++// The beam's run turns auto on for that beam alone and starts its dobby and orch when it brings the beam up.
++// For a beam that is up already, the verb turns auto on and brings the two up itself.
++// The beam's dobby turns auto off once when a limit of the budget is reached or the approval is withdrawn.
++// From a lym session it refuses a beam whose own level has auto off.
++// It refuses one too that inherits an off after work under the goal was recorded, so no agent undoes an off.
++// The verb flags nothing ready: the beam lands only on the operator's word.
+ //
+ // # ready
+ //
+diff --git a/internal/beamcli/startgoal.go b/internal/beamcli/startgoal.go
+new file mode 100644
+index 000000000..95959128c
+--- /dev/null
++++ b/internal/beamcli/startgoal.go
+@@ -0,0 +1,306 @@
++// startgoal.go implements `lym beam start-goal`, which makes a project with an approved goal ready to run by itself.
++// The project becomes a self-driven beam with a dobby, an orch and auto on for that beam alone.
++// Each step is skipped when its result stands, so a run that stopped halfway is finished by the next one.
++
++package beamcli
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"time"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++const (
++	// startGoalVerb is the command line of `lym beam start-goal` without its slug.
++	startGoalVerb = "lym beam start-goal"
++	// startGoalWhy is the reason the verb's config write records in the hub's event record.
++	startGoalWhy = "the operator approved the goal of the beam's project"
++)
++
++// startGoalDeps holds the seam of every step of `lym beam start-goal`.
++// Strand is the calling session's strand name, empty for the operator's shell.
++// Project reads the board entry of a slug.
++// Marked reports whether the slug's pair is on this machine and was brought up as a beam.
++// SetOff reports whether a marked beam has auto off by its own level, or by an inherited one once its goal was worked.
++// TurnAutoOn gives a marked beam auto on as its own level.
++// RecordGoalWork records that the work under the goal of a marked beam goes on.
++// BringUp starts the dobby and the orch of a marked beam, and leaves those that are live.
++type startGoalDeps struct {
++	Create         createDeps
++	Strand         string
++	Now            func() time.Time
++	Project        func(slug string) (boardengine.Task, error)
++	Marked         func(slug string) (bool, error)
++	SetOff         func(slug string) (bool, error)
++	TurnAutoOn     func(slug string) error
++	RecordGoalWork func(slug string) error
++	BringUp        func(slug string) error
++}
++
++// startGoalResult is the verb's envelope: what the create steps did, and whether auto is on with the dobby and orch up.
++type startGoalResult struct {
++	createResult
++	// EndPullRequest reports that the beam lands through a pull request the operator approves.
++	EndPullRequest bool `json:"end_pull_request"`
++	// AutoOn and BroughtUp are false while the beam's run has yet to bring the beam up, which does both.
++	AutoOn    bool `json:"auto_on"`
++	BroughtUp bool `json:"brought_up"`
++}
++
++// startGoal makes the project slug, whose goal the operator has approved, a self-driven beam with auto on.
++// A non-empty anchor is the directory the beam's pair takes as its anchor, and an empty one keeps its parent's.
++// A refusal of the project or of its goal changes nothing.
++func startGoal(deps startGoalDeps, slug, anchor string) (startGoalResult, error) {
++	result := startGoalResult{createResult: createResult{Slug: slug, Worktree: deps.Create.WorktreePath(slug)}}
++	owners, here, err := judgeCreate(deps.Create, slug)
++	if err != nil {
++		return result, err
++	}
++	project, err := deps.Project(slug)
++	if err != nil {
++		return result, fmt.Errorf("%s: read the project %s: %w", startGoalVerb, slug, err)
++	}
++	if err := judgeGoal(project, deps.Now()); err != nil {
++		return result, err
++	}
++	if err := refuseAgentOverSetOff(deps, slug); err != nil {
++		return result, err
++	}
++	result.EndPullRequest = project.EndPullRequest
++
++	if err := createSteps(deps.Create, owners, here, slug, anchor, &result.createResult); err != nil {
++		return result, err
++	}
++	rerun := fmt.Sprintf("way forward: fix the cause it names, then run `%s %s` again", startGoalVerb, slug)
++	// The mark is read after the board write, and a run reads the board again once it has marked the pair.
++	marked, err := deps.Marked(slug)
++	if err != nil {
++		return result, fmt.Errorf("%s: read whether %s is brought up as a beam: %w; %s", startGoalVerb, slug, err, rerun)
++	}
++	if !marked {
++		result.WayForward, err = unmarkedNextStep(deps, slug, result.RunLive)
++		if err != nil {
++			return result, fmt.Errorf("%s: read the pawl run of %s: %w; %s", startGoalVerb, slug, err, rerun)
++		}
++		return result, nil
++	}
++	if err := deps.TurnAutoOn(slug); err != nil {
++		return result, fmt.Errorf("%s: turn auto on for %s: %w; %s", startGoalVerb, slug, err, rerun)
++	}
++	result.AutoOn = true
++	if err := deps.RecordGoalWork(slug); err != nil {
++		return result, fmt.Errorf("%s: record that the work under the goal of %s goes on: %w; %s", startGoalVerb, slug, err, rerun)
++	}
++	if err := deps.BringUp(slug); err != nil {
++		return result, fmt.Errorf("%s: bring up the dobby and orch of %s: %w; %s", startGoalVerb, slug, err, rerun)
++	}
++	result.BroughtUp = true
++	result.WayForward = followRun(slug)
++	return result, nil
++}
++
++// unmarkedNextStep names what brings up the beam slug, whose pair is not yet marked a beam.
++// runLive says that the beam's run was there already, and a run that does not run waits before it goes on.
++func unmarkedNextStep(deps startGoalDeps, slug string, runLive bool) (string, error) {
++	if runLive {
++		state, _, err := deps.Create.RunStatus(slug)
++		if err != nil {
++			return "", err
++		}
++		if state != shedengine.StateRunning {
++			return fmt.Sprintf("the run of %s stands in state %s and brings nothing up until it goes on: run `lym batten status %s` "+
++				"and follow the way forward it gives; the run's Beam-Up row then turns auto on and starts the beam's dobby and orch", slug, state, slug), nil
++		}
++	}
++	return followRun(slug) + ", which turns auto on and starts the beam's dobby and orch at its Beam-Up row", nil
++}
++
++// judgeGoal refuses project unless the operator has approved its goal and no limit of its budget is reached at now.
++func judgeGoal(project boardengine.Task, now time.Time) error {
++	if !project.GoalStands() {
++		return fmt.Errorf("%s: the operator has not approved the goal of %s; way forward: read it with `lym board goal %s`, "+
++			"ask the operator to run `lym board approve-goal %s` in a shell outside any lym session, then run `%s %s` again",
++			startGoalVerb, project.Slug, project.Slug, project.Slug, startGoalVerb, project.Slug)
++	}
++	if reached := boardengine.ReachedLimits(project, now); len(reached) > 0 {
++		return fmt.Errorf("%s: the budget of %s has reached its limit: %s; %s; then run `%s %s` again",
++			startGoalVerb, project.Slug, boardengine.ReachedText(reached), boardengine.RaiseBudgetWayForward(project.Slug), startGoalVerb, project.Slug)
++	}
++	return nil
++}
++
++// refuseAgentOverSetOff refuses a lym session over a beam that had auto turned off.
++// The operator or the end of the work turned it off, so only the operator's shell turns auto on over that.
++func refuseAgentOverSetOff(deps startGoalDeps, slug string) error {
++	if deps.Strand == "" {
++		return nil
++	}
++	marked, err := deps.Marked(slug)
++	if err != nil {
++		return fmt.Errorf("%s: read whether %s is brought up as a beam: %w; way forward: fix the cause it names, then run `%s %s` again", startGoalVerb, slug, err, startGoalVerb, slug)
++	}
++	if !marked {
++		return nil
++	}
++	off, err := deps.SetOff(slug)
++	if err != nil {
++		return fmt.Errorf("%s: read the autonomy level of %s: %w; way forward: fix the cause it names, then run `%s %s` again", startGoalVerb, slug, err, startGoalVerb, slug)
++	}
++	if off {
++		return fmt.Errorf("%s: auto is off for the beam %s, and the session %s cannot turn it on again, since only the operator does; "+
++			"way forward: ask the operator to run `%s %s` in a shell outside any lym session", startGoalVerb, slug, deps.Strand, startGoalVerb, slug)
++	}
++	return nil
++}
++
++// hubStartGoalDeps fills startGoalDeps over the hub the prime belongs to, for a call from the worktree acting.
++func hubStartGoalDeps(prime *lymcwd.Location, acting string) (startGoalDeps, error) {
++	createSeams, err := hubCreateDeps(prime)
++	if err != nil {
++		return startGoalDeps{}, err
++	}
++	createSeams.Verb, createSeams.SelfDriven, createSeams.Acting = startGoalVerb, true, acting
++	beamOf := func(slug string) (*lymcwd.Location, error) {
++		return lymcwd.ResolveWorktree(fabricengine.WorktreePath(prime, slug))
++	}
++	return startGoalDeps{
++		Create: createSeams,
++		Strand: os.Getenv(agentname.StrandNameEnv),
++		Now:    time.Now,
++		Project: func(slug string) (boardengine.Task, error) {
++			tasks, err := boardengine.ReadTasks(fabriclayout.BoardDir(prime.HubPath))
++			if err != nil {
++				return boardengine.Task{}, err
++			}
++			for _, task := range tasks {
++				if task.Slug == slug {
++					return task, nil
++				}
++			}
++			return boardengine.Task{}, boardengine.ErrTaskNotFound
++		},
++		Marked: func(slug string) (bool, error) {
++			if !pairWorktreePresent(prime, slug) {
++				return false, nil
++			}
++			origin, found, err := fabricengine.ReadOriginFor(prime, slug)
++			return found && origin.Beam, err
++		},
++		SetOff: func(slug string) (bool, error) {
++			beam, err := beamOf(slug)
++			if err != nil {
++				return false, err
++			}
++			state, refusal := hubgeom.ReadAutonomyState(beam, slug)
++			switch {
++			case !state.Reading.Read && refusal != nil:
++				return false, refusal
++			case !state.Reading.Read:
++				return false, fmt.Errorf("the autonomy level of the beam %s does not read; the lym log of %s names the cause", slug, beam.AnchorPath())
++			case stopclass.RunsModule(state.Reading):
++				return false, nil
++			case !state.Inherited():
++				return true, nil
++			}
++			geometry, err := hubgeom.DobbyGeometry(prime, slug)
++			if err != nil {
++				return false, err
++			}
++			record, _, err := dobbyengine.ReadState(geometry.StatePath)
++			return record.GoalWork != "", err
++		},
++		TurnAutoOn: func(slug string) error {
++			beam, err := beamOf(slug)
++			if err != nil {
++				return err
++			}
++			return setBeamLevel(beam, dobbyengine.AutonomyOn, startGoalWhy)
++		},
++		RecordGoalWork: func(slug string) error {
++			geometry, err := hubgeom.DobbyGeometry(prime, slug)
++			if err != nil {
++				return err
++			}
++			return dobbyengine.RecordGoalWorkGoing(geometry.StatePath)
++		},
++		BringUp: func(slug string) error { return orchcli.BeamUpWorktree(prime, slug) },
++	}, nil
++}
++
++// setBeamLevel gives the beam at location the autonomy level as its own, recording why, and refreshes the hub's bar.
++func setBeamLevel(location *lymcwd.Location, level dobbyengine.AutonomyLevel, why string) error {
++	if err := hubgeom.SetAutonomy(location, level, why, selfexec.LymBinary, nil, nil); err != nil {
++		return err
++	}
++	reedengine.RequestBarRefresh(location.HubPath)
++	return nil
++}
++
++// beamAutoOff returns the seam that gives the beam at worktree a level of its own with auto off.
++func beamAutoOff(worktree *lymcwd.Location) func(why string) error {
++	return func(why string) error { return setBeamLevel(worktree, dobbyengine.AutonomyOff, why) }
++}
++
++// startGoalCmd returns the `beam start-goal` verb.
++func startGoalCmd() *cobra.Command {
++	var anchor string
++	cmd := &cobra.Command{
++		Use:         "start-goal <slug>",
++		Short:       "make a project with an approved goal ready to run by itself: its own beam, dobby and orch, with auto on",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Makes the project <slug>, whose goal the operator has approved, a self-driven beam
++with a dobby, an orch and auto on for that beam alone, whatever the hub has set.
++
++It runs from the beam's parent worktree, as "lym beam create" does, and takes the
++same steps, but the beam is self-driven from the start, and a root-driven beam is
++made self-driven. The beam's run then turns auto on and starts the dobby and orch
++at its Beam-Up row. For a beam already brought up, the verb does both itself. A
++step whose result stands is skipped, so run it again after a stop halfway.
++
++It refuses, each naming its way forward, what "lym beam create" refuses, and:
++  - a project whose goal the operator has not approved with "lym board approve-goal"
++  - a project whose budget has reached a limit
++  - from a lym session, a beam that had auto turned off, by its own level or by
++    inheriting one after work under the goal began: only the operator's shell
++    turns it on again
++
++The beam's dobby turns auto off when a limit of the budget is reached, and when the
++approval is withdrawn. Once the operator has raised the limit, run the verb again.
++
++"end_pull_request" on the project says whether the beam lands through a pull request
++the operator approves. With it or without, the beam lands only on the operator's
++word, through "lym beam ready" or "lym beam land"; this verb flags nothing.
++
++Example:
++  lym beam start-goal payments`,
++		Args: cobra.ExactArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			return runVerb(cmd, func(_ context.Context, acting string, prime *lymcwd.Location) (any, error) {
++				deps, err := hubStartGoalDeps(prime, acting)
++				if err != nil {
++					return nil, err
++				}
++				return startGoal(deps, args[0], anchor)
++			})
++		},
++	}
++	cmd.Flags().StringVar(&anchor, "anchor", "", "a path relative to the code repo root, as for `lym beam create`")
++	return cmd
++}
+diff --git a/internal/beamcli/startgoal_test.go b/internal/beamcli/startgoal_test.go
+new file mode 100644
+index 000000000..8562bd558
+--- /dev/null
++++ b/internal/beamcli/startgoal_test.go
+@@ -0,0 +1,277 @@
++// startgoal_test.go drives `lym beam start-goal` over a real hub with a real board.
++// Only the steps that start a process or an agent, or write through a lym child, are recorded in place of run.
++
++package beamcli
++
++import (
++	"errors"
++	"os"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/vscode"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
++)
++
++// goalHub is the prime-anchored hub with the pair "group", not yet marked a beam.
++var goalHub = hubforge.Registration{
++	Key:  "beamcli-goal",
++	Base: hubforge.Shape{Anchor: ".", Pairs: []string{"group"}},
++}
++
++// goalRig is one copy of goalHub whose board holds the projects "group" and "fresh", the latter with no pair.
++type goalRig struct {
++	hub      *hubforge.Hub
++	board    *boardengine.Board
++	identity boardengine.OwnerRequest
++	// approvedAt is when the goals were approved, zero when they were not.
++	approvedAt time.Time
++}
++
++func newGoalRig(t *testing.T, approve bool) goalRig {
++	t.Helper()
++	h := hubforge.CopyRegistered(t, &goalHub)
++	cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++	if err != nil {
++		t.Fatalf("load board config: %v", err)
++	}
++	cfg.Path = h.BoardDir()
++	identity, err := boardengine.EnsureIdentity()
++	if err != nil {
++		t.Fatalf("EnsureIdentity() = %v; want nil", err)
++	}
++	rig := goalRig{hub: h, board: boardengine.New(cfg), identity: boardengine.OwnerRequest{Identity: identity, Machine: identity.Name}}
++	for _, slug := range []string{"group", "fresh"} {
++		_, err := rig.board.UpsertTask(map[string]any{
++			"slug": slug, "kind": "project", "title": slug, "labels": []string{"bug"}, "end_pull_request": true,
++			"body":   "## Goal\n\nShip it.\n\n## Checks\n\n- M1 must\n  - run: make\n  - expect: exit code 0\n",
++			"budget": map[string]any{"hours": 10, "runs": 5, "evaluations": 2},
++		})
++		if err != nil {
++			t.Fatalf("seed the project %s: %v", slug, err)
++		}
++		if !approve {
++			continue
++		}
++		project, _, err := rig.board.ApproveGoal(slug)
++		if err != nil {
++			t.Fatalf("approve the goal of %s: %v", slug, err)
++		}
++		rig.approvedAt = project.GoalApproved
++	}
++	prime := rig.identity
++	prime.Prime = true
++	rig.setOwners(t, prime)
++	return rig
++}
++
++func (r goalRig) setOwners(t *testing.T, request boardengine.OwnerRequest) {
++	t.Helper()
++	if _, err := boardengine.SetOwners(r.hub.BoardDir(), request); err != nil {
++		t.Fatalf("SetOwners(%+v) = %v; want nil", request, err)
++	}
++}
++
++// bringUp makes "group" a beam owned here, root-driven or self-driven, with its pair marked as its run does.
++func (r goalRig) bringUp(t *testing.T, rootDriven bool) {
++	t.Helper()
++	request := r.identity
++	request.Slugs, request.Beam, request.BeamColor = []string{"group"}, true, vscode.PickBeamColor
++	request.RootDriven, request.SelfDriven = rootDriven, !rootDriven
++	r.setOwners(t, request)
++	if _, err := fabricengine.MarkBeam(fabricengine.NewMutations(""), r.hub.Location, "group"); err != nil {
++		t.Fatalf("MarkBeam(group) = %v; want nil", err)
++	}
++}
++
++// pair resolves the worktree of the pair "group".
++func (r goalRig) pair(t *testing.T) *lymcwd.Location {
++	t.Helper()
++	location, err := lymcwd.ResolveWorktree(r.hub.PairCodeWorktree("group"))
++	if err != nil {
++		t.Fatalf("ResolveWorktree(group) = %v; want nil", err)
++	}
++	return location
++}
++
++// statePath is the state record of the dobby of the beam "group".
++func (r goalRig) statePath(t *testing.T) string {
++	t.Helper()
++	geometry, err := hubgeom.DobbyGeometry(r.hub.Location, "group")
++	if err != nil {
++		t.Fatalf("DobbyGeometry(group) = %v; want nil", err)
++	}
++	return geometry.StatePath
++}
++
++func TestStartGoal(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	boardkit.InstallReplay(t)
++
++	const orch = "ly:orch"
++	selfDrivenAndUp := func(t *testing.T, r goalRig) { r.bringUp(t, false) }
++	// setOff brings "group" up self-driven with a level of its own with auto off.
++	setOff := func(t *testing.T, r goalRig) {
++		r.bringUp(t, false)
++		off := []yamlengine.KV{{Key: beamsetting.AutonomyKey, Value: string(dobbyengine.AutonomyOff)}}
++		if _, err := configengine.Set(fabricengine.ConfigDirs(r.pair(t)), dobbyengine.ConfigSpec(), configengine.LayerWorktree, off); err != nil {
++			t.Fatalf("set auto off on group: %v", err)
++		}
++	}
++	tests := []struct {
++		name string
++		// slug is the project the verb runs on, "group" when empty.
++		slug        string
++		notApproved bool
++		// age is how long ago the goal was approved.
++		age    time.Duration
++		strand string
++		setup  func(t *testing.T, r goalRig)
++		// autoErr is what turning auto on fails with, and envelope what the first pass answers when it is not ok.
++		autoErr   error
++		envelope  map[string]any
++		wantErr   []string
++		wantCalls []string
++		// wantUp is whether the verb itself turned auto on and brought the beam up.
++		wantUp bool
++	}{
++		{name: "AGoalNotApprovedIsRefused", notApproved: true, wantErr: []string{"lym board approve-goal group", "outside any lym session"}},
++		{name: "AReachedLimitIsRefused", age: 10 * time.Hour, wantErr: []string{"hours 10 of 10", "lym board upsert", "lym beam start-goal group"}},
++		{name: "AFreshProjectLeavesAutoAndTheOrchToItsRun", slug: "fresh", strand: orch, wantCalls: []string{"owner", "account", "start"}},
++		{name: "ARootDrivenBeamThatIsUpBecomesSelfDriven", strand: orch,
++			setup:     func(t *testing.T, r goalRig) { r.bringUp(t, true) },
++			wantCalls: []string{"owner", "account", "start", "auto", "up"}, wantUp: true},
++		{name: "ARerunOverABeamThatIsUpFinishesTheLastSteps", strand: orch, setup: selfDrivenAndUp,
++			wantCalls: []string{"account", "start", "auto", "up"}, wantUp: true},
++		{name: "ASessionOverABeamWithAutoTurnedOffIsRefused", strand: orch, setup: setOff,
++			wantErr: []string{orch, "lym beam start-goal group", "outside any lym session"}},
++		{name: "ASessionOverABeamSetBackToInheritAfterTheWorkBeganIsRefused", strand: orch,
++			setup: func(t *testing.T, r goalRig) {
++				r.bringUp(t, false)
++				if err := dobbyengine.RecordGoalWorkGoing(r.statePath(t)); err != nil {
++					t.Fatalf("RecordGoalWorkGoing() = %v; want nil", err)
++				}
++			},
++			wantErr: []string{orch, "outside any lym session"}},
++		{name: "ASessionOverALevelThatDoesNotReadIsRefused", strand: orch,
++			setup: func(t *testing.T, r goalRig) {
++				r.bringUp(t, false)
++				// A directory in the file's place reads as no level.
++				path := configengine.ConfigFile(r.pair(t).AnchorPath(), beamsetting.Module)
++				if err := os.RemoveAll(path); err != nil {
++					t.Fatalf("RemoveAll(%s) = %v; want nil", path, err)
++				}
++				if err := os.MkdirAll(path, 0o755); err != nil {
++					t.Fatalf("MkdirAll(%s) = %v; want nil", path, err)
++				}
++			},
++			wantErr: []string{"does not read", "lym beam start-goal group"}},
++		{name: "TheOperatorTurnsAutoOnAgain", setup: setOff, wantCalls: []string{"account", "start", "auto", "up"}, wantUp: true},
++		{name: "AFailedAutoWriteBringsNothingUp", setup: selfDrivenAndUp, autoErr: errors.New("commit refused"),
++			wantErr: []string{"commit refused", "lym beam start-goal group"}, wantCalls: []string{"account", "start", "auto"}},
++		{name: "ARefusedFirstPassNamesThisVerb", slug: "fresh",
++			envelope: map[string]any{"ok": false, "error": "a hub pause covers the prime"},
++			wantErr:  []string{"a hub pause covers the prime", "lym beam start-goal fresh"}, wantCalls: []string{"owner", "account", "start"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			slug := tt.slug
++			if slug == "" {
++				slug = "group"
++			}
++			rig := newGoalRig(t, !tt.notApproved)
++			if tt.setup != nil {
++				tt.setup(t, rig)
++			}
++			envelope := tt.envelope
++			if envelope == nil {
++				envelope = map[string]any{"ok": true}
++			}
++			prime := rig.hub.Location
++			deps, err := hubStartGoalDeps(prime, prime.WorktreeName)
++			if err != nil {
++				t.Fatalf("hubStartGoalDeps() = %v; want nil", err)
++			}
++			var calls []string
++			deps.Strand = tt.strand
++			deps.Now = func() time.Time { return rig.approvedAt.Add(tt.age) }
++			setOwners := deps.Create.SetOwners
++			deps.Create.SetOwners = func(request boardengine.OwnerRequest) (boardengine.OwnerWrite, error) {
++				calls = append(calls, "owner")
++				return setOwners(request)
++			}
++			// Each of these starts a process or an agent, or writes through a lym child that a test binary cannot start.
++			deps.Create.StartRun = func(string, string) (map[string]any, error) {
++				calls = append(calls, "start")
++				return envelope, nil
++			}
++			deps.Create.ResolveAccount = func(string) error {
++				calls = append(calls, "account")
++				return nil
++			}
++			deps.TurnAutoOn = func(string) error {
++				calls = append(calls, "auto")
++				return tt.autoErr
++			}
++			deps.BringUp = func(string) error {
++				calls = append(calls, "up")
++				return nil
++			}
++
++			got, err := startGoal(deps, slug, "")
++
++			if !slices.Equal(calls, tt.wantCalls) {
++				t.Errorf("startGoal ran %v; want %v", calls, tt.wantCalls)
++			}
++			if len(tt.wantErr) > 0 {
++				if err == nil {
++					t.Fatalf("startGoal = nil; want a refusal naming %v", tt.wantErr)
++				}
++				for _, want := range tt.wantErr {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("startGoal error = %q; want it to name %q", err, want)
++					}
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("startGoal = %v; want it to finish", err)
++			}
++			owners, err := boardengine.ReadOwners(rig.hub.BoardDir())
++			if err != nil {
++				t.Fatalf("ReadOwners() = %v; want nil", err)
++			}
++			if entry := owners.Entries[slug]; !entry.Beam || entry.RootDriven || entry.Owner != rig.identity.Machine {
++				t.Errorf("startGoal left the entry %+v; want a self-driven beam owned here", entry)
++			}
++			if got.AutoOn != tt.wantUp || got.BroughtUp != tt.wantUp || got.RootDriven || !got.EndPullRequest {
++				t.Errorf("startGoal envelope = %+v; want auto on and brought up %v, self-driven, with an end pull request", got, tt.wantUp)
++			}
++			if !strings.Contains(got.WayForward, "lym batten status "+slug) || strings.Contains(got.WayForward, "lym adopt") {
++				t.Errorf("startGoal way forward = %q; want `lym batten status %s` and no adopt", got.WayForward, slug)
++			}
++			if !tt.wantUp {
++				return
++			}
++			// An end of the work before the dobby's first tick still turns auto off.
++			record, _, err := dobbyengine.ReadState(rig.statePath(t))
++			if err != nil || record.GoalWork != "going" {
++				t.Errorf("state record goal work = %q, %v after auto came on; want going", record.GoalWork, err)
++			}
++		})
++	}
++}
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 3766ffb64..41bc6ab60 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -618,7 +618,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	accountCells func(listed []boardengine.BriefTask) map[string]string) []*cobra.Command {
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, script?, holds?, origin_branch?, review_pull_request?, budget?, evaluation?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, touches?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, motif_reason?, recur?, script?, holds?, origin_branch?, review_pull_request?, budget?, end_pull_request?, evaluation?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `A "notice" names siblings to chain or to give touches; a "warning" lists operator or orch steps.
+@@ -644,11 +644,11 @@ Optional fields:
+   "account"    string — "auto" or a letter of claude.account_letters; "" clears
+   "project"    string — slug of its open project; "" leaves none
+   "order"      array  — a project's member slugs, in order
+-  "lane"       string — a project's lane, "fast" to start its tasks first; "" clears
++  "lane"       string — "fast" starts a project's tasks first; "" clears
+   "parked", "triage_skip", "motif_reason" string — each its reason; "" clears
+   "recur"      string — a note's "daily", "weekly" or "monthly"; "" clears
+   "script", "holds" — an action's script, slugs it holds back
+-  "budget", "evaluation" — lym board policy goal
++  "budget", "end_pull_request", "evaluation" — lym board policy goal
+ 
+ Example:
+   lym board upsert '{"slug":"my-task","title":"My Task","kind":"task","labels":["enhancement"]}'` + slugLimitNote(),
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 6973d318f..214ea1834 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -36,7 +36,9 @@
+ // `upsert` takes `budget` on a project, the limits its goal is worked under, and `evaluation` on a task.
+ // `goal` prints the goal and checks a project's body states, what is used of the budget and what is accepted.
+ // `approve-goal` records the operator's approval, and with `--withdraw` takes it back; it refuses every lym session.
+-// Once the goal is approved, only the operator changes it, its checks or its budget.
++// `upsert` also takes `end_pull_request` on a project:
++// whether its beam lands through a pull request the operator approves.
++// Once the goal is approved, only the operator changes it, its checks, its budget or its `end_pull_request`.
+ // `accept-check` records a should accepted as good enough, from the operator or an orch strand alone.
+ //
+ // A payload's `run_settings` is checked before the store is written.
+diff --git a/internal/boardcli/goal.go b/internal/boardcli/goal.go
+index ae4354b24..8721b7d9d 100644
+--- a/internal/boardcli/goal.go
++++ b/internal/boardcli/goal.go
+@@ -44,7 +44,8 @@ It is an error when the body states no goal in the form "lym board policy goal"
+ the check to run after writing one.
+ For a task or a note it prints the approved goal the entry stands under, and is an error when there is none.
+ 
+-Prints {"project", "goal", "checks", "budget", "approved", "used", "reached", "accepted"}.
++Prints {"project", "goal", "checks", "budget", "end_pull_request", "approved", "used", "reached", "accepted"}.
++"end_pull_request" is whether the project's beam lands through a pull request the operator approves.
+ "approved" is the time of the operator's approval, null while none stands. "used" and "reached" count
+ from it: "used" holds the hours, runs and evaluations, and "reached" names each limit that is used up.
+ "accepted" lists the shoulds accepted as good enough, each with its reason and the agent that agreed.
+@@ -90,7 +91,7 @@ func printGoal(out io.Writer, board *boardengine.Board, selector any) int {
+ 	}
+ 	envelope := map[string]any{
+ 		"project": project.Slug, "goal": goal.Text, "checks": goal.Checks, "budget": project.Budget,
+-		"approved": nil, "used": boardengine.GoalUse{}, "reached": []string{}, "accepted": []boardengine.AcceptedCheck{},
++		"end_pull_request": project.EndPullRequest, "approved": nil, "used": boardengine.GoalUse{}, "reached": []string{}, "accepted": []boardengine.AcceptedCheck{},
+ 	}
+ 	if !project.GoalApproved.IsZero() {
+ 		now := time.Now()
+@@ -117,7 +118,8 @@ func approveGoalCommand(board func() *boardengine.Board) *cobra.Command {
+ Only the operator gives it, in a shell outside any lym session; every lym session is refused.
+ 
+ The project's body must state the goal in the form "lym board policy goal" gives, and its "budget" must be set.
+-From the approval on, the budget counts, and only the operator changes the goal, its checks or the budget.
++From the approval on, the budget counts, and only the operator changes the goal, its checks, the budget
++or "end_pull_request".
+ While it stands, it is the operator's yes to each feature task and note in the project.
+ --withdraw takes the approval back. An approval after that counts the budget from zero.
+ Prints {"task"}, the project.
+diff --git a/internal/boardengine/actionentry.go b/internal/boardengine/actionentry.go
+index 6dbd37b08..937a256ae 100644
+--- a/internal/boardengine/actionentry.go
++++ b/internal/boardengine/actionentry.go
+@@ -66,6 +66,7 @@ func checkActionFields(t Task) error {
+ 		{"beam", t.Beam},
+ 		{"lane", t.Lane != ""},
+ 		{budgetKey, t.Budget != nil},
++		{endPullRequestKey, t.EndPullRequest},
+ 		{evaluationKey, t.Evaluation},
+ 		{OriginBranchKey, t.OriginBranch != ""},
+ 		{ReviewPullRequestKey, t.ReviewPullRequest != 0},
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 5a82137d9..39d4a824e 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -50,6 +50,7 @@ type BeamMode struct {
+ 	// TriageTypes is the members' beam.triage_types: the type labels the triage covers, comma-separated.
+ 	TriageTypes SettingValue
+ 	// PullRequest is beam.pull_request as it resolves for the members.
++	// For a beam marked for an end pull request it is how the beam itself lands, set by the beam.
+ 	PullRequest SettingValue
+ 	// WindowPlacement is the window mode in force for the members' terminal windows: off, same or next.
+ 	// Where beam.window_placement resolves to "", it is this machine's own desktop.window_placement, set by MachineSubject.
+@@ -137,10 +138,10 @@ type HubAccountWindow struct {
+ 	Forecast float64
+ }
+ 
+-// SettingValue is one resolved setting and the place whose own files set it.
++// SettingValue is one resolved setting and the place that set it.
+ type SettingValue struct {
+ 	Value string
+-	// SetBy is the slug of the worktree whose own files set Value.
++	// SetBy is the slug of the worktree that set Value, by its own files or by its board entry.
+ 	// RootSubject stands for the prime and MachineSubject for this machine's own config, neither a slug.
+ 	// It is empty when no worktree sets it, so a default decides:
+ 	// the template, or for beam.max_runs the hub's default file.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 5d1a3feaa..696cab9ca 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -413,9 +413,10 @@
+ //
+ // A project's body may state a goal under `## Goal` and its checks under `## Checks`, which ParseGoal alone reads.
+ // The `budget` field holds the limits it is worked under: hours since the approval, runs started and evaluations.
++// The `end_pull_request` field makes a beam project land only once the operator approves its pull request.
+ // ApproveGoal records the operator's approval as `goal_approved`, and WithdrawGoal takes it back.
+ // Both take only a board with no strand name, the operator's.
+-// While `goal_approved` is set, the write critical section guards the goal, the checks and the budget:
++// While `goal_approved` is set, the write critical section guards the goal, the checks, the budget and that field:
+ // it refuses every other session a change to them, and the removal of a project that is not done.
+ // The rest of the body takes any edit.
+ // The operator's own change keeps the approval.
+@@ -431,7 +432,8 @@
+ // so no number of starts at once passes a limit, and refuses a start past one with a *BudgetReachedError.
+ // A front task is neither counted nor refused, since a running task may need it to land.
+ // The replay joins the `goal_runs` two machines wrote.
+-// It refuses a change that would leave an approval over a goal or a budget other than those it was given over.
++// It refuses a change that would leave an approval over other facts than those it was given over:
++// the goal, the budget and `end_pull_request`.
+ // It drops an acceptance whose check reads differently from the one it was made against.
+ // A write that names none of these facts leaves them as they stood, a merge included.
+ //
+diff --git a/internal/boardengine/events.go b/internal/boardengine/events.go
+index 7d1990637..828b7c0d7 100644
+--- a/internal/boardengine/events.go
++++ b/internal/boardengine/events.go
+@@ -18,7 +18,7 @@ import (
+ var eventUnstampedKeys = []string{"created", "revised", actionRunKey, actionMachineKey, actionSettledKey}
+ 
+ // eventValuedKeys are the entry keys an event names with their values before and after, not by name alone.
+-var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project", scriptKey, operatorReleaseKey, actionCommitKey, actionFailureKey, budgetKey, goalApprovedKey}
++var eventValuedKeys = []string{"handle", "kind", "status", "recipe", "profile", "project", scriptKey, operatorReleaseKey, actionCommitKey, actionFailureKey, budgetKey, endPullRequestKey, goalApprovedKey}
+ 
+ // The wording of a board write's event text: what separates its parts,
+ // and the words of the parts naming a rename and an entry a merge folded into another.
+diff --git a/internal/boardengine/goal_test.go b/internal/boardengine/goal_test.go
+index 2e6203e25..f1d2e6688 100644
+--- a/internal/boardengine/goal_test.go
++++ b/internal/boardengine/goal_test.go
+@@ -174,6 +174,10 @@ func TestGoalGuards(t *testing.T) {
+ 		{name: "TheOrchChangesACheck", strandName: orch, approvedAt: earlier,
+ 			act: upsert(map[string]any{"slug": "game", "body": looserCheck}), refusal: []string{orch, `"game"`, "ask the operator"}},
+ 		{name: "TheOrchRaisesALimit", strandName: orch, approvedAt: earlier, act: upsert(newLimit), refusal: []string{orch, "budget"}},
++		{name: "TheOrchChangesHowTheWorkEnds", strandName: orch, approvedAt: earlier,
++			act: upsert(map[string]any{"slug": "game", "end_pull_request": true}), refusal: []string{orch, "end_pull_request"}},
++		{name: "TheOperatorChangesHowTheWorkEnds", approvedAt: earlier, wantApproved: earlier, wantAccepted: []string{"S1"},
++			act: upsert(map[string]any{"slug": "game", "end_pull_request": true})},
+ 		{name: "TheOrchRemovesTheProject", strandName: orch, approvedAt: earlier, refusal: []string{orch, "ask the operator"},
+ 			act: func(b *boardengine.Board) error { return b.RemoveTask("empty") }},
+ 		{name: "TheOrchEditsTheRestOfTheBody", strandName: orch, approvedAt: earlier, wantApproved: earlier, wantAccepted: []string{"S1"},
+diff --git a/internal/boardengine/goalapproval.go b/internal/boardengine/goalapproval.go
+index 52557a5fb..c8e597e81 100644
+--- a/internal/boardengine/goalapproval.go
++++ b/internal/boardengine/goalapproval.go
+@@ -1,5 +1,5 @@
+ // goalapproval.go holds the operator's approval of a project's goal and the checks accepted as good enough under it.
+-// It also refuses every other session's change to an approved goal, its checks and its budget.
++// It also refuses every other session's change to an approved goal, its checks, its budget and how its work ends.
+ 
+ package boardengine
+ 
+@@ -13,11 +13,12 @@ import (
+ 
+ // The board.json keys of the fields a goal is worked under.
+ const (
+-	budgetKey       = "budget"
+-	evaluationKey   = "evaluation"
+-	goalApprovedKey = "goal_approved"
+-	goalRunsKey     = "goal_runs"
+-	goalAcceptedKey = "goal_accepted"
++	budgetKey         = "budget"
++	endPullRequestKey = "end_pull_request"
++	evaluationKey     = "evaluation"
++	goalApprovedKey   = "goal_approved"
++	goalRunsKey       = "goal_runs"
++	goalAcceptedKey   = "goal_accepted"
+ )
+ 
+ // operatorShell ends a way forward that names a command only the operator may run.
+@@ -35,7 +36,7 @@ type AcceptedCheck struct {
+ }
+ 
+ // normalizeGoalFields puts the goal fields of t into their stored form, or refuses those that do not fit its kind.
+-// Only a project carries a budget, whose limits are above zero, and only a task is an evaluation.
++// Only a project carries a budget, whose limits are above zero, or an end pull request, and only a task is an evaluation.
+ // An entry that is no project holds no approval, starts or accepted checks.
+ func normalizeGoalFields(t *Task) error {
+ 	if t.Evaluation && t.Kind != KindTask {
+@@ -46,6 +47,10 @@ func normalizeGoalFields(t *Task) error {
+ 			return fmt.Errorf("%s %q has %s, and only a project carries a budget: drop the %s field, or set it on the entry's project",
+ 				t.Kind, t.Slug, budgetKey, budgetKey)
+ 		}
++		if t.EndPullRequest {
++			return fmt.Errorf("%s %q has %s, and only a project's own landing reads it: drop the %s field, or set it on the entry's project",
++				t.Kind, t.Slug, endPullRequestKey, endPullRequestKey)
++		}
+ 		t.GoalApproved, t.GoalRuns, t.GoalAccepted = time.Time{}, nil, nil
+ 		return nil
+ 	}
+@@ -218,7 +223,8 @@ func dropStaleAcceptances(accepted []AcceptedCheck, body string, madeAgainst fun
+ 	})
+ }
+ 
+-// checkReplayedApproval refuses an approval that stands over a goal or a budget other than those it was given over.
++// checkReplayedApproval refuses an approval that stands over other facts than those it was given over:
++// the goal, the budget and whether the end goes through a pull request.
+ // incoming is the merge onto origin of the change from before to commit.
+ // An approval that neither origin nor commit changed against before passes.
+ func checkReplayedApproval(before, origin, commit, incoming Task) error {
+@@ -234,19 +240,20 @@ func checkReplayedApproval(before, origin, commit, incoming Task) error {
+ 	default:
+ 		return nil
+ 	}
+-	if reflect.DeepEqual(approving.Budget, incoming.Budget) {
++	if reflect.DeepEqual(approving.Budget, incoming.Budget) && approving.EndPullRequest == incoming.EndPullRequest {
+ 		approved, approvedErr := ParseGoal(approving.Body)
+ 		merged, mergedErr := ParseGoal(incoming.Body)
+ 		if approvedErr == nil && mergedErr == nil && reflect.DeepEqual(approved, merged) {
+ 			return nil
+ 		}
+ 	}
+-	return fmt.Errorf("the goal or the budget of project %q is not the one its approval was given over; "+
++	return fmt.Errorf("the goal, the budget or the %s of project %q is not the one its approval was given over; "+
+ 		"way forward: the operator reads it with `lym board goal %s` and approves it with `lym board approve-goal` %s, withdrawing a standing approval first",
+-		incoming.Slug, incoming.Slug, operatorShell)
++		endPullRequestKey, incoming.Slug, incoming.Slug, operatorShell)
+ }
+ 
+ // checkGoalChanges refuses every session but the operator's a change to an approved goal, its checks or its budget.
++// So it does a change to whether the end goes through a pull request.
+ // The operator's session has no strand name.
+ // The rest of the project's body takes every session's edit.
+ // It refuses the operator too a write that leaves the project with no goal in the fixed form, or with no budget.
+@@ -264,8 +271,8 @@ func checkGoalChanges(strandName string, loaded, after []Task) error {
+ 			}
+ 			return goalChangeRefusal(strandName, before.Slug)
+ 		}
+-		sameBudget := reflect.DeepEqual(before.Budget, now.Budget)
+-		if before.Body == now.Body && sameBudget {
++		sameFields := reflect.DeepEqual(before.Budget, now.Budget) && before.EndPullRequest == now.EndPullRequest
++		if before.Body == now.Body && sameFields {
+ 			continue
+ 		}
+ 		goal, err := ParseGoal(now.Body)
+@@ -279,7 +286,7 @@ func checkGoalChanges(strandName string, loaded, after []Task) error {
+ 			continue
+ 		}
+ 		approved, err := ParseGoal(before.Body)
+-		if err != nil || !sameBudget || !reflect.DeepEqual(approved, goal) {
++		if err != nil || !sameFields || !reflect.DeepEqual(approved, goal) {
+ 			return goalChangeRefusal(strandName, before.Slug)
+ 		}
+ 	}
+@@ -288,7 +295,7 @@ func checkGoalChanges(strandName string, loaded, after []Task) error {
+ 
+ // goalChangeRefusal is the refusal of the session strandName's change to the approved goal of the project slug.
+ func goalChangeRefusal(strandName, slug string) error {
+-	return fmt.Errorf("the session %s cannot change the approved goal of project %q, its checks or its budget, or remove the project, since only the operator does; "+
+-		"way forward: leave what stands under %q and %q and the %s field as they are, and ask the operator to make the change %s",
+-		strandName, slug, GoalHeading, ChecksHeading, budgetKey, operatorShell)
++	return fmt.Errorf("the session %s cannot change the approved goal of project %q, its checks, its budget or how its work ends, or remove the project, since only the operator does; "+
++		"way forward: leave what stands under %q and %q and the fields %s and %s as they are, and ask the operator to make the change %s",
++		strandName, slug, GoalHeading, ChecksHeading, budgetKey, endPullRequestKey, operatorShell)
+ }
+diff --git a/internal/boardengine/ownerplan.go b/internal/boardengine/ownerplan.go
+index 49816dafb..cc34f96a4 100644
+--- a/internal/boardengine/ownerplan.go
++++ b/internal/boardengine/ownerplan.go
+@@ -97,7 +97,7 @@ func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (wri
+ 			entry.OwnerMachine = ""
+ 			entry.RootDriven = true
+ 		// A root-driven beam records no owner of its own, so it reads the owner of the worktree above it.
+-		case isBeam && entry.RootDriven && !req.Takeover:
++		case isBeam && entry.RootDriven && !req.Takeover && !req.SelfDriven:
+ 		case isBeam:
+ 			entry.OwnerMachine = req.Machine
+ 			entry.RootDriven = false
+diff --git a/internal/boardengine/ownerplan_test.go b/internal/boardengine/ownerplan_test.go
+index 9f081fb0c..47153b8ab 100644
+--- a/internal/boardengine/ownerplan_test.go
++++ b/internal/boardengine/ownerplan_test.go
+@@ -244,6 +244,17 @@ func TestOwnerWritePlan(t *testing.T) {
+ 			wantRecorded: []string{"rooted"}, wantOwners: map[string]string{"rooted": "neve"}, wantPrime: "box",
+ 			wantRootDriven: map[string]bool{"rooted": false},
+ 		},
++		{
++			name: "ASelfDrivenWriteTakesARootDrivenBeamOfThisMachineAndLeavesAnotherMachines", primeOwner: "neve",
++			extra: func(t *testing.T, store *Store) {
++				addBeam(t, store, "rooted", "", false)
++				store.tasks[len(store.tasks)-1].RootDriven = true
++			},
++			req:          OwnerRequest{Machine: "neve", Slugs: []string{"rooted", "boxed"}, Beam: true, SelfDriven: true},
++			wantRecorded: []string{"rooted"}, wantLost: map[string]string{"boxed": "box"},
++			wantOwners: map[string]string{"rooted": "neve", "boxed": "box"}, wantPrime: "neve",
++			wantRootDriven: map[string]bool{"rooted": false},
++		},
+ 		{
+ 			name: "ARootDriveClearsTheOwnerOfASelfDrivenBeamAndMarksIt", primeOwner: "neve",
+ 			extra:        func(t *testing.T, store *Store) { addBeam(t, store, "mine", "neve", false) },
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index bf08b444c..4a3bb274a 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -101,9 +101,12 @@ type OwnerRequest struct {
+ 	Beam bool
+ 	// RootDriven, with Beam, marks each project the write makes a beam as root-driven, and records no owner on it.
+ 	// A project that is a beam already keeps its mark.
+-	// Without Takeover, a root-driven beam the request names keeps no owner.
+-	// With Takeover, the write records the owner and makes the beam self-driven.
++	// Without Takeover or SelfDriven, a root-driven beam the request names keeps no owner.
++	// With either, the write records the owner and makes the beam self-driven.
+ 	RootDriven bool
++	// SelfDriven records the owner of each named root-driven beam and makes it self-driven.
++	// Unlike Takeover, it leaves an entry that reads as another machine's alone.
++	SelfDriven bool
+ 	// RootDrive clears the recorded owner of each named open beam project and marks it root-driven.
+ 	// Such a project then reads the owner of the worktree above it, whose agents drive its tasks.
+ 	// A named entry that is no beam, or is root-driven already, is left alone.
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index dcb1f0e38..b564529f8 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -210,6 +210,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "ahead_of", Get: func(t Task) any { return orEmpty(t.AheadOf) }, Set: func(dst *Task, src Task) { dst.AheadOf = slices.Clone(src.AheadOf) }},
+ 		{Name: "beam", Get: func(t Task) any { return t.Beam }, Set: func(dst *Task, src Task) { dst.Beam = src.Beam }},
+ 		{Name: budgetKey, Get: func(t Task) any { return t.Budget }, Set: func(dst *Task, src Task) { dst.Budget = cloneBudget(src.Budget) }},
++		{Name: endPullRequestKey, Get: func(t Task) any { return t.EndPullRequest }, Set: func(dst *Task, src Task) { dst.EndPullRequest = src.EndPullRequest }},
+ 		{Name: goalApprovedKey, Get: func(t Task) any { return t.GoalApproved }, Set: func(dst *Task, src Task) { dst.GoalApproved = src.GoalApproved }},
+ 		// Two machines may each count a start, and a start left out would let the project pass its budget.
+ 		{Name: goalRunsKey, Get: func(t Task) any { return orEmpty(t.GoalRuns) }, Set: func(dst *Task, src Task) { dst.GoalRuns = slices.Clone(src.GoalRuns) },
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 5523a778a..563a9c25a 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -282,7 +282,7 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // and a run-held entry takes no change to them.
+ // RunSettings, Profile, Account, Lane, OwnerMachine, Discussed and Touches are never compared.
+ // Nor are RecordBodySHA256, AheadOf, Parked, MotifReason, OperatorRelease and the facts of an action's last run.
+-// Nor are Evaluation, Budget and the facts of an approved goal.
++// Nor are Evaluation, Budget, EndPullRequest and the facts of an approved goal.
+ // A change to any of these fields is no scope change, so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 2c371e2d6..9723ca240 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -410,7 +410,7 @@ type MergeStatusUpdate struct {
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ // "outsider_text" is output only too: a merge and a recurring filing carry it over from an entry that holds it.
+ // "filed_by" is output only as well: the write that adds a note from one of the hub's own run agents stamps it.
+-// "parked", "motif_reason" and "budget" are accepted, and which sessions may change each is limited.
++// "parked", "motif_reason", "budget" and "end_pull_request" are accepted, and which sessions may change each is limited.
+ // "triage_skip" is accepted from any session: a note's reason the triage with auto on leaves it out, "" clearing it.
+ // "recur" is accepted on a note alone: the period it files a task for, "" clearing it.
+ // "recur_filed" is output only as well: the write that files a recurring note's task stamps it.
+@@ -419,7 +419,7 @@ type MergeStatusUpdate struct {
+ // "operator_release" is output only as well: the operator's release of an action stamps it.
+ // So are the "action_" keys, the facts of an action's last run, and the "goal_" keys, those of a project's approved goal.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey, scriptKey, holdsKey, budgetKey, evaluationKey}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", TouchesKey, "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, MotifReasonKey, recurKey, OriginBranchKey, ReviewPullRequestKey, scriptKey, holdsKey, budgetKey, endPullRequestKey, evaluationKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts.
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 27ad21097..92554c646 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -91,7 +91,8 @@ type Task struct {
+ 	// The dobby and orch of the nearest self-driven worktree above it drive them, the prime's at the top.
+ 	// False marks a self-driven beam, which runs a dobby and an orch of its own.
+ 	// A root-driven beam records no owner, so it reads the owner of the worktree above it and moves with it.
+-	// Only the owner setter writes it: `lym beam create` sets it on a new beam, and `lym adopt` of the beam clears it.
++	// Only the owner setter writes it: `lym beam create` sets it on a new beam,
++	// and `lym adopt` or `lym beam start-goal` of the beam clears it.
+ 	// Only a beam project carries it.
+ 	RootDriven bool `json:"root_driven,omitempty"`
+ 	// Lane names the lane a project's tasks start in, LaneFast or empty for the plain release queue;
+@@ -100,6 +101,10 @@ type Task struct {
+ 	// Budget is the limits a project's goal is worked under, nil for none; only a project carries it.
+ 	// Once the goal is approved, only the operator changes it.
+ 	Budget *GoalBudget `json:"budget,omitempty"`
++	// EndPullRequest makes a beam project's own landing wait for the operator's approval of its pull request.
++	// False leaves that to the beam's settings; only a project carries it.
++	// Once the goal is approved, only the operator changes it.
++	EndPullRequest bool `json:"end_pull_request,omitempty"`
+ 	// GoalApproved is when the operator approved the goal the project's body states, in whole UTC seconds.
+ 	// It is zero, stored as no key, while no approval stands.
+ 	// Only ApproveGoal and WithdrawGoal write it, and a payload naming it is refused as an unknown field.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 3b88bebde..02d4e27ff 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -107,6 +107,7 @@
+ //     no other machine owns it, no refusal awaits every start of its slug, no pause covers the hub or the slug,
+ //     and neither a park, its own or a project's, nor a reached budget of an approved goal above it holds it.
+ //     Starts stop while `beam.max_runs` runs the dobby drives are in flight; `beam.max_runs: 0` starts nothing.
++//   - A beam's dobby turns auto off once per end of its goal's work: a limit, a withdrawn approval or a done project.
+ //   - Starts also stop while the runs in flight on this machine across the hub fill `beam.hub_max_runs`,
+ //     whose value only the prime's config stack decides; `beam.hub_max_runs: 0` starts nothing in any worktree.
+ //     The count adds this dobby's runs in flight to the other hub dobbies', read by Deps.HubSlots, under one slot rule.
+@@ -444,15 +445,14 @@
+ //   - `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch`, `beam.window_placement`,
+ //     `beam.plan_ahead` and `beam.gate_host` are per-task settings, read only through LookupPullRequest,
+ //     LookupLandNotice, LookupAutonomy, LookupRunWatch, LookupPlanAhead, LookupGateHost and LookupWithSource.
+-//     `beam.window_placement` has no lookup of its own: LookupWithSource reads it.
+ //     LookupWithSource also names the place of the chain that set the value, or TemplateSource.
+ //     GateHostOverrides reads one place's own `beam.gate_host`, for each place it is handed.
+-//     The chain's places run up the board's project links, nearest first, and the first that sets the key decides.
++//     The chain's places run up the board's project links, nearest first; the first to set the key wins, else the template.
+ //     A board entry's place reads its worktree's own files on this machine, then its run_settings' beam key.
+ //     For `beam.window_placement` it reads only its run_settings, since its worktree's files are its parent's at the fork.
+ //     A beam's place reads its worktree's own files; a beam not on this machine is passed over.
+ //     The prime's place reads the hub's beam.yaml in the board dir, the prime's tracked config, and the prime's local file.
+-//     With no place setting it, the template's value applies.
++//     A beam at the head marked for an end pull request lands by review whatever is set; its tasks read their places.
+ //   - `beam.autonomy_cells` is no per-task setting: LookupAutonomyCells resolves it per cell, nearest place first.
+ //     It reads only the tracked beam.yaml of each beam place on this machine and the prime's Bolt file,
+ //     never a board entry's place, a local file or a run_settings value.
+diff --git a/internal/dobbyengine/goalautonomy.go b/internal/dobbyengine/goalautonomy.go
+new file mode 100644
+index 000000000..d18b008d9
+--- /dev/null
++++ b/internal/dobbyengine/goalautonomy.go
+@@ -0,0 +1,95 @@
++// goalautonomy.go turns auto off for the dobby's own beam once the work under its project's approved goal ends.
++// It acts once per end, so a level a hand sets later stands.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++)
++
++// GoalWork is where the work under the goal of the dobby's own beam was last recorded to stand.
++// The empty value means no approved goal stood then, or none was recorded.
++type GoalWork string
++
++// The states of the work under an approved goal.
++const (
++	goalWorkGoing GoalWork = "going"
++	goalWorkEnded GoalWork = "ended"
++)
++
++// RecordGoalWorkGoing records in the state record at statePath that the work under the goal of its beam goes on.
++// The next end of that work then counts as new, also one that comes before the dobby first reads the goal.
++func RecordGoalWorkGoing(statePath string) error {
++	return UpdateState(statePath, func(s *State) error {
++		s.GoalWork = goalWorkGoing
++		return nil
++	})
++}
++
++// goalWorkOf returns where the work under the goal of project stands, and why it ended when it has.
++func goalWorkOf(project TaskView) (work GoalWork, why string) {
++	switch {
++	case !project.GoalStands && boardengine.IsDoneStatus(project.Status):
++		return "", "the project is done"
++	case !project.GoalStands:
++		return "", "the approval of the goal no longer stands"
++	case len(project.BudgetReached) > 0:
++		return goalWorkEnded, "the budget of the goal has reached its limit: " + boardengine.ReachedText(project.BudgetReached)
++	}
++	return goalWorkGoing, ""
++}
++
++// settleGoalAutonomy turns auto off for the dobby's own beam when the work under its goal has ended since the last tick.
++// The work also ends when the approval is withdrawn or the project is done.
++// It never turns auto on.
++// A failed step is tried again on the next tick, and logged once per episode.
++func (d *daemon) settleGoalAutonomy(tasks []TaskView) {
++	if d.deps.TurnAutoOff == nil {
++		return
++	}
++	const failKey = "|goal-autonomy"
++	if err := d.recordGoalWork(tasks); err != nil {
++		d.waitFailures.Fail(failKey, "dobbyengine: auto was not settled after the work under the beam's goal; the next tick tries again", "worktree", d.geom.WorktreeName, "error", err)
++		return
++	}
++	d.waitFailures.Recover(failKey, "dobbyengine: auto is settled again after the work under the beam's goal", "worktree", d.geom.WorktreeName)
++}
++
++// recordGoalWork records where the work under the goal of the dobby's own beam stands in tasks.
++// It first turns auto off when that work has ended since the last record.
++func (d *daemon) recordGoalWork(tasks []TaskView) error {
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return fmt.Errorf("read the state record: %w", err)
++	}
++	var project TaskView
++	if index := slices.IndexFunc(tasks, func(task TaskView) bool { return task.Slug == d.geom.Slug }); index >= 0 {
++		project = tasks[index]
++	}
++	work, why := goalWorkOf(project)
++	if work == current.GoalWork {
++		return nil
++	}
++	if work == goalWorkEnded || (work == "" && current.GoalWork == goalWorkGoing) {
++		if err := d.deps.TurnAutoOff(why); err != nil {
++			return fmt.Errorf("turn auto off for the beam %s: %w", d.geom.Slug, err)
++		}
++	}
++	return UpdateState(d.geom.StatePath, func(s *State) error {
++		s.GoalWork = work
++		return nil
++	})
++}
++
++// autoOffText says that auto goes off with a reached budget of the project slug, and restart how it comes on again.
++// Both are empty for a project that is not the dobby's own beam.
++func (d *daemon) autoOffText(slug string) (off, restart string) {
++	if d.deps.TurnAutoOff == nil || slug != d.geom.Slug {
++		return "", ""
++	}
++	return "; auto goes off for the beam",
++		fmt.Sprintf("once the limit is raised, the operator runs `lym beam start-goal %s` in that shell to turn auto on again", slug)
++}
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index b710cc7ec..d95c09d8b 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -178,6 +178,8 @@ type Deps struct {
+ 	OrphanRecord string
+ 	// Notice carries one line for the nearest live orch.
+ 	Notice func(ctx context.Context, line string) error
++	// TurnAutoOff gives the dobby's own beam a level of its own with auto off, recording why; nil on the prime's dobby.
++	TurnAutoOff func(why string) error
+ 	// PushSummary are the reads of the push summary, set on the prime's dobby alone.
+ 	PushSummary PushSummaryDeps
+ 	// ReleaseParentLock releases the parent lock record that names the run's child, which a run another machine owns needs.
+diff --git a/internal/dobbyengine/reachedbudget.go b/internal/dobbyengine/reachedbudget.go
+index 3d3b49f1e..c11c14bef 100644
+--- a/internal/dobbyengine/reachedbudget.go
++++ b/internal/dobbyengine/reachedbudget.go
+@@ -72,11 +72,16 @@ func (d *daemon) tellReachedBudget(ctx context.Context, now time.Time, project T
+ 	if told.Orch && told.Operator {
+ 		return nil
+ 	}
+-	what := fmt.Sprintf("the budget of project %s has reached its limit: %s; its running tasks land, and no new one starts",
+-		project.Slug, boardengine.ReachedText(project.BudgetReached))
++	autoOff, restart := d.autoOffText(project.Slug)
++	what := fmt.Sprintf("the budget of project %s has reached its limit: %s; its running tasks land, and no new one starts%s",
++		project.Slug, boardengine.ReachedText(project.BudgetReached), autoOff)
+ 	var orchErr, operatorErr error
+ 	if !told.Orch {
+-		orchErr = d.deps.Notice(ctx, fmt.Sprintf("%s; %s", what, boardengine.RaiseBudgetWayForward(project.Slug)))
++		line := fmt.Sprintf("%s; %s", what, boardengine.RaiseBudgetWayForward(project.Slug))
++		if restart != "" {
++			line += "; " + restart
++		}
++		orchErr = d.deps.Notice(ctx, line)
+ 		told.Orch = orchErr == nil
+ 	}
+ 	if !told.Operator {
+@@ -87,22 +92,26 @@ func (d *daemon) tellReachedBudget(ctx context.Context, now time.Time, project T
+ 				return errors.Join(orchErr, err)
+ 			}
+ 		}
+-		operatorErr = d.deps.WaitReminders.FileNote(ctx, budgetNote(project, told.Note, what))
++		operatorErr = d.deps.WaitReminders.FileNote(ctx, budgetNote(project, told.Note, what, restart))
+ 		told.Operator = operatorErr == nil
+ 	}
+ 	return errors.Join(orchErr, operatorErr, d.keepBudgetTold(project.Slug, &told))
+ }
+ 
+ // budgetNote renders the user note slug that tells the operator what project's budget has reached.
+-func budgetNote(project TaskView, slug, what string) UserNote {
++// restart says how auto comes on again once the limit is raised, empty when it never went off.
++func budgetNote(project TaskView, slug, what, restart string) UserNote {
++	if restart != "" {
++		restart = strings.ToUpper(restart[:1]) + restart[1:] + ".\n"
++	}
+ 	return UserNote{
+ 		Slug:  slug,
+ 		Title: fmt.Sprintf("Budget reached for %s: %s", project.Slug, limitNames(project.BudgetReached)),
+ 		Body: fmt.Sprintf("%s.\n\n"+
+-			"To let the work go on, raise the limit with `lym board upsert` in a shell outside any lym session.\n"+
++			"To let the work go on, raise the limit with `lym board upsert` in a shell outside any lym session.\n%s"+
+ 			"`lym board policy goal` shows the field, and `lym board goal %s` what is used.\n\n"+
+ 			"lym closes this note once the budget holds nothing back.\n",
+-			strings.ToUpper(what[:1])+what[1:], project.Slug),
++			strings.ToUpper(what[:1])+what[1:], restart, project.Slug),
+ 		Why: what,
+ 	}
+ }
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index b658332cc..577a1e65a 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -78,6 +78,8 @@ type TaskView struct {
+ 	// GoalBeam is the slug of the beam whose dobby starts a project entry's member tasks, empty for the prime;
+ 	// read for a project whose goal is approved.
+ 	GoalBeam string
++	// GoalStands reports whether a project entry's goal is approved and the project is not done.
++	GoalStands bool
+ 	// Fingerprint changes whenever the entry does.
+ 	Fingerprint string
+ }
+@@ -136,6 +138,7 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // A review takes no slot, so its start leaves the count as it was.
+ // After the starts it posts the notice of each fast-lane project that runs dry.
+ // Before them it tells the orch and the operator of each reached budget, also while beam.max_runs is 0.
++// It also turns auto off for its own beam there once the work under the beam's goal has ended.
+ // Starting runs the task's first pass, a full pass that claims it.
+ // A slug with a pass in flight is never started twice.
+ // The count covers the runs listed for this tick, halted and done ones included.
+@@ -183,6 +186,7 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 	if err != nil {
+ 		return fmt.Errorf("read the board: %w", err)
+ 	}
++	d.settleGoalAutonomy(tasks)
+ 	d.tellReachedBudgets(ctx, now, tasks)
+ 	if cfg.MaxRuns == 0 {
+ 		return d.clearEveryAccountWait()
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index 2e7d408fc..d27b669c5 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -1266,6 +1266,43 @@ func TestStartReady_ReachedBudget(t *testing.T) {
+ 		t.Errorf("once the limits are raised: %d notes closed, starts %+v; want 2 closed and level started", len(closed), h.fake.spawned)
+ 	}
+ 
++	// The dobby of the project's own beam turns auto off once at each end of the work, and never on.
++	own := newPassHarness(t)
++	own.d.geom.Slug, own.d.geom.WorktreeName = "game", "game"
++	var turnedOff int
++	var offErr error
++	own.d.deps.TurnAutoOff = func(string) error {
++		if offErr == nil {
++			turnedOff++
++		}
++		return offErr
++	}
++	for _, step := range []struct {
++		name    string
++		stands  bool
++		reached []boardengine.ReachedLimit
++		offErr  error
++		want    int
++	}{
++		{name: "the goal is approved", stands: true, want: 0},
++		{name: "a limit is reached and the write fails", stands: true, reached: []boardengine.ReachedLimit{runs}, offErr: errors.New("the records are locked"), want: 0},
++		{name: "the write goes through", stands: true, reached: []boardengine.ReachedLimit{runs}, want: 1},
++		{name: "the limit still stands", stands: true, reached: []boardengine.ReachedLimit{runs}, want: 1},
++		{name: "the limit is raised", stands: true, want: 1},
++		{name: "the approval is withdrawn", want: 2},
++		{name: "no goal stands", want: 2},
++	} {
++		offErr = step.offErr
++		own.fake.tasks = []TaskView{{Slug: "game", Kind: "project", GoalStands: step.stands, GoalBeam: "game", BudgetReached: step.reached}}
++		own.tick(true)
++		if turnedOff != step.want {
++			t.Errorf("once %s: auto turned off %d times; want %d", step.name, turnedOff, step.want)
++		}
++	}
++	if len(own.fake.notices) != 1 || !strings.Contains(own.fake.notices[0], "lym beam start-goal game") {
++		t.Errorf("notices of the beam's own project = %q; want one naming `lym beam start-goal game`", own.fake.notices)
++	}
++
+ 	// A start the last run of another task left no room for is no refused start.
+ 	late := newPassHarness(t)
+ 	late.fake.hold = true
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 87c7fd472..fbbae6f84 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -87,6 +87,8 @@ type State struct {
+ 	DryLanes []string `json:"dry_lanes,omitempty"`
+ 	// BudgetTold is who was told of each project whose budget has reached a limit, keyed by the project's slug.
+ 	BudgetTold map[string]BudgetTold `json:"budget_told,omitempty"`
++	// GoalWork is where the work under the goal of the dobby's own beam stood, so auto goes off once per end.
++	GoalWork GoalWork `json:"goal_work,omitempty"`
+ 	// Triage is the prime's dobby's memory of the bug notes it listed for triage and of the ticks that read them.
+ 	Triage TriageState `json:"triage,omitzero"`
+ 	// TriageAgent is a triage agent an older build kept here, nil when none is.
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index ea712c948..5e31ce224 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -50,6 +50,9 @@ type TaskSettingPlace struct {
+ 	// Absent marks a beam whose worktree is not on this machine.
+ 	// The lookup passes it over for every key but the two account keys, which it refuses with an *AccountBeamAbsentError.
+ 	Absent bool
++	// EndPullRequest marks a beam that lands through a pull request the operator approves.
++	// It wins over the beam's files.
++	EndPullRequest bool
+ 	// MergeTask marks an entry whose slug names a merge task, the task that merges a beam's parent branch into the beam.
+ 	// The caller judges the slug.
+ 	MergeTask bool
+@@ -86,10 +89,14 @@ func TaskSettingKeys() []string {
+ // LookupPullRequest returns the beam.pull_request the task at the chain's head lands by: review, off or trail.
+ // A beam's merge task lands by merge-in, a true merge with no pull request, whatever any place sets.
+ // No place may set merge-in itself.
++// A beam at the head marked EndPullRequest lands by review, and its tasks still read their own places.
+ func LookupPullRequest(chain TaskSettingChain) (string, error) {
+ 	if isBeamMergeTask(chain) {
+ 		return PullRequestMergeIn, nil
+ 	}
++	if len(chain.Places) > 0 && chain.Places[0].EndPullRequest {
++		return PullRequestReview, nil
++	}
+ 	return lookupTaskSetting(chain, PullRequestKey)
+ }
+ 
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index 3ee2660a0..1c93c26be 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -290,7 +290,7 @@ func TestLookupTaskSettings(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("a beam's merge task lands by merge-in whatever its places set", func(t *testing.T) {
++	t.Run("a merge task and a beam's own landing read their marks ahead of the places' settings", func(t *testing.T) {
+ 		t.Parallel()
+ 		setsOff := map[string]any{"beam": map[string]any{"pull_request": "off"}}
+ 		tests := []struct {
+@@ -302,6 +302,8 @@ func TestLookupTaskSettings(t *testing.T) {
+ 			{"AMergeTaskInAGroupingProjectReadsItsSetting", TaskSettingChain{Places: []TaskSettingPlace{{Name: "g-merge-in", Entry: true, MergeTask: true, RunSettings: setsOff}, {Name: "g", Entry: true}, {}}}, PullRequestOff},
+ 			{"AMergeTaskWithNoProjectReadsTheTemplate", TaskSettingChain{Places: []TaskSettingPlace{{Name: "x-merge-in", Entry: true, MergeTask: true}, {}}}, PullRequestReview},
+ 			{"AnEntryNotMarkedAMergeTaskInABeamReadsItsSetting", TaskSettingChain{Places: []TaskSettingPlace{{Name: "b-task", Entry: true, RunSettings: setsOff}, {Name: "b"}, {}}}, PullRequestOff},
++			{"ABeamMarkedForAnEndPullRequestLandsByReview", TaskSettingChain{Places: []TaskSettingPlace{{Name: "b", EndPullRequest: true}, {Name: "outer", Entry: true, RunSettings: setsOff}, {}}}, PullRequestReview},
++			{"ATaskOfABeamMarkedForAnEndPullRequestReadsItsSetting", TaskSettingChain{Places: []TaskSettingPlace{{Name: "b-task", Entry: true, RunSettings: setsOff}, {Name: "b", EndPullRequest: true}, {}}}, PullRequestOff},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 34fc69883..7a4a6ee1a 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -56,6 +56,7 @@ A term in everyday use also has a one-clause line in the core every orch prompt
+   The orch and dobby of the nearest self-driven worktree above it, the prime's at the top, drive its tasks.
+   It moves with that worktree's owner machine, and `lym beam create` makes one.
+   A **self-driven** beam runs its own orch and dobby on its owner machine.
++  `lym beam start-goal` makes one of a project whose goal is approved.
+   `lym adopt <beam>` makes a root-driven beam self-driven, and `lym beam root-drive <beam>` makes it root-driven again.
+ - **network module**: the Go module in lym's repository, `lymnet`, that holds lym's machine-to-machine code, with the farm as one consumer. Never: farm module, net package.
+ - **pair**: a task's code worktree together with its records worktree.
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index c53d20534..9d5450c7c 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -175,6 +175,7 @@ func readBeamMode(prime *lymcwd.Location, slug string, desktop boardengine.Setti
+ // Each value carries the place that set it.
+ // Autonomy reads as off or on.
+ // A window placement of "" hands the decision to this machine's desktop placement, which desktop holds.
++// A beam marked for an end pull request shows how its own landing goes.
+ func readBeamSettings(chain dobbyengine.TaskSettingChain, desktop boardengine.SettingValue) boardengine.BeamMode {
+ 	window := readBeamSetting(chain, dobbyengine.WindowPlacementKey)
+ 	if !window.Unread && window.Value == "" {
+@@ -184,13 +185,29 @@ func readBeamSettings(chain dobbyengine.TaskSettingChain, desktop boardengine.Se
+ 		Autonomy:        readBeamSetting(chain, dobbyengine.AutonomyKey),
+ 		TriageCadence:   readBeamSetting(chain, beamsetting.TriageCadenceKey),
+ 		TriageTypes:     readBeamSetting(chain, beamsetting.TriageTypesKey),
+-		PullRequest:     readBeamSetting(chain, dobbyengine.PullRequestKey),
++		PullRequest:     readPullRequestSetting(chain),
+ 		WindowPlacement: window,
+ 		Account:         readBeamSetting(chain, dobbyengine.AccountKey),
+ 		TaskAccount:     readBeamSetting(chain, dobbyengine.TaskAccountKey),
+ 	}
+ }
+ 
++// readPullRequestSetting reads beam.pull_request over chain.
++// For a head marked for an end pull request the value is how that head lands, set by the head itself.
++// A failed read is marked unread with a warning.
++func readPullRequestSetting(chain dobbyengine.TaskSettingChain) boardengine.SettingValue {
++	head := chain.Places[0]
++	if !head.EndPullRequest {
++		return readBeamSetting(chain, dobbyengine.PullRequestKey)
++	}
++	value, err := dobbyengine.LookupPullRequest(chain)
++	if err != nil {
++		logger.Warn("hubgeom: a beam setting did not read, the board files show it as not read", "key", configengine.KeyName(dobbyengine.ConfigSpec().Name, dobbyengine.PullRequestKey), "error", err)
++		return boardengine.SettingValue{Unread: true}
++	}
++	return boardengine.SettingValue{Value: value, SetBy: head.Name}
++}
++
+ // readEntryAccounts reads the account each open task of the board at boardDir runs on, by slug.
+ // A board that does not read gives none.
+ // A task whose account does not read is marked unread, with a warning.
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index 440727dfd..d5c330301 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+@@ -215,6 +216,15 @@ func requireAccountOfAbsentBeamUnread(t *testing.T, h *hubforge.Hub, beamLocatio
+ 	writeFile(t, filepath.Join(h.BoardDir(), "board.json"), `{"version":1,"entries":[`+
+ 		`{"id":0,"slug":"far-beam","title":"Far","kind":"project","labels":["bug"],"beam":true},`+
+ 		`{"id":1,"slug":"`+beam+`","title":"Beam","kind":"project","labels":["bug"],"beam":true,"project":"far-beam"}]}`)
++	boardkit.InstallReplay(t)
++	cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++	if err != nil {
++		t.Fatalf("load board config: %v", err)
++	}
++	cfg.Path = h.BoardDir()
++	if _, err := boardengine.New(cfg).UpsertTask(map[string]any{"slug": beam, "end_pull_request": true}); err != nil {
++		t.Fatalf("mark %s for an end pull request: %v", beam, err)
++	}
+ 	logs := logcapture.CaptureVerbose(t)
+ 
+ 	got, err := hubgeom.BeamModes(h.BoardDir(), []string{beam})
+@@ -228,6 +238,9 @@ func requireAccountOfAbsentBeamUnread(t *testing.T, h *hubforge.Hub, beamLocatio
+ 	if want := (boardengine.SettingValue{Value: "on", SetBy: beam}); mode.Autonomy != want {
+ 		t.Errorf("BeamModes() autonomy = %+v; want %+v", mode.Autonomy, want)
+ 	}
++	if want := (boardengine.SettingValue{Value: "review", SetBy: beam}); mode.PullRequest != want {
++		t.Errorf("BeamModes() pull request of a beam marked for an end pull request = %+v; want %+v", mode.PullRequest, want)
++	}
+ 	if !strings.Contains(logs.String(), "the account reaches a beam not on this machine") || strings.Contains(logs.String(), "a beam setting did not read") {
+ 		t.Errorf("log lacks the absent-beam line, or warns of a failed read:\n%s", logs.String())
+ 	}
+diff --git a/internal/hubgeom/tasksetting.go b/internal/hubgeom/tasksetting.go
+index 0cdd8d345..59a1eea3b 100644
+--- a/internal/hubgeom/tasksetting.go
++++ b/internal/hubgeom/tasksetting.go
+@@ -36,6 +36,7 @@ func TaskSettingChain(prime *lymcwd.Location, slug string) (dobbyengine.TaskSett
+ // the entry itself, then its project, then that project's project up to the root, and then the prime.
+ // A task, note or plain project is a place of its board entry's values, and of its worktree's own files on this machine.
+ // A beam, open or done, is a place of its worktree's own files, marked absent when its worktree is not on this machine.
++// Of its entry the place holds only whether the beam's own landing goes through a pull request.
+ // A project link to a slug the board lacks, or a loop among the links, ends the walk at the prime.
+ // A slug the board lacks keeps the walk through ParentOf, its worktree and each parent's on this machine;
+ // a worktree absent here is left out of that walk and named in the chain's AbsentParents.
+@@ -66,6 +67,7 @@ func TaskSettingChainFromBoard(prime *lymcwd.Location, tasks []boardengine.Task,
+ 		place := dobbyengine.TaskSettingPlace{Name: slug, Anchor: anchor}
+ 		if entry.Kind == boardengine.KindProject && entry.Beam {
+ 			place.Absent = !present
++			place.EndPullRequest = entry.EndPullRequest
+ 		} else {
+ 			place.Entry = true
+ 			place.MergeTask = fabriclayout.IsMergeTaskSlug(slug)
+diff --git a/internal/hubgeom/tasksetting_integration_test.go b/internal/hubgeom/tasksetting_integration_test.go
+index 032846a24..62ff9ea03 100644
+--- a/internal/hubgeom/tasksetting_integration_test.go
++++ b/internal/hubgeom/tasksetting_integration_test.go
+@@ -24,14 +24,14 @@ import (
+ type chainPlace struct {
+ 	Name, Anchor, Board, Account string
+ 	Entry, Absent                bool
+-	MergeTask                    bool
++	MergeTask, EndPullRequest    bool
+ }
+ 
+ // placesOf returns the compared form of chain's places.
+ func placesOf(chain dobbyengine.TaskSettingChain) []chainPlace {
+ 	var places []chainPlace
+ 	for _, place := range chain.Places {
+-		places = append(places, chainPlace{Name: place.Name, Anchor: place.Anchor, Board: place.Board, Account: place.Account, Entry: place.Entry, Absent: place.Absent, MergeTask: place.MergeTask})
++		places = append(places, chainPlace{Name: place.Name, Anchor: place.Anchor, Board: place.Board, Account: place.Account, Entry: place.Entry, Absent: place.Absent, MergeTask: place.MergeTask, EndPullRequest: place.EndPullRequest})
+ 	}
+ 	return places
+ }
+@@ -66,7 +66,7 @@ func TestTaskSettingChain(t *testing.T) {
+ 		entry(`"id":1,"slug":"` + plain + `","kind":"project","project":"` + beam + `","account":"2","run_settings":{"beam":{"autonomy":"off"}}`),
+ 		entry(`"id":2,"slug":"` + task + `","kind":"task","project":"` + plain + `"`),
+ 		entry(`"id":3,"slug":"` + unspawned + `","kind":"task","project":"` + plain + `","account":"auto"`),
+-		entry(`"id":4,"slug":"` + doneBeam + `","kind":"project","beam":true,"status":"done"`),
++		entry(`"id":4,"slug":"` + doneBeam + `","kind":"project","beam":true,"status":"done","end_pull_request":true`),
+ 		entry(`"id":5,"slug":"` + underDone + `","kind":"task","project":"` + doneBeam + `"`),
+ 		entry(`"id":6,"slug":"` + cycleA + `","kind":"project","project":"` + cycleB + `"`),
+ 		entry(`"id":7,"slug":"` + cycleB + `","kind":"project","project":"` + cycleA + `"`),
+@@ -92,7 +92,7 @@ func TestTaskSettingChain(t *testing.T) {
+ 			{Name: task, Anchor: fabricengine.WorktreePath(l, task), Entry: true}, plainPlace, beamPlace, prime,
+ 		}},
+ 		{"TaskWithNoWorktreeIsItsEntryAlone", unspawned, []chainPlace{{Name: unspawned, Account: "auto", Entry: true}, plainPlace, beamPlace, prime}},
+-		{"DoneBeamNotOnThisMachineIsMarkedAbsent", underDone, []chainPlace{{Name: underDone, Entry: true}, {Name: doneBeam, Absent: true}, prime}},
++		{"DoneBeamNotOnThisMachineIsMarkedAbsent", underDone, []chainPlace{{Name: underDone, Entry: true}, {Name: doneBeam, Absent: true, EndPullRequest: true}, prime}},
+ 		{"ProjectLoopEndsTheChainAtThePrime", inLoop, []chainPlace{{Name: inLoop, Entry: true}, {Name: cycleA, Entry: true}, {Name: cycleB, Entry: true}, prime}},
+ 		{"MovedTaskReadsItsNewProjectsChain", moved, []chainPlace{{Name: moved, Anchor: fabricengine.WorktreePath(l, moved), Entry: true}, {Name: otherPlain, Entry: true}, prime}},
+ 		{"ProjectLinkTheBoardLacksEndsTheChainAtThePrime", danglingRef, []chainPlace{{Name: danglingRef, Entry: true}, prime}},
+diff --git a/internal/loomcli/pawlwiring.go b/internal/loomcli/pawlwiring.go
+index 6908e1565..c76c2ba49 100644
+--- a/internal/loomcli/pawlwiring.go
++++ b/internal/loomcli/pawlwiring.go
+@@ -8,6 +8,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+@@ -102,8 +103,10 @@ func pawlDeps(location *lymcwd.Location, slug string) (pawlengine.Deps, error) {
+ 			if err := writeNewBeamSettings(hub, location, slug); err != nil {
+ 				return err
+ 			}
+-			_, err = fabricengine.MarkBeam(fabricengine.NewMutations(""), hub, slug)
+-			return err
++			if _, err := fabricengine.MarkBeam(fabricengine.NewMutations(""), hub, slug); err != nil {
++				return err
++			}
++			return turnOnMissedAuto(hub, location, slug)
+ 		},
+ 		SpawnPush: func() error { return fabricengine.SpawnPairPush(location) },
+ 		RegenerateWorkspace: func() error {
+@@ -269,6 +272,7 @@ func landingDobbyStartCommand(prime *lymcwd.Location, slug string) string {
+ // writeNewBeamSettings gives a new beam's tracked beam.yaml the settings a beam starts with, and commits the file.
+ // It sets beam.pull_request to off, whatever value the file forked with.
+ // It removes the beam.account, beam.task_account and beam.autonomy the file forked with.
++// It sets beam.autonomy to on for a self-driven beam whose project's work under an approved goal goes on.
+ // It acts on the beam slug at location only while the pair has an origin record and is not yet marked a beam.
+ // A value set in the unmarked pair is replaced as well.
+ // A key the worktree's local file holds is left, and wins over the tracked file.
+@@ -297,10 +301,56 @@ func writeNewBeamSettings(hub, location *lymcwd.Location, slug string) error {
+ 			return fmt.Errorf("drop the accounts and autonomy level the beam %s forked with: %w", slug, err)
+ 		}
+ 	}
+-	pullRequestOff := []yamlengine.KV{{Key: beamsetting.PullRequestKey, Value: beamsetting.PullRequestOff}}
+-	if _, err := configengine.Set(fabricengine.ConfigDirs(location), dobbyengine.ConfigSpec(), configengine.LayerWorktree, pullRequestOff); err != nil {
+-		return fmt.Errorf("set %s to %s in the beam %s: %w",
+-			configengine.KeyName(beamsetting.Module, beamsetting.PullRequestKey), beamsetting.PullRequestOff, slug, err)
++	goalRuns, err := selfDrivenGoalRuns(hub, slug)
++	if err != nil {
++		return fmt.Errorf("read whether the beam %s works under an approved goal: %w", slug, err)
++	}
++	settings := []yamlengine.KV{{Key: beamsetting.PullRequestKey, Value: beamsetting.PullRequestOff}}
++	return writeStartSettings(hub, location, slug, settings, goalRuns)
++}
++
++// turnOnMissedAuto turns auto on for the beam slug at location.
++// It does so only while the board of hub reads the work under an approved goal as going on.
++// A beam whose files set a level, or whose work under the goal is recorded, is left as it is.
++// It covers a board write that came after the beam's start settings were written.
++func turnOnMissedAuto(hub, location *lymcwd.Location, slug string) error {
++	goalRuns, err := selfDrivenGoalRuns(hub, slug)
++	if err != nil {
++		return fmt.Errorf("read whether the beam %s works under an approved goal: %w", slug, err)
++	}
++	if !goalRuns {
++		return nil
++	}
++	file, err := dobbyengine.OwnSettingFile(configengine.Dirs{Anchor: location.AnchorPath()}, beamsetting.AutonomyKey)
++	if err != nil {
++		return fmt.Errorf("read where %s is set in the beam %s: %w", configengine.KeyName(beamsetting.Module, beamsetting.AutonomyKey), slug, err)
++	}
++	if file != "" {
++		return nil
++	}
++	// A recorded state means auto came on or the dobby read the goal, so an off since then is the operator's.
++	geometry, err := hubgeom.DobbyGeometry(hub, slug)
++	if err != nil {
++		return err
++	}
++	record, _, err := dobbyengine.ReadState(geometry.StatePath)
++	if err != nil {
++		return fmt.Errorf("read the state record of the beam %s: %w", slug, err)
++	}
++	if record.GoalWork != "" {
++		return nil
++	}
++	return writeStartSettings(hub, location, slug, nil, true)
++}
++
++// writeStartSettings sets settings in the tracked beam.yaml of the beam slug at location, and commits the file.
++// With autoOn it also sets beam.autonomy to on, and records that the work under the beam's goal goes on.
++func writeStartSettings(hub, location *lymcwd.Location, slug string, settings []yamlengine.KV, autoOn bool) error {
++	if autoOn {
++		settings = append(settings, yamlengine.KV{Key: beamsetting.AutonomyKey, Value: string(dobbyengine.AutonomyOn)})
++	}
++	if _, err := configengine.Set(fabricengine.ConfigDirs(location), dobbyengine.ConfigSpec(), configengine.LayerWorktree, settings); err != nil {
++		return fmt.Errorf("write the start settings of the beam %s: %w", slug, err)
+ 	}
+ 	// An earlier call may have written the file and failed to commit it, so this commits even when nothing changed.
+ 	subject := loomcore.NewBeamSettingsSubject(slug)
+@@ -308,9 +358,34 @@ func writeNewBeamSettings(hub, location *lymcwd.Location, slug string) error {
+ 		[]string{configengine.ConfigFileRel(beamsetting.Module)}, subject, fabricengine.SyncOptions{}); err != nil {
+ 		return fmt.Errorf("commit the start settings of the beam %s: %w", slug, err)
+ 	}
++	if !autoOn {
++		return nil
++	}
++	geometry, err := hubgeom.DobbyGeometry(hub, slug)
++	if err != nil {
++		return err
++	}
++	if err := dobbyengine.RecordGoalWorkGoing(geometry.StatePath); err != nil {
++		return fmt.Errorf("record that the work under the goal of the beam %s goes on: %w", slug, err)
++	}
+ 	return nil
+ }
+ 
++// selfDrivenGoalRuns reports whether the board of hub marks slug self-driven with work that goes on under its own goal:
++// the operator's approval of the goal stands, and no limit of its budget is reached.
++func selfDrivenGoalRuns(hub *lymcwd.Location, slug string) (bool, error) {
++	tasks, err := boardengine.ReadTasks(fabriclayout.BoardDir(hub.HubPath))
++	if err != nil {
++		return false, err
++	}
++	index := slices.IndexFunc(tasks, func(task boardengine.Task) bool { return task.Slug == slug })
++	if index < 0 {
++		return false, nil
++	}
++	project := tasks[index]
++	return !project.RootDriven && project.GoalStands() && len(boardengine.ReachedLimits(project, time.Now())) == 0, nil
++}
++
+ // runBeamUpStep brings the beam slug up through beamUp and surfaces the warnings of its report through notify.
+ // The warnings never make it return an error.
+ func runBeamUpStep(beamUp func() (orchcli.BeamUpReport, error), notify func(line string) error, slug string) error {
+diff --git a/internal/loomcli/recordsfamily_beam_test.go b/internal/loomcli/recordsfamily_beam_test.go
+index 4db0e687d..9be226d11 100644
+--- a/internal/loomcli/recordsfamily_beam_test.go
++++ b/internal/loomcli/recordsfamily_beam_test.go
+@@ -7,15 +7,19 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+@@ -25,6 +29,8 @@ const (
+ 
+ 	// recordsMarkedPair is a plain pair, whose beam mark is the step's own work.
+ 	recordsMarkedPair = "marked-pair"
++	// recordsGoalPair is the plain pair of a project whose goal is approved.
++	recordsGoalPair = "goal-pair"
+ )
+ 
+ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+@@ -33,10 +39,11 @@ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+ 
+ 	h := copyHubTemplate(t, beamHubRegistration)
+ 	// The beam testBeam sees a hub with no beam config of its own.
+-	// The pair recordsMarkedPair is added after the hub's beam config is seeded, so it forks holding that config.
++	// The other two pairs are added after the hub's beam config is seeded, so they fork holding that config.
+ 	// Each step works on a pair of its own, so the steps share the hub and not a pair's state.
+-	hubforge.SeedConfig(t, h, map[string]string{beamsetting.Module: "account: A\ntask_account: B\nautonomy: \"on\"\npull_request: trail\nmax_runs: 3\n"})
++	hubforge.SeedConfig(t, h, map[string]string{beamsetting.Module: "account: A\ntask_account: B\nautonomy: \"off\"\npull_request: trail\nmax_runs: 3\n"})
+ 	hubforge.AddPair(t, h, recordsMarkedPair)
++	hubforge.AddPair(t, h, recordsGoalPair)
+ 	resolve := func(t *testing.T, slug string) *lymcwd.Location {
+ 		t.Helper()
+ 		location, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
+@@ -92,6 +99,58 @@ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+ 		requirePullRequest("a second call on the marked beam", "review")
+ 	})
+ 
++	// The approval of the goal turns auto on for the beam alone, over the off its parent's beam.yaml set.
++	t.Run("MarkBeamTurnsAutoOnUnderAnApprovedGoal", func(t *testing.T) {
++		boardkit.InstallReplay(t)
++		cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++		if err != nil {
++			t.Fatalf("load board config: %v", err)
++		}
++		cfg.Path = h.BoardDir()
++		board := boardengine.New(cfg)
++		if _, err := board.UpsertTask(map[string]any{
++			"slug": recordsGoalPair, "kind": "project", "title": "Goal", "labels": []string{"bug"},
++			"body":   "## Goal\n\nShip it.\n\n## Checks\n\n- M1 must\n  - run: make\n  - expect: exit code 0\n",
++			"budget": map[string]any{"hours": 1000000, "runs": 1, "evaluations": 1},
++		}); err != nil {
++			t.Fatalf("seed the project %s: %v", recordsGoalPair, err)
++		}
++		if _, _, err := board.ApproveGoal(recordsGoalPair); err != nil {
++			t.Fatalf("approve the goal of %s: %v", recordsGoalPair, err)
++		}
++		machine, err := machinename.Name()
++		if err != nil {
++			t.Fatalf("machinename.Name() = %v; want nil", err)
++		}
++		request := boardengine.OwnerRequest{Machine: machine, Slugs: []string{recordsGoalPair}, Beam: true, SelfDriven: true}
++		if _, err := boardengine.SetOwners(h.BoardDir(), request); err != nil {
++			t.Fatalf("SetOwners(%+v): %v", request, err)
++		}
++		beam := resolve(t, recordsGoalPair)
++		deps, err := pawlDeps(beam, recordsGoalPair)
++		if err != nil {
++			t.Fatalf("pawlDeps(%s) error = %v; want nil", recordsGoalPair, err)
++		}
++
++		if err := deps.MarkBeam(); err != nil {
++			t.Fatalf("MarkBeam() error = %v; want nil", err)
++		}
++
++		for key, want := range map[string]string{beamsetting.AutonomyKey: "on", beamsetting.PullRequestKey: "off"} {
++			value, _, set, err := configengine.TopLevelValue(configengine.Dirs{Anchor: beam.AnchorPath()}, dobbyengine.ConfigSpec(), key)
++			if err != nil || !set || value != want {
++				t.Errorf("TopLevelValue(%s, %s) = %v, set %v, %v after the mark; want %s", recordsGoalPair, key, value, set, err, want)
++			}
++		}
++		geometry, err := hubgeom.DobbyGeometry(h.Location, recordsGoalPair)
++		if err != nil {
++			t.Fatalf("DobbyGeometry(%s) = %v; want nil", recordsGoalPair, err)
++		}
++		if record, _, err := dobbyengine.ReadState(geometry.StatePath); err != nil || record.GoalWork != "going" {
++			t.Errorf("state record goal work = %q, %v after the mark; want going", record.GoalWork, err)
++		}
++	})
++
+ 	// The read seam names the pull request the landing record holds.
+ 	// The drop seam rewrites the record with none and commits the landing directory.
+ 	t.Run("LandingRecordDropRewritesTheRecordAndCommitsTheLandingDirectory", func(t *testing.T) {
+diff --git a/internal/pawlengine/deps.go b/internal/pawlengine/deps.go
+index f678198ba..bbec7a247 100644
+--- a/internal/pawlengine/deps.go
++++ b/internal/pawlengine/deps.go
+@@ -36,6 +36,7 @@ type Deps struct {
+ 	// it is a no-op on a marked pair.
+ 	// Before the first mark it drops the account keys and beam.autonomy the pair's beam.yaml forked with from its parent's.
+ 	// It also sets beam.pull_request to off there.
++	// A self-driven beam that works under an approved goal gets beam.autonomy on as well.
+ 	MarkBeam func() error
+ 	// SpawnPush starts the beam's push.
+ 	SpawnPush func() error
+diff --git a/internal/pawlengine/doc.go b/internal/pawlengine/doc.go
+index 0360482f7..713d5fc63 100644
+--- a/internal/pawlengine/doc.go
++++ b/internal/pawlengine/doc.go
+@@ -11,6 +11,7 @@
+ // Before the first mark, the pair's beam.yaml drops the beam.account and beam.task_account it forked with,
+ // so a new beam follows the account set above it until one is set for it.
+ // It drops the beam.autonomy it forked with for the same reason, so a new beam inherits its level.
++// A self-driven beam whose project works under an approved goal gets beam.autonomy on instead.
+ // The file also gets beam.pull_request off then, whatever it forked with,
+ // so a new beam's tasks land with no pull request until another value is set for it.
+ // It removes a land request and the await marker a run before left, and runs the beam steps, each idempotent.
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 5b09bb758..527c3d6a5 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -232,7 +232,9 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByOrchRole,
+ 	},
+ 	ActionSetAutonomy: {
+-		text:  "set or unset %s in a worktree's beam.yaml or a task's `run_settings`, or %s in a beam's or the prime's beam.yaml",
++		text: "set or unset %s in a worktree's beam.yaml or a task's `run_settings`, or %s in a beam's or the prime's beam.yaml; " +
++			"`lym beam start-goal` under a goal the operator approved turns auto on for that beam, " +
++			"and the approval is the operator's word for it",
+ 		keys:  []SettingKey{KeyAutonomy, KeyAutonomyCells},
+ 		atOff: VerdictOperator, atOn: VerdictOperator, noOverride: true,
+ 		enforcedBy: enforcedByOrchRole,
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index d30dbd815..17b6f126a 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -103,6 +103,8 @@ and the separate lookup of `beam.autonomy_cells`.
+ Beyond it:
+ 
+ - A beam, open or done, never reads its entry's values, and takes no `account` on its entry.
++  The one exception is `end_pull_request`, which makes the beam's own landing read `beam.pull_request` as `review`;
++  the beam's tasks never read it.
+ - A slug the board lacks walks `hubgeom.ParentOf` over the worktrees on this machine, and a loop of links ends at P0.
+   A task moved to another project reads the new project's chain,
+   while `hubgeom.ParentOf` still lands it on its recorded parent.
