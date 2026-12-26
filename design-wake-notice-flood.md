@@ -1,6 +1,6 @@
 # After a wake from hibernation the orchs get notices that ask for nothing
 
-`wake-notice-flood` · Task · bug, dobby, orch · starting · Open-Window
+`wake-notice-flood` · Task · bug, dobby, orch · starting · Seed-IDE
 
 ## Seen
 
