@@ -1,6 +1,6 @@
 # Evaluate a goal project when its work runs dry, until its goal is reached
 
-`goal-evaluation` · Task · feature, dobby, orch, stencil · running · Preflight
+`goal-evaluation` · Task · feature, dobby, orch, stencil · running · Record-Write
 
 Depends on: [`goal-project-start`](design-goal-project-start.md)
 
