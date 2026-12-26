@@ -1,6 +1,6 @@
 # Study energy-state-analyzer for ideas lym or scribe can use
 
-`energy-analyzer-study` · Task · research, dotnet, gate · running · Drift-Verify
+`energy-analyzer-study` · Task · research, dotnet, gate · running · Code-Bouncer
 
 ## Operator order (2026-12-26)
 
