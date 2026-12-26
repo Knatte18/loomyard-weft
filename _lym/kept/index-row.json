@@ -1,0 +1,16 @@
+{
+  "slug": "pattern-shorten",
+  "handle": "T1",
+  "title": "Shorten the pattern background files and rewrite them to the scribe rules",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e779db9936908b49bdcf9f45e373a5ea0ccebe2a",
+  "landing_time": "2026-12-26T10:16:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
