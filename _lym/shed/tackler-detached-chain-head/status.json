@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-26T13:39:03Z",
       "started_at": "2026-12-26T13:38:29Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tackler-detached-chain-head/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-26T13:41:47Z",
+      "started_at": "2026-12-26T13:39:05Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-26T13:41:47.136817978Z",
+          "end": "2026-12-26T13:41:47.137103281Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-26T13:41:47.189969937Z",
+          "end": "2026-12-26T13:41:47.190202282Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
