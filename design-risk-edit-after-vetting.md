@@ -1,6 +1,6 @@
 # Refuse an issue edited after the operator vetted it
 
-`risk-edit-after-vetting` · Note · enhancement, board
+`risk-edit-after-vetting` · Task · enhancement, board · draft
 
 Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md)
 
