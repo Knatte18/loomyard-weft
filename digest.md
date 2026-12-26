@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:39:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:39:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U6 cherny-workflow-followup
+
+- 12-26 09:39 board-write by ly:triage: changed U6 cherny-workflow-followup: triage_skip, because cherny-workflow-followup is of type user, which lym board entry-types never makes a task, and it needs the operator for each idea
+- 12-26 09:39 board-write by ly:orch: created U6 cherny-workflow-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
 
 ## U5 energy-analyzer-followup
 
 - 12-26 09:39 board-write by ly:triage: changed U5 energy-analyzer-followup: triage_skip, because board entry-types: user is never a task; the step needs the operator's input
 - 12-26 09:39 board-write by ly:orch: created U5 energy-analyzer-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
-
-## U6 cherny-workflow-followup
-
-- 12-26 09:39 board-write by ly:orch: created U6 cherny-workflow-followup (note), because the operator ordered a follow-up note with this wait in chat, 2026-12-26
 
 ## cherny-workflow-study
 
