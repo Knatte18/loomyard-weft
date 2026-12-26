@@ -1,6 +1,6 @@
 # Check the docs against the code
 
-`docs-check-monthly-202612` · Task · enhancement, docs · starting · Open-IDE
+`docs-check-monthly-202612` · Task · enhancement, docs · running · Preflight
 
 Correct what the docs say wrongly about the code.
 
