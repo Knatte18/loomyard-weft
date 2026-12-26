@@ -1,0 +1,16 @@
+{
+  "slug": "swappable-params-lens-ca1502",
+  "handle": "T4",
+  "title": "Name swappable parameters in the C# numerics lens and describe CA1502",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "80fa3f38377add95e1800e8a99a097b4fe91e891",
+  "landing_time": "2026-12-26T10:32:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
