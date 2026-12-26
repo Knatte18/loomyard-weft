@@ -61,7 +61,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | T1 |  |  | 21h<br>34m | dobby, farm |
+| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | T1 |  |  | 22h<br>34m | dobby, farm |
 
 ### Operator steps (1)
 
@@ -85,7 +85,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Let a tier name its own scoper and build**<br>• Two new tier keys, and the hub's languages derived from the tiers | [`tier-names-its-language`](design-tier-names-its-language.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1h<br>1h | gate, config |
+| T5 | **Let a tier name its own scoper and build**<br>• Two new tier keys, and the hub's languages derived from the tiers | [`tier-names-its-language`](design-tier-names-its-language.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | gate, config |
 
 ### Layer A (3)
 
@@ -103,13 +103,13 @@ Each test tier gets its own language and build, so a change runs only the tests 
 
 ## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (0)
 
-[`csharp-runs`](design-csharp-runs.md) · Age 21h · Owner `neve`
+[`csharp-runs`](design-csharp-runs.md) · Age 22h · Owner `neve`
 
 Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
-[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 21h · Owner `neve`
+[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 22h · Owner `neve`
 
 The operator clicks through it once; the orch turns the list into a few tasks
 
