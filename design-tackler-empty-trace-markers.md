@@ -2,6 +2,8 @@
 
 `tackler-empty-trace-markers` · Task · bug, batten, shed · draft
 
+Depends on: [`groundwork-dossier`](design-groundwork-dossier.md)
+
 ## What was seen
 
 The batten run of `auto-button-inherit` halted at Land on 2026-12-25, and its tackler never started.
