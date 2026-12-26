@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:22:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:22:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-memory-test
+
+- 12-26 12:22 board-write by ly:orch: removed U1 septim-memory-test, because operator 2026-12-26: the RAM is absolutely not faulty, they play much on that machine and would have noticed
 
 ## T3 run-fault-trial
 
