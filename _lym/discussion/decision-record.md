@@ -36,4 +36,12 @@ and a trial that needs a worktree in a sandbox hub has the orch make it.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - farm-fallback-overclaimed (class design, severity MEDIUM, open in rounds 1)
+  - finalize-gate-local-sentence-too-absolute (class design, severity MEDIUM, open in rounds 1)
+  - nearer-directory-build-props-hides-threshold (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
