@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:17:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:18:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## open-studies-monthly-202612
@@ -591,6 +591,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:18 board-write by operator: changed T9 security-threat-model-page: depends_on; removed F5 csharp-farm-trial-decisions; removed T11 tackler-empty-trace-markers; removed T1 pattern-shorten; removed U5 energy-analyzer-followup; removed U6 cherny-workflow-followup
 - 12-26 10:17 board-write by operator: changed E4 open-studies-monthly: recur_filed; created T16 open-studies-monthly-202612 (task), because recurring note open-studies-monthly owes a task for the period at 2026-12-26T10:17:44Z
 - 12-26 10:17 board-write by operator: changed E3 docs-check-monthly: recur_filed; created T15 docs-check-monthly-202612 (task), because recurring note docs-check-monthly owes a task for the period at 2026-12-26T10:17:44Z
 - 12-26 10:17 board-write by operator: changed E2 flaky-tests-weekly: recur_filed; created T14 flaky-tests-weekly-2026w52 (task), because recurring note flaky-tests-weekly owes a task for the period at 2026-12-26T10:17:44Z
