@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:29:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:29:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 step-snake-goal-trial-q-f218c3f3
+
+- 12-26 16:29 board-write by ly:orch: changed U1 step-snake-goal-trial-q-f218c3f3: status none → done, because The operator approved the Snake goal at 2026-12-26T16:25:50Z, and start-goal ran at 17:27; question #11871 is answered.
+- 12-26 15:24 board-write by ly:triage: changed U1 step-snake-goal-trial-q-f218c3f3: triage_skip, because note step-snake-goal-trial-q-f218c3f3: lym board entry-types makes a user note never a task, and its step needs the operator
 
 ## P5 csharp-runs
 
@@ -113,10 +118,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 17:51 board-write by ly:orch: changed P3 unattended-nights: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 - 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## U1 step-snake-goal-trial-q-f218c3f3
-
-- 12-26 15:24 board-write by ly:triage: changed U1 step-snake-goal-trial-q-f218c3f3: triage_skip, because note step-snake-goal-trial-q-f218c3f3: lym board entry-types makes a user note never a task, and its step needs the operator
 
 ## tier-names-its-language
 
