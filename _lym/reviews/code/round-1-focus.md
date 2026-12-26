@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "`writeSessionUsage` in accountstore.go: once a record holds `EndpointReadAt`, it drops the whole status line reading (every window, a later reset and ReadAt included) unless an answer is proven. Settle whether that keeps the record's `With no usable token, or when the endpoint fails, today's behaviour stands` when endpoint readings stop after one succeeded, or when the payload has no transcript path, and whether a skipped ReadAt misleads any consumer (the staleness shown in accountadmit.go, the usage sample `recordLaunch` appends)."
+  - "Same-reset comparison across the two sources: `parseUsageAnswer` rounds `resets_at` to the nearest second and the status line carries its own integer. Settle from the recorded answers and fixtures whether they can differ, so that an endpoint reading is dropped as an earlier reset or a status line replaces the figure as a later one, and no drop is stored."
+  - "`answeredSince` and `newestAnswerAt` in activity.go: does `an assistant entry with input tokens, timestamped after EndpointReadAt` prove the status line figure is newer than that reading? Check second truncation of `since`, requests in flight across the reading, subagent and fork transcripts (including entries copied from a parent), synthetic entries, and the cost of the backward read on every status line call while the usage record's lock is held."
+  - "`mergeUsage`: the endpoint path replaces lower or higher with no check of read order, and `takeHubReading` in machineusage.go also calls it. Settle whether an older or concurrent reading (slow request, another hub) can overwrite a newer figure, and whether `at most one request per account within that age` holds now that `readingStale` looks at `SelfReadAt` alone."
+  - "Tests against the record's `## Goal` (Wanted and Tests): check that the changed cases still test what their names say, and whether these are covered: a status line not lowering the figure between endpoint readings, the endpoint-failure and no-token fallback after an earlier success, and an endpoint reading that raises the figure."
+  - "Documented rules: compare `doc.go`, the doc comments and docs/reference/claude-accounts.md with what the code does, including any passage outside the diff that still describes the old staleness or higher-figure-only rule."
+---
+
+Seeded from the decision record and the one commit under review (9a19296a3). Nothing here is a finding yet.
