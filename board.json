@@ -288,7 +288,7 @@
     {
       "id": 3390,
       "handle": "E3",
-      "slug": "docs-check-monthly",
+      "slug": "docs-check-weekly",
       "title": "Check the docs against the code",
       "kind": "note",
       "labels": [

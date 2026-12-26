@@ -1,6 +1,6 @@
 # Check the docs against the code
 
-`docs-check-monthly` · Note · enhancement, docs
+`docs-check-weekly` · Note · enhancement, docs
 
 Correct what the docs say wrongly about the code.
 
