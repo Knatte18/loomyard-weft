@@ -1,6 +1,6 @@
 # Accept or refuse each open risk in the threat model
 
-`accept-open-security-risks` · Note · user, docs
+`accept-open-security-risks` · Note · user, docs · done
 
 The threat model, `docs/security.md`, lists the risks below as open: no doc, commit or board entry records that you accept them.
 Answer each with accept or refuse. Your word to the orch is enough.
