@@ -1,6 +1,6 @@
 # Measure three and six whole gates at once on Septim
 
-`septim-six-gates` · Task · research, farm, gate · running · Darn-Write
+`septim-six-gates` · Task · research, farm, gate · running · Drift-Verify
 
 ## Operator decision (2026-12-25, changed 2026-12-26)
 
