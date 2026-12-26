@@ -15,5 +15,6 @@
       "title": "Gaming mode stays automatic and only ever lowers the count",
       "digest": "a702c75ebfc22b88478725cf39d417e7221fc5473f4d5993381634bec7b2d9c3"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
