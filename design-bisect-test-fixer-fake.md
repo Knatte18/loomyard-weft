@@ -1,6 +1,6 @@
 # The failed-batch landing test fakes the seat engine
 
-`bisect-test-fixer-fake` · Task · bug, testkit · draft
+`bisect-test-fixer-fake` · Task · bug, testkit
 
 Depends on: [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md), [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md)
 
