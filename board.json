@@ -543,6 +543,29 @@
       "revised": "2026-12-26T16:08:59Z",
       "profile": "solid",
       "project": "goal-driven-projects"
+    },
+    {
+      "id": 3428,
+      "handle": "T4",
+      "slug": "accepted-risks-on-page",
+      "title": "Record the operator's answer to each open risk in the threat model",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "touches": [
+        "docs/security.md"
+      ],
+      "isolated": false,
+      "brief": "Eleven risks move to Accepted risks in docs/security.md, four stay open as refused",
+      "body": "The operator answered the fifteen open risks in `docs/security.md` on 2026-12-26: eleven accepted, four refused.\nThe page still lists all fifteen as open.\n\n## Change\n\nIn `docs/security.md`, move these eleven from Open risks to Accepted risks, each with its text and links kept,\nand with the operator's decision of 2026-12-26 on the board note `accept-open-security-risks` as its source:\n\n- Landing with no human reader\n- Credentials an agent can read\n- Acting as the operator\n- Action scripts\n- The word of a relay\n- Readable files on an own-user farm\n- Announcements on a local network\n- The orch's config writes\n- A hostile dependency\n- Trusted providers\n- Script in a dev-mode hub view\n\nState the shared source once for the group, not on every item.\n\nThese four stay under Open risks, and the section's opening says the operator refused them on that date and wants them closed:\n\n- Unmarked text\n- Edits after vetting\n- Secrets by name only\n- Peers behind a Windows port proxy, its part on key files without limit\n\nRewrite the opening sentences of both sections to match, and any sentence elsewhere on the page that the move makes wrong.\nName no board entry for the four: the entries go once their work lands.\n",
+      "status": "draft",
+      "created": "2026-12-26T16:31:49Z",
+      "revised": "2026-12-26T16:31:49Z",
+      "profile": "docs"
     }
   ],
   "prime_owner": "neve",
