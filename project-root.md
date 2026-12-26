@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 13:17 UTC; every age below is as of then.
+Rendered 2026-12-26 13:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Let Describe read the earlier description it replaces**<br>• The prompt lists no earlier description, so the agent stops to ask for it | [`describe-reads-earlier-text`](design-describe-reads-earlier-text.md) | darn · light | Darn-Write | neve |  | 2h<br>2h | landing, stencil |
+| T4 | **Let Describe read the earlier description it replaces**<br>• The prompt lists no earlier description, so the agent stops to ask for it | [`describe-reads-earlier-text`](design-describe-reads-earlier-text.md) | darn · light | Drift-Verify | neve | `A [1]` | 2h<br>2h | landing, stencil |
 
 ## Operator steps (1)
 
