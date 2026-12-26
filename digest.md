@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:14:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:14:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ask-state-outlives-dialog
 
+- 12-26 18:14 settle by ly:RELAY: handed question #12007 on to ly:orch, because the answerer escalated: The record reserves this decision for the parent. The ruling parent-ebdb39 in decision-record.md, on finding F1, grants one tier3 run of TestSmokeTurnsHookCapture and says "If the test itself fails, ask the parent before a second run." A second run would go beyond that leave, so the case "The answer would widen the run's scope" holds. The gate log 20261226T181214Z-tier3-2382271.log confirms that the test itself failed, in runner.Start at smoke_turns_test.go:672: Claude Code showed the "Trust this folder?" gate with the caret on "No, exit" and then said the folder is not trusted. The asker's explanation, a lost Down press, is its own unverified guess. The question for the orch is whether the run may run the same command once more. If not, the asker says it defers F1 and keeps the old recording.
 - 12-26 18:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 18:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 18:14 settle by ly:RELAY: batched the held-turn notice #12008 of ly:ask-state-outlives-dialog:code-burler-fix, because an answerer works on its question #12007
