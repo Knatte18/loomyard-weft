@@ -33,19 +33,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U3 |  | **Join a laptop outside the tailnet to the farm through Neve**<br>• The relay is deployed and never tried on real machines | [`laptop-join-through-neve`](design-laptop-join-through-neve.md) |  | 15h<br>15h | farm |
 
-## [P2 A project works by itself towards a goal](project-goal-driven-projects.md) (6)
+## [P2 A project works by itself towards a goal](project-goal-driven-projects.md) (7)
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 14h · Owner `neve`
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
-### Draft (3)
+### Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | `draft` **Add the groundwork profile, whose run turns its entry into a dossier note**<br>• A study of whether something can and should be built stores its report on the board as a dossier, and lands no code | [`groundwork-dossier`](design-groundwork-dossier.md) | darn · light |  |  |  | 0m<br>0m | board, profiles, darn, dobby |
 | T6 | `draft` **Give a project a goal with checks and a budget that code holds**<br>• A project can carry checks, a budget and an approved goal; the approval covers its feature tasks, and a spent budget starts nothing new | [`project-goal-and-budget`](design-project-goal-and-budget.md) | darn · solid | T4 |  |  | 0m<br>0m | board, dobby, orch |
 | T7 | `draft` **Let the interactive Discussion interview the operator for a goal project**<br>• For a goal project the interview asks what the operator pictures, writes checks and a budget, and the operator approves the record | [`goal-interview`](design-goal-interview.md) | darn · light | T6 |  |  | 0m<br>0m | loom, stencil |
+| T10 | `draft` **Start a goal project in one step once its goal is approved**<br>• One step gives the project its own beam, dobby and orch, with auto on for that beam alone | [`goal-project-start`](design-goal-project-start.md) | darn · solid | T6 |  |  | 0m<br>0m | workspaces, dobby, orch |
 
 ### Bugs (1)
 
