@@ -72,9 +72,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A Go repository with a go.mod but no package yet cannot pass its Finalize gate**<br>• go vet ./... exits 1 with no packages to vet; a repository with no code yet should run no gate | [`gate-go-module-no-package`](design-gate-go-module-no-package.md) |  | 2m<br>1m | gate, landing |
 
-## Features (2)
+## Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Work a project towards a goal, driven by its beam's orch**<br>• One prompt states a goal; the orch runs rounds of tasks, and an independent agent judges whether it is reached | [`project-goal`](design-project-goal.md) |  | 14h<br>12h |  |
 | F3 |  | **Decide the open points of goal-driven projects from the study**<br>• What the operator has decided about goal-driven projects, and what is still open | [`goal-driven-research-decisions`](design-goal-driven-research-decisions.md) |  | 14h<br>5m | orch, workspaces |
