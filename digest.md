@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:04:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:07:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-window-levels
 
+- 12-26 15:07 settle by ly:orch: decision add: The farm has one remembered thread count, chosen in the farm window; lym picks which threads a count means, by whole CCD and whole core; Gaming mode stays automatic and only ever lowers the count, because The operator decided it on 2026-12-26: a steady 24 of 32 threads suits everyday use on their farm machine, they must be able to go down to one CCD and up to the whole CPU from the farm's console, and the farm must remember between its runs what was last configured.; The operator must be able to hold the farm to CCD1 alone and thinks in thread counts, and whole cores left free help the programs they use more than single sibling threads.; The operator wants throttling to be automatic for the games that need it, and a choice by hand beside it.
 - 12-26 15:03 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:03 board-write by ly:orch: changed T2 farm-window-levels: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:03 board-write by ly:orch: created T2 farm-window-levels (task), because The operator approved it on 2026-12-26: levels in the farm window, showing the share right now
