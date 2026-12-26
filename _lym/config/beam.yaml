@@ -5,7 +5,7 @@ land_notice: off
 account: A
 hub_max_runs: 14
 gate_host: farm-first
-task_account: auto
+task_account: B
 triage_types: bug,enhancement,research
 triage_wait_h: 1
 triage_batch_min: 30
