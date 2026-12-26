@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:18:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:18:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-run-tier-language
+
+- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
+- 12-26 15:03 board-write by ly:orch: changed T9 farm-run-tier-language: depends_on, because Both change internal/peercli, lymnet/farmserve and docs/gate-farm.md
+- 12-26 14:39 board-write by ly:orch: changed T9 farm-run-tier-language: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T9 farm-run-tier-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## hub-languages-around-gate
 
@@ -116,14 +125,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
-## T9 farm-run-tier-language
-
-- 12-26 15:03 board-write by ly:orch: changed T9 farm-run-tier-language: depends_on, because Both change internal/peercli, lymnet/farmserve and docs/gate-farm.md
-- 12-26 14:39 board-write by ly:orch: changed T9 farm-run-tier-language: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T9 farm-run-tier-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## F2 sandbox-repos-merge
 
