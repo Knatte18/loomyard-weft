@@ -1,0 +1,16 @@
+{
+  "slug": "septim-six-gates",
+  "handle": "T5",
+  "title": "Measure three and six whole gates at once on Septim",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c66ba11a88a7a3addd0b9f0fc79ab68fa01ec3b8",
+  "landing_time": "2026-12-26T12:46:09Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
