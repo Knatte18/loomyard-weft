@@ -1,6 +1,6 @@
 # A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings
 
-`farm-cpu-baseline-noise` · Task · bug, gate, farm · running · Drift-Expect
+`farm-cpu-baseline-noise` · Task · bug, gate, farm · running · Darn-Write
 
 ## What was seen
 
