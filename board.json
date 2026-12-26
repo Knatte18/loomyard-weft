@@ -753,6 +753,26 @@
       "created": "2026-12-26T09:42:58Z",
       "revised": "2026-12-26T09:42:59Z",
       "filed_by": "energy-analyzer-study"
+    },
+    {
+      "id": 3387,
+      "handle": "F3",
+      "slug": "cherny-workflow-study-decisions",
+      "title": "Decide what to take over from the study of Boris Cherny's way of working",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "claude",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Five habits need a yes or no: a flaky-test job, a verify recipe, a threat model page, monthly checks and a shorter writer prompt",
+      "body": "The report is `docs/research/cherny-workflow-study.md`.\nThe user note `cherny-workflow-followup` is the walk through it with the operator; this note lists what needs a yes or no.\n\n1. **A weekly job that fixes flaky tests:** a recurring note whose task reads the `## Flaky test failures` lists of the landings and fixes the causes. 8 % of the landings since 2026-12-12 carry such a list. No code. Recommended.\n2. **A written way to start and try the program:** a `verify` recipe in a goal project's repository, which the evaluation reads. It belongs in `goal-evaluation`, in the project `goal-driven-projects`. Recommended.\n3. **One page with the threat model:** `docs/security.md`, short, with the risks the operator accepts now that the tent is gone. Recommended.\n4. **A monthly check of docs against the code, and of studies that stand open:** two recurring notes, the second capped at ten studies. No code. Recommended.\n5. **A trial of a shorter writer prompt:** first leave out passages that cannot apply to a run, then bench a short prompt on three landed tasks, about $23 in writes plus the judging. Recommended as a trial only.\n",
+      "created": "2026-12-26T09:43:54Z",
+      "revised": "2026-12-26T09:43:54Z",
+      "filed_by": "cherny-workflow-study"
     }
   ],
   "prime_owner": "neve",
