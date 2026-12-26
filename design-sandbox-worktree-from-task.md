@@ -1,6 +1,6 @@
 # A task session cannot add or remove a throwaway worktree in the sandbox hub
 
-`sandbox-worktree-from-task` · Task · enhancement, fabric, board · starting · Worktree-Create
+`sandbox-worktree-from-task` · Task · enhancement, fabric, board · starting · Seed-Child
 
 Imported from [issue #563](https://github.com/Knatte18/loomyard/issues/563).
 
