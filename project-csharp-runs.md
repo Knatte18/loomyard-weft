@@ -1,6 +1,6 @@
 # P5 A run in a C# repository goes from start to landing without help
 
-Rendered 2026-12-26 09:08 UTC; every age below is as of then.
+Rendered 2026-12-26 09:09 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`csharp-runs`](design-csharp-runs.md) · Age 15h · Owner `neve`
@@ -18,12 +18,6 @@ Each fault it finds that needs a fix becomes a task of this project.
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
-
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | landing · Finalize | neve | `A [1]` | 12h<br>12h | dotnet, gate |
 
 ## Features (1)
 
