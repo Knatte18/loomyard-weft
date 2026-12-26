@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:17:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:17:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F5 csharp-farm-trial-decisions
+
+- 12-26 10:17 board-write by ly:orch: changed F5 csharp-farm-trial-decisions: status none → done, because operator left the choices to the orch 2026-12-26; each decided, written into swappable-params-lens-ca1502
 
 ## T13 darn-prompt-fitting-passages
 
