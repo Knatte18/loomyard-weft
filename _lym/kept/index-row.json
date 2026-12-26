@@ -1,0 +1,17 @@
+{
+  "slug": "farm-disk-storage",
+  "handle": "T1",
+  "title": "Let the farm keep a hub's files on disk, by default",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9ee3786f4b4cb630eb36a2a31c047ecb401d6991",
+  "landing_time": "2026-12-26T13:58:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
