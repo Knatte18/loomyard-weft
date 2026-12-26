@@ -51,6 +51,12 @@ Decision: Septim's memory counts as sound, and no memory test is planned. Drop t
 
 Rationale: Operator, 2026-12-26: the RAM is not faulty; they play much on that machine and would have noticed.
 
+### Added after Discussion (parent, 2026-12-26): One round of four replaces the second round of six
+
+Decision: Round D, the second round of six at once, is dropped. One round of four at once takes its place. With the warm-up that makes 17 calls at most.
+
+Rationale: Round C filled the RAM root: five of six tier2 runs lost their verdict to 'no space left on device', and another task's run did too. The cause is space, so a repeat of six would cost other tasks' runs again and tell nothing new. Four tells whether one more than three fits, which the slot count hangs on.
+
 ## Constraints
 
 ## Auto-mode assumptions
