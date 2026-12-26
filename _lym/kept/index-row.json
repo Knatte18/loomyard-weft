@@ -1,0 +1,16 @@
+{
+  "slug": "drop-changed-symbol-list",
+  "handle": "T6",
+  "title": "Record that the changed-symbol list for reviews is declined",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "094e5f5aeb4bd730b05ecc8886c6dbad69f8dcf2",
+  "landing_time": "2026-12-26T11:10:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
