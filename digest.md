@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:17:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:25:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-languages-around-gate
+
+- 12-26 17:25 settle by arbiter: circling accept: Code-Bouncer round 1, because F5 ruled: the guard's current rule stands. A row that lists no source extension stands for a language the table does not know, so the guard cannot tell its interpreters from foreign ones and refuses none, whichever row gate.scoper names. No fixer work is left, F1 is closed and the live gate is not red.
+- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
+- 12-26 14:39 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T7 hub-languages-around-gate (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## snake-goal-trial
 
@@ -144,14 +153,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
 - 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
 - 12-26 14:38 board-write by ly:orch: created T9 farm-run-tier-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-
-## hub-languages-around-gate
-
-- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
-- 12-26 14:39 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T7 hub-languages-around-gate (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## gate-scope-per-language
 
