@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 18:54 UTC; every age below is as of then.
+Rendered 2026-12-26 18:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -102,8 +102,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 58m<br>58m | config, dobby |
-| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | farm |
+| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 59m<br>59m | config, dobby |
+| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 2h<br>2h | farm |
 
 ### Enhancements (4)
 
