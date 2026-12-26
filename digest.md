@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:43:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:43:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 bisect-test-fixer-fake
@@ -627,6 +627,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:43 settle by ly:triage: the triage agent settled its line: tasks made: `bisect-test-fixer-fake` (`bisect-test-fixer-fake`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `bisect-test-fixer-fake`, because Made the lone bug note bisect-test-fixer-fake a darn task with profile light, and released it waiting on flaky-tests-weekly-2026w52 and fixture-kill-wait-flake.
 - 12-26 10:42 settle by ly:AUTONOMY: started the triage agent ly:triage over bisect-test-fixer-fake, because the note-to-task row gives the module the line's notes
 - 12-26 10:37 board-write by operator: changed T11 pattern-code-disagreements: depends_on; removed T9 security-threat-model-page; removed T1 settle-eight-open-studies
 - 12-26 10:34 board-write by operator: removed T15 docs-check-monthly-202612; removed U6 open-studies-choices-202612
