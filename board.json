@@ -478,7 +478,7 @@
       "isolated": false,
       "brief": "A loomcli cleanup test allows a killed process only 100 ms to leave /proc, which a loaded machine exceeds",
       "body": "## What was seen\n\n`TestWaitForFixtureProcessesToExit_KillsWhatOutlivesItsPatienceAndAPusherAtOnce/APlainProcessAfterItsPatience/fixture` in `internal/loomcli` failed once at a landing and passed when run again.\n\n`waitForFixtureProcessesToExit` in `internal/loomcli/smoke_helpers_test.go` uses its one `patience` for two waits:\n\n- how long a process may run on before it is killed;\n- how long a killed process has to disappear before the cleanup fails the test.\n\nThe row passes 100 ms to keep the first wait short, so the second is 100 ms too.\nOn a loaded machine a process can take longer than that to leave `/proc` after its SIGKILL.\nThis is read from the code; the failure was not reproduced.\n\n## Idea\n\nGive the second wait its own bound, the `fixtureProcessPatience` every other caller already passes.\nThat raises the row's limit after the kill from 100 ms to 10 s, which the weekly flaky-test job may not do on its own.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-26T10:32:13Z",
       "revised": "2026-12-26T10:32:39Z",
       "released": "2026-12-26T10:32:41Z",
