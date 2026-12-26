@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## bisect-test-fixer-fake
 
+- 12-26 12:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 12:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 12:28 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F1: the worded reason in the Loosened-Check trailer of 717dad672 stands in place of a measured cause. The decision record's added entry asks for the removal and accepts its cost, and the count the old assertion read was a field of the deleted fake. F2 is fixed in 5e017f266. No BLOCKING finding is open and the live gate is not red, so no fixer work is left.
 - 12-26 12:14 settle by ly:RELAY: relayed the answerer's answer to question #11791 to ly:bisect-test-fixer-fake:darn, because the answerer answered within the run's records
