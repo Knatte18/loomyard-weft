@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:44:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:44:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 farm-disk-storage
+## farm-disk-storage
 
+- 12-26 12:44 run-start by ly:DOBBY: started the run's first pass
 - 12-26 12:44 board-write by ly:orch: changed T1 farm-disk-storage: released, status draft → none, because the operator settled the design in chat 2026-12-26
 - 12-26 12:44 board-write by ly:orch: created T1 farm-disk-storage (task), because operator decision in chat 2026-12-26: disk by default, RAM per hub, one day, 200 GB
 
