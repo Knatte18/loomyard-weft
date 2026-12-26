@@ -499,7 +499,7 @@
       "isolated": false,
       "brief": "lym quarry move refuses a destination under the .scratch link, so a dropped span goes through a throwaway file in a package",
       "body": "Imported from [issue #559](https://github.com/Knatte18/loomyard/issues/559).\n\n`lym quarry move` refuses a destination under `.scratch`:\n\n\u003e `lym quarry move` refuses a destination under `.scratch` with \"path escapes from parent\", so a span to be dropped went through a throwaway file inside the package.\n\nThis is abnormal because `.scratch` is where lym tells agents to put scratch files, and it is a link to a directory kept for the task.\nThe likely cause is that the path check resolves the link and finds it outside the worktree.\nThe workaround puts a throwaway file in a source package, where it can be committed by mistake.\n\nWhat to do: let `lym quarry move` accept a destination under the worktree's `.scratch` link, or give it a way to delete a span.\n\nProvenance: peer-join-and-roles/weaver-07-peers-learned-a1.md\n",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-26T13:27:06Z",
       "revised": "2026-12-26T13:31:54Z",
       "released": "2026-12-26T13:32:07Z",
