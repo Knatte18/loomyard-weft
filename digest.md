@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:30:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:30:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 gate-fixer-commit-unannounced
+
+- 12-26 13:30 board-write by ly:triage: changed T4 gate-fixer-commit-unannounced: body, handle B3 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E7 report-gate-send-figures into gate-fixer-commit-unannounced; merged B8 vet-toolchain-crash-unseen into gate-fixer-commit-unannounced, because notes gate-fixer-commit-unannounced, report-gate-send-figures and vet-toolchain-crash-unseen all change lym gate test; bundled by package, darn solid for a bundle
 
 ## T2 farm-no-verdict-wait
 
