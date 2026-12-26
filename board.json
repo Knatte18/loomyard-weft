@@ -477,7 +477,7 @@
       "isolated": false,
       "brief": "all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value",
       "body": "A whole run puts every word of `gate.tiers.\u003ctier\u003e.all_targets` into one invocation (`scopeInvocations` in `internal/gatecli/tiers.go`), and `dotnet test` takes one project.\nThe example tier in `docs/dotnet-hub.md` names two projects there, so by the code its whole run fails with MSB1008. This was read from the code, not run.\nExplicit targets run one invocation per project since `dotnet-gate-several-projects`.\n\nSplitting the whole run the same way also needs the green record to change: `recordPass` and `subtract` in `internal/gatecli/green.go` take a pass as whole only when one invocation ran every word of `all_targets`.\nThe other way is to refuse several projects there and name a solution file in the guide.",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-25T20:28:57Z",
       "revised": "2026-12-25T20:40:33Z",
       "released": "2026-12-25T20:40:39Z",
