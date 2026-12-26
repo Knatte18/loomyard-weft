@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T15:16:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 snake-goal-trial
+## snake-goal-trial
 
+- 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
 
