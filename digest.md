@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:55:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T19:00:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## dev-build-spares-other-hubs
+## T7 dev-build-spares-other-hubs
 
+- 12-26 19:00 board-write by operator: removed T7 dev-build-spares-other-hubs
 - 12-26 18:55 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 18:55 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 18:55 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled choice A: a dev build's lym fabric clone keeps writing the first config of a new hub whose board holds none, repo defaults included. Such a hub has no settings to rewrite, and the board entry's closed list of refusing verbs leaves clone out, so it goes on. A clone that joins a hub with config still leaves it alone. The ruling leaves no fixer work, no BLOCKING finding is open and the gate is green.
@@ -1023,5 +1024,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-25 19:28 board-write by operator: changed T3 run-fault-trial: depends_on; changed T10 weave-batch-gate-parent-merge: depends_on; removed T9 farm-refusal-hides-guard-step
 - 12-25 19:26 board-write by operator: changed T3 run-fault-trial: depends_on; removed T1 intake-start-cut-off
-- 12-25 18:59 board-write by operator: changed F2 csharp-run-trial-decisions: depends_on; removed T6 csharp-run-trial; removed T8 stencil-mail-lists-all-names
 
