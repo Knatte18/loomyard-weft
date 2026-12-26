@@ -1,6 +1,6 @@
 # Take in an account usage that falls before its reset
 
-`usage-drop-within-window` · Task · bug, claude, shuttle · draft
+`usage-drop-within-window` · Task · bug, claude, shuttle
 
 ## Seen
 
