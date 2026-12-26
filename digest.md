@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:32:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:32:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B4 cold-fixer-false-all-fixed
+
+- 12-26 13:32 board-write by ly:orch: removed B4 cold-fixer-false-all-fixed, because Fixed on main: the gate runs again before it passes the fixer reply on and labels the reply as older than that run; triage checked the code
+- 12-26 13:30 board-write by ly:triage: changed B4 cold-fixer-false-all-fixed: triage_skip, because already fixed on main
 
 ## B2 cpu-budget-noise-halts-run
 
@@ -40,10 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 13:31 board-write by ly:orch: changed T2 farm-no-verdict-wait: depends_on, because Both change internal/gatecli
 - 12-26 13:31 board-write by ly:orch: changed T2 farm-no-verdict-wait: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
 - 12-26 13:30 board-write by ly:triage: changed T2 farm-no-verdict-wait: body, handle B1 → T2, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B7 budget-halt-reason-truncated into farm-no-verdict-wait, because notes farm-no-verdict-wait and budget-halt-reason-truncated both change how a run halts on its gate; bundled by package, darn solid for a bundle
-
-## B4 cold-fixer-false-all-fixed
-
-- 12-26 13:30 board-write by ly:triage: changed B4 cold-fixer-false-all-fixed: triage_skip, because already fixed on main
 
 ## T4 describe-reads-earlier-text
 
