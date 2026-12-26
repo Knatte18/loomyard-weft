@@ -1,6 +1,6 @@
 # P4 One hub supports several languages
 
-Rendered 2026-12-26 18:55 UTC; every age below is as of then.
+Rendered 2026-12-26 18:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`hub-several-languages`](design-hub-several-languages.md) · Age 22h · Owner `neve`
