@@ -95,17 +95,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- |
 | U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, and the Process Lasso rule removed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 15h<br>14h | farm |
 
-## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (1)
+## [P5 A run in a C# repository goes from start to landing without help](project-csharp-runs.md) (0)
 
 [`csharp-runs`](design-csharp-runs.md) · Age 16h · Owner `neve`
 
 Real tasks in the sandbox hub cs, then a fix for each fault they show
-
-### Features (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F5 |  | **Decide what follows from the C# farm trial**<br>• C# gates work on the farm with new packages and the trial faults are fixed; which host C# runs should use is still to decide | [`csharp-farm-trial-decisions`](design-csharp-farm-trial-decisions.md) |  | 13h<br>1h | farm, dotnet |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 

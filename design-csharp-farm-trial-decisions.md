@@ -1,6 +1,6 @@
 # Decide what follows from the C# farm trial
 
-`csharp-farm-trial-decisions` · Note · feature, farm, dotnet
+`csharp-farm-trial-decisions` · Note · feature, farm, dotnet · done
 
 ## The result
 
