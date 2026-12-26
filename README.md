@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 18:57 UTC; every age below is as of then.
+Rendered 2026-12-26 19:00 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -44,7 +44,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 3h<br>3h | workspaces, dobby |
-| T4 | **Mark a goal project clearly and show its goal and progress**<br>• The board shows a goal project as any other beam and hides the goal in the body; mark it, and show the goal and how far it has come | [`goal-project-visible`](design-goal-project-visible.md) | darn · solid | Darn-Write | neve | `B [2]` | 5m<br>5m | board, report |
+| T4 | **Mark a goal project clearly and show its goal and progress**<br>• The board shows a goal project as any other beam and hides the goal in the body; mark it, and show the goal and how far it has come | [`goal-project-visible`](design-goal-project-visible.md) | darn · solid | Darn-Write | neve | `B [2]` | 7m<br>7m | board, report |
 
 ### Draft (1)
 
@@ -94,15 +94,14 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 1d<br>1d | report |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | config, dobby |
 | T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | landing · Finalize | neve | `B [2]` | 2h<br>2h | farm |
 
 ### Enhancements (4)
@@ -118,4 +117,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | `parked` **Merge the sandbox repositories into one with every language, sbone apart**<br>• **Parked**: not now (operator, 2026-12-25)<br>• One shared sandbox hub for all languages; the one-repository sandbox stays its own | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | P4 |  | 22h<br>4h | testkit |
+| F2 |  | `parked` **Merge the sandbox repositories into one with every language, sbone apart**<br>• **Parked**: not now (operator, 2026-12-25)<br>• One shared sandbox hub for all languages; the one-repository sandbox stays its own | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | P4 |  | 23h<br>4h | testkit |
