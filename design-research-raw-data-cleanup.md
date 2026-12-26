@@ -1,6 +1,6 @@
 # Delete the raw data of finished studies from docs/research, and commit only reports
 
-`research-raw-data-cleanup` · Task · enhancement, docs, darn · starting · Worktree-Create
+`research-raw-data-cleanup` · Task · enhancement, docs, darn · starting · Seed-Child
 
 `docs/research` holds about 54 MB in tracked files, and 43 MB of it is 297 `.tsv` tables, measured on 2026-12-26.
 The reports, all `.md` files, are about 7 MB.
