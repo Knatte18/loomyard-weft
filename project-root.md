@@ -22,7 +22,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 3h<br>2h | docs |
 
-## Bugs (6)
+## Bugs (7)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -32,6 +32,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B4 |  | **Cold fixer reply claims every failure fixed when some were not**<br>• A cold fixer reply claimed every failure fixed when some were not; the gate labels the reply as older than its re-run but does not check the claim | [`cold-fixer-false-all-fixed`](design-cold-fixer-false-all-fixed.md) |  | 0m<br>0m | gate |
 | B5 |  | **quarry move refuses a destination under .scratch**<br>• lym quarry move refuses a destination under the .scratch link, so a dropped span goes through a throwaway file in a package | [`quarry-move-scratch-destination`](design-quarry-move-scratch-destination.md) |  | 0m<br>0m | quarry |
 | B6 |  | **Tackler cannot judge a stop at a detached chain commit**<br>• The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached | [`tackler-detached-chain-head`](design-tackler-detached-chain-head.md) |  | 0m<br>0m | landing, shed |
+| B7 |  | **Verify-budget halt reason cuts off the finding and carries a stranded second way forward**<br>• A verify-budget halt reason cuts off the finding and carries two ways forward | [`budget-halt-reason-truncated`](design-budget-halt-reason-truncated.md) |  | 0m<br>0m | gate, darn |
 
 ## Enhancements (5)
 

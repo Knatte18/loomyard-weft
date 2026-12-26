@@ -574,6 +574,27 @@
       "body": "Imported from [issue #561](https://github.com/Knatte18/loomyard/issues/561).\n\n## What happens\n\nA run session cannot run one named tier 3 test.\n`lym gate test --tier 3 -- --filter FullyQualifiedName=\u003cone test\u003e` is refused from a run's agents,\nand the form with a project target is refused because tier 3 takes no `{targets}`.\nOnly the prime's session can make the filter-only call.\n\n## Why it matters\n\nThe repository's rules ask a run to run one scorecard test alone, filtered to its full name, once, when a change moves a pin whose value is unknown.\nUnder the refusal the run must stop and ask its orch, which spawns a subagent to run each test and mails the outputs back.\nEach such round trip held a run for tens of minutes and put test work on the orch.\n\n## Wanted\n\nAdmit a tier 3 call from a run session when its filter names exactly one fully qualified test,\nand keep refusing a tier 3 call that names no test or several.\n",
       "created": "2026-12-26T13:27:14Z",
       "revised": "2026-12-26T13:27:14Z"
+    },
+    {
+      "id": 3418,
+      "handle": "B7",
+      "slug": "budget-halt-reason-truncated",
+      "title": "Verify-budget halt reason cuts off the finding and carries a stranded second way forward",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "darn"
+      ],
+      "issues": [
+        562
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A verify-budget halt reason cuts off the finding and carries two ways forward",
+      "body": "Imported from [issue #562](https://github.com/Knatte18/loomyard/issues/562).\n\nThe reason of a Darn-Write halt on budget findings is hard to act on, in two ways.\nBoth showed in halts of two separate runs.\n\n1. The budget finding in the reason's opening is cut off with `...`, in the middle of the figures or of a word:\n\n   \u003e CPU seconds 25.1, 1.6 past the 23.5 a baseline of 15.0 allows, the CPU allowance holding 1s of slack for.... No rerun or fixer mends it, so the run stops here\n\n   \u003e processes 432, 9.6 past the 422.4 a baseline of 352 allows, git calls 432, 9.6 past the 422.4 a baselin.... No rerun or fixer mends it\n\n   The same reason then says \"each package's budget finding line in the output names what rose\".\n\n2. The reason ends with a second way-forward clause, stranded on its own line behind a leading semicolon after the gate output's own way forward:\n\n   \u003e ...or, for a cost or a test count the change must raise, state why with lym gate baseline raise \u0026lt;package\u0026gt; --reason \u0026lt;why\u0026gt;\n   \u003e ; way forward: run \"lym loom resume\" in the task worktree, which re-spawns Darn-Write with a fresh verify budget\n\nA reader gets truncated figures and several way-forward clauses, and has to work out which one to follow.\n\nWhat to do: keep each budget finding whole in the reason, or cut it at a clause boundary and name the log that holds the rest;\ngive the reason one way forward.\n\nProvenance: run-note-default-project/loom-halt.md, weave-batch-gate-parent-merge/loom-halt.md\n",
+      "created": "2026-12-26T13:27:18Z",
+      "revised": "2026-12-26T13:27:18Z"
     }
   ],
   "prime_owner": "neve",
