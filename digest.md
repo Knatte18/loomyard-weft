@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:49:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:52:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 dev-build-leaves-launchers
+
+- 12-26 17:52 board-write by ly:orch: created T5 dev-build-leaves-launchers (task), because The Snake trial build rewrote the launchers and a click let it change the scribe hub, 2026-12-26
 
 ## second-language-setup
 
@@ -186,7 +190,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:29 board-write by ly:orch: removed P5 csharp-runs, because The operator asked whether the finished project can go; the trial (6fec5e463) and the fixes of both its faults (f83775ec5, 47f2b2b06) have landed, and it has no member left.
 - 12-25 20:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## farm-run-tier-language
 
@@ -234,7 +237,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:03 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 17:51 board-write by ly:orch: changed P3 unattended-nights: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## tier-names-its-language
 
@@ -251,8 +253,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:35 board-write by ly:orch: changed T3 run-fault-trial: body, parked, because the operator settled the details of P3 on 2026-12-26; it stays a draft until the memory test and the deploy
 - 12-25 19:04 board-write by ly:orch: changed T3 run-fault-trial: parked, because the operator asked to park it so that auto does not offer it
 - 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
-- 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
-- 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## F2 sandbox-repos-merge
 
@@ -440,7 +440,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: released, status draft → none, because the operator approved it on 2026-12-26; its wait on the memory test holds it until then
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
 - 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
-- 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## goal-evaluation
 
@@ -885,15 +884,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:22 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: released, status draft → none, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 18:21 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
-- 12-25 17:51 board-write by ly:orch: changed T4 wsl-lan-announce: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## csharp-run-trial
 
 - 12-25 18:21 run-start by ly:DOBBY: started the run's first pass
 - 12-25 18:21 board-write by ly:orch: changed T6 csharp-run-trial: released, status draft → none, because operator 2026-12-25: do the rest, what needs no manual step of theirs
 - 12-25 18:21 board-write by ly:orch: changed T6 csharp-run-trial: body, because operator 2026-12-25: do the rest, what needs no manual step of theirs
-- 12-25 17:51 board-write by ly:orch: changed T6 csharp-run-trial: touches, because name the report file, so it does not overlap other studies
-- 12-25 17:51 board-write by ly:orch: created T6 csharp-run-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T2 farm-gaming-mode
 
@@ -902,28 +898,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-machines
 
 - 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-
-## U3 laptop-join-through-neve
-
-- 12-25 17:52 board-write by ly:triage: changed U3 laptop-join-through-neve: triage_skip, because note laptop-join-through-neve: the user type is never a task, and its steps need the operator and other machines
-- 12-25 17:51 board-write by ly:orch: created U3 laptop-join-through-neve (note), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## P4 test-cut
-
-- 12-25 17:51 board-write by ly:orch: removed P4 test-cut, because operator 2026-12-25: remove finished projects; no member is open and every planned part has landed
-
-## U2 hub-view-walkthrough
-
-- 12-25 17:51 board-write by ly:triage: changed U2 hub-view-walkthrough: triage_skip, because U2 is typed user, which lym board entry-types never makes a task
-- 12-25 17:51 board-write by ly:orch: created U2 hub-view-walkthrough (note), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## P2 comment-rewrite
-
-- 12-25 17:51 board-write by ly:orch: removed P2 comment-rewrite, because operator 2026-12-25: remove finished projects; no member is open and every planned part has landed
-
-## P6 hub-view-daily-use
-
-- 12-25 17:51 board-write by ly:orch: created P6 hub-view-daily-use (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## Events with no entry
 
@@ -1082,9 +1056,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:22 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-gaming-mode-setup`; notes waiting: none; notes gone: none; tasks released: none, because U4 septim-gaming-mode-setup is a user note, which is never a task, and its deploy and steps are the operator's manual work, so I set a triage_skip on it and made no task.
 - 12-25 18:22 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-gaming-mode-setup, because the note-to-task row gives the module the line's notes
 - 12-25 18:02 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 17:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `laptop-join-through-neve`; notes waiting: none; notes gone: none; tasks released: none, because laptop-join-through-neve (U3) is a user note, which is never a task and needs the operator at a terminal, so I set its triage_skip and made no task.
-- 12-25 17:52 settle by ly:AUTONOMY: started the triage agent ly:triage over laptop-join-through-neve, because the note-to-task row gives the module the line's notes
-- 12-25 17:52 board-write by ly:orch: changed T2 farm-gaming-mode: depends_on; removed T1 farm-explicit-start
-- 12-25 17:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hub-view-walkthrough`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note, hub-view-walkthrough (U2), is typed user, which the entry types never make a task, so I set a triage_skip on it and made no task.
-- 12-25 17:51 settle by ly:AUTONOMY: started the triage agent ly:triage over hub-view-walkthrough, because the note-to-task row gives the module the line's notes
 
