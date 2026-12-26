@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:32:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:32:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U5 accept-open-security-risks
+
+- 12-26 16:32 board-write by ly:orch: changed U5 accept-open-security-risks: status none → done, because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8. Filed as accepted-risks-on-page and four risk notes.
+- 12-26 10:23 board-write by ly:triage: changed U5 accept-open-security-risks: triage_skip, because accept-open-security-risks: board entry-types makes a user note no task, and triage-rules skips a note that needs much operator input
 
 ## T4 accepted-risks-on-page
 
@@ -512,10 +517,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
 - 12-25 20:02 board-write by ly:triage: changed T8 farm-cpu-baseline-noise: handle B1 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of farm-cpu-baseline-noise: a bug note becomes a darn task; solid since it changes which cost rises the gate records and reports
 - 12-25 20:02 board-write by ly:orch: created B1 farm-cpu-baseline-noise (note), because Two runs stopped on it on 2026-12-25; gaming mode will cause it by design
-
-## U5 accept-open-security-risks
-
-- 12-26 10:23 board-write by ly:triage: changed U5 accept-open-security-risks: triage_skip, because accept-open-security-risks: board entry-types makes a user note no task, and triage-rules skips a note that needs much operator input
 
 ## docs-check-monthly-202612
 
