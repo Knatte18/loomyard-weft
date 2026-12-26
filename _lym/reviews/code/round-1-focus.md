@@ -1,0 +1,11 @@
+---
+round: 1
+focus:
+  - "contracts/stencils/loom/loom-fragment-outside-text.md against the roles whose task is to read outside text or trusted GitHub text: the fragment names every issue or comment on GitHub as text a stranger may have written and says 'what lym itself prints is not such text'. Settle whether the two agree for lym verbs that print outside text (the `outside` list of `lym loom pr-comments`, issue text, untrusted mail), whether it conflicts with the PR-Review prompt's order to act on trusted comments and on an outside comment the operator approves, and whether intake, triage and other issue-reading roles can still do their job under it."
+  - "Trust by author login in internal/pullrequest/comments.go and contracts/stencils/landing/landing-template-pr-review.md: the token's own account is trusted, and agents post under it (the session's own `gh pr comment` and `gh pr review --comment`, and any other lym write). Settle which text a stranger wrote can reach the `trusted` list that way, and whether the prompt, docs/security.md and the change's claims hold for it."
+  - "The new comment-read patterns in internal/shellguard/publish.go (ghCommentWordPattern, scanFor, the `-c` cluster row): run the command forms a review session would plausibly use against them, both ways. Look for an ordinary `gh` read that the guard still lets print comment or review text, and for an allowed call the guard now refuses; compare each with the limits rows.go, steerPublishDeny, the PR-Review stencil and docs/security.md state."
+  - "Coverage of 'every agent': the rule reaches roles through the edit directive and the orch through a pointer line in contracts/orchrole/orch-role.md. Settle whether any session lym launches, or any subagent such a session is told to spawn, reads web pages, dependencies or command output with neither, and whether PATTERN-stencil-ownership's 'each spawned role carries it once and no other stencil includes it' is true."
+  - "docs/security.md: check the new defence bullet and the rewritten Open risks item against what the code does, including that nothing left open by this diff is missing from the item."
+---
+
+Seed pass: nothing has been judged yet. The entries point at the places where the diff's two parts (a check in code and a rule in a prompt) make claims that need checking against the code and the other prompts.
