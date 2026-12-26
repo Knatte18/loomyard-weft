@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:48:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:48:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 ask-state-outlives-dialog
@@ -919,6 +919,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 16:48 settle by ly:RELAY: dropped ly:snake-goal-trial:darn's reply #11963, because its forward has no entry in the relay record
 - 12-26 16:48 settle by ly:AUTONOMY: started the triage agent ly:triage over ask-state-outlives-dialog, because the note-to-task row gives the module the line's notes
 - 12-26 16:46 settle by ly:RELAY: dropped ly:snake-goal-trial:darn's reply #11945, because its forward has no entry in the relay record
 - 12-26 16:35 board-write by operator: removed U5 accept-open-security-risks; removed U1 step-snake-goal-trial-q-f218c3f3
