@@ -1,0 +1,17 @@
+{
+  "slug": "run-one-named-tier3-test",
+  "handle": "T8",
+  "title": "Gate refuses a run session's tier 3 call that names one test",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a490f18d5e55d47094e5610063ccb73b4058820e",
+  "landing_time": "2026-12-26T15:21:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
