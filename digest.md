@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:48:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:49:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 wake-notice-flood
@@ -531,6 +531,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 09:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 09:45 board-write by operator: changed U6 cherny-workflow-followup: depends_on; changed F3 cherny-workflow-study-decisions: depends_on; removed T14 cherny-workflow-study
 - 12-26 09:45 board-write by operator: changed U5 energy-analyzer-followup: depends_on; changed F1 energy-analyzer-study-decisions: depends_on; removed T13 energy-analyzer-study
 - 12-26 09:40 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
