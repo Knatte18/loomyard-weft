@@ -3,36 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T12:46:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## goal-driven-projects
-
-- 12-26 12:46 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
-- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
-## farm-disk-storage
-
-- 12-26 12:44 run-start by ly:DOBBY: started the run's first pass
-- 12-26 12:44 board-write by ly:orch: changed T1 farm-disk-storage: released, status draft → none, because the operator settled the design in chat 2026-12-26
-- 12-26 12:44 board-write by ly:orch: created T1 farm-disk-storage (task), because operator decision in chat 2026-12-26: disk by default, RAM per hub, one day, 200 GB
-
-## R1 farm-disk-measure
-
-- 12-26 12:44 board-write by ly:orch: created R1 farm-disk-measure (note), because operator decision in chat 2026-12-26: the disk is measured against RAM
-
-## wake-notice-flood
-
-- 12-26 12:43 run-start by ly:DOBBY: started the run's first pass
-- 12-26 12:08 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because both change internal/dobbyengine; the gate fallback goes first, as the operator asked for it
-- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool
-- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
-- 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
-- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
-
 ## septim-six-gates
 
+- 12-26 12:46 landing by ly:DOBBY: septim-six-gates: landed as c66ba11a88a7
 - 12-26 12:43 settle by ly:RELAY: relayed ly:orch's answer to question #11822 to ly:septim-six-gates:darn, because the orch answered the forward of the question
 - 12-26 12:43 settle by ly:RELAY: handed question #11822 on to ly:orch, because the answerer escalated: The case "needs a view across runs" holds: the figures are measurements of Septim that the run's records do not hold. The asker wants the memory peaks from 2026-12-26T12:33:00Z to 12:36:40Z, the peak of programs without the RAM root, any OOM kill, and that programs figure for the warm-up, round A and the idle farm. The board entry says of the writer: "It does not log in to Septim: it asks the parent for the peak memory of WSL and the CPUs the farm was allowed during each round." The samples.txt under .scratch/rounds that I looked at records load, free space of the RAM root and farm holders, not memory, and the decision record states no peak. The parent has to read these from Septim and send them to ly:septim-six-gates:darn.
 - 12-26 12:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -69,6 +42,34 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
 - 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
 - 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
+
+## goal-driven-projects
+
+- 12-26 12:46 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
+- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
+
+## farm-disk-storage
+
+- 12-26 12:44 run-start by ly:DOBBY: started the run's first pass
+- 12-26 12:44 board-write by ly:orch: changed T1 farm-disk-storage: released, status draft → none, because the operator settled the design in chat 2026-12-26
+- 12-26 12:44 board-write by ly:orch: created T1 farm-disk-storage (task), because operator decision in chat 2026-12-26: disk by default, RAM per hub, one day, 200 GB
+
+## R1 farm-disk-measure
+
+- 12-26 12:44 board-write by ly:orch: created R1 farm-disk-measure (note), because operator decision in chat 2026-12-26: the disk is measured against RAM
+
+## wake-notice-flood
+
+- 12-26 12:43 run-start by ly:DOBBY: started the run's first pass
+- 12-26 12:08 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because both change internal/dobbyengine; the gate fallback goes first, as the operator asked for it
+- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool
+- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
+- 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
+- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## T8 goal-evaluation-followup-0364af
 
