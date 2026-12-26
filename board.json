@@ -138,32 +138,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 3338,
-      "handle": "T5",
-      "slug": "septim-six-gates",
-      "title": "Measure three and six whole gates at once on Septim",
-      "kind": "task",
-      "labels": [
-        "research",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "touches": [
-        "docs/research/farm-new-cpu-gate-times.md"
-      ],
-      "isolated": false,
-      "brief": "Whether six run slots hold at 32 threads and 32 GB, and whether more are worth trying",
-      "body": "## Operator decision (2026-12-25, changed 2026-12-26)\n\nFiled on the operator's order.\nIt no longer waits for the memory test on Septim: the operator turned the farm on for this measurement on 2026-12-26, before that test.\nThe memory of Septim is therefore not cleared.\nA compiler or .NET runtime crash with no failing test may come from it: name each one in the report, and count it as no result of the load.\n\nOperator, 2026-12-26: it may use the whole of Septim, but only while the operator is not playing there.\nBefore each round the writer asks the parent whether Septim is free, and waits for the answer.\n\n## Question\n\nSeptim offers six run slots, on 32 threads and 32 GB of memory for WSL.\nDo six whole gates at once pass there, how much memory do they use, how long do they take, and is there room for more slots?\n\n## Known\n\n`docs/research/farm-new-cpu-gate-times.md` holds the measurements so far:\na lone `tier2` gate takes 53 to 54 s at 32 threads, and two at once 78 s.\nMore than two at once is not measured.\n\n## What to run\n\n`tier2` of `lym gate test --gate finalize --host farm`, with the method of that report and on one of its two commits:\n\n- three at once, two rounds;\n- six at once, two rounds.\n\nThat is 18 gate calls at most, started at once in each round, with no wait for a quiet machine.\n`--host farm` keeps every call off Neve; a call that gets no farm is a lost call, not a result.\nThe writer runs them from its own pane, in throwaway worktrees of their own.\nIt does not log in to Septim: it asks the parent for the peak memory of WSL and the CPUs the farm was allowed during each round.\nWhere another program holds the farm to fewer CPUs, say so, since the times then do not compare.\n\n## Report\n\nAdd the figures to `docs/research/farm-new-cpu-gate-times.md`: wall time, CPU time, failed tests by name, peak memory, and the load during each round.\nSay whether more than six slots are worth trying, and what limits them.\n",
-      "status": "done",
-      "created": "2026-12-25T17:51:36Z",
-      "revised": "2026-12-26T12:08:05Z",
-      "released": "2026-12-26T09:35:56Z",
-      "profile": "research",
-      "project": "unattended-nights"
-    },
-    {
       "id": 3340,
       "handle": "U2",
       "slug": "hub-view-walkthrough",
@@ -459,39 +433,6 @@
       "revised": "2026-12-26T11:45:01Z",
       "released": "2026-12-26T11:45:04Z",
       "profile": "light",
-      "project": "goal-driven-projects"
-    },
-    {
-      "id": 3408,
-      "handle": "T8",
-      "slug": "goal-evaluation-followup-0364af",
-      "title": "Halt an evaluation run whose branch changes a repository path",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "darn",
-        "loom",
-        "profiles"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/darnengine",
-        "internal/runprofile",
-        "internal/loomshed",
-        "internal/loomcli",
-        "internal/shedrecipe",
-        "contracts/recipes"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "A run of the profile `evaluation` is told to change no file and commit nothing, and nothing checks it.\nThe profile runs no Code-Review round, so a commit the evaluator makes would land unreviewed.\nA run with `darn.dossier` on already halts in that case, through `DossierFileDeps.ChangedPaths` in internal/loomshed/dossierfile.go.\nThat row does not run for an evaluation, so the same halt needs a darn setting of its own and a check on a row an evaluation runs.\nIt was left out of the task `goal-evaluation` because its entry asks for an ordinary task with a shipped brief and names no such check.\n\nThe arbiter of run goal-evaluation left this work outside the run when it ruled finding F9 of round 1 at Code-Bouncer: Accept the gap: the shipped instruction to change no file and commit nothing is the only guard in this task, and the evaluation profile stays as it is.\n\n`goal-evaluation` must land first: it makes the profile `evaluation`, which the main branch does not have yet.\n",
-      "status": "done",
-      "created": "2026-12-26T12:34:47Z",
-      "revised": "2026-12-26T12:35:29Z",
-      "released": "2026-12-26T12:47:54Z",
-      "profile": "solid",
       "project": "goal-driven-projects"
     },
     {
