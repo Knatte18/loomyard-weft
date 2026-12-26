@@ -1,6 +1,6 @@
 # P6 Make the hub view a page the operator uses daily
 
-Rendered 2026-12-26 17:36 UTC; every age below is as of then.
+Rendered 2026-12-26 17:42 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 23h · Owner `neve`
