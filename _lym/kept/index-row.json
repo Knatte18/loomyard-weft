@@ -1,0 +1,16 @@
+{
+  "slug": "open-studies-monthly-202612",
+  "handle": "T16",
+  "title": "Settle the oldest studies that still stand open",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1079b6edd6002bc7ce13b36e8d6aa3435fbcbb66",
+  "landing_time": "2026-12-26T10:28:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
