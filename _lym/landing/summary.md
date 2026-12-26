@@ -1,46 +1,75 @@
-# Evaluate a project's approved goal until it is reached or stalls
+# Evaluate an approved goal when its work runs dry, until it is reached
 
-Once the operator has approved a project's goal, nothing yet said whether the work had reached it.
-With this change an independent run tries the built program against each check,
-files what is missing as notes, and code settles from its answers whether the work goes on.
+An approved goal had checks and a budget, but nothing tried the result against the checks or decided when the work was done.
+The dobby now has the board file an evaluation when the goal is due one, and the board settles from its answers where the goal stands.
 
 ## What changes
 
-- **When an evaluation starts.** The dobby files and releases one when a task of the project has run since the last evaluation
-  and nothing in the project waits to be done: no task, no Sketch and no note marked as needed.
-  Entries that are parked, or that wait on a step of the operator's, hold it back no longer.
-  It is filed at every autonomy level, as recurring notes are.
-- **What runs.** An ordinary darn task on the new run profile `evaluation`, with the instruction `lym board policy evaluation` prints.
-  It changes no file, follows `.claude/skills/verify/SKILL.md` in the project's own repository,
-  and records its answers with the new verb `lym board answer-goal`: passed, failed or not tried, each with evidence.
-  The first evaluation also makes a broad search with several agents; later ones test the checks and the first one's findings.
-- **The notes.** A note's new field `goal_need` is `needed` or `can_wait`.
-  Triage leaves out one that can wait, and the board refuses to make a task of it until the goal is reached, except from the operator.
-- **What the answers settle.** The goal is reached when every must has passed and every should has passed or is accepted.
-  A check that failed after passing is listed first, and a must that failed twice in a row is marked as stuck.
-  Two evaluations in a row without progress stop the work as a used-up budget does, until the operator approves the goal afresh.
-  `lym board goal` shows all of it, and the orch is told each result once.
-- **The end.** `[beam drained]` waits until the goal is reached or a limit has stopped the work.
-  The orch then writes the operator a final report before it prepares the landing, and the work waits for their approval.
+- **When an evaluation is filed.**
+  No task, Sketch or needed note may still wait under the project, and something must be new since the last evaluation:
+  a task has run, a check is new or reworded, or an operator step the goal needed is done.
+  A task whose run has not ended always holds it back, a halted or parked one too.
+  A parked project gets no evaluation, and `lym board policy goal` states the other exceptions.
+- **What it does.**
+  It is an ordinary darn task on a new `evaluation` profile, instructed by `lym board policy evaluation`.
+  It tries each check in the built program, changes no file and files notes.
+  Only the first evaluation makes a broad search; later ones test the checks and the first one's findings.
+- **Answers.**
+  The new `lym board answer-goal` takes one answer per check, `passed`, `failed` or `not tried`, each with evidence.
+  It refuses while a note the run filed has no `goal_need`.
+  `lym board goal` also prints whether the goal is reached, each check's standing and the notes that can wait.
+- **Notes.**
+  `goal_need` marks a note `needed` or `can_wait`.
+  A `can_wait` note is left out of triage, files no recurring task,
+  and only the operator can make a task of it before the goal is reached.
+- **End of the work.**
+  A reached goal turns the beam's auto off, and `lym beam start-goal` refuses it.
+  Two evaluations in a row after the first, with no check going from failed to passed, stop the work as a used-up limit does;
+  only a new approval lifts that stop.
+  The orch is asked for a final report, and `[beam drained]` waits until the goal is reached or the work is stopped.
+- **The program's `verify` skill.**
+  The goal project keeps `.claude/skills/verify/SKILL.md`, which says how to build, start, steer and stop the program.
+  The policies the agents read say which tasks write or update it.
 
-## Design decisions
+Upsert payload handling and the dobby's plan-ahead reader move to their own files, to keep file lengths within their limits.
 
-- An answer counts only while its check reads as it did when it was tried, so a reworded check must be tried again.
-- The first evaluation is what later ones are measured against, so it never counts as one without progress.
-- A new evaluation is due for any run started after the last evaluation started, so work done while it ran is evaluated too.
-- Before the first evaluation a task done before the approval counts as work to evaluate, but a done `motif` task does not, since it builds nothing.
-- The knock-off for a must that cannot be reached is the orch's judgement: code only marks the check as stuck,
-  and the goal policy tells the orch to park only the entries that work towards that check.
-- That an evaluation changes no source file rests on its instruction; no guard enforces it.
-- Turning auto off when a goal is reached is not part of this change. A stall turns it off, since it travels as a reached limit.
+## Decisions to know
 
-## Tests
+- Nothing but the instruction stops an evaluation from changing the repository, and this gap is accepted for now.
+  Its profile runs no Code-Review round, so a commit it made would land unreviewed.
+  Halting a run that changes a file is left for later work.
+- A halted evaluation or task holds back further evaluations until its run ends,
+  also where the orch has parked the work of a check the project cannot reach.
+- A run that starts after an evaluation is filed counts as new, even if it lands before the evaluation's branch is made.
+  That can cost one extra evaluation.
 
-`internal/boardengine/goalevaluation_test.go` is new, with `TestStandingOf` over what the answers settle
-and `TestEvaluationRounds` over filing, answering and marked notes. No test of the package covered evaluations.
-The other cases are rows or assertions in existing tests.
+## To check by hand
 
-The tests were compiled and vetted but not run while the change was written, and no evaluation has been tried on a real project.
+- `internal/dobbyengine/goalautonomy.go`, `goalWorkOf`: a reached goal must end the work,
+  so that auto goes off and no limit notice follows (tested in `TestStartReady_ReachedBudget`).
+- `internal/boardengine/goalround.go`, `workWaits`: no evaluation is filed while a task runs, also a parked one
+  (tested in `TestEvaluationRounds`).
+- `internal/boardengine/goalround.go`, `newSinceEvaluation`:
+  a run started between an evaluation's filing and its start must make the next one due
+  (tested in `TestEvaluationRounds`).
+- `internal/boardengine/goalround.go`, `newSinceEvaluation`, and `contracts/specs/board-policy-evaluation-spec.md`:
+  a `not tried` check that needs the operator must not leave the project standing still once their step is done
+  (the done step is tested in `TestEvaluationRounds`; whether the evaluator files the step rests on the policy).
+- `internal/boardengine/goalevaluation.go`, `RecordEvaluation`: an evaluator's note with no `goal_need` must be refused
+  (tested in `TestEvaluationRounds`).
+- `internal/dobbyengine/goalevaluation.go`, `evaluatedHere`: on a hub with several machines,
+  only the project owner's dobby may file the evaluation
+  (tested in `TestStartReady_ReachedBudget` with a project marked as owned elsewhere, not across machines).
+- `internal/dobbyengine/reachedbudget.go` and `contracts/orchrole/role-beams.md`:
+  at a limit the orch must be asked for the final report, although `[beam drained]` may never come.
+- `contracts/stencils/raddle/raddle-template-agent.md` and `contracts/specs/beam-triage-spec.md`:
+  the agents that make tasks must be led to the rule on the `verify` skill.
+- No test covers these:
+  a parked project getting no evaluation, a `can_wait` Sketch not holding one back, the recurring-note skip,
+  the fallback type label when the board has no `research`, the refusal of `goal_need` on a non-note,
+  and `start-goal` refusing a reached goal.
+- `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` in `cmd/lym` was not run, and its ratchet entry changed.
+  Run `go test ./cmd/lym -run '^TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet$'`.
 
 ## Merge danger
 
