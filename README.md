@@ -103,11 +103,11 @@ The operator clicks through it once; the orch turns the list into a few tasks
 
 Owner `neve`
 
-### Draft (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Delete the raw data of finished studies from docs/research, and commit only reports**<br>• 43 of about 54 MB in docs/research are raw tables of studies already acted on; delete them, and have a study commit its report alone | [`research-raw-data-cleanup`](design-research-raw-data-cleanup.md) | darn · solid |  |  |  | 0m<br>0m | docs, darn |
+| T1 | **Delete the raw data of finished studies from docs/research, and commit only reports**<br>• 43 of about 54 MB in docs/research are raw tables of studies already acted on; delete them, and have a study commit its report alone | [`research-raw-data-cleanup`](design-research-raw-data-cleanup.md) | darn · solid |  | 1 |  | 0m<br>0m | docs, darn |
 
 ### Operator steps (1)
 
