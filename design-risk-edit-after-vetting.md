@@ -2,8 +2,6 @@
 
 `risk-edit-after-vetting` · Task · enhancement, board · starting · Seed-Child
 
-Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md), [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md)
-
 The operator refused this risk on 2026-12-26: it is to be closed, not accepted.
 
 ## Seen

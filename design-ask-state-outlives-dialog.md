@@ -2,7 +2,7 @@
 
 `ask-state-outlives-dialog` · Task · bug, shuttle, claude
 
-Depends on: [`hub-languages-around-gate`](design-hub-languages-around-gate.md), [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md)
+Depends on: [`hub-languages-around-gate`](design-hub-languages-around-gate.md)
 
 ## Seen
 

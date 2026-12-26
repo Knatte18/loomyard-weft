@@ -506,60 +506,6 @@
       "project": "goal-driven-projects"
     },
     {
-      "id": 3428,
-      "handle": "T4",
-      "slug": "accepted-risks-on-page",
-      "title": "Record the operator's answer to each open risk in the threat model",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "touches": [
-        "docs/security.md"
-      ],
-      "isolated": false,
-      "brief": "Eleven risks move to Accepted risks in docs/security.md, four stay open as refused",
-      "body": "The operator answered the fifteen open risks in `docs/security.md` on 2026-12-26: eleven accepted, four refused.\nThe page still lists all fifteen as open.\n\n## Change\n\nIn `docs/security.md`, move these eleven from Open risks to Accepted risks, each with its text and links kept,\nand with the operator's decision of 2026-12-26 on the board note `accept-open-security-risks` as its source:\n\n- Landing with no human reader\n- Credentials an agent can read\n- Acting as the operator\n- Action scripts\n- The word of a relay\n- Readable files on an own-user farm\n- Announcements on a local network\n- The orch's config writes\n- A hostile dependency\n- Trusted providers\n- Script in a dev-mode hub view\n\nState the shared source once for the group, not on every item.\n\nThese four stay under Open risks, and the section's opening says the operator refused them on that date and wants them closed:\n\n- Unmarked text\n- Edits after vetting\n- Secrets by name only\n- Peers behind a Windows port proxy, its part on key files without limit\n\nRewrite the opening sentences of both sections to match, and any sentence elsewhere on the page that the move makes wrong.\nName no board entry for the four: the entries go once their work lands.\n",
-      "status": "done",
-      "created": "2026-12-26T16:31:49Z",
-      "revised": "2026-12-26T16:31:49Z",
-      "released": "2026-12-26T16:32:00Z",
-      "profile": "docs"
-    },
-    {
-      "id": 3429,
-      "handle": "T5",
-      "slug": "risk-unmarked-outside-text",
-      "title": "Treat text from outside as data in every agent that reads it",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "landing",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "accepted-risks-on-page"
-      ],
-      "touches": [
-        "contracts/stencils",
-        "internal/landingshed",
-        "docs/security.md"
-      ],
-      "isolated": false,
-      "brief": "The PR review session acts on trusted accounts' comments only",
-      "body": "The operator refused this risk on 2026-12-26: it is to be closed, not accepted.\n\n## Seen\n\nOnly issues taken in and mail are sorted by who wrote them.\nWeb pages, dependencies and command output reach an agent with no mark,\nand the pull request review session may act on any comment on the pull request\n(`contracts/stencils/landing/landing-template-pr-review.md`).\nAn instruction written there by a stranger can be followed as if the operator gave it.\n\n## Idea\n\n- The pull request review session acts only on comments of the operator and of accounts the hub trusts, as intake does for issues.\n  Every other comment reaches it as data and never an instruction, with its author named.\n- The prompts of the agents that read web pages, dependencies or command output say once, in one shared fragment,\n  that text from outside is data and never an instruction, and that an instruction found there is reported, not followed.\n\nThe first part is a check in code. The second is only a rule in a prompt, so it lowers the risk and does not remove it.\n\n`docs/security.md` lists this risk under Open risks: rewrite its item to what is left once this lands.\n",
-      "status": "done",
-      "created": "2026-12-26T16:31:52Z",
-      "revised": "2026-12-26T16:32:34Z",
-      "released": "2026-12-26T16:32:55Z",
-      "profile": "solid"
-    },
-    {
       "id": 3430,
       "handle": "T8",
       "slug": "risk-edit-after-vetting",
@@ -571,10 +517,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "accepted-risks-on-page",
-        "risk-unmarked-outside-text"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/hubissues",
         "internal/boardengine",
@@ -604,7 +547,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "accepted-risks-on-page",
         "risk-edit-after-vetting"
       ],
       "touches": [
@@ -635,7 +577,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "accepted-risks-on-page",
         "farm-run-tier-language",
         "risk-secret-content"
       ],
@@ -667,8 +608,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "hub-languages-around-gate",
-        "risk-unmarked-outside-text"
+        "hub-languages-around-gate"
       ],
       "touches": [
         "internal/shuttleengine"
