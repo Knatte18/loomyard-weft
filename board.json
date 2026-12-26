@@ -729,7 +729,8 @@
       "brief": "Read the findings with the orch, and say yes or no to each idea",
       "body": "## The step\n\n1. The orch gives a short summary in chat of `docs/research/cherny-workflow-study.md`: the habits worth taking over, what each gives and costs, and its recommendation.\n2. The operator says yes or no to each one.\n3. The orch makes tasks of those with a yes. What belongs to goal-driven projects goes into project P2, `goal-driven-projects`.\n4. The orch updates the report's status and closes this note.\n\nIf the study finds nothing worth taking, the orch says so, and the note is closed on the operator's word.\n",
       "created": "2026-12-26T09:39:05Z",
-      "revised": "2026-12-26T09:39:05Z"
+      "revised": "2026-12-26T09:39:05Z",
+      "triage_skip": "triage agent 2026-12-26: a user note, never a task; it is the operator saying yes or no to each idea of the Cherny study with the orch"
     }
   ],
   "prime_owner": "neve",
