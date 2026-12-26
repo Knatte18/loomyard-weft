@@ -1,6 +1,6 @@
 # Leave out darn prompt passages that cannot apply to the run
 
-`darn-prompt-fitting-passages` · Task · enhancement, darn, stencil · starting · Worktree-Create
+`darn-prompt-fitting-passages` · Task · enhancement, darn, stencil · starting · Seed-Child
 
 Grounds: `docs/research/cherny-workflow-study.md`, item 5, its first part only. The operator left the choice to the orch on 2026-12-26.
 
