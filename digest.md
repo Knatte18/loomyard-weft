@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:28:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:38:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P4 hub-several-languages
+
+- 12-26 14:38 board-write by ly:orch: changed P4 hub-several-languages: body, handle F4 → P4, kind note → project, parked, touches, because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
+- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: depends_on, because The study comes first
+- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: parked, because Parked on the operator's order
+- 12-25 20:07 board-write by ly:orch: created F4 hub-several-languages (note), because The operator said yes in chat on 2026-12-25 to a note of its own that sandbox-repos-merge waits on
 
 ## chore-note-type
 
@@ -605,12 +612,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:08 run-start by ly:DOBBY: started the run's first pass
 - 12-25 20:08 board-write by ly:orch: changed T9 several-languages-research: released, status draft → none, because Asked for by the operator in chat on 2026-12-25
 - 12-25 20:07 board-write by ly:orch: created T9 several-languages-research (task), because The operator asked for research before hub-several-languages becomes a task (2026-12-25)
-
-## F4 hub-several-languages
-
-- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: depends_on, because The study comes first
-- 12-25 20:08 board-write by ly:orch: changed F4 hub-several-languages: parked, because Parked on the operator's order
-- 12-25 20:07 board-write by ly:orch: created F4 hub-several-languages (note), because The operator said yes in chat on 2026-12-25 to a note of its own that sandbox-repos-merge waits on
 
 ## F2 sandbox-repos-merge
 
