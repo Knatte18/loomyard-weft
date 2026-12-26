@@ -3,6 +3,16 @@
 The important events of the 24 hours up to 2026-12-26T13:16:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## wake-notice-flood
+
+- 12-26 13:16 landing by ly:DOBBY: wake-notice-flood: landed as 744b873453a8
+- 12-26 12:43 run-start by ly:DOBBY: started the run's first pass
+- 12-26 12:08 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because both change internal/dobbyengine; the gate fallback goes first, as the operator asked for it
+- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool
+- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
+- 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
+- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
+
 ## describe-reads-earlier-text
 
 - 12-26 13:16 run-start by ly:DOBBY: started the run's first pass
@@ -99,15 +109,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 12:44 run-start by ly:DOBBY: started the run's first pass
 - 12-26 12:44 board-write by ly:orch: changed T1 farm-disk-storage: released, status draft → none, because the operator settled the design in chat 2026-12-26
 - 12-26 12:44 board-write by ly:orch: created T1 farm-disk-storage (task), because operator decision in chat 2026-12-26: disk by default, RAM per hub, one day, 200 GB
-
-## wake-notice-flood
-
-- 12-26 12:43 run-start by ly:DOBBY: started the run's first pass
-- 12-26 12:08 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because both change internal/dobbyengine; the gate fallback goes first, as the operator asked for it
-- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool
-- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
-- 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
-- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## goal-evaluation
 
