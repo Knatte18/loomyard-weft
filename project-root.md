@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Record the operator's answer to each open risk in the threat model**<br>• Eleven risks move to Accepted risks in docs/security.md, four stay open as refused | [`accepted-risks-on-page`](design-accepted-risks-on-page.md) | darn · docs | Code-Bouncer | neve | `A [1]` | 3m<br>3m | docs |
+| T4 | **Record the operator's answer to each open risk in the threat model**<br>• Eleven risks move to Accepted risks in docs/security.md, four stay open as refused | [`accepted-risks-on-page`](design-accepted-risks-on-page.md) | darn · docs | Drift-Recheck | neve | `A [1]` | 3m<br>3m | docs |
 
 ## Layer A (1)
 
