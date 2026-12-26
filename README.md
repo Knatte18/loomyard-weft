@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 15:22 UTC; every age below is as of then.
+Rendered 2026-12-26 15:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -85,7 +85,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Let a tier name its own scoper and build**<br>• Two new tier keys, and the hub's languages derived from the tiers | [`tier-names-its-language`](design-tier-names-its-language.md) | darn · solid | Preflight | neve |  | 44m<br>43m | gate, config |
+| T5 | **Let a tier name its own scoper and build**<br>• Two new tier keys, and the hub's languages derived from the tiers | [`tier-names-its-language`](design-tier-names-its-language.md) | darn · solid | Record-Write | neve |  | 44m<br>43m | gate, config |
 
 ### Layer A (3)
 
