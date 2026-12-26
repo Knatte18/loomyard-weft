@@ -1,6 +1,6 @@
 # A run halts at Land when another run is landing in the same seconds
 
-`land-pull-in-flight-landing` · Task · bug, landing, fabric · landing · Finalize
+`land-pull-in-flight-landing` · Task · bug, landing, fabric · done
 
 ## What was seen
 
