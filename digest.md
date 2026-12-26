@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:14:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:14:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bisect-test-fixer-fake
 
+- 12-26 12:14 settle by ly:RELAY: recorded the answerer's decision "No bug fixed: the change is test-only and removes a fake of the seat engine" on question #11791 from ly:bisect-test-fixer-fake:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: decision-record.md, ## Goal, line 4 ("The type stands in for `internal/seatengine` ... The comment is corrected; the fake stands.") and line 8 ("or end the phase before the fixer starts and drop the fake. The phase must still hold that a culprit leader lands nothing, that its merge record names the chain base and that its failure record names the first chain commit.").
 - 12-26 12:14 settle by ly:RELAY: batched the held-turn notice #11793 of ly:bisect-test-fixer-fake:darn, because an answerer works on its question #11791
 - 12-26 12:14 settle by ly:RELAY: started an answerer for question #11791 from ly:bisect-test-fixer-fake:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 12:11 run-start by ly:DOBBY: started the run's first pass
