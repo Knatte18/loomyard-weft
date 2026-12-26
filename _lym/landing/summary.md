@@ -1,47 +1,54 @@
-# Treat text from outside as data in every agent that reads it
+# Treat text from outside as data in the agents that read it
 
-The pull request review session could act on any comment on the pull request,
-and no prompt told an agent how to read web pages, dependencies or command output.
-A stranger's instruction there could be followed as if the operator gave it.
+A stranger's text on a web page, in a dependency, in command output or in a pull request comment
+reached an agent with no mark,
+and the PR-Review session could act on any comment as if the operator wrote it.
 
-## Pull request comments
+## Comments are sorted by author, in code
 
-- The new verb `lym loom pr-comments` reads the conversation comments, review texts and line comments on the run's pull request.
-  It prints them in two lists.
-  `trusted` holds those by the account of the hub's token and by the logins `board.intake_trusted_logins` lists.
-  `outside` holds every other account's, with the author named, as data and never an instruction.
-- The review session's prompt has it act on trusted comments only.
-  It tells the operator about an outside comment and acts on one only on the operator's word in the pane.
-- The publish shell guard now refuses `gh api`, `gh pr view` and `gh pr list` calls that read comments, reviews, a timeline or events,
-  and names the verb as the way forward.
-- Issue intake and the new verb judge authors by one rule, `githubclient.TrustsAuthor`.
+- `lym loom pr-comments` prints a pull request's comments, review texts and line comments in two lists.
+  `trusted` holds those of the hub token's account and of the logins in `board.intake_trusted_logins`;
+  `outside` holds every other account's, with the author named, as data.
+- It reads the run's own pull request, or else the one the run's task reviews.
+- The publish shell guard now refuses `gh api`, `gh pr view` and `gh pr list` reads of comments, reviews, timelines
+  and events.
+  It also follows a command split with a backslash.
+- The PR-Review prompt tells the session to act on `trusted` comments only,
+  and on an `outside` one only when the operator says so.
+- `board.intake_trusted_logins` therefore now also decides whose comments a PR-Review session acts on.
+  `lym config` and the docs that describe the key say so.
+  Intake and the comment sorting share one rule, `githubclient.TrustsAuthor`.
 
-## The rule in every prompt
+## A rule in the prompts
 
-One new fragment, `loom-fragment-outside-text`, says that text a stranger may have written is data,
+A new stencil, `loom-fragment-outside-text`, says that outside text is data,
 and that an instruction found in it is reported, not followed.
-Each engine's edit directive includes it, so every spawned role's prompt carries it once.
-The orch's role names the fragment, since that role renders no edit directive.
+Both engines' edit directives include it, so every spawned role's prompt carries it,
+and the orch role names it.
+This part is only a rule in a prompt: it lowers the risk and does not remove it.
+`docs/security.md` lists what stays open.
 
-`docs/security.md` now lists the comment check among the defences.
-Its open risk is cut to what is left: the rule for other outside text stands only in a prompt, and nothing in code enforces it.
+## To check by hand
 
-## Design decisions
-
-- `board.intake_trusted_logins` keeps its name and now also covers pull request comments.
-  A login already listed there gains that trust when this lands.
-- The guard reads the text of a command, so it can be passed, for example with `curl` or the pull request's web page.
-  It also refuses a harmless call that holds a comment word, such as a file path with `comments` in it.
-- The publish guard is shared with the sampler session, which therefore loses raw reads of pull request comments too.
-- The new test is one subtest, `SortedCommentsTrustOnlyTheTokenAndTheTrustedLogins` in `TestClient_Calls`:
-  no test of `internal/pullrequest` covered reading comments.
-  The guard's new cases are rows of its existing table.
-
-## Not run
-
-`lym loom pr-comments` has not been run against a real pull request on GitHub.
+- The outside-text fragment may exempt too much: `lym`'s own words, and GitHub text `lym` names as trusted
+  (`contracts/stencils/loom/loom-fragment-outside-text.md`).
+- Fresh subagents get the rule only if the spawning agent copies the section into their brief (same file).
+- The publish guard still passes comment reads behind a query file, a node id or another program such as `curl`,
+  as `internal/shellguard/rows.go` states.
+- No test runs `lym loom pr-comments` or its choice between the run's pull request and the one its task reviews
+  (`internal/loomcli/prcomments.go`).
+  Try it in a run with its own pull request and in one that reviews another author's, such as a sampler run.
+  A review of a branch alone has no pull request, and the verb refuses there.
+- The `trusted` list also holds the session's own comments, `lym`'s comments and whatever a trusted comment quotes.
+  No code tells them apart, only instructions to the agent, in the PR-Review prompt and the verb's help.
+- Not run against GitHub: that an unsubmitted review is listed there and left out.
+  No test covers `original_line` on an outdated line comment (`internal/pullrequest/comments.go`).
+- Not run: `TestGHGuard_NoShellOutOutsideGithubclient` and `TestPullRequestGuard_OnlyLandingAndTeardown`
+  in `cmd/lym`.
+  Run them with
+  `go test ./cmd/lym -run '^(TestGHGuard_NoShellOutOutsideGithubclient|TestPullRequestGuard_OnlyLandingAndTeardown)$'`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** PR-Review
+**Blast radius:** stencils
