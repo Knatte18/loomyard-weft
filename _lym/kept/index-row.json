@@ -1,0 +1,17 @@
+{
+  "slug": "farm-window-levels",
+  "handle": "T2",
+  "title": "Choose in the farm window how hard the farm is held back, and see the CPU share live",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1c01750a9d4c795eea627455e5f6d50f3bd20ec5",
+  "landing_time": "2026-12-26T15:53:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
