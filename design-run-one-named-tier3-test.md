@@ -1,6 +1,6 @@
 # Gate refuses a run session's tier 3 call that names one test
 
-`run-one-named-tier3-test` · Task · enhancement, gate · landing · Finalize
+`run-one-named-tier3-test` · Task · enhancement, gate · done
 
 Imported from [issue #561](https://github.com/Knatte18/loomyard/issues/561).
 
