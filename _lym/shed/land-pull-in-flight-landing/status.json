@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-26T09:50:15Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/land-pull-in-flight-landing/_lym/landing/summary.md",
+      "at": "2026-12-26T09:54:30Z",
+      "started_at": "2026-12-26T09:50:16Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-26T09:53:22.418233845Z",
+          "end": "2026-12-26T09:53:22.42834568Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-26T09:53:22.481226769Z",
+          "end": "2026-12-26T09:54:25.455164714Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-26T09:54:25.502257922Z",
+          "end": "2026-12-26T09:54:29.732712668Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-26T09:54:29.77724091Z",
+          "end": "2026-12-26T09:54:29.919854074Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-26T09:54:29.955728316Z",
+          "end": "2026-12-26T09:54:29.955850304Z"
+        }
+      ]
     }
   ],
   "product": {
