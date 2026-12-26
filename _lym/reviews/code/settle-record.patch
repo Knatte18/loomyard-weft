@@ -1,0 +1,98 @@
+diff --git a/contracts/stencils/landing/landing-fragment-earlier-facts.md b/contracts/stencils/landing/landing-fragment-earlier-facts.md
+new file mode 100644
+index 000000000..d6ef2c82e
+--- /dev/null
++++ b/contracts/stencils/landing/landing-fragment-earlier-facts.md
+@@ -0,0 +1,11 @@
++<!-- This is the rule on the two sources of what a run found out and its diff cannot show:
++     the change description a run archived before it wrote a new one, and the board notes the run filed.
++     The Describe writer and its reviewer include it by name, as an item of their list of sources.
++     It declares no engine block. -->
++
++- The earlier description this one replaces, when the run has one: of the files `summary-<UTC time>.md` beside `{{.description_path}}`, the one with the latest time.
++  The notes the run filed on the board: `lym board list-full | jq '.tasks[] | select(.filed_by == "{{.slug}}")'`, which prints nothing when it filed none.
++  Both are sources only of facts the diff cannot show, such as what was found, its cause and how often it occurred.
++  Check each such fact against the current diff before you rely on it, and never copy the text itself.
++  Apart from such a count of how often something occurred,
++  every figure, a size or a test result included, comes from the current tree and the run records.
+diff --git a/contracts/stencils/landing/landing-template-describe-review.md b/contracts/stencils/landing/landing-template-describe-review.md
+index 1c7b7e401..0314b2cdb 100644
+--- a/contracts/stencils/landing/landing-template-describe-review.md
++++ b/contracts/stencils/landing/landing-template-describe-review.md
+@@ -37,6 +37,7 @@ Read these first, and the description last, so you review the text as the writer
+ - The rules the description follows: run `lym loom description-rules`, which prints the final-summary spec.
+ - The changed tests a passing verify call left unrun and no later one ran, listed below; `none` proves nothing.
+ {{.unrun_tests}}
++{{template "landing-fragment-earlier-facts"}}
+ - The description, `{{.description_path}}`.
+ 
+ ## What to check
+@@ -46,6 +47,7 @@ Report a finding for each of these you find:
+ 1. A line that breaks a content rule of the final-summary spec, such as a term of the tooling that wrote the change or a title past its cap.
+ 2. A claim the diff, the run records or the measured figures do not bear out, or one that says more than they show: a behaviour the code does not have, a test that is not in the diff, a figure with no source.
+    The list of tests not run is a source for a line saying a test was not run.
++   The earlier description and the run's notes are a source for a fact the diff cannot show, unless the diff contradicts it.
+    A figure offered as evidence about changed code also counts when nothing shows that its command reached that code,
+    or when it was read from a cached or saved record in place of the work it times.
+ 3. A deliverable the scope says the description states, and the description leaves out: a figure, a decision, an item to check by hand, a `Closes #N` line for an issue the scope resolves.
+diff --git a/contracts/stencils/landing/landing-template-describe.md b/contracts/stencils/landing/landing-template-describe.md
+index 54f7f107a..167add0b0 100644
+--- a/contracts/stencils/landing/landing-template-describe.md
++++ b/contracts/stencils/landing/landing-template-describe.md
+@@ -35,6 +35,7 @@ Read only these sources, and use read-only git for the diff:
+   When a record carries an `## Integration suite triage` section, carry it into your description as an item for the reviewer to check too, naming the flaky and pre-existing identities it lists.
+   Name each verify command failure the section lists by its first run's log, as a failure of the verify step rather than a flaky test.
+   When a record carries an `## Integration suite fix` section, carry it into your description as an item for the reviewer to check, naming the fix commits and the identities they cleared.
++{{template "landing-fragment-earlier-facts"}}
+ 
+ ## The regression check
+ 
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 6d3d239f6..ccc25d9f8 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -24,6 +24,7 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		def  []byte
+ 		want []string
+ 	}{
++		{"landing-fragment-earlier-facts", LandingFragmentEarlierFacts, []string{"description_path", "slug"}},
+ 		{"burler-focus-directive", BurlerFocusDirective, []string{"focus_path"}},
+ 		{"burler-fork-reading", BurlerForkReading, nil},
+ 		{"burler-diff-pieces", BurlerDiffPieces, []string{"piece_list"}},
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 0e5148eb5..b3e9e0bc8 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -26,6 +26,12 @@ var LandingTemplateDescribe []byte
+ //go:embed landing/landing-template-describe-review.md
+ var LandingTemplateDescribeReview []byte
+ 
++// LandingFragmentEarlierFacts is the rule on the sources of facts a change's diff cannot show:
++// the earlier change description and the board notes the run filed.
++//
++//go:embed landing/landing-fragment-earlier-facts.md
++var LandingFragmentEarlierFacts []byte
++
+ // LandingTemplateFixer is the landing merge fixer's shipped-default prompt.
+ //
+ //go:embed landing/landing-template-fixer.md
+@@ -1269,6 +1275,7 @@ var entries = []registryEntry{
+ 	{"landing-template-conflict", &LandingTemplateConflict},
+ 	{"landing-template-describe", &LandingTemplateDescribe},
+ 	{"landing-template-describe-review", &LandingTemplateDescribeReview},
++	{"landing-fragment-earlier-facts", &LandingFragmentEarlierFacts},
+ 	{"landing-template-fixer", &LandingTemplateFixer},
+ 	{"landing-template-ahead-align", &LandingTemplateAheadAlign},
+ 	{"landing-template-fix-review", &LandingTemplateFixReview},
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 1014f6214..eec5d3f9d 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -222,6 +222,7 @@
+ // DescribeTable builds the Describe session: the lead writes the change description and an assistant reviews it.
+ // Both sessions are told the changed tests a passing verify call left unrun and no later one ran.
+ // The description names them.
++// For facts the diff cannot show, both may read the archived earlier description and the board notes the run filed.
+ // The reviewer checks the text for the tooling's terms and for missing deliverables.
+ // It also checks for claims the diff does not bear out.
+ // The table's gate runs behind the row's own gates: the clean gate, then the description gate.
