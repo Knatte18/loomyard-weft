@@ -1,0 +1,17 @@
+{
+  "slug": "gate-scope-per-language",
+  "handle": "T6",
+  "title": "Choose the tests of a change per language",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "064a30a6fb69b396a76c306309a2cd5c56754e52",
+  "landing_time": "2026-12-26T17:49:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
