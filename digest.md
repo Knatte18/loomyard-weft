@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-window-levels
 
+- 12-26 15:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 15:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 15:41 settle by arbiter: circling continue: Code-Bouncer round 1, because Ruling on F3: a thread count picked while a listed program runs stands in place of gaming mode's CPUs only; gaming mode's slot limit stays until the program ends. The record lets the picked count win and names no slots, and a pick that holds the farm back further must not give it more run slots.
 - 12-26 15:07 settle by ly:orch: decision add: The farm has one remembered thread count, chosen in the farm window; lym picks which threads a count means, by whole CCD and whole core; Gaming mode stays automatic and only ever lowers the count, because The operator decided it on 2026-12-26: a steady 24 of 32 threads suits everyday use on their farm machine, they must be able to go down to one CCD and up to the whole CPU from the farm's console, and the farm must remember between its runs what was last configured.; The operator must be able to hold the farm to CCD1 alone and thinks in thread counts, and whole cores left free help the programs they use more than single sibling threads.; The operator wants throttling to be automatic for the games that need it, and a choice by hand beside it.
