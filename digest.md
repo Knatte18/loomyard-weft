@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:56:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:02:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 dev-build-spares-other-hubs
@@ -909,6 +909,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 18:02 board-write by operator: changed T10 second-language-setup: depends_on; removed T6 gate-scope-per-language
 - 12-26 17:49 board-write by operator: changed T11 risk-secret-content: depends_on; removed T8 risk-edit-after-vetting
 - 12-26 17:32 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 17:31 board-write by operator: changed T13 ask-state-outlives-dialog: depends_on; removed T7 hub-languages-around-gate
