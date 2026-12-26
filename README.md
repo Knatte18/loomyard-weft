@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 18:07 UTC; every age below is as of then.
+Rendered 2026-12-26 18:08 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -86,7 +86,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Test-first per language, and add a language to a hub**<br>• A fix counts as tested in its own language, and a preset adds tiers beside the first | [`second-language-setup`](design-second-language-setup.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 3h<br>3h | gate, config, docs |
+| T10 | **Test-first per language, and add a language to a hub**<br>• A fix counts as tested in its own language, and a preset adds tiers beside the first | [`second-language-setup`](design-second-language-setup.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 3h<br>3h | gate, config, docs |
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
@@ -108,14 +108,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Keep a dev build away from the desktop launchers**<br>• A dev build that starts one hub rewrites every desktop launcher to itself, so a click on another hub starts that hub with the dev build. | [`dev-build-leaves-launchers`](design-dev-build-leaves-launchers.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14m<br>14m | desktop, dobby |
+| T5 | **Keep a dev build away from the desktop launchers**<br>• A dev build that starts one hub rewrites every desktop launcher to itself, so a click on another hub starts that hub with the dev build. | [`dev-build-leaves-launchers`](design-dev-build-leaves-launchers.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 15m<br>15m | desktop, dobby |
 | T11 | **Refuse a push whose content holds a secret**<br>• The check reads file names only, and a raw push by the orch passes none | [`risk-secret-content`](design-risk-secret-content.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | fabric |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | T5 |  |  | 11m<br>11m | config, dobby |
+| T7 | **Refuse a dev build that would rewrite a hub it was not meant for**<br>• A dev build started in a hub that is not its sandbox reconciles and commits that hub's config; it is to refuse instead. | [`dev-build-spares-other-hubs`](design-dev-build-spares-other-hubs.md) | darn · solid | T5 |  |  | 12m<br>12m | config, dobby |
 | T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | T11 |  |  | 1h<br>1h | farm |
 
 ### Enhancements (4)
