@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:27:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:28:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
@@ -869,6 +869,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 16:28 settle by ly:RELAY: dropped ly:snake-goal-trial:darn's reply #11917, because its forward has no entry in the relay record
 - 12-26 16:19 board-write by operator: changed T6 gate-scope-per-language: depends_on; changed T7 hub-languages-around-gate: depends_on; changed T9 farm-run-tier-language: depends_on; removed T5 tier-names-its-language
 - 12-26 15:54 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 15:54 board-write by operator: changed T9 farm-run-tier-language: depends_on; removed T2 farm-window-levels
