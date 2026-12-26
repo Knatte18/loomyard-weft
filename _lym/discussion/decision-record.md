@@ -29,6 +29,22 @@ Who may set `recur` stays as it is.
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-26): A chore's filing time can be chosen, and its line shows it
+
+Decision:
+
+The operator can choose when a chore files its task, and the chore shows it.
+A chore takes a day and a clock time beside its period: a clock time for daily, a weekday and a clock time for weekly, a day of the month and a clock time for monthly.
+A day the month lacks means its last day.
+The time is the local time of the machine whose dobby files the task, and the period is then read in local time too, in place of UTC.
+A chore that names no day or time keeps today's filing: at the first check of a new period.
+A time that passes while the machine is off or the dobby is down is made up at the first check after it, once.
+A change of the period, day or time files nothing by itself for a period that already has its task: the next filing is the next chosen time.
+The choice is set through `lym board upsert`, by the operator or an orch only, as `recur` is, and a value that does not read is refused with the forms it takes.
+The chore's line in `lym board list --text`, the README and the hub view gives the chosen time and the next filing with its date and clock time, such as `weekly on Monday 06:00, last 2026-12-26, next 2026-12-28 06:00`, and `lym board get` returns both.
+
+Rationale: The operator said in chat on 2026-12-26 that a chore must show when it is filed and that the time must be possible to choose. The forms, local time and the make-up rule are the orch's reading of that.
+
 ## Constraints
 
 ## Auto-mode assumptions
