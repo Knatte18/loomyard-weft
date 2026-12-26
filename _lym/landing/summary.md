@@ -1,63 +1,63 @@
-# Keep a hub's farm files on disk or in RAM, as the hub sets
+# Let a farm keep a hub's files on disk, by default
 
-A farm kept every hub's caches and run files in a RAM root of 16 GB or more.
-A few runs at once filled it, and the caches were lost whenever the farm was turned off.
-A hub now says where its files lie, with `gate.farm.storage: disk|ram` in its gate config, and `disk` is the default.
+A farm kept runs' trees, builds and temporary files in its RAM root, and the caches too,
+except on a farm that serves as the operator's own user, whose peers' caches already lay on disk.
+The RAM root was meant to keep work code off a private machine's disk, which turns out not to be required.
+Several large runs at once could fill it, and what it held was lost when the farm was turned off.
+A farm now keeps a hub's files on disk unless the hub asks for RAM.
 
 ## What changes
 
-- The farm server has a second root, `disk` below its install directory, beside the RAM root.
-  Both are laid out alike, with directories per peer, and a run sees its files at the RAM root's path in either case.
-- Each lease request carries the hub's storage, and the grant says where the files lie.
-  Nothing of a `ram` hub, compiled code included, reaches the disk root.
-  Toolchains hold no hub's code and stay shared.
-- `lym peer disk-root [off|on|<bound-mb>|auto|empty]` is the farm machine's own say.
-  By default disk is allowed, bounded by 200 GB or half of what the disk could give the root, where that is less.
-  A `disk` hub runs in RAM on a machine that allows no disk, and its call says so.
-- The disk root drops every item no run has used for a day.
-  It also drops what a dropped peer left, what a hub that changed to `ram` left, and what an earlier server's runs left.
-  Over its bound, or with the disk short of space, it is trimmed further and new runs wait, as for the RAM root.
-- A grant marks the Go modules and NuGet packages it names as used, so their last use is a real one.
-- Where disk is allowed, the server empties the RAM root's caches an hour after the last run there.
-- `lym gate status` shows `ram_root` and `disk_root` with their size, free space and bound.
-- A farm or hub of an earlier build keeps using the RAM root.
-  A `disk` hub's call says so when the farm is the older end; an older hub names no storage and prints nothing new.
+- **Hub setting.** `gate.farm.storage: disk|ram`, `disk` by default, is a guard key and travels with each lease request.
+- **Two roots.** The farm has a disk root, `disk` below the server's install directory, beside the RAM root at `/srv/lf`.
+  Both are laid out alike with directories per peer and share no file, so nothing of a `ram` hub reaches the farm's disk.
+  Toolchains stay shared.
+- **Existing own-user caches.** At its start the server deletes the caches an earlier build kept
+  in `farm-own-user/stores/<peer>`, and they are built anew.
+- **Machine setting.** The new `lym peer disk-root` allows or forbids disk, sets the bound or empties the root.
+  The default bound is 204800 MB, or half of the disk's free space where that is less.
+  Where disk is forbidden, a `disk` hub runs in RAM and the gate call says so.
+- **Clean-up.** What no run has used for a day is removed, as is what a dropped peer left, and what a hub left that changed to `ram`.
+  Go modules and NuGet packages now count as used at the latest grant that named them, not when they were extracted.
+  On a machine that allows disk, the RAM root's caches are removed an hour after its last run, which frees that memory.
+- **Status.** `lym gate status` shows `ram_root` and `disk_root` with size, free space and bound.
+- **Dropping the farm role.** `lym peer join --farm-for none` no longer ends an own-user server's runs at once:
+  the server stops when its runs have ended and its disk root holds no peer's files.
+- **Mixed builds.** A hub or farm of an earlier build uses the RAM root.
 
-## Decisions to review
+`docs/gate-farm.md` describes all of this.
+The `PATTERN-gate-farm` rule changes from RAM only to: files on disk or in RAM as the hub sets, a `ram` hub's never on disk.
 
-- **A grant walks no cache on disk.**
-  Trims and clean-ups measure the disk root.
-  Between them the change of the disk's free space stands for what the root gained, so the files of running runs count too.
-  Another program that fills the disk counts against the root until the next measure.
-  Before the first measure after a start, only the free-space floor holds a grant.
-- **One queue serves both roots.**
-  A request that waits at its head, also for a trim, holds back those behind it, also ones for the other root.
-- **The RAM root keeps its size.**
-  A tmpfs takes memory only for the files in it, so emptying it gives the memory back.
-  The Windows and peer setup scripts therefore need no change, and no machine has to run them again.
-- **A peer's caches do not tell its hubs apart.**
-  When one hub changes to `ram`, all of that peer's shared caches on disk go, and its other hubs fill theirs anew.
-  This happens at the changed hub's next run on that farm; without one, the daily clean-up takes the files.
-- **`empty` is an order in the peer record**, which the running server carries out within about a minute.
-  What a run under way may use goes once that run has ended.
-- **On a machine that serves as the operator's own user**, the caches used to lie in `farm-own-user/stores`.
-  They now lie in the root of their hub.
-  The old ones are removed at the server's first start, and the empty directories left there record each peer's subordinate id.
+## Design points
 
-## Tests
+- The slots and the queue are one for both roots, so a queue head waiting on one root also holds back requests for the other.
+- The farm cannot tell one machine's hubs apart in its caches.
+  When a hub changes to `ram`, the disk caches its machine's other hubs share go too, and are filled anew.
+- A server that is down when the farm role is dropped, or ends before its disk root is empty, is not started to clean up,
+  so those files stay.
+- A farm server unit that is active but never serves is no longer stopped when an own-user machine drops the role.
+- `lym peer leave` does not wait for the disk root to empty.
+  Run `lym peer join --farm-for none` first and wait until the farm server has stopped.
+- The setup scripts need no change: the disk root lies below an install directory the Windows script already makes,
+  and the server creates the root itself.
 
-Two new test functions cover areas no test did, which raises the test count of `lymnet/farmserve`:
+## To check by hand
 
-- `TestACleanUpOfTheDiskRootRemovesWhatNoRunUsedForADayAndWhatItsOrdersName`: what a clean-up removes and keeps;
-- `TestAHubsFilesLieInTheRootOfItsStorageAlone`: a real server's run under each storage leaves no file in the other root.
-
-`TestScheduler` gains a subtest for a trim of one root beside a run on the other.
-To check by hand, since no test covers it: a WSL farm under a farm user, with `lym gate status` before and after `lym peer disk-root empty`.
-Disk was not measured against RAM for speed.
+- These integration tests in `internal/gatecli` are changed here and were not run:
+  `TestFarmLeaseFlowsOnOneLiveFarm`, `TestFarmListenerLifeCycle`,
+  `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks`,
+  `TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns`,
+  `TestFarmWorktreeFlowsOnOneLiveFarm` and `TestPeerLinkFlows`.
+  Run them with
+  `lym gate test --tier 1 ./internal/gatecli -- -run '^(TestFarmLeaseFlowsOnOneLiveFarm|TestFarmListenerLifeCycle|TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks|TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns|TestFarmWorktreeFlowsOnOneLiveFarm|TestPeerLinkFlows)$'`.
+- Files left on disk after the farm role is dropped, in `lymnet/farmserve/rootkeeping.go`:
+  the server now removes them before it stops.
+  Check that on an own-user machine `lym peer join --farm-for none` leaves the disk root empty and then stops the server.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** farm
 
-The door is one-way because hubs get the new `farm.storage` key in their gate config, which an earlier build does not know.
+A revert does not bring back the deleted own-user caches.
+It also leaves the disk root and its files on the farm machine, and an earlier build never cleans them.
