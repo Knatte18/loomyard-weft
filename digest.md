@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:34:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:34:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## second-language-setup
 
+- 12-26 18:34 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
 - 12-26 18:34 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-26 18:29 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-26 17:49 run-start by ly:DOBBY: started the run's first pass

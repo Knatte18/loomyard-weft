@@ -9461,3 +9461,4 @@
 {"time":"2026-12-26T18:33:15.034757545Z","id":"c5d8de42a4bd7ed0","machine":"neve","actor":"ly:DOBBY","slug":"risk-peer-key-files","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-26T18:33:26.652189832Z","id":"bf6655282c674112","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 risk-peer-key-files: depends_on; removed T11 risk-secret-content","why":""}
 {"time":"2026-12-26T18:34:27.699708432Z","id":"899afce7253c0bba","machine":"neve","actor":"arbiter","slug":"second-language-setup","kind":"settle","what":"driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1","why":""}
+{"time":"2026-12-26T18:34:28.050540851Z","id":"866cdc9cf3021ca7","machine":"neve","actor":"arbiter","slug":"second-language-setup","kind":"settle","what":"driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix","why":"","class":"lym-settle"}
