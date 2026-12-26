@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:04:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:08:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 goal-setup-step-first
+
+- 12-26 16:08 board-write by ly:orch: created T2 goal-setup-step-first (task), because operator, 2026-12-26: yes to filing in P2 that such a step stands inside the project, and that it must not wait for the autonomy module
 
 ## snake-goal-trial
 
@@ -1008,5 +1012,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 16:43 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-explicit-star-2dd49603, because the note-to-task row gives the module the line's notes
 - 12-25 16:33 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 16:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-25 16:04 board-write by operator: removed T2 farm-pair-watch-limit-decisions; removed U2 septim-start-farm
 
