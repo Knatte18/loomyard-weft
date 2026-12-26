@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:53:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:53:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## flaky-tests-weekly-2026w52
 
+- 12-26 10:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 10:53 settle by ly:RELAY: started an answerer for question #11758 from ly:flaky-tests-weekly-2026w52:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
 
