@@ -6,7 +6,10 @@ Depends on: [`septim-memory-test`](design-septim-memory-test.md)
 
 ## Operator decision (2026-12-25)
 
-Filed on the operator's order. It stays a draft until the memory test on Septim is clean and the operator says it starts.
+Filed on the operator's order. It starts once the memory test on Septim is clean.
+
+Operator, 2026-12-26: it may use the whole of Septim, but only while the operator is not playing there.
+Before each round the writer asks the parent whether Septim is free, and waits for the answer.
 
 ## Question
 
