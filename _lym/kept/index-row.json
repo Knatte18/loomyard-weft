@@ -1,0 +1,16 @@
+{
+  "slug": "sandbox-worktree-from-task",
+  "handle": "T7",
+  "title": "A task session cannot add or remove a throwaway worktree in the sandbox hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7dac672ad091593c4dd05f3d2db2985e87bb57a6",
+  "landing_time": "2026-12-26T13:46:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
