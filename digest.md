@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:28:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:29:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 open-studies-monthly-202612
+
+- 12-26 10:29 board-write by operator: removed T16 open-studies-monthly-202612
+- 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
 
 ## T8 farm-cpu-baseline-noise
 
@@ -20,10 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U5 accept-open-security-risks
 
 - 12-26 10:23 board-write by ly:triage: changed U5 accept-open-security-risks: triage_skip, because accept-open-security-risks: board entry-types makes a user note no task, and triage-rules skips a note that needs much operator input
-
-## open-studies-monthly-202612
-
-- 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
 
 ## docs-check-monthly-202612
 
@@ -585,9 +586,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:31 settle by ly:RELAY: batched the held-turn notice #11559 of ly:farm-new-cpu-gate-times:darn, because an answerer works on its question #11558
 - 12-25 10:30 settle by ly:RELAY: started an answerer for question #11558 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 10:28 run-start by ly:DOBBY: started the run's first pass
-- 12-25 10:28 board-write by ly:orch: changed T1 farm-new-cpu-gate-times: released, status draft → none, because The operator asked for this check on 2026-12-25
-- 12-25 10:28 board-write by ly:orch: created T1 farm-new-cpu-gate-times (task), because The operator asked on 2026-12-25 whether the new CPU in Septim gives faster gates
 
 ## F1 farm-new-cpu-ga-cab072-decisions
 
@@ -700,5 +698,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:34 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-new-cpu-gate-45e14ae7, because the note-to-task row gives the module the line's notes
 - 12-25 10:31 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-25 10:31 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 10:28 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
