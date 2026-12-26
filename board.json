@@ -533,6 +533,27 @@
       "body": "Imported from [issue #559](https://github.com/Knatte18/loomyard/issues/559).\n\n`lym quarry move` refuses a destination under `.scratch`:\n\n\u003e `lym quarry move` refuses a destination under `.scratch` with \"path escapes from parent\", so a span to be dropped went through a throwaway file inside the package.\n\nThis is abnormal because `.scratch` is where lym tells agents to put scratch files, and it is a link to a directory kept for the task.\nThe likely cause is that the path check resolves the link and finds it outside the worktree.\nThe workaround puts a throwaway file in a source package, where it can be committed by mistake.\n\nWhat to do: let `lym quarry move` accept a destination under the worktree's `.scratch` link, or give it a way to delete a span.\n\nProvenance: peer-join-and-roles/weaver-07-peers-learned-a1.md\n",
       "created": "2026-12-26T13:27:06Z",
       "revised": "2026-12-26T13:27:06Z"
+    },
+    {
+      "id": 3416,
+      "handle": "B6",
+      "slug": "tackler-detached-chain-head",
+      "title": "Tackler cannot judge a stop at a detached chain commit",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "landing",
+        "shed"
+      ],
+      "issues": [
+        560
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached",
+      "body": "Imported from [issue #560](https://github.com/Knatte18/loomyard/issues/560).\n\nSeen on lym build `eee484f0cee9`, in a .NET hub, on 2026-12-25.\n\n## What was seen\n\nFour task runs stood in one landing chain.\nThe first run's task worktree was checked out, detached, at the chain commit.\nAfterwards Finalize halted the run, because the worktree could not be put back on its branch:\n\n```\nthe task worktree could not be put back on its branch from the chain commit \u003csha\u003e:\nfabricengine: \u003ctask worktree\u003e has uncommitted changes, so nothing is checked out: \u003cfive packages.lock.json files\u003e\n```\n\nThe first run turned on NuGet lock files and central package management.\nThe other three each add a `PackageReference` with an inline `Version`, and their commits hold no matching lock file change.\nAll five dirty files were tracked `packages.lock.json` files, written while the chain commit was checked out.\nThe likely writer is the `dotnet restore` of the chain's gate; its log was not read.\nThe run's own work was committed and pushed, so nothing of it was at risk.\n\nThe tackler could not judge the stop either:\n\n```\ntackler: the worktree snapshot: gitrepo: HEAD is detached at \u003csha\u003e, not on a branch\n```\n\nSo the stop went to the orch, and a run with sound work was reported as blocked.\n\n## Workaround\n\nRun `git restore` on the listed files in the task worktree, then `lym loom resume`.\nThe run was put back on its branch and a Go driver was spawned.\n\n## Expected\n\nAfter a chain check, lym discards what the check itself wrote to tracked files, since the worktree was clean before it,\nand puts the worktree back on its branch.\nA chain whose gate fails then falls back as for any other red chain.\nThe tackler should also be able to judge a stop whose HEAD is detached at a chain commit.\n",
+      "created": "2026-12-26T13:27:10Z",
+      "revised": "2026-12-26T13:27:10Z"
     }
   ],
   "prime_owner": "neve",
