@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:03:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:03:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-window-levels
+
+- 12-26 15:03 board-write by ly:orch: changed T2 farm-window-levels: released, status draft → none, because Approved by the operator on 2026-12-26
+- 12-26 15:03 board-write by ly:orch: created T2 farm-window-levels (task), because The operator approved it on 2026-12-26: levels in the farm window, showing the share right now
 
 ## T9 farm-run-tier-language
 
@@ -10,10 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
 - 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
 - 12-26 14:38 board-write by ly:orch: created T9 farm-run-tier-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-
-## T2 farm-window-levels
-
-- 12-26 15:03 board-write by ly:orch: created T2 farm-window-levels (task), because The operator approved it on 2026-12-26: levels in the farm window, showing the share right now
 
 ## F2 sandbox-repos-merge
 
