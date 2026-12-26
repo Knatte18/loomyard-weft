@@ -1,0 +1,16 @@
+{
+  "slug": "trust-screen-enter-unchecked",
+  "handle": "T6",
+  "title": "Check the caret before Enter at the folder-trust screen",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a6d4b3b1ffc7ee68f2c7911c3b0e07dc830a4c9f",
+  "landing_time": "2026-12-26T18:46:58Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
