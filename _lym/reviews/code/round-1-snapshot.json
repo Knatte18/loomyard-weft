@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "f5ed9fe086030b3cf2e9c1812fe58da4f59b0c9d",
+  "added_decisions": [
+    {
+      "title": "A chore's filing time can be chosen, and its line shows it",
+      "digest": "0f12c0a2e44de10553343ede0fbe82b8a633ee92be7cb124d0d44fd99c259bdd"
+    }
+  ]
+}
