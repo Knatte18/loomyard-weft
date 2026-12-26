@@ -26,4 +26,13 @@ The change description gives each mismatch, the side chosen and why.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - peer-join-stale-status-dials-ssh-peers (class consistency, severity MEDIUM, open in rounds 1)
+  - peer-join-wsl-listen-address-missing (class consistency, severity MEDIUM, open in rounds 1)
+  - reed-display-only-option-list-claimed-complete (class consistency, severity MEDIUM, open in rounds 1)
+  - wakeups-fixed-interval-list-incomplete (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
