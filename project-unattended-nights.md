@@ -54,3 +54,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) | T1 |  | 0m<br>0m | farm, gate |
+
+## Features (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide how many whole gates Septim runs at once**<br>• Three whole gates fit on Septim, six do not: set the limit, and decide whether more are worth the memory | [`septim-six-gates-decisions`](design-septim-six-gates-decisions.md) |  | 0m<br>0m |  |
