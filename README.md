@@ -55,13 +55,13 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Choose in the farm window how hard the farm is held back, and see the CPU share live**<br>• Levels per machine, picked by a key in the farm window, which shows the share of CPUs read back from the machine<br>• `beam: land_notice on` | [`farm-window-levels`](design-farm-window-levels.md) | darn · solid | PR-Review | neve | `A [1]` | 47m<br>47m | farm, cli, docs |
+| T2 | **Choose in the farm window how hard the farm is held back, and see the CPU share live**<br>• Levels per machine, picked by a key in the farm window, which shows the share of CPUs read back from the machine<br>• `beam: land_notice on` | [`farm-window-levels`](design-farm-window-levels.md) | darn · solid | landing · Finalize | neve | `A [1]` | 48m<br>48m | farm, cli, docs |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | T1 |  |  | 22h<br>34m | dobby, farm |
+| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | T1 |  |  | 22h<br>35m | dobby, farm |
 
 ### Operator steps (1)
 
@@ -93,7 +93,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Choose the tests of a change per language**<br>• Each tier derives its own targets, so no tier gets another language's targets | [`gate-scope-per-language`](design-gate-scope-per-language.md) | darn · wide | T5 |  |  | 1h<br>1h | gate |
 | T7 | **Read every language of a hub outside the gate**<br>• Shell guard, session settings, cache trimming, machine setup, lenses and glyphs | [`hub-languages-around-gate`](design-hub-languages-around-gate.md) | darn · solid | T5 |  |  | 1h<br>1h | config, lenses, process |
-| T9 | **Send a farm run in its tier's language**<br>• Toolchains, packages and the bar follow the tier and not the hub | [`farm-run-tier-language`](design-farm-run-tier-language.md) | darn · solid | T5<br>T2 |  |  | 1h<br>47m | gate, farm |
+| T9 | **Send a farm run in its tier's language**<br>• Toolchains, packages and the bar follow the tier and not the hub | [`farm-run-tier-language`](design-farm-run-tier-language.md) | darn · solid | T5<br>T2 |  |  | 1h<br>48m | gate, farm |
 
 ### Layer B (1)
 
