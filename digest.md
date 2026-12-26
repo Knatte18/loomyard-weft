@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:35:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:35:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 septim-six-gates
+
+- 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
+- 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
+- 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T3 run-fault-trial
 
@@ -257,11 +263,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 csharp-run-trial-decisions
 
 - 12-25 19:27 board-write by ly:orch: removed F2 csharp-run-trial-decisions, because Its two faults are the tasks report-subdirectory-anchor and dotnet-gate-several-projects; gate.farm.peers is retired on main, so its third question falls away with the next deploy
-
-## T5 septim-six-gates
-
-- 12-25 19:04 board-write by ly:orch: changed T5 septim-six-gates: parked, because the operator asked to park it so that auto does not offer it
-- 12-25 17:51 board-write by ly:orch: created T5 septim-six-gates (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## unattended-nights
 
