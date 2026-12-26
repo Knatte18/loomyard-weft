@@ -1,6 +1,6 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-26 13:08 UTC; every age below is as of then.
+Rendered 2026-12-26 13:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 18h · Owner `neve`
@@ -40,12 +40,6 @@ Each time the operator has to step in is a fault to fix.
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
-
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Halt an evaluation run whose branch changes a repository path** | [`goal-evaluation-followup-0364af`](design-goal-evaluation-followup-0364af.md) | darn · solid | landing · Finalize | neve | `A [1]` | 33m<br>32m | darn, loom, profiles |
 
 ## Layer A (1)
 
