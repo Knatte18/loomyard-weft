@@ -106,7 +106,7 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 16h<br>16h | report |
 
-## [P0 Root: entries under no project](project-root.md) (18)
+## [P0 Root: entries under no project](project-root.md) (19)
 
 Owner `neve`
 
@@ -140,12 +140,13 @@ Owner `neve`
 | U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>22h | farm |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 8m<br>1m | docs |
 
-### Bugs (2)
+### Bugs (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Give a killed fixture process its own bound to disappear**<br>• A loomcli cleanup test allows a killed process only 100 ms to leave /proc, which a loaded machine exceeds | [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md) |  | 0m<br>0m | loom, testkit |
 | B2 |  | **Find why the relay once settled no accepted message at its start**<br>• A slackengine bridge test failed once and passed again; the cause was not found, and the test reads the machine own peer links | [`bridge-first-send-flake`](design-bridge-first-send-flake.md) |  | 0m<br>0m | slack |
+| B3 |  | **Keep the view server port open while it replaces itself**<br>• The server closes its listener before the re-exec, so another process can take the port and open pages lose it | [`view-reexec-port-gap`](design-view-reexec-port-gap.md) |  | 0m<br>0m | reconcile |
 
 ### Enhancements (4)
 
