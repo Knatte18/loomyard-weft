@@ -595,7 +595,7 @@
       "isolated": false,
       "brief": "Judge past reviews before anything is built into the review prompts",
       "body": "`docs/research/quarry/tsa-quarry-2026-10-24/report.md` proposes that a review prompt list the symbols the diff changes. Nobody has shown that it helps.\n\n1. Find defects that a landed run's reviewers missed and a later fix corrected, up to about 20, from bug entries, `Root-Cause` trailers and fix commits of the last two months.\n2. For each, read the diff the reviewers had, and judge whether a list of its changed symbols, with where each is used, would have pointed at the defect.\n3. Answer yes or no to building it. Yes needs several clear cases, not one.\n\nBuild nothing, and spend no paid bench: this is a reading of records.\nPut the conclusion in the report's `outcome`. On a yes, file one note with the smallest change that gives it.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-26T10:31:46Z",
       "revised": "2026-12-26T10:31:46Z",
       "released": "2026-12-26T10:31:58Z",
