@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:38:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T14:38:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 gate-scope-per-language
+
+- 12-26 14:38 board-write by ly:orch: created T6 gate-scope-per-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## T5 tier-names-its-language
 
