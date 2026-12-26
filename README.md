@@ -115,22 +115,22 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Record the decisions on eight old studies**<br>• Set status and outcome in eight open research reports | [`settle-eight-open-studies`](design-settle-eight-open-studies.md) | darn · docs | landing · Finalize | neve | `A [1]` | 5m<br>5m | docs |
-| T8 | **Check whether a list of changed symbols would have caught missed defects**<br>• Judge past reviews before anything is built into the review prompts | [`changed-symbols-review-check`](design-changed-symbols-review-check.md) | darn · research | Darn-Write | neve | `A [1]` | 4m<br>4m | burler, quarry |
-| T13 | **Leave out darn prompt passages that cannot apply to the run**<br>• Render measurement, .NET and test rules only for a run they can apply to | [`darn-prompt-fitting-passages`](design-darn-prompt-fitting-passages.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 19m<br>19m | darn, stencil |
-| T14 | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md) | darn · light | Code-Bouncer | neve | `A [1]` | 19m<br>19m | testkit, gate |
-| T18 | **Keep the view server port open while it replaces itself**<br>• The server closes its listener before the re-exec, so another process can take the port and open pages lose it | [`view-reexec-port-gap`](design-view-reexec-port-gap.md) | darn · light | Darn-Write | neve | `A [1]` | 4m<br>2m | reconcile |
+| T8 | **Check whether a list of changed symbols would have caught missed defects**<br>• Judge past reviews before anything is built into the review prompts | [`changed-symbols-review-check`](design-changed-symbols-review-check.md) | darn · research | Darn-Write | neve | `A [1]` | 5m<br>5m | burler, quarry |
+| T13 | **Leave out darn prompt passages that cannot apply to the run**<br>• Render measurement, .NET and test rules only for a run they can apply to | [`darn-prompt-fitting-passages`](design-darn-prompt-fitting-passages.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 20m<br>20m | darn, stencil |
+| T14 | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 19m<br>19m | testkit, gate |
+| T18 | **Keep the view server port open while it replaces itself**<br>• The server closes its listener before the re-exec, so another process can take the port and open pages lose it | [`view-reexec-port-gap`](design-view-reexec-port-gap.md) | darn · light | Darn-Write | neve | `A [1]` | 4m<br>3m | reconcile |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Settle where PATTERN texts and the code disagree**<br>• Decide the right side of each mismatch pattern-shorten left, and check two shortened rules | [`pattern-code-disagreements`](design-pattern-code-disagreements.md) | darn · solid |  | 1 |  | 4m<br>4m | pattern |
+| T11 | **Settle where PATTERN texts and the code disagree**<br>• Decide the right side of each mismatch pattern-shorten left, and check two shortened rules | [`pattern-code-disagreements`](design-pattern-code-disagreements.md) | darn · solid |  | 1 |  | 5m<br>5m | pattern |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Find why the relay once settled no accepted message at its start**<br>• A slackengine bridge test failed once and passed again; the cause was not found, and the test reads the machine own peer links | [`bridge-first-send-flake`](design-bridge-first-send-flake.md) | darn · light | T14 |  |  | 4m<br>2m | slack |
+| T17 | **Find why the relay once settled no accepted message at its start**<br>• A slackengine bridge test failed once and passed again; the cause was not found, and the test reads the machine own peer links | [`bridge-first-send-flake`](design-bridge-first-send-flake.md) | darn · light | T14 |  |  | 4m<br>3m | slack |
 
 ### Layer B (1)
 
@@ -150,9 +150,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>2d | codex, shuttle |
-| E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 19m<br>19m | testkit, gate |
-| E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 19m<br>19m | docs |
-| E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 19m<br>19m | docs |
+| E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 20m<br>20m | testkit, gate |
+| E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 20m<br>20m | docs |
+| E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 20m<br>20m | docs |
 
 ### Features (2)
 
