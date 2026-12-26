@@ -1,0 +1,16 @@
+{
+  "slug": "tackler-empty-trace-markers",
+  "handle": "T11",
+  "title": "The batten tackler does not start when no trace directory resolves",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "34490b451a7f20649c948f9cdf8ec77962e18e55",
+  "landing_time": "2026-12-26T10:16:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
