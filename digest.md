@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:12:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:13:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## goal-driven-projects
@@ -880,8 +880,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:34 settle by ly:RELAY: batched the held-turn notice #11638 of ly:farm-gaming-mode:darn, because an answerer works on its question #11637
 - 12-25 17:34 settle by ly:RELAY: started an answerer for question #11637 from ly:farm-gaming-mode:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 17:32 run-start by ly:DOBBY: started the run's first pass
-- 12-25 17:12 board-write by ly:orch: changed T2 farm-gaming-mode: released, status draft → none, because The operator said on 2026-12-25 that we do it, as one general list
-- 12-25 17:12 board-write by ly:orch: created T2 farm-gaming-mode (task), because The operator chose a gaming mode with one general list per machine, on 2026-12-25
 
 ## peer-machines
 
@@ -919,6 +917,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 17:13 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 17:11 board-write by operator: changed T12 risk-peer-key-files: depends_on; removed T9 farm-run-tier-language
 - 12-26 17:05 board-write by operator: changed T8 risk-edit-after-vetting: depends_on; changed T11 risk-secret-content: depends_on; changed T12 risk-peer-key-files: depends_on; changed T13 ask-state-outlives-dialog: depends_on; removed T4 accepted-risks-on-page; removed T5 risk-unmarked-outside-text
 - 12-26 16:49 settle by ly:triage: the triage agent settled its line: tasks made: `ask-state-outlives-dialog` (`ask-state-outlives-dialog`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the bug note ask-state-outlives-dialog a draft darn task, profile solid, touching internal/shuttleengine. Left it a draft with no waits, since it stays in the open project goal-driven-projects and the draft offer releases it with that project.
