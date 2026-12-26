@@ -1,6 +1,6 @@
 # Let the interactive Discussion interview the operator for a goal project
 
-`goal-interview` · Task · feature, loom, stencil · starting · Worktree-Create
+`goal-interview` · Task · feature, loom, stencil · starting · Seed-Child
 
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
