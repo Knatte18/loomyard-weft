@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 08:54 UTC; every age below is as of then.
+Rendered 2026-12-26 08:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -79,7 +79,7 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | starting · Seed-IDE | neve |  | 12h<br>12h | dotnet, gate |
+| T7 | **A whole run of a .NET tier whose all_targets names two projects fails with MSB1008**<br>• all_targets goes into one dotnet test command, which takes one project, and the hub guide shows such a value | [`dotnet-all-targets-one-project`](design-dotnet-all-targets-one-project.md) | darn · solid | starting · Open-IDE | neve |  | 12h<br>12h | dotnet, gate |
 
 ### Features (1)
 
