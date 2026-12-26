@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:34:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:34:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## goal-evaluation
@@ -659,6 +659,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 12:34 settle by ly:AUTONOMY: started the triage agent ly:triage over goal-evaluation-followup-0364af, because the note-to-task row gives the module the line's notes
 - 12-26 12:31 settle by ly:RELAY: dropped ly:septim-six-gates:darn's reply #11809, because its forward has no entry in the relay record
 - 12-26 12:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 12:20 settle by ly:RELAY: dropped ly:septim-six-gates:darn's reply #11802, because its forward has no entry in the relay record
