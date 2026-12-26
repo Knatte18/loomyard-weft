@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:32:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:32:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 pattern-code-disagreements
+
+- 12-26 10:32 board-write by ly:orch: changed T11 pattern-code-disagreements: released, status draft → none, because operator left the choices to the orch 2026-12-26
+- 12-26 10:31 board-write by ly:orch: created T11 pattern-code-disagreements (task), because left open by pattern-shorten e779db993; waits over PATTERN.md
 
 ## T8 changed-symbols-review-check
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-26 10:31 board-write by ly:orch: changed U6 open-studies-choices-202612: status none → done, because operator left every choice to the orch 2026-12-26; recorded in settle-eight-open-studies and changed-symbols-review-check
 - 12-26 10:24 board-write by ly:triage: changed U6 open-studies-choices-202612: triage_skip, because open-studies-choices-202612 is type user, which lym board entry-types never makes a task, and its work waits on the operator answering
-
-## T11 pattern-code-disagreements
-
-- 12-26 10:31 board-write by ly:orch: created T11 pattern-code-disagreements (task), because left open by pattern-shorten e779db993; waits over PATTERN.md
 
 ## T16 open-studies-monthly-202612
 
