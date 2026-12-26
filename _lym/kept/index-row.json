@@ -1,0 +1,17 @@
+{
+  "slug": "farm-run-tier-language",
+  "handle": "T9",
+  "title": "Send a farm run in its tier's language",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7c491cd4ec75260da603e795a5201559b0ac7a7a",
+  "landing_time": "2026-12-26T17:10:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
