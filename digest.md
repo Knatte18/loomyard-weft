@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## snake-goal-trial
 
+- 12-26 15:23 settle by ly:RELAY: handed question #11871 on to ly:orch, because the answerer escalated: The message waits for the operator to hold the goal interview and approve the goal in its pane, a step only the operator can take from their own terminal (board entry snake-goal-trial, 'What to run' item 5: 'The interview is held by the agent in `lyt`, with the operator in that agent's pane' and 'Never answer for the operator, and never type into that pane'). The records hold no approval, and whether it has happened is state of another hub, so the orch has to see it through and tell darn when to go on.
 - 12-26 15:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 15:23 settle by ly:RELAY: filed the user note step-snake-goal-trial-q-f218c3f3 for snake-goal-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-26 15:23 settle by ly:RELAY: started an answerer for question #11871 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
