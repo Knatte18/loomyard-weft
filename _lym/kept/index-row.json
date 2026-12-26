@@ -1,0 +1,18 @@
+{
+  "slug": "risk-secret-content",
+  "handle": "T11",
+  "title": "Refuse a push whose content holds a secret",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "abefe035a46e217fe93ccb6c5db76c55bfa611d6",
+  "landing_time": "2026-12-26T18:32:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
