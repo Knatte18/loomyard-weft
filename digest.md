@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:07:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:07:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## research-raw-data-cleanup
@@ -453,6 +453,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 09:07 settle by ly:triage: the triage agent settled its line: tasks made: `research-raw-data-cleanup` (`research-raw-data-cleanup`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `research-raw-data-cleanup`, because Made the enhancement note research-raw-data-cleanup a darn task of profile solid (many files deleted, plus exception lists and a stencil), set its touches and no waits, and released it, since it carries no feature label and records no operator hold.
 - 12-26 09:06 settle by ly:AUTONOMY: started the triage agent ly:triage over research-raw-data-cleanup, because the note-to-task row gives the module the line's notes
 - 12-26 08:56 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 08:54 board-write by operator: changed T7 dotnet-all-targets-one-project: depends_on; removed T4 farm-gate-unrestored-local
