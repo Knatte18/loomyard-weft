@@ -1,0 +1,16 @@
+{
+  "slug": "pattern-code-disagreements",
+  "handle": "T11",
+  "title": "Settle where PATTERN texts and the code disagree",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4f62620a47af9c90e0595246a13e3a520ebacc70",
+  "landing_time": "2026-12-26T11:04:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
