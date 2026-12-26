@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "internal/lock/oslock/oslock.go AcquireWriteWithin now tries once before it waits. Does every caller, including those of HoldRecordsWriteLock and any that pass a zero or negative wait, still get the behaviour it relies on? Do the sibling bounded-wait functions of that package and of internal/lock have the same race, and do all comments that describe the zero-wait case agree with the code?"
+  - "internal/slackengine/holder.go payOwed now clears a hub's debt before the write and restores it on failure. Trace every reader and writer of h.owed, including concurrent or overlapping runs, cancellation, a debt made during a failing write, and any path that treats an absent entry as already paid: is a resync ever lost, duplicated harmfully or restored over newer data?"
+  - "For each test fix (creelengine SetIdleHook gate, gitexec count-file deadline, testmain command-line wait, gatecli build clock, peerservice freePort): is the stated cause the real root cause, traced in the code under test, and could the same race live in production code instead of the test?"
+  - "Goal step 4 forbids loosened assertions, raised time limits, retries, skips and recorded stand-ins. Check each changed test against it: the ExpectedSeconds expectation now derived from the run record and moved out of its earlier block, the fake build clock replacing the 200 ms timeout unit, the hintWriter reordering, and the new polling waits with their limits. Does each test still fail on the defect it was written to catch?"
+  - "Were other call sites or sibling tests with the same pattern left unfixed: other existence-only file polls, other freePort-style listen-then-close helpers, other snapshots of a just-started child, other lease expectations that assume a run finishes within a second?"
+  - "The new buildClock seam on execution and clockOnceCounted in internal/gatecli: does the seam keep production timing unchanged, can the clock goroutine outlive its test or fire the wrong wait, and do the comments on the seam, the helper and freePort (including its Linux port-range claim) state what the code actually guarantees?"
+---
+
+Seeded from the nine commits in the reviewed range and the decision record's Goal. Two commits change production behaviour (lock acquisition and the Slack resync debt) and one adds a test seam in production code; the rest are test fixes. No finding is pre-judged.
