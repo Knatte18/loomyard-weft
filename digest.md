@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## second-language-setup
 
+- 12-26 18:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 18:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-26 18:35 settle by arbiter: circling accept: Code-Bouncer round 1, because F5 ruled: the precedence stays as built and the gap is accepted. Ranking a missing or green test of one language over tests the check cannot judge would hold a fix tested in such a language as having no test, which the board entry names as the fault to remove. The ruling leaves no fixer work; the round has no open BLOCKING finding and its live gate is not red.
 - 12-26 18:34 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
