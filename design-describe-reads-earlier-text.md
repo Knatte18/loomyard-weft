@@ -1,6 +1,6 @@
 # Let Describe read the earlier description it replaces
 
-`describe-reads-earlier-text` · Task · enhancement, landing, stencil · running · PR-Review
+`describe-reads-earlier-text` · Task · enhancement, landing, stencil · landing · Finalize
 
 On 2026-12-26 the Describe agents of `pattern-shorten` and `flaky-tests-weekly-2026w52` each stopped to ask whether they may read the earlier description, archived as `_lym/landing/summary-<time>.md`.
 Both tasks wanted facts in the change description that the diff cannot show: which places disagreed, and each flaky test's count and cause.
