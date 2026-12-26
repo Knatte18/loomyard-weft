@@ -1,6 +1,6 @@
 # Bound the key files an unknown caller can leave
 
-`risk-peer-key-files` · Task · enhancement, farm · running · Record-Write
+`risk-peer-key-files` · Task · enhancement, farm · running · Drift-Baseline
 
 The operator refused this risk on 2026-12-26: it is to be closed, not accepted.
 
