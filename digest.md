@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:29:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:32:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## second-language-setup
@@ -738,7 +738,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:41 board-write by ly:orch: changed T11 project-goal: depends_on, because the design is planned from the study
 - 12-25 18:38 board-write by ly:orch: changed T11 project-goal: depends_on, because a goal project needs auto set for its own beam
 - 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
-- 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
 
 ## groundwork-dossier
 
@@ -890,6 +889,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 18:32 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 18:28 board-write by operator: changed T6 trust-screen-enter-unchecked: depends_on; removed T13 ask-state-outlives-dialog
 - 12-26 18:17 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 18:15 board-write by operator: changed T7 dev-build-spares-other-hubs: depends_on; removed T4 usage-drop-within-window; removed T5 dev-build-leaves-launchers
@@ -1042,5 +1042,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-25 18:38 board-write by operator: changed T8 stencil-mail-lists-all-names: depends_on; removed T2 edit-trailing-space
 - 12-25 18:36 board-write by operator: changed T3 run-fault-trial: depends_on; changed T8 stencil-mail-lists-all-names: depends_on; removed T7 burler-fix-halt-no-cause
-- 12-25 18:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 

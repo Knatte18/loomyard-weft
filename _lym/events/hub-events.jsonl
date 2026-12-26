@@ -9456,3 +9456,4 @@
 {"time":"2026-12-26T18:28:07.555021525Z","id":"ab6909cc70f4f524","machine":"neve","actor":"ly:DOBBY","slug":"trust-screen-enter-unchecked","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-26T18:28:57.743180068Z","id":"2b6576b842d95d51","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 trust-screen-enter-unchecked: depends_on; removed T13 ask-state-outlives-dialog","why":""}
 {"time":"2026-12-26T18:29:58.128702069Z","id":"fa05d0c33f108a1d","machine":"neve","actor":"tackler","slug":"second-language-setup","kind":"settle","what":"driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1","why":""}
+{"time":"2026-12-26T18:32:39.32846125Z","id":"64c993d3d5cd80c8","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
