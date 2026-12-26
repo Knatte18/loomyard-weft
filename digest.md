@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:14:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:15:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 land-pull-in-flight-landing
+
+- 12-26 10:15 board-write by operator: removed T9 land-pull-in-flight-landing
+- 12-26 09:48 board-write by ly:orch: changed T9 land-pull-in-flight-landing: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool; no overlap with a running or released task
+- 12-25 20:24 board-write by ly:orch: changed T9 land-pull-in-flight-landing: body, because A second run halted the same way four minutes later
+- 12-25 20:22 board-write by ly:triage: changed T9 land-pull-in-flight-landing: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note land-pull-in-flight-landing: a bug becomes a darn task, solid for the data risk in the pull rule; no other listed note shares its packages
+- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## pattern-shorten
 
@@ -57,13 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
 - 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
 - 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
-
-## T9 land-pull-in-flight-landing
-
-- 12-26 09:48 board-write by ly:orch: changed T9 land-pull-in-flight-landing: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool; no overlap with a running or released task
-- 12-25 20:24 board-write by ly:orch: changed T9 land-pull-in-flight-landing: body, because A second run halted the same way four minutes later
-- 12-25 20:22 board-write by ly:triage: changed T9 land-pull-in-flight-landing: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note land-pull-in-flight-landing: a bug becomes a darn task, solid for the data risk in the pull rule; no other listed note shares its packages
-- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## farm-cpu-baseline-noise
 
