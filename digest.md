@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## snake-goal-trial
 
+- 12-26 16:28 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:27 settle by ly:RELAY: relayed ly:orch's answer to question #11896 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
 - 12-26 16:10 settle by ly:RELAY: handed question #11896 on to ly:orch, because the answerer escalated: The asker wants a reply only once the operator has approved the Snake goal in the interview pane, or once the interview stops. The run's records cannot say when that happens: it needs a view across runs (the interview runs in hub lyt) and it waits on an approval only the operator can give in that pane. Decision record line 41 puts this wait on the orch: "While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll." Request #11871 was settled unanswered, so ly:orch needs to tell ly:snake-goal-trial:darn when to go on, which per lines 31 and 32 is after the operator has approved the goal (then `lym beam start-goal snake`), or if the interview stops.
 - 12-26 16:10 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
