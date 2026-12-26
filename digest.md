@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:22:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:22:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## snake-goal-trial
+
+- 12-26 15:22 settle by ly:RELAY: relayed ly:orch's answer to question #11863 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
+- 12-26 15:21 settle by ly:RELAY: handed question #11863 on to ly:orch, because the answerer escalated: This is for the orch: it needs a step in another hub, which the answerer cannot take. The entry's "Who runs it" section says a lym verb refused to a run's session "is asked of the orch, which runs it from the prime of `lyt`". The two commands (from /home/knatte/Code/lym-test-LYMHUB/lym-test, with D=/home/knatte/Code/loomyard-LYMHUB/snake-goal-trial/.dev-bin/lym) match step 5 of "What to run": a `motif` task with `motif.discussion.interactive` and `motif.discussion.goal_interview` on, made and released. The asker reports the run_settings write refused with "no orch of the entry's beam", so this hub's orch may be refused too; the asker says lyt's own orch or the operator may then run them. The interview needs the operator in the pane (step 5), so the orch should confirm the operator is there before running the second command, then tell the asker when to go on. Once the pane waits for the operator, step 5 has the asker send the orch the attach command.
+- 12-26 15:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-26 15:21 settle by ly:RELAY: started an answerer for question #11863 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
+- 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
+- 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
 
 ## tier-names-its-language
 
@@ -10,15 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 14:38 board-write by ly:orch: changed T5 tier-names-its-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
 - 12-26 14:38 board-write by ly:orch: changed T5 tier-names-its-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
 - 12-26 14:38 board-write by ly:orch: created T5 tier-names-its-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-
-## snake-goal-trial
-
-- 12-26 15:21 settle by ly:RELAY: handed question #11863 on to ly:orch, because the answerer escalated: This is for the orch: it needs a step in another hub, which the answerer cannot take. The entry's "Who runs it" section says a lym verb refused to a run's session "is asked of the orch, which runs it from the prime of `lyt`". The two commands (from /home/knatte/Code/lym-test-LYMHUB/lym-test, with D=/home/knatte/Code/loomyard-LYMHUB/snake-goal-trial/.dev-bin/lym) match step 5 of "What to run": a `motif` task with `motif.discussion.interactive` and `motif.discussion.goal_interview` on, made and released. The asker reports the run_settings write refused with "no orch of the entry's beam", so this hub's orch may be refused too; the asker says lyt's own orch or the operator may then run them. The interview needs the operator in the pane (step 5), so the orch should confirm the operator is there before running the second command, then tell the asker when to go on. Once the pane waits for the operator, step 5 has the asker send the orch the attach command.
-- 12-26 15:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-26 15:21 settle by ly:RELAY: started an answerer for question #11863 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
-- 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
-- 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
 
 ## T3 run-fault-trial
 
