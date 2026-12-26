@@ -2,8 +2,6 @@
 
 `goal-project-start` · Task · feature, workspaces, dobby, orch · starting · Worktree-Create
 
-Depends on: [`project-goal-and-budget`](design-project-goal-and-budget.md)
-
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
 
