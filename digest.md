@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:14:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:14:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bisect-test-fixer-fake
 
+- 12-26 12:14 settle by ly:RELAY: started an answerer for question #11791 from ly:bisect-test-fixer-fake:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 12:11 run-start by ly:DOBBY: started the run's first pass
 - 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: released, status draft → none, because Release of the darn task made from bug note bisect-test-fixer-fake; no hold, not a feature
 - 12-26 10:43 board-write by ly:triage: changed T1 bisect-test-fixer-fake: depends_on, because Waits named on bisect-test-fixer-fake by its triage listing
