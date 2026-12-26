@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "Operator-only approval: in internal/shuttleengine/newestturn.go, carryover.go and internal/loomcli/goalverbs.go, can any turn the operator did not type (lym mail, a creel inject line, a parent message, a hook re-prompt, a gate re-prompt, a carried instruction) come out as OperatorText equal to the approval phrase? Is Turn.Position comparable across a resumed or replaced session, and across several run records of one strand?"
+  - "Record versus project after approval: trace goal-approve, recordGoalApproved and Board.ApproveInterviewedGoal through a failed step, a repeat call, a record edited after approval (Scope or Decisions only, or goal, checks or budget), a resume, and a withdrawn approval. Does each state have a way forward that works, and can the project and the stored record come to differ?"
+  - "The goal_interview setting is read in several places, both through a settings lookup and through loomCfg.Discussion.GoalInterview (internal/loomcli/wiring.go). Do they resolve the same value, including a task's run_settings? Trace what a run of a recipe other than a lone motif does with it on, a block holding motif included."
+  - "operator_settles_setting on the Bouncer (internal/shedadapters/bouncer.go, bouncerescalate.go, contracts/recipes/motif-recipe.yaml): does every path that would await the parent or halt honour it, and does everything a passed round leaves open reach the carry-over blocks that Goal-Approval reads? Did the move of the escalation code change behaviour for other rows?"
+  - "Callers that assumed Discussion-Bouncer is the last motif row or the point where the record is approved: the interrupt policy, record ownership, timing spans, runs view, PastDiscussionApproval, decision add and the other record-editing verbs, and orch role docs. Was any missed?"
+  - "Goal form and record layout: does the discussion check accept a record with Checks and Budget sections in the order contracts/specs/loom-discussion-spec.md states, and does it apply that order only to a goal interview? Do ParseGoalBudget and setBodySection handle fenced blocks, repeated headings and existing body text as their comments say?"
+  - "Scope against the record's Goal section: check each listed addition against what the stencils and code do, including the dossier being read before the first question and unclear review points reaching the operator in the same pane, and check that the stencil wording matches what the verbs enforce."
+---
+
+Seed focus for round 1. The change spans a new operator-approval row, two role verbs and a Bouncer setting, so the entries favour the approval boundary and the state transitions around it over the mechanical parts of the diff.
