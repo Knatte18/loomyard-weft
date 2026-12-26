@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:28:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:29:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## second-language-setup
+
+- 12-26 18:29 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-26 17:49 run-start by ly:DOBBY: started the run's first pass
+- 12-26 14:39 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T10 second-language-setup (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## trust-screen-enter-unchecked
 
@@ -109,14 +118,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 17:52 run-start by ly:DOBBY: started the run's first pass
 - 12-26 17:52 board-write by ly:orch: changed T5 dev-build-leaves-launchers: released, status draft → none, because A bug found by the orch with a plain fix; released under auto on
 - 12-26 17:52 board-write by ly:orch: created T5 dev-build-leaves-launchers (task), because The Snake trial build rewrote the launchers and a click let it change the scribe hub, 2026-12-26
-
-## second-language-setup
-
-- 12-26 17:49 run-start by ly:DOBBY: started the run's first pass
-- 12-26 14:39 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T10 second-language-setup: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T10 second-language-setup (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## T4 usage-drop-within-window
 
