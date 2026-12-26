@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:43:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:43:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ask-state-outlives-dialog
 
+- 12-26 17:43 settle by ly:RELAY: relayed ly:orch's answer to question #11982 to ly:ask-state-outlives-dialog:darn, because the orch answered the forward of the question
 - 12-26 17:43 settle by ly:RELAY: handed question #11982 on to ly:orch, because the answerer escalated: The run's records grant no leave for a tier3 run, and the case "the answer is not stated in the entry or record" applies, so it is not mine to grant. The board entry's body holds only Seen, Cause and Idea; the decision record has that text under Goal, with Scope, Decisions, Constraints and every other section empty, and no Added after Discussion entry. `lym config gate --resolved` shows no tiers.tier3.billed: false, so tier3 is billed, and pattern/PATTERN-test-stand-ins.md says "Running `tier3` is the operator's call, so a run asks its parent for it." The darn writer's instruction (contracts/stencils/darn/darn-fragment-make-change-gated.md) says the same, and that without leave the writer makes the change without the run. Asked: one run of `lym gate test --tier tier3 ./internal/shuttlecli -- -run '^TestSmokeTurnsHookCapture$'` (one real Haiku session), to confirm that PostToolBatch fires after a denied permission dialog, which the committed fix relies on and the hooks reference does not state. The orch or the operator decides whether to give leave.
 - 12-26 17:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
