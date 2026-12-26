@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:08:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:10:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 dotnet-all-targets-one-project
+
+- 12-26 09:10 board-write by operator: removed T7 dotnet-all-targets-one-project
+- 12-26 08:54 run-start by ly:DOBBY: started the run's first pass
+- 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
+- 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: depends_on, because Draft offer 59d736028901: all three change internal/gatecli
+- 12-25 20:29 board-write by ly:triage: changed T7 dotnet-all-targets-one-project: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note dotnet-all-targets-one-project made a darn task by lym board entry-types; solid since a whole run split per project changes the green record
 
 ## F3 goal-driven-research-decisions
 
@@ -19,13 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:07 board-write by ly:triage: changed T1 research-raw-data-cleanup: released, status draft → none, because triage release of the darn task made from note research-raw-data-cleanup: no feature label, no operator hold
 - 12-26 09:07 board-write by ly:triage: changed T1 research-raw-data-cleanup: handle E2 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note research-raw-data-cleanup: an enhancement note becomes a darn task; profile solid because it deletes many files and changes exception lists and a stencil
 - 12-26 09:06 board-write by ly:orch: created E2 research-raw-data-cleanup (note), because The operator asked for an E note on 2026-12-26 after finding the old audit tables in a search
-
-## dotnet-all-targets-one-project
-
-- 12-26 08:54 run-start by ly:DOBBY: started the run's first pass
-- 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
-- 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: depends_on, because Draft offer 59d736028901: all three change internal/gatecli
-- 12-25 20:29 board-write by ly:triage: changed T7 dotnet-all-targets-one-project: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note dotnet-all-targets-one-project made a darn task by lym board entry-types; solid since a whole run split per project changes the green record
 
 ## T1 batch-gate-lock-file-halt
 
