@@ -1,6 +1,6 @@
 # Give a project a goal with checks and a budget that code holds
 
-`project-goal-and-budget` · Task · feature, board, dobby, orch · draft
+`project-goal-and-budget` · Task · feature, board, dobby, orch
 
 Depends on: [`groundwork-dossier`](design-groundwork-dossier.md)
 
