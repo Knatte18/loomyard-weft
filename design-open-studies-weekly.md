@@ -1,6 +1,6 @@
 # Settle the oldest studies that still stand open
 
-`open-studies-monthly` · Note · enhancement, docs
+`open-studies-weekly` · Note · enhancement, docs
 
 Reports under `docs/research/` whose `status` is `open` hold results nobody has said yes or no to.
 
