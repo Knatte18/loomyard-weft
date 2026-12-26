@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:33:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:34:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T17 bridge-first-send-flake
 
+- 12-26 10:34 board-write by ly:triage: changed T17 bridge-first-send-flake: released, status draft → none, because triage: release of the darn task made from note bridge-first-send-flake, no feature label and no operator hold
 - 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: depends_on, because the triage line has note bridge-first-send-flake waiting on flaky-tests-weekly-2026w52
 - 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: handle B2 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note bridge-first-send-flake: a bug note alone in its packages becomes a darn task of profile light
 
