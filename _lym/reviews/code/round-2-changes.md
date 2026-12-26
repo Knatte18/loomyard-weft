@@ -1,0 +1,14 @@
+cmd/lym/farmwatch.go
+docs/gate-farm.md
+internal/peercli/cli.go
+internal/peercli/cli_test.go
+internal/peercli/doc.go
+internal/peercli/gaming.go
+lymnet/farmserve/modes.go
+lymnet/farmserve/watchshare.go
+lymnet/farmserve/watchshare_test.go
+lymnet/peerengine/block.go
+lymnet/peerengine/cpushare.go
+lymnet/peerengine/doc.go
+lymnet/peerengine/gaming.go
+lymnet/peerengine/windowshost.go

@@ -1,0 +1,22 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "a93175bbab40a490bbf77212ba34fe3ab72bc3ea",
+  "added_decisions": [
+    {
+      "title": "The farm has one remembered thread count, chosen in the farm window",
+      "digest": "af86cd9e23c8d931afa872bcdb217a493a54585f7703bd127d6013f35690394b"
+    },
+    {
+      "title": "lym picks which threads a count means, by whole CCD and whole core",
+      "digest": "7379684ce93787fb03665a70f2750061e401e89cba894312e36f0630bad86927"
+    },
+    {
+      "title": "Gaming mode stays automatic and only ever lowers the count",
+      "digest": "a702c75ebfc22b88478725cf39d417e7221fc5473f4d5993381634bec7b2d9c3"
+    }
+  ],
+  "ruling_digests": [
+    "970be6a85082082aa36c6272b60258f8a350709a64752b254e15d64c5e735095"
+  ]
+}
