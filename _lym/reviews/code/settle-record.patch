@@ -1,0 +1,168 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 0a855dbfd..3d7ba05f2 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -196,6 +196,57 @@ Each run loads and restores the project, and the build adds to that,
+ so time both on a large solution before you turn the key on.
+ The worktree's files change on this machine, so the build runs here even when the tiers run on the farm.
+ 
++## A complexity limit in the build
++
++.NET ships a limit on a method's cyclomatic complexity, the rule
++[CA1502](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1502).
++It is off by default, and an `AnalysisMode` of `All` does not turn it on either.
++Turning it on is the choice of each repository's owner, and it takes three edits in the repository.
++
++Set the severity in `.editorconfig`:
++
++```ini
++[*.cs]
++dotnet_diagnostic.CA1502.severity = error
++```
++
++Set the threshold in a `CodeMetricsConfig.txt` beside the `Directory.Build.props` the projects already use,
++beside each one when different projects use different ones,
++or at the repository's root when they use none:
++
++```text
++CA1502: 40
++```
++
++Hand that file to the analyzers in the `Directory.Build.props` beside it, creating one when there is none:
++
++```xml
++<ItemGroup>
++  <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />
++</ItemGroup>
++```
++
++MSBuild imports only the nearest `Directory.Build.props` above a project,
++so a project with a nearer one does not read the root's file unless that one imports it.
++
++- **Severity:** with `error` a violation fails `gate.build`, so a run fixes it like any other build error.
++  With `warning` the build and the gate pass and no agent is asked to act on it,
++  unless the repository treats warnings as errors.
++- **Older targets:** code analysis is on by default only for projects that target .NET 5 or later.
++  Others need `<EnableNETAnalyzers>true</EnableNETAnalyzers>`.
++- **First threshold:** take the highest value already in the repository, and lower it later.
++  To find it, first turn the analyzers on for older targets,
++  then set the severity to `warning` and a low threshold such as `CA1502: 10`,
++  and run the `gate.build` command once with `--no-incremental` added;
++  add `-p:TreatWarningsAsErrors=false` when the repository treats warnings as errors.
++  Read the highest complexity the CA1502 warnings name, then set that value and severity `error`.
++  When no warning comes, any threshold from 10 up passes.
++  The rule checks all the code, not only what a branch changed,
++  so a lower threshold fails every run on code it never touched.
++  A method breaks the rule when its complexity is greater than the threshold,
++  so the highest value is the lowest threshold the build passes with.
++  Without a threshold of your own the limit is 25.
++
+ ## Gate keys
+ 
+ The recommended keys for a .NET hub keep the whole solution to the landing gates:
+@@ -223,6 +274,25 @@ It runs whole again after a fix or a moved parent changed any other file.
+ When the hub sets `gate.inert_paths` and every file the branch changed matches them, the Finalize gate runs no tier,
+ except a tier with `carry: false`, which runs whole unless the repository holds no code yet.
+ 
++## Where the gates run
++
++On a hub with a farm, choose `beam.gate_host` by the size of the solution:
++
++- **`auto`, the default, for a small solution**, whose tier takes seconds on the caller's own machine.
++  Each run then goes where it is expected to finish first.
++  In [a trial on a small solution](research/csharp-farm-trial.md)
++  a tier that took 2 s on the caller's machine took 14 to 41 s on the farm, after a wait for a slot of up to 218 s.
++- **`farm` for a large one**, whose runs would load the caller's machine for long.
++  A tier the farm does not take still runs on the caller's machine; `## Tiers` above names two such cases.
++  So does every run while no linked peer runs tiers for the caller's machine.
++  Any other run fails when no farm can take it,
++  and is refused when its packages cannot be restored on the caller's machine.
++
++Set it from the prime worktree, such as `lym config beam --set gate_host=farm`.
++Under `auto` the Finalize gate also waits for the farm and never weighs the caller's machine,
++so it fails when no farm can take it; `local` keeps it on the caller's machine.
++The runs named above that stay on the caller's machine under `farm` stay there under every value.
++
+ ## A timing tier
+ 
+ A tier that must run on an unchanged tree, such as a BenchmarkDotNet run, never carries.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 1638edb35..aa9667e7d 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -326,7 +326,7 @@ and leaves the rest of the report as it was.
+ - [csharp-run-trial](csharp-run-trial.md) — five real C# tasks on the sandbox hub `cs` from start to landing: time, cost and gate calls per run, and the faults they showed.
+   Outcome: every report over landed runs now reads the runs of a hub anchored in a subdirectory; a gate call naming several .NET test projects now runs each of them, and a tier run that fails before any test runs names its log's last error line.
+ - [csharp-farm-trial](csharp-farm-trial.md) — the gates of four C# runs that add or change NuGet packages, and five direct gate calls, on Septim's farm: every kind of package tried works there, and the five faults they showed.
+-  Outcome: all five faults are acted on: a landing batch's gate now has its changes to tracked files discarded after each run (fault 1); and, for faults 2 to 5 (`farm-gate-unrestored-local`), a gate restores an unrestored .NET project before it places the run, and a call pinned to the farm is refused when that fails; every gate run turns the workload update check off; a restore on the farm makes no audit; and a run that fails before any test lists each distinct error line.
++  Outcome: all five faults are acted on: a landing batch's gate now has its changes to tracked files discarded after each run (fault 1); and, for faults 2 to 5 (`farm-gate-unrestored-local`), a gate restores an unrestored .NET project before it places the run, and a call pinned to the farm is refused when that fails; every gate run turns the workload update check off; a restore on the farm makes no audit; and a run that fails before any test lists each distinct error line; decided on 2026-12-26 (`swappable-params-lens-ca1502`): `beam.gate_host` is `auto` for a small solution and `farm` for a large one, the farm's cache bound stays until two hubs meet it, no verb reports the sending time for now, and the orch makes the worktree a trial needs in a sandbox hub.
+ - [typescript-hub-trial](typescript-hub-trial.md) — a darn task on a new TypeScript hub: what its gate, test reach, landing and farm did, and one note per gap.
+   Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on, since a new hub's clone now marks every config reinterpretation without applying it; the `hub-language-setup-by-hand` finding was acted on, since `lym config preset typescript` writes the guide's scoper, build step, tier, inert paths, refused raw runs and lens set into the hub's config; the `trial-writer-cannot-wire-hub` finding was acted on, since filing a task whose body asks its run to clone a hub, write hub-wide config or file tasks on another hub now warns that those steps are taken before the run; the `ts-farm-node-toolchain` finding was acted on (`ts-farm-node-toolchain`), since the hub was paired and its vitest tier passed on the farm with fnm's Node, with no change to lym; the `ts-language-skills-missing` finding was acted on, since the scribe plugin now ships TypeScript comment, testing and build skills and `lym config preset typescript` names them in `language.skills`; the other findings wait on their own notes.
+ 
+@@ -639,7 +639,7 @@ and leaves the rest of the report as it was.
+ - [cherny-workflow-study](cherny-workflow-study.md) — how Claude Code's creator Boris Cherny works with it today, set against lym's code: five habits worth taking over with gain, cost and place, what lym does already, and what was turned down.
+   Outcome: open; nothing has yet acted on the study.
+ - [energy-analyzer-study](energy-analyzer-study.md) — what lym and scribe could take from energy-state-analyzer, a code quality tool for coding agents: six ideas ranked with gain, cost and place, its use in C# runs, and what was turned down.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: ideas 1, 2 and 3 are taken over (`swappable-params-lens-ca1502`): the C# `numerics` lens asks for neighbouring parameters a caller could swap, the skill lines of ideas 1 and 2 went to the scribe repository by mail, and `docs/dotnet-hub.md` says how a repository's owner turns CA1502 on; ideas 4, 5 and 6 are turned down for now.
+ 
+ ## testing — test practice
+ 
+diff --git a/docs/research/csharp-farm-trial.md b/docs/research/csharp-farm-trial.md
+index 585464645..174340162 100644
+--- a/docs/research/csharp-farm-trial.md
++++ b/docs/research/csharp-farm-trial.md
+@@ -13,6 +13,11 @@ outcome: >-
+   every gate run turns the workload update check off; a restore on the farm makes no audit;
+   and a run that fails before any test lists each distinct error line.
+   The effect of the audit switch is not measured.
++  Decided on 2026-12-26 (`swappable-params-lens-ca1502`):
++  `beam.gate_host` is `auto` for a small solution and `farm` for a large one, as `docs/dotnet-hub.md` says;
++  the farm's cache bound stays as it is until two hubs meet it;
++  no verb reports the sending time for now;
++  and a trial that needs a worktree in a sandbox hub has the orch make it.
+ ```
+ 
+ Yes, the gates of real C# runs work on the farm, also when the run adds or changes NuGet packages.
+diff --git a/docs/research/energy-analyzer-study.md b/docs/research/energy-analyzer-study.md
+index 4ddf66fbb..1b1da18e5 100644
+--- a/docs/research/energy-analyzer-study.md
++++ b/docs/research/energy-analyzer-study.md
+@@ -4,9 +4,14 @@
+ date: 2026-12-26
+ commit: 3410eeaf0
+ by: energy-analyzer-study, darn writer on claude-opus-5-6
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  ideas 1, 2 and 3 are taken over (`swappable-params-lens-ca1502`).
++  Idea 1: the C# `numerics` lens asks for neighbouring parameters a caller could swap.
++  The skill lines of ideas 1 and 2 went to the scribe repository by mail.
++  Idea 3 is documentation: `docs/dotnet-hub.md` says how a repository's owner turns CA1502 on.
++  Ideas 4, 5 and 6 are turned down for now:
++  the figures do not justify the length check, and nobody needs the ranking or the duplicate search yet.
+ ```
+ 
+ Six ideas are worth taking over, and the first two are only lines in a skill or a lens.
+diff --git a/internal/lenses/sets/csharp.yaml b/internal/lenses/sets/csharp.yaml
+index 31350ca18..eec8fdf15 100644
+--- a/internal/lenses/sets/csharp.yaml
++++ b/internal/lenses/sets/csharp.yaml
+@@ -42,9 +42,13 @@ lenses:
+     Focus on numerical stability and units: floating-point values compared with
+     ==, overflow and silent loss of precision in casts and arithmetic, units
+     mixed or converted inconsistently, and physical values accepted outside
+-    their possible range. Defer to the repository's own rules on guards and
+-    exception handling: where they forbid guards, ask for none. Report anything
+-    else you notice too — emphasis, never exclusion.
++    their possible range. Look also for neighbouring parameters of the same
++    primitive type that a caller could swap, such as two double values of
++    different meaning or unit, where the swap compiles and gives a plausible
++    wrong number. Use judgement: a harmless pair such as (int x, int y) is no
++    finding. Defer to the repository's own rules on guards and exception
++    handling: where they forbid guards, ask for none. Report anything else you
++    notice too — emphasis, never exclusion.
+ 
+ fans:
+   review-code:
