@@ -621,6 +621,7 @@
       "isolated": false,
       "brief": "A slackengine bridge test failed once and passed again; the cause was not found, and the test reads the machine own peer links",
       "body": "## What was seen\n\n`TestBridgeSend/RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRest` in `internal/slackengine` failed once at the landing of 0f6e709bd on 2026-12-16 and passed when run again.\nThe landing commit names the test but not its failure text, and it passed on the code of 2026-12-26.\n\n## What was found\n\n- The relay makes one bridge round at its start.\n  The test never advances the clock of the later rounds, so any error in that round leaves the test waiting until its 10 s bound.\n- Nothing in the round was found that can fail in between:\n  `settleAccepted` runs before the poll starts, the mailbox and Slack fakes answer at once, and one goroutine runs the round.\n- `newBridgeSender` takes `netstate.PeerDirs`, so the test reads the machine's own peer links.\n  A machine with an open mail link to one named `osl` holds the message back.\n  That read is newer than the failure, so it does not explain it.\n\n## Idea\n\n- Hand the peer directories to the relay in `RelayDeps`, so the test reads none of the machine's own.\n- On a new failure, keep its text: the relay logs a failed round as `bridge-send`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-26T10:32:15Z",
       "revised": "2026-12-26T10:33:56Z",
       "released": "2026-12-26T10:34:06Z",
