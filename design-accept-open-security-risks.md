@@ -7,7 +7,7 @@ Answer each with accept or refuse. Your word to the orch is enough.
 
 1. **Unmarked text.** Web pages, dependencies and command output reach an agent with no mark, and the pull request review session may act on any comment on the pull request.
 2. **Edits after vetting.** A vetted issue is bound to its number of comments, so an edit of its text after the vetting goes unseen.
-3. **Secrets by name only.** The secret check reads file names, never content, so a secret in a file of any other name is pushed. A raw `git push` passes no secret check at all, and the orch's session is exempt from the guard that refuses it.
+3. **Secrets by name only.** The secret check reads file names, never content, so a secret in a file of any other name is pushed. A raw `git push` passes no secret check at all, and the orch's session, like that of a `lym shuttle run` that an orch or you start, is exempt from the guard that refuses it.
 4. **Landing with no human reader.** With `beam.pull_request` set to `off`, no person reads a change before it reaches the main branch: agents' reviews and the tests decide, and only a change to a file that an editor or direnv runs on its own waits for your approval. With `landing.deploy` a landed change also becomes the next lym.
 5. **Credentials an agent can read.** The GitHub and Slack tokens and the release key lie unencrypted in your files, and the release key can sign a lym that linked machines install.
 6. **Acting as the operator.** A process of your user can use the hub view's token, or claim to be one of lym's programs in creel. Off Linux, creel takes a sender's identity from the environment alone.
