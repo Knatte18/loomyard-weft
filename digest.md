@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:56:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:56:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 dev-build-spares-other-hubs
 
+- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
 - 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
 - 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
 
