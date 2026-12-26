@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:03:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:13:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pattern-shorten
+
+- 12-26 10:13 settle by ly:RELAY: started an answerer for question #11747 from ly:pattern-shorten:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-26 09:35 run-start by ly:DOBBY: started the run's first pass
+- 12-26 09:35 board-write by ly:orch: changed T1 pattern-shorten: released, status draft → none, because the operator approved making and releasing it, 2026-12-26
+- 12-26 09:35 board-write by ly:orch: created T1 pattern-shorten (task), because the operator ordered the task in chat on 2026-12-26
 
 ## U6 cherny-workflow-followup
 
@@ -90,12 +97,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
 - 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
 - 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## pattern-shorten
-
-- 12-26 09:35 run-start by ly:DOBBY: started the run's first pass
-- 12-26 09:35 board-write by ly:orch: changed T1 pattern-shorten: released, status draft → none, because the operator approved making and releasing it, 2026-12-26
-- 12-26 09:35 board-write by ly:orch: created T1 pattern-shorten (task), because the operator ordered the task in chat on 2026-12-26
 
 ## T1 research-raw-data-cleanup
 
