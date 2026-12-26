@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:45:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:45:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 goal-project-sta-followup-808d44
 
+- 12-26 11:45 board-write by ly:orch: changed T6 goal-project-sta-followup-808d44: released, status draft → none, because draft offer for goal-driven-projects: body read, no operator hold, no feature label, no farm or tool wait
 - 12-26 11:45 board-write by ly:orch: changed T6 goal-project-sta-followup-808d44: depends_on, because draft offer for goal-driven-projects: overlaps the three on internal/dobbyengine and contracts/orchrole or by their run paths, and needs the reached-goal record of goal-evaluation
 - 12-26 11:33 board-write by ly:triage: changed T6 goal-project-sta-followup-808d44: handle E5 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note goal-project-sta-followup-808d44: an enhancement note alone in its group becomes a darn task, profile light
 - 12-26 11:32 board-write by operator: created E5 goal-project-sta-followup-808d44 (note)
