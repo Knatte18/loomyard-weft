@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:35:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:35:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 wake-notice-flood
-
-- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## farm-gate-unrestored-local
 
+- 12-26 08:35 settle by ly:RELAY: relayed ly:orch's answer to question #11716 to ly:farm-gate-unrestored-local:darn, because the orch answered the forward of the question
 - 12-26 08:34 settle by ly:orch: decision add: No restore measurement in this run, because The farm server runs the installed lym, whose .NET row lacks the setting until this lands and is deployed, so the after figure cannot be taken here.
 - 12-26 08:34 settle by ly:RELAY: handed question #11716 on to ly:orch, because the answerer escalated: The entry's fault 4 asks "Measure one restore before and after." and the decision record repeats that line in its Goal, with no Decisions or "Added after Discussion" entry that defers or drops it. Dropping the after figure, or moving it to after landing and deployment, is not a contradiction inside the record, so it does not follow from the entry and changes what the run delivers: a choice the record leaves open. It also turns on landing and deploying the change to the farm server, which lies outside this run. The asker reports that the before figure is in docs/research/csharp-farm-trial.md, that the farm server runs the installed lym without the setting, and that it plans no measurement calls; it proposes taking the after figure once the change is landed and deployed. If you accept that, record it on the run and decide who takes the after figure.
 - 12-26 08:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -22,6 +19,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
 - 12-25 20:40 board-write by ly:orch: changed T4 farm-gate-unrestored-local: body, brief, depends_on, title, touches; merged T2 farm-nuget-audit-offline into farm-gate-unrestored-local, because Draft offer 59d736028901: the audit fix is one setting in the same area, too small for a run of its own
 - 12-25 20:21 board-write by ly:triage: changed T4 farm-gate-unrestored-local: body, handle B2 → T4, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 dotnet-workload-check-local-gate into farm-gate-unrestored-local; merged B5 farm-build-errors-last-only into farm-gate-unrestored-local, because notes farm-gate-unrestored-local, dotnet-workload-check-local-gate and farm-build-errors-last-only bundled: their fixes share internal/gatecli (bundling rule); bug type gives darn
+
+## B1 wake-notice-flood
+
+- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## batch-gate-lock-file-halt
 
