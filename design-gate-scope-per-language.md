@@ -15,3 +15,5 @@ Read `docs/research/hub-several-languages.md` first: tasks 1, 3 and 5 of its lis
 - The Go extras of `internal/gatecli`, such as the guard tests, `//lym:only` and the comment lint, are on when any tier is Go, and act on Go tiers only.
 
 Landing still runs every tier whole.
+
+Operator decision (2026-12-26): it must hold for any combination of the languages lym supports, more than two in one hub included, whichever of them `gate.scoper` names.
