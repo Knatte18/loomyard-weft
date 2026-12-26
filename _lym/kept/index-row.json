@@ -1,0 +1,16 @@
+{
+  "slug": "cherny-workflow-study",
+  "handle": "T14",
+  "title": "Study how the creator of Claude Code works today for ideas lym can use",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d9d6573c302180be0a91ff90788d633def5b3392",
+  "landing_time": "2026-12-26T09:45:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
