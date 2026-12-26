@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:34:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:34:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## unattended-nights
+
+- 12-26 12:34 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:47 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:36 board-write by ly:orch: changed P3 unattended-nights: body, because the operator decided how P3 ends, 2026-12-26
+- 12-25 19:03 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 17:51 board-write by ly:orch: changed P3 unattended-nights: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
+- 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## goal-evaluation
 
@@ -298,17 +310,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:01 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:14 board-write by ly:orch: changed T6 project-goal-and-budget: released, status draft → none, because The operator approved the task and its release on 2026-12-26
 - 12-26 09:14 board-write by ly:orch: created T6 project-goal-and-budget (task), because Second of the five goal project tasks the operator approved on 2026-12-26; it waits on the first since both change internal/boardengine
-
-## unattended-nights
-
-- 12-26 09:59 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:47 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:36 board-write by ly:orch: changed P3 unattended-nights: body, because the operator decided how P3 ends, 2026-12-26
-- 12-25 19:03 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 17:51 board-write by ly:orch: changed P3 unattended-nights: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-- 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## cherny-workflow-study
 
