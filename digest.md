@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:16:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:17:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 goal-evaluation
+
+- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
+- 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
+- 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
 
 ## E4 open-studies-monthly
 
@@ -160,11 +166,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:38 board-write by ly:orch: changed T11 project-goal: depends_on, because a goal project needs auto set for its own beam
 - 12-25 18:36 board-write by ly:orch: changed T11 project-goal: body, because the operator settled where bugs go, what follows an empty project and that auto must hold for the project alone
 - 12-25 18:32 board-write by ly:orch: created T11 project-goal (task), because operator 2026-12-25: draft it, so that it does not start by itself
-
-## T12 goal-evaluation
-
-- 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
-- 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
 
 ## T10 goal-project-start
 
