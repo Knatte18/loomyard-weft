@@ -1,6 +1,6 @@
 # Check the caret before Enter at the folder-trust screen
 
-`trust-screen-enter-unchecked` · Task · bug, claude, shuttle · running · Code-Burler-Review
+`trust-screen-enter-unchecked` · Task · bug, claude, shuttle · running · Code-Burler-Fix
 
 ## What was seen
 
