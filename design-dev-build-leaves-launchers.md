@@ -1,6 +1,6 @@
 # Keep a dev build away from the desktop launchers
 
-`dev-build-leaves-launchers` · Task · bug, desktop, dobby · starting · Open-IDE
+`dev-build-leaves-launchers` · Task · bug, desktop, dobby · running · Preflight
 
 ## Seen
 
