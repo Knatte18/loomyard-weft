@@ -25,4 +25,11 @@ The worktree is clean before the batch gate starts, so every change to a tracked
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - batch-gate-pause-dirty-false-blame (class design, severity MEDIUM, open in rounds 1)
+  - detach-discard-seam-listings-missing (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
