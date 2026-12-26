@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "internal/boardengine/recurschedule.go (recurOwed, nextRecurFiling, lastRecurPeriodStart, stampRecurSet): does filing match the record for a missed time made up once, a day the month lacks, a change of period, day or time on a period that already has its task (including between local and UTC when recur_at is set or cleared), and DST? Does the next filing shown always agree with what FileRecurring then does, and do the tests cover these?"
+  - "Move of stored recurring notes (chore.go settleChore, the store load and write paths, replay.go): does every read and write path settle a note with recur into a chore with no hand edit, keeping slug, body, recur and recur_filed and filing no extra task? Look at paths with no vocabulary, at Runs passing an empty Vocabulary, at entries settleChore leaves alone, and at boards where no type is left for choreTaskType."
+  - "Built-in type chore with letter C (config.go, labels.go, validateTypeLetters): is a hub whose own type label takes C treated as the other built-in types treat the clash, and does any vocabulary consumer (pick lists, rename or removal of types, triage and sweep selections such as beamcli/dobbyintake.go and the tidy stencil) still treat a chore as an ordinary or untriaged note?"
+  - "Surfaces the record names: is the chores group last among the notes in `lym board list --text`, the rendered README and the hub view board; does each chore line and `lym board get` give period, chosen time, last and next filing; does a filed task name its chore on its entry? Also check what a time-dependent line does to the committed README's rendering and to the machine-local time a reader on another machine sees."
+  - "Guards on the new fields: may only the operator or an orch set or change recur_at (checkRecurChanges, recurGuardedFields, every write path), is an unreadable value refused with its forms, and do the stamped-only keys (recur_set, recur_filed_at, recur_type, chore) stay refused in payloads and survive replay merges and renames consistently?"
+  - "Texts and repository rules: do `lym board entry-types`, `lym board policy notes`, the ly:board skill, the heddle glossary, specs and docs agree with the code and each other, and do the declarations moved out of render.go and store.go and the comment conventions hold?"
+---
+
+Seed focus taken from the decision record and a first read of the diff (one commit). It names places to look and caps no severity.
