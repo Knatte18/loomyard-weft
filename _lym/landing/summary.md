@@ -1,53 +1,41 @@
-# Derive one gate scope per language of the listed tiers
+# Choose the tests of a change per language
 
-A computed, `--base` or `--card` call of `lym gate test` now derives one scope per language of the tiers it lists.
-Each tier gets its own language's targets alone.
-Before, only the tiers of the `gate.scoper` language were narrowed.
-A pytest tier that named no scoper in a Go hub was handed Go package directories, and passed with no Python test run.
+In a hub of several languages, a computed, `--base` or `--card` `gate test` call gave every tier of another language than `gate.scoper`'s the whole tree.
+A tier that named no `scoper` but counted another language's tests, such as a `pytest` tier in a Go hub, got Go directories and passed with no test run.
 
-This is tasks 1, 3 and 5 of the list in `docs/research/hub-several-languages.md`.
+Each language of the listed tiers now derives its own scope through its row of `internal/langtable`, and each tier gets its own language's targets alone.
+The code that chooses between languages names none of them.
 
-## What a changed file does
-
-For the tiers of one language, the first rule that fits a changed file applies:
+For each changed file and language, the first rule that fits decides:
 
 1. An inert file counts for no tier.
-2. A file that a pattern of the new key `gate.tiers.<tier>.input_paths` matches runs that tier whole.
-3. A file the language can place narrows the tiers.
-   Go and Rust place every file under a package or crate directory, whatever its language.
-4. A source file of another language of the hub is skipped.
+2. A file matching a tier's `gate.tiers.<tier>.input_paths` runs that tier whole.
+3. A file the language's row can place narrows to the tests it reaches.
+4. A source file of another hub language is skipped.
 5. Any other file runs the tiers whole.
 
-A tier left with no file runs nothing.
-Gate keys of scope `all`, such as the landing gates, still run their tiers whole, bar the narrowing they already had.
+`docs/languages.md` holds the rules in full, including how a `--card` call on a Go tier departs from them.
 
-## Other changes
+Other changes:
 
-- A tier that names no scoper, but whose counter belongs to another language than `gate.scoper`, runs whole.
-  The call names the scoper to set.
-  Each row of `languages.yaml` lists its counters in the new key `counters`, and no two rows may list one.
-- Whether the repository holds no code yet, and what a plan's cards seed, are judged per tier.
-  A plan of another language now seeds the files it names, where it used to run the tier whole.
-- Go's extras, such as guard tests, `//lym:only` and the comment lint, are on when any tier is Go, and act on Go tiers only.
-- `Config.AllInert` is removed, since nothing calls it any more.
+- `input_paths` is a new tier key, for files a tier's tests read that no import shows.
+- Each language row lists its `counters`.
+  A tier with no `scoper` whose counter belongs to another row now runs whole on any non-inert change, and the call names the `scoper` to set.
+  `covers` compares the language a tier's tests are of, so it can no longer join such a tier to a tier of `gate.scoper`'s language.
+- Go's extras, such as the guard tests, `//lym:only` and the comment lint, are on when any tier is Go, whatever `gate.scoper` names, and act on Go tiers only.
+- A repository with no code of one language gives only that language's tiers nothing to run.
 
-## Design decisions
+## Landing
 
-- `Config.ViewOf` gives a scope derivation the config as a hub of its own language would hold it.
-  The derivations so need no knowledge of the hub's other languages, and no code that chooses between languages names one.
-- A row that lists no source extension, such as `none`, never skips a file as another language's, since its tests may be of any language.
-- Skipping another language's source can miss a test that starts that language's program or reads its source.
-  `input_paths` covers such a file, and the landing gates run everything.
+A key of scope `all` still runs tiers whole, and narrows (`diff_only`, `gate.risk.low_paths`, `--tier0-base`) only tiers of the row `gate.scoper` names.
+In a narrowed tier's diff, another language's source that the row cannot place runs the tier whole instead of being skipped.
+Only computed, `--base` and `--card` calls skip such a file, so landing still tests a change to it.
 
-## Tests
+## Check by hand
 
-`TestComputeScope_JudgesAChangePerLanguageInAHubOfEveryRow` takes each row of the language table as the hub's own, beside tiers of every other row.
-It judges an inert file, a file of no language and source files of every row that has some, so a new row is covered with no edit.
-It replaces `TestScopeDerivations_LeaveEveryOtherLanguagesTierWhole`, whose expectation no longer holds.
-Two new steps in the scopes flow cover a Go hub with a C# tier, and a pytest tier without a scoper in a Go hub and in a C# hub.
-
-These tests run stand-in test commands.
-A hub that runs real `go test`, `dotnet test` and pytest side by side has not been tried with this change.
+- Confirm that a `gate.risk.low_paths` change in a hub of two languages narrows no tier of another row than `gate.scoper`'s,
+  and that a narrowed tier runs whole on another language's source it cannot place (`narrowDiffOnlyTiers` in `internal/gatecli/scope.go`).
+  The added tests cover this for `diff_only` and `--tier0-base`, not for `low_paths` in a hub of two languages.
 
 ## Merge danger
 
