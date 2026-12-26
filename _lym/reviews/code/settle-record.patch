@@ -1,0 +1,608 @@
+diff --git a/docs/security.md b/docs/security.md
+index 75b99e310..088bd4c83 100644
+--- a/docs/security.md
++++ b/docs/security.md
+@@ -102,8 +102,9 @@ The source of each of the following is the operator's decision of 2026-12-26 on
+ 
+ ## Open risks
+ 
+-The operator refused these on 2026-12-26 and wants them closed;
+-of the risk from a Windows port proxy, the refused part is the key files without limit.
++The operator refused these on 2026-12-26 and wants them closed.
++Of the risk from a Windows port proxy, the refused part was key files without limit;
++their number is bounded now, and the item says what is left.
+ 
+ - **Unmarked text.**
+   Web pages, dependencies and command output reach an agent with no mark.
+@@ -134,5 +135,10 @@ of the risk from a Windows port proxy, the refused part is the key files without
+   ([PATTERN-fabric-boundary](../pattern/PATTERN-fabric-boundary.md)).
+ - **Peers behind a Windows port proxy.**
+   In WSL without its own Tailscale, lym cannot tell who connects.
+-  An unknown caller gets no link, but learns what the greeting holds and can leave key files without limit
++  An unknown caller gets no link, but learns what the greeting holds:
++  the machine's name, its key for the name the caller gave and the release key it trusts.
++  Many such callers can push out the key made for a machine not yet learned, which may then have to be linked anew,
++  but never a known peer's
+   ([The WSL bound](../pattern/PATTERN-peer-join.md#the-wsl-bound)).
++  Key files that callers which proved a key left before the bound existed carry no mark,
++  so they stay and are not counted.
+diff --git a/internal/farmlive/ownfarmserver_integration_linux_test.go b/internal/farmlive/ownfarmserver_integration_linux_test.go
+index 6f03f865d..4b9b119b1 100644
+--- a/internal/farmlive/ownfarmserver_integration_linux_test.go
++++ b/internal/farmlive/ownfarmserver_integration_linux_test.go
+@@ -189,6 +189,14 @@ func (m *farmUserMachine) awaitServing(t *testing.T, serial uint64, build string
+ 	return record.PID
+ }
+ 
++// awaitSync waits until a sync of the service that started after this call has ended.
++func (m *farmUserMachine) awaitSync(t *testing.T) {
++	t.Helper()
++	from := m.syncs.Load()
++	// A sync under way at the call counts once, so the second count is the first that is sure to be of a later sync.
++	waitUntil(t, "two more syncs", filepath.Dir(m.dirs.RecordPath()), func() bool { return m.syncs.Load() >= from+2 })
++}
++
+ // awaitFailed waits until the release with serial is recorded as failed for the start probe the test fails.
+ func (m *farmUserMachine) awaitFailed(t *testing.T, serial uint64) {
+ 	t.Helper()
+@@ -231,6 +239,8 @@ func TestAFarmUsersServerFollowsTheReleaseItsOwnMachineHolds(t *testing.T) {
+ 		return !serves
+ 	})
+ 	m.deploy(t, 3, failing)
++	// The server is to start with release 3 already shared, so that the release goes in through the login.
++	m.awaitSync(t)
+ 	m.farmFor(t, peerengine.FarmFor{All: true})
+ 	m.awaitFailed(t, 3)
+ 	want := []string{install, start, stop, install, start}
+@@ -240,9 +250,8 @@ func TestAFarmUsersServerFollowsTheReleaseItsOwnMachineHolds(t *testing.T) {
+ 
+ 	// A change of the peer record has the service look at once,
+ 	// and the failed release still stands.
+-	from := m.syncs.Load()
+ 	m.farmFor(t, peerengine.FarmFor{All: true})
+-	waitUntil(t, "two more syncs", filepath.Dir(m.dirs.RecordPath()), func() bool { return m.syncs.Load() >= from+2 })
++	m.awaitSync(t)
+ 	if _, serves := m.serving(t); serves || !slices.Equal(m.asked(), want) {
+ 		t.Errorf("a server serves: %v, logins %q; want the farm down and no login past %q", serves, m.asked(), want)
+ 	}
+diff --git a/lymnet/netdirs/netdirs.go b/lymnet/netdirs/netdirs.go
+index ff0857bc1..daaed9fdb 100644
+--- a/lymnet/netdirs/netdirs.go
++++ b/lymnet/netdirs/netdirs.go
+@@ -51,7 +51,7 @@ const PeersDirName = "peers"
+ // It names each linked peer and what each says of itself.
+ const PeerRecordName = "peers.json"
+ 
+-// PeerPendingName is the store in the peers directory of the keys made for machines that no connection has proved.
++// PeerPendingName is the store in the peers directory of the keys made for machines the peer record has not taken in.
+ // Its lock sits beside it.
+ const PeerPendingName = "pending.json"
+ 
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index 9dbaea1ed..7b4fbf612 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -97,8 +97,10 @@
+ // RecordPeerWord records it, each named hub with its OS packages.
+ // It grants no role of this machine, which the join alone does.
+ //
+-// A key that DiscoveryKey made is marked until a connection proves it.
+-// Past 256 marks the oldest marked key is removed.
++// A key that DiscoveryKey made is marked until the record takes its machine in, or a machine a block names proves it.
++// A mark says whether a connection has proved the key.
++// Past 256 marks of either kind the oldest marked key of that kind is removed.
++// So callers this machine never learns leave a bounded number of keys and push out no peer's.
+ // The marks lie in a store beside the record, under a lock of its own.
+ //
+ // The policy file is what a serving process reads to decide which peer it takes work from.
+diff --git a/lymnet/peerengine/join.go b/lymnet/peerengine/join.go
+index 209fa1bb5..185ef592f 100644
+--- a/lymnet/peerengine/join.go
++++ b/lymnet/peerengine/join.go
+@@ -221,11 +221,6 @@ func PinReleaseKey(dirs Dirs, machine, key string) error {
+ // An error from a step after the record changed comes with the result, since the join stands.
+ func Join(dirs Dirs, request JoinRequest) (JoinResult, error) {
+ 	var result JoinResult
+-	for _, machine := range request.Found {
+-		if err := unmarkKey(dirs, machine.Name); err != nil {
+-			return JoinResult{}, err
+-		}
+-	}
+ 	err := records.UpdateJSON(dirs.RecordPath(), dirs.recordLockPath(), func(current Record, _ bool) (Record, error) {
+ 		next, dropped, err := current.Joining(request)
+ 		if err != nil {
+@@ -240,7 +235,7 @@ func Join(dirs Dirs, request JoinRequest) (JoinResult, error) {
+ 			if !slices.ContainsFunc(next.Peers, func(peer Peer) bool { return peer.Name == machine.Name }) {
+ 				continue
+ 			}
+-			if _, _, err := ensurePeerKey(dirs, machine.Name); err != nil {
++			if err := keepPeerKey(dirs, machine.Name); err != nil {
+ 				return Record{}, err
+ 			}
+ 		}
+diff --git a/lymnet/peerengine/learn.go b/lymnet/peerengine/learn.go
+index 9956a75ab..0199ff5e2 100644
+--- a/lymnet/peerengine/learn.go
++++ b/lymnet/peerengine/learn.go
+@@ -56,7 +56,8 @@ type Learned struct {
+ }
+ 
+ // LearnPeer takes sighting into the peer record in one update and rewrites the policy in the same step.
+-// Whatever the verdict, it unmarks this machine's key that the connection proved.
++// This machine's key for an admitted machine, or for one a block names, is never removed to make room for another.
++// The key for any other refused machine is kept only while few enough such machines have proved theirs since.
+ // A blocked machine is refused, whatever else holds.
+ // A proven key an entry holds is that peer, which becomes proven, takes a missing node id and takes its new name.
+ // A name an entry holds under another key is refused when that entry is proven.
+@@ -68,33 +69,35 @@ func LearnPeer(dirs Dirs, sighting Sighting, farmUser bool) (Learned, error) {
+ 	if err := validateMachineName(sighting.Name); err != nil {
+ 		return Learned{}, err
+ 	}
+-	record, err := ReadRecord(dirs)
+-	if err != nil {
+-		return Learned{}, err
+-	}
+-	if err := unmarkKey(dirs, record.KeyName(sighting.PublicKey, sighting.Name)); err != nil {
+-		return Learned{}, err
+-	}
+-
+ 	var learned Learned
+ 	var renamedFrom string
+-	err = records.UpdateJSON(dirs.RecordPath(), dirs.recordLockPath(), func(current Record, _ bool) (Record, error) {
++	err := records.UpdateJSON(dirs.RecordPath(), dirs.recordLockPath(), func(current Record, _ bool) (Record, error) {
+ 		next := current
+ 		next.Peers = slices.Clone(next.Peers)
+ 		var verdict LearnVerdict
+ 		var index int
++		var err error
+ 		verdict, index, renamedFrom, err = next.learn(dirs, sighting)
+ 		if err != nil {
+ 			return Record{}, err
+ 		}
+ 		learned = Learned{Verdict: verdict}
+ 		if verdict != LearnAdmitted {
++			if err := settleRefusedKey(dirs, current, sighting); err != nil {
++				return Record{}, err
++			}
+ 			return Record{}, errRecordUnchanged
+ 		}
+ 		learned.Name = next.Peers[index].Name
+ 		if index < len(current.Peers) && samePeerLearned(current.Peers[index], next.Peers[index]) {
++			if err := unmarkKey(dirs, learned.Name); err != nil {
++				return Record{}, err
++			}
+ 			return Record{}, errRecordUnchanged
+ 		}
++		if err := keepPeerKey(dirs, learned.Name); err != nil {
++			return Record{}, err
++		}
+ 		if _, err := writePolicy(dirs, next, farmUser); err != nil {
+ 			return Record{}, err
+ 		}
+@@ -113,6 +116,17 @@ func LearnPeer(dirs Dirs, sighting Sighting, farmUser bool) (Learned, error) {
+ 		SyncLinkLine(dirs, renamedFrom), SyncLinkLine(dirs, learned.Name))
+ }
+ 
++// settleRefusedKey settles the mark on this machine's key that the refused machine of sighting proved.
++// The mark goes when an entry or a block of record holds the key's name, and otherwise notes the proof.
++func settleRefusedKey(dirs Dirs, record Record, sighting Sighting) error {
++	name := record.KeyName(sighting.PublicKey, sighting.Name)
++	if slices.ContainsFunc(record.Peers, func(peer Peer) bool { return peer.Name == name }) ||
++		slices.ContainsFunc(record.Blocked, func(blocked BlockedPeer) bool { return blocked.Name == name }) {
++		return unmarkKey(dirs, name)
++	}
++	return markProved(dirs, name)
++}
++
+ // KeyName returns the name under which this machine holds its key for a machine that claims publicKey and states name.
+ // That is the name of the entry or the block that holds publicKey, and name itself when neither does.
+ func (r Record) KeyName(publicKey, name string) string {
+@@ -184,12 +198,8 @@ func (r *Record) learn(dirs Dirs, sighting Sighting) (LearnVerdict, int, string,
+ 	case len(r.Peers) >= peerCap:
+ 		return LearnFull, 0, "", nil
+ 	}
+-	_, keyFile, err := ensurePeerKey(dirs, sighting.Name)
+-	if err != nil {
+-		return 0, 0, "", err
+-	}
+ 	added := Peer{
+-		Name: sighting.Name, PublicKey: sighting.PublicKey, KeyFile: keyFile, Hubs: []AcceptedHub{},
++		Name: sighting.Name, PublicKey: sighting.PublicKey, KeyFile: peerKeyFileName(sighting.Name), Hubs: []AcceptedHub{},
+ 		Node: sighting.NodeID, Proven: true,
+ 	}
+ 	if relayed {
+@@ -301,17 +311,9 @@ func AdmitPeer(dirs Dirs, word Offer, link SSHLink, farmUser bool) (Learned, err
+ 	if err := validateMachineName(word.Machine); err != nil {
+ 		return Learned{}, err
+ 	}
+-	record, err := ReadRecord(dirs)
+-	if err != nil {
+-		return Learned{}, err
+-	}
+-	if err := unmarkKey(dirs, record.KeyName(word.PublicKey, word.Machine)); err != nil {
+-		return Learned{}, err
+-	}
+-
+ 	var learned Learned
+ 	var renamedFrom string
+-	err = records.UpdateJSON(dirs.RecordPath(), dirs.recordLockPath(), func(current Record, _ bool) (Record, error) {
++	err := records.UpdateJSON(dirs.RecordPath(), dirs.recordLockPath(), func(current Record, _ bool) (Record, error) {
+ 		next := current
+ 		next.Peers = slices.Clone(next.Peers)
+ 		learned, _, renamedFrom = next.admit(word, link)
+@@ -323,7 +325,7 @@ func AdmitPeer(dirs Dirs, word Offer, link SSHLink, farmUser bool) (Learned, err
+ 				return Record{}, err
+ 			}
+ 		}
+-		if _, _, err := ensurePeerKey(dirs, learned.Name); err != nil {
++		if err := keepPeerKey(dirs, learned.Name); err != nil {
+ 			return Record{}, err
+ 		}
+ 		if _, err := writePolicy(dirs, next, farmUser); err != nil {
+diff --git a/lymnet/peerengine/pending.go b/lymnet/peerengine/pending.go
+index 44e4434ac..a3439b9ee 100644
+--- a/lymnet/peerengine/pending.go
++++ b/lymnet/peerengine/pending.go
+@@ -14,30 +14,34 @@ import (
+ 	"github.com/Knatte18/lymnet/internal/records"
+ )
+ 
+-// markedCap is the most keys discovery made that a machine keeps marked.
++// markedCap is the most marked keys a machine keeps of each kind, those a connection proved and those none did.
+ const markedCap = 256
+ 
+-// MarkedKey is a key that discovery made for a peer and that no connection has proved.
++// MarkedKey is a key that discovery made for a machine the record has not taken in.
+ type MarkedKey struct {
+-	// Name is the peer's machine name.
++	// Name is the machine's name.
+ 	Name string `json:"name"`
+ 	// Marked is when discovery made the key.
+ 	Marked time.Time `json:"marked"`
++	// Proved says a connection proved the key, so the other machine may hold it as this machine's.
++	Proved bool `json:"proved,omitempty"`
+ }
+ 
+-// Pending is the store of marked keys, in the order they were marked.
++// Pending is the store of marked keys.
++// Those of each kind stand in the order they were made or last proved.
+ type Pending struct {
+ 	Marked []MarkedKey `json:"marked,omitempty"`
+ }
+ 
+ // DiscoveryKey returns this machine's public key for peer in authorized-keys form, for a connection discovery makes.
+-// It makes the key when there is none and marks it, and past the cap on marks removes the oldest marked key.
++// It makes the key when there is none and marks it, and past the cap on marks removes the oldest marked key not proved.
+ // A key that already existed gets no mark.
+ func DiscoveryKey(dirs Dirs, peer string, now time.Time) (string, error) {
+ 	if err := validateMachineName(peer); err != nil {
+ 		return "", err
+ 	}
+ 	var publicKey string
++	var removeErr error
+ 	err := records.UpdateJSON(dirs.PendingPath(), dirs.pendingLockPath(), func(pending Pending, _ bool) (Pending, error) {
+ 		_, statErr := os.Stat(dirs.KeyPath(peer))
+ 		missing := errors.Is(statErr, fs.ErrNotExist)
+@@ -53,9 +57,11 @@ func DiscoveryKey(dirs Dirs, peer string, now time.Time) (string, error) {
+ 			return pending, nil
+ 		}
+ 		pending.Marked = append(pending.Marked, MarkedKey{Name: peer, Marked: now})
+-		return dropMarkedPastCap(dirs, pending)
++		// A failed removal is returned past the update, so that the marks are stored all the same.
++		pending, removeErr = dropMarkedPastCap(dirs, pending)
++		return pending, nil
+ 	})
+-	if err != nil {
++	if err := errors.Join(err, removeErr); err != nil {
+ 		return "", err
+ 	}
+ 	return publicKey, nil
+@@ -68,7 +74,7 @@ func unmarkKey(dirs Dirs, peer string) error {
+ 	if err != nil {
+ 		return fmt.Errorf("read the marked keys: %w", err)
+ 	}
+-	// A machine that never ran discovery keeps no store.
++	// Without such a mark, no store is written or created.
+ 	if !slices.ContainsFunc(pending.Marked, marks) {
+ 		return nil
+ 	}
+@@ -78,15 +84,61 @@ func unmarkKey(dirs Dirs, peer string) error {
+ 	})
+ }
+ 
+-// dropMarkedPastCap removes the oldest marked keys until the marks are within their cap.
+-func dropMarkedPastCap(dirs Dirs, pending Pending) (Pending, error) {
+-	for len(pending.Marked) > markedCap {
+-		if err := removePeerKey(dirs, pending.Marked[0].Name); err != nil {
++// keepPeerKey makes this machine's key for peer when there is none and removes its mark,
++// so the cap on marks never removes that key.
++func keepPeerKey(dirs Dirs, peer string) error {
++	return records.UpdateJSON(dirs.PendingPath(), dirs.pendingLockPath(), func(pending Pending, _ bool) (Pending, error) {
++		if _, _, err := ensurePeerKey(dirs, peer); err != nil {
+ 			return pending, err
+ 		}
+-		pending.Marked = pending.Marked[1:]
++		pending.Marked = slices.DeleteFunc(pending.Marked, func(mark MarkedKey) bool { return mark.Name == peer })
++		return pending, nil
++	})
++}
++
++// markProved notes on the mark of this machine's key for peer that a connection proved the key just now.
++// Past the cap on such marks it removes the key proved longest ago.
++// A key with no mark gets none.
++func markProved(dirs Dirs, peer string) error {
++	var removeErr error
++	err := records.UpdateJSON(dirs.PendingPath(), dirs.pendingLockPath(), func(pending Pending, _ bool) (Pending, error) {
++		at := slices.IndexFunc(pending.Marked, func(mark MarkedKey) bool { return mark.Name == peer })
++		if at < 0 {
++			return pending, nil
++		}
++		mark := pending.Marked[at]
++		mark.Proved = true
++		pending.Marked = append(slices.Delete(pending.Marked, at, at+1), mark)
++		pending, removeErr = dropMarkedPastCap(dirs, pending)
++		return pending, nil
++	})
++	return errors.Join(err, removeErr)
++}
++
++// dropMarkedPastCap removes the oldest marked keys of each kind until the marks of that kind are within their cap.
++// A key it cannot remove keeps its mark, and the next oldest goes in its place.
++// The returned store holds the marks that are left, also beside an error.
++func dropMarkedPastCap(dirs Dirs, pending Pending) (Pending, error) {
++	var failures []error
++	excess := map[bool]int{false: -markedCap, true: -markedCap}
++	for _, mark := range pending.Marked {
++		excess[mark.Proved]++
++	}
++	kept := make([]MarkedKey, 0, len(pending.Marked))
++	for _, mark := range pending.Marked {
++		if excess[mark.Proved] <= 0 {
++			kept = append(kept, mark)
++			continue
++		}
++		if err := removePeerKey(dirs, mark.Name); err != nil {
++			failures = append(failures, err)
++			kept = append(kept, mark)
++			continue
++		}
++		excess[mark.Proved]--
+ 	}
+-	return pending, nil
++	pending.Marked = kept
++	return pending, errors.Join(failures...)
+ }
+ 
+ // copyPeerKey gives this machine's key for from the name to as well, and with it the confirmed host key of from.
+@@ -95,21 +147,26 @@ func dropMarkedPastCap(dirs Dirs, pending Pending) (Pending, error) {
+ // The files of from stay.
+ func copyPeerKey(dirs Dirs, from, to string) error {
+ 	source, target := dirs.KeyPath(from), dirs.KeyPath(to)
+-	held, err := filelock.Acquire(target + keyLockSuffix)
+-	if err != nil {
+-		return fmt.Errorf("lock key for peer %s: %w", to, err)
+-	}
+-	defer held.Release()
++	// The store's lock is taken before a key's lock, never after it, so that two holders of both cannot deadlock.
++	return records.UpdateJSON(dirs.PendingPath(), dirs.pendingLockPath(), func(pending Pending, _ bool) (Pending, error) {
++		held, err := filelock.Acquire(target + keyLockSuffix)
++		if err != nil {
++			return pending, fmt.Errorf("lock key for peer %s: %w", to, err)
++		}
++		defer held.Release()
+ 
+-	for _, suffix := range []string{"", publicKeySuffix} {
+-		if err := copySecretFile(source+suffix, target+suffix); err != nil {
+-			return fmt.Errorf("copy the key of peer %s to %s: %w", from, to, err)
++		for _, suffix := range []string{"", publicKeySuffix} {
++			if err := copySecretFile(source+suffix, target+suffix); err != nil {
++				return pending, fmt.Errorf("copy the key of peer %s to %s: %w", from, to, err)
++			}
+ 		}
+-	}
+-	if err := copySecretFile(dirs.HostKeyPath(from), dirs.HostKeyPath(to)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+-		return fmt.Errorf("copy the host key of peer %s to %s: %w", from, to, err)
+-	}
+-	return unmarkKey(dirs, to)
++		err = copySecretFile(dirs.HostKeyPath(from), dirs.HostKeyPath(to))
++		if err != nil && !errors.Is(err, fs.ErrNotExist) {
++			return pending, fmt.Errorf("copy the host key of peer %s to %s: %w", from, to, err)
++		}
++		pending.Marked = slices.DeleteFunc(pending.Marked, func(mark MarkedKey) bool { return mark.Name == to })
++		return pending, nil
++	})
+ }
+ 
+ // copySecretFile writes the content of the file at source to target, which only its owner reads.
+diff --git a/lymnet/peerengine/pending_test.go b/lymnet/peerengine/pending_test.go
+index 7feec746c..19b816974 100644
+--- a/lymnet/peerengine/pending_test.go
++++ b/lymnet/peerengine/pending_test.go
+@@ -262,7 +262,7 @@ func TestLearningAPeerFollowsItsProvenKey(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AKeyProvedToACallerThatIsNotLearnedOutlivesTheCapOnMarks", func(t *testing.T) {
++	t.Run("CallersThatAreNotLearnedLeaveABoundedNumberOfKeysAndPushOutNoPeers", func(t *testing.T) {
+ 		t.Parallel()
+ 		dirs := machineDirs(t, 0, false)
+ 		mark := func(peer string) {
+@@ -270,10 +270,14 @@ func TestLearningAPeerFollowsItsProvenKey(t *testing.T) {
+ 				t.Fatalf("DiscoveryKey(%s) failed: %v", peer, err)
+ 			}
+ 		}
+-		mark("proved")
+-		if _, err := peerengine.LearnPeer(dirs, sighting("proved", keyA, "", false), false); err != nil {
+-			t.Fatalf("LearnPeer() failed: %v", err)
++		prove := func(peer, key string, vouched bool) {
++			mark(peer)
++			if _, err := peerengine.LearnPeer(dirs, sighting(peer, key, "", vouched), false); err != nil {
++				t.Fatalf("LearnPeer(%s) failed: %v", peer, err)
++			}
+ 		}
++		prove("known", keyB, true)
++		prove("proved", keyA, false)
+ 		mark("unused")
+ 		for i := range 256 {
+ 			mark(fmt.Sprintf("filler%d", i))
+@@ -288,6 +292,24 @@ func TestLearningAPeerFollowsItsProvenKey(t *testing.T) {
+ 				t.Errorf("key for peer %s: %v; want it kept", peer, err)
+ 			}
+ 		}
++
++		for i := range 256 {
++			prove(fmt.Sprintf("caller%d", i), keyA, false)
++		}
++
++		left, err = filepath.Glob(dirs.KeyPath("proved") + "*")
++		if err != nil || len(left) != 0 {
++			t.Errorf("files of the key proved longest ago = %v, %v; want none", left, err)
++		}
++		for _, peer := range []string{"known", "caller0"} {
++			if _, err := os.Stat(dirs.KeyPath(peer)); err != nil {
++				t.Errorf("key for peer %s: %v; want it kept", peer, err)
++			}
++		}
++		// The known peer's key, 256 proved ones, and the fillers left once the last caller's key counted as proved.
++		if keys, err := filepath.Glob(dirs.KeyPath("*") + ".pub"); err != nil || len(keys) != 1+256+255 {
++			t.Errorf("keys kept = %d, %v; want 512", len(keys), err)
++		}
+ 	})
+ 
+ 	t.Run("APackageNameThatIsNoNameIsRefusedInWhatAPeerSays", func(t *testing.T) {
+diff --git a/lymnet/peerservice/doc.go b/lymnet/peerservice/doc.go
+index f84fde705..42613d20a 100644
+--- a/lymnet/peerservice/doc.go
++++ b/lymnet/peerservice/doc.go
+@@ -20,7 +20,7 @@
+ // It answers every connection there, since the proxy hands it each one from the host's address.
+ // Such a connection never vouches for its caller.
+ // A proven key the record holds is served, and a blocked key is told of its block.
+-// Any other caller is told that it is unlearned, and nothing is recorded of it.
++// Any other caller is told that it is unlearned, and nothing but the key made for its name is recorded of it.
+ // While the feed of the status is stale no discovery round dials its peers, no link ends and every entry stays.
+ // FeedWayForward words how to get the feed, and the host's part on the local network, back.
+ // Kick has each online peer of the current status dialled at once.
+diff --git a/lymnet/peerservice/meeting_integration_test.go b/lymnet/peerservice/meeting_integration_test.go
+index 72f325b94..cdebfd280 100644
+--- a/lymnet/peerservice/meeting_integration_test.go
++++ b/lymnet/peerservice/meeting_integration_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"context"
+ 	"crypto/ed25519"
+ 	"encoding/binary"
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"io"
+@@ -482,12 +483,12 @@ func (proxiedConn) RemoteAddr() net.Addr {
+ }
+ 
+ // runBehindProxy starts the machine of dirs, called name, listening at self behind a port proxy.
+-// It returns the machine's timer and a channel that receives each time a round of its dials ends.
++// It returns the machine's timer, a channel that receives each time a round of its dials ends, and what stops it.
+ func runBehindProxy(
+ 	t *testing.T, dirs peerengine.Dirs, name, self string, port int, script *statusScript,
+-) (*fakeAfter, <-chan struct{}) {
++) (after *fakeAfter, rounds <-chan struct{}, stop func()) {
+ 	t.Helper()
+-	after := newFakeAfter()
++	after = newFakeAfter()
+ 	discovery := &peerservice.Discovery{
+ 		Dirs: dirs, Facts: netkit.StandInHubFacts{Set: "one"}, Machine: name, FarmUser: true, Operator: "operator",
+ 		HiddenSource: true, WSLAddress: func() (netip.Addr, error) { return netip.MustParseAddr(self), nil },
+@@ -498,9 +499,28 @@ func runBehindProxy(
+ 			return proxiedListener{listener}, err
+ 		},
+ 	}
+-	rounds := watchRounds(discovery)
+-	run(t, discovery)
+-	return after, rounds
++	rounds = watchRounds(discovery)
++	return after, rounds, run(t, discovery)
++}
++
++// callUnlearned connects to the machine at address under name, proves key and waits until it is told it is unlearned.
++func callUnlearned(t *testing.T, address, name string, key ed25519.PrivateKey) {
++	t.Helper()
++	conn := connect(t, "127.0.0.5", address)
++	link, _, err := sayHello(t, conn, name).Prove(func(ed25519.PublicKey) (ed25519.PrivateKey, error) { return key, nil })
++	if err != nil {
++		t.Fatalf("Prove() as %s = %v", name, err)
++	}
++	defer func() { _ = link.Close() }()
++	send(t, link, farmwire.FramePeerVerdict, farmwire.PeerVerdict{})
++	frame, err := link.Receive()
++	if err != nil {
++		t.Fatalf("Receive() as %s = %v; want the answering verdict", name, err)
++	}
++	var verdict farmwire.PeerVerdict
++	if err := json.Unmarshal(frame.Body, &verdict); err != nil || verdict.Refusal != "unlearned" {
++		t.Fatalf("the verdict on %s = %+v, %v; want it unlearned", name, verdict, err)
++	}
+ }
+ 
+ // peerLabel opens every message of the handshake, ahead of the message's four-byte length.
+@@ -772,13 +792,13 @@ func TestJoinedMachinesLinkAndNoOtherDoes(t *testing.T) {
+ 		port := freePort(t)
+ 		betaScript := &statusScript{results: []statusResult{{status: recordedStatus(t, "127.0.0.3", "127.0.0.2")}}}
+ 		// Beta asks for its first timer once it listens, so alpha starts only then.
+-		betaAfter, betaRounds := runBehindProxy(t, beta, "beta", "127.0.0.3", port, betaScript)
++		betaAfter, betaRounds, stopBeta := runBehindProxy(t, beta, "beta", "127.0.0.3", port, betaScript)
+ 		betaWaiting := betaAfter.next(t)
+ 		alphaScript := &statusScript{results: []statusResult{
+ 			{status: recordedStatus(t, "127.0.0.2", "127.0.0.3")},
+ 			{err: tailnet.ErrStaleFeed},
+ 		}}
+-		after, _ := runBehindProxy(t, alpha, "alpha", "127.0.0.2", port, alphaScript)
++		after, _, _ := runBehindProxy(t, alpha, "alpha", "127.0.0.2", port, alphaScript)
+ 		// Neither learns a caller through the proxy, so each has to dial the other.
+ 		// Beta's first round can end before alpha listens.
+ 		fireBeta := func() {
+@@ -815,6 +835,18 @@ func TestJoinedMachinesLinkAndNoOtherDoes(t *testing.T) {
+ 				t.Errorf("meetings = %+v; want the link to %s alone", met, side.other)
+ 			}
+ 		}
++
++		// More callers than alpha keeps proved keys for, and beta still links with the key it holds of alpha.
++		for i := range 257 {
++			callUnlearned(t, net.JoinHostPort("127.0.0.2", strconv.Itoa(port)), fmt.Sprintf("caller%d", i), netkit.Signer(trustedSeed))
++		}
++		if _, err := os.Stat(alpha.KeyPath("caller0")); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("stat of alpha's key for the first caller = %v; want no key file", err)
++		}
++		stopBeta()
++		awaitLinked(t, "beta stopped", alpha, "beta", false)
++		runBehindProxy(t, beta, "beta", "127.0.0.3", port, betaScript)
++		awaitLinked(t, "beta came back", alpha, "beta", true)
+ 	})
+ 
+ 	for _, tt := range []struct {
+diff --git a/pattern/PATTERN-peer-join.md b/pattern/PATTERN-peer-join.md
+index e44ea48a2..52eff2b7e 100644
+--- a/pattern/PATTERN-peer-join.md
++++ b/pattern/PATTERN-peer-join.md
+@@ -39,6 +39,10 @@ and the others by `TestJoinedMachinesLinkAndNoOtherDoes`:
+ - On an accepted connection a proven key the record holds is served, and a blocked key is told of its block.
+   Any other caller is told what the answering hello holds and that it is unlearned,
+   and nothing but the key made for its name is recorded of it.
++- The keys made for callers this machine has not learned are bounded in number,
++  apart for those a connection proved and those none did, and past a bound the oldest of that kind goes.
++  A key for a machine the record holds never goes to make room.
++  `TestLearningAPeerFollowsItsProvenKey` in `lymnet/peerengine` holds both bounds.
+ - With a host status older than three minutes no discovery round dials a peer of that status,
+   no link ends and every entry stays;
+   a peer with an SSH destination and no direct link is still dialled,
+@@ -47,8 +51,10 @@ and the others by `TestJoinedMachinesLinkAndNoOtherDoes`:
+ Review alone holds these bounds:
+ 
+ - A link and a release push go to whoever proves a linked peer's key.
+-- A caller that completes a proof leaves one key file per name it gives, past the peer cap.
+-  Behind the port proxy any process that reaches the port can do this, and nothing bounds the number of files.
++- Behind the port proxy any process that reaches the port can push out the key made for a machine not yet learned.
++  A machine that recorded that key then refuses this one, until its operator forgets this machine there.
++- Key files that callers which proved a key left before the bound existed carry no mark,
++  so they stay and are not counted.
+ - A received release still installs only once it was verified against the trusted key, newer and probed.
+ 
+ ## Finding on the local network
