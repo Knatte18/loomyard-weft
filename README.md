@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 19:01 UTC; every age below is as of then.
+Rendered 2026-12-26 19:04 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -44,7 +44,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 3h<br>3h | workspaces, dobby |
-| T4 | **Mark a goal project clearly and show its goal and progress**<br>• The board shows a goal project as any other beam and hides the goal in the body; mark it, and show the goal and how far it has come | [`goal-project-visible`](design-goal-project-visible.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 8m<br>8m | board, report |
+| T4 | **Mark a goal project clearly and show its goal and progress**<br>• The board shows a goal project as any other beam and hides the goal in the body; mark it, and show the goal and how far it has come | [`goal-project-visible`](design-goal-project-visible.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 12m<br>12m | board, report |
 
 ### Draft (1)
 
@@ -102,7 +102,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>0m | codex, shuttle |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>3m | codex, shuttle |
 | E2 |  | **Fix the causes of the tests that failed and then passed at landing**<br>• Read the landings' flaky lists since the last round and fix the most frequent | [`flaky-tests-weekly`](design-flaky-tests-weekly.md) |  | 8h<br>8h | testkit, gate |
 | E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-weekly`](design-docs-check-weekly.md) |  | 8h<br>8h | docs |
 | E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-weekly`](design-open-studies-weekly.md) |  | 8h<br>8h | docs |
