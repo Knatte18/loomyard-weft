@@ -1,6 +1,6 @@
 # Bound the key files an unknown caller can leave
 
-`risk-peer-key-files` · Task · enhancement, farm · draft
+`risk-peer-key-files` · Task · enhancement, farm
 
 Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md), [`farm-run-tier-language`](design-farm-run-tier-language.md), [`risk-secret-content`](design-risk-secret-content.md)
 
