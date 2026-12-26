@@ -1,6 +1,6 @@
 # Check the docs against the code
 
-`docs-check-monthly-202612` · Task · enhancement, docs · running · Drift-Verify
+`docs-check-monthly-202612` · Task · enhancement, docs · running · Code-Bouncer
 
 Correct what the docs say wrongly about the code.
 
