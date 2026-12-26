@@ -1,0 +1,17 @@
+{
+  "slug": "groundwork-dossier",
+  "handle": "T4",
+  "title": "Add the groundwork profile, whose run turns its entry into a dossier note",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5c26b7b6be5ecce28cbfd25fe2319818762a1935",
+  "landing_time": "2026-12-26T10:00:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
