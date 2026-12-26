@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dev-build-spares-other-hubs
 
+- 12-26 18:55 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 18:55 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-26 18:55 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled choice A: a dev build's lym fabric clone keeps writing the first config of a new hub whose board holds none, repo defaults included. Such a hub has no settings to rewrite, and the board entry's closed list of refusing verbs leaves clone out, so it goes on. A clone that joins a hub with config still leaves it alone. The ruling leaves no fixer work, no BLOCKING finding is open and the gate is green.
 - 12-26 18:19 settle by ly:orch: decision add: The hardener's own throwaway hubs are a dev build's sandboxes, because lym harden sandbox new makes those hubs to run on the worktree's own .dev-bin lym, and they stand in no list, so the listed-hubs rule alone would stop the hardener.
