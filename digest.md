@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:45:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:46:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## goal-driven-projects
+
+- 12-26 12:46 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
+- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
+- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## farm-disk-storage
 
@@ -140,14 +149,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 11:45 board-write by ly:orch: changed T6 goal-project-sta-followup-808d44: depends_on, because draft offer for goal-driven-projects: overlaps the three on internal/dobbyengine and contracts/orchrole or by their run paths, and needs the reached-goal record of goal-evaluation
 - 12-26 11:33 board-write by ly:triage: changed T6 goal-project-sta-followup-808d44: handle E5 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note goal-project-sta-followup-808d44: an enhancement note alone in its group becomes a darn task, profile light
 - 12-26 11:32 board-write by operator: created E5 goal-project-sta-followup-808d44 (note)
-
-## goal-driven-projects
-
-- 12-26 11:44 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-26 09:14 board-write by ly:orch: changed P2 goal-driven-projects: body, because The design settled with the operator on 2026-12-26 is gathered here, in place of the notes project-goal and goal-driven-research-decisions
-- 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
-- 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
 
 ## goal-project-start
 
