@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:43:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:43:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## wake-notice-flood
@@ -667,6 +667,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 12:43 board-write by operator: changed T2 wake-notice-flood: depends_on; removed T7 landing-gate-fallback
 - 12-26 12:41 settle by ly:RELAY: dropped ly:septim-six-gates:darn's reply #11821, because its forward has no entry in the relay record
 - 12-26 12:39 board-write by operator: changed T2 wake-notice-flood: depends_on; changed T4 describe-reads-earlier-text: depends_on; changed T6 goal-project-sta-followup-808d44: depends_on; changed T7 landing-gate-fallback: depends_on; removed T12 goal-evaluation; removed T1 bisect-test-fixer-fake
 - 12-26 12:36 settle by ly:triage: the triage agent settled its line: tasks made: `goal-evaluation-followup-0364af` (`goal-evaluation-followup-0364af`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the one enhancement note a draft darn task, profile solid, and left it a draft with no depends_on because it stays in project goal-driven-projects, which is not done, a beam or the bundled-fixes project; its body says goal-evaluation must land first, since that task makes the evaluation profile.
