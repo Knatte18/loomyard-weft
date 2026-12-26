@@ -48,9 +48,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Run the first goal project, the game Snake, in lyt on a dev build**<br>• From the interview with the operator to a reached goal, and every place a person had to step in | [`snake-goal-trial`](design-snake-goal-trial.md) | darn · driver | Darn-Write | neve | `A [1]` | 3h<br>3h | workspaces, dobby |
 
-## Draft (2)
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Mark a goal project clearly and show its goal and progress**<br>• The board shows a goal project as any other beam and hides the goal in the body; mark it, and show the goal and how far it has come | [`goal-project-visible`](design-goal-project-visible.md) | darn · solid |  | 1 |  | 0m<br>0m | board, report |
+
+## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | `draft` **Take a goal project's setup steps before its first task**<br>• A step the interview finds, such as the gate for the new code, stands in the project, its orch hears of it at the start, and the first task waits on it | [`goal-setup-step-first`](design-goal-setup-step-first.md) | darn · solid |  |  |  | 2h<br>2h | dobby, board |
-| T4 | `draft` **Mark a goal project clearly and show its goal and progress**<br>• The board shows a goal project as any other beam and hides the goal in the body; mark it, and show the goal and how far it has come | [`goal-project-visible`](design-goal-project-visible.md) | darn · solid |  |  |  | 0m<br>0m | board, report |
