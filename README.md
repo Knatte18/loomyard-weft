@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 09:49 UTC; every age below is as of then.
+Rendered 2026-12-26 09:50 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -75,7 +75,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings**<br>• Gaming mode holds the farm in Windows alone; hold it in Linux too, and judge no CPU cost under a limit | [`farm-cpu-baseline-noise`](design-farm-cpu-baseline-noise.md) | darn · solid | Darn-Write | neve | `A [1]` | 13h<br>12h | gate, farm |
-| T9 | **A run halts at Land when another run is landing in the same seconds**<br>• The pull after a landing reads another run's commit that is not pushed yet as a diverged branch, and halts the run | [`land-pull-in-flight-landing`](design-land-pull-in-flight-landing.md) | darn · solid | starting · Open-Window | neve |  | 13h<br>13h | landing, fabric |
+| T9 | **A run halts at Land when another run is landing in the same seconds**<br>• The pull after a landing reads another run's commit that is not pushed yet as a diverged branch, and halts the run | [`land-pull-in-flight-landing`](design-land-pull-in-flight-landing.md) | darn · solid | starting · Seed-IDE | neve |  | 13h<br>13h | landing, fabric |
 
 ### Layer A (2)
 
@@ -154,7 +154,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide which ideas from the energy-state-analyzer study to take over**<br>• Six ideas for lym, scribe and C# repositories, two of them only lines in a skill or a lens | [`energy-analyzer-study-decisions`](design-energy-analyzer-study-decisions.md) |  |  | 7m<br>6m | dotnet, lint |
+| F1 |  | **Decide which ideas from the energy-state-analyzer study to take over**<br>• Six ideas for lym, scribe and C# repositories, two of them only lines in a skill or a lens | [`energy-analyzer-study-decisions`](design-energy-analyzer-study-decisions.md) |  |  | 7m<br>7m | dotnet, lint |
 | F2 |  | `parked` **Clean up the sandbox repositories, best as one**<br>• **Parked**: not now (operator, 2026-12-25)<br>• Several sandbox hubs hold trials today; clean them up and merge them into one where that works | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | F4 |  | 13h<br>13h | testkit |
 | F3 |  | **Decide what to take over from the study of Boris Cherny's way of working**<br>• Five habits need a yes or no: a flaky-test job, a verify recipe, a threat model page, monthly checks and a shorter writer prompt | [`cherny-workflow-study-decisions`](design-cherny-workflow-study-decisions.md) |  |  | 6m<br>6m | claude, orch |
 | F4 |  | `parked` **One hub supports several languages**<br>• **Parked**: the study comes first, then it is planned with the operator (operator, 2026-12-25)<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  |  | 13h<br>13h | gate, config, farm |

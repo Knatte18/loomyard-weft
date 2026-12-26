@@ -1,6 +1,6 @@
 # A run halts at Land when another run is landing in the same seconds
 
-`land-pull-in-flight-landing` · Task · bug, landing, fabric · starting · Open-Window
+`land-pull-in-flight-landing` · Task · bug, landing, fabric · starting · Seed-IDE
 
 ## What was seen
 
