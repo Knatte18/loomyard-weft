@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:35:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:35:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 pattern-shorten
 
+- 12-26 09:35 board-write by ly:orch: changed T1 pattern-shorten: released, status draft → none, because the operator approved making and releasing it, 2026-12-26
 - 12-26 09:35 board-write by ly:orch: created T1 pattern-shorten (task), because the operator ordered the task in chat on 2026-12-26
 
 ## T1 research-raw-data-cleanup
