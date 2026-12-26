@@ -475,33 +475,6 @@
       "project": "goal-driven-projects"
     },
     {
-      "id": 3387,
-      "handle": "T9",
-      "slug": "security-threat-model-page",
-      "title": "State the threat model on one page",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "docs",
-        "pattern"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "touches": [
-        "docs/security.md",
-        "PATTERN.md",
-        "docs/research/cherny-workflow-study.md"
-      ],
-      "isolated": false,
-      "brief": "docs/security.md says what lym defends against, what it does not, and which risks are accepted",
-      "body": "Grounds: `docs/research/cherny-workflow-study.md`, item 3. The operator left the choice to the orch on 2026-12-26.\n\n## The page\n\n`docs/security.md`, short, linking to the rules and restating none of them:\n\n- **What lym defends against**, such as mistakes by its own agents, text from strangers in issues and mail, and machines that are not approved peers. Each names the code or the PATTERN entry that does it.\n- **What it does not defend against.** Since the tent was removed (`60beb0e38`), an agent and what it builds run with the user's own rights, and the shell guards are guardrails and no barrier (`internal/shellguard/doc.go`).\n- **Accepted risks.** List a risk as accepted only where a doc, a commit or a board entry records that the operator accepted it, and name that source.\n- **Open risks.** Every other risk found stands here, as not yet accepted. Never write that the operator accepted one of these.\n\nRead the code for each claim. The page publishes nothing an outsider could use against a named machine: no machine names, addresses or accounts.\n\n## Beside it\n\n- One link from the network entries in `PATTERN.md`, within the file's size cap.\n- The study's `status` and `outcome` say what was taken over: items 1 and 4 as recurring board notes, item 2 in the project `goal-driven-projects`, item 3 as this page, and of item 5 only its first part, passages rendered only where they apply. The bench of a shorter prompt is turned down for now.\n- When the page lists open risks, file one note of type `user` that asks the operator to accept or refuse each.\n",
-      "status": "done",
-      "created": "2026-12-26T10:16:49Z",
-      "revised": "2026-12-26T10:16:49Z",
-      "released": "2026-12-26T10:17:32Z",
-      "profile": "light"
-    },
-    {
       "id": 3388,
       "handle": "T13",
       "slug": "darn-prompt-fitting-passages",
@@ -634,35 +607,6 @@
       "filed_by": "security-threat-model-page"
     },
     {
-      "id": 3397,
-      "handle": "T1",
-      "slug": "settle-eight-open-studies",
-      "title": "Record the decisions on eight old studies",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "touches": [
-        "docs/research/quarry",
-        "docs/research/codex",
-        "docs/research/loom",
-        "docs/research/engines",
-        "docs/research/tokens",
-        "docs/research/code-review-cost-per-input.md"
-      ],
-      "isolated": false,
-      "brief": "Set status and outcome in eight open research reports",
-      "body": "The operator left these choices to the orch on 2026-12-26. Set `status` and `outcome` in each report's header, and change nothing else in them. Paths are under `docs/research/`.\n\n1. `quarry/tsa-quarry-2026-10-24/report.md`: declined, but for the list of changed symbols in review prompts, which the board task `changed-symbols-review-check` first tests against past reviews.\n   The plan check already finds missed callers, and a monthly job reads the docs against changed code.\n2. `codex/review/claude-review-gaps-2026-10-27/report.md`: the last two texts declined. Three others showed no measurable gain, and the check of each card against every other landed (`1ae03e17f`).\n3. `loom/darn-writer-anatomy-2026-11-08/report.md`: Opus stays the writer for code. The `docs` and `driver` profiles write on Sonnet.\n4. `codex/darn-writer/codex-darn-writer-bench-neve-2026-11-17/report.md`: Codex not approved as a darn writer; one small task is too little. The question lies with the note `codex-engine-parity`.\n5. `engines/gemini-antigravity-engine-study-2026-11-17.md`: declined, since neither product fits being driven by lym on a consumer plan.\n6. `codex/review/assist-verdict-2026-11-18/report.md`: the extra Codex reviewer stays off.\n7. `code-review-cost-per-input.md`: declined, since that reviewer is off. Its three changes come first if it is ever turned on.\n8. `tokens/usage-outside-runs-2026-11-18/report.md`: `tools/tokencount` stays as it is. Run it from the prime, and make a separate study when the whole spend matters.\n",
-      "status": "done",
-      "created": "2026-12-26T10:31:44Z",
-      "revised": "2026-12-26T10:31:44Z",
-      "released": "2026-12-26T10:31:56Z",
-      "profile": "docs"
-    },
-    {
       "id": 3398,
       "handle": "T8",
       "slug": "changed-symbols-review-check",
@@ -695,9 +639,7 @@
         "pattern"
       ],
       "issues": [],
-      "depends_on": [
-        "security-threat-model-page"
-      ],
+      "depends_on": [],
       "touches": [
         "PATTERN.md",
         "pattern",
