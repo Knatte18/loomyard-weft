@@ -1,6 +1,6 @@
 # Read every language of a hub outside the gate
 
-`hub-languages-around-gate` · Task · feature, config, lenses, process · draft
+`hub-languages-around-gate` · Task · feature, config, lenses, process
 
 Depends on: [`tier-names-its-language`](design-tier-names-its-language.md)
 
