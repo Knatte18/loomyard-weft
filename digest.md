@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:16:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:16:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 open-studies-monthly
+
+- 12-26 10:16 board-write by ly:orch: created E4 open-studies-monthly (note), because operator left the choices of U6 to the orch 2026-12-26; choice 4 taken, second half
 
 ## E3 docs-check-monthly
 
