@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:28:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:29:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 describe-reads-earlier-text
+
+- 12-26 13:29 board-write by operator: removed T4 describe-reads-earlier-text
+- 12-26 13:16 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: released, status draft → none, because triage release of the darn task made from note describe-reads-earlier-text
+- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: chain after wake-notice-flood, which shares the goal-evaluation wait and internal/landingshed
+- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: the waits the triage line names for note describe-reads-earlier-text
+- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: handle E5 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note describe-reads-earlier-text: an enhancement note becomes a light darn task (lym board entry-types)
+- 12-26 10:53 board-write by ly:orch: created E5 describe-reads-earlier-text (note), because two runs asked the same question on 2026-12-26: pattern-shorten and flaky-tests-weekly-2026w52
 
 ## unattended-nights
 
@@ -36,15 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
 - 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
 - 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
-
-## describe-reads-earlier-text
-
-- 12-26 13:16 run-start by ly:DOBBY: started the run's first pass
-- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: released, status draft → none, because triage release of the darn task made from note describe-reads-earlier-text
-- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: chain after wake-notice-flood, which shares the goal-evaluation wait and internal/landingshed
-- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: the waits the triage line names for note describe-reads-earlier-text
-- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: handle E5 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note describe-reads-earlier-text: an enhancement note becomes a light darn task (lym board entry-types)
-- 12-26 10:53 board-write by ly:orch: created E5 describe-reads-earlier-text (note), because two runs asked the same question on 2026-12-26: pattern-shorten and flaky-tests-weekly-2026w52
 
 ## T6 goal-project-sta-followup-808d44
 
