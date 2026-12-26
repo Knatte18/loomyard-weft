@@ -46,6 +46,12 @@ Keep the packages' `doc.go` files, the help texts and the docs on dev builds tru
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-26): The hardener's own throwaway hubs are a dev build's sandboxes
+
+Decision: A hub under the checkout's own harden sandbox root counts as that checkout's sandbox, beside the hubs creel.sandbox_hubs lists. No other unlisted hub does.
+
+Rationale: lym harden sandbox new makes those hubs to run on the worktree's own .dev-bin lym, and they stand in no list, so the listed-hubs rule alone would stop the hardener.
+
 ## Constraints
 
 ## Auto-mode assumptions
