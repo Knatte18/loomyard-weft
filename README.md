@@ -67,7 +67,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script, the thread count and gaming mode into use**<br>• A deploy, one run of the new Windows script, the Process Lasso rule removed, 24 threads chosen in the farm window, and any games that need more room listed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 21h<br>18m | farm |
+| U4 |  | **On Septim: take the new farm script, the thread count and gaming mode into use**<br>• A deploy, one run of the new Windows script, the Process Lasso rule removed, 24 threads chosen in the farm window, and any games that need more room listed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 21h<br>19m | farm |
 
 ### Research (1)
 
@@ -85,7 +85,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Let a tier name its own scoper and build**<br>• Two new tier keys, and the hub's languages derived from the tiers | [`tier-names-its-language`](design-tier-names-its-language.md) | darn · solid | Drift-Recheck | neve | `A [1]` | 1h<br>1h | gate, config |
+| T5 | **Let a tier name its own scoper and build**<br>• Two new tier keys, and the hub's languages derived from the tiers | [`tier-names-its-language`](design-tier-names-its-language.md) | darn · solid | Describe | neve | `A [1]` | 1h<br>1h | gate, config |
 
 ### Layer A (3)
 
