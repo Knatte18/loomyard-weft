@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 14:30 UTC; every age below is as of then.
+Rendered 2026-12-26 14:34 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,13 +14,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give recurring notes a type of their own, chore, with handle letter C**<br>• Show recurring notes apart from ordinary notes, with their period, last filing and next filing | [`chore-note-type`](design-chore-note-type.md) | darn · solid | Darn-Write | neve | `A [1]` | 4m<br>4m | board |
+| T1 | **Give recurring notes a type of their own, chore, with handle letter C**<br>• Show recurring notes apart from ordinary notes, with their period, last filing and next filing | [`chore-note-type`](design-chore-note-type.md) | darn · solid | Darn-Write | neve | `A [1]` | 7m<br>7m | board |
 
 ## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 4h<br>3h | docs |
+| U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 4h<br>4h | docs |
 
 ## Enhancements (4)
 
