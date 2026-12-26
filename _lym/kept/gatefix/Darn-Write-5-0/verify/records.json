@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "00711ca06dba0ad9f66769d5978779e8",
+    "sessionId": "250e6dbb-e7a4-44d3-b7b0-985810415418",
+    "engine": "claude",
+    "spawnedAt": "2026-12-26T11:18:03Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/goal-interview/.lym/shuttle/07da199300f130f6860a81941bcf3bf0",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/goal-interview/.lym/shuttle/07da199300f130f6860a81941bcf3bf0/events.jsonl",
+    "eventsOffset": 2132,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/goal-interview/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/goal-interview/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-26T11:19:47Z",
+    "verdict": "passed"
+  }
+]
