@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | T4 |  |  | 3m<br>2m | landing, stencil |
+| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | T4 |  |  | 3m<br>3m | landing, stencil |
 
 ## Layer B (1)
 

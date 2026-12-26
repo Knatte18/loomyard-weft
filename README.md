@@ -67,7 +67,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script, the thread count and gaming mode into use**<br>• A deploy, one run of the new Windows script, the Process Lasso rule removed, 24 threads chosen in the farm window, and any games that need more room listed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 22h<br>40m | farm |
+| U4 |  | **On Septim: take the new farm script, the thread count and gaming mode into use**<br>• A deploy, one run of the new Windows script, the Process Lasso rule removed, 24 threads chosen in the farm window, and any games that need more room listed | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 22h<br>41m | farm |
 
 ### Research (1)
 
@@ -121,7 +121,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | T4 |  |  | 3m<br>2m | landing, stencil |
+| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | T4 |  |  | 3m<br>3m | landing, stencil |
 
 ### Layer B (1)
 

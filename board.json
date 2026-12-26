@@ -306,27 +306,6 @@
       "recur_filed": "2026w52"
     },
     {
-      "id": 3395,
-      "handle": "U5",
-      "slug": "accept-open-security-risks",
-      "title": "Accept or refuse each open risk in the threat model",
-      "kind": "note",
-      "labels": [
-        "user",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "docs/security.md lists fifteen open risks; each needs your yes or no",
-      "body": "The threat model, `docs/security.md`, lists the risks below as open: no doc, commit or board entry records that you accept them.\nAnswer each with accept or refuse. Your word to the orch is enough.\n\n1. **Unmarked text.** Web pages, dependencies and command output reach an agent with no mark, and the pull request review session may act on any comment on the pull request.\n2. **Edits after vetting.** A vetted issue is bound to its number of comments, so an edit of its text after the vetting goes unseen.\n3. **Secrets by name only.** The secret check reads file names, never content, so a secret in a file of any other name is pushed. A raw `git push` passes no secret check at all, and the orch's session, like that of a `lym shuttle run` that an orch or you start, is exempt from the guard that refuses it.\n4. **Landing with no human reader.** With `beam.pull_request` set to `off`, no person reads a change before it reaches the main branch: agents' reviews and the tests decide, and only a change to a file that an editor or direnv runs on its own waits for your approval. With `landing.deploy` a landed change also becomes the next lym.\n5. **Credentials an agent can read.** The GitHub and Slack tokens and the release key lie unencrypted in your files, and the release key can sign a lym that linked machines install.\n6. **Acting as the operator.** A process of your user can use the hub view's token, or claim to be one of lym's programs in creel. Off Linux, creel takes a sender's identity from the environment alone.\n7. **Action scripts.** Without `operator_release`, an orch can release a script that runs with your rights, even when agents change the code it calls.\n8. **Peers behind a Windows port proxy.** In WSL without its own Tailscale, lym cannot tell who connects; an unknown caller gets no link, but can leave key files without limit.\n9. **The word of a relay.** Two machines linked through a relay trust it for who the other one is.\n10. **Readable files on an own-user farm.** A peer's run can read files outside your home that every user may read, and the mode confines the runs, not the server.\n11. **Announcements on a local network.** They show that a machine runs lym, and a forged one can hide a machine from a join by name.\n12. **The orch's config writes.** The hub's orch can widen which hubs are trusted and change the commands lym runs, such as with `creel.trusted_hubs`, `landing.deploy` and the gate's commands.\n13. **A hostile dependency.** On your own machine a build or test runs it with your rights.\n14. **Trusted providers.** GitHub, Slack, Tailscale and the model's provider are trusted.\n15. **Script in a dev-mode hub view.** A script an agent writes into the view's directory can read every panel and carry it off.\n\n## What the orch does with the answer\n\n- An accepted risk moves to Accepted risks in `docs/security.md`, with this note and the date as its source.\n- A refused risk becomes a note of its own about what would close it, and stays open on the page until that lands.\n",
-      "status": "done",
-      "created": "2026-12-26T10:23:31Z",
-      "revised": "2026-12-26T10:31:12Z",
-      "triage_skip": "triage agent 2026-12-26: type user is never a task, and its work is the operator answering accept or refuse for each open risk",
-      "filed_by": "security-threat-model-page"
-    },
-    {
       "id": 3410,
       "handle": "R1",
       "slug": "farm-disk-measure",
@@ -502,25 +481,6 @@
       "released": "2026-12-26T15:16:46Z",
       "profile": "driver",
       "project": "goal-driven-projects"
-    },
-    {
-      "id": 3426,
-      "handle": "U1",
-      "slug": "step-snake-goal-trial-q-f218c3f3",
-      "title": "Operator step for snake-goal-trial, asked in question #11871",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:snake-goal-trial:darn` of run `snake-goal-trial` asked, in its question #11871, for a step only the operator can take.\n\nThe step: `cd /home/knatte/Code/lym-test-LYMHUB/snake-interview \u0026\u0026 /home/knatte/Code/loomyard-LYMHUB/snake-goal-trial/.dev-bin/lym reed attach .`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-snake-goal-trial-q-f218c3f3\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-26T15:23:51Z",
-      "revised": "2026-12-26T15:23:51Z",
-      "triage_skip": "triage agent 2026-12-26: a user note, never a task; the operator attaches to the snake-interview session by hand at a terminal"
     },
     {
       "id": 3427,
