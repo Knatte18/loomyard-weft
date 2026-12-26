@@ -8,6 +8,8 @@ Depends on: [`septim-memory-test`](design-septim-memory-test.md)
 
 Trial approved: break runs on purpose in the sandbox hub `lyt`, and see what recovers without a person.
 
+The operator approved the eight faults below on 2026-12-26.
+
 It stays a draft until both hold:
 
 - the fixes of the farm, gate and stop faults among the GitHub issues 538 to 554 have landed;
