@@ -1,0 +1,16 @@
+{
+  "slug": "farm-cpu-baseline-noise",
+  "handle": "T8",
+  "title": "A farm held to fewer CPUs runs slowly and stops runs on false CPU cost findings",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b8f664df9a805882c0db2f601468cd07a05495d6",
+  "landing_time": "2026-12-26T10:28:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
