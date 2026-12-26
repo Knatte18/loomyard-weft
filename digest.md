@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:05:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:07:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## risk-edit-after-vetting
@@ -916,11 +916,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-25 17:27 settle by arbiter: circling accept: Code-Bouncer round 1, because F8 ruled: the reading of WSL published source is the check the entry asks for. The arbiter read it again (microsoft/WSL at 0629695b): wsl.exe --list --running only enumerates the registered distributions and marks those already in the service running-instances table; it creates no instance and no VM. The code stays as it is. No fixer work is left, F1 is closed and the live gate is not red.
 - 12-25 17:11 settle by ly:RELAY: closed the user note step-farm-explicit-star-2dd49603, because the run moved on from where its agent asked for the operator's step
-- 12-25 17:06 settle by ly:RELAY: relayed ly:orch's answer to question #11624 to ly:farm-explicit-start:darn, because the orch answered the forward of the question
-
-## U3 septim-farm-on-for-t1
-
-- 12-25 17:06 board-write by ly:orch: changed U3 septim-farm-on-for-t1: status none → done, because The operator turned the farm on, and lym gate status shows septim up
 
 ## Events with no entry
 
