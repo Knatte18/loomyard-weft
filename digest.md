@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:17:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:17:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 goal-evaluation
 
+- 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: depends_on, because both change contracts/stencils
 - 12-26 10:17 board-write by ly:orch: changed T12 goal-evaluation: body, because operator left the choices of U6 to the orch 2026-12-26; choice 2 taken
 - 12-26 09:14 board-write by ly:orch: changed T12 goal-evaluation: released, status draft → none, because The operator approved the task and its release on 2026-12-26
 - 12-26 09:14 board-write by ly:orch: created T12 goal-evaluation (task), because Last of the five goal project tasks the operator approved on 2026-12-26
