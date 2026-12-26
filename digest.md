@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-26T14:43:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## run-one-named-tier3-test
+
+- 12-26 14:43 run-start by ly:DOBBY: started the run's first pass
+- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: released, status draft → none, because Triage 11844: waits are set, no operator hold
+- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: depends_on, because All change internal/gatecli
+- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: profile none → solid, recipe none → darn, because A gate rule and a config key
+- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: handle E5 → T8, kind note → task, status none → draft, because Triage 11844: a group of one
+- 12-26 13:32 board-write by ly:orch: changed E5 run-one-named-tier3-test: body, project none → unattended-nights, touches, because Triage 11844 handed the choice on: billed tiers stay the operator's, so only a hub whose tier 3 is not billed gets the one-test call
+
 ## gate-fixer-commit-unannounced
 
 - 12-26 14:43 landing by ly:DOBBY: gate-fixer-commit-unannounced: landed as 6f69a7e1fd33
@@ -107,14 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 12:44 run-start by ly:DOBBY: started the run's first pass
 - 12-26 12:44 board-write by ly:orch: changed T1 farm-disk-storage: released, status draft → none, because the operator settled the design in chat 2026-12-26
 - 12-26 12:44 board-write by ly:orch: created T1 farm-disk-storage (task), because operator decision in chat 2026-12-26: disk by default, RAM per hub, one day, 200 GB
-
-## T8 run-one-named-tier3-test
-
-- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: released, status draft → none, because Triage 11844: waits are set, no operator hold
-- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: depends_on, because All change internal/gatecli
-- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: profile none → solid, recipe none → darn, because A gate rule and a config key
-- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: handle E5 → T8, kind note → task, status none → draft, because Triage 11844: a group of one
-- 12-26 13:32 board-write by ly:orch: changed E5 run-one-named-tier3-test: body, project none → unattended-nights, touches, because Triage 11844 handed the choice on: billed tiers stay the operator's, so only a hub whose tier 3 is not billed gets the one-test call
 
 ## sandbox-worktree-from-task
 
