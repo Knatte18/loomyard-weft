@@ -1,6 +1,6 @@
 # Go through the study of Boris Cherny's way of working and choose what to take over
 
-`cherny-workflow-followup` · Note · user, claude, orch
+`cherny-workflow-followup` · Note · user, claude, orch · done
 
 ## The step
 
