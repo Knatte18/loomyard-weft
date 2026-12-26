@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## fixture-kill-wait-flake
 
+- 12-26 11:54 settle by ly:RELAY: relayed the answerer's answer to question #11772 to ly:fixture-kill-wait-flake:darn, because the answerer answered within the run's records
 - 12-26 11:54 settle by ly:RELAY: recorded the answerer's decision "No test seam: the defect and its fix are both in the test helper waitForFixtureProcessesToExit" on question #11772 from ly:fixture-kill-wait-flake:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry and record Goal: '`waitForFixtureProcessesToExit` in `internal/loomcli/smoke_helpers_test.go` uses its one `patience` for two waits' and 'Give the second wait its own bound, the `fixtureProcessPatience` every other caller already passes.'
 - 12-26 11:53 settle by ly:RELAY: started an answerer for question #11772 from ly:fixture-kill-wait-flake:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 11:51 run-start by ly:DOBBY: started the run's first pass
