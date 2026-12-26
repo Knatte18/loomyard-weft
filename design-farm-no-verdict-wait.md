@@ -1,6 +1,6 @@
 # Gate halts: wait out a farm with no verdict, and give a budget halt a whole, single reason
 
-`farm-no-verdict-wait` · Task · bug, gate, loom, darn, farm · draft
+`farm-no-verdict-wait` · Task · bug, gate, loom, darn, farm
 
 Depends on: [`farm-disk-storage`](design-farm-disk-storage.md)
 
