@@ -1,6 +1,6 @@
 # Check the docs against the code
 
-`docs-check-monthly-202612` · Task · enhancement, docs · running · Preflight
+`docs-check-monthly-202612` · Task · enhancement, docs · running · Record-Write
 
 Correct what the docs say wrongly about the code.
 
