@@ -119,7 +119,7 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 16h<br>16h | report |
 
-## [P0 Root: entries under no project](project-root.md) (13)
+## [P0 Root: entries under no project](project-root.md) (12)
 
 Owner `neve`
 
@@ -137,12 +137,11 @@ Owner `neve`
 | T9 | `draft` **State the threat model on one page**<br>• docs/security.md says what lym defends against, what it does not, and which risks are accepted | [`security-threat-model-page`](design-security-threat-model-page.md) | darn · light | T1 |  |  | 0m<br>0m | docs, pattern |
 | T13 | `draft` **Leave out darn prompt passages that cannot apply to the run**<br>• Render measurement, .NET and test rules only for a run they can apply to | [`darn-prompt-fitting-passages`](design-darn-prompt-fitting-passages.md) | darn · light |  |  |  | 0m<br>0m | darn, stencil |
 
-### Operator steps (3)
+### Operator steps (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, programs have crashed there on both CPUs**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 2d<br>22h | farm |
-| U5 |  | **Go through the energy-state-analyzer study and choose what to take over**<br>• Read the findings with the orch, and say yes or no to each idea | [`energy-analyzer-followup`](design-energy-analyzer-followup.md) |  | 38m<br>13m | dotnet, gate |
 | U6 |  | **Go through the study of Boris Cherny's way of working and choose what to take over**<br>• Read the findings with the orch, and say yes or no to each idea | [`cherny-workflow-followup`](design-cherny-workflow-followup.md) |  | 38m<br>13m | claude, orch |
 
 ### Enhancements (4)

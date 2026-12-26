@@ -1,6 +1,6 @@
 # Go through the energy-state-analyzer study and choose what to take over
 
-`energy-analyzer-followup` · Note · user, dotnet, gate
+`energy-analyzer-followup` · Note · user, dotnet, gate · done
 
 ## The step
 
