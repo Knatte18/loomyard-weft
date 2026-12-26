@@ -535,10 +535,10 @@
     },
     {
       "id": 3416,
-      "handle": "B6",
+      "handle": "T5",
       "slug": "tackler-detached-chain-head",
       "title": "Tackler cannot judge a stop at a detached chain commit",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "landing",
@@ -547,12 +547,20 @@
       "issues": [
         560
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/sheddriver",
+        "internal/loomcli",
+        "internal/gitrepo"
+      ],
       "isolated": false,
       "brief": "The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached",
-      "body": "Imported from [issue #560](https://github.com/Knatte18/loomyard/issues/560).\n\nSeen on lym build `eee484f0cee9`, in a .NET hub, on 2026-12-25.\n\n## What was seen\n\nFour task runs stood in one landing chain.\nThe first run's task worktree was checked out, detached, at the chain commit.\nAfterwards Finalize halted the run, because the worktree could not be put back on its branch:\n\n```\nthe task worktree could not be put back on its branch from the chain commit \u003csha\u003e:\nfabricengine: \u003ctask worktree\u003e has uncommitted changes, so nothing is checked out: \u003cfive packages.lock.json files\u003e\n```\n\nThe first run turned on NuGet lock files and central package management.\nThe other three each add a `PackageReference` with an inline `Version`, and their commits hold no matching lock file change.\nAll five dirty files were tracked `packages.lock.json` files, written while the chain commit was checked out.\nThe likely writer is the `dotnet restore` of the chain's gate; its log was not read.\nThe run's own work was committed and pushed, so nothing of it was at risk.\n\nThe tackler could not judge the stop either:\n\n```\ntackler: the worktree snapshot: gitrepo: HEAD is detached at \u003csha\u003e, not on a branch\n```\n\nSo the stop went to the orch, and a run with sound work was reported as blocked.\n\n## Workaround\n\nRun `git restore` on the listed files in the task worktree, then `lym loom resume`.\nThe run was put back on its branch and a Go driver was spawned.\n\n## Expected\n\nAfter a chain check, lym discards what the check itself wrote to tracked files, since the worktree was clean before it,\nand puts the worktree back on its branch.\nA chain whose gate fails then falls back as for any other red chain.\nThe tackler should also be able to judge a stop whose HEAD is detached at a chain commit.\n",
+      "body": "Imported from [issue #560](https://github.com/Knatte18/loomyard/issues/560), seen on build `eee484f0cee9` in a .NET hub.\n\nA landing batch's gate runs in the leader's task worktree, detached at the chain commit.\nA restore rewrote `packages.lock.json` there, Finalize could not put the worktree back on its branch, and the tackler could not judge the stop:\n\n```\ntackler: the worktree snapshot: gitrepo: HEAD is detached at \u003csha\u003e, not on a branch\n```\n\n`54a7eba4d` discards what the batch gate changes in tracked files, so that halt no longer arises from the gate's own writes.\n\nStill open: the tackler refuses any stop whose HEAD is detached (`settleFresh` in `internal/sheddriver/tackler.go`),\nsuch as a leader killed during the batch gate after a rewrite, which still halts on resume.\n\nTo do: let the tackler judge a stop whose HEAD is detached at a chain commit.\n",
+      "status": "draft",
       "created": "2026-12-26T13:27:10Z",
-      "revised": "2026-12-26T13:27:10Z"
+      "revised": "2026-12-26T13:30:55Z",
+      "profile": "light"
     },
     {
       "id": 3417,
