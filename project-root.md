@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Shorten the pattern background files and rewrite them to the scribe rules**<br>• Keep rule, reason, exceptions and enforcing test; cut the rest, and cap the size of a background file | [`pattern-shorten`](design-pattern-shorten.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 21m<br>21m | pattern, docs |
+| T1 | **Shorten the pattern background files and rewrite them to the scribe rules**<br>• Keep rule, reason, exceptions and enforcing test; cut the rest, and cap the size of a background file | [`pattern-shorten`](design-pattern-shorten.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 22m<br>22m | pattern, docs |
 
 ## Operator steps (3)
 
@@ -36,5 +36,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide which ideas from the energy-state-analyzer study to take over**<br>• Six ideas for lym, scribe and C# repositories, two of them only lines in a skill or a lens | [`energy-analyzer-study-decisions`](design-energy-analyzer-study-decisions.md) |  |  | 14m<br>14m | dotnet, lint |
 | F2 |  | `parked` **Clean up the sandbox repositories, best as one**<br>• **Parked**: not now (operator, 2026-12-25)<br>• Several sandbox hubs hold trials today; clean them up and merge them into one where that works | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | F4 |  | 13h<br>13h | testkit |
-| F3 |  | **Decide what to take over from the study of Boris Cherny's way of working**<br>• Five habits need a yes or no: a flaky-test job, a verify recipe, a threat model page, monthly checks and a shorter writer prompt | [`cherny-workflow-study-decisions`](design-cherny-workflow-study-decisions.md) |  |  | 13m<br>13m | claude, orch |
+| F3 |  | **Decide what to take over from the study of Boris Cherny's way of working**<br>• Five habits need a yes or no: a flaky-test job, a verify recipe, a threat model page, monthly checks and a shorter writer prompt | [`cherny-workflow-study-decisions`](design-cherny-workflow-study-decisions.md) |  |  | 14m<br>13m | claude, orch |
 | F4 |  | `parked` **One hub supports several languages**<br>• **Parked**: the study comes first, then it is planned with the operator (operator, 2026-12-25)<br>• Each test tier gets its own language and build, so a change runs only the tests it reaches in each language | [`hub-several-languages`](design-hub-several-languages.md) |  |  | 13h<br>13h | gate, config, farm |

@@ -1,6 +1,6 @@
 # Shorten the pattern background files and rewrite them to the scribe rules
 
-`pattern-shorten` · Task · enhancement, pattern, docs · running · Code-Burler-Review
+`pattern-shorten` · Task · enhancement, pattern, docs · running · Code-Burler-Fix
 
 ## Operator decision (2026-12-26)
 
