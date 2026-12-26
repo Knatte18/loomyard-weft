@@ -1,6 +1,6 @@
 # Send a farm run in its tier's language
 
-`farm-run-tier-language` · Task · feature, gate, farm · running · PR-Review
+`farm-run-tier-language` · Task · feature, gate, farm · landing · Finalize
 
 Read `docs/research/hub-several-languages.md` first: task 8 of its list is this task.
 
