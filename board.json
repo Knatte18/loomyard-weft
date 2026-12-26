@@ -687,6 +687,27 @@
       "revised": "2026-12-26T09:37:55Z",
       "released": "2026-12-26T09:37:59Z",
       "profile": "research"
+    },
+    {
+      "id": 3384,
+      "handle": "U5",
+      "slug": "energy-analyzer-followup",
+      "title": "Go through the energy-state-analyzer study and choose what to take over",
+      "kind": "note",
+      "labels": [
+        "user",
+        "dotnet",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [
+        "energy-analyzer-study"
+      ],
+      "isolated": false,
+      "brief": "Read the findings with the orch, and say yes or no to each idea",
+      "body": "## The step\n\n1. The orch gives a short summary in chat of `docs/research/energy-analyzer-study.md`: the ideas worth taking over, what each gives and costs, and its recommendation.\n2. The operator says yes or no to each idea.\n3. The orch makes tasks of those with a yes. Ideas for the scribe plugin go to `scr:orch` by mail.\n4. The orch updates the report's status and closes this note.\n\nIf the study finds nothing worth taking, the orch says so, and the note is closed on the operator's word.\n",
+      "created": "2026-12-26T09:39:02Z",
+      "revised": "2026-12-26T09:39:02Z"
     }
   ],
   "prime_owner": "neve",
