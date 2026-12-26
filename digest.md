@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:01:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:02:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tackler-empty-trace-markers
@@ -534,6 +534,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:02 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 10:01 board-write by operator: changed T11 tackler-empty-trace-markers: depends_on; changed T2 wake-notice-flood: depends_on; changed T6 project-goal-and-budget: depends_on; removed T4 groundwork-dossier
 - 12-26 09:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 09:45 board-write by operator: changed U6 cherny-workflow-followup: depends_on; changed F3 cherny-workflow-study-decisions: depends_on; removed T14 cherny-workflow-study
