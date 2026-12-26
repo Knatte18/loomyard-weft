@@ -1,0 +1,505 @@
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 0640ced56..fb495f3dc 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -459,9 +459,13 @@ so a beam never launches its first orch on an account that refuses it.
+ - A launch's status line also caches its line under `claude-accounts`.
+   For half a minute after each recorded call it prints that line without running lym,
+   so it records a reading at most about every half minute, and its refresh each minute still samples the account.
+-- When an account's reading is stale, with none of its windows read in the last ten minutes,
+-  lym takes the reading itself from Claude's account usage endpoint
+-  as it weighs the account for an admission, a pick or the account views.
++- When lym weighs an account for an admission, a pick or the account views,
++  and has not tried a reading of its own in the last ten minutes,
++  it takes one from Claude's account usage endpoint, also while sessions run on the account.
++  That reading replaces the stored one at an unchanged reset time, lower or higher,
++  so an early reset of the account's usage shows at the next such reading.
++  Between two of them a status line raises the stored figure and never lowers it,
++  and a session with no answer since the last one, such as an idle session, does not change it.
+   The request carries the access token in the account's `.credentials.json`.
+   The usage reader renews no token, so it skips one near its expiry,
+   and a darwin login, held in the keychain, gives none.
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 39d4a824e..61f076520 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -107,7 +107,7 @@ type AccountLogin struct {
+ 	EndsAt time.Time
+ }
+ 
+-// HubAccount is one account, the usage its sessions last reported and the forecast of each window.
++// HubAccount is one account, its latest stored usage and the forecast of each window.
+ type HubAccount struct {
+ 	// BlockedUntil is when a usage limit's block of the account ends, the zero time while none blocks it.
+ 	BlockedUntil time.Time
+diff --git a/internal/claudecli/cli.go b/internal/claudecli/cli.go
+index 5507969ee..a02153c33 100644
+--- a/internal/claudecli/cli.go
++++ b/internal/claudecli/cli.go
+@@ -296,9 +296,11 @@ func statuslineCmd() *cobra.Command {
+ 		},
+ 		Long: `statusline reads Claude Code's status line payload on standard input and records the
+ usage windows it reports for a registered account number in this machine's usage
+-record, from a worktree of any hub or from outside every hub. With --launch it also
+-stamps the launch in the machine's session ledger with its account, hub, kind, model
+-and last activity, and samples the account's windows and the launches active on it.
++record, from a worktree of any hub or from outside every hub. A session with no answer
++since the account's last reading from the usage endpoint records no window. With
++--launch it also stamps the launch in the machine's session ledger with its account,
++hub, kind, model and last activity, and samples the account's windows and the launches
++active on it.
+ The last activity is the --activity stamp's modification time, or without one the
+ newest write of the session's transcripts. With --launch it then caches the line it
+ prints for a span shorter than the status line's refresh interval, and the status
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index 44ca81e52..0f3948d7a 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -67,6 +67,7 @@ type AccountKeeper interface {
+ 	// It covers every account registered on this machine, and names which of them the hub's letters map to.
+ 	ShowAccounts() (string, error)
+ 	// RecordStatusLine records, machine-wide, the usage that a status line call's payload reports for the account it names.
++	// A reading older than the engine's own reading of the account is left out.
+ 	// A call naming its launch also stamps the launch in the machine's session ledger and samples the account's use.
+ 	// It returns one short line for the status line to show.
+ 	RecordStatusLine(call StatusLineCall) (string, error)
+@@ -227,7 +228,7 @@ type LaunchWait struct {
+ 	Since time.Time
+ }
+ 
+-// AccountUsage is one account, the usage its sessions last reported and the forecast of each window.
++// AccountUsage is one account, its latest stored usage and the forecast of each window.
+ type AccountUsage struct {
+ 	// Name is the account's display name: its hub letters and its number.
+ 	Name string
+diff --git a/internal/shuttleengine/claudeengine/accountstore.go b/internal/shuttleengine/claudeengine/accountstore.go
+index d09b51354..8d2c02b44 100644
+--- a/internal/shuttleengine/claudeengine/accountstore.go
++++ b/internal/shuttleengine/claudeengine/accountstore.go
+@@ -44,6 +44,9 @@ type usageRecord struct {
+ 	// SelfReadAt is the Unix time in seconds at which a hub last tried its own reading from the usage endpoint.
+ 	// It is 0 for never.
+ 	SelfReadAt int64 `json:"self_read_at,omitempty"`
++	// EndpointReadAt is the Unix time in seconds of the last reading the usage endpoint gave, 0 for none.
++	// A record that is itself a reading holds it only when the endpoint gave that reading.
++	EndpointReadAt int64 `json:"endpoint_read_at,omitempty"`
+ }
+ 
+ // accountFilePath returns the path of the account file in dir.
+@@ -108,20 +111,26 @@ func updateAccountFile(dir string, mutate func(accountFile) (accountFile, error)
+ }
+ 
+ // mergeUsage merges the reading read into the stored record and returns the result.
+-// Per window a later reset replaces the stored window, the same reset replaces it only with a higher percentage,
+-// and an earlier reset is dropped.
++// Per window a later reset replaces the stored window, and an earlier reset is dropped.
++// At the same reset a reading from the usage endpoint replaces the stored window, lower or higher.
++// The provider can reset an account's usage early and leave the window's reset time as it was.
++// Any other reading replaces it at the same reset only with a higher percentage.
++// Such a reading can be old, since a session goes on reporting the figure of its last answer.
+ // A same-reset reading that does not replace the stored window still moves its ReadAt to the later of the two.
+ // A window only the reading holds is kept.
+ // A window only stored holds is kept only while its reset lies after the reading's latest ReadAt:
+ // a reading taken after that reset that lacks the window shows the account's plan no longer has it,
+ // or that its next window has not started, and either way the stored figure no longer counts.
++// The result's EndpointReadAt is the later of the two.
+ // Every other field of stored, its BlockedUntil among them, is always kept.
+ func mergeUsage(stored, read usageRecord) usageRecord {
++	fromEndpoint := read.EndpointReadAt != 0
+ 	var readAt int64
+ 	for _, window := range read.Windows {
+ 		readAt = max(readAt, window.ReadAt)
+ 	}
+ 	merged := stored
++	merged.EndpointReadAt = max(stored.EndpointReadAt, read.EndpointReadAt)
+ 	merged.Windows = make(map[string]usageWindow, len(stored.Windows)+len(read.Windows))
+ 	for name, window := range stored.Windows {
+ 		if _, reread := read.Windows[name]; reread || window.ResetsAt > readAt {
+@@ -133,7 +142,7 @@ func mergeUsage(stored, read usageRecord) usageRecord {
+ 		switch {
+ 		case !ok, window.ResetsAt > held.ResetsAt:
+ 			merged.Windows[name] = window
+-		case window.ResetsAt == held.ResetsAt && window.UsedPercentage > held.UsedPercentage:
++		case window.ResetsAt == held.ResetsAt && (fromEndpoint || window.UsedPercentage > held.UsedPercentage):
+ 			merged.Windows[name] = window
+ 		case window.ResetsAt == held.ResetsAt && window.ReadAt > held.ReadAt:
+ 			held.ReadAt = window.ReadAt
+@@ -150,6 +159,19 @@ func writeUsage(dir, id string, read usageRecord) error {
+ 	})
+ }
+ 
++// writeSessionUsage merges read into the usage record that dir holds for the account id names, under its lock.
++// read is what a session's status line reported.
++// transcript is the path of the session's transcript, empty when it is not known.
++// A session with no known answer since the record's last usage endpoint reading leaves the record as it is.
++func writeSessionUsage(dir, id string, read usageRecord, transcript string) error {
++	return updateCacheRecord(usageFilePath(dir, id), func(stored usageRecord) (usageRecord, error) {
++		if stored.EndpointReadAt != 0 && !answeredSince(transcript, time.Unix(stored.EndpointReadAt, 0)) {
++			return stored, nil
++		}
++		return mergeUsage(stored, read), nil
++	})
++}
++
+ // recordBlocked sets the BlockedUntil in dir of the account id names to the later of until and the stored value.
+ // It keeps the record's windows.
+ func recordBlocked(dir, id string, until time.Time) error {
+diff --git a/internal/shuttleengine/claudeengine/accountstore_test.go b/internal/shuttleengine/claudeengine/accountstore_test.go
+index d17ab9669..953a07c70 100644
+--- a/internal/shuttleengine/claudeengine/accountstore_test.go
++++ b/internal/shuttleengine/claudeengine/accountstore_test.go
+@@ -37,6 +37,12 @@ func TestMergeUsage(t *testing.T) {
+ 			record(map[string]usageWindow{"five_hour": {UsedPercentage: 40, ResetsAt: 100, ReadAt: 20}}),
+ 			record(map[string]usageWindow{"five_hour": {UsedPercentage: 60, ResetsAt: 100, ReadAt: 20}}),
+ 		},
++		{
++			"AnEndpointReadingReplacesTheSameResetWithALowerPercentage",
++			usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: 26, ResetsAt: 900, ReadAt: 15}}, EndpointReadAt: 10},
++			usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: 5, ResetsAt: 900, ReadAt: 20}}, EndpointReadAt: 20},
++			usageRecord{Windows: map[string]usageWindow{"seven_day": {UsedPercentage: 5, ResetsAt: 900, ReadAt: 20}}, EndpointReadAt: 20},
++		},
+ 		{"AnEarlierResetIsDropped", record(map[string]usageWindow{"five_hour": window(10, 200)}), record(map[string]usageWindow{"five_hour": window(90, 100)}), record(map[string]usageWindow{"five_hour": window(10, 200)})},
+ 		{
+ 			"AWindowOnlyOneSideHoldsIsKeptWhileItsResetIsAhead",
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 44a71790f..183f7627a 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -348,6 +348,8 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ // A call on `default` records nothing, since a usage record on `default` reads as none.
+ // Otherwise the payload's usage windows merge into the number's machine-wide usage record.
+ // That holds whichever hub the session runs in, or none, and the record's blocked-until time is kept.
++// At an unchanged reset time they raise a window's figure and never lower it.
++// A session with no answer since the usage endpoint's last reading of the account changes no window.
+ // A call naming its launch then stamps the launch in the session ledger.
+ // The entry holds the launch's account, hub, kind, model and last activity.
+ // It also samples the account's windows and active launches when the payload holds a reading.
+@@ -394,8 +396,9 @@ func (c *Claude) RecordStatusLine(call shuttleengine.StatusLineCall) (string, er
+ 	if err != nil {
+ 		return "", err
+ 	}
++	transcript := statusLineTranscript(call.Input)
+ 	if read {
+-		if err := writeUsage(dir, call.Account, record); err != nil {
++		if err := writeSessionUsage(dir, call.Account, record, transcript); err != nil {
+ 			return "", fmt.Errorf("claudeengine: record the usage of account %s: %w", call.Account, err)
+ 		}
+ 	}
+@@ -403,7 +406,7 @@ func (c *Claude) RecordStatusLine(call shuttleengine.StatusLineCall) (string, er
+ 	if call.Launch != "" {
+ 		entry := ledgerEntry{
+ 			Account: call.Account, Hub: call.Hub, Kind: call.Kind, Model: call.Model,
+-			LastActivity: launchActivity(call.Activity, statusLineTranscript(call.Input)),
++			LastActivity: launchActivity(call.Activity, transcript),
+ 		}
+ 		if err := recordLaunch(dir, call.Launch, entry, read, now); err != nil {
+ 			return "", fmt.Errorf("claudeengine: record launch %s of account %s in the session ledger: %w", call.Launch, call.Account, err)
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 112d0e85a..2e97c126d 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -50,6 +50,13 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 	stored := func(percentage float64, resetsIn time.Duration) usageWindow {
+ 		return usageWindow{UsedPercentage: percentage, ResetsAt: now.Add(resetsIn).Unix(), ReadAt: now.Unix()}
+ 	}
++	// endpointFigure is the window the usage endpoint gave five minutes before now.
++	endpointReadAt := now.Add(-5 * time.Minute).Unix()
++	endpointFigure := map[string]usageWindow{"seven_day": {UsedPercentage: 5, ResetsAt: now.Add(72 * time.Hour).Unix(), ReadAt: endpointReadAt}}
++	entryLine := func(ago time.Duration, inputTokens int) string {
++		return fmt.Sprintf(`{"type":"assistant","timestamp":%q,"message":{"usage":{"input_tokens":%d}}}`+"\n",
++			now.Add(-ago).UTC().Format(time.RFC3339), inputTokens)
++	}
+ 	tests := []struct {
+ 		name string
+ 		// machine is the hub's machine file of claude.yaml.
+@@ -62,7 +69,12 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 		input      string
+ 		// blocked seeds the account's record with a block until an hour after now.
+ 		blocked bool
+-		wantErr bool
++		// answeredAgo, when set, seeds the account's record with endpointFigure and gives the session a transcript.
++		// The transcript's last answer is that long before now, with an API error's entry after it.
++		answeredAgo time.Duration
++		// subagentAnsweredAgo, when set, gives that session a subagent whose last answer is that long before now.
++		subagentAnsweredAgo time.Duration
++		wantErr             bool
+ 		// wantWindows is the stored record's windows;
+ 		// nil means no record is written.
+ 		wantWindows map[string]usageWindow
+@@ -112,6 +124,21 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 			input:       limits(`"five_hour":` + window(40, 2*time.Hour)),
+ 			wantWindows: map[string]usageWindow{"five_hour": stored(40, 2*time.Hour)}, wantLine: "Account A [1]: [5h: 40%]",
+ 		},
++		{
++			name: "ASessionWithNoAnswerSinceTheEndpointReadingLeavesItsLowerFigure", registered: registeredOneTwo, account: "1", answeredAgo: time.Hour,
++			input: limits(`"seven_day":` + window(26, 72*time.Hour)), wantWindows: endpointFigure, wantLine: "Account A [1]: [7d: 26%]",
++		},
++		{
++			name: "AnAnswerSinceTheEndpointReadingRaisesTheFigure", registered: registeredOneTwo, account: "1", answeredAgo: time.Minute,
++			input:       limits(`"seven_day":` + window(6, 72*time.Hour)),
++			wantWindows: map[string]usageWindow{"seven_day": stored(6, 72*time.Hour)}, wantLine: "Account A [1]: [7d: 6%]",
++		},
++		{
++			name: "ASubagentsAnswerSinceTheEndpointReadingRaisesTheFigure", registered: registeredOneTwo, account: "1",
++			answeredAgo: time.Hour, subagentAnsweredAgo: time.Minute,
++			input:       limits(`"seven_day":` + window(6, 72*time.Hour)),
++			wantWindows: map[string]usageWindow{"seven_day": stored(6, 72*time.Hour)}, wantLine: "Account A [1]: [7d: 6%]",
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -129,7 +156,18 @@ func TestClaude_RecordStatusLine(t *testing.T) {
+ 				}
+ 			}
+ 
+-			line, err := engine.RecordStatusLine(shuttleengine.StatusLineCall{Account: tt.account, Input: []byte(tt.input)})
++			input := tt.input
++			if tt.answeredAgo != 0 {
++				seedUsage(t, engine, map[string]usageRecord{tt.account: {Windows: endpointFigure, EndpointReadAt: endpointReadAt}})
++				session := filepath.Join(t.TempDir(), "session")
++				writeClaudeLayer(t, session+".jsonl", entryLine(tt.answeredAgo, 100)+entryLine(30*time.Second, 0))
++				if tt.subagentAnsweredAgo != 0 {
++					writeClaudeLayer(t, filepath.Join(session, subagentsDirName, "agent-fork.jsonl"), entryLine(tt.subagentAnsweredAgo, 100))
++				}
++				input = strings.Replace(input, "{", fmt.Sprintf(`{"transcript_path":%q,`, session+".jsonl"), 1)
++			}
++
++			line, err := engine.RecordStatusLine(shuttleengine.StatusLineCall{Account: tt.account, Input: []byte(input)})
+ 			if (err != nil) != tt.wantErr {
+ 				t.Fatalf("RecordStatusLine(%q) error = %v; want error %v", tt.account, err, tt.wantErr)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/activity.go b/internal/shuttleengine/claudeengine/activity.go
+index 341e47e06..fce84d498 100644
+--- a/internal/shuttleengine/claudeengine/activity.go
++++ b/internal/shuttleengine/claudeengine/activity.go
+@@ -9,6 +9,7 @@ import (
+ 	"encoding/json"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"time"
+ 
+@@ -101,6 +102,65 @@ func forkActivity(transcriptPath string, now time.Time) time.Time {
+ 	return newest
+ }
+ 
++// answeredSince reports whether the model answered the session of the transcript at transcriptPath after since.
++// An answer to one of the session's subagents counts.
++// A transcript that is not there or does not read holds no answer, and neither does an empty path.
++func answeredSince(transcriptPath string, since time.Time) bool {
++	if transcriptPath == "" {
++		return false
++	}
++	paths := []string{transcriptPath}
++	subagents := filepath.Join(strings.TrimSuffix(transcriptPath, ".jsonl"), subagentsDirName)
++	if entries, err := os.ReadDir(subagents); err == nil {
++		for _, entry := range entries {
++			if entry.Type().IsRegular() && filepath.Ext(entry.Name()) == ".jsonl" {
++				paths = append(paths, filepath.Join(subagents, entry.Name()))
++			}
++		}
++	}
++	return slices.ContainsFunc(paths, func(path string) bool {
++		return modTime(path).After(since) && newestAnswerAt(path).After(since)
++	})
++}
++
++// newestAnswerAt returns the time of the model's newest answer in the transcript at path, the zero time when it has none.
++// An assistant entry that used no input tokens is no answer:
++// Claude Code writes such an entry itself, for example for an API error.
++func newestAnswerAt(path string) time.Time {
++	f, err := os.Open(path)
++	if err != nil {
++		return time.Time{}
++	}
++	defer f.Close()
++	info, err := f.Stat()
++	if err != nil {
++		return time.Time{}
++	}
++	var newest time.Time
++	readBackward(f, info.Size(), initialReadChunk, func(data []byte) bool {
++		for end := len(data); end > 0; {
++			start := bytes.LastIndexByte(data[:end], '\n') + 1
++			line := bytes.TrimSpace(data[start:end])
++			end = start - 1
++			var record claudeRecord
++			if len(line) == 0 || json.Unmarshal(line, &record) != nil ||
++				record.Type != "assistant" || record.Message == nil || record.Message.Usage == nil {
++				continue
++			}
++			usage := record.Message.Usage
++			if usage.Input+usage.CacheCreation+usage.CacheRead == 0 {
++				continue
++			}
++			if at, err := time.Parse(time.RFC3339, record.Timestamp); err == nil {
++				newest = at
++				return true
++			}
++		}
++		return false
++	})
++	return newest
++}
++
+ // holdsPendingToolCall reports whether the newest assistant message of the transcript at path that holds tool_use blocks
+ // has a tool_use no later tool_result names.
+ // A transcript with no tool use reports false.
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 2a52c2157..de4e6e7ca 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -51,8 +51,14 @@
+ // The retired keys `claude.registered_accounts`, `claude.accounts` and `claude.account_pins` read as absent,
+ // and a launch or an account verb migrates a machine file that holds the retired list into the registry.
+ //
+-// Usage readings come from Claude's account usage endpoint, a Claude Code internal,
+-// with the token in the credentials file of the account's config directory, so a darwin keychain login gives none.
++// Usage readings come from the sessions' status lines and from Claude's account usage endpoint, a Claude Code internal.
++// The endpoint's figure is the account's true one:
++// at an unchanged reset time it replaces the stored figure, lower or higher, since usage can be reset early.
++// A status line repeats the figure of its session's last answer, so it only raises the stored figure.
++// It does so only when that session had an answer since the endpoint's last reading.
++// A judgment of the accounts asks the endpoint at most once per account in ten minutes, also while sessions run.
++// The request takes the token in the credentials file of the account's config directory,
++// so a darwin keychain login gives no endpoint reading.
+ // Never renew a token past its expiry there: that would rotate the login under the sessions that hold it.
+ //
+ // # Launch environment
+diff --git a/internal/shuttleengine/claudeengine/selfreading.go b/internal/shuttleengine/claudeengine/selfreading.go
+index 523983644..2e4c863ea 100644
+--- a/internal/shuttleengine/claudeengine/selfreading.go
++++ b/internal/shuttleengine/claudeengine/selfreading.go
+@@ -1,5 +1,5 @@
+ // selfreading.go takes an account's usage reading itself, from Claude's usage endpoint with the account's own login.
+-// Otherwise only a running session's status line reads an account, so one whose sessions all ended keeps an old reading.
++// The endpoint gives the account's true figure, where a session's status line repeats the figure of its last answer.
+ // The endpoint and the credentials file are Claude Code internals.
+ 
+ package claudeengine
+@@ -26,8 +26,8 @@ const (
+ 	claudeUsageEndpoint = "https://api.anthropic.com/api/oauth/usage"
+ 	// usageEndpointBeta is the beta flag the endpoint requires of a request that carries an OAuth access token.
+ 	usageEndpointBeta = "oauth-2025-04-20"
+-	// selfReadingAge is the age past which an account's reading is stale for a judgment.
+-	// A running session's status line reads its account more often than that, so an account with one never reaches it.
++	// selfReadingAge is the age at which the last try of an account's own reading is stale for a judgment.
++	// It is also the least time between two requests for one account.
+ 	selfReadingAge = 10 * time.Minute
+ 	// selfReadingTimeout bounds one request to the endpoint.
+ 	selfReadingTimeout = 5 * time.Second
+@@ -42,8 +42,8 @@ const (
+ var errNoAccessToken = errors.New("the account's login holds no OAuth access token lym can read")
+ 
+ // refreshStaleReadings takes a usage reading itself for each of accounts whose stored reading is stale.
+-// A reading is stale when no window of the account's machine-wide record was read within the staleness age,
+-// and no hub of the machine tried a reading of its own within that span either.
++// A reading is stale when no hub of the machine tried one of its own within the staleness age.
++// A status line's reading does not count.
+ // It returns when all its requests have ended.
+ // An account whose login holds no usable access token is skipped.
+ // No failure is returned, and an account that gets no new reading keeps its stored record.
+@@ -62,7 +62,7 @@ func (c *Claude) refreshStaleReadings(accounts []numberedAccount) {
+ 
+ // refreshStaleReading takes account's reading itself when its record in the machine-wide directory dir is stale.
+ // It records the try in that record, so no other hub sends the same request while the try is recent.
+-// A record a status line or another hub refreshed in the meantime is left alone.
++// A record in which another hub recorded a try in the meantime is left alone.
+ func (c *Claude) refreshStaleReading(dir string, account numberedAccount) {
+ 	path := usageFilePath(dir, account.id())
+ 	now := c.now()
+@@ -108,19 +108,9 @@ func (c *Claude) refreshStaleReading(dir string, account numberedAccount) {
+ }
+ 
+ // readingStale reports whether the record's reading is stale at now:
+-// none of its windows was read within the staleness age,
+-// and no reading of its own was tried within it.
++// no reading of its own was tried within the staleness age.
+ func (r usageRecord) readingStale(now time.Time) bool {
+-	cutoff := now.Add(-selfReadingAge).Unix()
+-	if r.SelfReadAt > cutoff {
+-		return false
+-	}
+-	for _, window := range r.Windows {
+-		if window.ReadAt > cutoff {
+-			return false
+-		}
+-	}
+-	return true
++	return r.SelfReadAt <= now.Add(-selfReadingAge).Unix()
+ }
+ 
+ // accountAccessToken returns the OAuth access token account's login holds on the platform goos names, at now.
+@@ -207,6 +197,7 @@ func requestUsageEndpoint(url, token string) ([]byte, error) {
+ }
+ 
+ // parseUsageAnswer reads the usage windows of the usage endpoint's answer, each stamped as read at now.
++// The record it returns is marked as the endpoint's reading at now.
+ // It takes `five_hour` and `seven_day`, each with its `utilization`, a percentage, and its `resets_at`, an RFC 3339 time.
+ // A window's reset is rounded to the nearest second.
+ // It drops a window the answer holds as null, as it holds one not yet started, and one that lacks either value.
+@@ -225,7 +216,7 @@ func parseUsageAnswer(answer []byte, now time.Time) (usageRecord, error) {
+ 	if err := json.Unmarshal(answer, &payload); err != nil {
+ 		return usageRecord{}, fmt.Errorf("decode the usage endpoint's answer: %w", err)
+ 	}
+-	record := usageRecord{Windows: map[string]usageWindow{}}
++	record := usageRecord{Windows: map[string]usageWindow{}, EndpointReadAt: now.Unix()}
+ 	for window, reading := range map[string]*answerWindow{fiveHourWindow: payload.FiveHour, sevenDayWindow: payload.SevenDay} {
+ 		if reading == nil || reading.Utilization == nil || reading.ResetsAt == nil {
+ 			continue
+diff --git a/internal/shuttleengine/claudeengine/selfreading_test.go b/internal/shuttleengine/claudeengine/selfreading_test.go
+index c79f90977..9672f1acb 100644
+--- a/internal/shuttleengine/claudeengine/selfreading_test.go
++++ b/internal/shuttleengine/claudeengine/selfreading_test.go
+@@ -38,7 +38,7 @@ func TestParseUsageAnswer_RecordedAnswers(t *testing.T) {
+ 	}{
+ 		{"five-hour-not-started.json", usageRecord{Windows: map[string]usageWindow{
+ 			sevenDayWindow: {UsedPercentage: 72, ResetsAt: liveSevenDayReset, ReadAt: readAt},
+-		}}},
++		}, EndpointReadAt: readAt}},
+ 	}
+ 	recorded, err := filepath.Glob(filepath.Join(usageAnswersDir, "*.json"))
+ 	if err != nil {
+@@ -123,15 +123,17 @@ func TestClaude_SelfTakenReading(t *testing.T) {
+ 	triedEarlier.SelfReadAt = now.Add(-5 * time.Minute).Unix()
+ 	triedNow := stale
+ 	triedNow.SelfReadAt = now.Unix()
+-	fresh := usageRecord{Windows: map[string]usageWindow{fiveHourWindow: fiveHour(98, time.Minute)}}
++	// 2026-12-09T13:00:00Z, the live answer's seven-day reset of 12:59:59.747 rounded to the second.
++	sevenDay := func(percentage float64, readAgo time.Duration) usageWindow {
++		return usageWindow{UsedPercentage: percentage, ResetsAt: 1796821200, ReadAt: now.Add(-readAgo).Unix()}
++	}
++	statusLineRead := usageRecord{Windows: map[string]usageWindow{fiveHourWindow: fiveHour(98, time.Minute), sevenDayWindow: sevenDay(90, time.Minute)}}
+ 	// The live answer holds five_hour as null, so the stored five-hour window stays as it is.
+-	taken := usageRecord{
+-		Windows: map[string]usageWindow{
+-			fiveHourWindow: fiveHour(98, time.Hour),
+-			// 2026-12-09T13:00:00Z, the live answer's seven-day reset of 12:59:59.747 rounded to the second.
+-			sevenDayWindow: {UsedPercentage: 72, ResetsAt: 1796821200, ReadAt: now.Unix()},
+-		},
+-		SelfReadAt: now.Unix(),
++	taken := func(fiveHourReadAgo time.Duration) usageRecord {
++		return usageRecord{
++			Windows:    map[string]usageWindow{fiveHourWindow: fiveHour(98, fiveHourReadAgo), sevenDayWindow: sevenDay(72, 0)},
++			SelfReadAt: now.Unix(), EndpointReadAt: now.Unix(),
++		}
+ 	}
+ 	reserve := func(engine *Claude) error {
+ 		_, err := engine.ReserveAccount("build", "opus")
+@@ -153,9 +155,12 @@ func TestClaude_SelfTakenReading(t *testing.T) {
+ 		want         usageRecord
+ 		wantRequests int
+ 	}{
+-		{name: "AReservationTakesAStaleReadingAfresh", stored: stale, tokenExpiresIn: time.Hour, judge: reserve, want: taken, wantRequests: 1},
+-		{name: "AnAdmissionTakesAStaleReadingAfresh", stored: stale, tokenExpiresIn: time.Hour, judge: admit, want: taken, wantRequests: 1},
+-		{name: "AFreshReadingSendsNoRequest", stored: fresh, tokenExpiresIn: time.Hour, judge: reserve, want: fresh},
++		{name: "AReservationTakesAStaleReadingAfresh", stored: stale, tokenExpiresIn: time.Hour, judge: reserve, want: taken(time.Hour), wantRequests: 1},
++		{name: "AnAdmissionTakesAStaleReadingAfresh", stored: stale, tokenExpiresIn: time.Hour, judge: admit, want: taken(time.Hour), wantRequests: 1},
++		{
++			name:   "AReadingAStatusLineJustRefreshedIsStillTakenAndFallsToTheEndpointsFigure",
++			stored: statusLineRead, tokenExpiresIn: time.Hour, judge: reserve, want: taken(time.Minute), wantRequests: 1,
++		},
+ 		{name: "AReadingTriedWithinTheSpanSendsNoRequest", stored: triedEarlier, tokenExpiresIn: time.Hour, judge: reserve, want: triedEarlier},
+ 		{name: "ATokenAboutToExpireSendsNoRequestAndMarksNoTry", stored: stale, tokenExpiresIn: 30 * time.Second, judge: reserve, want: stale},
+ 		{name: "ALoginWithNoTokenSendsNoRequestAndMarksNoTry", stored: stale, judge: reserve, want: stale},
