@@ -1,6 +1,6 @@
 # Settle where PATTERN texts and the code disagree
 
-`pattern-code-disagreements` · Task · enhancement, pattern · landing · Finalize
+`pattern-code-disagreements` · Task · enhancement, pattern · done
 
 `pattern-shorten` (`e779db993`) left each mismatch where it was not plain which side is right. The list stands in that commit's message, under "It is not plain which side is right in these" and in the paragraph on two other texts after it.
 
