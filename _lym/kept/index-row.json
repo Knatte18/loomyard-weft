@@ -1,0 +1,16 @@
+{
+  "slug": "chore-note-type",
+  "handle": "T1",
+  "title": "Give recurring notes a type of their own, chore, with handle letter C",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "363a82094a0fadfa0d3e37202d369aebb7098ecc",
+  "landing_time": "2026-12-26T15:03:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
