@@ -1,0 +1,706 @@
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 14ad0bebc..626a95112 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -32,6 +32,7 @@
+ # GitHub's rules for the parent branch and the origin, which the row reads in its own call.
+ # Dossier-File runs only with darn.dossier on, and PR-Review and Finalize only with it off:
+ # such a run makes its board entry a dossier holding the writer's report and lands nothing.
++# No-Change-Check runs only with darn.no_change on, and halts a run that would land a change it may not make.
+ #
+ # Code-Bouncer, Code-Burler-Review and Code-Burler-Fix are the Code-Review perch, the same perch
+ # loom's recipe runs, with the same row names, segment, run_subdir, role_prefix, rubric and
+@@ -325,6 +326,15 @@ producers:
+   - name: Dossier-File
+     engine: DossierFile
+     entry_gate: darn.dossier
++    on_done: No-Change-Check
++
++  # No-Change-Check is a Go row for a run that may change no file of the repository, such as one that
++  # evaluates a goal: it halts the run when the task branch changes a path, with no agent. It is the last row
++  # before the landing rows, so it sees every commit made before them. It carries no on_stuck: its Stuck
++  # halts the run, with the way forward in its reason.
++  - name: No-Change-Check
++    engine: NoChangeCheck
++    entry_gate: darn.no_change
+     on_done: PR-Review
+ 
+   # PR-Review lands the task through a GitHub pull request when the pull-request resolver says so.
+diff --git a/docs/overview.md b/docs/overview.md
+index f5c65d119..0b851aa08 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2261,10 +2261,12 @@ User-facing modules each get one `lym <module>` namespace:
+   `Weave → Drift-Verify → Code-Review → Drift-Recheck → Describe → PR-Review → Finalize`.
+   `Code-Review` is the Code-Perch of `Code-Bouncer`, `Code-Burler-Review` and `Code-Burler-Fix`.
+   A darn run's tail is:
+-  `Darn-Write → Drift-Verify → Code-Review → Drift-Recheck → Describe → Dossier-File → PR-Review → Finalize`.
++  `Darn-Write → Drift-Verify → Code-Review → Drift-Recheck → Describe → Dossier-File → No-Change-Check → PR-Review → Finalize`.
+   `Dossier-File` runs only with `darn.dossier` on, and `PR-Review` and `Finalize` only with it off.
+   It makes the writer's report `_lym/landing/dossier.md` the body of the run's board entry, which becomes a dossier.
+   It halts Stuck when the report is missing or blank, or when the task branch changes a path.
++  `No-Change-Check` runs only with `darn.no_change` on, as the profile `evaluation` sets it,
++  and halts Stuck when the task branch changes a path.
+   `Drift-Recheck` runs the `DriftVerify` engine again on code committed after `Drift-Verify`'s last check,
+   and its Stuck goes through the stop chain to the parent, with no route back to `Drift-Verify`.
+   It rules on each loosened check as `Drift-Verify` does, and an uncaused one makes it Stuck the same way.
+diff --git a/internal/battencli/rig_test.go b/internal/battencli/rig_test.go
+index 0ed4f276c..80d9b7902 100644
+--- a/internal/battencli/rig_test.go
++++ b/internal/battencli/rig_test.go
+@@ -405,6 +405,7 @@ var intentionallyNil = map[string]string{
+ 	"RaddleFile.Commit":                   "raddle-only seam, batten runs no raddle row",
+ 	"DossierFile.ChangedPaths":            "darn-only seam, batten runs no DossierFile row",
+ 	"DossierFile.MakeDossier":             "darn-only seam, batten runs no DossierFile row",
++	"TaskChangedPaths":                    "darn-only seam, batten runs no NoChangeCheck row",
+ 	"Drift.Config":                        "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.Status":                        "loom- and darn-only seam, batten has no Drift row",
+ 	"Drift.Head":                          "loom- and darn-only seam, batten has no Drift row",
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 190d86c1c..0b0c8ac5a 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -229,7 +229,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 	t.Parallel()
+ 	wantLocalKeys := map[string][]string{
+ 		"agents":   {"efforts"},
+-		"darn":     {"dossier", "gate_fixer", "report_dir", "verify_attempts", "verify_budget_min", "writer", "writer_timeout_min", "writer_timeout_notice_min"},
++		"darn":     {"dossier", "gate_fixer", "no_change", "report_dir", "verify_attempts", "verify_budget_min", "writer", "writer_timeout_min", "writer_timeout_notice_min"},
+ 		"drift":    {"enabled", "expect_model", "judge_ask_parent", "judge_interactive", "judge_model", "judge_parent_timeout_min", "scope"},
+ 		"hardener": {"concurrency", "fixer", "hard_max_bounces", "harness", "judge", "live_attempts", "llm_driving", "max_bounces", "packages", "reviewer", "seed", "substrate", "verify_attempts"},
+ 		"ide":      {"open_files", "render_markdown"},
+diff --git a/internal/darnengine/config.go b/internal/darnengine/config.go
+index 3c86247d6..f4999329e 100644
+--- a/internal/darnengine/config.go
++++ b/internal/darnengine/config.go
+@@ -58,6 +58,8 @@ type Config struct {
+ 	// Dossier has the run end as a dossier: the writer's report becomes the body of its board entry, and no code lands.
+ 	// ReportDir is not used while it is on.
+ 	Dossier bool `yaml:"dossier"`
++	// NoChange halts the run before it lands when its task branch changes a repository path.
++	NoChange bool `yaml:"no_change"`
+ 	// TreeScope maps each worktree-relative tree path, without a trailing slash, to its test target at a tree-scoped site.
+ 	// An empty target means the tree has no tests of its own.
+ 	// Tree scope is on exactly when it holds a tree.
+@@ -73,6 +75,7 @@ func ConfigOpenMaps() []string {
+ // ConfigSpec returns darn's layered-load spec.
+ // darn.tree_scope picks which diffs run the narrower targets, so it is a guard key and closed to the local layer;
+ // no task run_settings sets it.
++// darn.no_change is open to the local layer, which is where a run profile's value lands.
+ // verify, tree_scope_verify and pr_review are retired keys.
+ // The driver, tackler and arbiter keys are retired too, and shed.yaml alone holds them.
+ // They are closed to the local layer.
+@@ -86,6 +89,7 @@ func ConfigSpec() configengine.Spec {
+ 		"gate_fixer":                configengine.CategoryNone,
+ 		"report_dir":                configengine.CategoryNone,
+ 		"dossier":                   configengine.CategoryNone,
++		"no_change":                 configengine.CategoryNone,
+ 		"tree_scope":                configengine.CategoryGuard,
+ 	}
+ 	retired := map[string]configengine.Category{
+diff --git a/internal/darnengine/doc.go b/internal/darnengine/doc.go
+index 4b942f1ae..f2b8d2148 100644
+--- a/internal/darnengine/doc.go
++++ b/internal/darnengine/doc.go
+@@ -36,6 +36,9 @@
+ // With either key set, the writer runs each trial program as the task's body says: by whom and from where.
+ // The body lifts only the standing rules it names.
+ //
++// `darn.no_change` is for a run that may change no file of the repository.
++// With it on, a run whose task branch changes a path halts before it lands; the writer's prompt stays the same.
++//
+ // The writer's prompt leaves out a passage only when its case is ruled out.
+ // The run's config, its entry's labels and the hub's test tiers decide that.
+ //
+diff --git a/internal/darnengine/template.yaml b/internal/darnengine/template.yaml
+index f0732274b..8a378037d 100644
+--- a/internal/darnengine/template.yaml
++++ b/internal/darnengine/template.yaml
+@@ -6,4 +6,5 @@ verify_budget_min: 30  # minutes a verify gate, the writer's or a Code-Review fi
+ gate_fixer: sonnet[medium]  # model-spec for the cold fixer of Darn-Write's verify gate, which clears a failing gate's mechanical findings before the writer hears of them; empty turns the fixer off
+ report_dir: ""  # worktree-relative directory the darn writer commits the task's report under, at the path the task names there or else at <slug>.md, so a finding reaches the parent branch instead of staying in the change description; empty asks for no report file
+ dossier: false  # true ends a darn run as a dossier: the writer commits no code, its report becomes the body of the task's board entry, a note of the type dossier, and nothing lands; report_dir is not used then
++no_change: false  # true halts a darn run before it lands when its task branch changes any repository path, for a run that may change no file, such as one of the run profile evaluation
+ tree_scope: {}  # maps a tree path to the target string the tree contributes, an empty target meaning the tree has no tests of its own; a diff wholly under these trees runs each darn verify site's own gate key over the touched trees' targets, and a docs-only or empty diff with no target runs nothing; tree scope is on exactly when a tree is listed; write it with lym config darn --set tree_scope.<tree>=<target>, remove a tree only in lym config darn's editor; a tree path holding ".", such as .github, is written in the editor
+diff --git a/internal/loomcli/builderbudget_test.go b/internal/loomcli/builderbudget_test.go
+index b023fccd8..deda7f5d9 100644
+--- a/internal/loomcli/builderbudget_test.go
++++ b/internal/loomcli/builderbudget_test.go
+@@ -11,7 +11,7 @@ import (
+ )
+ 
+ // builderCallCap is the most call sites into internal/hubforge and internal/gitkit that this package's test files hold.
+-const builderCallCap = 222
++const builderCallCap = 224
+ 
+ func TestLoomcliTests_StayWithinTheBuilderCallCap(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/loomcli/checklist_test.go b/internal/loomcli/checklist_test.go
+index add1a1025..beffd78ef 100644
+--- a/internal/loomcli/checklist_test.go
++++ b/internal/loomcli/checklist_test.go
+@@ -474,7 +474,7 @@ func TestRenderChecklist(t *testing.T) {
+ 				"[ ] 7. Drift-Verify",
+ 				"[>] 8. Code-Review 2m rounds 0",
+ 				"  10:10 2m Code-Bouncer running",
+-				"[ ] 9. Drift-Recheck", "[ ] 10. Describe", "[ ] 11. Dossier-File", "[ ] 12. PR-Review", "[ ] 13. Finalize",
++				"[ ] 9. Drift-Recheck", "[ ] 10. Describe", "[ ] 11. Dossier-File", "[ ] 12. No-Change-Check", "[ ] 13. PR-Review", "[ ] 14. Finalize",
+ 				"loom running | now working", "running Code-Bouncer, no wait recorded",
+ 			},
+ 		},
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index 41a75dc97..d9e4d32ce 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -240,23 +240,29 @@ func darnDeps(l *lymcwd.Location, runID, recipe string) loomshed.DarnDeps {
+ 	}
+ }
+ 
++// taskChangedPaths returns a reader of the repository paths the task branch at l changes against its branch point.
++// The reader fails on a run that records no parent branch, and nothing is opened before it is called.
++func taskChangedPaths(l *lymcwd.Location) func() ([]string, error) {
++	mergeBase := taskMergeBase(l)
++	return func() ([]string, error) {
++		base, err := mergeBase()
++		if err != nil {
++			return nil, err
++		}
++		handle, err := fabricengine.Open(l)
++		if err != nil {
++			return nil, err
++		}
++		return handle.ChangedPathsBothSides(base, "HEAD")
++	}
++}
++
+ // dossierFileDeps returns the Dossier-File row's deps for the run slug at l.
+ // Every closure reads or writes on demand and opens nothing at build time.
+ func dossierFileDeps(l *lymcwd.Location, slug string) loomshed.DossierFileDeps {
+-	mergeBase := taskMergeBase(l)
+ 	return loomshed.DossierFileDeps{
+-		ReportPath: loomengine.DossierPath(l),
+-		ChangedPaths: func() ([]string, error) {
+-			base, err := mergeBase()
+-			if err != nil {
+-				return nil, err
+-			}
+-			handle, err := fabricengine.Open(l)
+-			if err != nil {
+-				return nil, err
+-			}
+-			return handle.ChangedPathsBothSides(base, "HEAD")
+-		},
++		ReportPath:   loomengine.DossierPath(l),
++		ChangedPaths: taskChangedPaths(l),
+ 		MakeDossier: func(report string) error {
+ 			board, err := openHubBoard(l)
+ 			if err != nil {
+@@ -340,7 +346,7 @@ func (c *loomCLI) treeScopeSettings(location *lymcwd.Location) (int, loomshed.Ve
+ }
+ 
+ // wireDarn fills the Env fields that a recipe with a Darn-Write row reads:
+-// the writer's seams, its table, and Preflight's stencils check.
++// the writer's seams, its table, Preflight's stencils check and the reader of the task branch's changed paths.
+ // It loads the hub-wide darn.yaml strictly.
+ // subagentModel is loom.subagent_model: the model the writer's prompt names for the subagents it hands work to.
+ // pairSlug is the worktree's pair slug, empty on the prime.
+@@ -358,6 +364,7 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 	}
+ 
+ 	c.env.Darn = darnDeps(location, c.runID, c.recipe)
++	c.env.TaskChangedPaths = taskChangedPaths(location)
+ 	if cfg.Dossier {
+ 		c.env.EntryLabels = func() ([]string, error) { return nil, nil }
+ 	}
+diff --git a/internal/loomcli/historyfamily_pairhub_test.go b/internal/loomcli/historyfamily_pairhub_test.go
+index 063c8701d..171511e7d 100644
+--- a/internal/loomcli/historyfamily_pairhub_test.go
++++ b/internal/loomcli/historyfamily_pairhub_test.go
+@@ -1,10 +1,12 @@
+ // historyfamily_pairhub_test.go holds the git history reads family's test over the pair hub.
+-// It reads the records commits that mark a config reconcile, and the task's code subject, merge base and branch commits.
++// It reads the records commits that mark a config reconcile.
++// It also reads the task's code subject, merge base, branch commits and changed paths.
+ 
+ package loomcli
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -19,8 +21,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubreconcile"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -75,6 +79,8 @@ func historyDriftStep(t *testing.T, location *lymcwd.Location) {
+ // When the record is absent or undecodable, the base is the merge base with the local parent branch.
+ // The branch commits are those beyond the task's merge base and no other, so the merged tip is left out.
+ // The branch work's scratch directory is the anchor's `.scratch`.
++// The No-Change-Check row halts on the task's changed paths and leaves out the merged tip's.
++// It passes once the removal of those paths is committed.
+ func historySubjectsStep(t *testing.T, hub *hubforge.Hub, location *lymcwd.Location) {
+ 	const slug = hubforge.TemplatePairSlug
+ 	forkPoint, mergedTip, parentFile := mergeUnreachedParentTip(t, hub, slug)
+@@ -189,6 +195,25 @@ func historySubjectsStep(t *testing.T, hub *hubforge.Hub, location *lymcwd.Locat
+ 		if want := filepath.Join(location.AnchorPath(), ".scratch"); deps.ScratchDir != want {
+ 			t.Errorf("ScratchDir = %q; want %q", deps.ScratchDir, want)
+ 		}
++
++		check := loomshed.NewNoChangeCheck(loomshed.NameNoChangeCheck, taskChangedPaths(location))
++		outcome, pointer, err := check.Call(context.Background())
++		if err != nil || outcome != shedengine.Stuck || !pointer.Halt {
++			t.Errorf("No-Change-Check Call() on a changed branch = %q, halt %v, %v; want Stuck with a halt", outcome, pointer.Halt, err)
++		}
++		for _, want := range []string{"task-after-merge.txt", "solver.txt", "way forward:", "lym loom resume"} {
++			if !strings.Contains(pointer.Reason, want) {
++				t.Errorf("No-Change-Check reason = %q; want it to hold %q", pointer.Reason, want)
++			}
++		}
++		if strings.Contains(pointer.Reason, parentFile) {
++			t.Errorf("No-Change-Check reason = %q; want it to leave out %q, which the merged parent tip brought", pointer.Reason, parentFile)
++		}
++		gitkit.Git(t, hub.PairCodeWorktree(slug), "rm", "solver.txt", "task-after-merge.txt")
++		gitkit.Git(t, hub.PairCodeWorktree(slug), "commit", "-m", "task: remove the task's changes")
++		if outcome, pointer, err := check.Call(context.Background()); err != nil || outcome != shedengine.Done {
++			t.Errorf("No-Change-Check Call() on a branch with its changes removed = %q, %+v, %v; want Done", outcome, pointer, err)
++		}
+ 	})
+ }
+ 
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 0cb7a89ae..1a6908702 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -128,7 +128,7 @@ func TestWire_RecipeSeams(t *testing.T) {
+ 		}
+ 	})
+ 
+-	darnSeams := []string{"DarnTable", "Darn.Commit", "Darn.LatestOutcome", "Darn.CommittedRecord", "Darn.BranchCommits", "RecordWrite.ReadBody", "RecordWrite.ReadStored", "RecordWrite.Commit"}
++	darnSeams := []string{"DarnTable", "Darn.Commit", "Darn.LatestOutcome", "Darn.CommittedRecord", "Darn.BranchCommits", "TaskChangedPaths", "RecordWrite.ReadBody", "RecordWrite.ReadStored", "RecordWrite.Commit"}
+ 
+ 	t.Run("a darn seed fills the darn seams, the verify source and the attempts", func(t *testing.T) {
+ 		t.Parallel()
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 72f3fe7b5..0dee50628 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -78,6 +78,7 @@ var intentionallyNil = map[string]string{
+ 	"Darn.CheckRecord":                    "darn-only seam, filled by wire for a darn seed",
+ 	"Darn.BranchCommits":                  "darn-only seam, filled by wire for a darn seed",
+ 	"Darn.CommittedRecord":                "darn-only seam, filled by wire for a darn seed",
++	"TaskChangedPaths":                    "darn-only seam, filled by wire for a darn seed",
+ 	"CreateWorktree":                      "batten-only seam, filled by battencli",
+ 	"ExecutableSetting":                   "no tapestry or darn row is a Command row; battencli alone fills it",
+ 	"Command.TaskDir":                     "no tapestry or darn row is a Command row; battencli alone fills it",
+diff --git a/internal/loomrecipe/darnrecipe_test.go b/internal/loomrecipe/darnrecipe_test.go
+index 5836d1654..fc55c79d2 100644
+--- a/internal/loomrecipe/darnrecipe_test.go
++++ b/internal/loomrecipe/darnrecipe_test.go
+@@ -76,13 +76,14 @@ func TestDarnPerch_SharesLoomsPerchBarTheAnswerKey(t *testing.T) {
+ 
+ func TestNewDarn_Routing(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	build := func(t *testing.T, reviewBudget int, dossier bool) map[string]shedengine.ProducerDef {
++	// build builds the darn recipe with the darn switch named on set to true, and none when it is empty.
++	build := func(t *testing.T, reviewBudget int, on string) map[string]shedengine.ProducerDef {
+ 		t.Helper()
+ 		env, paths := testEnv(t)
+ 		setCodeBudget(&env, reviewBudget)
+ 		env.Setting = func(module, key string) (any, error) {
+-			if module == "darn" && key == "dossier" {
+-				return dossier, nil
++			if module == "darn" && key == on {
++				return true, nil
+ 			}
+ 			return envkit.TemplateSetting(module, key)
+ 		}
+@@ -98,7 +99,7 @@ func TestNewDarn_Routing(t *testing.T) {
+ 	}
+ 
+ 	t.Run("Drift-Baseline follows Preflight and Drift-Await follows it, Drift-Expect follows Drift-Await, Darn-Write follows Drift-Expect, Drift-Verify and the perch follow Darn-Write, and Finalize declares no reroute", func(t *testing.T) {
+-		rows := build(t, 4, false)
++		rows := build(t, 4, "")
+ 		if preflight := rows[loomshed.NamePreflight]; preflight.OnDone != loomshed.NameRecordWrite {
+ 			t.Errorf("Preflight OnDone = %q; want %q", preflight.OnDone, loomshed.NameRecordWrite)
+ 		}
+@@ -132,17 +133,24 @@ func TestNewDarn_Routing(t *testing.T) {
+ 		if describe.OnDone != loomshed.NameDossierFile || describe.OnStuck != "" {
+ 			t.Errorf("Describe OnDone/OnStuck = %q/%q; want %q/empty", describe.OnDone, describe.OnStuck, loomshed.NameDossierFile)
+ 		}
+-		if dossier := rows[loomshed.NameDossierFile]; dossier.OnDone != loomshed.NamePRReview || dossier.OnStuck != "" || dossier.Segment != "" {
+-			t.Errorf("Dossier-File OnDone/OnStuck/Segment = %q/%q/%q; want %q/empty/empty", dossier.OnDone, dossier.OnStuck, dossier.Segment, loomshed.NamePRReview)
++		if dossier := rows[loomshed.NameDossierFile]; dossier.OnDone != loomshed.NameNoChangeCheck || dossier.OnStuck != "" || dossier.Segment != "" {
++			t.Errorf("Dossier-File OnDone/OnStuck/Segment = %q/%q/%q; want %q/empty/empty", dossier.OnDone, dossier.OnStuck, dossier.Segment, loomshed.NameNoChangeCheck)
+ 		}
+-		for _, dossier := range []bool{false, true} {
+-			gated := build(t, 4, dossier)
+-			for name, want := range map[string]bool{loomshed.NameDossierFile: dossier, loomshed.NamePRReview: !dossier, loomshed.NameFinalize: !dossier} {
++		if check := rows[loomshed.NameNoChangeCheck]; check.OnDone != loomshed.NamePRReview || check.OnStuck != "" || check.Segment != "" {
++			t.Errorf("No-Change-Check OnDone/OnStuck/Segment = %q/%q/%q; want %q/empty/empty", check.OnDone, check.OnStuck, check.Segment, loomshed.NamePRReview)
++		}
++		for on, wantHolds := range map[string]map[string]bool{
++			"":          {loomshed.NameDossierFile: false, loomshed.NameNoChangeCheck: false, loomshed.NamePRReview: true, loomshed.NameFinalize: true},
++			"dossier":   {loomshed.NameDossierFile: true, loomshed.NameNoChangeCheck: false, loomshed.NamePRReview: false, loomshed.NameFinalize: false},
++			"no_change": {loomshed.NameDossierFile: false, loomshed.NameNoChangeCheck: true, loomshed.NamePRReview: true, loomshed.NameFinalize: true},
++		} {
++			gated := build(t, 4, on)
++			for name, want := range wantHolds {
+ 				if gated[name].EntryGate == nil {
+-					t.Fatalf("%s EntryGate = nil; want a gate on darn.dossier", name)
++					t.Fatalf("%s EntryGate = nil; want a gate on a darn switch", name)
+ 				}
+ 				if holds, _, err := gated[name].EntryGate(); err != nil || holds != want {
+-					t.Errorf("%s EntryGate() with darn.dossier %v = %v, %v; want %v, nil", name, dossier, holds, err, want)
++					t.Errorf("%s EntryGate() with the darn switch %q on = %v, %v; want %v, nil", name, on, holds, err, want)
+ 				}
+ 			}
+ 		}
+@@ -167,7 +175,7 @@ func TestNewDarn_Routing(t *testing.T) {
+ 	})
+ 
+ 	t.Run("on_done from Record-Write walks Drift-Baseline, Drift-Await, Drift-Expect and Darn-Write, the route a goto back to Record-Write takes", func(t *testing.T) {
+-		rows := build(t, 4, false)
++		rows := build(t, 4, "")
+ 		row := loomshed.NameRecordWrite
+ 		for _, want := range []string{loomshed.NameDriftBaseline, loomshed.NameDriftAwait, loomshed.NameDriftExpect, loomshed.NameDarnWrite} {
+ 			row = rows[row].OnDone
+@@ -186,7 +194,7 @@ func TestNewDarn_Routing(t *testing.T) {
+ 	})
+ 
+ 	t.Run("a review budget of 0 keeps every edge and gates Describe off", func(t *testing.T) {
+-		rows := build(t, 0, false)
++		rows := build(t, 0, "")
+ 		if got := rows[loomshed.NameDriftVerify].OnDone; got != loomshed.NameCodeBouncer {
+ 			t.Errorf("Drift-Verify OnDone = %q; want %q", got, loomshed.NameCodeBouncer)
+ 		}
+diff --git a/internal/loomrecipe/fixture_test.go b/internal/loomrecipe/fixture_test.go
+index f2026be1b..65a776e90 100644
+--- a/internal/loomrecipe/fixture_test.go
++++ b/internal/loomrecipe/fixture_test.go
+@@ -707,6 +707,7 @@ var wantDarnProducerTable = []wantProducerRow{
+ 	{loomshed.NameDriftRecheck, "DriftVerify", driftVerifyType},
+ 	{loomshed.NameDescribe, "Describe", reflect.TypeOf(loomshed.NewDiscussionWrite("", nil, nil))},
+ 	{loomshed.NameDossierFile, "DossierFile", reflect.TypeOf(loomshed.NewDossierFile("", loomshed.DossierFileDeps{}))},
++	{loomshed.NameNoChangeCheck, "NoChangeCheck", reflect.TypeOf(loomshed.NewNoChangeCheck("", nil))},
+ 	{loomshed.NamePRReview, "PRReview", reflect.TypeOf(&landingshed.PRReview{})},
+ 	{loomshed.NameFinalize, "Finalize", reflect.TypeOf(&landingshed.Finalize{})},
+ }
+diff --git a/internal/loomrecipe/recipe_test.go b/internal/loomrecipe/recipe_test.go
+index 6353d929b..e0a49e60e 100644
+--- a/internal/loomrecipe/recipe_test.go
++++ b/internal/loomrecipe/recipe_test.go
+@@ -98,10 +98,11 @@ func TestNew_ConstructionFailureNamesOffendingRow(t *testing.T) {
+ func TestRecipeEngines_ReportsExactlyLoomsOwnEngineSet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	// The literal lists the engines a loom row can reach from other recipes:
+-	// the darn recipe's record row, writer and dossier row, the sampler recipe's session row, and the pawl recipe's rows;
++	// the darn recipe's record row, writer, dossier row and no-change check;
++	// the sampler recipe's session row, and the pawl recipe's rows;
+ 	// the raddle recipe's writer and file follow, and the hardener recipe's fix row.
+ 	// The motif recipe's rows are all tapestry's.
+-	want := []string{"DarnWrite", "RecordWrite", "DossierFile", "SamplerSession", "BeamUp", "BeamAwait", "BeamDown", "RaddleWrite", "RaddleFile", "HardenFix"}
++	want := []string{"DarnWrite", "RecordWrite", "DossierFile", "NoChangeCheck", "SamplerSession", "BeamUp", "BeamAwait", "BeamDown", "RaddleWrite", "RaddleFile", "HardenFix"}
+ 	seen := map[string]bool{}
+ 	for _, engine := range want {
+ 		seen[engine] = true
+@@ -195,7 +196,7 @@ func TestRecipeVariants(t *testing.T) {
+ 				loomshed.NamePreflight, loomshed.NameRecordWrite,
+ 				loomshed.NameDriftBaseline, loomshed.NameDriftAwait, loomshed.NameDriftExpect,
+ 				loomshed.NameDarnWrite, loomshed.NameDriftVerify, loomshed.NameCodeBouncer, loomshed.NameDriftRecheck,
+-				loomshed.NameDescribe, loomshed.NameDossierFile, loomshed.NamePRReview, loomshed.NameFinalize,
++				loomshed.NameDescribe, loomshed.NameDossierFile, loomshed.NameNoChangeCheck, loomshed.NamePRReview, loomshed.NameFinalize,
+ 			),
+ 			onStuck:    codePerch,
+ 			engineRows: map[string]string{"SamplerSession": ""},
+@@ -837,7 +838,7 @@ func TestEntryNumbers(t *testing.T) {
+ 			"Goal-Approval": 3,
+ 		}},
+ 		{"batten", shedrun.RecipeBatten, map[string]int{"Run-Shed": 6, "Close-Window": 7, "Land": 8}},
+-		{"darn", shedrun.RecipeDarn, map[string]int{"Record-Write": 2, "Drift-Baseline": 3, "Drift-Await": 4, "Drift-Expect": 5, "Darn-Write": 6, "Drift-Verify": 7, "Code-Bouncer": 8, "Code-Burler-Review": 8, "Code-Burler-Fix": 8, "Drift-Recheck": 9, "Describe": 10, "Dossier-File": 11, "PR-Review": 12, "Finalize": 13}},
++		{"darn", shedrun.RecipeDarn, map[string]int{"Record-Write": 2, "Drift-Baseline": 3, "Drift-Await": 4, "Drift-Expect": 5, "Darn-Write": 6, "Drift-Verify": 7, "Code-Bouncer": 8, "Code-Burler-Review": 8, "Code-Burler-Fix": 8, "Drift-Recheck": 9, "Describe": 10, "Dossier-File": 11, "No-Change-Check": 12, "PR-Review": 13, "Finalize": 14}},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			got := numbersOf(t, tt.recipe)
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 911b04e98..74d050ad5 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -109,6 +109,9 @@
+ // A missing or blank report, a task branch that changes any path, and a board refusal each halt the run Stuck.
+ // The report's file stays committed with the run's records, so no halt loses it.
+ //
++// The No-Change-Check row's producer (NewNoChangeCheck) guards a darn run that may change no file of the repository.
++// It halts the run Stuck before it lands when the task branch changes any path, and spawns no agent.
++//
+ // The Sampler-Session row's producer (NewSamplerSession) keeps one interactive agent session in the run's worktree.
+ // It waits, with no timeout, for the done flag `lym loom sampler-done` writes into the sampler record.
+ // Judging a flag stops the session, then reads the code checkout:
+diff --git a/internal/loomshed/interruptpolicy.go b/internal/loomshed/interruptpolicy.go
+index e1dd042d3..44bb0bf15 100644
+--- a/internal/loomshed/interruptpolicy.go
++++ b/internal/loomshed/interruptpolicy.go
+@@ -85,6 +85,8 @@ var InterruptPolicies = map[string]string{
+ 
+ 	// A re-invoked Dossier-File files the same report, which writes nothing once the entry holds it.
+ 	NameDossierFile: shedverbs.InterruptPolicyReinvoke,
++	// No-Change-Check only reads the task branch.
++	NameNoChangeCheck: shedverbs.InterruptPolicyReinvoke,
+ 
+ 	// Each pawl row spawns no agent and is idempotent, so re-invoking an interrupted one repeats nothing.
+ 	pawlengine.NameBeamUp:    shedverbs.InterruptPolicyReinvoke,
+diff --git a/internal/loomshed/loomshed.go b/internal/loomshed/loomshed.go
+index 41d5bc991..1a69f747e 100644
+--- a/internal/loomshed/loomshed.go
++++ b/internal/loomshed/loomshed.go
+@@ -59,6 +59,8 @@ const (
+ 
+ 	// NameDossierFile is the darn recipe's Go row that makes the run's entry a dossier holding the writer's report.
+ 	NameDossierFile = "Dossier-File"
++	// NameNoChangeCheck is the darn recipe's Go row that halts a run whose task branch changes a repository path.
++	NameNoChangeCheck = "No-Change-Check"
+ 
+ 	NameDriftBaseline = "Drift-Baseline"
+ 	NameDriftAwait    = "Drift-Await"
+diff --git a/internal/loomshed/nochangecheck.go b/internal/loomshed/nochangecheck.go
+new file mode 100644
+index 000000000..ced2811f7
+--- /dev/null
++++ b/internal/loomshed/nochangecheck.go
+@@ -0,0 +1,49 @@
++// nochangecheck.go implements the No-Change-Check producer:
++// a Go row that halts a run whose task branch changes a repository path, with no agent.
++
++package loomshed
++
++import (
++	"context"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// noChangeCheck is the No-Change-Check producer.
++type noChangeCheck struct {
++	name string
++	// changedPaths returns the repository paths the task branch changes against its branch point.
++	changedPaths func() ([]string, error)
++}
++
++var _ shedengine.ShedProducer = (*noChangeCheck)(nil)
++
++// NewNoChangeCheck returns the producer of the No-Change-Check row, identified as name.
++// changedPaths returns the repository paths the task branch changes against its branch point.
++func NewNoChangeCheck(name string, changedPaths func() ([]string, error)) shedengine.ShedProducer {
++	return &noChangeCheck{name: name, changedPaths: changedPaths}
++}
++
++// Call implements shedengine.ShedProducer.
++// Done means the task branch changes no repository path.
++// A branch that changes one halts the run Stuck, naming every changed path.
++func (p *noChangeCheck) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	if err := entryErr(ctx, p.name); err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++
++	changed, err := p.changedPaths()
++	if cancelled := cancelErr(ctx, p.name); cancelled != nil {
++		return "", shedengine.OutputPointer{}, cancelled
++	}
++	if err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: read the task branch's changes: %w; way forward: the fault is transient, re-step the %s row", p.name, err, p.name)
++	}
++	if len(changed) > 0 {
++		return shedengine.Stuck, shedengine.OutputPointer{Halt: true, Reason: fmt.Sprintf("the task branch changes %s, and this run may change no file of the repository; "+
++			"way forward: commit the removal of those changes on the task branch, then run \"lym loom resume\"", strings.Join(changed, ", "))}, nil
++	}
++	return shedengine.Done, shedengine.OutputPointer{}, nil
++}
+diff --git a/internal/reportengine/timing_test.go b/internal/reportengine/timing_test.go
+index fd46de3ee..509fe1fa0 100644
+--- a/internal/reportengine/timing_test.go
++++ b/internal/reportengine/timing_test.go
+@@ -338,7 +338,7 @@ var darnRowPhases = []struct{ row, phase string }{
+ 	{loomshed.NameDriftRecheck, PhaseReview},
+ 	{loomshed.NameDescribe, PhaseWrite},
+ 	{loomshed.NameDossierFile, PhasePublishFinalize},
+-	{legacyFrictionReflectRow, PhasePublishFinalize},
++	{loomshed.NameNoChangeCheck, PhasePublishFinalize},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+ 	{loomshed.NameFinalize, PhasePublishFinalize},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index 6d47955c7..f6b07562e 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -103,6 +103,7 @@ func darnPhases() map[string]string {
+ 		loomshed.NameCodeBurlerReview: PhaseReview,
+ 		loomshed.NameCodeBurlerFix:    PhaseReview,
+ 		loomshed.NameDossierFile:      PhasePublishFinalize,
++		loomshed.NameNoChangeCheck:    PhasePublishFinalize,
+ 		loomshed.NamePRReview:         PhasePublishFinalize,
+ 		loomshed.NameFinalize:         PhasePublishFinalize,
+ 		legacyFrictionReflectRow:      PhasePublishFinalize,
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index 149a49aee..567a5ed0d 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -39,6 +39,8 @@
+ // When that directory's index defines a report preamble, a report opens with it.
+ // `evaluation` is a darn-only profile for the tasks that evaluate a project's approved goal.
+ // Its Opus writer tries the result and files notes, and its run lands no code, so its Code-Review perch is off.
++// It sets `darn.no_change`, so a run whose task branch changes a repository path halts instead of landing unreviewed.
++// It also empties `darn.report_dir`, so its writer is asked for no committed report.
+ // No starting profile or default covers the `pawl` recipe.
+ // It is a beam's run, whose rows hold no review perch a block could tune.
+ // A pawl run naming no profile runs on the hub's own config.
+diff --git a/internal/runprofile/runprofile_test.go b/internal/runprofile/runprofile_test.go
+index 351242dac..e89e3620d 100644
+--- a/internal/runprofile/runprofile_test.go
++++ b/internal/runprofile/runprofile_test.go
+@@ -262,7 +262,7 @@ func TestTemplateDarnOnlyProfiles(t *testing.T) {
+ 		{runprofile.ResearchProfile, map[string]any{"writer": "opus[medium]", "report_dir": "docs/research"}, 1},
+ 		{runprofile.GroundworkProfile, map[string]any{"writer": "opus[medium]", "dossier": true}, 0},
+ 		{runprofile.DriverProfile, map[string]any{"writer": "sonnet[medium]", "report_dir": "docs/research"}, 1},
+-		{runprofile.EvaluationProfile, map[string]any{"writer": "opus[medium]"}, 0},
++		{runprofile.EvaluationProfile, map[string]any{"writer": "opus[medium]", "no_change": true, "report_dir": ""}, 0},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.profile, func(t *testing.T) {
+diff --git a/internal/runprofile/template.yaml b/internal/runprofile/template.yaml
+index ca32350c7..da0ba13c0 100644
+--- a/internal/runprofile/template.yaml
++++ b/internal/runprofile/template.yaml
+@@ -16,7 +16,7 @@
+ # research for studies, benches and spikes, whose Opus writer commits a report under docs/research;
+ # groundwork for a study of whether something can and should be built, whose report becomes its board entry, a dossier, and lands no code, so no Code-Review round runs;
+ # driver for trials, walks and test drives against a real hub, whose Sonnet writer commits a report of what it ran and recorded;
+-# evaluation for the tasks lym files to evaluate a project's approved goal, which land no code, so no Code-Review round runs.
++# evaluation for the tasks lym files to evaluate a project's approved goal, which land no code, so no Code-Review round runs and a run whose branch changes a repository path halts.
+ #
+ # Seeded once when this file is absent; after that it is operator-owned.
+ # The hub reconcile after a lym upgrade carries a template change into it only where it still holds lym's earlier value, kept in profiles.template-base beside it:
+@@ -119,6 +119,6 @@ driver:
+     loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: "", reviewer_model: "opus[medium]"}}
+ evaluation:
+   darn:
+-    darn: {writer: "opus[medium]"}
++    darn: {writer: "opus[medium]", no_change: true, report_dir: ""}
+     drift: {scope: "off"}
+     loom: {code: {max_bounces: 0, hard_max_bounces: 1, reviewer_fan: "", reviewer_model: "opus[medium]"}}
+diff --git a/internal/shedrecipe/conformance_test.go b/internal/shedrecipe/conformance_test.go
+index ca7a915b0..f61cef780 100644
+--- a/internal/shedrecipe/conformance_test.go
++++ b/internal/shedrecipe/conformance_test.go
+@@ -202,6 +202,10 @@ func minimalEntries() map[string]minimalEntry {
+ 			envFailure("DossierFile.MakeDossier", func(e *Env) { e.DossierFile.MakeDossier = nil }),
+ 			keyFailure("gates"),
+ 		}},
++		"NoChangeCheck": {env: newTestEnv, cfg: emptyConfig, failures: []constructionFailure{
++			envFailure("TaskChangedPaths", func(e *Env) { e.TaskChangedPaths = nil }),
++			keyFailure("gates"),
++		}},
+ 		"Finalize": {env: withLanding, cfg: emptyConfig},
+ 		"Implementer": {env: newTestEnv, cfg: emptyConfig, failures: zeroFailures(
+ 			"ConfigDirs.Anchor", "WeaverRun", "WeaverDeps.Runner", "WeaverDeps.Fixer",
+diff --git a/internal/shedrecipe/entries_nochangecheck.go b/internal/shedrecipe/entries_nochangecheck.go
+new file mode 100644
+index 000000000..d9dfb0866
+--- /dev/null
++++ b/internal/shedrecipe/entries_nochangecheck.go
+@@ -0,0 +1,21 @@
++// entries_nochangecheck.go implements noChangeCheckEntry, the Constructor for the "NoChangeCheck" registry row:
++// the row that halts a run whose task branch changes a repository path.
++
++package shedrecipe
++
++import (
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// noChangeCheckEntry is the Constructor for the "NoChangeCheck" registry row.
++// It takes no Config key and returns the NoChangeCheck producer over Env.TaskChangedPaths, which must be non-nil.
++func noChangeCheckEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
++	if err := configRejectUnknown(cfg); err != nil {
++		return nil, err
++	}
++	if err := requireSeam("NoChangeCheck", "TaskChangedPaths", env.TaskChangedPaths); err != nil {
++		return nil, err
++	}
++	return loomshed.NewNoChangeCheck(row.Name, env.TaskChangedPaths), nil
++}
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index 8705c388d..39fbd4464 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -391,6 +391,9 @@ func newTestEnv(t *testing.T) Env {
+ 			ChangedPaths: func() ([]string, error) { return nil, nil },
+ 			MakeDossier:  func(string) error { return nil },
+ 		},
++
++		TaskChangedPaths: func() ([]string, error) { return nil, nil },
++
+ 		Slug:       "test-slug",
+ 		ScratchDir: mustMkdir("scratch"),
+ 
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 4703371b7..11da07dfe 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -368,6 +368,9 @@ type Env struct {
+ 	RaddleFile loomshed.RaddleFileDeps
+ 	// DossierFile is a whole-struct passthrough to loomshed.NewDossierFile, read by the DossierFile entry only.
+ 	DossierFile loomshed.DossierFileDeps
++	// TaskChangedPaths returns the repository paths the task branch changes against its branch point.
++	// Only the NoChangeCheck entry reads it.
++	TaskChangedPaths func() ([]string, error)
+ 	// PlanIndex is the code index the "plan" gate resolves plan refs against,
+ 	// and the loom "discussion" gate resolves the symbols a decision record cites.
+ 	// It arrives as an interface so this package, and the recipe packages built on it, link no tree-sitter grammar.
+diff --git a/internal/shedrecipe/registry.go b/internal/shedrecipe/registry.go
+index 8d69c6231..2bce92c61 100644
+--- a/internal/shedrecipe/registry.go
++++ b/internal/shedrecipe/registry.go
+@@ -55,6 +55,7 @@ var registry = map[string]Constructor{
+ 	engineRaddleWrite:     raddleWriteEntry,
+ 	"RaddleFile":          raddleFileEntry,
+ 	"DossierFile":         dossierFileEntry,
++	"NoChangeCheck":       noChangeCheckEntry,
+ }
+ 
+ // Engine names of the registry.
+diff --git a/internal/shedrecipe/registry_test.go b/internal/shedrecipe/registry_test.go
+index 2d3ba6897..128926713 100644
+--- a/internal/shedrecipe/registry_test.go
++++ b/internal/shedrecipe/registry_test.go
+@@ -110,6 +110,7 @@ func TestNames(t *testing.T) {
+ 			"InnerRun",
+ 			"Land",
+ 			"MultiLLM",
++			"NoChangeCheck",
+ 			"PRReview",
+ 			"PartsPlanWrite",
+ 			"PartsWrite",
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 631c72f79..9e906072d 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -732,6 +732,8 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 		DossierFile: dossierFileDeps(dir),
+ 		Harden:      hardenCampaign(dir),
+ 
++		TaskChangedPaths: func() ([]string, error) { return nil, nil },
++
+ 		Drift:     driftDeps(mustMkdir(t, filepath.Join(dir, "drift"))),
+ 		PlanIndex: noFindingsIndex{},
+ 
