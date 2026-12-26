@@ -1,6 +1,6 @@
 # Take in an account usage that falls before its reset
 
-`usage-drop-within-window` · Task · bug, claude, shuttle · starting · Open-IDE
+`usage-drop-within-window` · Task · bug, claude, shuttle · running · Preflight
 
 ## Seen
 
