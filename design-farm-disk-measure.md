@@ -4,7 +4,7 @@
 
 How much time does a gate on the farm take with its files on disk, against RAM, and how many whole gates fit at once?
 
-It starts once `farm-disk-storage` has landed and the operator has deployed it to Neve and Septim.
+`farm-disk-storage` has landed. The measurement starts once the operator has deployed it to Neve and Septim.
 The orch promotes it then, and not before: the board cannot show a deploy.
 
 Compare `gate.farm.storage` `disk` and `ram` in this hub, on one commit, with the method of `docs/research/farm-new-cpu-gate-times.md`:

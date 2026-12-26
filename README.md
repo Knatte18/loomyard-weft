@@ -73,7 +73,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 2h<br>2h | farm, gate |
+| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 2h<br>0m | farm, gate |
 
 ## [P4 One hub supports several languages](project-hub-several-languages.md) (5)
 
@@ -91,7 +91,7 @@ Each test tier gets its own language and build, so a change runs only the tests 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Choose the tests of a change per language**<br>• Each tier derives its own targets, so no tier gets another language's targets | [`gate-scope-per-language`](design-gate-scope-per-language.md) | darn · wide | T5 |  |  | 45m<br>44m | gate |
+| T6 | **Choose the tests of a change per language**<br>• Each tier derives its own targets, so no tier gets another language's targets | [`gate-scope-per-language`](design-gate-scope-per-language.md) | darn · wide | T5 |  |  | 45m<br>45m | gate |
 | T7 | **Read every language of a hub outside the gate**<br>• Shell guard, session settings, cache trimming, machine setup, lenses and glyphs | [`hub-languages-around-gate`](design-hub-languages-around-gate.md) | darn · solid | T5 |  |  | 45m<br>44m | config, lenses, process |
 | T9 | **Send a farm run in its tier's language**<br>• Toolchains, packages and the bar follow the tier and not the hub | [`farm-run-tier-language`](design-farm-run-tier-language.md) | darn · solid | T5<br>T2 |  |  | 45m<br>20m | gate, farm |
 
