@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The escalation listed one finding, F5, of class decision: in joinRedFirstReports, tests the check cannot judge outrank green tests and a missing test of another language. I ruled that the order stays as built and accepted the round.\n\nThe board entry does not state the order, but its goal points one way. It names as the fault that a fix tested in the hub's second language counts as having no test. Take a Go hub with a Rust tier, and a fix that changes Go and Rust code and is tested in Rust. Go ends with no test and Rust ends unjudged. With the order reversed, the call would again report no test and hold the fix. The red-first gate already passes tests it cannot judge, because holding would halt a fix that no change of the writer's can let through; the order follows that rule.\n\nThe cost is real and is accepted: in a hub of several languages, a fix with only green tests or none in a judged language passes when the diff also changes a file that may hold a test the check cannot judge. A hub of one language is unaffected. docs/languages.md states the order, and TestJoinRedFirstReports_OneLanguageDecidesForTheCall pins that unjudged tests decide over green ones and over no test.\n\nThe ruling leaves no fixer work. The round has no open BLOCKING finding, the brief names no refusal and gives live_red false, and arbiter attempt 1 records that the row's gate exited 0 on 253983b6f, which is still HEAD. I ran no gate again. The fixer reports the other 13 findings fixed. The judge's CONTINUE rested on F1 to F4, and no reviewer has read those fixes since. I read the code of F1, F2, F3 and F4 at HEAD, and each fix is in place.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept second-language-setup --why \"F5 ruled: the precedence stays as built and the gap is accepted. Ranking a missing or green test of one language over tests the check cannot judge would hold a fix tested in such a language as having no test, which the board entry names as the fault to remove. The ruling leaves no fixer work; the round has no open BLOCKING finding and its live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/second-language-setup/_lym/shed/second-language-setup/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/second-language-setup/_lym/shed/second-language-setup/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step second-language-setup --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Keep the order in joinRedFirstReports as built: changed tests the check cannot judge outrank green tests and a missing test of another language, and the gap that this lets such a fix pass is accepted, since the reverse would hold a fix tested in an unjudged language as having no test."
+    }
+  ]
+}
