@@ -1,6 +1,6 @@
 # A task session cannot add or remove a throwaway worktree in the sandbox hub
 
-`sandbox-worktree-from-task` · Task · enhancement, fabric, board · running · Record-Write
+`sandbox-worktree-from-task` · Task · enhancement, fabric, board · running · Drift-Baseline
 
 Imported from [issue #563](https://github.com/Knatte18/loomyard/issues/563).
 
