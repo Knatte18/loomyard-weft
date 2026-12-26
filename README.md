@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 16:35 UTC; every age below is as of then.
+Rendered 2026-12-26 16:36 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,7 +49,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Take a goal project's setup steps before its first task**<br>• A step the interview finds, such as the gate for the new code, stands in the project, its orch hears of it at the start, and the first task waits on it | [`goal-setup-step-first`](design-goal-setup-step-first.md) | darn · solid |  |  |  | 27m<br>26m | dobby, board |
+| T2 | `draft` **Take a goal project's setup steps before its first task**<br>• A step the interview finds, such as the gate for the new code, stands in the project, its orch hears of it at the start, and the first task waits on it | [`goal-setup-step-first`](design-goal-setup-step-first.md) | darn · solid |  |  |  | 27m<br>27m | dobby, board |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (3)
 
@@ -115,7 +115,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | starting · Worktree-Create | neve |  | 4m<br>3m | landing, stencil |
+| T5 | **Treat text from outside as data in every agent that reads it**<br>• The PR review session acts on trusted accounts' comments only | [`risk-unmarked-outside-text`](design-risk-unmarked-outside-text.md) | darn · solid | starting · Seed-Child | neve |  | 4m<br>3m | landing, stencil |
 
 ### Layer A (1)
 
@@ -133,7 +133,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | T9<br>T11 |  |  | 3m<br>2m | farm |
+| T12 | **Bound the key files an unknown caller can leave**<br>• Behind a Windows port proxy any caller leaves one key file per name | [`risk-peer-key-files`](design-risk-peer-key-files.md) | darn · solid | T9<br>T11 |  |  | 4m<br>2m | farm |
 
 ### Enhancements (4)
 
