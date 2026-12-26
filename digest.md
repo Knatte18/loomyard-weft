@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:14:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:14:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 trust-screen-enter-unchecked
+
+- 12-26 18:14 board-write by ly:orch: created B1 trust-screen-enter-unchecked (note), because Found when the live test of ask-state-outlives-dialog died at the trust screen; the code sends Enter without reading the pane after the move
 
 ## ask-state-outlives-dialog
 
