@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:33:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:33:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 bridge-first-send-flake
+
+- 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: depends_on, because the triage line has note bridge-first-send-flake waiting on flaky-tests-weekly-2026w52
+- 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: handle B2 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note bridge-first-send-flake: a bug note alone in its packages becomes a darn task of profile light
 
 ## T18 view-reexec-port-gap
 
 - 12-26 10:33 board-write by ly:triage: changed T18 view-reexec-port-gap: handle B3 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note view-reexec-port-gap: a bug note alone in its packages becomes a darn task of profile light
-
-## T17 bridge-first-send-flake
-
-- 12-26 10:33 board-write by ly:triage: changed T17 bridge-first-send-flake: handle B2 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note bridge-first-send-flake: a bug note alone in its packages becomes a darn task of profile light
 
 ## T16 fixture-kill-wait-flake
 
@@ -610,7 +611,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 10:34 settle by ly:RELAY: handed question #11566 on to ly:orch, because the answerer escalated: The question asks to get the farm server on the machine Septim up and to say when `lym gate status` shows it up. That is a step on another machine, which only the operator or someone with a view across runs can take, and the record says to change "no farm setting and nothing on Septim" (decision record, Goal, The report). darn reports that the first warm-up call at 11:31:49 +01:00 was refused with exit 1 (no farm connected to the listener), that no tier ran, that 'lym gate status' at 11:33:44 showed live true and up false, and that it does not fall back to Neve. The cause is to be read on Septim with `lym peer list` (failed or refused release, or a lacking setup script) and `lym farm --probe` (failed start probes). darn also asks whether the refused call counts against the repeats. The record allows "at most 10 calls in all, plus at most 2 repeats for a call that ended with no verdict or ran on another host" (Goal, The runs) and does not say whether a call refused before any tier started counts; darn counts it as no measurement unless told otherwise.
 - 12-25 10:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 10:34 settle by ly:RELAY: filed the user note step-farm-new-cpu-gate-45e14ae7 for farm-new-cpu-gate-times, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-25 10:33 settle by ly:RELAY: started an answerer for question #11566 from ly:farm-new-cpu-gate-times:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## F1 farm-new-cpu-ga-cab072-decisions
 
