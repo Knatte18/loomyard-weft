@@ -30,5 +30,6 @@ Tenter, which is being rewritten in its own repository, comes in later.
 
 ## After the parts
 
-The operator chooses a game, and it is the first real use: a demo of a project that runs from a goal.
+The first real use is the game Snake, chosen by the operator on 2026-12-26: a demo of a project that runs from a goal.
+It starts only once all parts are in place in the installed lym.
 Each time the operator has to step in is a fault to fix.

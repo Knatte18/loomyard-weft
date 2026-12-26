@@ -1,6 +1,6 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-26 13:24 UTC; every age below is as of then.
+Rendered 2026-12-26 13:25 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`goal-driven-projects`](design-goal-driven-projects.md) · Age 18h · Owner `neve`
@@ -35,7 +35,8 @@ Tenter, which is being rewritten in its own repository, comes in later.
 
 ## After the parts
 
-The operator chooses a game, and it is the first real use: a demo of a project that runs from a goal.
+The first real use is the game Snake, chosen by the operator on 2026-12-26: a demo of a project that runs from a goal.
+It starts only once all parts are in place in the installed lym.
 Each time the operator has to step in is a fault to fix.
 
 Tasks are grouped by dependency layer and notes by type.
