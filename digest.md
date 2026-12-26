@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:34:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:34:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T18 view-reexec-port-gap
+## view-reexec-port-gap
 
+- 12-26 10:34 run-start by ly:DOBBY: started the run's first pass
 - 12-26 10:34 board-write by ly:triage: changed T18 view-reexec-port-gap: released, status draft → none, because triage: release of the darn task made from note view-reexec-port-gap, no feature label and no operator hold
 - 12-26 10:33 board-write by ly:triage: changed T18 view-reexec-port-gap: handle B3 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note view-reexec-port-gap: a bug note alone in its packages becomes a darn task of profile light
 
