@@ -2,7 +2,7 @@
 
 `bisect-test-fixer-fake` · Task · bug, testkit
 
-Depends on: [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md), [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md)
+Depends on: [`fixture-kill-wait-flake`](design-fixture-kill-wait-flake.md)
 
 `internal/loomcli/finalize_queue_bisect_test.go` runs the culprit leader through its fixer step on `spentFixerSeats`, declared in `finalize_queue_integration_test.go`. The type stands in for `internal/seatengine`, a module of this repository, which `PATTERN-test-stand-ins` bars. It came with `cf0119f0a`, two days after the rule (`6cd2546f7`), and its comment claimed a stated exception that the rule does not hold. The comment is corrected; the fake stands.
 
