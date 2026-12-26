@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:21:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:22:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 run-fault-trial
+
+- 12-26 12:22 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because operator 2026-12-26: the memory of Septim is not faulty, no memory test
+- 12-26 09:35 board-write by ly:orch: changed T3 run-fault-trial: body, parked, because the operator settled the details of P3 on 2026-12-26; it stays a draft until the memory test and the deploy
+- 12-25 19:04 board-write by ly:orch: changed T3 run-fault-trial: parked, because the operator asked to park it so that auto does not offer it
+- 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
+- 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
+- 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## septim-six-gates
 
@@ -297,14 +306,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:37 board-write by ly:orch: changed T13 energy-analyzer-study: released, status draft → none, because the operator ordered this study to be done, 2026-12-26
 - 12-26 09:37 board-write by ly:orch: created T13 energy-analyzer-study (task), because the operator ordered the study in chat on 2026-12-26
-
-## T3 run-fault-trial
-
-- 12-26 09:35 board-write by ly:orch: changed T3 run-fault-trial: body, parked, because the operator settled the details of P3 on 2026-12-26; it stays a draft until the memory test and the deploy
-- 12-25 19:04 board-write by ly:orch: changed T3 run-fault-trial: parked, because the operator asked to park it so that auto does not offer it
-- 12-25 18:33 board-write by ly:orch: changed T3 run-fault-trial: depends_on, because the trial tests these fixes, so they land first
-- 12-25 17:51 board-write by ly:orch: changed T3 run-fault-trial: touches, because name the report file, so it does not overlap other studies
-- 12-25 17:51 board-write by ly:orch: created T3 run-fault-trial (task), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 
 ## T1 research-raw-data-cleanup
 
