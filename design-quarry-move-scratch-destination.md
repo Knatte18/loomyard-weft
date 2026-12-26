@@ -1,6 +1,6 @@
 # quarry move refuses a destination under .scratch
 
-`quarry-move-scratch-destination` · Task · bug, quarry · running · Preflight
+`quarry-move-scratch-destination` · Task · bug, quarry · running · Record-Write
 
 Imported from [issue #559](https://github.com/Knatte18/loomyard/issues/559).
 
