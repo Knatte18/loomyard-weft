@@ -1,9 +1,9 @@
 # P2 A project works by itself towards a goal
 
-Rendered 2026-12-26 18:39 UTC; every age below is as of then.
+Rendered 2026-12-26 18:42 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`goal-driven-projects`](design-goal-driven-projects.md) · Age 23h · Owner `neve`
+[`goal-driven-projects`](design-goal-driven-projects.md) · Age 1d · Owner `neve`
 
 One goal from the operator, worked by the beam orch until an independent agent finds it reached
 
