@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:32:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:32:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 risk-secret-content
+
+- 12-26 16:32 board-write by ly:triage: changed T11 risk-secret-content: handle E7 → T11, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of E7: an enhancement note becomes a darn task, solid for its security data risk
+- 12-26 16:31 board-write by ly:orch: created E7 risk-secret-content (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## T8 risk-edit-after-vetting
 
@@ -64,10 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E8 risk-peer-key-files
 
 - 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## E7 risk-secret-content
-
-- 12-26 16:31 board-write by ly:orch: created E7 risk-secret-content (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
 
 ## U1 step-snake-goal-trial-q-f218c3f3
 
