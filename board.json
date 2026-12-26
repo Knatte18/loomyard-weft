@@ -675,7 +675,7 @@
       "isolated": false,
       "brief": "Set the status in two research reports",
       "body": "The orch declined the list on 2026-12-26, on the operator's word to take the choices: of 18 defects that reviews let through, it would have pointed clearly at none.\n\n- `docs/research/changed-symbols-review-check.md` and its entry in `docs/research/README.md`: status `declined`, with that reason in `outcome`.\n- `docs/research/quarry/tsa-quarry-2026-10-24/report.md`: the outcome says that the check is made and idea 3 is declined too, so nothing of the report is left open.\n\nChange nothing else.\n",
-      "status": "running · Drift-Expect",
+      "status": "running · Darn-Write",
       "created": "2026-12-26T11:07:29Z",
       "revised": "2026-12-26T11:07:29Z",
       "released": "2026-12-26T11:07:31Z",
