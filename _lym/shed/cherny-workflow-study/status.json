@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-26T09:38:58Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cherny-workflow-study/_lym/landing/summary.md",
+      "at": "2026-12-26T09:44:30Z",
+      "started_at": "2026-12-26T09:39:00Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-26T09:44:10.250097228Z",
+          "end": "2026-12-26T09:44:10.266768417Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-26T09:44:10.351471261Z",
+          "end": "2026-12-26T09:44:29.061125989Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-26T09:44:29.12616014Z",
+          "end": "2026-12-26T09:44:29.131051345Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-26T09:44:29.180930781Z",
+          "end": "2026-12-26T09:44:29.35034246Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-26T09:44:29.389603564Z",
+          "end": "2026-12-26T09:44:29.389776277Z"
+        }
+      ]
     }
   ],
   "product": {
