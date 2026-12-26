@@ -1,6 +1,6 @@
 # Choose the tests of a change per language
 
-`gate-scope-per-language` · Task · feature, gate · draft
+`gate-scope-per-language` · Task · feature, gate
 
 Depends on: [`tier-names-its-language`](design-tier-names-its-language.md)
 
