@@ -1,0 +1,16 @@
+{
+  "slug": "farm-gate-unrestored-local",
+  "handle": "T4",
+  "title": "Fix four .NET gate faults: farm pin lost unrestored, workload check, one farm build error, offline audit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "81f3798b92ecf2a7e9a6847daa3b9393cfcb64b2",
+  "landing_time": "2026-12-26T08:53:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
