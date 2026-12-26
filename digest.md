@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:45:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:51:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-kill-wait-flake
+
+- 12-26 11:51 run-start by ly:DOBBY: started the run's first pass
+- 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: released, status draft → none, because Release of the task from note fixture-kill-wait-flake: no feature label and no operator hold (triage-rules, releasing a task)
+- 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: depends_on, because The triage line names a wait of note fixture-kill-wait-flake on goal-interview, which touches internal/loomcli
+- 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: handle B1 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note fixture-kill-wait-flake: a lone bug note becomes a light darn task (board entry-types, by type)
 
 ## T6 goal-project-sta-followup-808d44
 
@@ -105,12 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: released, status draft → none, because operator left the choices to the orch 2026-12-26
 - 12-26 10:17 board-write by ly:orch: changed T4 swappable-params-lens-ca1502: body, touches, because operator left the choices to the orch 2026-12-26; F5 settled here
 - 12-26 10:16 board-write by ly:orch: created T4 swappable-params-lens-ca1502 (task), because operator left the choices of U5 to the orch 2026-12-26; choices 1 and 3 taken
-
-## T16 fixture-kill-wait-flake
-
-- 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: released, status draft → none, because Release of the task from note fixture-kill-wait-flake: no feature label and no operator hold (triage-rules, releasing a task)
-- 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: depends_on, because The triage line names a wait of note fixture-kill-wait-flake on goal-interview, which touches internal/loomcli
-- 12-26 10:32 board-write by ly:triage: changed T16 fixture-kill-wait-flake: handle B1 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note fixture-kill-wait-flake: a lone bug note becomes a light darn task (board entry-types, by type)
 
 ## T8 changed-symbols-review-check
 
@@ -598,9 +599,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 15:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 11:54 settle by ly:RELAY: relayed the answerer's answer to question #11617 to ly:farm-pair-watch-limit-decisions:describe, because the answerer answered within the run's records
 - 12-25 11:54 settle by ly:RELAY: started an answerer for question #11617 from ly:farm-pair-watch-limit-decisions:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-25 11:50 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
-- 12-25 11:50 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-25 11:47 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 
 ## Events with no entry
 
