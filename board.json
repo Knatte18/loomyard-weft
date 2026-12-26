@@ -220,7 +220,7 @@
       "id": 3360,
       "handle": "F2",
       "slug": "sandbox-repos-merge",
-      "title": "Clean up the sandbox repositories, best as one",
+      "title": "Merge the sandbox repositories into one with every language, sbone apart",
       "kind": "note",
       "labels": [
         "feature",
@@ -231,10 +231,10 @@
         "hub-several-languages"
       ],
       "isolated": false,
-      "brief": "Several sandbox hubs hold trials today; clean them up and merge them into one where that works",
-      "body": "## Operator decision (2026-12-25)\n\nClean up the sandbox repositories, and preferably merge them into one.\n\n## What exists\n\n- `lyt`, repository `lym-test`: general trials.\n- `cs`, repository `lym-csharp`: C# trials.\n- `pyt`, repository `lym-python`, and `ts`, repository `lym-typescript`: named as trial hubs of their languages; not checked.\n- `sbone`, repository `lym-sandbox-onerepo`: trials of the layout with one repository.\n- `sbund-sandbox`, `lym-typescript-src` and `trialsb-src` under `~/Code`: folders with no hub, whose use and owner are not checked.\n\n## To find out first\n\n- Which of these are still used, by which trials, tasks and documents.\n- How the merged hub uses the support for several languages that `hub-several-languages` brings.\n- Whether the one-repository layout can share a hub with the others, or must stay its own.\n- What a merge would do to trials that need a small, clean repository of one language.\n\nLook through each folder and ask the operator before anything is deleted, on this machine or on GitHub.\n",
+      "brief": "One shared sandbox hub for all languages; the one-repository sandbox stays its own",
+      "body": "## Operator decisions (2026-12-25 and 2026-12-26)\n\n- Clean up the sandbox repositories.\n- `sbone`, repository `lym-sandbox-onerepo`, stays a sandbox of its own.\n  It is the only hub whose code and lym's own records share one repository, and that choice belongs to the whole hub.\n- The rest merge into one shared sandbox repository that holds every language lym supports.\n\n## What exists\n\n- `lyt`, repository `lym-test`: general trials.\n- `cs`, repository `lym-csharp`: C# trials.\n- `pyt`, repository `lym-python`, and `ts`, repository `lym-typescript`: named as trial hubs of their languages; not checked.\n- `sbund-sandbox`, `lym-typescript-src` and `trialsb-src` under `~/Code`: folders with no hub, whose use and owner are not checked.\n\n## To find out first\n\n- Which of these are still used, by which trials, tasks and documents.\n- How the shared hub is laid out: languages in separate folders and at least two mixed in one, so both cases of `hub-several-languages` are tried.\n- What the merge does to trials that need a small, clean repository of one language.\n- Whether the shared hub keeps an anchor below the repository's root, as `cs` has with `dotnet`, so that case is still tried somewhere.\n\nLook through each folder and ask the operator before anything is deleted, on this machine or on GitHub.\n",
       "created": "2026-12-25T19:59:00Z",
-      "revised": "2026-12-25T20:07:32Z",
+      "revised": "2026-12-26T14:48:07Z",
       "parked": "not now (operator, 2026-12-25)"
     },
     {
