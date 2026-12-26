@@ -1,6 +1,6 @@
 # Choose in the farm window how hard the farm is held back, and see the CPU share live
 
-`farm-window-levels` · Task · feature, farm, cli, docs · draft
+`farm-window-levels` · Task · feature, farm, cli, docs
 
 The operator plays on the farm machine while gates run.
 Gaming mode knows one limit, and it applies only while a listed program runs.
