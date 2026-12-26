@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:32:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:32:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-no-verdict-wait
+
+- 12-26 13:32 board-write by ly:orch: changed T2 farm-no-verdict-wait: released, status draft → none, because Triage 11844: waits are set, no operator hold in the body
+- 12-26 13:31 board-write by ly:orch: changed T2 farm-no-verdict-wait: depends_on, because Both change internal/gatecli
+- 12-26 13:31 board-write by ly:orch: changed T2 farm-no-verdict-wait: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
+- 12-26 13:30 board-write by ly:triage: changed T2 farm-no-verdict-wait: body, handle B1 → T2, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B7 budget-halt-reason-truncated into farm-no-verdict-wait, because notes farm-no-verdict-wait and budget-halt-reason-truncated both change how a run halts on its gate; bundled by package, darn solid for a bundle
 
 ## T4 gate-fixer-commit-unannounced
 
 - 12-26 13:32 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: depends_on, because All change internal/gatecli
 - 12-26 13:31 board-write by ly:orch: changed T4 gate-fixer-commit-unannounced: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
 - 12-26 13:30 board-write by ly:triage: changed T4 gate-fixer-commit-unannounced: body, handle B3 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E7 report-gate-send-figures into gate-fixer-commit-unannounced; merged B8 vet-toolchain-crash-unseen into gate-fixer-commit-unannounced, because notes gate-fixer-commit-unannounced, report-gate-send-figures and vet-toolchain-crash-unseen all change lym gate test; bundled by package, darn solid for a bundle
-
-## T2 farm-no-verdict-wait
-
-- 12-26 13:31 board-write by ly:orch: changed T2 farm-no-verdict-wait: depends_on, because Both change internal/gatecli
-- 12-26 13:31 board-write by ly:orch: changed T2 farm-no-verdict-wait: project none → unattended-nights, because Triage 11844: a fault that can stop a run belongs in the project for unattended nights
-- 12-26 13:30 board-write by ly:triage: changed T2 farm-no-verdict-wait: body, handle B1 → T2, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B7 budget-halt-reason-truncated into farm-no-verdict-wait, because notes farm-no-verdict-wait and budget-halt-reason-truncated both change how a run halts on its gate; bundled by package, darn solid for a bundle
 
 ## T7 sandbox-worktree-from-task
 
