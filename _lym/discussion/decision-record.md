@@ -45,6 +45,12 @@ Say whether more than six slots are worth trying, and what limits them.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-26): Septim's memory counts as sound
+
+Decision: Septim's memory counts as sound, and no memory test is planned. Drop the reservation in the entry about uncleared memory. Still name a compiler or .NET runtime crash in the report, with its log, as a crash of unknown cause.
+
+Rationale: Operator, 2026-12-26: the RAM is not faulty; they play much on that machine and would have noticed.
+
 ## Constraints
 
 ## Auto-mode assumptions
