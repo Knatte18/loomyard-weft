@@ -1,0 +1,16 @@
+{
+  "slug": "accepted-risks-on-page",
+  "handle": "T4",
+  "title": "Record the operator's answer to each open risk in the threat model",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f3d2bde257f8151171cfe9f132c4040fbd3dc315",
+  "landing_time": "2026-12-26T16:35:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
