@@ -1,0 +1,17 @@
+{
+  "slug": "tackler-detached-chain-head",
+  "handle": "T5",
+  "title": "Tackler cannot judge a stop at a detached chain commit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a46df26614ed239616a3b1371d2b9497d14a27df",
+  "landing_time": "2026-12-26T13:46:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
