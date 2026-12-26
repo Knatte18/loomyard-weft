@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:48:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:48:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 land-pull-in-flight-landing
+
+- 12-26 09:48 board-write by ly:orch: changed T9 land-pull-in-flight-landing: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool; no overlap with a running or released task
+- 12-25 20:24 board-write by ly:orch: changed T9 land-pull-in-flight-landing: body, because A second run halted the same way four minutes later
+- 12-25 20:22 board-write by ly:triage: changed T9 land-pull-in-flight-landing: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note land-pull-in-flight-landing: a bug becomes a darn task, solid for the data risk in the pull rule; no other listed note shares its packages
+- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## farm-cpu-baseline-noise
 
@@ -179,12 +186,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:40 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of csharp-runs in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 17:51 board-write by ly:orch: created P5 csharp-runs (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## T9 land-pull-in-flight-landing
-
-- 12-25 20:24 board-write by ly:orch: changed T9 land-pull-in-flight-landing: body, because A second run halted the same way four minutes later
-- 12-25 20:22 board-write by ly:triage: changed T9 land-pull-in-flight-landing: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note land-pull-in-flight-landing: a bug becomes a darn task, solid for the data risk in the pull rule; no other listed note shares its packages
-- 12-25 20:21 board-write by ly:orch: created B1 land-pull-in-flight-landing (note), because Seen on auto-button-inherit on 2026-12-25; it stops runs that land close together
 
 ## weave-batch-gate-parent-merge
 
