@@ -1,0 +1,598 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 587b88d8a..6c4014c3a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -761,6 +761,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `status` shows the uncommitted changes of both sides (`Fabric.Status`);
+   `diff` reports the side-labelled changes since a given code SHA (`Fabric.Diff`).
+   `pull` fast-forwards the records first, then fetches and inspects the code.
++  A code branch that is only ahead of origin, as during another run's landing, is left as it is,
++  unless origin rewound it.
+   When the code remote was rebased or force-pushed, it re-anchors the records' correspondence to it where that is safe.
+   `remove` also deletes the pair's local task branch once both worktrees are gone.
+   It deletes the branch only when its work is pushed or landed on the recorded parent;
+@@ -2755,6 +2757,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Such a child is one whose status history holds no finished `Finalize`, such as a motif run.
+   Otherwise `Land` pulls the prime when the child's parent branch is the prime's branch.
+   It waits up to 10 min for the prime's tracked files to be clean.
++  A merge standing in the prime, as during another run's landing, is waited for up to 10 min before the pull halts `Land`.
+   Before a deploy it asks the prime's landing pusher to push at once,
+   and waits up to 10 min for origin's parent branch to hold the landed tip.
+   A tip still missing then halts `Land`.
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index b2d64fb6f..e1ebace97 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -73,7 +73,14 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 		},
+ 		PrimeBranch: func() (string, error) { return PrimeBranch(location) },
+ 		PrimeDirty:  func() ([]string, error) { return PrimeDirty(location) },
+-		Pull:        func(context.Context) (string, error) { return PullPrime(network(), location, slug) },
++		Pull: func(context.Context) (string, error) {
++			recordsStop, err := PullPrime(network(), location, slug)
++			var merging *fabricengine.ErrMergeInProgress
++			if errors.As(err, &merging) {
++				err = fmt.Errorf("%w: %w", battenshed.ErrPrimeMerging, err)
++			}
++			return recordsStop, err
++		},
+ 		Landing: func() (battenshed.LandingSettings, error) {
+ 			cfg, err := landingshed.LoadConfig(fabricengine.ConfigDirs(location), "landing")
+ 			if err != nil {
+diff --git a/internal/battencli/landpull_integration_test.go b/internal/battencli/landpull_integration_test.go
+index a29d09f24..f7b926dad 100644
+--- a/internal/battencli/landpull_integration_test.go
++++ b/internal/battencli/landpull_integration_test.go
+@@ -4,40 +4,41 @@ package battencli
+ 
+ import (
+ 	"context"
++	"errors"
++	"os"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+-	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+-	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestLandDeps_PullWithAnOwedLandingPush(t *testing.T) {
++func TestLandDeps_PullOfAPrimeHoldingALanding(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+ 		name string
+-		// unrecordedBelow commits one unrecorded commit below the landing tip.
+-		unrecordedBelow bool
+-		// landed pushes the tip and drops its ledger entry.
++		// landed pushes the tip.
+ 		landed bool
+ 		// originMoved puts a second clone's commit on origin, so the prime is diverged.
+ 		originMoved bool
+ 		unreachable bool
++		// merging leaves a merge record standing in the prime, as another run's landing does during its merge.
++		merging bool
+ 		// wantRefusal is a part of the refusal the pull answers with; empty with no wantClass means it passes.
+ 		wantRefusal string
+ 		wantClass   shedengine.TransientClass
+ 	}{
+-		{name: "OwedTipReadsLevel"},
++		{name: "UnpushedTipReadsLevel"},
+ 		{name: "LandedTipPulls", landed: true},
+-		{name: "OriginMovedPastAnOwedTipIsDiverged", originMoved: true, wantRefusal: "remote diverged and local"},
+-		{name: "UnrecordedCommitBelowIsAnAheadBranch", unrecordedBelow: true, wantRefusal: "has unpushed commits; aborting, no changes"},
+-		{name: "UnreachableWithThePushOwed", unreachable: true, wantClass: shedengine.TransientGitTransport},
++		{name: "OriginMovedPastAnUnpushedTipIsDiverged", originMoved: true, wantRefusal: "remote diverged and local"},
++		{name: "UnreachableWithTheTipUnpushed", unreachable: true, wantClass: shedengine.TransientGitTransport},
+ 		{name: "UnreachableAfterItLanded", landed: true, unreachable: true, wantClass: shedengine.TransientGitTransport},
++		{name: "MergeStandingInThePrime", merging: true, wantRefusal: "a merge is in progress"},
+ 	}
+ 	h := copyRegistered(t, &bareHub)
+ 	prime := h.PrimeWorktree()
+@@ -52,26 +53,12 @@ func TestLandDeps_PullWithAnOwedLandingPush(t *testing.T) {
+ 				gitkit.Git(t, h.CodeBare, "update-ref", "refs/heads/"+branch, base)
+ 				gitkit.Git(t, prime, "update-ref", "refs/remotes/origin/"+branch, base)
+ 				gitkit.Git(t, prime, "reset", "-q", "--hard", base)
+-				drop := func(pushledger.Entry, bool) (pushledger.Entry, bool, error) { return pushledger.Entry{}, false, nil }
+-				if err := pushledger.Update(h.Location.HubPath, pushledger.LandingKey, drop); err != nil {
+-					t.Errorf("clear the landing entry = %v; want nil", err)
+-				}
+ 			})
+-			if tt.unrecordedBelow {
+-				gitkit.CommitFile(t, prime, "below.txt", "below\n", "unrecorded commit")
+-			}
+ 			// Each row's tip is its own commit.
+ 			// The pull's rebase would drop a tip an earlier row had pushed, since the tracking ref's reflog still holds it.
+ 			tip := gitkit.CommitFile(t, prime, "landed.txt", tt.name+"\n", "landing")
+ 			if tt.landed {
+ 				gitkit.Git(t, prime, "push")
+-			} else {
+-				err := pushledger.Update(h.Location.HubPath, pushledger.LandingKey, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+-					return pushledger.Entry{Landings: []pushledger.Landing{{Run: "a-run", Tip: tip, ParentBranch: "main", At: time.Unix(1, 0)}}}, true, nil
+-				})
+-				if err != nil {
+-					t.Fatalf("pushledger.Update() = %v; want nil", err)
+-				}
+ 			}
+ 			if tt.originMoved {
+ 				clone := filepath.Join(t.TempDir(), "clone")
+@@ -86,8 +73,24 @@ func TestLandDeps_PullWithAnOwedLandingPush(t *testing.T) {
+ 				gitkit.Git(t, prime, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 			}
+ 
++			if tt.merging {
++				record := gitkit.Git(t, h.PrimeRecords(), "rev-parse", "--path-format=absolute", "--git-path", "fabric-merge.json")
++				if err := os.WriteFile(record, []byte(`{"verb":"merge-in","source":"other"}`), 0o644); err != nil {
++					t.Fatalf("write the merge record: %v", err)
++				}
++				t.Cleanup(func() {
++					if err := os.Remove(record); err != nil {
++						t.Errorf("remove the merge record: %v", err)
++					}
++				})
++			}
++
+ 			_, err := landDeps(h.Location, "a-run", nil, context.Background).Pull(context.Background())
+ 
++			if got := errors.Is(err, battenshed.ErrPrimeMerging); got != tt.merging {
++				t.Errorf("errors.Is(Pull() error %v, ErrPrimeMerging) = %v; want %v", err, got, tt.merging)
++			}
++
+ 			switch {
+ 			case tt.wantRefusal != "":
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantRefusal) {
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 4e1587853..a3caa82f9 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -72,6 +72,10 @@ var ErrChildParked = errors.New("battenshed: the task worktree's run is parked u
+ // ErrChildRunBusy is the sentinel a refusal of the child's run wraps when it was refused because the child's run lock is held.
+ var ErrChildRunBusy = errors.New("battenshed: the child's run lock is held")
+ 
++// ErrPrimeMerging is the sentinel a pull closure wraps when a merge stands in the prime.
++// The pull is then run again, since a merge another run is making ends by itself.
++var ErrPrimeMerging = errors.New("battenshed: a merge stands in the prime")
++
+ // PrimeLock names a hub-scoped advisory lock by its absolute path.
+ // It carries the injected acquire closure that holds the lock.
+ // Hold it while mutating the hub's worktree registry, so that concurrent mutations never race.
+diff --git a/internal/battenshed/land.go b/internal/battenshed/land.go
+index a8e506ea9..907fd4639 100644
+--- a/internal/battenshed/land.go
++++ b/internal/battenshed/land.go
+@@ -6,6 +6,7 @@ package battenshed
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -59,6 +60,7 @@ type LandDeps struct {
+ 	// Pull pulls the prime; a refusal, a diverged prime included, is an error carrying the reason.
+ 	// A nil error with a non-empty recordsStop means only the records side did not pull; the landing goes on and names it.
+ 	// An error carrying a transient class ends the row as that error rather than as Stuck.
++	// An error wrapping ErrPrimeMerging is waited out, and the pull is run again.
+ 	Pull func(ctx context.Context) (recordsStop string, err error)
+ 	// Landing reads the hub-wide landing config; it is read on every Call.
+ 	Landing func() (LandingSettings, error)
+@@ -260,10 +262,13 @@ func (p *landProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine
+ 		if reason != "" {
+ 			return p.stop(ctx, "prime check failed: "+reason)
+ 		}
+-		reason, recordsStop, err = p.pull(ctx)
++		reason, recordsStop, paused, err = p.pull(ctx)
+ 		if err != nil {
+ 			return "", shedengine.OutputPointer{}, err
+ 		}
++		if paused {
++			return p.pause(ctx, reason)
++		}
+ 		if reason != "" {
+ 			return p.stop(ctx, reason)
+ 		}
+@@ -288,31 +293,45 @@ func (p *landProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine
+ }
+ 
+ // pull pulls the prime under the prime lock.
+-// A non-empty reason is the Stuck reason of a failed lock or pull.
++// A merge standing in the prime is waited out with the lock free, for at most PrimeWaitBound.
++// A non-empty reason is the Stuck reason of a failed lock, pull or wait;
++// paused tells a pause honoured in the wait from the failures.
+ // A non-empty recordsStop is the records side's stop message from a pull that otherwise succeeded.
+ // A non-nil err is the cancelled-during-run diagnosis, or a pull error carrying a transient class.
+-func (p *landProducer) pull(ctx context.Context) (reason, recordsStop string, err error) {
+-	release, lockReason, err := acquirePrimeLock(ctx, p.name, p.slug, p.primeLock)
+-	if err != nil {
+-		if ctx.Err() != nil {
+-			return "", "", err
++func (p *landProducer) pull(ctx context.Context) (reason, recordsStop string, paused bool, err error) {
++	var deadline time.Time
++	for {
++		release, lockReason, err := acquirePrimeLock(ctx, p.name, p.slug, p.primeLock)
++		if err != nil {
++			if ctx.Err() != nil {
++				return "", "", false, err
++			}
++			return "prime lock failed: " + err.Error(), "", false, nil
++		}
++		if release == nil {
++			return lockReason, "", false, nil
++		}
++		recordsStop, pullErr := p.deps.Pull(ctx)
++		if rerr := release(); rerr != nil {
++			logger.Warn("battenshed: release prime lock failed", "producer", p.name, "slug", p.slug, "path", p.primeLock.Path, "error", rerr)
++		}
++		switch {
++		case shedengine.TransientOf(pullErr) != "":
++			return "", "", false, fmt.Errorf("battenshed: %s: pull failed: %w", p.name, pullErr)
++		case pullErr == nil:
++			return "", recordsStop, false, nil
++		case !errors.Is(pullErr, ErrPrimeMerging):
++			return "pull failed: " + pullErr.Error(), "", false, nil
++		case deadline.IsZero():
++			deadline = p.deps.Now().Add(PrimeWaitBound)
++		case !p.deps.Now().Before(deadline):
++			return fmt.Sprintf("pull failed: %s; the merge still stands after %s; way forward: settle it in the prime, then %s",
++				pullErr.Error(), PrimeWaitBound, p.waits().Retry), "", false, nil
++		}
++		if reason, paused, err := p.waits().pause(ctx, "the prime's merge", primePollInterval); reason != "" || err != nil {
++			return reason, "", paused, err
+ 		}
+-		return "prime lock failed: " + err.Error(), "", nil
+-	}
+-	if release == nil {
+-		return lockReason, "", nil
+-	}
+-	recordsStop, pullErr := p.deps.Pull(ctx)
+-	if rerr := release(); rerr != nil {
+-		logger.Warn("battenshed: release prime lock failed", "producer", p.name, "slug", p.slug, "path", p.primeLock.Path, "error", rerr)
+-	}
+-	if shedengine.TransientOf(pullErr) != "" {
+-		return "", "", fmt.Errorf("battenshed: %s: pull failed: %w", p.name, pullErr)
+-	}
+-	if pullErr != nil {
+-		return "pull failed: " + pullErr.Error(), "", nil
+ 	}
+-	return "", recordsStop, nil
+ }
+ 
+ // deploy runs the deploy command outside the prime lock.
+diff --git a/internal/battenshed/primewaits.go b/internal/battenshed/primewaits.go
+index 31cf66c71..fc8c2d67e 100644
+--- a/internal/battenshed/primewaits.go
++++ b/internal/battenshed/primewaits.go
+@@ -19,7 +19,7 @@ const (
+ 	lockPollBase = time.Second
+ 	// lockPollCeiling is the longest pause between two attempts on a contended lock.
+ 	lockPollCeiling = 30 * time.Second
+-	// primePollInterval is the pause between two reads of the prime's uncommitted paths, or of whether origin holds its tip.
++	// primePollInterval is the pause between two polls of a wait on the prime's state or on origin holding its tip.
+ 	primePollInterval = 5 * time.Second
+ )
+ 
+@@ -137,7 +137,7 @@ func (w PrimeWaits) TipLanded(ctx context.Context, branch string) (reason string
+ 			deadline = w.Now().Add(PrimeWaitBound)
+ 			logger.Info("battenshed: origin lacks the landed tip, so the step asked for its push and waits for it", "producer", w.Name, "slug", w.Slug, "parent", branch)
+ 		} else if !w.Now().Before(deadline) {
+-			return fmt.Sprintf("origin's %s still lacks the landed tip after %s; way forward: from the prime, run `lym loom pusher --worktree . --landing --push-now` and mend what keeps the push from landing, then %s",
++			return fmt.Sprintf("origin's %s still lacks the landed tip after %s; way forward: from the prime, run `lym loom pusher --worktree . --landing --push-now` and mend what keeps the push from landing; that command pushes only recorded landings, so push or reconcile in the prime by hand a commit on its branch that no landing made, then %s",
+ 				branch, PrimeWaitBound, w.Retry), false, nil
+ 		}
+ 		if reason, paused, err := w.pause(ctx, "origin to hold the landed tip", primePollInterval); reason != "" || err != nil {
+diff --git a/internal/battenshed/produceroutcomes_test.go b/internal/battenshed/produceroutcomes_test.go
+index abb7ced65..ae57c0744 100644
+--- a/internal/battenshed/produceroutcomes_test.go
++++ b/internal/battenshed/produceroutcomes_test.go
+@@ -263,7 +263,7 @@ func TestLand_Outcomes(t *testing.T) {
+ 	)
+ 	full := []string{"dirty", "pull", "deploy", "prune"}
+ 	noDeploy := []string{"dirty", "pull", "prune"}
+-	// pushWait is the sleeps of a push wait that runs to its bound, and of a dirty-prime wait, which polls as often.
++	// pushWait is the sleeps of a push wait that runs to its bound, and of every other prime wait, which polls as often.
+ 	pushWait := slices.Repeat([]time.Duration{5 * time.Second}, 120)
+ 	seconds := func(n ...int) []time.Duration {
+ 		var d []time.Duration
+@@ -346,6 +346,12 @@ func TestLand_Outcomes(t *testing.T) {
+ 		{name: "a pause ends the dirty-prime wait", configure: func(f *landFixture) { f.dirty, f.pauseAfterSleeps = [][]string{{"a.go"}}, 1 },
+ 			wantStuck: true, wantReason: []string{"waiting for a clean prime", pauseWay}, wantCalls: []string{"dirty", "dirty"}, wantSlept: seconds(5)},
+ 
++		{name: "a merge in the prime that ends within the bound", configure: func(f *landFixture) { f.pullErrs = []error{ErrPrimeMerging, ErrPrimeMerging, nil} },
++			wantCalls: []string{"dirty", "pull", "pull", "pull", "deploy", "prune"}, wantSlept: seconds(5, 5)},
++		{name: "a merge standing in the prime past the bound", configure: func(f *landFixture) { f.pullErr = ErrPrimeMerging },
++			wantStuck: true, wantReason: []string{`the merge still stands after 10m0s; way forward: settle it in the prime, then run "lym batten run myslug" from the prime`},
++			wantCalls: append([]string{"dirty"}, slices.Repeat([]string{"pull"}, 121)...), wantSlept: pushWait},
++
+ 		{name: "a tip off origin is pushed and waited for", configure: func(f *landFixture) { f.onOrigin = []bool{false, false, true} },
+ 			wantCalls: []string{"dirty", "pull", "push", "deploy", "prune"}, wantSlept: seconds(5, 5)},
+ 		{name: "a tip off origin past the bound", configure: func(f *landFixture) { f.onOrigin = []bool{false} },
+diff --git a/internal/battenshed/rig_test.go b/internal/battenshed/rig_test.go
+index 126dae5a7..6f14b891c 100644
+--- a/internal/battenshed/rig_test.go
++++ b/internal/battenshed/rig_test.go
+@@ -808,11 +808,14 @@ type landFixture struct {
+ 	dirty              [][]string
+ 	dirtyErr           error
+ 	pullErr            error
+-	recordsStop        string
+-	landing            LandingSettings
+-	landingErr         error
+-	deployResult       DeployResult
+-	deployErr          error
++	// pullErrs answers the pulls in order when set, in place of pullErr.
++	pullErrs     []error
++	pulls        int
++	recordsStop  string
++	landing      LandingSettings
++	landingErr   error
++	deployResult DeployResult
++	deployErr    error
+ 	// deployResults answers the deploys in order when set, in place of deployResult.
+ 	deployResults []DeployResult
+ 	// onOrigin answers the reads of whether origin holds the landed tip, in order; empty reads held.
+@@ -882,6 +885,10 @@ func (f *landFixture) deps() LandDeps {
+ 		Pull: func(context.Context) (string, error) {
+ 			f.calls = append(f.calls, "pull")
+ 			f.pulledWithoutPrime = f.pulledWithoutPrime || !f.primeHeld
++			f.pulls++
++			if len(f.pullErrs) > 0 {
++				return f.recordsStop, f.pullErrs[min(f.pulls, len(f.pullErrs))-1]
++			}
+ 			return f.recordsStop, f.pullErr
+ 		},
+ 		Landing: func() (LandingSettings, error) { return f.landing, f.landingErr },
+diff --git a/internal/fabriccli/weft_verbs.go b/internal/fabriccli/weft_verbs.go
+index cf8e610ed..6dda24cae 100644
+--- a/internal/fabriccli/weft_verbs.go
++++ b/internal/fabriccli/weft_verbs.go
+@@ -342,8 +342,10 @@ blocks the move, still lets warp run, and the pull then fails naming the weft
+ branch, the paths and the way forward, with the warp result kept. Warp is then
+ fetched and inspected against its upstream tracking ref:
+ 
+-  - A clean fast-forward (local warp HEAD is still an ancestor of the fetched
+-    upstream tip) simply advances warp — no reconcile needed.
++  - A clean fast-forward (local warp HEAD is an ancestor of the fetched
++    upstream tip) advances warp.
++  - A warp that is only ahead of its upstream is left as it is, unless origin
++    rewound the branch.
+   - A detected warp history rewrite (rebase or force-push upstream, so local
+     warp HEAD is no longer an ancestor of the fetched tip) is auto-reconciled
+     when it is safe: weft's correspondence is re-anchored to the nearest
+diff --git a/internal/fabriccore/pull.go b/internal/fabriccore/pull.go
+index 0d753b3aa..94360f222 100644
+--- a/internal/fabriccore/pull.go
++++ b/internal/fabriccore/pull.go
+@@ -28,8 +28,9 @@ const (
+ 	FieldWeftEnded Field = "weft_ended"
+ 	// FieldWarpFetch is the code fetch, and then the code branch's upstream and head.
+ 	FieldWarpFetch Field = "warp_fetch"
+-	// FieldWarpOwed is whether the code branch is ahead only by landings whose push is owed.
+-	FieldWarpOwed Field = "warp_owed"
++	// FieldWarpAhead is the earlier values of the tracking ref, and then the upstream and the head read again.
++	// It also holds whether the code head holds that upstream.
++	FieldWarpAhead Field = "warp_ahead"
+ 	// FieldWarpDirty is whether the code worktree holds uncommitted tracked changes.
+ 	FieldWarpDirty Field = "warp_dirty"
+ 	// FieldWarpFastForward is whether the code head is an ancestor of its upstream.
+@@ -121,9 +122,10 @@ type PullFacts struct {
+ 	WarpUpstream string
+ 	WarpHead     string
+ 
+-	OwedRead bool
+-	Owed     bool
+-	OwedErr  error
++	WarpAheadRead bool
++	// WarpAhead reports that the code head holds every commit of its upstream.
++	WarpAhead    bool
++	WarpAheadErr error
+ 
+ 	WarpDirtyRead bool
+ 	WarpDirty     bool
+@@ -331,9 +333,13 @@ func pullCodeNext(snapshot Snapshot) Answer {
+ 		return askPull(PhaseOrigin, FieldWarpFetch)
+ 	case facts.FetchErr != nil || facts.ResolveErr != nil || facts.WarpHead == facts.WarpUpstream:
+ 		return Answer{}
+-	case !facts.OwedRead:
+-		return askPull(PhasePreLock, FieldWarpOwed)
+-	case facts.OwedErr != nil || facts.Owed:
++	case !facts.WarpAheadRead:
++		return askPull(PhasePreLock, FieldWarpAhead)
++	case facts.WarpAheadErr != nil:
++		return Answer{}
++	case facts.WarpAhead && !facts.RewriteRead:
++		return askPull(PhasePreLock, FieldWarpRewrite)
++	case facts.WarpAhead && !facts.Rewound:
+ 		return Answer{}
+ 	case !facts.WarpDirtyRead:
+ 		return askPull(PhasePreLock, FieldWarpDirty)
+@@ -475,7 +481,7 @@ func pullCodeVerdict(snapshot Snapshot, outcome *PullOutcome) {
+ 	outcome.WarpFetched = facts.FetchErr == nil
+ 	failed("fetch", facts.FetchErr)
+ 	failed("resolve", facts.ResolveErr)
+-	failed("classify", facts.OwedErr)
++	failed("classify", facts.WarpAheadErr)
+ 	failed("dirty-check", facts.WarpDirtyErr)
+ 	failed("classify", facts.FastForwardErr)
+ 	failed("reflog", facts.RewriteErr)
+diff --git a/internal/fabriccore/pull_test.go b/internal/fabriccore/pull_test.go
+index af4c47533..7c4d2141c 100644
+--- a/internal/fabriccore/pull_test.go
++++ b/internal/fabriccore/pull_test.go
+@@ -69,8 +69,9 @@ func TestPullFlow(t *testing.T) {
+ 	// The records side is done once a weft without an upstream goes on to warp.
+ 	level := steps(opened, func(f *fabriccore.PullFacts) { f.UpstreamRead = true })
+ 	warp := steps(level, func(f *fabriccore.PullFacts) { f.WarpFetchRead, f.WarpHead, f.WarpUpstream = true, "head", "up" })
+-	notOwed := steps(warp, func(f *fabriccore.PullFacts) { f.OwedRead = true })
+-	clean := steps(notOwed, func(f *fabriccore.PullFacts) { f.WarpDirtyRead = true })
++	notAhead := steps(warp, func(f *fabriccore.PullFacts) { f.WarpAheadRead = true })
++	ahead := steps(warp, func(f *fabriccore.PullFacts) { f.WarpAheadRead, f.WarpAhead = true, true })
++	clean := steps(notAhead, func(f *fabriccore.PullFacts) { f.WarpDirtyRead = true })
+ 	forward := steps(clean, func(f *fabriccore.PullFacts) { f.FastForwardRead, f.FastForward = true, true })
+ 	rewritten := steps(clean, func(f *fabriccore.PullFacts) { f.FastForwardRead = true })
+ 	judged := steps(rewritten, func(f *fabriccore.PullFacts) { f.RewriteRead = true })
+@@ -145,12 +146,14 @@ func TestPullFlow(t *testing.T) {
+ 		}},
+ 		{"ReplayFailure", at(ended, replayStopped(fabriccore.OutcomeFailed)...), done, fabriccore.PullOutcome{WeftErr: failure}},
+ 
+-		{"OwedLandingsKeepTheHead", at(steps(warp, func(f *fabriccore.PullFacts) { f.OwedRead, f.Owed = true, true })), done, fetchedWarp(fabriccore.PullOutcome{})},
+-		{"OwedReadFailure", at(steps(warp, func(f *fabriccore.PullFacts) { f.OwedRead, f.OwedErr = true, failure })), done, stage("classify")},
+-		{"DirtyIsReadBeforeAnyReset", at(notOwed), ask(fabriccore.FieldWarpDirty), goesOn},
+-		{"DirtyWarp", at(steps(notOwed, func(f *fabriccore.PullFacts) { f.WarpDirtyRead, f.WarpDirty = true, true })), done,
++		{"AheadAsksWhetherOriginRewound", at(ahead), ask(fabriccore.FieldWarpRewrite), goesOn},
++		{"AheadOfOriginKeepsTheHead", at(steps(ahead, func(f *fabriccore.PullFacts) { f.RewriteRead = true })), done, fetchedWarp(fabriccore.PullOutcome{})},
++		{"AheadOfARewoundOriginReadsOn", at(steps(ahead, func(f *fabriccore.PullFacts) { f.RewriteRead, f.Rewound = true, true })), ask(fabriccore.FieldWarpDirty), goesOn},
++		{"AheadReadFailure", at(steps(warp, func(f *fabriccore.PullFacts) { f.WarpAheadRead, f.WarpAheadErr = true, failure })), done, stage("classify")},
++		{"DirtyIsReadBeforeAnyReset", at(notAhead), ask(fabriccore.FieldWarpDirty), goesOn},
++		{"DirtyWarp", at(steps(notAhead, func(f *fabriccore.PullFacts) { f.WarpDirtyRead, f.WarpDirty = true, true })), done,
+ 			fetchedWarp(fabriccore.PullOutcome{WarpRefused: fabriccore.PullRefusalDirty})},
+-		{"DirtyReadFailure", at(steps(notOwed, func(f *fabriccore.PullFacts) { f.WarpDirtyRead, f.WarpDirtyErr = true, failure })), done, stage("dirty-check")},
++		{"DirtyReadFailure", at(steps(notAhead, func(f *fabriccore.PullFacts) { f.WarpDirtyRead, f.WarpDirtyErr = true, failure })), done, stage("dirty-check")},
+ 		{"FastForwardResets", at(forward), actions(resetAction), goesOn},
+ 		{"FastForwarded", at(forward, resetDone), done, fetchedWarp(fabriccore.PullOutcome{PullResult: fabriclayout.PullResult{WarpAdvanced: true, NewWarpHEAD: "up"}})},
+ 		{"ResetFailure", at(forward, failedWith(resetAction)), done, stage("reset")},
+diff --git a/internal/fabricengine/landing.go b/internal/fabricengine/landing.go
+index 7e4b455b9..39a28d403 100644
+--- a/internal/fabricengine/landing.go
++++ b/internal/fabricengine/landing.go
+@@ -224,14 +224,7 @@ func landingRunsDone(reader *snapshotReader, hubPath string, slugs []string) (ma
+ // Only first-parent commits count.
+ // A level branch reads true, and a branch with no tracking ref false.
+ func AheadByOnly(l *lymcwd.Location, tips []string) (bool, error) {
+-	return aheadByOnly(newSnapshotReader(l.HubPath, nil), l, tips)
+-}
+-
+-// aheadByOnly reports whether the branch at l is ahead of its tracking ref by commits among tips alone.
+-// Only first-parent commits count.
+-// A level branch reads true, and a branch with no tracking ref false.
+-func aheadByOnly(reader *snapshotReader, l *lymcwd.Location, tips []string) (bool, error) {
+-	repo := reader.repo(l.WorktreePath())
++	repo := newSnapshotReader(l.HubPath, nil).repo(l.WorktreePath())
+ 	branch, err := repo.CurrentBranch()
+ 	if err != nil {
+ 		return false, fmt.Errorf("fabricengine: read the branch of %s: %w", l.WorktreePath(), err)
+diff --git a/internal/fabricengine/pull.go b/internal/fabricengine/pull.go
+index 17008ab7a..47c2bd517 100644
+--- a/internal/fabricengine/pull.go
++++ b/internal/fabricengine/pull.go
+@@ -21,7 +21,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+-	"github.com/Knatte18/loomyard/internal/pushledger"
+ )
+ 
+ // PartialPullError reports a Fabric.Pull call whose warp-side work did not complete.
+@@ -177,7 +176,7 @@ func (f *Fabric) recordWarpAdvance(rec *Mutations, before string) {
+ // A warp-side failure reports the accumulated result rather than unwinding the weft pull.
+ // Its error is joined with a weft stop when both happened.
+ // A local commit is unpushed only when no value of the remote-tracking ref's reflog reaches it.
+-// A prime branch ahead of origin only by landings whose push is still owed reads as level.
++// A code branch that holds all of origin's and commits of its own reads as level, unless origin rewound it.
+ // A warp fetch that cannot reach origin returns an error that gitexec.IsTransportFailure reports.
+ // Its remote calls, and a replay, go through the pause gate opts.Context carries, else the process's.
+ // The end of that gate's context ends a wait there.
+@@ -341,13 +340,9 @@ func (s *pullRead) reader() *snapshotReader {
+ 		s.readWarpFetch(reader)
+ 		return nil
+ 	})
+-	reader.field(fabriccore.FieldWarpOwed, func(*fabriccore.Snapshot) error {
+-		s.facts.OwedRead = true
+-		location, err := s.f.hubLocation()
+-		if err == nil {
+-			s.facts.Owed, err = primeAheadByOwedTips(reader, location)
+-		}
+-		s.facts.OwedErr = err
++	reader.field(fabriccore.FieldWarpAhead, func(*fabriccore.Snapshot) error {
++		s.facts.WarpAheadRead = true
++		s.facts.WarpAheadErr = s.readWarpAhead(reader)
+ 		return nil
+ 	})
+ 	reader.field(fabriccore.FieldWarpDirty, func(*fabriccore.Snapshot) error {
+@@ -523,19 +518,47 @@ func (s *pullRead) warpUpstreamSHA(reader *snapshotReader) (string, error) {
+ 	return sha, nil
+ }
+ 
+-// readWarpRewrite reads the earlier values of warp's tracking ref, whether origin rewound the branch
+-// and the commits it dropped.
+-// The warp HEAD and upstream commits must already be read.
+-func (s *pullRead) readWarpRewrite(reader *snapshotReader) error {
++// readWarpAhead reads the earlier values of warp's tracking ref, and then its upstream and HEAD commits again.
++// It also reads whether that HEAD holds that upstream commit.
++func (s *pullRead) readWarpAhead(reader *snapshotReader) error {
+ 	warp := reader.repo(s.f.warpPath)
+ 	trackingRef, err := warp.HeadUpstreamRef()
+ 	if err != nil {
+ 		return err
+ 	}
++	if err := s.readTrackingValues(reader, trackingRef); err != nil {
++		return err
++	}
++	// A commit made and pushed since the fetch is in the upstream just read, so the head is read after it.
++	if s.facts.WarpHead, err = warp.CurrentSHA(); err != nil {
++		return err
++	}
++	s.facts.WarpAhead, err = warp.IsAncestor(s.facts.WarpUpstream, s.facts.WarpHead)
++	return err
++}
++
++// readTrackingValues reads the earlier values of warp's tracking ref and then its upstream commit again.
++// Both are read under the remote-refs lock, so no push moves the ref between them.
++func (s *pullRead) readTrackingValues(reader *snapshotReader, trackingRef string) (err error) {
++	release, err := reader.repo(s.f.warpPath).HoldRemoteRefs()
++	if err != nil {
++		return err
++	}
++	defer func() { err = errors.Join(err, release()) }()
++
+ 	if s.earlier, err = trackingReflog(s.f.code, s.f.warpPath, trackingRef); err != nil {
+ 		return err
+ 	}
+-	kind, dropped, err := classifyRewrite(warp, s.facts.WarpHead, s.facts.WarpUpstream, s.earlier)
++	// Another process may have pushed the branch after the fetch.
++	// An upstream older than the reflog's newest value would make that push read as a rewind by origin.
++	s.facts.WarpUpstream, err = s.warpUpstreamSHA(reader)
++	return err
++}
++
++// readWarpRewrite reads whether origin rewound the branch and the commits it dropped.
++// The warp HEAD and upstream commits and the earlier values of the tracking ref must already be read.
++func (s *pullRead) readWarpRewrite(reader *snapshotReader) error {
++	kind, dropped, err := classifyRewrite(reader.repo(s.f.warpPath), s.facts.WarpHead, s.facts.WarpUpstream, s.earlier)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -818,28 +841,3 @@ func (f *Fabric) withTransportCause(reader *snapshotReader, fetchErr error) erro
+ 	}
+ 	return fetchErr
+ }
+-
+-// primeAheadByOwedTips reports whether l is the hub's prime and its code branch is ahead only by owed tips.
+-// That means every commit the branch holds past the tracking ref is a landed tip whose push is still owed.
+-// A branch with no such commit, or a diverged one, reports false.
+-// A pull that moves nothing would leave out origin's commits.
+-func primeAheadByOwedTips(reader *snapshotReader, l *lymcwd.Location) (bool, error) {
+-	tips, err := pushledger.OwedTips(l.HubPath, pushledger.LandingKey)
+-	if err != nil || len(tips) == 0 {
+-		return false, err
+-	}
+-	counts, err := reader.repo(l.WorktreePath()).AheadBehind("HEAD", "@{u}")
+-	var gitErr *gitexec.GitError
+-	if errors.As(err, &gitErr) {
+-		return false, nil
+-	}
+-	if err != nil || counts.Ahead == 0 || counts.Behind > 0 {
+-		return false, err
+-	}
+-	// Asking for the prime runs git in the anchored directory, which a branch that is only behind may not hold yet.
+-	prime, err := IsPrimeWorktree(l)
+-	if err != nil || !prime {
+-		return false, err
+-	}
+-	return aheadByOnly(reader, l, tips)
+-}
