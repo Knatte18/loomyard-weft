@@ -554,6 +554,26 @@
       "body": "Imported from [issue #560](https://github.com/Knatte18/loomyard/issues/560).\n\nSeen on lym build `eee484f0cee9`, in a .NET hub, on 2026-12-25.\n\n## What was seen\n\nFour task runs stood in one landing chain.\nThe first run's task worktree was checked out, detached, at the chain commit.\nAfterwards Finalize halted the run, because the worktree could not be put back on its branch:\n\n```\nthe task worktree could not be put back on its branch from the chain commit \u003csha\u003e:\nfabricengine: \u003ctask worktree\u003e has uncommitted changes, so nothing is checked out: \u003cfive packages.lock.json files\u003e\n```\n\nThe first run turned on NuGet lock files and central package management.\nThe other three each add a `PackageReference` with an inline `Version`, and their commits hold no matching lock file change.\nAll five dirty files were tracked `packages.lock.json` files, written while the chain commit was checked out.\nThe likely writer is the `dotnet restore` of the chain's gate; its log was not read.\nThe run's own work was committed and pushed, so nothing of it was at risk.\n\nThe tackler could not judge the stop either:\n\n```\ntackler: the worktree snapshot: gitrepo: HEAD is detached at \u003csha\u003e, not on a branch\n```\n\nSo the stop went to the orch, and a run with sound work was reported as blocked.\n\n## Workaround\n\nRun `git restore` on the listed files in the task worktree, then `lym loom resume`.\nThe run was put back on its branch and a Go driver was spawned.\n\n## Expected\n\nAfter a chain check, lym discards what the check itself wrote to tracked files, since the worktree was clean before it,\nand puts the worktree back on its branch.\nA chain whose gate fails then falls back as for any other red chain.\nThe tackler should also be able to judge a stop whose HEAD is detached at a chain commit.\n",
       "created": "2026-12-26T13:27:10Z",
       "revised": "2026-12-26T13:27:10Z"
+    },
+    {
+      "id": 3417,
+      "handle": "E5",
+      "slug": "run-one-named-tier3-test",
+      "title": "Gate refuses a run session's tier 3 call that names one test",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [
+        561
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Let a run session make a tier 3 call whose filter names exactly one fully qualified test",
+      "body": "Imported from [issue #561](https://github.com/Knatte18/loomyard/issues/561).\n\n## What happens\n\nA run session cannot run one named tier 3 test.\n`lym gate test --tier 3 -- --filter FullyQualifiedName=\u003cone test\u003e` is refused from a run's agents,\nand the form with a project target is refused because tier 3 takes no `{targets}`.\nOnly the prime's session can make the filter-only call.\n\n## Why it matters\n\nThe repository's rules ask a run to run one scorecard test alone, filtered to its full name, once, when a change moves a pin whose value is unknown.\nUnder the refusal the run must stop and ask its orch, which spawns a subagent to run each test and mails the outputs back.\nEach such round trip held a run for tens of minutes and put test work on the orch.\n\n## Wanted\n\nAdmit a tier 3 call from a run session when its filter names exactly one fully qualified test,\nand keep refusing a tier 3 call that names no test or several.\n",
+      "created": "2026-12-26T13:27:14Z",
+      "revised": "2026-12-26T13:27:14Z"
     }
   ],
   "prime_owner": "neve",
