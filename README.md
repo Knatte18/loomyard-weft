@@ -108,7 +108,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Record that the changed-symbol list for reviews is declined**<br>• Set the status in two research reports | [`drop-changed-symbol-list`](design-drop-changed-symbol-list.md) | darn · docs | starting · Seed-Child | neve |  | 0m<br>0m | docs |
+| T6 | **Record that the changed-symbol list for reviews is declined**<br>• Set the status in two research reports | [`drop-changed-symbol-list`](design-drop-changed-symbol-list.md) | darn · docs | starting · Open-Window | neve |  | 0m<br>0m | docs |
 | T17 | **Find why the relay once settled no accepted message at its start**<br>• A slackengine bridge test failed once and passed again; the cause was not found, and the test reads the machine own peer links | [`bridge-first-send-flake`](design-bridge-first-send-flake.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 35m<br>34m | slack |
 
 ### Layer A (1)
@@ -121,7 +121,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | T16 |  |  | 25m<br>24m | testkit |
+| T1 | **The failed-batch landing test fakes the seat engine**<br>• A fake added after the stand-in rule claimed an exception the rule does not state | [`bisect-test-fixer-fake`](design-bisect-test-fixer-fake.md) | darn · light | T16 |  |  | 25m<br>25m | testkit |
 
 ### Layer C (1)
 
