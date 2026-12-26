@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:54:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:54:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 goal-driven-research-decisions
+
+- 12-26 08:54 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator settled the order of research and interview, and said ok to the five proposals, in chat on 2026-12-26
+- 12-26 08:48 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator said on 2026-12-26 that a dedicated research agent is more thorough than the research of a Discussion, and that the interactive Discussion should serve as the interview
+- 12-26 08:45 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator decided in chat on 2026-12-26 that the judge files notes, not tasks
+- 12-26 08:43 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, brief, because the operator answered the study questions in chat on 2026-12-26
 
 ## dotnet-all-targets-one-project
 
@@ -9,12 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
 - 12-25 20:40 board-write by ly:orch: changed T7 dotnet-all-targets-one-project: depends_on, because Draft offer 59d736028901: all three change internal/gatecli
 - 12-25 20:29 board-write by ly:triage: changed T7 dotnet-all-targets-one-project: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because lone bug note dotnet-all-targets-one-project made a darn task by lym board entry-types; solid since a whole run split per project changes the green record
-
-## F3 goal-driven-research-decisions
-
-- 12-26 08:48 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator said on 2026-12-26 that a dedicated research agent is more thorough than the research of a Discussion, and that the interactive Discussion should serve as the interview
-- 12-26 08:45 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator decided in chat on 2026-12-26 that the judge files notes, not tasks
-- 12-26 08:43 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, brief, because the operator answered the study questions in chat on 2026-12-26
 
 ## T1 batch-gate-lock-file-halt
 
