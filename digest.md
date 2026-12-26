@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:35:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:35:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 wake-notice-flood
@@ -435,6 +435,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 08:35 settle by ly:triage: the triage agent settled its line: tasks made: `wake-notice-flood` (`wake-notice-flood`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made bug note wake-notice-flood a draft darn task (T2, profile solid for several bugs in one note), left a draft because it stays in project unattended-nights, which shows no beam; it touches internal/landingshed, as running task batch-gate-lock-file-halt does, so its release should wait on that one if still open.
 - 12-26 08:35 settle by ly:RELAY: dropped ly:farm-gate-unrestored-local:darn's reply #11723, because its forward has no entry in the relay record
 - 12-26 08:35 settle by ly:AUTONOMY: started the triage agent ly:triage over wake-notice-flood, because the note-to-task row gives the module the line's notes
 - 12-25 20:47 board-write by operator: changed T4 farm-gate-unrestored-local: depends_on; changed T7 dotnet-all-targets-one-project: depends_on; removed T6 dotnet-gate-several-projects
