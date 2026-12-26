@@ -525,6 +525,28 @@
       "revised": "2026-12-26T12:44:26Z",
       "profile": "solid",
       "project": "unattended-nights"
+    },
+    {
+      "id": 3410,
+      "handle": "R1",
+      "slug": "farm-disk-measure",
+      "title": "Measure farm gates on disk against RAM",
+      "kind": "note",
+      "labels": [
+        "research",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-disk-storage"
+      ],
+      "isolated": false,
+      "brief": "Time and room for whole gates with the farm on disk",
+      "body": "How much time does a gate on the farm take with its files on disk, against RAM, and how many whole gates fit at once?\n\nIt starts once `farm-disk-storage` has landed and the operator has deployed it to Neve and Septim.\nThe orch promotes it then, and not before: the board cannot show a deploy.\n\nCompare `gate.farm.storage` `disk` and `ram` in this hub, on one commit, with the method of `docs/research/farm-new-cpu-gate-times.md`:\n\n- one whole `tier2` alone, cold and warm, on each;\n- three at once on each, then four on disk;\n- one C# gate of the sandbox hub `cs`, cold and warm, on each.\n\nThe writer asks the parent before each round whether Septim is free, and for the peak memory, since runs do not log in to Septim.\nReport wall time, failed tests by name, peak memory, and whether the disk is what holds a run back.\nThe distribution lies on Septim's Gen 4 disk F:; a move to the faster C: is worth proposing only if it is.\n",
+      "created": "2026-12-26T12:44:28Z",
+      "revised": "2026-12-26T12:44:28Z",
+      "project": "unattended-nights"
     }
   ],
   "prime_owner": "neve",
