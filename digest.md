@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:17:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:17:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## darn-prompt-fitting-passages
@@ -579,6 +579,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 10:17 board-write by operator: changed E3 docs-check-monthly: recur_filed; created T15 docs-check-monthly-202612 (task), because recurring note docs-check-monthly owes a task for the period at 2026-12-26T10:17:44Z
 - 12-26 10:17 board-write by operator: changed E2 flaky-tests-weekly: recur_filed; created T14 flaky-tests-weekly-2026w52 (task), because recurring note flaky-tests-weekly owes a task for the period at 2026-12-26T10:17:44Z
 - 12-26 10:14 settle by ly:RELAY: dropped ly:pattern-shorten:describe's reply #11751, because its forward has no entry in the relay record
 - 12-26 10:03 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
