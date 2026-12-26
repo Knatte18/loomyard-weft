@@ -2,7 +2,7 @@
 
 `risk-secret-content` · Task · enhancement, fabric · draft
 
-Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md)
+Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md), [`risk-edit-after-vetting`](design-risk-edit-after-vetting.md)
 
 The operator refused this risk on 2026-12-26: it is to be closed, not accepted.
 
