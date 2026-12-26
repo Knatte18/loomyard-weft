@@ -642,30 +642,10 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Read the findings with the orch, and say yes or no to each idea",
-      "body": "## The step\n\n1. The orch gives a short summary in chat of `docs/research/cherny-workflow-study.md`: the habits worth taking over, what each gives and costs, and its recommendation.\n2. The operator says yes or no to each one.\n3. The orch makes tasks of those with a yes. What belongs to goal-driven projects goes into project P2, `goal-driven-projects`.\n4. The orch updates the report's status and closes this note.\n\nIf the study finds nothing worth taking, the orch says so, and the note is closed on the operator's word.\n",
+      "body": "## The step\n\n1. The orch gives a short summary in chat of `docs/research/cherny-workflow-study.md`: the habits worth taking over, what each gives and costs, and its recommendation.\n2. The operator says yes or no to each one.\n3. The orch makes tasks of those with a yes. What belongs to goal-driven projects goes into project P2, `goal-driven-projects`.\n4. The orch updates the report's status and closes this note.\n\nIf the study finds nothing worth taking, the orch says so, and the note is closed on the operator's word.\n\n## The choices\n\n1. **A weekly job that fixes flaky tests:** a recurring note whose task reads the `## Flaky test failures` lists of the landings and fixes the causes. 8 % of the landings since 2026-12-12 carry such a list. No code. Recommended.\n2. **A written way to start and try the program:** a `verify` recipe in a goal project's repository, which the evaluation reads. It belongs in `goal-evaluation`, in the project `goal-driven-projects`. Recommended.\n3. **One page with the threat model:** `docs/security.md`, short, with the risks the operator accepts now that the tent is gone. Recommended.\n4. **A monthly check of docs against the code, and of studies that stand open:** two recurring notes, the second capped at ten studies. No code. Recommended.\n5. **A trial of a shorter writer prompt:** first leave out passages that cannot apply to a run, then bench a short prompt on three landed tasks, about $23 in writes plus the judging. Recommended as a trial only.\n",
       "created": "2026-12-26T09:39:05Z",
-      "revised": "2026-12-26T09:39:05Z",
+      "revised": "2026-12-26T10:03:39Z",
       "triage_skip": "triage agent 2026-12-26: a user note, never a task; it is the operator saying yes or no to each idea of the Cherny study with the orch"
-    },
-    {
-      "id": 3387,
-      "handle": "F3",
-      "slug": "cherny-workflow-study-decisions",
-      "title": "Decide what to take over from the study of Boris Cherny's way of working",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "claude",
-        "orch"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Five habits need a yes or no: a flaky-test job, a verify recipe, a threat model page, monthly checks and a shorter writer prompt",
-      "body": "The report is `docs/research/cherny-workflow-study.md`.\nThe user note `cherny-workflow-followup` is the walk through it with the operator; this note lists what needs a yes or no.\n\n1. **A weekly job that fixes flaky tests:** a recurring note whose task reads the `## Flaky test failures` lists of the landings and fixes the causes. 8 % of the landings since 2026-12-12 carry such a list. No code. Recommended.\n2. **A written way to start and try the program:** a `verify` recipe in a goal project's repository, which the evaluation reads. It belongs in `goal-evaluation`, in the project `goal-driven-projects`. Recommended.\n3. **One page with the threat model:** `docs/security.md`, short, with the risks the operator accepts now that the tent is gone. Recommended.\n4. **A monthly check of docs against the code, and of studies that stand open:** two recurring notes, the second capped at ten studies. No code. Recommended.\n5. **A trial of a shorter writer prompt:** first leave out passages that cannot apply to a run, then bench a short prompt on three landed tasks, about $23 in writes plus the judging. Recommended as a trial only.\n",
-      "created": "2026-12-26T09:43:54Z",
-      "revised": "2026-12-26T09:43:58Z",
-      "filed_by": "cherny-workflow-study"
     }
   ],
   "prime_owner": "neve",
