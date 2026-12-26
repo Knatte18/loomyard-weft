@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:51:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:53:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## flaky-tests-weekly-2026w52
+
+- 12-26 10:53 settle by ly:RELAY: started an answerer for question #11758 from ly:flaky-tests-weekly-2026w52:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
 
 ## goal-project-start
 
@@ -93,10 +98,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:23 board-write by ly:triage: changed U5 accept-open-security-risks: triage_skip, because accept-open-security-risks: board entry-types makes a user note no task, and triage-rules skips a note that needs much operator input
 
 ## docs-check-monthly-202612
-
-- 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
-
-## flaky-tests-weekly-2026w52
 
 - 12-26 10:17 run-start by ly:DOBBY: started the run's first pass
 
