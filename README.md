@@ -44,7 +44,7 @@ One goal from the operator, worked by the beam orch until an independent agent f
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Let the interactive Discussion interview the operator for a goal project**<br>• For a goal project the interview asks what the operator pictures, writes checks and a budget, and the operator approves the record | [`goal-interview`](design-goal-interview.md) | darn · light | starting · Open-Window | neve |  | 1h<br>1h | loom, stencil |
-| T10 | **Start a goal project in one step once its goal is approved**<br>• One step gives the project its own beam, dobby and orch, with auto on for that beam alone | [`goal-project-start`](design-goal-project-start.md) | darn · solid | starting · Seed-Child | neve |  | 1h<br>1h | workspaces, dobby, orch |
+| T10 | **Start a goal project in one step once its goal is approved**<br>• One step gives the project its own beam, dobby and orch, with auto on for that beam alone | [`goal-project-start`](design-goal-project-start.md) | darn · solid | starting · Open-Window | neve |  | 1h<br>1h | workspaces, dobby, orch |
 
 ### Layer A (1)
 
@@ -90,7 +90,7 @@ Real tasks in the sandbox hub cs, then a fix for each fault they show
 
 ## [P6 Make the hub view a page the operator uses daily](project-hub-view-daily-use.md) (1)
 
-[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 16h · Owner `neve`
+[`hub-view-daily-use`](design-hub-view-daily-use.md) · Age 17h · Owner `neve`
 
 The operator clicks through it once; the orch turns the list into a few tasks
 
