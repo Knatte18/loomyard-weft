@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:48:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:48:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 wake-notice-flood
+
+- 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
+- 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
+- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## T11 tackler-empty-trace-markers
 
@@ -165,11 +171,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 20:40 run-start by ly:DOBBY: started the run's first pass
 - 12-25 20:40 board-write by ly:orch: changed T1 batch-gate-lock-file-halt: released, status draft → none, because Draft offer 59d736028901; read the body, no operator hold
 - 12-25 20:21 board-write by ly:triage: changed T1 batch-gate-lock-file-halt: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note batch-gate-lock-file-halt alone in internal/landingshed; bug type gives darn
-
-## T2 wake-notice-flood
-
-- 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
-- 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
 
 ## farm-gate-unrestored-local
 
