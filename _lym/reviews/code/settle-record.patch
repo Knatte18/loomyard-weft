@@ -1,0 +1,64 @@
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index 1614631eb..d37357f7a 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -356,7 +356,8 @@ so a plan names no gate, tier list or target list.
+   The call carries one `--card <card id>` per card of the batch, so it runs every card's packages together.
+ - **Per plan.** The gate `weaver.verify_gate` names, `weave` by default, runs after the last batch.
+   It runs the packages that depend on the cards' packages and every `//lym:guard` test.
+-  Weaver sends a failure that survives a rerun to a cold verify fixer and runs the gate again.
++  Weaver sends a failure that survives a rerun to a cold verify fixer and runs the gate again,
++  unless no source edit can fix it or only budget findings stand.
+ - Tier 3 tests drive a real LLM or a real desktop session; no gate runs them.
+ 
+ Finalize runs its own gate key whenever the tree differs from the last verified tree.
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index 0815b4ee6..d45aa46d6 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -289,8 +289,8 @@ a goto, a resume that names who resumed it, or the run going on.
+ A halt with no such entry is open, unless the run is running again, which shows it as resumed.
+ 
+ A run's records are read from its task worktree:
+-the decision record and support log, the plan and its parts, each review round's findings, the friction notes
+-and the change description.
++the decision record and support log, the plan and its parts, each review round's findings, the friction notes,
++the change description and the dossier.
+ A record opens on a page of its own, rendered from its markdown by goldmark, which drops raw HTML.
+ A run another machine owns shows no records.
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 228179ca2..8211545be 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -320,7 +320,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/autonomyengine/      the autonomy module each dobby runs with auto on, acting through `lym` verbs as children: the triage agent's start over the triage lines its dobby hands it, the timed intake, the board tidy's note removals and the draft offers
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request and bringing back the Slack relay)
+-├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also concludes the intake agent and trims the hub scoper's build cache and squashes the board branch's history daily behind `fabric.bolt_squash`, expires the records store's archive tags on origin daily behind `fabric.origin_archive_tag_retention_days`, and tells the orch of an account whose login runs out within two days, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full hands each line, and its intake and tidy lines, to the autonomy module
++├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also concludes the intake agent and trims the hub scoper's build cache and squashes the board branch's history daily behind `fabric.bolt_squash`, expires the records store's archive tags on origin daily behind `fabric.origin_archive_tag_retention_days`, and tells the orch of an account whose login runs out within two days, and every dobby sends its own orch triage lines for the covered notes under its beam, or with auto on hands each line, and its intake and tidy lines, to the autonomy module
+ ├── internal/boardcli/            the board CLI command
+ ├── internal/specverb/            the read-only verb that prints one deployed spec, the one text of a job several roles share, such as `lym board entry-types` and `lym beam triage-rules`
+ ├── internal/hubboard/            a hub's board config: the `board` module's config with the layout and foreign-hub seams set, shared by the board and view CLIs
+@@ -406,7 +406,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/hubgeom/             the hub-mode told-geometry teller that converts a resolved `lymcwd.Location` into each engine's geometry struct
+ ├── internal/standalonegeom/      the told-mode geometry teller that builds each engine's geometry struct from told absolute path strings
+ ├── internal/cliwire/             the shared standalone/hub wiring resolver for the standalone-capable CLIs, the layer that runs after `preflight.ResolveMode` has chosen a mode
+-├── internal/hubreconcile/        the hub config walk run once after a binary change, by the first start verb or verb outside `lym config` that loads the loom, arras or motif config: build stamp, hub lock, reconcile and commit of every worktree's config
++├── internal/hubreconcile/        the hub config walk run once after a binary change, by the first start verb, verb outside `lym config` that loads the loom, arras or motif config, or `lym config` `--set` or `--unset` of an autonomy cell that needs it: build stamp, hub lock, reconcile and commit of every worktree's config
+ ├── internal/preflightshed/       the general `Preflight` `ShedProducer` over `internal/preflight`'s tier-1/tier-2 checks, shared by reference across producer lists
+ ├── internal/preflight/           orchestrator-agnostic tier-1/tier-2 precondition checks (geometry, worktree-pair cleanliness, Fabric readiness/sync) + the shared Report result type
+ ├── internal/lymcwd/              cwd resolution entry gate (the sole owner of cwd resolution, nothing else)
+diff --git a/docs/shared-libs/configengine.md b/docs/shared-libs/configengine.md
+index 26dffb1df..d21f73b1d 100644
+--- a/docs/shared-libs/configengine.md
++++ b/docs/shared-libs/configengine.md
+@@ -170,6 +170,8 @@ The files under the hub's board dir, which are the hub-wide modules' files and t
+ are reconciled by `lym config reconcile --layer default`, applied from the hub's prime.
+ After a binary change, the hub reconcile also reconciles them.
+ The first start verb runs it, or the first verb outside `lym config` that loads the loom or arras config.
++A `--set` or `--unset` of a `beam.autonomy_cells` entry also runs it
++while the hub's `beam.yaml` uses the earlier names of the autonomy levels.
+ 
+ ## The `_lym` token
+ 
