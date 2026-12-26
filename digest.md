@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:17:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:17:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## septim-six-gates
 
+- 12-26 12:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 12:17 settle by ly:RELAY: batched the held-turn notice #11797 of ly:septim-six-gates:darn, because an answerer works on its question #11796
 - 12-26 12:16 settle by ly:RELAY: started an answerer for question #11796 from ly:septim-six-gates:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 12:11 settle by ly:RELAY: relayed ly:orch's answer to question #11778 to ly:septim-six-gates:darn, because the orch answered the forward of the question
