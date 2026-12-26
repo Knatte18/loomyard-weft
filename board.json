@@ -442,9 +442,9 @@
       "isolated": false,
       "brief": "The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same",
       "body": "## Seen\n\nAfter the wake of 2026-12-26 09:30, no autonomy module mail reached an orch in the first minutes. The run relay sent all of it:\n\n- The tenter orch got three mails in four minutes, and none asked for a step: branches \"not yet on origin, owed since 22:06 (683m)\", then \"every branch is pushed\", then a landing.\n- The loomyard orch got two mails for one agent's question: the question, and the notice that the same agent ended its turn without its output files.\n\nEarlier wakes show the same pairs, as on 2026-12-24 22:40 and 2026-12-25 07:42, beside mails that told of a farm that was not connected yet.\n\n## Causes in the code\n\n- `summarisePushes` in `internal/dobbyengine/pushsummary.go` holds `now.Sub(period.Since)` against the threshold. That is wall time, so a night asleep passes the threshold before the network is back and any pusher has run. Other clocks of the dobby use `pauserecord.AwakeSince` with the recorded sleeps. The all-clear then follows, since the warning was posted.\n- When an answerer hands a question on, the relay mails the held-turn notice it kept for that agent ahead of the question (`internal/relayengine`). The question already says what the agent waits for.\n\n## Idea\n\n- Count the push summary's threshold in awake time, so a wake gives the pushers the whole threshold to catch up.\n- Drop the kept held-turn notice when the question itself goes to the orch.\n- Give the landing gate's \"no verdict from the farm\" post the same grace after a wake, since the gate retries by itself. Check first how the post is timed.\n\nA question, a halt and a refused push still reach the orch at once.\n",
-      "status": "draft",
       "created": "2026-12-26T08:35:02Z",
       "revised": "2026-12-26T09:48:24Z",
+      "released": "2026-12-26T09:48:28Z",
       "profile": "solid",
       "project": "unattended-nights"
     },

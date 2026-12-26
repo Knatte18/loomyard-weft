@@ -1,6 +1,6 @@
 # After a wake from hibernation the orchs get notices that ask for nothing
 
-`wake-notice-flood` · Task · bug, dobby, orch · draft
+`wake-notice-flood` · Task · bug, dobby, orch
 
 Depends on: [`groundwork-dossier`](design-groundwork-dossier.md), [`project-goal-and-budget`](design-project-goal-and-budget.md), [`goal-evaluation`](design-goal-evaluation.md)
 
