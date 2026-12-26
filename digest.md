@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:21:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:21:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## septim-six-gates
 
+- 12-26 12:21 settle by ly:RELAY: relayed ly:orch's answer to question #11803 to ly:septim-six-gates:darn, because the orch answered the forward of the question
 - 12-26 12:21 settle by ly:RELAY: handed question #11803 on to ly:orch, because the answerer escalated: The records answer neither part, so this goes to the orch as a view outside the run's records, and as doubt. Whether Septim is free now is the parent's to say before each round (decision-record.md line 12: "Before each round the writer asks the parent whether Septim is free, and waits for the answer."). The round B peak memory of WSL and the CPUs the farm was allowed also come from the parent (line 35: "it asks the parent for the peak memory of WSL and the CPUs the farm was allowed during each round."). The record does ask for six at once, two rounds (line 30), but it states no rule for the risk that WSL runs out of memory and takes other tasks' farm runs down with it. Accepting that risk for round C is a call for the orch or the operator. Darn also says it waits for an answer after C before it starts D, whatever C gives.
 - 12-26 12:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 12:20 settle by ly:RELAY: started an answerer for question #11803 from ly:septim-six-gates:darn, because an answerer reads the run's records before its question reaches the orch
