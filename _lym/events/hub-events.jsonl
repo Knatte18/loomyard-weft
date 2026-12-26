@@ -8918,3 +8918,4 @@
 {"time":"2026-12-26T10:17:50.154313314Z","id":"ef018894bade8b80","machine":"neve","actor":"operator","kind":"board-write","what":"changed E4 open-studies-monthly: recur_filed; created T16 open-studies-monthly-202612 (task)","why":"recurring note open-studies-monthly owes a task for the period at 2026-12-26T10:17:44Z"}
 {"time":"2026-12-26T10:17:50.447565052Z","id":"69e9c62d2b216f5b","machine":"neve","actor":"ly:DOBBY","slug":"flaky-tests-weekly-2026w52","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-26T10:17:50.701747363Z","id":"d6dd1d076565a6db","machine":"neve","actor":"ly:DOBBY","slug":"docs-check-monthly-202612","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-26T10:17:50.976795473Z","id":"a97afb81dc907a3a","machine":"neve","actor":"ly:DOBBY","slug":"open-studies-monthly-202612","kind":"run-start","what":"started the run's first pass","why":""}
