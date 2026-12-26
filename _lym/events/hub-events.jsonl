@@ -9033,3 +9033,4 @@
 {"time":"2026-12-26T12:08:06.288881066Z","id":"8604c1c5849ab8c3","machine":"neve","actor":"ly:orch","handle":"T5","slug":"septim-six-gates","kind":"board-write","what":"changed T5 septim-six-gates: depends_on","why":"operator 2026-12-26: the measurement goes before the memory test"}
 {"time":"2026-12-26T12:08:06.629844845Z","id":"4348e06dc649c053","machine":"neve","actor":"ly:DOBBY","slug":"septim-six-gates","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-26T12:08:08.104360683Z","id":"7d1373045c03a956","machine":"neve","actor":"ly:orch","handle":"T7","slug":"landing-gate-fallback","kind":"board-write","what":"changed T7 landing-gate-fallback: released, status draft → none","why":"operator decision 2026-12-26 in chat"}
+{"time":"2026-12-26T12:08:09.457309998Z","id":"7f13b467ed3bf47b","machine":"neve","actor":"ly:DOBBY","slug":"landing-gate-fallback","kind":"run-start","what":"started the run's first pass","why":""}
