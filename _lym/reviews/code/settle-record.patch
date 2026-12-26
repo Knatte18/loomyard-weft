@@ -1,0 +1,359 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 27b78303b..9fa8a64ea 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1826,6 +1826,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym quarry move` moves a declaration, named by glyph,
+   or a `path:start-end` line span to another file or within one, byte for byte,
+   so an agent whose shell edits are refused never retypes a block to move it.
++  The destination may lie under the worktree's `.scratch` link, which takes a block out of the code.
+   `delta` and `name` are absent:
+   both are pipeline-internal,
+   and `name` in an agent's hands is a glyph-spelling machine, the one thing the copied-verbatim rule exists to prevent.
+diff --git a/internal/fabricengine/scratchlink.go b/internal/fabricengine/scratchlink.go
+index f6462f306..95ad265e7 100644
+--- a/internal/fabricengine/scratchlink.go
++++ b/internal/fabricengine/scratchlink.go
+@@ -59,9 +59,9 @@ func scratchLinkPath(l *lymcwd.Location, slug string) string {
+ 	return filepath.Join(WorktreePath(l, slug), l.AnchorRel, scratchDirName)
+ }
+ 
+-// ScratchLinkPath returns the `.scratch` link at the anchor of the worktree at l, under which agents keep scratch files.
+-func ScratchLinkPath(l *lymcwd.Location) string {
+-	return filepath.Join(l.AnchorPath(), scratchDirName)
++// ScratchLinkPath returns the `.scratch` link at anchorPath, a worktree's anchor, under which agents keep scratch files.
++func ScratchLinkPath(anchorPath string) string {
++	return filepath.Join(anchorPath, scratchDirName)
+ }
+ 
+ // scratchLinkTarget returns the path in slug's weft worktree that the scratch link points at.
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index d9e4d32ce..8176edcab 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -235,7 +235,7 @@ func darnDeps(l *lymcwd.Location, runID, recipe string) loomshed.DarnDeps {
+ 			}
+ 			return handle.CommitLog(base, "HEAD")
+ 		},
+-		ScratchDir:  fabricengine.ScratchLinkPath(l),
++		ScratchDir:  fabricengine.ScratchLinkPath(l.AnchorPath()),
+ 		CheckRecord: discussionRecordCheck(l, recipe),
+ 	}
+ }
+diff --git a/internal/quarrycli/cli.go b/internal/quarrycli/cli.go
+index 77ac85f37..023b9c8fe 100644
+--- a/internal/quarrycli/cli.go
++++ b/internal/quarrycli/cli.go
+@@ -12,6 +12,7 @@ import (
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/preflight"
+@@ -20,7 +21,7 @@ import (
+ 
+ // Command returns the cobra command tree for the quarry module.
+ func Command() *cobra.Command {
+-	var root string
++	var root, scratchLink string
+ 
+ 	cmd := &cobra.Command{
+ 		Use:   lymrelease.ProbeGroup,
+@@ -66,17 +67,21 @@ Examples:
+ 			}
+ 
+ 			// loc is nil in standalone mode, so it is read only on the hub branch.
++			anchor := cwd
+ 			if mode == preflight.ModeHub {
+ 				root = loc.WorktreePath()
++				anchor = loc.AnchorPath()
+ 			} else {
+ 				root = cwd
+ 			}
++			scratchLink = fabricengine.ScratchLinkPath(anchor)
+ 			return nil
+ 		},
+ 	}
+ 
+ 	rootFn := func() string { return root }
++	scratchLinkFn := func() string { return scratchLink }
+ 
+-	cmd.AddCommand(newTOCCmd(rootFn), newGlyphsCmd(rootFn), newResolveCmd(rootFn), newExpandCmd(rootFn), newMoveCmd(rootFn), newProbeCmd())
++	cmd.AddCommand(newTOCCmd(rootFn), newGlyphsCmd(rootFn), newResolveCmd(rootFn), newExpandCmd(rootFn), newMoveCmd(rootFn, scratchLinkFn), newProbeCmd())
+ 	return cmd
+ }
+diff --git a/internal/quarrycli/move.go b/internal/quarrycli/move.go
+index 15abcc987..ff7bbf6b6 100644
+--- a/internal/quarrycli/move.go
++++ b/internal/quarrycli/move.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/quarry/quarry"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/linemove"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/planglyph"
+@@ -32,8 +33,9 @@ const moveSpanSeparator = "-"
+ // moveTemporarySuffix names the sibling a file's new content is written to before it is renamed onto the file.
+ const moveTemporarySuffix = ".lymmove-tmp"
+ 
+-// newMoveCmd returns the "move" subcommand, reading the resolved repository root through root at call time.
+-func newMoveCmd(root func() string) *cobra.Command {
++// newMoveCmd returns the "move" subcommand.
++// It reads the resolved repository root and the path of its scratch link through root and scratchLink at call time.
++func newMoveCmd(root, scratchLink func() string) *cobra.Command {
+ 	return &cobra.Command{
+ 		Use:         "move <source> <destination>",
+ 		Short:       "move a declaration or a span of lines to another file, or within one, without retyping it",
+@@ -50,7 +52,9 @@ with another is refused: move it by path:start-end.
+ destination is a repository-relative path, where the block goes after the last
+ line and which is created when missing, or path:line, where the block goes before
+ that line. A destination in the source's own file moves the block within it, with
+-line counted in the file as it stands before the move.
++line counted in the file as it stands before the move. A destination under the
++worktree's .scratch link takes a block you want out of the code. Name it from the
++repository root too: sub/.scratch/x.go when the worktree is anchored at sub.
+ 
+ A blank line sets the block off from each new neighbour, and the gap it leaves
+ closes to at most one blank line. Package clauses, imports and file headers stay
+@@ -67,7 +71,7 @@ Examples:
+ 			}
+ 			out := cmd.OutOrStdout()
+ 
+-			fields, err := moveLines(root(), args[0], args[1])
++			fields, err := moveLines(root(), scratchLink(), args[0], args[1])
+ 			if err != nil {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
+ 				return nil
+@@ -78,8 +82,9 @@ Examples:
+ 	}
+ }
+ 
+-// moveLines moves the lines source names to destination under the repository at repoRoot and returns the answer's fields.
+-func moveLines(repoRoot, source, destination string) (map[string]any, error) {
++// moveLines moves the lines source names to destination and returns the answer's fields.
++// Both lie under the repository at repoRoot; destination may also lie under the link at scratchLink.
++func moveLines(repoRoot, scratchLink, source, destination string) (map[string]any, error) {
+ 	sourceFile, span, symbol, err := moveSourceOf(repoRoot, source)
+ 	if err != nil {
+ 		return nil, err
+@@ -106,10 +111,21 @@ func moveLines(repoRoot, source, destination string) (map[string]any, error) {
+ 		}
+ 	}
+ 
+-	same, err := sameFile(repo, sourceFile, destinationFile)
++	destinationDir, destinationName, err := openDestinationDir(repoRoot, scratchLink, destinationFile)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	defer destinationDir.Close()
++
++	// A file error inside destinationDir names a path relative to it, so the destination is named as the caller spelled it.
++	destinationError := func(err error) error {
++		return fmt.Errorf("destination %s: %w", destinationFile, err)
++	}
++
++	same, err := sameFile(repo, sourceFile, destinationDir, destinationName)
++	if err != nil {
++		return nil, destinationError(err)
++	}
+ 	if same {
+ 		moved, err := linemove.Within(sourceContent, span, at)
+ 		if err != nil {
+@@ -119,33 +135,33 @@ func moveLines(repoRoot, source, destination string) (map[string]any, error) {
+ 			return nil, err
+ 		}
+ 		// A second hard-linked name still holds the old file after the rename, so it is replaced too.
+-		same, err = sameFile(repo, sourceFile, destinationFile)
++		same, err = sameFile(repo, sourceFile, destinationDir, destinationName)
+ 		if err != nil {
+-			return nil, err
++			return nil, destinationError(err)
+ 		}
+ 		if !same {
+-			if err := replaceFile(repo, destinationFile, moved); err != nil {
+-				return nil, err
++			if err := replaceFile(destinationDir, destinationName, moved); err != nil {
++				return nil, destinationError(err)
+ 			}
+ 		}
+ 		return moveAnswer(sourceFile, span, destinationFile, at), nil
+ 	}
+ 
+-	destinationContent, err := repo.ReadFile(destinationFile)
++	destinationContent, err := destinationDir.ReadFile(destinationName)
+ 	if err != nil && !(errors.Is(err, fs.ErrNotExist) && at == linemove.Append) {
+-		return nil, err
++		return nil, destinationError(err)
+ 	}
+ 
+ 	newSource, newDestination, err := linemove.Between(sourceContent, span, destinationContent, at)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if err := repo.MkdirAll(filepath.Dir(destinationFile), 0o755); err != nil {
+-		return nil, err
++	if err := destinationDir.MkdirAll(filepath.Dir(destinationName), 0o755); err != nil {
++		return nil, destinationError(err)
+ 	}
+ 	// The destination is written first: a failed source write then leaves the block in both files, never in neither.
+-	if err := replaceFile(repo, destinationFile, newDestination); err != nil {
+-		return nil, err
++	if err := replaceFile(destinationDir, destinationName, newDestination); err != nil {
++		return nil, destinationError(err)
+ 	}
+ 	if err := replaceFile(repo, sourceFile, newSource); err != nil {
+ 		return nil, fmt.Errorf("the block was written to %s, but removing it from %s failed: %w", destinationFile, sourceFile, err)
+@@ -168,17 +184,35 @@ func moveAnswer(sourceFile string, span linemove.Span, destinationFile string, a
+ 	return fields
+ }
+ 
+-// sameFile reports whether source and destination name one file of repo, however each is spelled.
+-// A destination that does not exist is another file.
+-func sameFile(repo *os.Root, source, destination string) (bool, error) {
+-	if filepath.Clean(source) == filepath.Clean(destination) {
+-		return true, nil
++// openDestinationDir opens the directory a move to file is confined to, and returns it with file's path inside it.
++// That is the target of the link at scratchLink for a file at or below the link, and repoRoot for any other file.
++// The caller closes the directory.
++func openDestinationDir(repoRoot, scratchLink, file string) (*os.Root, string, error) {
++	dir, name := repoRoot, file
++
++	inScratch, err := filepath.Rel(scratchLink, filepath.Join(repoRoot, file))
++	if err == nil && filepath.IsLocal(inScratch) {
++		linked, err := fslink.IsLink(scratchLink)
++		if err != nil {
++			return nil, "", err
++		}
++		if linked {
++			dir, name = scratchLink, inScratch
++		}
+ 	}
+-	sourceInfo, err := repo.Stat(source)
++
++	opened, err := os.OpenRoot(dir)
++	return opened, name, err
++}
++
++// sameFile reports whether source in sourceDir and destination in destinationDir are one file, however each is spelled.
++// A destination that does not exist is another file.
++func sameFile(sourceDir *os.Root, source string, destinationDir *os.Root, destination string) (bool, error) {
++	sourceInfo, err := sourceDir.Stat(source)
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	destinationInfo, err := repo.Stat(destination)
++	destinationInfo, err := destinationDir.Stat(destination)
+ 	if errors.Is(err, fs.ErrNotExist) {
+ 		return false, nil
+ 	}
+@@ -188,30 +222,30 @@ func sameFile(repo *os.Root, source, destination string) (bool, error) {
+ 	return os.SameFile(sourceInfo, destinationInfo), nil
+ }
+ 
+-// replaceFile gives the file name of repo the content, so that a failed write leaves the old content whole.
++// replaceFile gives the file name in dir the content, so that a failed write leaves the old content whole.
+ // An existing file keeps its permissions,
+ // and a symbolic link stays a link to the rewritten file.
+-func replaceFile(repo *os.Root, name string, content []byte) error {
++func replaceFile(dir *os.Root, name string, content []byte) error {
+ 	// A rename onto a link would replace the link itself, so the file it names is the target.
+-	if resolved, err := filepath.EvalSymlinks(filepath.Join(repo.Name(), name)); err == nil {
+-		root, err := filepath.EvalSymlinks(repo.Name())
++	if resolved, err := filepath.EvalSymlinks(filepath.Join(dir.Name(), name)); err == nil {
++		root, err := filepath.EvalSymlinks(dir.Name())
+ 		if err != nil {
+ 			return err
+ 		}
+ 		if name, err = filepath.Rel(root, resolved); err != nil {
+ 			return err
+ 		}
+-	} else if link, lstatErr := repo.Lstat(name); lstatErr == nil && link.Mode()&fs.ModeSymlink != 0 {
+-		return fmt.Errorf("%s is a link to a missing file; name the file itself", name)
++	} else if link, lstatErr := dir.Lstat(name); lstatErr == nil && link.Mode()&fs.ModeSymlink != 0 {
++		return fmt.Errorf("%s is a link to a missing file; name the file itself", filepath.Join(dir.Name(), name))
+ 	}
+ 
+-	info, statErr := repo.Stat(name)
++	info, statErr := dir.Stat(name)
+ 	if statErr != nil && !errors.Is(statErr, fs.ErrNotExist) {
+ 		return statErr
+ 	}
+ 	// A rename needs no write permission on the file it replaces, so the permission is asked for here.
+ 	if statErr == nil {
+-		existing, err := repo.OpenFile(name, os.O_WRONLY, 0)
++		existing, err := dir.OpenFile(name, os.O_WRONLY, 0)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -221,20 +255,20 @@ func replaceFile(repo *os.Root, name string, content []byte) error {
+ 	}
+ 
+ 	temporary := name + moveTemporarySuffix
+-	file, err := repo.OpenFile(temporary, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
++	file, err := dir.OpenFile(temporary, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	_, writeErr := file.Write(content)
+ 	err = errors.Join(writeErr, file.Close())
+ 	if err == nil && statErr == nil {
+-		err = repo.Chmod(temporary, info.Mode().Perm())
++		err = dir.Chmod(temporary, info.Mode().Perm())
+ 	}
+ 	if err == nil {
+-		err = repo.Rename(temporary, name)
++		err = dir.Rename(temporary, name)
+ 	}
+ 	if err != nil {
+-		return errors.Join(err, repo.Remove(temporary))
++		return errors.Join(err, dir.Remove(temporary))
+ 	}
+ 	return nil
+ }
+diff --git a/internal/quarrycli/verbs_test.go b/internal/quarrycli/verbs_test.go
+index a92523f5d..84e1384c5 100644
+--- a/internal/quarrycli/verbs_test.go
++++ b/internal/quarrycli/verbs_test.go
+@@ -309,7 +309,9 @@ func TestCommand_Move_RewritesFiles(t *testing.T) {
+ 		// link, when set, is a symbolic link made in the fixture and the file beside it that it names.
+ 		link [2]string
+ 		// hard makes link a hard link to the named file instead.
+-		hard      bool
++		hard bool
++		// scratch makes .scratch a link to a directory outside the fixture.
++		scratch   bool
+ 		args      []string
+ 		wantFiles map[string]string
+ 		wantExit  int
+@@ -353,6 +355,15 @@ func TestCommand_Move_RewritesFiles(t *testing.T) {
+ 			wantFiles: map[string]string{"sub/a.go": twoFuncs, "sub/c.go": oneFunc},
+ 			wantExit:  1,
+ 		},
++		{
++			name:    "SpanToNewFileUnderScratchLink",
++			scratch: true,
++			args:    []string{"move", "sub/a.go:3-4", ".scratch/dropped.go"},
++			wantFiles: map[string]string{
++				"sub/a.go":            "package sub\n\nfunc Bar() {}\n",
++				".scratch/dropped.go": "// Foo does.\nfunc Foo() {}\n",
++			},
++		},
+ 		{
+ 			name: "SpanToLinkOfItsOwnFile",
+ 			link: [2]string{"sub/link.go", "a.go"},
+@@ -446,6 +457,11 @@ func TestCommand_Move_RewritesFiles(t *testing.T) {
+ 				source = twoFuncs
+ 			}
+ 			root := writeFixtureRepo(t, map[string]string{"sub/a.go": source, "sub/c.go": oneFunc})
++			if tt.scratch {
++				if err := os.Symlink(t.TempDir(), filepath.Join(root, ".scratch")); err != nil {
++					t.Fatalf("linking .scratch failed: %v", err)
++				}
++			}
+ 			if tt.link[0] != "" {
+ 				link := filepath.Join(root, tt.link[0])
+ 				var err error
