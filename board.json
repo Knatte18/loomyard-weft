@@ -627,6 +627,39 @@
       "revised": "2026-12-26T14:38:24Z",
       "profile": "solid",
       "project": "hub-several-languages"
+    },
+    {
+      "id": 3423,
+      "handle": "T10",
+      "slug": "second-language-setup",
+      "title": "Test-first per language, and add a language to a hub",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "gate",
+        "config",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [
+        "gate-scope-per-language"
+      ],
+      "touches": [
+        "internal/gatecli/redfirst.go",
+        "internal/gatecli/redfirstcheckout.go",
+        "internal/gateslot/redfirst.go",
+        "internal/configcli/preset.go",
+        "internal/langtable/preset.go",
+        "docs/languages.md"
+      ],
+      "isolated": false,
+      "brief": "A fix counts as tested in its own language, and a preset adds tiers beside the first",
+      "body": "Read `docs/research/hub-several-languages.md` first: tasks 7 and 10 of its list are this task.\n\n- The test-first check runs once per language of the changed tests. Today a fix tested in the hub's second language counts as having no test.\n- A preset can add a language to a hub that already has one, as new tiers with their own `scoper` and `build`, and leaves the first language's settings as they are. Today a second preset overwrites them.\n- `docs/languages.md` says how to set up a hub of two languages, in separate folders and mixed in one.\n",
+      "status": "draft",
+      "created": "2026-12-26T14:38:26Z",
+      "revised": "2026-12-26T14:38:26Z",
+      "profile": "solid",
+      "project": "hub-several-languages"
     }
   ],
   "prime_owner": "neve",
