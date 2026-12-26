@@ -1,6 +1,6 @@
 # Operator step for snake-goal-trial, asked in question #11871
 
-`step-snake-goal-trial-q-f218c3f3` · Note · user
+`step-snake-goal-trial-q-f218c3f3` · Note · user · done
 
 Agent `ly:snake-goal-trial:darn` of run `snake-goal-trial` asked, in its question #11871, for a step only the operator can take.
 

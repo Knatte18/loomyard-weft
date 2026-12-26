@@ -107,15 +107,14 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 22h<br>22h | report |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
-### Operator steps (2)
+### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Operator step for snake-goal-trial, asked in question #11871** | [`step-snake-goal-trial-q-f218c3f3`](design-step-snake-goal-trial-q-f218c3f3.md) |  | 1h<br>1h |  |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 6h<br>5h | docs |
 
 ### Enhancements (4)

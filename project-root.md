@@ -10,11 +10,10 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Operator steps (2)
+## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Operator step for snake-goal-trial, asked in question #11871** | [`step-snake-goal-trial-q-f218c3f3`](design-step-snake-goal-trial-q-f218c3f3.md) |  | 1h<br>1h |  |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 6h<br>5h | docs |
 
 ## Enhancements (4)
