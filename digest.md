@@ -1,42 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:31:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:32:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## ask-state-outlives-dialog
-
-- 12-26 17:31 run-start by ly:DOBBY: started the run's first pass
-- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
-- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
-- 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
-- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
-
-## gate-scope-per-language
-
-- 12-26 17:29 settle by ly:RELAY: dropped the run-watch item of gate-scope-per-language, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-26 17:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-26 17:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-26 17:29 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: the entry lets a source file of another hub language be skipped only before landing, and says landing still runs every tier whole, so landing keeps its behaviour from before this change: take the finding's second choice
-- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
-- 12-26 14:39 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T6 gate-scope-per-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-
-## hub-languages-around-gate
-
-- 12-26 17:25 settle by ly:RELAY: dropped the run-watch item of hub-languages-around-gate, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-26 17:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-26 17:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-26 17:25 settle by arbiter: circling accept: Code-Bouncer round 1, because F5 ruled: the guard's current rule stands. A row that lists no source extension stands for a language the table does not know, so the guard cannot tell its interpreters from foreign ones and refuses none, whichever row gate.scoper names. No fixer work is left, F1 is closed and the live gate is not red.
-- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
-- 12-26 14:39 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T7 hub-languages-around-gate (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## snake-goal-trial
 
+- 12-26 17:32 settle by ly:RELAY: settled question #11956 unanswered, because the orch left its forward unanswered
 - 12-26 17:17 knock-off by ly:DOBBY: knock-off snake-goal-trial question-11956: the question #11956 from ly:snake-goal-trial:darn is unanswered for 30 minutes; nothing settled it since its chase fell due at 2026-12-26T16:56:52Z; way forward: reply here with how to settle it
 - 12-26 16:48 settle by ly:RELAY: batched the held-turn notice #11964 of ly:snake-goal-trial:darn, because its last question was answered at 2026-12-26T16:47:54Z and it has posted nothing since
 - 12-26 16:47 settle by ly:RELAY: relayed ly:orch's answer to question #11954 to ly:snake-goal-trial:darn, because the orch answered the forward of the question
@@ -84,6 +53,38 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
+
+## ask-state-outlives-dialog
+
+- 12-26 17:31 run-start by ly:DOBBY: started the run's first pass
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
+- 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
+- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
+
+## gate-scope-per-language
+
+- 12-26 17:29 settle by ly:RELAY: dropped the run-watch item of gate-scope-per-language, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-26 17:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-26 17:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-26 17:29 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: the entry lets a source file of another hub language be skipped only before landing, and says landing still runs every tier whole, so landing keeps its behaviour from before this change: take the finding's second choice
+- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
+- 12-26 14:39 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T6 gate-scope-per-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
+
+## hub-languages-around-gate
+
+- 12-26 17:25 settle by ly:RELAY: dropped the run-watch item of hub-languages-around-gate, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-26 17:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-26 17:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-26 17:25 settle by arbiter: circling accept: Code-Bouncer round 1, because F5 ruled: the guard's current rule stands. A row that lists no source extension stands for a language the table does not know, so the guard cannot tell its interpreters from foreign ones and refuses none, whichever row gate.scoper names. No fixer work is left, F1 is closed and the live gate is not red.
+- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
+- 12-26 14:39 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T7 hub-languages-around-gate: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T7 hub-languages-around-gate (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## P4 hub-several-languages
 
@@ -890,7 +891,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 17:34 settle by ly:RELAY: batched the held-turn notice #11638 of ly:farm-gaming-mode:darn, because an answerer works on its question #11637
 - 12-25 17:34 settle by ly:RELAY: started an answerer for question #11637 from ly:farm-gaming-mode:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 17:32 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-machines
 
@@ -917,10 +917,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## P6 hub-view-daily-use
 
 - 12-25 17:51 board-write by ly:orch: created P6 hub-view-daily-use (project), because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
-
-## farm-explicit-start
-
-- 12-25 17:32 landing by ly:DOBBY: farm-explicit-start: landed as b1dd2acffeda
 
 ## Events with no entry
 
@@ -1085,7 +1081,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:45 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11652, because its forward has no entry in the relay record
 - 12-25 17:37 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11643, because its forward has no entry in the relay record
 - 12-25 17:32 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 17:31 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 17:31 board-write by operator: removed U2 step-farm-explicit-star-2dd49603; removed U3 septim-farm-on-for-t1
-- 12-25 17:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
