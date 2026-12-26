@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:52:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:55:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dev-build-spares-other-hubs
+
+- 12-26 18:55 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled choice A: a dev build's lym fabric clone keeps writing the first config of a new hub whose board holds none, repo defaults included. Such a hub has no settings to rewrite, and the board entry's closed list of refusing verbs leaves clone out, so it goes on. A clone that joins a hub with config still leaves it alone. The ruling leaves no fixer work, no BLOCKING finding is open and the gate is green.
+- 12-26 18:19 settle by ly:orch: decision add: The hardener's own throwaway hubs are a dev build's sandboxes, because lym harden sandbox new makes those hubs to run on the worktree's own .dev-bin lym, and they stand in no list, so the listed-hubs rule alone would stop the hardener.
+- 12-26 18:18 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-26 18:15 run-start by ly:DOBBY: started the run's first pass
+- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
+- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
+- 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
 
 ## goal-project-visible
 
@@ -40,15 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: depends_on, because triage of note risk-peer-key-files: its own wait, the wait the triage line names, and the end of the docs/security.md chain
 - 12-26 16:33 board-write by ly:triage: changed T12 risk-peer-key-files: handle E8 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note risk-peer-key-files: an enhancement note becomes a darn task, profile solid for a security bound that deletes key files
 - 12-26 16:31 board-write by ly:orch: created E8 risk-peer-key-files (note), because The operator answered U5 on 2026-12-26: accept eleven risks, refuse 1, 2, 3 and 8.
-
-## dev-build-spares-other-hubs
-
-- 12-26 18:19 settle by ly:orch: decision add: The hardener's own throwaway hubs are a dev build's sandboxes, because lym harden sandbox new makes those hubs to run on the worktree's own .dev-bin lym, and they stand in no list, so the listed-hubs rule alone would stop the hardener.
-- 12-26 18:18 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-26 18:15 run-start by ly:DOBBY: started the run's first pass
-- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
-- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
-- 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
 
 ## ask-state-outlives-dialog
 
@@ -1021,5 +1022,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 board-write by operator: changed T3 run-fault-trial: depends_on; changed T10 weave-batch-gate-parent-merge: depends_on; removed T9 farm-refusal-hides-guard-step
 - 12-25 19:26 board-write by operator: changed T3 run-fault-trial: depends_on; removed T1 intake-start-cut-off
 - 12-25 18:59 board-write by operator: changed F2 csharp-run-trial-decisions: depends_on; removed T6 csharp-run-trial; removed T8 stencil-mail-lists-all-names
-- 12-25 18:52 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
