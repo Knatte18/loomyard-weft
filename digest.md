@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:08:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:08:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 septim-six-gates
 
+- 12-26 12:08 board-write by ly:orch: changed T5 septim-six-gates: depends_on, because operator 2026-12-26: the measurement goes before the memory test
 - 12-26 12:08 board-write by ly:orch: changed T5 septim-six-gates: body, because operator 2026-12-26: measure before the memory test; the farm is turned on for it
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: released, status draft → none, because the operator approved it on 2026-12-26; its wait on the memory test holds it until then
 - 12-26 09:35 board-write by ly:orch: changed T5 septim-six-gates: body, parked, because the operator settled the details of P3 on 2026-12-26
