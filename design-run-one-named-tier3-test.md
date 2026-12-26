@@ -2,6 +2,8 @@
 
 `run-one-named-tier3-test` · Task · enhancement, gate · draft
 
+Depends on: [`farm-disk-storage`](design-farm-disk-storage.md), [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md), [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md)
+
 Imported from [issue #561](https://github.com/Knatte18/loomyard/issues/561).
 
 ## What happens
