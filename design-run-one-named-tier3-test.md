@@ -1,6 +1,6 @@
 # Gate refuses a run session's tier 3 call that names one test
 
-`run-one-named-tier3-test` · Task · enhancement, gate · starting · Open-Window
+`run-one-named-tier3-test` · Task · enhancement, gate · starting · Seed-IDE
 
 Depends on: [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md)
 
