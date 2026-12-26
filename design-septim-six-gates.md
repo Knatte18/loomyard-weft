@@ -1,6 +1,6 @@
 # Measure three and six whole gates at once on Septim
 
-`septim-six-gates` · Task · research, farm, gate · starting · Seed-IDE
+`septim-six-gates` · Task · research, farm, gate · starting · Open-IDE
 
 ## Operator decision (2026-12-25, changed 2026-12-26)
 
