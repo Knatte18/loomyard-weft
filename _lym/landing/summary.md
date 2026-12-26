@@ -1,39 +1,34 @@
 # Halt an evaluation run whose branch changes a repository path
 
-A run on the profile `evaluation` is told to change no file and commit nothing, but nothing checked it.
-The profile runs no Code-Review round, so a commit the evaluator made would have landed unreviewed.
-Such a run now halts before it lands.
+A run of the `evaluation` profile is told to change no file and commit nothing, but nothing checked it.
+The profile runs no code review, so a commit the evaluator made would have landed unreviewed.
 
 ## What changes
 
-- **New darn setting.** `darn.no_change`, off by default, is for a run that may change no file of the repository.
-  The profile `evaluation` sets it.
-- **New row in the darn recipe.** `No-Change-Check` stands between `Dossier-File` and `PR-Review` and runs only with the setting on.
-  It compares the task branch with its branch point.
-  When any repository path differs, it halts the run, names every changed path,
-  and says to commit the removal of those changes and run `lym loom resume`.
-  It spawns no agent.
+- The darn recipe has a new row, `No-Change-Check`, between `Dossier-File` and `PR-Review`.
+  It halts the run when the task branch changes any repository path against its branch point.
+  The reason names the paths and the way forward: commit their removal on the task branch, then run `lym loom resume`.
+- The row runs only with the new setting `darn.no_change` on, which defaults to off.
+- The `evaluation` profile turns `darn.no_change` on.
+  It also empties `darn.report_dir`, so a hub that sets that directory does not ask the writer to commit a report
+  that the new row would then halt on.
 
-## Decisions to know
+## Design notes
 
-- The check is the last row before the landing rows, so it also sees commits made by a row after the writer.
-  It does not cover what `Finalize` does itself, such as its merge of the parent and the fixes to that merge.
-- It judges the net difference, so a branch whose commits cancel each other out passes.
-- The setting can be changed in a pair's local config, because a run profile's values are written there.
-- `darn.no_change` leaves the writer's prompt as it is: the instruction to change no file stays in `lym board policy evaluation`.
-- `Dossier-File` keeps its own check of the branch, and both rows read the changed paths through one function.
-
-## Tests
-
-No new test function or test file.
-`TestNewDarn_Routing` now covers when the row runs, that it passes an unchanged branch, and that it halts a changed one.
+- `darn.no_change` is its own setting because the existing halt on changed paths is in `Dossier-File`,
+  which runs only with `darn.dossier` on.
+- The setting is open to the local config layer, since that is where a run profile's values land.
+- The writer's prompt is the same with the setting on or off.
+- The check sees the commits made before the landing rows.
+  A commit made later, such as one by `Finalize`'s fixer, is not checked.
 
 ## To check by hand
 
-- No test runs the row against a real git branch: the one that reads the branch, `taskChangedPaths` in `internal/loomcli/darnwiring.go`,
-  is the code `Dossier-File` already used, moved into a function.
-- A hub gets the profile's new value at its next config reconcile, unless its own `evaluation` profile was edited.
-  An evaluation already started keeps the settings it started with and is not checked.
+- The `evaluation` profile in `internal/runprofile/template.yaml` must not inherit a hub's `darn.report_dir`,
+  or the writer is asked for a commit that `No-Change-Check` halts on.
+  On a hub that sets that directory, run an evaluation and check that its writer is asked for no report file.
+- A hub that has edited its own `evaluation` profile may not receive the two new values from the template.
+  Check that its profile sets `darn.no_change`.
 
 ## Merge danger
 
