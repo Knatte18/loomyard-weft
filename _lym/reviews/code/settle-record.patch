@@ -1,0 +1,434 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 2a1cffe2d..0a855dbfd 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -18,7 +18,8 @@ It then selects each test class whose file is in the closure.
+ A tier whose command holds `{targets}` then runs once per selected test project.
+ The project is `{targets}` and the selected classes are `{filter}`.
+ A call that names several test projects also runs the tier once per project, and reports them as one run.
+-Either way the run stops at the first project that fails, so the projects after it stay unrun until that project passes and the call is run again.
++So does a whole run of a tier whose `all_targets` names several.
++In each case the run stops at the first project that fails, so the projects after it stay unrun until that project passes and the call is run again.
+ A change the derivation cannot reason about runs whole, naming the reason on stderr:
+ 
+ - a changed file that is neither inert nor a `.cs` file, such as a `.csproj` or `global.json`
+@@ -49,7 +50,13 @@ tiers:
+     timeout_min: 30
+ ```
+ 
+-`{targets}` renders the selected test project, or the tier's `all_targets` for a whole run.
++`{targets}` renders the selected test project, or for a whole run each word of the tier's `all_targets` in turn,
++since `dotnet test` takes one project or solution file.
++Put options in the `command`, never in `all_targets`:
++a value holding a word that starts with `-`, or a slash switch such as `/p:Name=value`,
++goes into one command, which fails when it names several projects.
++A run over several projects stays on the calling machine, and so does any run of a tier with `results: trx`.
++For a whole run that may go to the farm, name one solution file and leave `results` out.
+ `{filter}` renders as `--filter <expression>`, quoted for the platform shell.
+ Under a narrowed scope the expression is the tier's `filter` ANDed with the selected classes,
+ and for a whole run it is the tier's `filter` alone, so `{filter}` renders empty for a tier with none.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index cdc6362ef..cdd881091 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -271,6 +271,9 @@
+ // A narrowed share runs each selected test project once in the tier's `dir`.
+ // The project path is `{targets}` and its class terms render into `{filter}`.
+ // Explicit targets run once each too, since `dotnet test` takes one project, and the tier reports them as one run.
++// So do the words of `all_targets` in a whole run.
++// A value that holds an option goes into one invocation, since an option belongs to the target beside it.
++// An option starts with `-`, or is a slash switch such as `/p:Name=value`.
+ // A derivation that falls back gives its tiers a whole share and prints the reason.
+ // A `--card` call starts from the cards' seeds for the hub's language row.
+ // A plan that seeds nothing there, such as a Go plan, runs whole and prints that reason.
+@@ -562,8 +565,9 @@
+ // and a line after its summary line names the first such test and the way to run it.
+ // Nor is a pass whose package budget re-run neither machine could run, so a later call measures the package again.
+ // A whole run makes `all_targets` in the tier's own module and `./...` in a nested one.
+-// An invocation writes a whole entry when its carried part and passed remainder cover all of those in its module.
+-// Else it writes the packages it ran.
++// A pass writes a module's whole entry when its invocations there together ran all of those.
++// It also writes one when an invocation's carried part and passed remainder cover them.
++// Else, under the `go` scoper, an invocation writes the packages it ran.
+ // A diff base needs a whole entry at one commit for the tier's module and for every nested one.
+ // Each write keeps the current tree's entries and each fingerprint's 20 newest whole-green commits;
+ // only a whole entry with empty args outlives its tree and can serve as a base.
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index 5efcb95d6..618a2eb1d 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -419,6 +419,26 @@ func (g *greenRun) allTargetsOf(tier gateslot.Tier, key string) ([]string, bool)
+ 	return nil, false
+ }
+ 
++// ranAllTargets reports whether invocations, taken together, run exactly a whole run's targets in the module of key.
++// It is false for a module tier does not cover, and when an invocation there is partial.
++func (g *greenRun) ranAllTargets(tier gateslot.Tier, invocations []invocation, key string) bool {
++	allTargets, covered := g.allTargetsOf(tier, key)
++	if !covered {
++		return false
++	}
++	var ran []string
++	for _, inv := range invocations {
++		if moduleKey(g.root, inv.dir) != key {
++			continue
++		}
++		if inv.partial {
++			return false
++		}
++		ran = append(ran, inv.targets...)
++	}
++	return slices.Equal(ran, allTargets)
++}
++
+ // wholeBase returns the newest whole entry of tier's own module that a computed scope may diff from.
+ // Its commit is an ancestor of HEAD.
+ // The commit also holds a whole entry for every nested module tier covers.
+@@ -553,7 +573,7 @@ type inertCarry struct {
+ }
+ 
+ // subtract returns what run has left to do once what the record holds green for the current tree is taken out.
+-// A whole entry drops its module's invocation.
++// A whole entry drops every invocation of its module, and reusedFrom names its runs once.
+ // A call of Finalize's gate key counts only the entries a run on the current tree passed.
+ // Under the go scoper, a package entry drops the packages it names from the invocation's targets.
+ // The whole invocation stays when its remaining targets exceed the command budget in bytes,
+@@ -570,16 +590,22 @@ func (g *greenRun) subtract(ctx context.Context, run tierRun, env []string) gree
+ 	}
+ 	fingerprint := g.fingerprint(run.tier)
+ 	hasTargets := gateslot.HoldsTargets(run.tier.Command)
++	carriedWhole := map[string]bool{}
+ 	for _, inv := range run.invocations {
+ 		key := moduleKey(g.root, inv.dir)
++		if carriedWhole[key] {
++			continue
++		}
+ 		whole, parts := g.record.covered(fingerprint, g.tree, key, run.greenArgs(), run.held, g.exactTreeOnly)
+ 		if whole != nil {
++			carriedWhole[key] = true
+ 			plan.reusedFrom = append(plan.reusedFrom, whole.reusedRuns()...)
+ 			continue
+ 		}
+ 		packages := packagesOf(parts)
+ 		if len(packages) == 0 {
+ 			if base, found := g.carriesOverInert(ctx, run, inv, key, fingerprint); found {
++				carriedWhole[key] = true
+ 				plan.inertCarried = append(plan.inertCarried, inertCarry{key: key, runs: base.Runs})
+ 				plan.reusedFrom = append(plan.reusedFrom, base.reusedRuns()...)
+ 				continue
+@@ -614,23 +640,24 @@ func (g *greenRun) subtract(ctx context.Context, run tierRun, env []string) gree
+ 	return plan
+ }
+ 
+-// carriesOverInert returns the ancestor's entry that carries the whole invocation inv of run over an inert-only diff.
++// carriesOverInert returns the ancestor's entry that carries the invocation inv of run over an inert-only diff.
+ // The boolean reports whether there is one.
++// An entry that carries inv carries every invocation of run in inv's module.
+ // The record must hold a whole entry under the same fingerprint, empty args and module key from an ancestor.
+ // That ancestor's diff to the working tree must be inert.
+-// Only a whole invocation of a tier's own run qualifies:
++// Only a tier's own run qualifies whose invocations in the module together run every target of a whole run there:
+ // not the guard or vet step, not a run with args, not a partial invocation.
+ // A hub with no gate.inert_paths carries nothing this way.
+ // A call of Finalize's gate key never takes an entry a carry wrote.
+ // It takes only an ancestor's entry that a run passed on the ancestor's tree.
+ // So the gate that lands a change stands on a run whose tree differs from its own by inert files alone.
+ func (g *greenRun) carriesOverInert(ctx context.Context, run tierRun, inv invocation, key, fingerprint string) (greenEntry, bool) {
+-	allTargets, covered := g.allTargetsOf(run.tier, key)
++	_, covered := g.allTargetsOf(run.tier, key)
+ 	if !gatecore.CarriesOverInert(gatecore.InertCarryFacts{
+ 		InertConfigured: len(g.cfg.InertPaths) > 0, HasArgs: len(run.greenArgs()) > 0,
+ 		GuardStep: run.guardStep, VetStep: run.vetStep, Partial: inv.partial,
+ 		HoldsTargets: gateslot.HoldsTargets(run.tier.Command), InTierModule: covered,
+-		RanAllTargets: covered && slices.Equal(inv.targets, allTargets),
++		RanAllTargets: g.ranAllTargets(run.tier, run.invocations, key),
+ 	}) {
+ 		return greenEntry{}, false
+ 	}
+@@ -699,8 +726,8 @@ func (g *greenRun) stillOnTree() bool {
+ // Each entry goes to the worktree's record and, for a call in a hub, to the hub's record.
+ // Each entry names the pass's log path, log, which is "" for a pass that wrote none.
+ // The carried packages that plan names count toward a whole entry, which then also names the runs that passed them.
+-// An invocation is recorded whole when it ran every target a whole run of its tier makes in its module.
+-// It is also recorded whole when the packages it ran and the carried ones cover those targets.
++// A module is recorded whole when the invocations in it together ran every target a whole run of the tier makes there.
++// It is also recorded whole when the packages an invocation ran and the carried ones cover those targets.
+ // Otherwise, under the go scoper, it records the packages it ran.
+ // A partial invocation, one narrowed to a selected project and its classes, is never recorded.
+ // A filtered pass therefore never stands in for a whole run.
+@@ -715,10 +742,10 @@ func (g *greenRun) recordPass(ctx context.Context, run tierRun, ran []invocation
+ 	for _, inv := range ran {
+ 		key := moduleKey(g.root, inv.dir)
+ 		entry := greenEntry{Fingerprint: fingerprint, Tree: g.tree, Commit: g.commit, ModuleDir: key, Args: run.greenArgs(), Held: run.held, Runs: []string{log}, RanOnTree: true}
+-		allTargets, covered := g.allTargetsOf(run.tier, key)
++		_, covered := g.allTargetsOf(run.tier, key)
+ 		pass := gatecore.EntryForPass(gatecore.EntryFacts{
+ 			NoCarry: run.tier.NoCarry, Partial: inv.partial, GuardStep: run.guardStep, HoldsTargets: gateslot.HoldsTargets(run.tier.Command),
+-			CarriedPackages: len(plan.carried[key]), RanAllTargets: covered && slices.Equal(inv.targets, allTargets),
++			CarriedPackages: len(plan.carried[key]), RanAllTargets: g.ranAllTargets(run.tier, ran, key),
+ 			InTierModule: covered, ScoperGo: g.scoperGo,
+ 		})
+ 		switch pass.Kind {
+diff --git a/internal/gatecli/green_integration_test.go b/internal/gatecli/green_integration_test.go
+index e3597ccad..fd56ca3ba 100644
+--- a/internal/gatecli/green_integration_test.go
++++ b/internal/gatecli/green_integration_test.go
+@@ -69,27 +69,38 @@ func TestGreenRunRecordPass(t *testing.T) {
+ 		}
+ 	})
+ 
++	noTargets := []invocation{{dir: "."}}
++	twoProjects := gateslot.Tier{Command: "dotnet test {targets} {args}", Dir: ".", AllTargets: "A.csproj B.csproj", Counter: "vstest", TimeoutMin: 1, Parallel: 1, Slots: 1}
+ 	tests := []struct {
+-		name        string
+-		noCarry     bool
++		name string
++		tier gateslot.Tier
++		ran  []invocation
++		// wantEntries counts the entries each record holds, all of them whole.
+ 		wantEntries int
+ 	}{
+-		{name: "a pass on the tree the call started on is recorded in the worktree and hub records", wantEntries: 1},
+-		{name: "a carry: false tier's pass is not recorded", noCarry: true, wantEntries: 0},
++		{name: "a pass on the tree the call started on is recorded in the worktree and hub records", tier: greenTier(false), ran: noTargets, wantEntries: 1},
++		{name: "a carry: false tier's pass is not recorded", tier: greenTier(true), ran: noTargets, wantEntries: 0},
++		{name: "invocations that together ran every project of a whole run are recorded as one whole pass", tier: twoProjects,
++			ran: []invocation{{dir: ".", targets: []string{"A.csproj"}}, {dir: ".", targets: []string{"B.csproj"}}}, wantEntries: 1},
++		{name: "a pass of one project of two is not recorded", tier: twoProjects,
++			ran: []invocation{{dir: ".", targets: []string{"A.csproj"}}}, wantEntries: 0},
++		{name: "a pass of every project with one narrowed to some classes is not recorded", tier: twoProjects,
++			ran: []invocation{{dir: ".", targets: []string{"A.csproj"}}, {dir: ".", targets: []string{"B.csproj"}, partial: true}}, wantEntries: 0},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			green := &greenRun{path: filepath.Join(t.TempDir(), greenFileName), hubPath: filepath.Join(t.TempDir(), hubGreenFileName), root: root, tree: tree, commit: commit}
+ 
+-			run := tierRun{number: 1, tier: greenTier(tt.noCarry)}
+-			green.recordPass(context.Background(), run, []invocation{{dir: "."}}, greenPlan{}, nil, "", time.Now())
++			run := tierRun{number: 1, tier: tt.tier}
++			green.recordPass(context.Background(), run, tt.ran, greenPlan{}, nil, "", time.Now())
+ 
+-			if got := len(readGreen(green.path).Entries); got != tt.wantEntries {
+-				t.Errorf("green record entries after recordPass = %d; want %d", got, tt.wantEntries)
++			notWhole := func(entry greenEntry) bool { return !entry.Whole }
++			if got := readGreen(green.path).Entries; len(got) != tt.wantEntries || slices.ContainsFunc(got, notWhole) {
++				t.Errorf("green record entries after recordPass = %+v; want %d whole", got, tt.wantEntries)
+ 			}
+-			if got := len(readGreen(green.hubPath).Entries); got != tt.wantEntries {
+-				t.Errorf("hub green record entries after recordPass = %d; want %d", got, tt.wantEntries)
++			if got := readGreen(green.hubPath).Entries; len(got) != tt.wantEntries || slices.ContainsFunc(got, notWhole) {
++				t.Errorf("hub green record entries after recordPass = %+v; want %d whole", got, tt.wantEntries)
+ 			}
+ 		})
+ 	}
+@@ -101,9 +112,12 @@ func TestGreenRunSubtract_InertCarry(t *testing.T) {
+ 
+ 	tier := gateslot.Tier{Command: "go test {args}", Dir: ".", Counter: "go-json", TimeoutMin: 1, Parallel: 1, Slots: 1}
+ 	cfg := gateslot.Config{InertPaths: []string{"*.md"}}
+-	fingerprint := tierFingerprint(tier, gateslot.BuildStep{}, cfg.InertPaths)
++	noTargets := []invocation{{dir: "."}}
++	twoProjects := gateslot.Tier{Command: "dotnet test {targets} {args}", Dir: ".", AllTargets: "A.csproj B.csproj", Counter: "vstest", TimeoutMin: 1, Parallel: 1, Slots: 1}
+ 	tests := []struct {
+-		name string
++		name        string
++		tier        gateslot.Tier
++		invocations []invocation
+ 		// Set when the call uses the finalize gate key.
+ 		exactTreeOnly bool
+ 		// ranOnAncestor marks the ancestor's entry as passed by a run on its tree.
+@@ -115,10 +129,13 @@ func TestGreenRunSubtract_InertCarry(t *testing.T) {
+ 		changed     string
+ 		wantCarried bool
+ 	}{
+-		{name: "Finalize_CarriesAPassThatRanOnTheAncestorOverAnInertFile", exactTreeOnly: true, ranOnAncestor: true, changed: "notes.md", wantCarried: true},
+-		{name: "Finalize_RunsOverAnEntryACarryWrote", exactTreeOnly: true, changed: "notes.md"},
+-		{name: "OtherKey_CarriesAnEntryACarryWrote", changed: "notes.md", wantCarried: true},
+-		{name: "Finalize_RunsOverASourceFile", exactTreeOnly: true, ranOnAncestor: true, changed: "main.go"},
++		{name: "Finalize_CarriesAPassThatRanOnTheAncestorOverAnInertFile", tier: tier, invocations: noTargets, exactTreeOnly: true, ranOnAncestor: true, changed: "notes.md", wantCarried: true},
++		{name: "Finalize_RunsOverAnEntryACarryWrote", tier: tier, invocations: noTargets, exactTreeOnly: true, changed: "notes.md"},
++		{name: "OtherKey_CarriesAnEntryACarryWrote", tier: tier, invocations: noTargets, changed: "notes.md", wantCarried: true},
++		{name: "Finalize_CarriesEveryInvocationOfAWholeRunOverTwoProjects", tier: twoProjects,
++			invocations:   []invocation{{dir: ".", targets: []string{"A.csproj"}}, {dir: ".", targets: []string{"B.csproj"}}},
++			exactTreeOnly: true, ranOnAncestor: true, changed: "notes.md", wantCarried: true},
++		{name: "Finalize_RunsOverASourceFile", tier: tier, invocations: noTargets, exactTreeOnly: true, ranOnAncestor: true, changed: "main.go"},
+ 	}
+ 	root := t.TempDir()
+ 	gitkit.Git(t, root, "init", "-q")
+@@ -139,13 +156,16 @@ func TestGreenRunSubtract_InertCarry(t *testing.T) {
+ 				}
+ 				committed = tt.changed
+ 			}
+-			entry := greenEntry{Fingerprint: fingerprint, Tree: ancestorTree, Commit: ancestor, ModuleDir: ".", Whole: true, Runs: []string{"ancestor.log"}, RanOnTree: tt.ranOnAncestor}
++			entry := greenEntry{Fingerprint: tierFingerprint(tt.tier, gateslot.BuildStep{}, cfg.InertPaths), Tree: ancestorTree, Commit: ancestor, ModuleDir: ".", Whole: true, Runs: []string{"ancestor.log"}, RanOnTree: tt.ranOnAncestor}
+ 			green := &greenRun{root: root, tree: tree, commit: commit, record: greenRecord{Entries: []greenEntry{entry}}, cfg: cfg, exactTreeOnly: tt.exactTreeOnly}
+ 
+-			plan := green.subtract(context.Background(), tierRun{number: 1, tier: tier, invocations: []invocation{{dir: "."}}}, nil)
++			plan := green.subtract(context.Background(), tierRun{number: 1, tier: tt.tier, invocations: tt.invocations}, nil)
+ 			if carried := len(plan.invocations) == 0; carried != tt.wantCarried {
+ 				t.Errorf("subtract() carried the tier = %t; want %t (plan %+v)", carried, tt.wantCarried, plan)
+ 			}
++			if tt.wantCarried && !slices.Equal(plan.reusedFrom, []string{"ancestor.log"}) {
++				t.Errorf("subtract() reused from %q; want the ancestor's run named once", plan.reusedFrom)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index f595dabb2..500f812ff 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -44,7 +44,7 @@ type scopeKind struct {
+ 	// That narrowing then keeps its tiers whole.
+ 	wholeAcrossProjects bool
+ 	// oneTargetPerInvocation means the language's test command takes one target,
+-	// so each explicit target of a call gets an invocation of its own.
++	// so each explicit target of a call, and each target of a whole run, gets an invocation of its own.
+ 	oneTargetPerInvocation bool
+ 	// guardsWayForwardSetsScoper means a refusal of --guards names setting the scoper to go as a way forward.
+ 	// It is set for a kind that derives no targets of its own.
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index f40933e73..5275695c3 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -6,6 +6,7 @@ package gatecli
+ import (
+ 	"errors"
+ 	"fmt"
++	"regexp"
+ 	"runtime"
+ 	"slices"
+ 	"sort"
+@@ -30,6 +31,11 @@ const (
+ // so any other session reports and the orch takes them.
+ const roleClause = gateslot.RoleClause
+ 
++// optionWord matches a command-line word that is an option: one that starts with `-`,
++// or a slash switch such as `/nologo` or `/p:Name=value`.
++// An absolute path of more than one segment does not match.
++var optionWord = regexp.MustCompile(`^(-|/[A-Za-z]+(:|$))`)
++
+ // invocation is one run of a tier's command: the directory it runs in and the words its {targets} takes.
+ type invocation struct {
+ 	// dir is the run directory, relative to the worktree root unless absolute.
+@@ -353,6 +359,7 @@ func watchSkipArgs(names []string) []string {
+ // Without -C, a target that lies in a module nested in the tier's module runs in that module's directory,
+ // and the tier's own invocation is left out when no target is left for it.
+ // A whole scope runs the tier's all_targets, split at spaces, in the tier's dir.
++// They run in one invocation each under the same scope kinds, unless one of them is an option.
+ // It then runs `./...` in the directory of each nested module.
+ // A narrower scope runs the tier once per module in that module's directory, and the empty scope makes none.
+ // A dotnet share's module is a selected project, whose invocation carries its class filter terms and is partial.
+@@ -365,7 +372,17 @@ func watchSkipArgs(names []string) []string {
+ // A marked scope makes none, whatever the tier's settings, since only its guard step runs tests.
+ // Neither does a scope with noCode set, bar one of explicit targets.
+ func scopeInvocations(cfg gateslot.Config, tier gateslot.Tier, request testRequest, sc scope) (invocations []invocation, ignoresTargets bool) {
+-	runsWhole := []invocation{{dir: tier.Dir, targets: strings.Fields(tier.AllTargets)}}
++	oneTargetEach := scopeKindOf(cfg).oneTargetPerInvocation && gateslot.HoldsTargets(tier.Command)
++	allTargets := strings.Fields(tier.AllTargets)
++	runsWhole := []invocation{{dir: tier.Dir, targets: allTargets}}
++	// An option belongs to the target beside it, so a value that holds one cannot be split.
++	// One word or none stays in the one invocation, so a blank value still runs the command.
++	if oneTargetEach && len(allTargets) > 1 && !slices.ContainsFunc(allTargets, optionWord.MatchString) {
++		runsWhole = nil
++		for targets := range slices.Chunk(allTargets, 1) {
++			runsWhole = append(runsWhole, invocation{dir: tier.Dir, targets: targets})
++		}
++	}
+ 	if gateslot.HoldsTargets(tier.Command) {
+ 		for _, dir := range sc.nested[tier.Dir] {
+ 			runsWhole = append(runsWhole, invocation{dir: dir, targets: []string{nestedAllTargets}})
+@@ -384,7 +401,7 @@ func scopeInvocations(cfg gateslot.Config, tier gateslot.Tier, request testReque
+ 			own, modules = splitNestedTargets(request.root, tier.Dir, sc.nested[tier.Dir], request.targets)
+ 		}
+ 		perInvocation := max(len(own), 1)
+-		if scopeKindOf(cfg).oneTargetPerInvocation && gateslot.HoldsTargets(tier.Command) {
++		if oneTargetEach {
+ 			perInvocation = 1
+ 		}
+ 		for targets := range slices.Chunk(own, perInvocation) {
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index 5e0ba02b4..7324f8445 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -465,11 +465,25 @@ func TestPlanTierRuns(t *testing.T) {
+ 			},
+ 			request:    testRequest{tiers: []int{0, 1}},
+ 			scope:      scope{form: scopeComputed, tiers: map[int]tierScope{0: {noTests: true}, 1: {noTests: true}}},
+-			want:       []string{"tier0 computed none buildonly", "tier1 computed dir=sub ./... ./x/..."},
++			want:       []string{"tier0 computed none buildonly", "tier1 computed dir=sub ./... | dir=sub ./x/..."},
+ 			wantStderr: "gate test: the scope selected no test class, so tier1 runs whole",
+ 		},
+ 		{
+-			name: "a no-test-class share gives a shared_build tier a build-only run and a shared_build carry: false tier its whole invocation",
++			name: "a whole run under the dotnet scoper keeps all_targets that hold an option in one invocation",
++			mutate: func(cfg *gateslot.Config) {
++				dotnet(cfg)
++				t1 := cfg.Tiers["tier1"]
++				t1.AllTargets = "All.sln -c Release"
++				cfg.Tiers["tier1"] = t1
++				t0 := cfg.Tiers["tier0"]
++				t0.AllTargets = "All.sln /p:RunSlowTests=true"
++				cfg.Tiers["tier0"] = t0
++			},
++			request: testRequest{tiers: []int{0, 1}},
++			want:    []string{"tier0 all dir=. All.sln /p:RunSlowTests=true", "tier1 all dir=sub All.sln -c Release"},
++		},
++		{
++			name: "a no-test-class share gives a shared_build tier a build-only run and a shared_build carry: false tier its whole run, one invocation per target",
+ 			mutate: func(cfg *gateslot.Config) {
+ 				dotnet(cfg)
+ 				for _, key := range []string{"tier0", "tier1"} {
+@@ -483,7 +497,7 @@ func TestPlanTierRuns(t *testing.T) {
+ 			},
+ 			request: testRequest{tiers: []int{0, 1}},
+ 			scope:   scope{form: scopeComputed, tiers: map[int]tierScope{0: {noTests: true}, 1: {noTests: true}}},
+-			want:    []string{"tier0 computed none buildonly", "tier1 computed dir=sub ./... ./x/..."},
++			want:    []string{"tier0 computed none buildonly", "tier1 computed dir=sub ./... | dir=sub ./x/..."},
+ 		},
+ 		{
+ 			name:    "a marked scope's listed tier runs no command under --no-carry",
+diff --git a/internal/gatecore/green.go b/internal/gatecore/green.go
+index 6581bfc52..7742afb9c 100644
+--- a/internal/gatecore/green.go
++++ b/internal/gatecore/green.go
+@@ -84,15 +84,15 @@ type InertCarryFacts struct {
+ 	HoldsTargets bool
+ 	// InTierModule is set when the invocation's module is one the tier covers.
+ 	InTierModule bool
+-	// RanAllTargets is set when the invocation runs exactly the targets a whole run of the tier makes in that module.
++	// RanAllTargets is set when the run's invocations in that module together run exactly a whole run's targets there.
+ 	RanAllTargets bool
+ }
+ 
+-// CarriesOverInert reports whether the whole invocation of a tier's own run may stand on an ancestor's whole entry.
++// CarriesOverInert reports whether an invocation of a tier's own run may stand on an ancestor's whole entry.
+ // The caller then still has to find that ancestor and check that its diff to the working tree is inert.
+-// Only a whole invocation qualifies: not the guard or vet step, not a run with args, not a partial invocation.
++// The guard or vet step, a run with args and a partial invocation never qualify.
+ // A hub with no inert paths carries nothing this way.
+-// A command that takes targets qualifies only when it runs a whole run's targets in a module the tier covers.
++// A command that takes targets qualifies only when the run makes a whole run's targets in a module the tier covers.
+ func CarriesOverInert(facts InertCarryFacts) bool {
+ 	if !facts.InertConfigured || facts.HasArgs || facts.GuardStep || facts.VetStep || facts.Partial {
+ 		return false
+@@ -153,7 +153,7 @@ type EntryFacts struct {
+ 	HoldsTargets bool
+ 	// CarriedPackages is how many packages of the invocation's module the record already held green.
+ 	CarriedPackages int
+-	// RanAllTargets is set when the invocation ran exactly the targets a whole run of the tier makes in its module.
++	// RanAllTargets is set when the run's invocations in the module together ran exactly a whole run's targets there.
+ 	RanAllTargets bool
+ 	// InTierModule is set when the invocation's module is one the tier covers.
+ 	InTierModule bool
+@@ -171,8 +171,8 @@ type PassEntry struct {
+ 
+ // EntryForPass returns the entry the pass of one invocation writes.
+ // A partial invocation is never recorded, so a filtered pass never stands in for a whole run.
+-// An invocation is whole in two cases.
+-// Its tier's command takes no targets, or it ran every target of a whole run in a module the tier covers.
++// The entry is whole in two cases.
++// The tier's command takes no targets, or the run made every target of a whole run in a module the tier covers.
+ // Under a scoper that is not Go's, any other pass is not recorded.
+ func EntryForPass(facts EntryFacts) PassEntry {
+ 	switch {
