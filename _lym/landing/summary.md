@@ -1,48 +1,57 @@
-# Let a run session run one named tier3 test where tier3 is not billed
+# Let a run's agent run one named tier3 test where tier3 is not billed
 
-A hub can now set `gate.tiers.tier3.billed: false` to say that its `tier3` drives no billed LLM session.
-On such a hub a run's agent runs one `tier3` test by itself, named in full, without asking its parent:
-
-```
-lym gate test --tier 3 -- --filter FullyQualifiedName=<Namespace.Class.Method>
-```
-
-A run agent's `--tier` or `--upto` call of that `tier3` that names no test, or several, is refused,
-and the refusal gives the one-test form for the tier's test runner.
-A hub that leaves the key out has a billed `tier3`, and its rules stay as they were.
-
-The refusal in the issue came from the darn writer's prompt, not from the gate or the shell guard.
-`darn-fragment-make-change-gated.md` told the writer to ask for the operator's leave before any `tier3` test,
-whatever the hub's `tier3` held.
-On a hub with the key set to false the prompt now names the one-test call instead.
+lym took `tier3` for the tier that drives a billed LLM session in every hub,
+so a run's agent had to get the operator's leave before running any test there.
+In a hub whose `tier3` only holds slow tests, such as a .NET hub, running one of them cost a run tens of minutes of waiting.
+The gate did not refuse a call filtered to one test; the rule in the agent's prompt stopped it.
 
 Closes #561
 
+## What changes
+
+A hub can now declare its `tier3` unbilled:
+
+```
+lym config gate --set tiers.tier3.billed=false
+```
+
+A hub that leaves the key out keeps `tier3` billed, and no other tier may set it.
+On a hub that sets it to false:
+
+- A run's agent runs one test of `tier3`, named in full, with no leave asked.
+  Its `--tier` or `--upto` call that names no test or several is refused, and the refusal gives the one-test form.
+  An orch's and the operator's calls are not refused so.
+- Each counter kind has its own one-test form, defined in `internal/gatecli/onetest.go`.
+- `tier3` is otherwise an ordinary tier: a green run is carried, it may keep a test cache,
+  and `--copies` and `harden-live` may name it.
+- The darn writer's prompt, where a separate fixer clears its verify gate, and the gate's own suggested calls
+  give the one-test form.
+  The run-limits text states the rule, and the card fixer's prompt points to the form in the refusal.
+
 ## Design decisions
 
-- **Per test runner.**
-  Each counter kind says how a call names one test:
-  an equality on `FullyQualifiedName` for `vstest`, one package and an anchored `-run` for `go-json`, a node id for `pytest`,
-  a file and an anchored `-t` for `vitest`, and an exact crate and test for `nextest`.
-  The check reads the words of the call and never looks the test up,
-  so a parametrized test named without its parameters counts as one.
-- **An ordinary tier otherwise.**
-  A `tier3` that is not billed also carries a green run, may keep a test cache, may run under `--copies`,
-  and may be the tier of the `harden-live` key.
-- **Who is refused.**
-  The operator and an orch may still run more of the tier, and a `--gate` key that lists it is not refused.
-  An agent that reruns a failed `tier3` test through `--tier 3` must name it in full too: `FullyQualifiedName~<name>` is refused.
-- **Refused before the call is detached.**
-  The runner of a capped call does not know which agent called, so the calling process checks the call first.
-- **Config checks.**
-  The key is refused on any other tier, and `false` is refused on a command without `{args}`, which could select no test.
+- A run agent's one-test call with no target, `--base` or `--card` runs as `--all`,
+  because the diff scope could leave the named test out and still pass.
+- The check reads only the call's words.
+  A name that several files, packages or test binaries share counts as one test.
+- The tier's command must hold `{args}`, and also `{targets}` under `pytest`.
+- A nextest filterset after `--` is now refused when the tier's command holds one too, on any tier,
+  since cargo-nextest would run the union of the two.
+- The board's warning about calls the gate refuses now keeps quoted values whole.
 
-## To do by hand
+## To check by hand
 
-The .NET hub of the issue gets the new behaviour only once its operator sets the key from the prime worktree:
-`lym config gate --set tiers.tier3.billed=false`.
-
-The tests of this change were compiled and vetted, but not run, when this was written.
+- No real `dotnet test`, nextest, pytest or vitest one-test call was run.
+- A call accepted as one test may run several, in `internal/gatecli/onetest.go`.
+  Confirm against the real runners that no accepted form widens the run.
+- A one-test call may run no test and still pass, in `OneTestCall` and `overWholeTier` in `internal/gatecli/onetest.go`.
+  Confirm on an unchanged tree that the named test runs.
+- The card fixer's prompt, `contracts/stencils/gatefix/gatefix-body-card.md`, also lists re-run calls
+  that are refused on an unbilled `tier3`.
+  Confirm that its `tier3` instruction covers each of them.
+- Confirm that the rule on skipping an already-green tier in `pattern/PATTERN-gate-slot.md`
+  matches how an unbilled `tier3` is carried.
+- A comment and a printed message in `internal/gateslot/reinterpret.go` still say `harden-live` must name a tier below `tier3`.
 
 ## Merge danger
 
