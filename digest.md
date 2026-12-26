@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:31:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:31:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 sandbox-worktree-from-task
@@ -717,6 +717,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 13:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-26 13:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 13:28 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-no-verdict-wait, cpu-budget-noise-halts-run, gate-fixer-commit-unannounced, cold-fixer-false-all-fixed, quarry-move-scratch-destination, tackler-detached-chain-head, run-one-named-tier3-test, budget-halt-reason-truncated, sandbox-worktree-from-task, report-gate-send-figures, vet-toolchain-crash-unseen, because the note-to-task row gives the module the line's notes
 - 12-26 13:28 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
