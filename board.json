@@ -744,12 +744,14 @@
         "lint"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "energy-analyzer-study"
+      ],
       "isolated": false,
       "brief": "Six ideas for lym, scribe and C# repositories, two of them only lines in a skill or a lens",
       "body": "The report is `docs/research/energy-analyzer-study.md`.\nIt finds six ideas worth taking over, the best first; each asks for a yes or a no:\n\n1. Lines in scribe's `code-quality` and the C# `numerics` lens on parameters a caller can swap, and on boolean flags.\n2. Lines in scribe's `code-quality` on treating a finding: keep the better code, never loosen a rule to pass, keep a long `switch`.\n3. .NET's own complexity rule, CA1502, as a build error in a C# repository, and a section on it in `docs/dotnet-hub.md`.\n4. A report of functions a change makes too long, measured against the merge base. The report advises to wait until C# runs show the need.\n5. Refactoring tasks for the files that change most often and are longest, such as `internal/loomcli/wiring.go` and `internal/battencli/wire.go`.\n6. One trial by hand of the tool's `--duplicates` on a C# repository, which downloads and runs an outside program.\n\nThe report advises against using the tool itself in lym's gates.\nThe user note `energy-analyzer-followup` covers the same walk through the findings with the operator; one of the two can be closed.\n",
       "created": "2026-12-26T09:42:58Z",
-      "revised": "2026-12-26T09:42:58Z",
+      "revised": "2026-12-26T09:42:59Z",
       "filed_by": "energy-analyzer-study"
     }
   ],
