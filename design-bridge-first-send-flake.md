@@ -2,6 +2,8 @@
 
 `bridge-first-send-flake` · Task · bug, slack · draft
 
+Depends on: [`flaky-tests-weekly-2026w52`](design-flaky-tests-weekly-2026w52.md)
+
 ## What was seen
 
 `TestBridgeSend/RelaySettlesAcceptedMessagesBeforeAnyTakeAndPostsTheRest` in `internal/slackengine` failed once at the landing of 0f6e709bd on 2026-12-16 and passed when run again.
