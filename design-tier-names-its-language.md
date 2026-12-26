@@ -2,8 +2,6 @@
 
 `tier-names-its-language` · Task · feature, gate, config · starting · Worktree-Create
 
-Depends on: [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md)
-
 Read `docs/research/hub-several-languages.md` first: its design A, and tasks 2 and 4 of its list, are this task.
 The operator chose that design on 2026-12-26.
 
