@@ -1,0 +1,2240 @@
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 41eb304a4..02acc11d6 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -144,8 +144,8 @@ producers:
+         # "No test seam", and an entry that fixes no bug, such as one that only adds tests pinning
+         # existing behaviour, recorded the same way under a title opening "No bug fixed".
+         # A run that ends as a dossier, with darn.dossier on, passes it at once, since it lands no fix.
+-        # The check judges the tests by the red-first kind of the hub's language row, and a hub whose
+-        # row names the kind none passes it, since the check cannot judge the tests there.
++        # The check judges each test by the red-first kind of its own language's row, and tests of a
++        # row that names the kind none pass it, since the check cannot judge them.
+         # A diff from the merge base that changes only prose, every path a .md file, passes with no record.
+         # Otherwise a diff that adds no test holds the run without spending an attempt until a new commit
+         # or the parent's record lands. It has no fixer: only the writer can make a test show the bug.
+diff --git a/contracts/stencils/darn/darn-fragment-bug-entry.md b/contracts/stencils/darn/darn-fragment-bug-entry.md
+index faee0b791..707281206 100644
+--- a/contracts/stencils/darn/darn-fragment-bug-entry.md
++++ b/contracts/stencils/darn/darn-fragment-bug-entry.md
+@@ -14,9 +14,9 @@ Where the gate counts tests, it fails a package whose tests outnumber the merge
+ until `lym gate baseline raise <package> --reason <why>` states why.
+ Once you end your turn, the row's red-first gate runs the tests your diff adds or changes once on the merge base's code.
+ It fails when every one of them passes there.
+-The check judges the tests by the red-first kind of the hub's language row, which decides how they run on the merge base.
++The check judges each test by the red-first kind of its own language's row, which decides how it runs on the merge base.
+ A test that does not build or load there counts as failing where the kind sees it, as one that reads a member only your change adds.
+-On a hub whose row names the red-first kind `none` the check cannot judge the tests, and the gate passes.
++Tests of a row that names the red-first kind `none` cannot be judged, and the gate passes them.
+ A fix whose diff from the merge base changes only prose, every changed path a `.md` file, needs no test:
+ the gate passes it, so ask your parent nothing about a test.
+ Otherwise, when the diff adds or changes no test, it holds your handoff without spending an attempt until a new commit or your parent's record lands.
+diff --git a/docs/languages.md b/docs/languages.md
+index 32b248439..3e458d42c 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -40,7 +40,7 @@ Name such files in the tier's `input_paths`, whose patterns match as those of `g
+ 
+ ```yaml
+ tiers:
+-  tier3:
++  tier4:
+     scoper: python
+     input_paths: ["schema/*.json", "cmd/export/*.go"]
+ ```
+@@ -59,11 +59,72 @@ What else differs between the hub's languages:
+ 
+ - The gate steps a row adds, such as Go's guard tests, act on the tiers of that row alone, whatever `gate.scoper` names.
+ - A repository that holds no code of one language yet gives only the tiers of that language nothing to run.
+-- `lym gate red-first` runs no changed test under a tier of another language than the hub's own,
+-  since that check runs the hub's own row alone.
++- `lym gate red-first` runs once per language of the changed tests, through the gate key's tiers of that language.
++  A language no changed file may hold a test of is left out.
++  A deleted file holds no test, and an inert file counts for no language the check cannot judge.
++  A red test of one language is enough for the check to pass.
++  With none red, a refusal in one language fails the check,
++  and changed tests of a language the check cannot judge pass the red-first gate, whatever the other languages showed.
++  Such a language is one whose row has the red-first kind `none`, or one the gate key lists no tier of.
++  For a row that lists no source extension, any changed file counts
++  that is neither inert nor another language's code or build configuration.
+ 
+ Below, the hub's row is the one `gate.scoper` names.
+ 
++## Setting up a hub of several languages
++
++The steps are the same for two languages or more, and any of them may be the one `gate.scoper` names.
++Run each command from the hub's prime.
++
++1. Set the first language up by its hub doc, such as [python-hub.md](python-hub.md),
++   with its `lym config preset` when it has one.
++   A language with no preset needs its `gate.scoper` and tiers set before step 2,
++   since a preset takes `gate.scoper` for itself in a hub that has no language yet.
++2. Run `lym config preset <language>` for each further language.
++   The language gets a tier with its own `scoper` and `build`, and the call prints the tier's name.
++   Each gate key that runs the hub's lowest tier, itself or through a tier that covers it,
++   then lists the new tier too, bar `upkeep` and `harden-live`.
++   The first language's scoper, build, tiers and gate scopes stay as they are.
++   `gate.refuse_raw`, `lenses.lens_set`, `language.skills` and the rename lists gain the language's entries.
++   A preset's single-value keys of other modules, such as `shuttle.deny_python`, act on the whole hub.
++3. Point the new tier at the language's tests, as below.
++4. Check `gate.inert_paths` by hand: no preset changes it for a further language, since it holds for the tiers of every language.
++   A path belongs there only when no language's tests read it.
++5. Name in each tier's `input_paths` the files its tests read that another language owns,
++   as [above](#what-a-change-runs-in-each-language).
++
++A preset run again writes the same tier anew, so set the keys of steps 3 and 5 again after it.
++A tier made manual since is left as it is, and the run adds another.
++
++A further language with no preset, such as `dotnet`, is set by hand after its hub doc:
++a tier with `scoper` and `build`, its number in the `tiers` of the gate keys,
++and its entries in `lenses.lens_set`, `language.skills` and `gate.refuse_raw`.
++Take no `tier3` for it, which is kept for a billed tier.
++
++### In separate folders
++
++Give the tier and its build the language's folder as `dir`, which must exist in the prime.
++The tier's `all_targets` are then relative to that folder.
++For a Python project in `tools` whose tier is `tier1`:
++
++```
++lym config gate --layer default --set tiers.tier1.dir=tools --set tiers.tier1.build.dir=tools --set tiers.tier1.all_targets=tests
++```
++
++The build makes what the language installs, such as a `.venv` or a `node_modules`, inside that folder,
++and `lym gate red-first` finds it there.
++When the first language has a folder of its own too, set the `dir` of its tiers and of `gate.build` the same way.
++
++### Mixed in one folder
++
++Leave both tiers and builds with the same `dir`, and set each tier's `all_targets` to the directories that hold its tests.
++Each runner picks its own files by name or extension, so two languages' tests may share a directory.
++A changed file runs the tiers of its own language.
++The `go` and `rust` rows also place a file of another language under one of their package or crate directories,
++so such a change runs that package's or crate's tests too.
++Name a file both languages read, such as a schema, in the `input_paths` of the tiers whose tests read it
++when it lies where one of the rows would place it.
++
+ ## What a row holds
+ 
+ A row has a `name`, a `files` group, a `gate` group, an optional `plan` group, an optional `session` group,
+@@ -105,7 +166,7 @@ The `gate` group:
+   A row sets it when its scope kind cannot narrow to the changed units alone.
+ - `card_as_diff` runs a `--card` call as the diff scope, for a scope kind that reads no plan cards.
+ - `test_unit` names what a narrowed share selects, as in "the scope selected no test class".
+-- `red_first` is the red-first kind: the code that runs a diff's changed tests on the diff's base.
++- `red_first` is the red-first kind: the code that runs a diff's changed tests of the language on the diff's base.
+ - `red_first_shared_build` records that the language's tests run from built output,
+   so a red-first check needs the shared build of its tiers first.
+   A row that leaves it false runs no shared build in the checkout of the base.
+@@ -205,6 +266,8 @@ The verb writes the modules into the hub's default layer from the prime, in the
+ Each module is one committed write.
+ A module's write that its loader refuses stops the verb there,
+ so a preset holds only values every hub of the row may take.
++In a hub that has another language the same preset is written as tiers beside the other's,
++as [the setup above](#setting-up-a-hub-of-several-languages) says.
+ A value that depends on the project, such as `gate.tiers.<tier>.all_targets`,
+ is a common default the operator then sets.
+ The `python`, `typescript` and `rust` rows hold one each.
+@@ -326,6 +389,7 @@ bar the exemptions listed in `internal/langtable/literalscan_enforcement_test.go
+    It covers the scoper, the build step, the tiers, red-first and the farm.
+ 7. The row's `preset`, holding the doc's config so `lym config preset` writes it.
+    `TestApplyPreset` in `internal/configcli` names each row with a preset and checks the hub config it writes.
++   It also adds every preset to a hub of each row of the table, with no edit for a new row.
+ 8. The row's `machine` block, naming the programs a hub of the row needs on this machine.
+ 
+ A language a farm runs also needs a `farm` block,
+diff --git a/docs/overview.md b/docs/overview.md
+index 5671383b9..a57361a1f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -289,7 +289,8 @@ and `internal/fabricengine`'s package doc names it.
+ - **`lym config` command**: implemented.
+   Bare `lym config` lists modules and verbs.
+   `lym config menu` is the interactive picker, `lym config <module>` edits, and `lym config reconcile` reconciles.
+-  `lym config preset <language>` writes the hub config a new hub of a language starts from.
++  `lym config preset <language>` writes the hub config a new hub of a language starts from,
++  or adds the language to a hub that has others.
+ 
+ ```
+ github.com/Knatte18/loomyard/
+@@ -721,6 +722,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym config menu` picks a module to edit interactively, and `lym config <module>` edits that module's config.
+   `lym config preset <language>`, run from the prime, writes the language row's preset into the hub's default layer.
+   The preset is the hub config a new hub of the language starts from, such as its scoper, build step, tier and lens set.
++  In a hub that has another language, it adds the language as a tier of its own and leaves the other's tiers and builds.
+   `lym config reconcile` reconciles all module config files against their live templates.
+   It is a dry run by default, and `--apply` writes atomically.
+   Seed-only modules, such as `models`, are the exception:
+@@ -1783,8 +1785,10 @@ User-facing modules each get one `lym <module>` namespace:
+   with the worktree's `.venv` linked in, judged from each tier run's JUnit file;
+   a run in which every one passes, a diff with no test, and a run the check cannot judge
+   each exit with their own code from `internal/gateslot`.
+-  The check runs only the key's tiers of the hub's own language, and cannot judge a key with none.
+-  Nor can it judge a hub whose language row names the red-first kind none, C# tests no filter or tier can reach,
++  The check runs once per language of the changed tests, through the key's tiers of that language,
++  and a red test of any one of them exits 0.
++  It cannot judge changed tests of a language the key has no tier of.
++  Nor can it judge those of a row that names the red-first kind none, C# tests no filter or tier can reach,
+   a C# test file whose project cannot be told, a C# run that discovered no test,
+   a Python key with no tier that holds `{targets}` and sets results `junit`,
+   or a Python run in which a changed test ran in no tier.
+@@ -1954,8 +1958,8 @@ User-facing modules each get one `lym <module>` namespace:
+   or the parent one titled `No bug fixed` for a change that only adds tests pinning existing behaviour;
+   a diff from the merge base that changes only prose, every path a `.md` file, passes with no decision;
+   a diff with no test holds the handoff without spending an attempt until a new commit or that record;
+-  the check judges the tests by the red-first kind of the hub's language row,
+-  and a hub whose row names the kind `none` passes the gate, since the check cannot judge the tests there;
++  the check judges each test by the red-first kind of its own language's row,
++  and tests of a row that names the kind `none` pass the gate, since the check cannot judge them;
+   the fix's commit carries a `Root-Cause:` trailer that the `Code-Review` perch checks.
+   `Drift-Verify` checks the writer's code by containment and has a judge rule on the expected changes.
+   The judge also rules on each loosened check,
+diff --git a/docs/python-hub.md b/docs/python-hub.md
+index b058cd368..65b9c4d2f 100644
+--- a/docs/python-hub.md
++++ b/docs/python-hub.md
+@@ -27,6 +27,8 @@ which are the ones [below](#inert-paths-and-gate-keys) recommends.
+ Each key the preset names replaces the value the hub file held, and each module's write is committed as a `--set` is.
+ The tier's `gate.tiers.tier0.all_targets` is `tests`; set it to the directories that hold the project's tests.
+ The preset sets no farm key, since a hub sends tier runs to a farm only once [the farm](#the-farm) is paired.
++In a hub that has another language it adds a tier instead,
++as [languages.md](languages.md#setting-up-a-hub-of-several-languages) says.
+ 
+ ## The python scoper
+ 
+diff --git a/docs/research/README.md b/docs/research/README.md
+index c5f661946..465c998a5 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -324,7 +324,7 @@ and leaves the rest of the report as it was.
+ ## languages — hubs of a language
+ 
+ - [hub-several-languages](hub-several-languages.md) — what one hub of several languages gets today, place by place, three designs for it, and the tasks the recommended one takes.
+-  Outcome: a tier may now set its own `scoper` and `build`, and the hub's languages are derived from its tiers (`tier-names-its-language`); each language's tiers now narrow through their own row, a tier may name further input files, and a tier whose counter belongs to another language runs whole (`gate-scope-per-language`); the shell guard, session settings, cache trimming, setup report, lens sets and plan glyphs read every language of the hub (`hub-languages-around-gate`); a farm run goes in the language of its tier (`farm-run-tier-language`); the recommended design's other tasks are left to do.
++  Outcome: a tier may now set its own `scoper` and `build`, and the hub's languages are derived from its tiers (`tier-names-its-language`); each language's tiers now narrow through their own row, a tier may name further input files, and a tier whose counter belongs to another language runs whole (`gate-scope-per-language`); the shell guard, session settings, cache trimming, setup report, lens sets and plan glyphs read every language of the hub (`hub-languages-around-gate`); a farm run goes in the language of its tier (`farm-run-tier-language`); the test-first check runs once per language of the changed tests, and a preset adds a language to a hub that has others (`second-language-setup`), which completes the recommended design's tasks.
+ - [csharp-run-trial](csharp-run-trial.md) — five real C# tasks on the sandbox hub `cs` from start to landing: time, cost and gate calls per run, and the faults they showed.
+   Outcome: every report over landed runs now reads the runs of a hub anchored in a subdirectory; a gate call naming several .NET test projects now runs each of them, and a tier run that fails before any test runs names its log's last error line.
+ - [csharp-farm-trial](csharp-farm-trial.md) — the gates of four C# runs that add or change NuGet packages, and five direct gate calls, on Septim's farm: every kind of package tried works there, and the five faults they showed.
+diff --git a/docs/research/hub-several-languages.md b/docs/research/hub-several-languages.md
+index 9efa7db79..69a3d6d81 100644
+--- a/docs/research/hub-several-languages.md
++++ b/docs/research/hub-several-languages.md
+@@ -20,7 +20,10 @@ outcome: >-
+   task 8 was done too (`farm-run-tier-language`): a farm run goes in the language of its tier,
+   the toolchains and packages a farm is offered are derived from the tiers,
+   and an unreadable toolchain or a kept-off row holds back the tiers of that language alone;
+-  the other tasks of the list are left to do.
++  tasks 7 and 10, the last of the list, were done after it (`second-language-setup`):
++  the test-first check runs once per language of the changed tests,
++  a preset adds a language to a hub that has others as a tier with its own `scoper` and `build`,
++  and `docs/languages.md` says how to set up a hub of several languages.
+ ```
+ 
+ Let a tier name its own `scoper` and `build`, each defaulting to the hub's,
+diff --git a/docs/rust-hub.md b/docs/rust-hub.md
+index 200601985..24c7d0c3d 100644
+--- a/docs/rust-hub.md
++++ b/docs/rust-hub.md
+@@ -16,6 +16,8 @@ The machine needs `cargo` and `cargo-nextest` on PATH, and `rustfmt` for the for
+ The other gate keys keep the template's tiers and scopes,
+ which are the ones [below](#inert-paths-and-gate-keys) recommends.
+ Each key the preset names replaces the value the hub file held, and each module's write is committed as a `--set` is.
++In a hub that has another language it adds a tier instead,
++as [languages.md](languages.md#setting-up-a-hub-of-several-languages) says.
+ 
+ ## The rust scoper
+ 
+diff --git a/docs/typescript-hub.md b/docs/typescript-hub.md
+index 4f27b6127..4e60eebf3 100644
+--- a/docs/typescript-hub.md
++++ b/docs/typescript-hub.md
+@@ -19,6 +19,8 @@ Each key the preset names replaces the value the hub file held, and each module'
+ Set the tier's `gate.tiers.tier0.all_targets`, which the preset writes as `src tests`,
+ to the directories that hold the project's tests.
+ The preset sets no farm key, since a hub sends tier runs to a farm only once [the farm](#the-farm) is paired.
++In a hub that has another language it adds a tier instead,
++as [languages.md](languages.md#setting-up-a-hub-of-several-languages) says.
+ 
+ ## The typescript scoper
+ 
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index c1ad4d7c3..63c2aaa0a 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -117,4 +117,17 @@
+ // A key's value replaces the one the hub file held, and a module the preset does not name is left as it was.
+ // It takes the default-layer write guard.
+ // Running it again writes every key anew.
++//
++// A hub that has another language gets the preset's language beside it, whichever row `gate.scoper` names.
++// A row of `gate.scoper` that lists no source extension and that no tier is of, as in a new hub, is no such language.
++// Each tier of the preset becomes a tier with its own `scoper` and `build`:
++// a tier the hub has of the language, or a new number above every declared one, never `gateslot.BilledTier`.
++// A manual tier and the tier of that number are never reused, and stay untouched.
++// `gate.inert_paths` and the scopes of the gate keys stay as they are.
++// So do `gate.scoper` and `gate.build` unless `gate.scoper` names the preset's language.
++// A gate key that runs the hub's lowest tier, itself or through a tier that covers it, lists a new tier too,
++// and a reused one that no gate key lists.
++// Left out are a key of scope `marked` and the hardener's live key, whose copies run one tier.
++// Every other list, `lenses.lens_set` among them, keeps the hub's entries and gains the preset's.
++// A scalar of another module, such as `shuttle.deny_python`, is written as it stands.
+ package configcli
+diff --git a/internal/configcli/preset.go b/internal/configcli/preset.go
+index 4cfc0fc94..5d6fbd222 100644
+--- a/internal/configcli/preset.go
++++ b/internal/configcli/preset.go
+@@ -23,16 +23,25 @@ func presetCommand() *cobra.Command {
+ 	languages := presetLanguages(langtable.Shipped())
+ 	cmd := &cobra.Command{
+ 		Use:         "preset <language>",
+-		Short:       "write the hub config a new hub of a language starts from",
++		Short:       "write the hub config of a language, for a new hub or beside the languages a hub has",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Args:        cobra.ExactArgs(1),
+ 		ValidArgs:   languages,
+-		Long: "preset writes the hub config a new hub of one language starts from:\n" +
++		Long: "preset writes the hub config a new hub of one language starts from,\n" +
++			"or adds the language to a hub that has others:\n" +
+ 			"the preset of the language's row in the language table, such as the scoper,\n" +
+ 			"the shared build, a test tier, the inert paths, the refused raw test runs and\n" +
+ 			"the review lens set. Each module's keys are written into the hub's default\n" +
+ 			"layer as `lym config <module> --layer default --set` writes them, replacing\n" +
+ 			"the value a key held, and committed in " + fabriclayout.BoltDirName + ".\n" +
++			"In a hub that has tiers of another language, the language gets a tier of its\n" +
++			"own instead, with its scoper and build, which each gate key that runs the\n" +
++			"lowest tier, itself or through a tier that covers it, then lists too. The\n" +
++			"other languages' tiers and builds stay as they are, as do the inert paths,\n" +
++			"and the lists both have, such as the lens set and the skills, hold both. A\n" +
++			"preset's single-value keys of other modules, such as shuttle.deny_python,\n" +
++			"act on the whole hub. Running it again adds no second tier, unless the\n" +
++			"language's tier was made manual since: a manual tier is left as it is.\n" +
+ 			"It runs from the hub's prime worktree, outside a task session.\n" +
+ 			"Afterwards set what the preset cannot know, such as the directories a tier's\n" +
+ 			"whole run tests.\n\n" +
+@@ -76,6 +85,8 @@ func presetLanguages(languages langtable.Table) []string {
+ 
+ // applyPreset writes the preset of the row named language into the hub's default layer, module by module in its order.
+ // Each module's keys are one write to its hub file, checked and committed as a --set there is.
++// In a hub that has other languages, the language is added beside them,
++// and the envelope names them, its tiers and the keys that act on the whole hub.
+ // It stops at the first module whose write fails or is not committed,
+ // and the refusal names the modules already written.
+ // It returns the modules it wrote.
+@@ -103,8 +114,13 @@ func applyPreset(dirs configDirs, out io.Writer, languages langtable.Table, lang
+ 			return exitCode, nil
+ 		}
+ 	}
++	preset, err := presetForHub(dirs.board, row)
++	if err != nil {
++		return output.Err(out, fmt.Sprintf("the %s preset wrote nothing, since the languages the hub has cannot be read: %v; "+
++			"way forward: take the step the error names, then run lym config preset %s again", language, err, language)), nil
++	}
+ 	var written []langtable.PresetModule
+-	for i, part := range row.Preset {
++	for i, part := range preset.Preset {
+ 		pairs := make([]yamlengine.KV, len(part.Settings))
+ 		for j, setting := range part.Settings {
+ 			pairs[j] = yamlengine.KV{Key: setting.Key, Value: setting.Value}
+@@ -117,12 +133,22 @@ func applyPreset(dirs configDirs, out io.Writer, languages langtable.Table, lang
+ 		}
+ 		written = append(written, part)
+ 	}
+-	return output.Ok(out, map[string]any{
++	envelope := map[string]any{
+ 		"language": language,
+ 		"message": fmt.Sprintf("wrote the %s preset into the hub's %s config and committed each in %s",
+ 			language, strings.Join(moduleNames(written), ", "), fabriclayout.BoltDirName),
+ 		"written": moduleNames(written),
+-	}), written
++	}
++	if len(preset.beside) > 0 {
++		envelope["beside"], envelope["tiers"] = preset.beside, preset.tiers
++		message := fmt.Sprintf("%s beside %s, with its tests in %s; the tiers and builds of %s are unchanged",
++			envelope["message"], strings.Join(preset.beside, ", "), strings.Join(preset.tiers, ", "), strings.Join(preset.beside, ", "))
++		if len(preset.wholeHub) > 0 {
++			message += "; set for the whole hub: " + strings.Join(preset.wholeHub, ", ")
++		}
++		envelope["message"] = message
++	}
++	return output.Ok(out, envelope), written
+ }
+ 
+ // moduleNames returns the names of modules in order, an empty list for none.
+diff --git a/internal/configcli/preset_test.go b/internal/configcli/preset_test.go
+index 215ad4e2b..a7415b003 100644
+--- a/internal/configcli/preset_test.go
++++ b/internal/configcli/preset_test.go
+@@ -1,4 +1,5 @@
+-// preset_test.go covers lym config preset: each shipped preset written into a hub's config, and the verb's refusals.
++// preset_test.go covers lym config preset and its refusals.
++// Each shipped preset is written into a new hub's config and into a hub of every other row.
+ 
+ package configcli
+ 
+@@ -6,12 +7,15 @@ import (
+ 	"bytes"
+ 	"encoding/json"
+ 	"errors"
++	"os"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hardenshed"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/languageconfig"
+ 	"github.com/Knatte18/loomyard/internal/lenses"
+@@ -169,4 +173,219 @@ func TestApplyPreset(t *testing.T) {
+ 			}
+ 		})
+ 	}
++	// Every hub below is compared with the same new hub of each preset, so each is built once.
++	alone := map[string]hubLanguageConfig{}
++	for _, language := range presetLanguages(langtable.Shipped()) {
++		alone[language] = presetHub{t: t, fx: newHubFixture(t)}.apply(language)
++	}
++	for _, hub := range langtable.Shipped().Names() {
++		checkPresetsBeside(t, hub, alone)
++	}
++	checkPresetBesideHandSetTiers(t)
++	checkPresetBesideUnnamedTier(t)
++}
++
++// checkPresetBesideHandSetTiers adds the python preset to a go hub whose Python tiers are set by hand.
++// The manual tier and the one numbered for a billed tier must stay, and the third must be reused.
++// A key that runs the lowest tier only through a tier that covers it must then list the reused one.
++func checkPresetBesideHandSetTiers(t *testing.T) {
++	t.Helper()
++	h := presetHub{t: t, fx: newHubFixture(t)}
++	goTier := `{command: "first {args}", timeout_min: 5, counter: go-json`
++	pythonTier := `{command: "hand {targets} {args}", all_targets: tests, timeout_min: 5, scoper: python, counter: pytest, results: junit`
++	h.write("gate", "scoper: go\ntiers:\n  tier0: "+goTier+"}\n  tier1: "+goTier+", covers: [0]}\n"+
++		"  tier2: "+pythonTier+", manual: true}\n  tier3: "+pythonTier+", billed: false}\n  tier4: "+pythonTier+"}\n"+
++		"gates:\n  finalize: {tiers: [1], scope: all}\n")
++	first := h.load()
++
++	got := h.apply("python")
++
++	for _, name := range []string{"tier2", "tier3"} {
++		if !reflect.DeepEqual(got.gate.Tiers[name], first.gate.Tiers[name]) {
++			t.Errorf("the python preset changed the hand-set %s to %+v; want %+v", name, got.gate.Tiers[name], first.gate.Tiers[name])
++		}
++	}
++	if len(got.gate.Tiers) != len(first.gate.Tiers) || got.gate.Tiers["tier4"].Command == first.gate.Tiers["tier4"].Command {
++		t.Errorf("the python preset left the tiers %+v; want tier4 taken over and none added", got.gate.Tiers)
++	}
++	if finalize := got.gate.Gates[gateslot.FinalizeGateKey].Tiers; !slices.Equal(finalize, []int{1, 4}) {
++		t.Errorf("finalize after the python preset runs tiers %v; want [1 4]", finalize)
++	}
++}
++
++// checkPresetBesideUnnamedTier writes the rust preset into a rust hub with a pytest tier that names no scoper.
++// The preset must then be added beside Python, keeping the hub's own list entries.
++func checkPresetBesideUnnamedTier(t *testing.T) {
++	t.Helper()
++	h := presetHub{t: t, fx: newHubFixture(t)}
++	h.write("gate", "scoper: rust\ntiers:\n  tier0: {command: \"first {args}\", timeout_min: 5, counter: nextest, results: junit}\n"+
++		"  tier1: {command: \"second {args}\", timeout_min: 5, counter: pytest, results: junit}\n")
++	h.write("language", "skills: [first-skill]\n")
++
++	if got := h.apply("rust"); !slices.Contains(got.skills, "first-skill") {
++		t.Errorf("the rust preset into a hub with an unnamed pytest tier left the skills %q; want first-skill among them", got.skills)
++	}
++}
++
++// presetHub is a hub fixture whose config presets are written into.
++type presetHub struct {
++	t  *testing.T
++	fx hubFixture
++}
++
++// hubLanguageConfig is what a hub's config says of its languages.
++type hubLanguageConfig struct {
++	gate   gateslot.Config
++	lenses []string
++	skills []string
++}
++
++// write replaces the hub's file of module with contents.
++func (h presetHub) write(module, contents string) {
++	h.t.Helper()
++	if err := os.WriteFile(configengine.ConfigFile(h.fx.board, module), []byte(contents), 0o644); err != nil {
++		h.t.Fatal(err)
++	}
++}
++
++// apply writes the preset of each language into the hub, in order, and returns the config the hub has after the last.
++func (h presetHub) apply(languages ...string) hubLanguageConfig {
++	h.t.Helper()
++	for _, language := range languages {
++		var out bytes.Buffer
++		if code, _ := applyPreset(dirsOf(h.fx.layout), &out, langtable.Shipped(), language, (&fakeHubCommit{}).commitFunc()); code != 0 {
++			h.t.Fatalf("applyPreset(%q) = %d, output %q; want 0", language, code, out.String())
++		}
++	}
++	return h.load()
++}
++
++// load returns the hub's config.
++func (h presetHub) load() hubLanguageConfig {
++	h.t.Helper()
++	board := configengine.Dirs{Board: h.fx.board}
++	gate, err := gateslot.LoadConfig(board)
++	if err != nil {
++		h.t.Fatalf("gateslot.LoadConfig() error = %v; want nil", err)
++	}
++	lensConfig, err := lenses.Load(board)
++	if err != nil {
++		h.t.Fatalf("lenses.Load() error = %v; want nil", err)
++	}
++	languageConfig, err := languageconfig.Load(board)
++	if err != nil {
++		h.t.Fatalf("languageconfig.Load() error = %v; want nil", err)
++	}
++	return hubLanguageConfig{gate: gate, lenses: lensConfig.LensSet, skills: languageConfig.Skills}
++}
++
++// checkPresetsBeside adds every other row's preset to a hub of the row named hub.
++// The hub has two tiers and settings of its own, which must stay.
++// Each added language must have a tier with the scoper and build of its preset.
++// A preset written again, the hub's own row's included, must change no other language's tier and add none.
++// newHubs holds, by language, the config of a new hub with that language's preset alone.
++func checkPresetsBeside(t *testing.T, hub string, newHubs map[string]hubLanguageConfig) {
++	t.Helper()
++	h := presetHub{t: t, fx: newHubFixture(t)}
++	counter := langtable.CounterGoJSON
++	if row, _ := langtable.Shipped().Lookup(hub); len(row.Gate.Counters) > 0 {
++		counter = row.Gate.Counters[0]
++	}
++	tier := `{command: "first {args}", timeout_min: 5, counter: ` + counter.String()
++	if results := counter.Declaration().Results; results != langtable.ResultsNone {
++		tier += ", results: " + results.String()
++	}
++	h.write("gate", "scoper: "+hub+"\nbuild: {command: first build, timeout_min: 1}\ninert_paths: [first/*]\nrefuse_raw: [first run]\n"+
++		"tiers:\n  tier0: "+tier+"}\n  tier2: "+tier+"}\n")
++	h.write("language", "skills: [first-skill]\n")
++
++	first := h.load()
++	withPreset := presetLanguages(langtable.Shipped())
++	addedLanguages := slices.DeleteFunc(slices.Clone(withPreset), func(language string) bool { return language == hub })
++	wantLanguages, wantSkills := append([]string{hub}, addedLanguages...), []string{"first-skill"}
++	got := h.apply(addedLanguages...)
++	if names := got.gate.HubLanguages(); !slices.Equal(names, wantLanguages) {
++		t.Fatalf("a %s hub with every preset added has the languages %q; want %q", hub, names, wantLanguages)
++	}
++	if !reflect.DeepEqual(got.gate.Build, first.gate.Build) || !slices.Equal(got.gate.InertPaths, first.gate.InertPaths) {
++		t.Errorf("a %s hub with every preset added has the build %+v and inert paths %q; want its own, %+v and %q",
++			hub, got.gate.Build, got.gate.InertPaths, first.gate.Build, first.gate.InertPaths)
++	}
++	for name, own := range first.gate.Tiers {
++		if !reflect.DeepEqual(got.gate.Tiers[name], own) {
++			t.Errorf("a %s hub with every preset added has %s = %+v; want its own, %+v", hub, name, got.gate.Tiers[name], own)
++		}
++	}
++	if live := got.gate.Gates[hardenshed.LiveGateKey].Tiers; !slices.Equal(live, []int{0}) {
++		t.Errorf("a %s hub with every preset added runs tiers %v under %s; want tier0 alone", hub, live, hardenshed.LiveGateKey)
++	}
++	finalize, err := got.gate.TierList(gateslot.FinalizeGateKey)
++	if err != nil {
++		t.Fatalf("TierList(%s) error = %v; want nil", gateslot.FinalizeGateKey, err)
++	}
++	var wantLenses []string
++	for _, language := range addedLanguages {
++		var numbers []int
++		for _, number := range got.gate.TierNumbers() {
++			if tier, err := got.gate.Tier(number); err == nil && got.gate.LanguageOf(tier).Name == language {
++				numbers = append(numbers, number)
++			}
++		}
++		alone := newHubs[language]
++		freshNumbers := alone.gate.TierNumbers()
++		if len(numbers) != len(freshNumbers) {
++			t.Fatalf("a %s hub with the %s preset added has the %s tiers %v; want one per tier of the preset, %v", hub, language, language, numbers, freshNumbers)
++		}
++		for i, number := range numbers {
++			added, err := got.gate.Tier(number)
++			if err != nil {
++				t.Fatalf("Tier(%d) of a %s hub with the %s preset added: %v; want a tier", number, hub, language, err)
++			}
++			fresh, err := alone.gate.Tier(freshNumbers[i])
++			if err != nil {
++				t.Fatalf("Tier(%d) of a new %s hub: %v; want a tier", freshNumbers[i], language, err)
++			}
++			build := alone.gate.BuildOf(fresh).Command
++			if number == gateslot.BilledTier || added.Scoper != language || added.Command != fresh.Command ||
++				added.Build.Command != build || !slices.Contains(finalize, number) {
++				t.Errorf("tier%d of a %s hub = %+v, with %v under %s; want the %s preset's tier with its build %q, under that key too",
++					number, hub, added, finalize, gateslot.FinalizeGateKey, language, build)
++			}
++		}
++		wantSkills = append(wantSkills, alone.skills...)
++		for _, lens := range alone.lenses {
++			if !slices.Contains(wantLenses, lens) {
++				wantLenses = append(wantLenses, lens)
++			}
++		}
++		for _, prefix := range alone.gate.RefuseRaw {
++			if !slices.Contains(got.gate.RefuseRaw, prefix) {
++				t.Errorf("a %s hub with the %s preset added refuses the raw runs %q; want %q among them", hub, language, got.gate.RefuseRaw, prefix)
++			}
++		}
++	}
++	if !slices.Equal(got.skills, wantSkills) || !slices.Equal(got.lenses, wantLenses) || !slices.Contains(got.gate.RefuseRaw, "first run") {
++		t.Errorf("a %s hub with every preset added has the skills %q, lenses %q and refused raw runs %q; want its own beside each preset's",
++			hub, got.skills, got.lenses, got.gate.RefuseRaw)
++	}
++
++	if slices.Contains(withPreset, hub) {
++		own := h.apply(hub)
++		for name, before := range got.gate.Tiers {
++			if got.gate.LanguageOf(before).Name != hub && !reflect.DeepEqual(own.gate.Tiers[name], before) {
++				t.Errorf("the preset of a %s hub's own row changed %s to %+v; want %+v", hub, name, own.gate.Tiers[name], before)
++			}
++		}
++		if !slices.Equal(own.gate.InertPaths, got.gate.InertPaths) || !reflect.DeepEqual(own.gate.Gates, got.gate.Gates) {
++			t.Errorf("the preset of a %s hub's own row leaves the inert paths %q and gate keys %+v; want %q and %+v",
++				hub, own.gate.InertPaths, own.gate.Gates, got.gate.InertPaths, got.gate.Gates)
++		}
++		if len(own.gate.Tiers) != len(got.gate.Tiers) {
++			t.Errorf("the preset of a %s hub's own row leaves %d tiers; want %d", hub, len(own.gate.Tiers), len(got.gate.Tiers))
++		}
++		got = own
++	}
++	if again := h.apply(addedLanguages...); !reflect.DeepEqual(again, got) {
++		t.Errorf("the presets %q written again into a %s hub changed its config to %+v; want %+v", addedLanguages, hub, again, got)
++	}
+ }
+diff --git a/internal/configcli/presetadd.go b/internal/configcli/presetadd.go
+new file mode 100644
+index 000000000..34ad161ba
+--- /dev/null
++++ b/internal/configcli/presetadd.go
+@@ -0,0 +1,283 @@
++// presetadd.go fits a language row's preset to a hub that has other languages.
++// The language's tests then become tiers of their own beside the others'.
++
++package configcli
++
++import (
++	"errors"
++	"fmt"
++	"maps"
++	"slices"
++	"strconv"
++	"strings"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hardenshed"
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++const (
++	// presetTierPrefix opens the gate key of a tier's mapping, before the tier's number.
++	presetTierPrefix = "tiers.tier"
++	// inertPathsKey is the gate key of the files no tier of the hub tests, whatever the tier's language.
++	inertPathsKey = "inert_paths"
++)
++
++// hubPreset is a row's preset as one hub takes it.
++type hubPreset struct {
++	langtable.Preset
++	// beside names the hub's other languages; empty for a hub that has none, which takes the row's preset as it stands.
++	beside []string
++	// tiers names the hub's tiers the preset writes, in order; nil when beside is empty.
++	tiers []string
++	// wholeHub names the preset's single-value keys outside the gate module, which act for every language;
++	// nil when beside is empty.
++	wholeHub []string
++}
++
++// presetForHub returns the preset of row as the hub whose board dir is board takes it.
++// A hub with no other language takes the preset unchanged.
++// Otherwise the language gets tiers of its own, each with its scoper and build.
++// The gate keys that run the hub's lowest tier, itself or through a tier that covers it, list them too.
++// The other languages keep their tiers and builds; a list both have holds the entries of both.
++func presetForHub(board string, row langtable.Row) (hubPreset, error) {
++	dirs := configengine.Dirs{Board: board}
++	gate, err := gateslot.LoadConfig(dirs)
++	if errors.Is(err, gateslot.ErrConfigAbsent) {
++		return hubPreset{Preset: row.Preset}, nil
++	}
++	if err != nil {
++		return hubPreset{}, err
++	}
++	fitted := hubPreset{beside: languagesBeside(gate, row.Name)}
++	if len(fitted.beside) == 0 {
++		return hubPreset{Preset: row.Preset}, nil
++	}
++	for _, part := range row.Preset {
++		module, _ := configreg.Lookup(part.Module)
++		spec := module.Spec()
++		settings := slices.Clone(part.Settings)
++		if spec.Name == gateslot.ConfigSpec().Name {
++			settings, fitted.tiers = gateSettingsBeside(gate, row.Name, settings)
++		}
++		for i, setting := range settings {
++			list := takesList(spec, setting)
++			if !list && spec.Name != gateslot.ConfigSpec().Name {
++				fitted.wholeHub = append(fitted.wholeHub, configengine.KeyName(spec.Name, setting.Key))
++			}
++			// The dotted lists are the gate keys' tiers, which already hold the hub's own.
++			if !list || strings.Contains(setting.Key, ".") {
++				continue
++			}
++			if settings[i], err = joinedWithHub(dirs, spec, setting); err != nil {
++				return hubPreset{}, err
++			}
++		}
++		fitted.Preset = append(fitted.Preset, langtable.PresetModule{Module: part.Module, Settings: settings})
++	}
++	return fitted, nil
++}
++
++// languagesBeside returns the names of the languages of gate's hub other than language.
++// A row that lists no source extension and that no tier is of, such as a new hub's, is none.
++func languagesBeside(gate gateslot.Config, language string) []string {
++	var beside []string
++	for _, row := range gate.HubLanguageRows() {
++		hasTier := slices.ContainsFunc(gate.TierNumbers(), func(number int) bool {
++			tier, err := gate.Tier(number)
++			return err == nil && gate.LanguageOf(tier).Name == row.Name
++		})
++		if row.Name != language && (hasTier || len(row.Files.SourceExtensions) > 0) {
++			beside = append(beside, row.Name)
++		}
++	}
++	// A tier that names no scoper may still count another language's tests.
++	for _, number := range gate.TierNumbers() {
++		tier, err := gate.Tier(number)
++		if err != nil {
++			continue
++		}
++		if name := gate.TestedLanguage(tier); name != language && !slices.Contains(beside, name) {
++			beside = append(beside, name)
++		}
++	}
++	return beside
++}
++
++// gateSettingsBeside returns the gate settings of the preset of language for a hub that has other languages,
++// and the names of the hub's tiers they write.
++// The settings that act on every tier are left out.
++// A hub whose gate.scoper names language keeps the gate.scoper and gate.build of the preset.
++func gateSettingsBeside(gate gateslot.Config, language string, settings []langtable.PresetSetting) ([]langtable.PresetSetting, []string) {
++	ownsHub := gate.Scoper == language
++	var kept, perTier []langtable.PresetSetting
++	var presetTiers []string
++	for _, setting := range settings {
++		number, _, isTier := cutTierKey(setting.Key)
++		switch {
++		case isTier && !slices.Contains(presetTiers, number):
++			presetTiers = append(presetTiers, number)
++		case !ownsHub && (setting.Key == gateslot.ScoperKey || setting.Key == gateslot.BuildKey):
++			perTier = append(perTier, setting)
++		}
++	}
++	numbers, added := tierNumbersFor(gate, language, len(presetTiers))
++	for _, setting := range settings {
++		number, leaf, isTier := cutTierKey(setting.Key)
++		switch {
++		case isTier:
++			setting.Key = presetTierPrefix + strconv.Itoa(numbers[slices.Index(presetTiers, number)]) + leaf
++			kept = append(kept, setting)
++		case ownsHub && (setting.Key == gateslot.ScoperKey || setting.Key == gateslot.BuildKey),
++			takesList(gateslot.ConfigSpec(), setting) && setting.Key != inertPathsKey:
++			kept = append(kept, setting)
++		}
++	}
++	tiers := make([]string, len(numbers))
++	for i, number := range numbers {
++		tiers[i] = "tier" + strconv.Itoa(number)
++		for _, setting := range perTier {
++			kept = append(kept, langtable.PresetSetting{Key: presetTierPrefix + strconv.Itoa(number) + "." + setting.Key, Value: setting.Value})
++		}
++	}
++	return append(kept, gateKeysWith(gate, added)...), tiers
++}
++
++// cutTierKey splits a gate key of a tier into the tier's number and the rest of the key, such as ".dir" or "".
++// isTier is false for any other key.
++func cutTierKey(key string) (number, leaf string, isTier bool) {
++	rest, isTier := strings.CutPrefix(key, presetTierPrefix)
++	if !isTier {
++		return "", "", false
++	}
++	number, leaf, dotted := strings.Cut(rest, ".")
++	if dotted {
++		leaf = "." + leaf
++	}
++	return number, leaf, true
++}
++
++// tierNumbersFor returns the numbers of count tiers of language in gate's hub,
++// and those of them to put under the gate keys: each new one, and each that no gate key lists.
++// The tiers the hub has of the language come first, so writing a preset again adds none.
++// A manual tier and the one numbered for a billed tier are never taken.
++// A new tier gets a number above every declared one, and never the number kept for a billed tier.
++func tierNumbersFor(gate gateslot.Config, language string, count int) (numbers, added []int) {
++	next := 0
++	for _, number := range gate.TierNumbers() {
++		next = number + 1
++		tier, err := gate.Tier(number)
++		if err != nil || number == gateslot.BilledTier || tier.Manual ||
++			gate.TestedLanguage(tier) != language || len(numbers) == count {
++			continue
++		}
++		numbers = append(numbers, number)
++		listed := false
++		for _, key := range gate.Gates {
++			listed = listed || slices.Contains(key.Tiers, number)
++		}
++		if !listed {
++			added = append(added, number)
++		}
++	}
++	for ; len(numbers) < count; next++ {
++		if next != gateslot.BilledTier {
++			numbers, added = append(numbers, next), append(added, next)
++		}
++	}
++	return numbers, added
++}
++
++// runsTier reports whether a run of the tier numbered number runs the tests of the tier numbered target:
++// it is that tier, or covers it, directly or through another covered tier.
++func runsTier(gate gateslot.Config, number, target int) bool {
++	if number == target {
++		return true
++	}
++	tier, err := gate.Tier(number)
++	return err == nil && slices.ContainsFunc(tier.Covers, func(covered int) bool { return runsTier(gate, covered, target) })
++}
++
++// gateKeysWith returns the settings that add the tiers numbered added to the gate keys that run the hub's lowest tier.
++// A key runs it when it lists it or a tier that covers it.
++// A key of scope marked is left out, since it runs marked tests alone.
++// So is the hardener's live key, whose copies run one tier.
++func gateKeysWith(gate gateslot.Config, added []int) []langtable.PresetSetting {
++	lowest := 0
++	if declared := gate.TierNumbers(); len(declared) > 0 {
++		lowest = declared[0]
++	}
++	var settings []langtable.PresetSetting
++	for _, name := range slices.Sorted(maps.Keys(gate.Gates)) {
++		key := gate.Gates[name]
++		missing := slices.DeleteFunc(slices.Clone(added), func(number int) bool { return slices.Contains(key.Tiers, number) })
++		runsLowest := slices.ContainsFunc(key.Tiers, func(number int) bool { return runsTier(gate, number, lowest) })
++		if len(missing) == 0 || key.Scope == gateslot.ScopeMarked || name == hardenshed.LiveGateKey || !runsLowest {
++			continue
++		}
++		tiers := make([]string, 0, len(key.Tiers)+len(missing))
++		for _, number := range slices.Concat(key.Tiers, missing) {
++			tiers = append(tiers, strconv.Itoa(number))
++		}
++		settings = append(settings, langtable.PresetSetting{
++			Key: gateslot.GatesKey + "." + name + ".tiers", Value: "[" + strings.Join(tiers, ", ") + "]",
++		})
++	}
++	return settings
++}
++
++// takesList reports whether the key of setting, a key of the module spec, holds a list:
++// its preset value is one, or the module composes the layers a list there names.
++func takesList(spec configengine.Spec, setting langtable.PresetSetting) bool {
++	composes := spec.Overlay.Compose != nil && setting.Key == spec.Overlay.Selector
++	return composes || strings.HasPrefix(setting.Value, "[")
++}
++
++// joinedWithHub returns setting with the entries the hub already holds at its top-level key first, each entry once.
++// Its value is always a list, so a layer it names covers the files of its own language alone.
++func joinedWithHub(dirs configengine.Dirs, spec configengine.Spec, setting langtable.PresetSetting) (langtable.PresetSetting, error) {
++	held, _, _, err := configengine.TopLevelValue(dirs, spec, setting.Key)
++	if err != nil {
++		return langtable.PresetSetting{}, err
++	}
++	var own any
++	if err := yaml.Unmarshal([]byte(setting.Value), &own); err != nil {
++		return langtable.PresetSetting{}, fmt.Errorf("the preset's %s: %w", configengine.KeyName(spec.Name, setting.Key), err)
++	}
++	list := &yaml.Node{Kind: yaml.SequenceNode, Style: yaml.FlowStyle}
++	var entries []string
++	for _, entry := range slices.Concat(listEntries(held), listEntries(own)) {
++		if !slices.Contains(entries, entry) {
++			entries = append(entries, entry)
++			list.Content = append(list.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: entry})
++		}
++	}
++	rendered, err := yaml.Marshal(list)
++	if err != nil {
++		return langtable.PresetSetting{}, err
++	}
++	setting.Value = strings.TrimSpace(string(rendered))
++	return setting, nil
++}
++
++// listEntries returns the entries of value, a decoded YAML list of texts or one text.
++// An empty text and a null have none.
++func listEntries(value any) []string {
++	switch value := value.(type) {
++	case string:
++		if value != "" {
++			return []string{value}
++		}
++	case []any:
++		entries := make([]string, len(value))
++		for i, entry := range value {
++			entries[i] = fmt.Sprint(entry)
++		}
++		return entries
++	}
++	return nil
++}
+diff --git a/internal/gatecli/redfirst.go b/internal/gatecli/redfirst.go
+index 27768c248..b6bd85720 100644
+--- a/internal/gatecli/redfirst.go
++++ b/internal/gatecli/redfirst.go
+@@ -37,10 +37,6 @@ import (
+ // redFirstVerb labels the refusals of `lym gate red-first`.
+ const redFirstVerb = "gate red-first"
+ 
+-// noteScoper is the format of the note for a hub whose scoper leaves red-first nothing to judge.
+-// Its one %s takes the scoper's name.
+-var noteScoper = "the hub's " + keyName(scoperKey) + " is %s, whose changed tests red-first cannot run on the base, so red-first judged nothing"
+-
+ // verbDiffBase returns the commit a verb diffs from, or a refusal when there is none.
+ // requested is the verb's --base value.
+ // It is a commit the repository holds, or empty for the merge base with the parent branch.
+@@ -90,6 +86,7 @@ func redFirstCmd(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, rer
+ 		Long: `red-first proves that a bug fix's test was red before the fix.
+ It takes the tests the worktree's diff adds or changes, from --base, else the merge base with the parent branch.
+ It runs them through the tiers of the gate key --gate names, on the code of that base, never the key's lints or its scope.
++In a hub of several languages each language's changed tests run once, through the key's tiers of that language.
+ Under the go scoper a Go build overlay puts the base's production files and the non-Go files they embed back.
+ Under the dotnet, python and typescript scopers it runs them in a checkout of the base,
+ where the changed test-side files keep their working-tree text.
+@@ -101,7 +98,7 @@ It exits 0 when a changed test failed on the base, and prints the red tests.
+ It exits ` + fmt.Sprint(gateslot.RedFirstGreenExit) + ` when every changed test passed on the base, since such a test does not show the bug.
+ It exits ` + fmt.Sprint(gateslot.RedFirstNoTestExit) + ` when the diff adds or changes no test.
+ It exits ` + fmt.Sprint(gateslot.RedFirstUnjudgedExit) + ` when the run cannot judge the tests on the base:
+-on a hub whose scoper's changed tests it cannot run on the base, such as none,
++when they are of a language whose tests it cannot run on the base, such as none,
+ or when the changed tests cannot be selected, no tier of the key can run them, or a changed test ran in no tier.
+ It exits 1 for a refusal, when the build the run needs is undeclared, fails or makes nothing to link,
+ or when tests ran and the run judged none of them.
+@@ -137,12 +134,10 @@ Examples:
+ // The code is 0 when a changed test failed on the base.
+ // It is gateslot.RedFirstGreenExit when all passed.
+ // It is gateslot.RedFirstNoTestExit when the diff holds no changed test.
+-// It is gateslot.RedFirstUnjudgedExit when red-first cannot run the changed tests of the hub's scoper on the base.
+-// It is the same when a C# hub's changed tests cannot be selected or run.
+-// So it is when a Python or TypeScript hub's changed tests cannot be run or ran in no tier.
+-// So it is when every tier of the gate key is of another language than the hub's.
++// It is gateslot.RedFirstUnjudgedExit when changed tests cannot be selected or run on the base, or ran in no tier.
+ // It is 1 for a refusal, a failed build the run needs, or a run that ran tests and judged none of them.
+ // After a terminating signal the code is 128 plus the signal number.
++// In a hub of several languages a red test of one decides alone, and then a refusal, unjudged tests and green tests.
+ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) int {
+ 	if request.gate == "" {
+ 		return output.Err(out, redFirstVerb+": --gate names no gate key; way forward: pass --gate with a key of "+keyName(gatesKey)+", then re-run the same command")
+@@ -163,10 +158,8 @@ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) in
+ 		return output.Err(out, fmt.Sprintf("%s: cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", redFirstVerb, err))
+ 	}
+ 	cfg = cfg.WithDefaultDir(location.AnchorRel)
+-	kind := redFirstKinds[cfg.RedFirstMode()]
+-	if kind.run == nil {
+-		output.Err(out, fmt.Sprintf("%s: "+noteScoper+"; way forward: none needed, a red-first gate passes this exit", redFirstVerb, cfg.Scoper))
+-		return gateslot.RedFirstUnjudgedExit
++	if names := cfg.HubLanguages(); !slices.ContainsFunc(names, func(name string) bool { return runsRedFirst(cfg, name) }) {
++		return redFirstCannotJudge(cannotRunOnBase(names)).print(out)
+ 	}
+ 	tiers, err := cfg.TierList(request.gate)
+ 	if err != nil {
+@@ -175,20 +168,11 @@ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) in
+ 	if len(tiers) == 0 {
+ 		return output.Err(out, fmt.Sprintf("%s: --gate %q runs no tier, since the hub declares none; way forward: declare tier0 with lym config gate from the prime, then re-run the same command", redFirstVerb, request.gate))
+ 	}
+-	if tiers = hubTiersAmong(cfg, tiers); len(tiers) == 0 {
+-		return redFirstCannotJudge(out, fmt.Sprintf("no tier of --gate %q is of the hub's own language row, %s", request.gate, cfg.Scoper))
+-	}
+ 	hubEnv, err := envconfig.LoadConfig(configDirs(location, inHub))
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("%s: cannot read the env config: %v; way forward: take the step it names, then re-run the same command", redFirstVerb, err))
+ 	}
+ 	root := location.WorktreePath()
+-	var module goModule
+-	if kind.readModule != nil {
+-		if module, err = kind.readModule(cfg, root); err != nil {
+-			return output.Err(out, fmt.Sprintf("%s: %v; way forward: declare tier0 or tier1 with its dir at the Go module's root with lym config gate from the prime, then re-run the same command", redFirstVerb, err))
+-		}
+-	}
+ 	fabric, err := fabricengine.Open(location)
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
+@@ -201,22 +185,21 @@ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) in
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
+ 	}
+-	return kind.run(ctx, out, redFirstDiff{
+-		request: request, cfg: cfg, tiers: tiers, root: root, module: module, base: base, changed: changed,
++	return runLanguagesRedFirst(ctx, redFirstLanguages(cfg, request.gate, tiers), redFirstDiff{
++		request: request, cfg: cfg, tiers: tiers, root: root, base: base, changed: changed,
+ 		baseTree: commitTree{fabric: fabric, rev: base}, fabric: fabric, location: location, hubEnv: hubEnv,
+-	})
++	}).print(out)
+ }
+ 
+ // redFirstDiff is one red-first call's resolved diff.
+ type redFirstDiff struct {
+ 	request redFirstRequest
+-	cfg     gateslot.Config
+-	// tiers are the tier numbers of the gate key that are of the hub's own language, at least one.
++	// cfg is the hub's gate config; a run of one language's tests gets the config's view of that language.
++	cfg gateslot.Config
++	// tiers are the tier numbers of the gate key, at least one; a run of one language's tests gets that language's alone.
+ 	tiers []int
+-	// root is the worktree root, and module the Go module a kind that reads one runs the tests in.
+-	// A test of a module nested in it runs in that nested module.
+-	root   string
+-	module goModule
++	// root is the worktree root.
++	root string
+ 	// base is the commit whose code the tests run on.
+ 	base string
+ 	// changed are the worktree-relative slash paths that differ between base and the working tree.
+@@ -229,93 +212,53 @@ type redFirstDiff struct {
+ 	hubEnv   envconfig.Config
+ }
+ 
+-// redFirstKind is the gate's code for one red-first kind.
+-type redFirstKind struct {
+-	// readModule, when set, reads the module the kind runs the tests in, before the diff is resolved.
+-	readModule func(cfg gateslot.Config, root string) (goModule, error)
+-	// run runs the diff's changed tests on its base and returns the verb's exit code;
+-	// nil for a kind that cannot run them, whose call exits gateslot.RedFirstUnjudgedExit.
+-	run func(ctx context.Context, out io.Writer, diff redFirstDiff) int
+-}
+-
+ // redFirstKinds holds the gate's code for each red-first kind the language table declares.
+-var redFirstKinds = map[langtable.RedFirstKind]redFirstKind{
+-	langtable.RedFirstNone:               {},
+-	langtable.RedFirstGoOverlay:          {readModule: goModuleOf, run: runGoOverlayRedFirst},
+-	langtable.RedFirstDotnetCheckout:     {run: runDotnetCheckoutRedFirst},
+-	langtable.RedFirstPythonCheckout:     {run: runPythonCheckoutRedFirst},
+-	langtable.RedFirstTypeScriptCheckout: {run: runTypeScriptCheckoutRedFirst},
++// The code runs a diff's changed tests of one language on the diff's base.
++// It is nil for a kind that cannot run them.
++var redFirstKinds = map[langtable.RedFirstKind]func(ctx context.Context, diff redFirstDiff) redFirstReport{
++	langtable.RedFirstNone:               nil,
++	langtable.RedFirstGoOverlay:          runGoOverlayRedFirst,
++	langtable.RedFirstDotnetCheckout:     runDotnetCheckoutRedFirst,
++	langtable.RedFirstPythonCheckout:     runPythonCheckoutRedFirst,
++	langtable.RedFirstTypeScriptCheckout: runTypeScriptCheckoutRedFirst,
+ }
+ 
+-// runPythonCheckoutRedFirst runs the pytest test functions diff adds or changes in a checkout of the base
+-// and returns the verb's exit code.
+-func runPythonCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirstDiff) int {
+-	return checkoutCallOf(diff).runPython(ctx, out)
++// runPythonCheckoutRedFirst runs the pytest test functions diff adds or changes in a checkout of the base.
++func runPythonCheckoutRedFirst(ctx context.Context, diff redFirstDiff) redFirstReport {
++	return checkoutCallOf(diff).runPython(ctx)
+ }
+ 
+-// runTypeScriptCheckoutRedFirst runs the vitest test files diff adds or changes in a checkout of the base
+-// and returns the verb's exit code.
+-func runTypeScriptCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirstDiff) int {
+-	return checkoutCallOf(diff).runTypeScript(ctx, out)
++// runTypeScriptCheckoutRedFirst runs the vitest test files diff adds or changes in a checkout of the base.
++func runTypeScriptCheckoutRedFirst(ctx context.Context, diff redFirstDiff) redFirstReport {
++	return checkoutCallOf(diff).runTypeScript(ctx)
+ }
+ 
+-// runGoOverlayRedFirst runs the Go tests diff adds or changes under an overlay of the base's production files
+-// and returns the verb's exit code.
+-func runGoOverlayRedFirst(ctx context.Context, out io.Writer, diff redFirstDiff) int {
+-	tests, err := changedTestsAt(diff.baseTree, workingTree{root: diff.root}, diff.module, diff.changed)
++// runGoOverlayRedFirst runs the Go tests diff adds or changes under an overlay of the base's production files.
++func runGoOverlayRedFirst(ctx context.Context, diff redFirstDiff) redFirstReport {
++	module, err := goModuleOf(diff.cfg, diff.root)
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: find the tests the diff changes: %v; way forward: fix the file it names, then re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("%v; way forward: set the dir of the hub's lowest Go tier to the Go module's root with lym config gate from the prime, then re-run the same command", err)
++	}
++	tests, err := changedTestsAt(diff.baseTree, workingTree{root: diff.root}, module, diff.changed)
++	if err != nil {
++		return redFirstRefusal("find the tests the diff changes: %v; way forward: fix the file it names, then re-run the same command", err)
+ 	}
+ 	if len(tests) == 0 {
+-		return redFirstNoTest(out, diff.base)
++		return redFirstNoTest(diff.base)
+ 	}
+ 	return redFirstCall{
+-		request: diff.request, tiers: diff.tiers, root: diff.root, module: diff.module, base: diff.base, changed: diff.changed, tests: tests, baseTree: diff.baseTree,
++		request: diff.request, tiers: diff.tiers, root: diff.root, module: module, base: diff.base, changed: diff.changed, tests: tests, baseTree: diff.baseTree,
+ 		runTiers: runTest,
+-	}.run(ctx, out)
++	}.run(ctx)
+ }
+ 
+-// runDotnetCheckoutRedFirst runs the C# test methods diff adds or changes in a checkout of the base
+-// and returns the verb's exit code.
+-func runDotnetCheckoutRedFirst(ctx context.Context, out io.Writer, diff redFirstDiff) int {
++// runDotnetCheckoutRedFirst runs the C# test methods diff adds or changes in a checkout of the base.
++func runDotnetCheckoutRedFirst(ctx context.Context, diff redFirstDiff) redFirstReport {
+ 	return dotnetRedFirstCall{
+ 		request: diff.request, cfg: diff.cfg, tiers: diff.tiers, root: diff.root, base: diff.base, changed: diff.changed, baseTree: diff.baseTree,
+ 		exportBase: func(dest string) error { return diff.fabric.ExportCodeTreeAt(diff.base, dest) },
+ 		runTiers:   runTest,
+-	}.run(ctx, out)
+-}
+-
+-// redFirstNoTest prints the refusal of a diff from base that adds or changes no test and returns its exit code.
+-func redFirstNoTest(out io.Writer, base string) int {
+-	output.Err(out, fmt.Sprintf("%s: the diff from %s adds or changes no test, so nothing shows the bug failing before the fix; "+
+-		"way forward: add a test that fails on the merge base and passes with the fix and commit it; "+
+-		"when the bug has no seam a test can reach, %s", redFirstVerb, base, noSeamWayForward()))
+-	return gateslot.RedFirstNoTestExit
+-}
+-
+-// redFirstVerdictExit prints the verdict of a run of the changed tests labels on base and returns the verb's exit code.
+-// red are the labels of the tests that failed on the base, and extra holds more keys for the envelope of a red run.
+-// unjudgedCode is the tier exit code of the first run that judged none of its tests, 0 when every run judged its tests.
+-// A red test exits 0;
+-// otherwise a run that judged none exits 1, and every test passing exits gateslot.RedFirstGreenExit.
+-func redFirstVerdictExit(out io.Writer, base string, labels, red []string, unjudgedCode int, extra map[string]any) int {
+-	switch {
+-	case len(red) > 0:
+-		envelope := map[string]any{"base": base, "red_tests": red, "tests": labels}
+-		maps.Copy(envelope, extra)
+-		return output.Ok(out, envelope)
+-	case unjudgedCode == 0:
+-		output.Err(out, fmt.Sprintf("%s: every test the diff adds or changes passed on the base %s: %s; "+
+-			"a test that passes before the fix does not show the bug; "+
+-			"way forward: when the change fixes a bug, make a test reach the bug through code the base already has, so it fails there, "+
+-			"and commit it, then re-run the same command; "+
+-			"when it fixes no bug, as a change that only adds tests pinning existing behaviour, "+
+-			"the run's parent records that with `lym loom decision add` under a title opening %q",
+-			redFirstVerb, base, strings.Join(labels, ", "), gateslot.NoBugFixedTitle))
+-		return gateslot.RedFirstGreenExit
+-	}
+-	return output.Err(out, fmt.Sprintf("%s: the tiers exited %d on the base %s and judged none of %s; "+
+-		"way forward: read the failure report above and re-run the same command", redFirstVerb, unjudgedCode, base, strings.Join(labels, ", ")))
++	}.run(ctx)
+ }
+ 
+ // redFirstCall is one run of a diff's changed tests on its base, once the diff is resolved.
+@@ -339,26 +282,26 @@ type redFirstCall struct {
+ }
+ 
+ // run runs the changed tests with the base's production files and the non-Go files they embed
+-// in place of the working tree's, prints the verdict and returns the verb's exit code.
++// in place of the working tree's.
+ // A test of one package never runs by another's name.
+ // The tier runs' output and failure reports go to the verb's stderr as they come.
+-func (c redFirstCall) run(ctx context.Context, out io.Writer) int {
++func (c redFirstCall) run(ctx context.Context) redFirstReport {
+ 	dir, err := lymtemp.MkdirTemp("red-first-")
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: cannot make the overlay directory: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("cannot make the overlay directory: %v; way forward: re-run the same command", err)
+ 	}
+ 	defer os.RemoveAll(dir)
+ 	modules, err := goModulesWithNested(c.module)
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: %v; way forward: fix the go.mod it names, then re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("%v; way forward: fix the go.mod it names, then re-run the same command", err)
+ 	}
+ 	replace, err := baseOverlay(dir, c.root, c.module, c.changed, c.baseTree)
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("%v; way forward: re-run the same command", err)
+ 	}
+ 	overlayPath, err := writeOverlay(dir, replace)
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: cannot write the overlay: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("cannot write the overlay: %v; way forward: re-run the same command", err)
+ 	}
+ 
+ 	stderr := c.request.run.stderr
+@@ -385,8 +328,7 @@ func (c redFirstCall) run(ctx context.Context, out io.Writer) int {
+ 		run.stderr = sink
+ 		code := c.runTiers(runCtx, sink, run)
+ 		if caught.Load() != 0 {
+-			output.Err(out, redFirstVerb+": the call was cancelled; way forward: re-run the same command")
+-			return exitAfterSignal(caught, 1)
++			return redFirstCancelled(exitAfterSignal(caught, 1))
+ 		}
+ 		verdict := judgeRedFirst(code, captured.String(), group)
+ 		red = append(red, verdict.red...)
+@@ -395,7 +337,7 @@ func (c redFirstCall) run(ctx context.Context, out io.Writer) int {
+ 		}
+ 	}
+ 
+-	return redFirstVerdictExit(out, c.base, labels, testLabels(red), unjudgedCode, nil)
++	return redFirstJudged(c.base, labels, testLabels(red), unjudgedCode, nil)
+ }
+ 
+ // testsByPackage splits tests into one slice per package, in the order of each package's first test.
+diff --git a/internal/gatecli/redfirst_integration_test.go b/internal/gatecli/redfirst_integration_test.go
+index 8d2e6b5a0..deecc4c86 100644
+--- a/internal/gatecli/redfirst_integration_test.go
++++ b/internal/gatecli/redfirst_integration_test.go
+@@ -115,8 +115,8 @@ func TestGateRedFirst(t *testing.T) {
+ 			[]string{"names no commit", "pass the SHA of a commit"},
+ 		},
+ 		{
+-			"ATierDirHoldingNoGoModuleIsRefused", strings.Replace(redFirstGateYAML, "counter: go-json", "counter: go-json, dir: calc", 1), []string{"--base", "HEAD"},
+-			[]string{"holds no go.mod naming a module inside the worktree", "declare tier0 or tier1 with its dir at the Go module's root"},
++			"ATierDirHoldingNoGoModuleIsRefused", strings.Replace(redFirstGateYAML, "counter: go-json", "counter: go-json, dir: calc", 1), []string{"--base", base},
++			[]string{"holds no go.mod naming a module inside the worktree", "set the dir of the hub's lowest Go tier to the Go module's root"},
+ 		},
+ 	}
+ 	for _, tt := range refusals {
+@@ -133,18 +133,6 @@ func TestGateRedFirst(t *testing.T) {
+ 			}
+ 		})
+ 	}
+-	t.Run("AKeyWhoseTestsTheHubsRowCannotRunExitsUnjudged", func(t *testing.T) {
+-		for _, tt := range []struct{ old, new, want string }{
+-			{"scoper: go", "scoper: none", "scoper is none"},
+-			{"counter: go-json", "counter: go-json, scoper: python", "is of the hub's own language row, go"},
+-		} {
+-			setGate(strings.Replace(redFirstGateYAML, tt.old, tt.new, 1))
+-			code, envelope, message := run()
+-			if code != gateslot.RedFirstUnjudgedExit || strings.Contains(envelope, `"ok":true`) || !strings.Contains(message, tt.want) || !strings.Contains(message, "a red-first gate passes this exit") {
+-				t.Errorf("red-first with %q = exit %d, envelope %q, error %q; want exit %d naming %q and that a red-first gate passes it", tt.new, code, envelope, message, gateslot.RedFirstUnjudgedExit, tt.want)
+-			}
+-		}
+-	})
+ 	setGate(redFirstGateYAML)
+ 
+ 	fix()
+@@ -185,4 +173,24 @@ func TestGateRedFirst(t *testing.T) {
+ 			t.Errorf("red-first = exit %d, envelope %q, error %q; want exit 0 naming TestTextIsFixed as red on the base's text", code, envelope, message)
+ 		}
+ 	})
++	t.Run("AHubOfSeveralLanguagesRunsTheTestsOfTheKeysTiersAlone", func(t *testing.T) {
++		plankit.WriteTree(t, prime, map[string]string{"app/test_app.py": "def test_app():\n    assert True\n"})
++		for _, tt := range []struct{ old, new, want string }{
++			{"scoper: go", "scoper: none", "the language row none"},
++			{"counter: go-json", "counter: go-json, scoper: python", `no tier of --gate "rf" is of the go row`},
++			{"scoper: go", "scoper: python", "set gate.tiers.tier0.scoper to go"},
++		} {
++			setGate(strings.Replace(redFirstGateYAML, tt.old, tt.new, 1))
++			code, envelope, message := run()
++			if code != gateslot.RedFirstUnjudgedExit || strings.Contains(envelope, `"ok":true`) || !strings.Contains(message, tt.want) || !strings.Contains(message, "a red-first gate passes this exit") {
++				t.Errorf("red-first with %q = exit %d, envelope %q, error %q; want exit %d naming %q and that a red-first gate passes it", tt.new, code, envelope, message, gateslot.RedFirstUnjudgedExit, tt.want)
++			}
++		}
++
++		setGate(strings.NewReplacer("scoper: go", "scoper: python", "counter: go-json", "counter: go-json, scoper: go").Replace(redFirstGateYAML))
++		code, envelope, message := run()
++		if code != 0 || !strings.Contains(envelope, `"red_tests":["github.com/Knatte18/loomyard/spec.TestTextIsFixed"]`) || !strings.Contains(envelope, `"unjudged":["python: no tier of`) {
++			t.Errorf("red-first in a python hub with a go tier = exit %d, envelope %q, error %q; want exit 0 naming the red Go test and the python tests as unjudged", code, envelope, message)
++		}
++	})
+ }
+diff --git a/internal/gatecli/redfirst_test.go b/internal/gatecli/redfirst_test.go
+index a4fcf51b6..deaf7bf16 100644
+--- a/internal/gatecli/redfirst_test.go
++++ b/internal/gatecli/redfirst_test.go
+@@ -301,6 +301,38 @@ func TestJudgeRedFirst_ReadsTheRunsExitCodeAndFailureReport(t *testing.T) {
+ 	}
+ }
+ 
++func TestJoinRedFirstReports_OneLanguageDecidesForTheCall(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	red := languageReport{"a", redFirstJudged("abc", []string{"a.One", "a.Two"}, []string{"a.One"}, 1, map[string]any{"build_errors": []string{"a: broken"}})}
++	green := languageReport{"b", redFirstJudged("abc", []string{"b.One"}, nil, 0, nil)}
++	unjudged := languageReport{"c", redFirstCannotJudge("no tier")}
++	refused := languageReport{"d", redFirstRefusal("no build")}
++	noTest := languageReport{"e", redFirstNoTest("abc")}
++	tests := []struct {
++		name    string
++		reports []languageReport
++		want    redFirstReport
++	}{
++		{"NoLanguageHasNoTest", nil, redFirstNoTest("abc")},
++		{"OneLanguageKeepsItsReport", []languageReport{unjudged}, unjudged.redFirstReport},
++		{"ARedTestDecidesAndNamesWhatWasNotJudged", []languageReport{green, refused, unjudged, red, noTest}, redFirstReport{
++			base: "abc", labels: []string{"b.One", "a.One", "a.Two"}, red: []string{"a.One"},
++			extra: map[string]any{"build_errors": []string{"a: broken"}, "unjudged": []string{"d: no build", "c: no tier"}},
++		}},
++		{"ARefusalDecidesOverUnjudgedTests", []languageReport{unjudged, refused, green}, redFirstReport{exit: 1, base: "abc", labels: []string{"b.One"}, reason: "d: no build"}},
++		{"UnjudgedTestsDecideOverGreenOnes", []languageReport{green, unjudged, noTest}, redFirstReport{
++			exit: gateslot.RedFirstUnjudgedExit, base: "abc", labels: []string{"b.One"}, reason: "c: no tier",
++		}},
++		{"GreenTestsDecideOverNoTest", []languageReport{noTest, green}, redFirstReport{exit: gateslot.RedFirstGreenExit, base: "abc", labels: []string{"b.One"}}},
++	}
++	for _, tt := range tests {
++		if diff := cmp.Diff(tt.want, joinRedFirstReports("abc", tt.reports), cmp.AllowUnexported(redFirstReport{})); diff != "" {
++			t.Errorf("%s: joinRedFirstReports() mismatch (-want +got):\n%s", tt.name, diff)
++		}
++	}
++}
++
+ func TestRedFirstCallRun_JudgesTheTierRunsOfTheChangedTestsOnTheBase(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -366,7 +398,7 @@ func TestRedFirstCallRun_JudgesTheTierRunsOfTheChangedTestsOnTheBase(t *testing.
+ 				},
+ 			}
+ 			var out bytes.Buffer
+-			code := call.run(context.Background(), &out)
++			code := call.run(context.Background()).print(&out)
+ 			if code != tt.wantExit {
+ 				t.Errorf("run() = exit %d, output %q; want exit %d", code, out.String(), tt.wantExit)
+ 			}
+diff --git a/internal/gatecli/redfirstcheckout.go b/internal/gatecli/redfirstcheckout.go
+index 98b7e872f..c149a8a32 100644
+--- a/internal/gatecli/redfirstcheckout.go
++++ b/internal/gatecli/redfirstcheckout.go
+@@ -24,7 +24,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+-	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+@@ -104,10 +103,9 @@ type checkoutVerdict struct {
+ 
+ // run runs the changed tests that labels name once for each of the call's tiers that language fits,
+ // in a checkout of the base.
+-// It prints the verdict to out and returns the verb's exit code.
+ // The output of the build and of the tier runs goes to the verb's stderr as it comes,
+ // or is discarded when there is none.
+-func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []string, language checkoutLanguage) int {
++func (c checkoutRedFirstCall) run(ctx context.Context, labels []string, language checkoutLanguage) redFirstReport {
+ 	var tiers []int
+ 	for _, number := range c.tiers {
+ 		if tier, err := c.cfg.Tier(number); err == nil && language.fits(tier) {
+@@ -115,7 +113,7 @@ func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []s
+ 		}
+ 	}
+ 	if len(tiers) == 0 {
+-		return redFirstCannotJudge(out, fmt.Sprintf(language.noFitReason, c.request.gate))
++		return redFirstCannotJudge(fmt.Sprintf(language.noFitReason, c.request.gate))
+ 	}
+ 	stderr := c.request.run.stderr
+ 	if stderr == nil {
+@@ -123,26 +121,26 @@ func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []s
+ 	}
+ 	dirs := c.packageDirs(tiers)
+ 	if refusal := c.ensurePackages(ctx, &lockedWriter{w: stderr}, tiers, dirs, language); refusal != "" {
+-		return output.Err(out, refusal)
++		return redFirstRefusal("%s", refusal)
+ 	}
+ 
+ 	dir, err := lymtemp.MkdirTemp("red-first-")
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: cannot make the checkout directory: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("cannot make the checkout directory: %v; way forward: re-run the same command", err)
+ 	}
+ 	defer os.RemoveAll(dir)
+ 	checkout := filepath.Join(dir, "base")
+ 	if err := c.exportBase(checkout); err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: cannot check out the base %s: %v; way forward: re-run the same command", redFirstVerb, c.base, err))
++		return redFirstRefusal("cannot check out the base %s: %v; way forward: re-run the same command", c.base, err)
+ 	}
+ 	kept, err := c.keepHeadTestSide(checkout, language)
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("%v; way forward: re-run the same command", err)
+ 	}
+ 	links, err := c.linkPackages(checkout, dirs, language)
+ 	defer removeLinks(links)
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("%v; way forward: re-run the same command", err)
+ 	}
+ 
+ 	printLine(&lockedWriter{w: stderr}, fmt.Sprintf("%s: running %s on the code of %s in a checkout of it; "+
+@@ -172,8 +170,7 @@ func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []s
+ 		run.stderr = sink
+ 		code := c.runTiers(runCtx, sink, run)
+ 		if caught.Load() != 0 {
+-			output.Err(out, redFirstVerb+": the call was cancelled; way forward: re-run the same command")
+-			return exitAfterSignal(caught, 1)
++			return redFirstCancelled(exitAfterSignal(caught, 1))
+ 		}
+ 		verdict := judgeCheckoutRun(tier, code, junitPath, language)
+ 		for _, label := range verdict.red {
+@@ -206,14 +203,14 @@ func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []s
+ 	}
+ 	if len(red) == 0 && unjudgedCode == 0 {
+ 		if !ran {
+-			return redFirstCannotJudge(out, strings.Join(noTestRan, "; "))
++			return redFirstCannotJudge(strings.Join(noTestRan, "; "))
+ 		}
+ 		unran := slices.DeleteFunc(slices.Clone(labels), func(label string) bool { return slices.Contains(ranLabels, label) })
+ 		if len(unran) > 0 {
+-			return redFirstCannotJudge(out, "no tier's run ran "+strings.Join(unran, ", ")+language.unranNote)
++			return redFirstCannotJudge("no tier's run ran " + strings.Join(unran, ", ") + language.unranNote)
+ 		}
+ 	}
+-	return redFirstVerdictExit(out, c.base, labels, red, unjudgedCode, nil)
++	return redFirstJudged(c.base, labels, red, unjudgedCode, nil)
+ }
+ 
+ // judgeCheckoutRun judges one run of tier from its exitCode and the JUnit file at junitPath.
+@@ -253,14 +250,21 @@ func (c checkoutRedFirstCall) packageDirs(tiers []int) []string {
+ // Such a tier's dir and the worktree root both hold none.
+ // The builds run once each, up to the first that does not pass.
+ // It returns "" when nothing is refused, and otherwise a refusal to print.
++// In a hub of several languages a refusal that no build is declared names a tier's own build,
++// so that the hub's build stays the other languages'.
++// So does the way forward when a run of the hub's build made no packages for a language other than the hub's own.
+ func (c checkoutRedFirstCall) ensurePackages(ctx context.Context, stderr io.Writer, tiers []int, dirs []string, language checkoutLanguage) string {
+ 	held := c.holdsPackages(dirs, language)
+ 	var builds []gateslot.BuildStep
+ 	if held {
+ 		builds = c.ownBuildsLackingPackages(tiers, language)
+ 	} else if builds = c.cfg.BuildsOf(tiers); len(builds) == 0 {
+-		return fmt.Sprintf("%s: the worktree holds no %s %s to link into the base's checkout, and the hub declares no %s to make one; way forward: %s, then re-run the same command",
+-			redFirstVerb, language.packagesAbout, language.packagesDir, keyName(buildKey), language.buildWayForward(keyName(buildKey)))
++		missing := keyName(buildKey)
++		if len(c.cfg.HubLanguages()) > 1 {
++			missing = tierKeyName(tierName(tiers[0]), buildKey)
++		}
++		return fmt.Sprintf("the worktree holds no %s %s to link into the base's checkout, and the hub declares no %s to make one; way forward: %s, then re-run the same command",
++			language.packagesAbout, language.packagesDir, missing, language.buildWayForward(missing))
+ 	}
+ 	var names []string
+ 	for _, build := range builds {
+@@ -276,8 +280,12 @@ func (c checkoutRedFirstCall) ensurePackages(ctx context.Context, stderr io.Writ
+ 	}
+ 	if !held && !c.holdsPackages(dirs, language) {
+ 		ran := strings.Join(names, " and ")
+-		return fmt.Sprintf("%s: %s passed in the worktree but made no %s %s there to link into the base's checkout; way forward: %s, then re-run the same command",
+-			redFirstVerb, ran, language.packagesAbout, language.packagesDir, language.buildWayForward(ran))
++		change := ran
++		if c.cfg.IsView() && slices.ContainsFunc(builds, func(build gateslot.BuildStep) bool { return build.Tier == "" }) {
++			change = tierKeyName(tierName(tiers[0]), buildKey)
++		}
++		return fmt.Sprintf("%s passed in the worktree but made no %s %s there to link into the base's checkout; way forward: %s, then re-run the same command",
++			ran, language.packagesAbout, language.packagesDir, language.buildWayForward(change))
+ 	}
+ 	return ""
+ }
+@@ -318,23 +326,23 @@ func (c checkoutRedFirstCall) buildInWorktree(ctx context.Context, stderr io.Wri
+ 	}.run(ctx, stderr)
+ 	switch {
+ 	case end.slotErr != nil:
+-		return fmt.Sprintf("%s: cannot hold a gate slot for %s: %v, %s; way forward: re-run the same command", redFirstVerb, buildKeyName, end.slotErr, noPackages)
++		return fmt.Sprintf("cannot hold a gate slot for %s: %v, %s; way forward: re-run the same command", buildKeyName, end.slotErr, noPackages)
+ 	case ctx.Err() != nil:
+-		return redFirstVerb + ": the call was cancelled; way forward: re-run the same command"
++		return redFirstCancelled(1).reason
+ 	case errors.Is(end.runErr, proc.ErrMemoryCap):
+-		return fmt.Sprintf("%s: the build in %s did not start in a scope of its own: %v, %s; "+
++		return fmt.Sprintf("the build in %s did not start in a scope of its own: %v, %s; "+
+ 			"way forward: run from a session that reaches the systemd user manager, which must hand the memory controller to its scopes, then re-run the same command",
+-			redFirstVerb, end.dir, end.runErr, noPackages)
++			end.dir, end.runErr, noPackages)
+ 	case !end.started:
+-		return fmt.Sprintf("%s: could not start the shell for the build in %s: %v, %s; way forward: make the dir of %s an existing directory and put the platform shell on PATH, then re-run the same command",
+-			redFirstVerb, end.dir, end.runErr, noPackages, buildKeyName)
++		return fmt.Sprintf("could not start the shell for the build in %s: %v, %s; way forward: make the dir of %s an existing directory and put the platform shell on PATH, then re-run the same command",
++			end.dir, end.runErr, noPackages, buildKeyName)
+ 	case end.timedOut:
+-		return fmt.Sprintf("%s: %s ran past its timeout of %s in the worktree, %s; way forward: find the hang in the build's output above; "+
++		return fmt.Sprintf("%s ran past its timeout of %s in the worktree, %s; way forward: find the hang in the build's output above; "+
+ 			"when the build is slow but healthy, raise its timeout with \"lym config gate\" from the prime, then re-run the same command",
+-			redFirstVerb, buildKeyName, end.timeout, noPackages)
++			buildKeyName, end.timeout, noPackages)
+ 	case end.exit != 0:
+-		return fmt.Sprintf("%s: %s exited %d in the worktree, %s; way forward: read the build's output above, fix what it names, then re-run the same command",
+-			redFirstVerb, buildKeyName, end.exit, noPackages)
++		return fmt.Sprintf("%s exited %d in the worktree, %s; way forward: read the build's output above, fix what it names, then re-run the same command",
++			buildKeyName, end.exit, noPackages)
+ 	}
+ 	return ""
+ }
+diff --git a/internal/gatecli/redfirstdoc.go b/internal/gatecli/redfirstdoc.go
+index 45ee228e9..6db2e9256 100644
+--- a/internal/gatecli/redfirstdoc.go
++++ b/internal/gatecli/redfirstdoc.go
+@@ -16,8 +16,18 @@
+ // The key's lints and scope do not run,
+ // and each tier's command must hold `{args}`.
+ //
+-// Under every scoper only the key's tiers of the hub's own language run the tests.
+-// A key with none of them exits `gateslot.RedFirstUnjudgedExit`.
++// In a hub of several languages the verb runs once per language that a changed file may hold a test of.
++// Each run takes the key's tiers of that language alone, under that language's scoper.
++// A language whose row names the red-first kind none, or that no tier of the key is of, is unjudged.
++// It counts once a changed file is a test file by its row, or any of its code when the row names no test-file pattern.
++// An inert file counts for no unjudged language.
++// A row that names no source file counts once a changed file is none of these:
++// an inert file, another language's code, another language's build configuration.
++// A deleted file counts for no language.
++// One envelope covers every language, and the first of these ends that a language has gives the exit code:
++// a red test, a refusal, unjudged tests, green tests and no test.
++// The envelope of a red call lists the languages it did not judge under `unjudged`, each with its reason.
++// A hub of one language always runs that language.
+ //
+ // Under the dotnet scoper the changed tests are the test methods the diff adds or changes.
+ // Each belongs to the `.csproj` nearest above its file.
+@@ -72,7 +82,7 @@
+ //   - `gateslot.RedFirstNoTestExit` when the diff adds or changes no test;
+ //     its way forward is to add a test that fails on the merge base and passes with the fix,
+ //     or, when the bug has no seam a test can reach, to record a decision whose title opens `gateslot.NoTestSeamTitle`.
+-//   - `gateslot.RedFirstUnjudgedExit` when the hub's language row names the red-first kind none,
++//   - `gateslot.RedFirstUnjudgedExit` when the tests are of a language that is unjudged,
+ //     or when a C# change's tests cannot be selected or run.
+ //     So it is when a Python or TypeScript change's tests cannot be run or one ran in no tier.
+ //     A red-first gate passes that exit.
+diff --git a/internal/gatecli/redfirstdotnet.go b/internal/gatecli/redfirstdotnet.go
+index faae3921d..7a0bd62d3 100644
+--- a/internal/gatecli/redfirstdotnet.go
++++ b/internal/gatecli/redfirstdotnet.go
+@@ -23,7 +23,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+-	"github.com/Knatte18/loomyard/internal/output"
+ )
+ 
+ // csharpCompileError matches an MSBuild line that reports a C# compile error.
+@@ -59,7 +58,6 @@ type projectTests struct {
+ }
+ 
+ // run selects the changed test methods and runs them once per test project in a checkout of the base.
+-// It prints the verdict and returns the verb's exit code.
+ // A diff with no changed test method exits gateslot.RedFirstNoTestExit.
+ // It exits gateslot.RedFirstUnjudgedExit when no changed test can be selected by name, as one of an abstract class.
+ // It exits so too when a test file's project cannot be told.
+@@ -67,39 +65,39 @@ type projectTests struct {
+ // It exits so too when a project's tier run discovered no test, as its filter selected none or a restore or build failed.
+ // A run that started tests and judged none of them exits 1.
+ // The tier runs' output and failure reports go to the verb's stderr as they come.
+-func (c dotnetRedFirstCall) run(ctx context.Context, out io.Writer) int {
++func (c dotnetRedFirstCall) run(ctx context.Context) redFirstReport {
+ 	tests, err := c.changedTests()
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: find the tests the diff changes: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("find the tests the diff changes: %v; way forward: re-run the same command", err)
+ 	}
+ 	selectable := slices.DeleteFunc(slices.Clone(tests), func(test dotnetimpact.ChangedTest) bool { return test.Abstract })
+ 	if len(selectable) == 0 {
+ 		if len(tests) > 0 {
+-			return redFirstCannotJudge(out, fmt.Sprintf("the tests the diff changes, %s, are methods of abstract classes, which no filter selects by name", strings.Join(dotnetLabels(tests), ", ")))
++			return redFirstCannotJudge(fmt.Sprintf("the tests the diff changes, %s, are methods of abstract classes, which no filter selects by name", strings.Join(dotnetLabels(tests), ", ")))
+ 		}
+-		return redFirstNoTest(out, c.base)
++		return redFirstNoTest(c.base)
+ 	}
+ 	tiers := c.targetTiers()
+ 	if len(tiers) == 0 {
+-		return redFirstCannotJudge(out, fmt.Sprintf("no tier of --gate %q holds {targets}, so no tier can run a test project of the base's checkout", c.request.gate))
++		return redFirstCannotJudge(fmt.Sprintf("no tier of --gate %q holds {targets}, so no tier can run a test project of the base's checkout", c.request.gate))
+ 	}
+ 	groups, reason := c.byProject(selectable)
+ 	if reason != "" {
+-		return redFirstCannotJudge(out, reason)
++		return redFirstCannotJudge(reason)
+ 	}
+ 
+ 	dir, err := lymtemp.MkdirTemp("red-first-")
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: cannot make the checkout directory: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("cannot make the checkout directory: %v; way forward: re-run the same command", err)
+ 	}
+ 	defer os.RemoveAll(dir)
+ 	checkout := filepath.Join(dir, "base")
+ 	if err := c.exportBase(checkout); err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: cannot check out the base %s: %v; way forward: re-run the same command", redFirstVerb, c.base, err))
++		return redFirstRefusal("cannot check out the base %s: %v; way forward: re-run the same command", c.base, err)
+ 	}
+ 	kept, err := c.keepHeadProjectFiles(checkout, groups)
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("%v; way forward: re-run the same command", err)
+ 	}
+ 
+ 	stderr := c.request.run.stderr
+@@ -126,8 +124,7 @@ func (c dotnetRedFirstCall) run(ctx context.Context, out io.Writer) int {
+ 		run.stderr = sink
+ 		code := c.runTiers(runCtx, sink, run)
+ 		if caught.Load() != 0 {
+-			output.Err(out, redFirstVerb+": the call was cancelled; way forward: re-run the same command")
+-			return exitAfterSignal(caught, 1)
++			return redFirstCancelled(exitAfterSignal(caught, 1))
+ 		}
+ 		verdict := judgeDotnetRedFirst(code, captured.String(), group.tests, filepath.Join(checkout, filepath.FromSlash(path.Dir(group.project))))
+ 		red = append(red, dotnetLabels(verdict.red)...)
+@@ -143,19 +140,13 @@ func (c dotnetRedFirstCall) run(ctx context.Context, out io.Writer) int {
+ 		}
+ 	}
+ 	if len(red) == 0 && unjudgedCode == 0 && len(noTestRan) > 0 {
+-		return redFirstCannotJudge(out, strings.Join(noTestRan, "; "))
++		return redFirstCannotJudge(strings.Join(noTestRan, "; "))
+ 	}
+ 	var extra map[string]any
+ 	if len(buildErrors) > 0 {
+ 		extra = map[string]any{"build_errors": buildErrors}
+ 	}
+-	return redFirstVerdictExit(out, c.base, labels, red, unjudgedCode, extra)
+-}
+-
+-// redFirstCannotJudge prints why the check cannot judge the tests on the base and returns gateslot.RedFirstUnjudgedExit.
+-func redFirstCannotJudge(out io.Writer, reason string) int {
+-	output.Err(out, fmt.Sprintf("%s: %s, so the check cannot judge the tests on the base; way forward: none needed, a red-first gate passes this exit", redFirstVerb, reason))
+-	return gateslot.RedFirstUnjudgedExit
++	return redFirstJudged(c.base, labels, red, unjudgedCode, extra)
+ }
+ 
+ // noTestRanReason says why the tier run of project, which exited with exitCode, discovered no test.
+diff --git a/internal/gatecli/redfirstdotnet_test.go b/internal/gatecli/redfirstdotnet_test.go
+index 749218583..b896cc000 100644
+--- a/internal/gatecli/redfirstdotnet_test.go
++++ b/internal/gatecli/redfirstdotnet_test.go
+@@ -336,7 +336,7 @@ func TestDotnetRedFirstCallRun_RunsTheChangedTestMethodsInACheckoutOfTheBase(t *
+ 				},
+ 			}
+ 			var out bytes.Buffer
+-			code := call.run(context.Background(), &out)
++			code := call.run(context.Background()).print(&out)
+ 			if code != tt.wantExit {
+ 				t.Errorf("run() = exit %d, output %q; want exit %d", code, out.String(), tt.wantExit)
+ 			}
+diff --git a/internal/gatecli/redfirstlanguage.go b/internal/gatecli/redfirstlanguage.go
+new file mode 100644
+index 000000000..54e79761e
+--- /dev/null
++++ b/internal/gatecli/redfirstlanguage.go
+@@ -0,0 +1,255 @@
++// redfirstlanguage.go splits a red-first call by the languages of the hub and joins what each one's run ends with.
++// The verb prints one verdict over all of them.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"maps"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/output"
++)
++
++// redFirstReport is what a red-first run ends with, before anything is printed.
++type redFirstReport struct {
++	// exit is the verb's exit code.
++	exit int
++	// base is the commit the tests ran on; set for a report with a verdict or with no test.
++	base string
++	// labels name the changed tests that ran, and red those of them that failed on the base.
++	labels, red []string
++	// extra holds more keys for the envelope of a red run.
++	extra map[string]any
++	// reason says why the run was refused, cancelled or cannot judge the tests; empty for any other end.
++	reason string
++}
++
++// redFirstRefusal returns the report of a refused run, whose reason is formatted from format and args.
++func redFirstRefusal(format string, args ...any) redFirstReport {
++	return redFirstReport{exit: 1, reason: fmt.Sprintf(format, args...)}
++}
++
++// redFirstCancelled returns the report of a run that a terminating signal ended, with exit as its exit code.
++func redFirstCancelled(exit int) redFirstReport {
++	return redFirstReport{exit: exit, reason: "the call was cancelled; way forward: re-run the same command"}
++}
++
++// redFirstNoTest returns the report of a diff from base that adds or changes no test.
++func redFirstNoTest(base string) redFirstReport {
++	return redFirstReport{exit: gateslot.RedFirstNoTestExit, base: base}
++}
++
++// redFirstCannotJudge returns the report of a run that cannot judge the tests on the base, for reason.
++func redFirstCannotJudge(reason string) redFirstReport {
++	return redFirstReport{exit: gateslot.RedFirstUnjudgedExit, reason: reason}
++}
++
++// redFirstJudged returns the report of a run of the changed tests labels on base.
++// red are the labels of the tests that failed on the base, and extra holds more keys for the envelope of a red run.
++// unjudgedCode is the tier exit code of the first run that judged none of its tests, 0 when every run judged its tests.
++// A red test exits 0;
++// otherwise a run that judged none exits 1, and every test passing exits gateslot.RedFirstGreenExit.
++func redFirstJudged(base string, labels, red []string, unjudgedCode int, extra map[string]any) redFirstReport {
++	switch {
++	case len(red) > 0:
++		return redFirstReport{base: base, labels: labels, red: red, extra: extra}
++	case unjudgedCode == 0:
++		return redFirstReport{exit: gateslot.RedFirstGreenExit, base: base, labels: labels}
++	}
++	return redFirstRefusal("the tiers exited %d on the base %s and judged none of %s; "+
++		"way forward: read the failure report above and re-run the same command", unjudgedCode, base, strings.Join(labels, ", "))
++}
++
++// print writes the report's one envelope to out and returns the report's exit code.
++func (r redFirstReport) print(out io.Writer) int {
++	message := r.reason
++	switch r.exit {
++	case 0:
++		envelope := map[string]any{"base": r.base, "red_tests": r.red, "tests": r.labels}
++		maps.Copy(envelope, r.extra)
++		return output.Ok(out, envelope)
++	case gateslot.RedFirstGreenExit:
++		message = fmt.Sprintf("every test the diff adds or changes passed on the base %s: %s; "+
++			"a test that passes before the fix does not show the bug; "+
++			"way forward: when the change fixes a bug, make a test reach the bug through code the base already has, so it fails there, "+
++			"and commit it, then re-run the same command; "+
++			"when it fixes no bug, as a change that only adds tests pinning existing behaviour, "+
++			"the run's parent records that with `lym loom decision add` under a title opening %q",
++			r.base, strings.Join(r.labels, ", "), gateslot.NoBugFixedTitle)
++	case gateslot.RedFirstNoTestExit:
++		message = fmt.Sprintf("the diff from %s adds or changes no test, so nothing shows the bug failing before the fix; "+
++			"way forward: add a test that fails on the merge base and passes with the fix and commit it; "+
++			"when the bug has no seam a test can reach, %s", r.base, noSeamWayForward())
++	case gateslot.RedFirstUnjudgedExit:
++		message += ", so the check cannot judge the tests on the base; way forward: none needed, a red-first gate passes this exit"
++	}
++	output.Err(out, redFirstVerb+": "+message)
++	return r.exit
++}
++
++// redFirstLanguage is one language of the hub, with the tiers of a gate key that run its tests.
++type redFirstLanguage struct {
++	// name is the name of the language's row.
++	name string
++	// cfg is the gate config's view of the language.
++	cfg gateslot.Config
++	// tiers are the tier numbers of the key that are of the language, at least one when unjudged is empty.
++	tiers []int
++	// unjudged says why the language's changed tests cannot run on the base; empty when they can.
++	unjudged string
++}
++
++// redFirstLanguages returns the languages whose changed tests a red-first call under the key named gate reads.
++// They are the hub's languages, then each other one whose tests a tier of the key counts.
++// numbers are the key's tiers, each declared.
++func redFirstLanguages(cfg gateslot.Config, gate string, numbers []int) []redFirstLanguage {
++	names := cfg.HubLanguages()
++	own, miscounted := map[string][]int{}, map[string][]int{}
++	for _, number := range numbers {
++		tier := cfg.Tiers[tierName(number)]
++		name := cfg.TestedLanguage(tier)
++		if !slices.Contains(names, name) {
++			names = append(names, name)
++		}
++		if cfg.CountsAnotherLanguage(tier) {
++			miscounted[name] = append(miscounted[name], number)
++		} else {
++			own[name] = append(own[name], number)
++		}
++	}
++	languages := make([]redFirstLanguage, len(names))
++	for i, name := range names {
++		language := redFirstLanguage{name: name, cfg: cfg.ViewOf(name), tiers: own[name]}
++		switch {
++		case !runsRedFirst(cfg, name):
++			language.unjudged = cannotRunOnBase([]string{name})
++		case len(own[name]) == 0 && len(miscounted[name]) > 0:
++			language.unjudged = fmt.Sprintf("%s counts tests of the %s row but names no scoper; set %s to %s to have them judged",
++				tierNames(miscounted[name]), name, tierKeyName(tierName(miscounted[name][0]), scoperKey), name)
++		case len(own[name]) == 0:
++			language.unjudged = fmt.Sprintf("no tier of --gate %q is of the %s row", gate, name)
++		}
++		languages[i] = language
++	}
++	return languages
++}
++
++// runsRedFirst reports whether the changed tests of the row named language can run on a diff's base.
++func runsRedFirst(cfg gateslot.Config, language string) bool {
++	return redFirstKinds[cfg.ViewOf(language).RedFirstMode()] != nil
++}
++
++// cannotRunOnBase returns the reason that red-first cannot run the changed tests of the rows named languages.
++func cannotRunOnBase(languages []string) string {
++	return "red-first cannot run changed tests of the language row " + strings.Join(languages, " or ") + " on the base"
++}
++
++// mayHoldChangedTest reports whether one of changed, worktree-relative slash paths, may hold a test of the language.
++// A language whose tests cannot run counts only the files its row tells are tests, or all its code when it tells none.
++// Such a language counts no inert file.
++// A row that names no source file may test any file bar these:
++// an inert file, and the code and build configuration of another of the hub's languages.
++func (l redFirstLanguage) mayHoldChangedTest(changed []string) bool {
++	row := l.cfg.Language()
++	return slices.ContainsFunc(changed, func(rel string) bool {
++		if l.unjudged != "" && l.cfg.Inert(rel) {
++			return false
++		}
++		if len(row.Files.SourceExtensions) == 0 {
++			owned := slices.ContainsFunc(l.cfg.HubLanguageRows(), func(other langtable.Row) bool {
++				build := other.Files.BuildConfig
++				return other.IsCodeFile(rel) || other.Name != row.Name &&
++					(slices.Contains(build.BaseNames, path.Base(rel)) || slices.Contains(build.Extensions, path.Ext(rel)))
++			})
++			return !owned && !l.cfg.Inert(rel)
++		}
++		if row.DeclaresTestFiles() && row.IsTestFile(rel) {
++			return true
++		}
++		return row.IsCodeFile(rel) && (l.unjudged == "" || !row.DeclaresTestFiles())
++	})
++}
++
++// languageReport is the report of the red-first run of the language named name.
++type languageReport struct {
++	name string
++	redFirstReport
++}
++
++// runLanguagesRedFirst runs the changed tests of each of languages on diff's base and returns one report over them all.
++// diff holds the whole call's config and tiers.
++// A language no changed file may hold a test of is left out, unless it is the only one.
++// A file the working tree no longer holds is no such file.
++func runLanguagesRedFirst(ctx context.Context, languages []redFirstLanguage, diff redFirstDiff) redFirstReport {
++	present := slices.DeleteFunc(slices.Clone(diff.changed), func(rel string) bool {
++		_, err := os.Stat(filepath.Join(diff.root, filepath.FromSlash(rel)))
++		return err != nil
++	})
++	var reports []languageReport
++	for _, language := range languages {
++		if len(languages) > 1 && !language.mayHoldChangedTest(present) {
++			continue
++		}
++		report := redFirstCannotJudge(language.unjudged)
++		if language.unjudged == "" {
++			own := diff
++			own.cfg, own.tiers = language.cfg, language.tiers
++			report = redFirstKinds[language.cfg.RedFirstMode()](ctx, own)
++		}
++		// An exit code above 128 is a terminating signal's, which ends the whole call.
++		if report.exit > 128 {
++			return report
++		}
++		reports = append(reports, languageReport{name: language.name, redFirstReport: report})
++	}
++	return joinRedFirstReports(diff.base, reports)
++}
++
++// joinRedFirstReports returns the one report of a call whose languages ended with reports on base.
++// The first of these ends that a language has is the call's:
++// a red test, a refusal, tests the check cannot judge, every test green, and no test.
++// A red call lists the languages it did not judge under the envelope's `unjudged`.
++// The report of a single language is returned as it is, and a call with none has no test.
++func joinRedFirstReports(base string, reports []languageReport) redFirstReport {
++	if len(reports) == 1 {
++		return reports[0].redFirstReport
++	}
++	joined := redFirstNoTest(base)
++	reasons := map[int][]string{}
++	for _, exit := range []int{gateslot.RedFirstGreenExit, gateslot.RedFirstUnjudgedExit, 1, 0} {
++		for _, report := range reports {
++			if report.exit != exit {
++				continue
++			}
++			joined.exit = exit
++			joined.labels = append(joined.labels, report.labels...)
++			joined.red = append(joined.red, report.red...)
++			if report.reason != "" {
++				reasons[exit] = append(reasons[exit], report.name+": "+report.reason)
++			}
++			if len(report.extra) > 0 {
++				if joined.extra == nil {
++					joined.extra = map[string]any{}
++				}
++				maps.Copy(joined.extra, report.extra)
++			}
++		}
++	}
++	joined.reason = strings.Join(reasons[joined.exit], "; ")
++	if unjudged := slices.Concat(reasons[1], reasons[gateslot.RedFirstUnjudgedExit]); joined.exit == 0 && len(unjudged) > 0 {
++		if joined.extra == nil {
++			joined.extra = map[string]any{}
++		}
++		joined.extra["unjudged"] = unjudged
++	}
++	return joined
++}
+diff --git a/internal/gatecli/redfirstpython.go b/internal/gatecli/redfirstpython.go
+index 29c3e4ef1..d0a3cb6f2 100644
+--- a/internal/gatecli/redfirstpython.go
++++ b/internal/gatecli/redfirstpython.go
+@@ -6,7 +6,6 @@ package gatecli
+ import (
+ 	"context"
+ 	"fmt"
+-	"io"
+ 	"path"
+ 	"path/filepath"
+ 	"slices"
+@@ -14,7 +13,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+-	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pythonimpact"
+ )
+ 
+@@ -23,17 +21,16 @@ const pythonHubGuide = "docs/python-hub.md"
+ 
+ // runPython runs the test functions the diff changes by node id, in a checkout of the base.
+ // A tier runs them when its command takes {targets} and it sets results junit.
+-// It prints the verdict and returns the verb's exit code.
+ // A diff with no changed test function exits gateslot.RedFirstNoTestExit.
+-func (c checkoutRedFirstCall) runPython(ctx context.Context, out io.Writer) int {
++func (c checkoutRedFirstCall) runPython(ctx context.Context) redFirstReport {
+ 	tests, err := pythonimpact.ChangedTests(c.changed, c.baseTree.file, workingTree{root: c.root}.file)
+ 	if err != nil {
+-		return output.Err(out, fmt.Sprintf("%s: find the tests the diff changes: %v; way forward: re-run the same command", redFirstVerb, err))
++		return redFirstRefusal("find the tests the diff changes: %v; way forward: re-run the same command", err)
+ 	}
+ 	if len(tests) == 0 {
+-		return redFirstNoTest(out, c.base)
++		return redFirstNoTest(c.base)
+ 	}
+-	return c.run(ctx, out, pythonLabels(tests), checkoutLanguage{
++	return c.run(ctx, pythonLabels(tests), checkoutLanguage{
+ 		testSide:      pythonimpact.Reader{}.TestSide,
+ 		packagesDir:   pythonimpact.VenvDirName,
+ 		packagesAbout: "virtual environment",
+diff --git a/internal/gatecli/redfirstpython_integration_test.go b/internal/gatecli/redfirstpython_integration_test.go
+index 5a7cda61c..fb840f88c 100644
+--- a/internal/gatecli/redfirstpython_integration_test.go
++++ b/internal/gatecli/redfirstpython_integration_test.go
+@@ -276,7 +276,7 @@ func TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBase(t *testin
+ 				runTiers:   runs.run,
+ 			}
+ 			var out bytes.Buffer
+-			code := call.runPython(context.Background(), &out)
++			code := call.runPython(context.Background()).print(&out)
+ 			if code != tt.wantExit {
+ 				t.Errorf("run() = exit %d, output %q; want exit %d", code, out.String(), tt.wantExit)
+ 			}
+diff --git a/internal/gatecli/redfirsttypescript.go b/internal/gatecli/redfirsttypescript.go
+index d6b4d597d..29f4e3980 100644
+--- a/internal/gatecli/redfirsttypescript.go
++++ b/internal/gatecli/redfirsttypescript.go
+@@ -7,7 +7,6 @@ package gatecli
+ import (
+ 	"context"
+ 	"fmt"
+-	"io"
+ 	"os"
+ 	"path"
+ 	"path/filepath"
+@@ -25,9 +24,8 @@ const typescriptHubGuide = "docs/typescript-hub.md"
+ // runTypeScript runs the test files the diff adds or changes and the working tree still holds, in a checkout of the base.
+ // A tier runs the files under its dir, relative to that dir, when its command takes `{targets}` and its counter is vitest.
+ // A tier with none of them under its dir runs nothing.
+-// It writes the verdict to out and returns its exit code.
+-// A diff with no such test file returns `gateslot.RedFirstNoTestExit`.
+-func (c checkoutRedFirstCall) runTypeScript(ctx context.Context, out io.Writer) int {
++// A diff with no such test file exits `gateslot.RedFirstNoTestExit`.
++func (c checkoutRedFirstCall) runTypeScript(ctx context.Context) redFirstReport {
+ 	row := c.cfg.Language()
+ 	var files []string
+ 	for _, rel := range c.changed {
+@@ -39,9 +37,9 @@ func (c checkoutRedFirstCall) runTypeScript(ctx context.Context, out io.Writer)
+ 		}
+ 	}
+ 	if len(files) == 0 {
+-		return redFirstNoTest(out, c.base)
++		return redFirstNoTest(c.base)
+ 	}
+-	return c.run(ctx, out, files, checkoutLanguage{
++	return c.run(ctx, files, checkoutLanguage{
+ 		testSide:      typescriptimpact.Reader{}.TestSide,
+ 		packagesDir:   typescriptimpact.NodeModulesDirName,
+ 		packagesAbout: "npm package directory",
+diff --git a/internal/gatecli/redfirsttypescript_integration_test.go b/internal/gatecli/redfirsttypescript_integration_test.go
+index 8e98d1cc7..7e4aa6848 100644
+--- a/internal/gatecli/redfirsttypescript_integration_test.go
++++ b/internal/gatecli/redfirsttypescript_integration_test.go
+@@ -244,7 +244,7 @@ func TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckoutOfTheBase(t
+ 				runTiers:   runs.run,
+ 			}
+ 			var out bytes.Buffer
+-			code := call.runTypeScript(context.Background(), &out)
++			code := call.runTypeScript(context.Background()).print(&out)
+ 			if code != tt.wantExit {
+ 				t.Errorf("runTypeScript() = exit %d, output %q; want exit %d", code, out.String(), tt.wantExit)
+ 			}
+diff --git a/internal/gatecli/scopekind_test.go b/internal/gatecli/scopekind_test.go
+index eed223db3..129c6dc99 100644
+--- a/internal/gatecli/scopekind_test.go
++++ b/internal/gatecli/scopekind_test.go
+@@ -41,12 +41,107 @@ func TestKindRegistries_CoverEveryDeclaredKind(t *testing.T) {
+ 	for _, row := range langtable.Shipped().Rows() {
+ 		checkOtherLanguagesBeside(t, row.Name)
+ 		checkFarmRunsBeside(t, row.Name)
++		checkRedFirstBeside(t, row.Name)
+ 		if len(row.Files.SourceExtensions) == 0 {
+ 			checkSymbolCardKeepsTiersWhole(t, row.Name)
+ 		}
+ 	}
+ }
+ 
++// checkRedFirstBeside splits a red-first call of the row named hub beside tiers of every other row.
++// It checks that a changed test of each row is that row's alone, and that the row's own tier runs it.
++// A file no source extension fits is a test of every row that lists none.
++// A row whose red-first kind runs nothing must leave its tests unjudged.
++// Such a row must count neither a deleted file nor an inert one.
++// Another row's build configuration is no test of a row that lists no source extension.
++func checkRedFirstBeside(t *testing.T, hub string) {
++	t.Helper()
++	cfg, _, _ := hubBesideEveryRow(hub)
++	languages := redFirstLanguages(cfg, "rf", cfg.TierNumbers())
++	holders := func(languages []redFirstLanguage, changed string) []string {
++		var names []string
++		for _, language := range languages {
++			if language.mayHoldChangedTest([]string{changed}) {
++				names = append(names, language.name)
++			}
++		}
++		return names
++	}
++	var sourceless []string
++	for _, language := range languages {
++		if len(language.cfg.Language().Files.SourceExtensions) == 0 {
++			sourceless = append(sourceless, language.name)
++		}
++	}
++	for _, row := range langtable.Shipped().Rows() {
++		changed := changedTestOf(row)
++		for _, language := range languages {
++			if !language.mayHoldChangedTest([]string{changed}) {
++				continue
++			}
++			ownTier := slices.ContainsFunc(language.tiers, func(number int) bool {
++				scoper := cfg.Tiers[tierName(number)].Scoper
++				return scoper == language.name || scoper == "" && language.name == hub
++			})
++			if runs := redFirstKinds[language.cfg.Language().Gate.RedFirst] != nil; !ownTier || runs != (language.unjudged == "") {
++				t.Errorf("a red-first call of a %s hub runs the %s tests on tiers %v, unjudged %q; want its own tier, and the tests judged: %t",
++					hub, language.name, language.tiers, language.unjudged, runs)
++			}
++		}
++		want := []string{row.Name}
++		if len(row.Files.SourceExtensions) == 0 {
++			want = sourceless
++		}
++		if got := holders(languages, changed); !slices.Equal(got, want) {
++			t.Errorf("a changed %s in a %s hub may be a test of %q; want %q", changed, hub, got, want)
++		}
++
++		if redFirstKinds[row.Gate.RedFirst] == nil {
++			// The diff names a file the empty root does not hold.
++			deleted := runLanguagesRedFirst(t.Context(), languages, redFirstDiff{root: t.TempDir(), base: "abc", changed: []string{changed}})
++			if !reflect.DeepEqual(deleted, redFirstNoTest("abc")) {
++				t.Errorf("a red-first call of a %s hub over a deleted %s = %+v; want no test", hub, changed, deleted)
++			}
++			inert := cfg
++			inert.InertPaths = []string{changed}
++			if got := holders(redFirstLanguages(inert, "rf", inert.TierNumbers()), changed); len(got) > 0 {
++				t.Errorf("an inert %s in a %s hub may be a test of %q; want none", changed, hub, got)
++			}
++		}
++
++		buildFiles := slices.Clone(row.Files.BuildConfig.BaseNames)
++		for _, extension := range row.Files.BuildConfig.Extensions {
++			buildFiles = append(buildFiles, "x/x"+extension)
++		}
++		for _, file := range buildFiles {
++			for _, name := range holders(languages, file) {
++				if name != row.Name && slices.Contains(sourceless, name) {
++					t.Errorf("the %s build file %s in a %s hub may be a test of %s; want it left to its own row", row.Name, file, hub, name)
++				}
++			}
++		}
++	}
++}
++
++// changedTestOf returns the path of a test file of row, or of a file no row's source extension fits when row lists none.
++func changedTestOf(row langtable.Row) string {
++	if len(row.Files.SourceExtensions) == 0 {
++		return "x/data.unowned"
++	}
++	dir, prefix, suffix := "x", "", row.Files.SourceExtensions[0]
++	patterns := row.Plan.TestFiles
++	if len(patterns.DirSuffixes) > 0 {
++		dir += patterns.DirSuffixes[0]
++	}
++	if len(patterns.NamePrefixes) > 0 {
++		prefix = patterns.NamePrefixes[0]
++	}
++	if len(patterns.NameSuffixes) > 0 {
++		suffix = patterns.NameSuffixes[0]
++	}
++	return dir + "/" + prefix + "x" + suffix
++}
++
+ // checkSymbolCardKeepsTiersWhole derives a --card scope for the row named hub beside tiers of every other row.
+ // The row named hub lists no source extension.
+ // It checks that a card on a Go symbol leaves the hub's own tiers whole.
+@@ -238,7 +333,7 @@ func TestLanguageRow_AnExtraRowRunsAsItSays(t *testing.T) {
+ 	if want := (scope{form: scopeComputed, whole: true}); !reflect.DeepEqual(got, want) {
+ 		t.Errorf("computeScope() = %+v; want %+v", got, want)
+ 	}
+-	if redFirstKinds[cfg.RedFirstMode()].run != nil {
++	if redFirstKinds[cfg.RedFirstMode()] != nil {
+ 		t.Errorf("the red-first kind of the extra row runs the changed tests; want it to leave them unjudged")
+ 	}
+ 	if cfg.GoExtras() {
+diff --git a/internal/gateslot/language.go b/internal/gateslot/language.go
+index be40fb7be..e20f14d82 100644
+--- a/internal/gateslot/language.go
++++ b/internal/gateslot/language.go
+@@ -56,7 +56,7 @@ func (c Config) TestedLanguage(tier Tier) string {
+ 
+ // ViewOf returns the config as a hub whose own language is the row named language would hold it.
+ // Every tier and the hub keep their languages, so the tiers of the view's own language are those of that row.
+-// The view serves scoping alone: a tier with no build step of its own still reads the hub's.
++// A tier of the view with no build step of its own still reads the hub's.
+ func (c Config) ViewOf(language string) Config {
+ 	if language == c.Scoper {
+ 		return c
+@@ -72,6 +72,11 @@ func (c Config) ViewOf(language string) Config {
+ 	return view
+ }
+ 
++// IsView reports whether the config is a view of another language than the hub's own.
++func (c Config) IsView() bool {
++	return c.viewedFrom != "" && c.viewedFrom != c.Scoper
++}
++
+ // OtherLanguageFile reports whether rel, a worktree-relative slash path, is another language's to the row named language.
+ // Such a file is code of another of the hub's languages, and none of that row's own.
+ // A row that names no source file may test any file, so no file is another language's to it.
+diff --git a/internal/gateslot/redfirst.go b/internal/gateslot/redfirst.go
+index 85d526674..dbd52e820 100644
+--- a/internal/gateslot/redfirst.go
++++ b/internal/gateslot/redfirst.go
+@@ -16,9 +16,10 @@ const RedFirstGreenExit = 3
+ const RedFirstNoTestExit = 4
+ 
+ // RedFirstUnjudgedExit is the exit code of a `lym gate red-first` call that cannot judge the diff's tests on the base.
+-// The cause is a hub whose language row names the red-first kind none,
++// The cause is a test of a language whose row names the red-first kind none or that no tier of the gate key is of,
+ // or a C# change whose tests no filter selects by name or no tier of the gate key can run.
+ // It is also a C# change whose tier run discovered no test.
++// No test of another language of the hub was red in that call.
+ // It counts as a pass, since no check can show the test red there and the writer cannot change that.
+ const RedFirstUnjudgedExit = 5
+ 
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 77fa980de..5a91517e4 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -65,7 +65,7 @@ gates:
+   pr-review: {tiers: [0], scope: diff}
+   upkeep: {tiers: [0], scope: marked}
+ 
+-# The hub's language row, one of go, dotnet, python, typescript, rust and none, which each tier without a gate.tiers.<tier>.scoper takes; it decides how a computed, base or card scope maps to {targets} and how lym gate red-first runs the changed tests on the base: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, python and typescript derive the pytest or vitest test files a change's import closure reaches, rust derives the Cargo workspace crates a change reaches and the crates depending on them, and none runs every tier whole; rust and none leave red-first unjudged.
++# The hub's language row, one of go, dotnet, python, typescript, rust and none, which each tier without a gate.tiers.<tier>.scoper takes; it decides how a computed, base or card scope maps to {targets} and how lym gate red-first runs the row's changed tests on the base: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, python and typescript derive the pytest or vitest test files a change's import closure reaches, rust derives the Cargo workspace crates a change reaches and the crates depending on them, and none runs every tier whole; rust and none leave red-first unjudged.
+ scoper: none
+ 
+ # The build step of every tier without a gate.tiers.<tier>.build; a gate.tiers.<tier> entry with shared_build runs its step once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there; {} declares none.
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index ae9a2800b..58341293b 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -75,9 +75,9 @@
+ // So does a decision record holding an added entry whose title opens gateslot.NoTestSeamTitle.
+ // So does one whose title opens gateslot.NoBugFixedTitle, for a change that only adds tests pinning existing behaviour.
+ // So does a committed diff from the merge base that changes only prose, as gateslot.ProseOnly judges its paths.
+-// The check judges the tests by the red-first kind of the hub's language row.
+-// A hub whose row names the kind none passes too, since no check can show the test red there.
+-// So does a change whose tests the row's kind cannot select or run.
++// The check judges each test by the red-first kind of its own language's row, and one red test is enough.
++// Tests of a row that names the kind none pass too, since no check can show them red.
++// So do tests their row's kind cannot select or run.
+ // A diff that adds or changes no test holds the run without spending an attempt.
+ // The hold lasts until a new commit or the parent's record.
+ // Failing exits name their way forward, and any other exit code, a timeout or an unjudged run fails terminally.
+diff --git a/internal/loomshed/redfirstgate.go b/internal/loomshed/redfirstgate.go
+index 714d6382e..f9576d07f 100644
+--- a/internal/loomshed/redfirstgate.go
++++ b/internal/loomshed/redfirstgate.go
+@@ -43,7 +43,7 @@ type RedFirstGate struct {
+ //
+ // A run that passes or is skipped passes the gate, and a run on a dirty tree fails with the dirty paths.
+ // A failed run whose tests are green on the merge base fails with the way forward of a green test.
+-// A run that cannot judge the tests passes, as in a hub whose language row has the red-first kind none:
++// A run that cannot judge the tests passes, as when their language's row has the red-first kind none:
+ // holding would halt a bug fix that no change of the writer's can let through.
+ // A run that finds no added or changed test waits on a new commit or the parent's record:
+ // Gate answers it pending, so the run holds without spending an attempt.
+@@ -52,7 +52,7 @@ type RedFirstGate struct {
+ // While HEAD's tree stays the one the refusal judged, Gate answers pending again without running command.
+ // Final answers that refusal as a failure whose findings name the same way forward,
+ // and on that same tree it runs no command again.
+-// Any other failed run, a timeout or an unjudged run included, judged none of the diff's tests and fails terminally:
++// Any other failed run, a timeout or an unjudged run included, did not judge every test of the diff and fails terminally:
+ // no change to the code mends it, and resuming the run runs the check again.
+ func NewRedFirstGate(worktreeRoot, verifyDir, siteLabel, command string, labels func() ([]string, error), recordPath string, mergeBase func() (string, error), hold *verifytree.PauseHold, farmWait *verifytree.FarmWait) RedFirstGate {
+ 	g := &redFirstGate{
+@@ -299,7 +299,7 @@ func redFirstFailure(res verifytree.Result) shuttleengine.GateResult {
+ 			"Way forward: add and commit a test that fails on the merge base and passes with the fix. "+
+ 			"When the bug has no seam a test can reach, %s", parentRecordAsk(gateslot.NoTestSeamTitle))
+ 	default:
+-		fmt.Fprintf(&b, "The red-first check failed with exit code %d, so it judged none of the diff's tests. %s", res.ExitCode, redFirstNoMend)
++		fmt.Fprintf(&b, "The red-first check failed with exit code %d, so it did not judge every test of the diff. %s", res.ExitCode, redFirstNoMend)
+ 		if res.Detail != "" {
+ 			fmt.Fprintf(&b, " Its shell could not start: %s.", res.Detail)
+ 		}
+@@ -318,5 +318,5 @@ func parentRecordAsk(title string) string {
+ 		"`lym loom decision add` under a title opening %q and naming why, then end your turn.", title)
+ }
+ 
+-// redFirstNoMend closes the findings of a red-first run that judged none of the diff's tests.
++// redFirstNoMend closes the findings of a red-first run that no change to the code mends.
+ const redFirstNoMend = "No change to the code mends it, so the run stops here; resuming it runs the check again."
+diff --git a/internal/shedrecipe/doc.go b/internal/shedrecipe/doc.go
+index 81f930c08..1925ae919 100644
+--- a/internal/shedrecipe/doc.go
++++ b/internal/shedrecipe/doc.go
+@@ -78,8 +78,8 @@
+ // The parent or the run relay's answerer may record it.
+ // A decision titled `No bug fixed` passes it too, for a change that only adds tests pinning existing behaviour.
+ // A diff from the merge base that changes only prose, every path a `.md` file, passes with no decision.
+-// The check judges the tests by the red-first kind of the hub's language row.
+-// A hub whose row names the kind none passes it, since the check cannot judge the tests there.
++// The check judges each test by the red-first kind of its own language's row.
++// Tests of a row that names the kind none pass it, since the check cannot judge them.
+ // A diff that adds no test holds the run without spending an attempt.
+ // The hold lasts until a new commit or that record, so its entry is MayHold.
+ // An entry without the label passes at once.
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index ee64b9677..8a9c7a9d8 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -15,13 +15,15 @@ No hub overrides a row or adds one.
+   A step that a row's gate extras add to a call reads the first of the hub's languages whose row takes them,
+   through `Config.ExtrasView`, and acts only on the tiers `Config.TakesGoExtras` holds for.
+   Any other choice reads the hub's own row.
+-- Code that serves the tiers of one language, such as a scope kind's derivation, gets `Config.ViewOf` that language,
++- Code that serves the tiers of one language, such as a scope kind's derivation or a red-first kind's run,
++  gets `Config.ViewOf` that language,
+   so it reads the row and the tiers of its own language alone.
+ - What a farm is offered for a hub is derived from every row its tiers name, by `Config.FarmLanguages`.
+ - Code that chooses between a hub's languages names none of them, so a new row works beside every other.
+   `TestConfig_LanguageRowReads` in `internal/gateslot`, and `TestKindRegistries_CoverEveryDeclaredKind`
+   and `TestComputeScope_JudgesAChangePerLanguageInAHubOfEveryRow` in `internal/gatecli`,
+   go over every row of the shipped table, each as a hub's own row beside all the others.
++  `TestApplyPreset` in `internal/configcli` adds every preset to a hub of each row.
+ - A consumer that loads the hub's gate config reads the row through the config that load returns.
+   No decision site reads a package-level table, so a test hands a consumer a table it parsed itself.
+ - A plan names its row in its front matter `language`, by the row's name or its glyph alphabet's name.
