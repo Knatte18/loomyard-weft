@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-26T10:01:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tackler-empty-trace-markers
+
+- 12-26 10:01 run-start by ly:DOBBY: started the run's first pass
+- 12-26 09:48 board-write by ly:orch: changed T11 tackler-empty-trace-markers: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool
+- 12-26 09:48 board-write by ly:orch: changed T11 tackler-empty-trace-markers: depends_on, because offer 11738: overlaps the running groundwork-dossier in internal/battencli
+- 12-25 20:22 board-write by ly:triage: changed T11 tackler-empty-trace-markers: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note tackler-empty-trace-markers: a bug becomes a darn task, light as an ordinary change; no other listed note shares its packages
+- 12-25 20:21 board-write by ly:orch: created B4 tackler-empty-trace-markers (note), because Seen in the drive report of auto-button-inherit on 2026-12-25
+
 ## project-goal-and-budget
 
 - 12-26 10:01 run-start by ly:DOBBY: started the run's first pass
@@ -27,13 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 09:48 board-write by ly:orch: changed T2 wake-notice-flood: depends_on, because offer 11738: overlaps these three in internal/dobbyengine
 - 12-26 08:35 board-write by ly:triage: changed T2 wake-notice-flood: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note wake-notice-flood: a bug becomes a darn task, profile solid for several bugs in one note
 - 12-26 08:35 board-write by ly:orch: created B1 wake-notice-flood (note), because the operator asked on 2026-12-26 for a note on the notices the orchs get after a wake
-
-## T11 tackler-empty-trace-markers
-
-- 12-26 09:48 board-write by ly:orch: changed T11 tackler-empty-trace-markers: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool
-- 12-26 09:48 board-write by ly:orch: changed T11 tackler-empty-trace-markers: depends_on, because offer 11738: overlaps the running groundwork-dossier in internal/battencli
-- 12-25 20:22 board-write by ly:triage: changed T11 tackler-empty-trace-markers: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note tackler-empty-trace-markers: a bug becomes a darn task, light as an ordinary change; no other listed note shares its packages
-- 12-25 20:21 board-write by ly:orch: created B4 tackler-empty-trace-markers (note), because Seen in the drive report of auto-button-inherit on 2026-12-25
 
 ## T9 land-pull-in-flight-landing
 

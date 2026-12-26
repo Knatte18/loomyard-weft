@@ -8884,3 +8884,4 @@
 {"time":"2026-12-26T09:49:43.880171082Z","id":"d89b8665d4fb2be8","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-26T09:59:05.452370688Z","id":"9fba87a07a06782a","machine":"neve","actor":"ly:AUTONOMY","slug":"unattended-nights","kind":"settle","what":"mailed ly:orch the draft-offer item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-26T10:01:19.480330054Z","id":"8fb8c6d12f815fb5","machine":"neve","actor":"ly:DOBBY","slug":"project-goal-and-budget","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-26T10:01:19.749239592Z","id":"938f737a37cffcad","machine":"neve","actor":"ly:DOBBY","slug":"tackler-empty-trace-markers","kind":"run-start","what":"started the run's first pass","why":""}
