@@ -1,6 +1,6 @@
 # Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict
 
-`gate-fixer-commit-unannounced` · Task · bug, enhancement, gate, farm, stencil · landing · Finalize
+`gate-fixer-commit-unannounced` · Task · bug, enhancement, gate, farm, stencil · done
 
 Three faults of `lym gate test`, each checked against `main` at `744b87345`.
 Imported from issues [#557](https://github.com/Knatte18/loomyard/issues/557), [#564](https://github.com/Knatte18/loomyard/issues/564) and [#565](https://github.com/Knatte18/loomyard/issues/565).
