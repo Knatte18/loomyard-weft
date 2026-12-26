@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:37:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:38:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 cherny-workflow-study
+
+- 12-26 09:38 board-write by ly:orch: changed T14 cherny-workflow-study: released, status draft → none, because the operator ordered this study to be done, 2026-12-26
+- 12-26 09:37 board-write by ly:orch: created T14 cherny-workflow-study (task), because the operator ordered the study in chat on 2026-12-26
 
 ## energy-analyzer-study
 
 - 12-26 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:37 board-write by ly:orch: changed T13 energy-analyzer-study: released, status draft → none, because the operator ordered this study to be done, 2026-12-26
 - 12-26 09:37 board-write by ly:orch: created T13 energy-analyzer-study (task), because the operator ordered the study in chat on 2026-12-26
-
-## T14 cherny-workflow-study
-
-- 12-26 09:37 board-write by ly:orch: created T14 cherny-workflow-study (task), because the operator ordered the study in chat on 2026-12-26
 
 ## P3 unattended-nights
 
