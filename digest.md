@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:36:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:42:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ask-state-outlives-dialog
+
+- 12-26 17:42 settle by ly:RELAY: started an answerer for question #11982 from ly:ask-state-outlives-dialog:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-26 17:31 run-start by ly:DOBBY: started the run's first pass
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
+- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
+- 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
+- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
 
 ## risk-secret-content
 
@@ -63,14 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
-
-## ask-state-outlives-dialog
-
-- 12-26 17:31 run-start by ly:DOBBY: started the run's first pass
-- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: released, status draft → none, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
-- 12-26 16:59 board-write by ly:orch: changed T13 ask-state-outlives-dialog: depends_on, because Draft offer 41dfab4308ce: no operator hold in the body; it waits on the two running tasks whose paths it overlaps.
-- 12-26 16:48 board-write by ly:triage: changed T13 ask-state-outlives-dialog: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note ask-state-outlives-dialog alone: a bug becomes a darn task; solid because a wrong release would read a waiting session as working
-- 12-26 16:47 board-write by ly:orch: created B1 ask-state-outlives-dialog (note), because Confirmed fault from the Snake trial, question #11960; the trial files each fault as a note of this project.
 
 ## gate-scope-per-language
 
@@ -888,7 +889,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 17:44 settle by ly:RELAY: batched the held-turn notice #11646 of ly:farm-gaming-mode:darn, because an answerer works on its question #11644
 - 12-25 17:43 settle by ly:RELAY: started an answerer for question #11644 from ly:farm-gaming-mode:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-25 17:36 settle by ly:RELAY: relayed ly:orch's answer to question #11637 to ly:farm-gaming-mode:darn, because the orch answered the forward of the question
 
 ## peer-machines
 
@@ -1078,5 +1078,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 17:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hub-view-walkthrough`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note, hub-view-walkthrough (U2), is typed user, which the entry types never make a task, so I set a triage_skip on it and made no task.
 - 12-25 17:51 settle by ly:AUTONOMY: started the triage agent ly:triage over hub-view-walkthrough, because the note-to-task row gives the module the line's notes
 - 12-25 17:45 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11652, because its forward has no entry in the relay record
-- 12-25 17:37 settle by ly:RELAY: dropped ly:farm-gaming-mode:darn's reply #11643, because its forward has no entry in the relay record
 
