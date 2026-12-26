@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:10:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:12:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 gate-go-module-no-package
+
+- 12-26 09:12 board-write by ly:orch: created B1 gate-go-module-no-package (note), because Reported by ten:orch on the word of the operator, 2026-12-26; a new goal project may start from such a repository
 
 ## T7 dotnet-all-targets-one-project
 
