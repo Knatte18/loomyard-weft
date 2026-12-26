@@ -26,6 +26,11 @@ The merge of the sandbox repositories, `sandbox-repos-merge`, comes after.
 
 The operator has such a hub on OSL46. Never read its code or data; ask them how it is set up where a part needs it.
 
+## Any combination (operator, 2026-12-26)
+
+Every language lym supports, Go, C#, Python, TypeScript and Rust, works together with any other in one hub, more than two included, and any of them may be the one `gate.scoper` names.
+The hub on OSL46 holds C# and Python, but nothing is built for that pair alone.
+
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
