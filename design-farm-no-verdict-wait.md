@@ -1,29 +1,29 @@
-# Run halts blocked for a human when the farm can give no verdict
+# Gate halts: wait out a farm with no verdict, and give a budget halt a whole, single reason
 
-`farm-no-verdict-wait` · Note · bug, gate, farm, loom
+`farm-no-verdict-wait` · Task · bug, gate, loom, darn, farm · draft
 
-Imported from [issue #555](https://github.com/Knatte18/loomyard/issues/555).
+Two faults in how a run halts on its gate, each checked against `main` at `744b87345`.
+Imported from issues [#555](https://github.com/Knatte18/loomyard/issues/555) and [#562](https://github.com/Knatte18/loomyard/issues/562).
 
-Two runs halted `blocked` with anomaly `escalation-to-human` because the farm gave no verdict: one at `Darn-Write`, one at `Code-Burler-Fix`.
-No test judged the code in either.
+## A farm with no verdict halts the run for a human (#555)
 
-From the `Darn-Write` halt:
+Runs halted `blocked` at `Darn-Write` and at `Code-Burler-Fix` because the farm gave no verdict:
 
 ```
 gate test: the call's host is farm, and no listed peer can take tier1: the peer <peer>: no farm is connected to the farm listener
-lym gate test: farm fault: tier1 (not run); the farm gave no verdict for the farm's own state, and no failed run judged the code
 ```
 
-From the `Code-Burler-Fix` halt:
+Fixed already: the landing gate waits out a farm outage, `farm-first` falls back to the caller's machine, and a toolchain crash is re-run.
+Still open: under `gate_host: farm`, `Darn-Write` and `Code-Burler-Fix` stop at once on an unjudged farm result.
 
-> The verify command's run got no verdict from the farm, for the farm's own state, so no test judged the code: gate test got no verdict from the farm: tier1 (not run). No change to the code mends it, so the run stops here
+To do: let the driver wait until the farm takes runs and run the gate again by itself, within a bound, before it escalates.
 
-This is abnormal because a farm that cannot take runs is an infrastructure state that needs no judgment about the task, yet the run stops for a human.
-The way forward is to wait until `lym gate status` shows that the farm takes runs, and then resume.
+## The budget halt reason is cut off and gives two ways forward (#562)
 
-What to do:
+- A budget finding in the reason is cut with `...` in the middle of a figure or a word (`capLine` in `internal/gatecli/failurereport.go` is the likely cause).
+  Keep each finding whole, or cut at a clause boundary and name the log that holds the rest.
+- `Darn-Write` appends `darnResumeWayForward` to a reason that already ends in the gate's way forward,
+  so it reads as two, the second stranded behind a `;`.
+  Give the reason one way forward.
 
-- Find why no farm was connected to the farm listener. The `Code-Burler-Fix` note does not name its cause.
-- Let the driver wait on the farm's state and re-run the gate by itself, within a bound, before it escalates.
-
-Provenance: farm-explicit-start/loom-halt.md, farm-pair-watch-limit-decisions/loom-halt.md
+`ef0b80b14` changed only the `Code-Burler-Fix` halt reason.
