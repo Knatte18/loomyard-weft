@@ -1,0 +1,44 @@
+verdict: resume
+reason: |-
+  The stop is a decision escalation at round 1 with one decision finding, F6, and the task's scope is closed.
+  F6 is right that nothing turns auto off when the goal is reached, though the board entry asks for it.
+  It cannot be built here: the board holds the goal's checks, the approval, the budget and its use, but no record that a goal is reached.
+  The board entry goal-evaluation, which depends on this task, owns the rule that settles a reached goal and so the record of it.
+  Building that record here would take over that entry's work, so I accept the gap and name the rest as a follow-up.
+  Until then the dobby turns auto off at a reached limit, at a withdrawn approval and for a done project, and the texts claim no more than that.
+
+  The brief names no refusal and says the live gate is not red.
+  The verification file closes both BLOCKING findings, F1 and F2, and the round's fixer handed no design finding over.
+  The ruling leaves no fixer work, so I accepted the round rather than continue it.
+  I ran no gate myself.
+
+  The accept means no further review round reads the round's fixes.
+  The fixer deferred one self-check point on F4 and named it the parent's to decide.
+  A session's `lym beam start-goal` is refused on a self-driven beam that is up with auto inherited off, once its dobby has read the approval, although nobody turned auto off.
+  Its rerun after a failed auto write there is refused too.
+  I made no ruling on it, and the code stands as the fixer left it: it errs towards refusing, and the operator's shell can run the verb.
+
+  The follow-up note reads the record that goal-evaluation makes, so its `depends_on` should name goal-evaluation, set with `lym board set-deps`.
+verbs:
+  - |-
+    lym loom circling accept goal-project-start --why "F6 ruled: accept the gap. No record says a goal is reached, and the entry goal-evaluation owns the rule that settles it, so auto off on a reached goal is follow-up work. F1 and F2 are verified fixed, no BLOCKING finding is open and the gate is not red."
+rulings:
+  - finding: F6
+    call: |-
+      Accept the gap: this task does not turn auto off on a reached goal, since no record says a goal is reached; leave goalWorkOf as it is.
+    follow_up:
+      title: |-
+        Turn auto off for a goal beam when its goal is reached
+      body: |-
+        The dobby of a beam under an approved goal turns auto off when a limit of the budget is reached, when the approval is withdrawn and when the project is done.
+        It does not when the goal is reached, so a beam whose checks are all met keeps auto on until one of those.
+
+        The task goal-project-start left this out, because no record said that a goal is reached.
+        The task goal-evaluation owns the rule that settles it.
+
+        The work: have `goalWorkOf` in `internal/dobbyengine/goalautonomy.go` read the recorded reached goal and answer that the work has ended, with that as the reason.
+        `settleGoalAutonomy` then turns auto off once, as for a reached limit.
+        Work stopped after two evaluations with no progress should end the same way, since that stop acts as a spent budget does.
+        The texts that list when auto goes off need the new case: `docs/overview.md`, `contracts/orchrole/role-beams.md`, `contracts/specs/board-policy-goal-spec.md` and the long help of `lym beam start-goal`.
+      labels:
+        - dobby
