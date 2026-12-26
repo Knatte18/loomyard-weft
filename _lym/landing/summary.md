@@ -7,28 +7,26 @@ How a mechanism works inside, lists the code or a test's table already holds, an
 
 | | Before | After |
 |---|---|---|
-| `pattern/` | 395,211 bytes | 231,656 bytes |
-| `PATTERN.md` | 13,518 bytes | 13,692 bytes |
-| Total | 408,729 bytes | 245,348 bytes |
+| `pattern/` | 395,211 bytes | 232,785 bytes |
+| `PATTERN.md` | 13,518 bytes | 13,769 bytes |
+| Total | 408,729 bytes | 246,554 bytes |
 
 ## The cap
 
 The format check in `internal/pattern` now fails a background file over 10 KB (10,240 bytes, `maxBackgroundBytes`).
 Its message names the file, its size and what to cut or move.
-The longest file, `PATTERN-test-speed.md`, is 9,868 bytes, down from 36,245, so no file needs an exception.
-
-`TestCheck` gets one more row for the cap; there is no new test function.
+The longest file, `PATTERN-test-speed.md`, is 9,945 bytes, down from 36,245, so no file needs an exception.
+The check also reports a background file it cannot read.
 
 ## Design decisions
 
-- No text moved to a `doc.go`: what was cut already stood in the code's own documentation, or was a list the code holds.
+- No text moved to a package's `doc.go`.
   `internal/pattern/doc.go` now says what a background file holds.
-- Files that were already mostly rules, such as `PATTERN-test-stand-ins.md`, shrank little.
-  `PATTERN-cwd-resolution.md` grew slightly, since it now names its enforcement.
-- Entry names, file names and the headings other texts link to are unchanged.
-- Five lines of `PATTERN.md` are reworded: `PATTERN-cwd-resolution` and `PATTERN-leaf-packages` for clarity,
+- Entry names and file names are unchanged.
+- Some lines of `PATTERN.md` are reworded: `PATTERN-cwd-resolution` and `PATTERN-leaf-packages` for clarity,
   `PATTERN-config-layers` to name its rule on per-task beam settings,
   and `PATTERN-bolt-squash` and `PATTERN-pair-remote` to match the code, as below.
+  Entries whose backgrounds name an enforcing test gain the `(test)` marker.
 - A comment in `internal/lymcwd/enforcement_test.go` that quoted a list no longer in `PATTERN-fabric-boundary.md` is cut.
 
 ## Where text and code differed
@@ -40,9 +38,8 @@ The text now follows the code:
 - `PATTERN-pair-remote`, its line in `PATTERN.md`: there is one pusher per target, not one push per repository.
 - `PATTERN-owner-machine`: a resume at Worktree-Create with no task worktree also runs no origin reconcile,
   and a continue pass is also refused when the task worktree is gone.
-- `PATTERN-daemon-wakeups`: shuttle's `Wait`, its load-turn hold and `lym orch watch` keep a fixed interval while they spawn,
-  `lymnet` has a file-event source of its own, and `unboundedWaitFiles` leaves out several waits the text listed.
-  The text now names those files as a bound.
+- `PATTERN-daemon-wakeups`: shuttle's load-turn hold keeps a fixed interval while it spawns,
+  `lymnet` has a file-event source of its own, and `unboundedWaitFiles` does not hold every unbounded wait.
 - `PATTERN-child-processes`: a test does hold the spawn log, `TestSpawnObservability_ProductionSpawnsAreLogged`.
 - `PATTERN-lym-files`: a test does hold that only `lymdirs` spells `_lym` and `.lym`, for production path construction.
 - `PATTERN-cwd-resolution`: more files than `lymcwd` may call `os.Getwd`; the text names `enforcementAllowlist`.
@@ -51,13 +48,15 @@ The text now follows the code:
   `loadHoldMaxAPIErrors` bounds the load retries, and `TestCLI_OrchRunnerReadsNoPause` pins part of the pause rule.
 - `PATTERN-gate-slot`: `verifyRunAllowed` admits one more direct `verifyrun.Run` caller, so the text points at that table,
   and the wording on Finalize's pause hold follows `internal/verifytree/hold.go`.
-- `PATTERN-cli-cobra`: the interactive verbs are `lym reed attach` and `lym reed watchdog`, built in `internal/reedcli`,
+- `PATTERN-cli-cobra`: the interactive verbs are `lym reed attach` and `lym reed watchdog`,
   and a command with subcommands and a visible flag is invocable only when it is runnable.
 - `PATTERN-test-only-code`: the guard also leaves out methods of generic types, and it loads every `lymnet` package.
 - `PATTERN-sole-parsers`: its list left out the merge fixer's and the fix review's reports.
 
-It is not plain which side is right here, so the text is as it was:
+It is not plain which side is right in these, so the text is as it was:
 
+- `PATTERN-daemon-wakeups` asks a wake that spawns to double its wait,
+  and shuttle's `Wait` and `lym orch watch` both poll at a fixed interval.
 - `PATTERN-config-layers` says only `configengine` reads a module's layer files.
   `internal/hubreconcile/reinterpret.go` and `internal/dobbyengine/autonomycells.go` read them directly.
 - `PATTERN-fabric-boundary` lets `internal/configsync` name the sides in strings and comments,
@@ -67,9 +66,8 @@ It is not plain which side is right here, so the text is as it was:
 - `PATTERN-leaf-packages` says `buildinfo` imports nothing, and its test admits the standard library.
 - `PATTERN-lym-files` says no ignore hides a stray lock file,
   and `internal/fabriccore/clonerules.go` says older hubs still hide some.
-- `PATTERN-run-records` is marked as tested, and no test for its friction note rule was found.
-- `PATTERN-test-only-code` admits only shared test helpers to its allowlist.
-  The comment on `testOnlyCodeAllowed` also admits a function whose caller is not written yet.
+- The comment on `testOnlyCodeAllowed` admits an allowlist entry for a function whose production caller is not written yet,
+  and `PATTERN-test-only-code` does not.
 - `PATTERN-reed-panes` names only the wait mark as display only; `internal/reedengine/doc.go` names more options.
 - `PATTERN-test-isolation` says `tier3` tests import `llmkit`, whose package doc still says "`llm`-tagged".
 - `PATTERN-test-stand-ins` states no exception for `internal/loomcli/finalize_queue_bisect_test.go`, which claims one.
@@ -78,11 +76,14 @@ Two other texts disagree with the code or a rule and are untouched:
 the guard step in `internal/gatecli/stepsdoc.go` takes a guard's tier from a build tag,
 and `docs/benchmarks/running-tests.md` allows a failing `git rev-parse` at `tier0`.
 
-## Checks
+## To check by hand
 
-The new text of every file was compared with the old one by a reader who had not written it,
-and each rule, exception or bound found missing or changed was restored.
-The tests were not run before this description was written; `go vet` and the comment and overview lints pass.
+- `pattern/PATTERN-daemon-wakeups.md`, the backoff rule: it now states exceptions it did not state before,
+  for shuttle's load-turn hold, the peer service's discovery loop and the Windows host's status feed.
+  The old text gave their intervals only in its list of waits; confirm that they are exceptions.
+- `pattern/PATTERN-peer-join.md`, `Linking through a relay` and `Linking over SSH`:
+  check that the rules on who a machine admits are all there.
+- The whole test suite was not run on this change; the guard tests and the tests of `internal/pattern` pass.
 
 ## Merge danger
 
