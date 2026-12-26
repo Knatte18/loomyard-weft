@@ -626,6 +626,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 12:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 12:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 12:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
+- 12-26 12:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 12:11 settle by ly:RELAY: dropped ly:septim-six-gates:darn's reply #11784, because its forward has no entry in the relay record
 - 12-26 12:08 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 11:51 board-write by operator: changed T12 goal-evaluation: depends_on; changed T16 fixture-kill-wait-flake: depends_on; changed T4 describe-reads-earlier-text: depends_on; changed T6 goal-project-sta-followup-808d44: depends_on; removed T7 goal-interview; removed T10 goal-project-start
