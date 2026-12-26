@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T11:07:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 drop-changed-symbol-list
+## drop-changed-symbol-list
 
+- 12-26 11:07 run-start by ly:DOBBY: started the run's first pass
 - 12-26 11:07 board-write by ly:orch: changed T6 drop-changed-symbol-list: released, status draft → none, because operator left the choices to the orch 2026-12-26
 - 12-26 11:07 board-write by ly:orch: created T6 drop-changed-symbol-list (task), because operator left every choice to the orch 2026-12-26; the study says no
 
