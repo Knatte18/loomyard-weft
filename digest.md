@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:16:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:21:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## snake-goal-trial
+
+- 12-26 15:21 settle by ly:RELAY: started an answerer for question #11863 from ly:snake-goal-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
+- 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
+- 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
 
 ## T3 run-fault-trial
 
@@ -23,12 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
-## snake-goal-trial
-
-- 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
-- 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
-- 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
 
 ## farm-window-levels
 
