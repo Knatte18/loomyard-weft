@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## snake-goal-trial
 
+- 12-26 17:32 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-26 17:32 settle by ly:RELAY: settled question #11956 unanswered, because the orch left its forward unanswered
 - 12-26 17:17 knock-off by ly:DOBBY: knock-off snake-goal-trial question-11956: the question #11956 from ly:snake-goal-trial:darn is unanswered for 30 minutes; nothing settled it since its chase fell due at 2026-12-26T16:56:52Z; way forward: reply here with how to settle it
 - 12-26 16:48 settle by ly:RELAY: batched the held-turn notice #11964 of ly:snake-goal-trial:darn, because its last question was answered at 2026-12-26T16:47:54Z and it has posted nothing since
