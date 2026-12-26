@@ -1,6 +1,6 @@
 # Let Describe read the earlier description it replaces
 
-`describe-reads-earlier-text` · Task · enhancement, landing, stencil · draft
+`describe-reads-earlier-text` · Task · enhancement, landing, stencil
 
 Depends on: [`goal-interview`](design-goal-interview.md), [`goal-evaluation`](design-goal-evaluation.md), [`wake-notice-flood`](design-wake-notice-flood.md)
 
