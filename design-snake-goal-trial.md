@@ -1,6 +1,6 @@
 # Run the first goal project, the game Snake, in lyt on a dev build
 
-`snake-goal-trial` · Task · research, workspaces, dobby · starting · Open-IDE
+`snake-goal-trial` · Task · research, workspaces, dobby · running · Preflight
 
 ## Operator decision (2026-12-26)
 
