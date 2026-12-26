@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T12:20:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T12:20:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## septim-six-gates
 
+- 12-26 12:20 settle by ly:RELAY: started an answerer for question #11803 from ly:septim-six-gates:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-26 12:17 settle by ly:RELAY: relayed ly:orch's answer to question #11796 to ly:septim-six-gates:darn, because the orch answered the forward of the question
 - 12-26 12:17 settle by ly:RELAY: handed question #11796 on to ly:orch, because the answerer escalated: The run's records answer none of the three parts, and each needs a view across runs, the orch's case. (1) The board entry septim-six-gates has the writer ask the parent before each round whether Septim is free and wait for the answer ("Before each round the writer asks the parent whether Septim is free, and waits for the answer."), and Septim may be used only while the operator is not playing there; whether that holds before round B is not in the records. (2) The entry has the writer ask the parent for the peak memory of WSL and the CPUs the farm was allowed during each round ("it asks the parent for the peak memory of WSL and the CPUs the farm was allowed during each round"); the figures for the warm-up and round A (also shared memory, swap, load, OOM kills and busy Windows programs) are not in the records. (3) Holding other tasks' farm runs during rounds B, C and D concerns other runs' state and the start queue; neither the entry nor the decision record states anything on it, and the entry says the rounds start with no wait for a quiet machine. The decision record has no Added after Discussion entry and the run has no plan.
 - 12-26 12:17 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
