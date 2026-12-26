@@ -1,0 +1,14 @@
+{
+  "session_id": "8cde6815-fa9a-4dfc-abae-a7980df1d226",
+  "row": "Darn-Write",
+  "role": "gate-fixer",
+  "model": "claude-sonnet-5-6",
+  "engine": "claude",
+  "input_tokens": 24,
+  "cache_write_tokens": 24550,
+  "cache_read_tokens": 285187,
+  "output_tokens": 1966,
+  "cost_usd": 0.1096017,
+  "started": "2026-12-26T16:50:06Z",
+  "ended": "2026-12-26T16:51:54Z"
+}
