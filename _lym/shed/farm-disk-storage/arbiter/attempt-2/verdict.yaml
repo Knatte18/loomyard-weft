@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Round 2 escalated one decision finding, F2, at the hard cap, with no BLOCKING finding, no refusal and no red gate.
+  F2 carries F15 of round 1, which was already ruled as no change; it came back only because no added entry of the decision record settles it, and the closed scope takes none.
+  The script bears the ruling out: it makes the install directory the disk root lies below, openDiskRoot makes the root itself, and no statement in the script is made false.
+  F1, a MEDIUM design finding, was fixed after the review in c6872fa92 and de0e16642, which no review round has read.
+  I read both commits against the ruling on F9 of round 1, and they build what it asks: the removal within a minute or so, the status record's field, the stop that waits for it, and the texts for `lym peer leave`.
+  `lym gate test --guards ./lymnet/farmserve ./internal/peercli` passes at de0e16642: 452 passed, 0 failed, 25 skipped at tier0, and the guards of tier0 and tier1 pass.
+  I ran no tier above that on the two packages themselves.
+  The ruling leaves no fixer work, so the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept farm-disk-storage --why "F2 (F15 of round 1) ruled as no change to the setup scripts: the disk root lies below the install directory the Windows script already makes, the server makes the root itself, and no statement in the script is made false. F1 is no BLOCKING finding and its ruled fix is in c6872fa92 and de0e16642, whose packages and guards pass. The round is at the hard cap and leaves no fixer work."
+rulings:
+  - finding: F2
+    call: |-
+      No change to the setup scripts, as ruled on F15 of round 1: the disk root lies below the install directory the Windows script already makes, the server makes the root itself, and no statement in the script is made false, while a comment-only edit would raise WindowsSetupRevision and have the operator run the script again on every WSL farm machine for no effect.
