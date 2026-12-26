@@ -9329,3 +9329,4 @@
 {"time":"2026-12-26T16:32:07.060378811Z","id":"2fbe0c8dd1511b57","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-26T16:32:07.261219123Z","id":"02b88343b8edf4fd","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 2 batched events to the orch: 00d581fa860544d4, 4573161512297164","why":""}
 {"time":"2026-12-26T16:32:07.711767088Z","id":"d8ac8a9c6d0c8cd9","machine":"neve","actor":"ly:DOBBY","slug":"accepted-risks-on-page","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-26T16:32:10.388033802Z","id":"c498b846bd517ba6","machine":"neve","actor":"ly:RELAY","slug":"snake-goal-trial","kind":"settle","what":"mailed ly:orch the question item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
