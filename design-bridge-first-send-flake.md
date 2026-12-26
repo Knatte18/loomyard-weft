@@ -1,6 +1,6 @@
 # Find why the relay once settled no accepted message at its start
 
-`bridge-first-send-flake` · Task · bug, slack · running · Code-Bouncer
+`bridge-first-send-flake` · Task · bug, slack · running · Drift-Recheck
 
 ## What was seen
 
