@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:35:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:35:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## second-language-setup
 
+- 12-26 18:35 settle by ly:RELAY: dropped the run-watch item of second-language-setup, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-26 18:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-26 18:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-26 18:35 settle by arbiter: circling accept: Code-Bouncer round 1, because F5 ruled: the precedence stays as built and the gap is accepted. Ranking a missing or green test of one language over tests the check cannot judge would hold a fix tested in such a language as having no test, which the board entry names as the fault to remove. The ruling leaves no fixer work; the round has no open BLOCKING finding and its live gate is not red.
