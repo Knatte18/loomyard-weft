@@ -1,6 +1,6 @@
 # Tackler cannot judge a stop at a detached chain commit
 
-`tackler-detached-chain-head` · Task · bug, landing, shed · starting · Open-IDE
+`tackler-detached-chain-head` · Task · bug, landing, shed · running · Preflight
 
 Imported from [issue #560](https://github.com/Knatte18/loomyard/issues/560), seen on build `eee484f0cee9` in a .NET hub.
 
