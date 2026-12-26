@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## ask-state-outlives-dialog
 
+- 12-26 17:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 17:43 settle by ly:RELAY: batched the held-turn notice #11983 of ly:ask-state-outlives-dialog:darn, because an answerer works on its question #11982
 - 12-26 17:42 settle by ly:RELAY: started an answerer for question #11982 from ly:ask-state-outlives-dialog:darn, because an answerer reads the run's records before its question reaches the orch
