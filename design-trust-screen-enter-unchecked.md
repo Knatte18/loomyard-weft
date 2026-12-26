@@ -1,6 +1,6 @@
 # Check the caret before Enter at the folder-trust screen
 
-`trust-screen-enter-unchecked` · Task · bug, claude, shuttle · draft
+`trust-screen-enter-unchecked` · Task · bug, claude, shuttle
 
 Depends on: [`ask-state-outlives-dialog`](design-ask-state-outlives-dialog.md)
 
