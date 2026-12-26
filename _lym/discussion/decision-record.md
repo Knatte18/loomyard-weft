@@ -62,6 +62,24 @@ The operator wants to choose in the farm window how hard the farm is held back, 
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-26): The farm has one remembered thread count, chosen in the farm window
+
+Decision: This replaces the task body's ordered list of levels, the levels per program and the rule that the farm starts in automatic. The farm has one thread count: how many of the machine's threads it may use. The operator changes it by hand in the farm window at any time, to any count the machine allows, every thread included; the window offers at least all threads, three quarters, half and a quarter as single keys, and takes another count typed in. On a machine with 32 threads those keys are 32, 24, 16 and 8. The choice takes effect within a few seconds, also for runs already going, on both the Windows CPU sets and the Linux hold. It is stored on the machine and is in force again each time the farm starts, after WSL or Windows restarts too, until it is changed. A machine where none was ever chosen gives the farm every thread, as today. The same count can be set with `lym peer gaming` or a verb beside it, which refuses a strand.
+
+Rationale: The operator decided it on 2026-12-26: a steady 24 of 32 threads suits everyday use on their farm machine, they must be able to go down to one CCD and up to the whole CPU from the farm's console, and the farm must remember between its runs what was last configured.
+
+### Added after Discussion (operator, 2026-12-26): lym picks which threads a count means, by whole CCD and whole core
+
+Decision: The operator names a count, and lym picks the CPUs from what Windows reports of the machine: groups that share a last-level cache, and cores with their sibling threads. It fills one cache group before it takes from the next, starting with the group that holds the highest CPU numbers, and takes whole cores from the highest number down. On a 32-thread machine with two CCDs, 16 so means exactly CPUs 16-31, 24 means 8-31, 8 means 24-31 and 32 every CPU. A machine whose order should differ can have it set. No CPU model or machine name stands in the code.
+
+Rationale: The operator must be able to hold the farm to CCD1 alone and thinks in thread counts, and whole cores left free help the programs they use more than single sibling threads.
+
+### Added after Discussion (operator, 2026-12-26): Gaming mode stays automatic and only ever lowers the count
+
+Decision: Gaming mode keeps its program list and its one limit, and an empty list means it does nothing. While a listed program runs, the farm goes down to gaming mode's limit by itself, and back to the remembered count when the program ends. It never raises the farm above the remembered count. A count picked in the window while a listed program runs is in force at once and wins until that program ends, and it is remembered as any other pick. The window shows the share right now, read back from Windows and Linux, the remembered count, and whether gaming mode has lowered it and for which program. The other demands on the window in the task body stand.
+
+Rationale: The operator wants throttling to be automatic for the games that need it, and a choice by hand beside it.
+
 ## Constraints
 
 ## Auto-mode assumptions
