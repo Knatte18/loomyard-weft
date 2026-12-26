@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:48:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:49:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
@@ -920,6 +920,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 16:49 settle by ly:triage: the triage agent settled its line: tasks made: `ask-state-outlives-dialog` (`ask-state-outlives-dialog`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the bug note ask-state-outlives-dialog a draft darn task, profile solid, touching internal/shuttleengine. Left it a draft with no waits, since it stays in the open project goal-driven-projects and the draft offer releases it with that project.
 - 12-26 16:48 settle by ly:RELAY: dropped ly:snake-goal-trial:darn's reply #11963, because its forward has no entry in the relay record
 - 12-26 16:48 settle by ly:AUTONOMY: started the triage agent ly:triage over ask-state-outlives-dialog, because the note-to-task row gives the module the line's notes
 - 12-26 16:46 settle by ly:RELAY: dropped ly:snake-goal-trial:darn's reply #11945, because its forward has no entry in the relay record
