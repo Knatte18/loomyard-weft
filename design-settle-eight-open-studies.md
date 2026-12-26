@@ -1,6 +1,6 @@
 # Record the decisions on eight old studies
 
-`settle-eight-open-studies` · Task · enhancement, docs · running · Drift-Await
+`settle-eight-open-studies` · Task · enhancement, docs · running · Drift-Expect
 
 The operator left these choices to the orch on 2026-12-26. Set `status` and `outcome` in each report's header, and change nothing else in them. Paths are under `docs/research/`.
 
