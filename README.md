@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 13:07 UTC; every age below is as of then.
+Rendered 2026-12-26 13:08 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -62,7 +62,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Let the farm keep a hub's files on disk, by default**<br>• Disk by default, RAM for the hub that asks; one day unused and it goes | [`farm-disk-storage`](design-farm-disk-storage.md) | darn · solid | Darn-Write | neve | `A [1]` | 23m<br>23m | farm, gate |
-| T2 | **After a wake from hibernation the orchs get notices that ask for nothing**<br>• The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same | [`wake-notice-flood`](design-wake-notice-flood.md) | darn · solid | PR-Review | neve | `A [1]` | 4h<br>59m | dobby, orch |
+| T2 | **After a wake from hibernation the orchs get notices that ask for nothing**<br>• The push summary counts sleep as waiting time, and a handed-on question comes with a second mail that says the same | [`wake-notice-flood`](design-wake-notice-flood.md) | darn · solid | landing · Finalize | neve | `A [1]` | 4h<br>59m | dobby, orch |
 
 ### Draft (1)
 
