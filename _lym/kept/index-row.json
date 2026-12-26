@@ -1,0 +1,16 @@
+{
+  "slug": "docs-check-monthly-202612",
+  "handle": "T15",
+  "title": "Check the docs against the code",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "58e7725d169ab047188f7d58aa7caca19f8628af",
+  "landing_time": "2026-12-26T10:32:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
