@@ -5,22 +5,25 @@
 The study is in `docs/research/goal-driven-research.md`.
 It finds that lym has the middle of goal-driven work, and lacks a goal with checks, a judge of the whole project, a way to try the built program and a total limit.
 
-## Findings that ask for a decision
+## Decided by the operator (2026-12-26)
 
-- **`feature` work:** the `feature-note` row leaves every `feature` task to the operator, also with auto on.
-  May an approved goal count as the yes for the tasks it needs?
-- **Changing the checks:** the beam's orch can amend the goal today.
-  May only the operator change a check after approval, or the orch too, with a report?
-- **When the goal is reached:** judges in published work were lenient or never agreed to stop.
-  Is it reached when every check passes, whatever else the evaluating agent finds?
-- **Limits:** no limit on rounds, total time or cost exists.
-  Which apply to the first trial? Proposed: 4 rounds, 8 hours and 20 runs.
-- **At a limit:** does work stop at once, or do running tasks land first?
-- **Safety:** Claude agents and what they build run with the user's own rights, with no fence.
-  Is that acceptable for a watched trial, and later at night?
-- **The evaluating agent:** try it first as an ordinary task per round, which needs no code, or build the new role before any trial?
-- **The end:** a new beam has `beam.pull_request: off`, and lands with no approval in code.
-  Does the end always wait for approval of the beam's pull request?
+- **`feature` work:** the approved goal counts as the yes for every `feature` task it needs. This is essential, since nearly all work in such a project is new features.
+- **Research and interview first:** every goal project starts with a thorough research and interview stage, one or two tasks of its own, that brings out as much as possible of what the operator wants and pictures. After it, the rest runs by itself.
+- **The evaluation** is first tried as an ordinary task, before a new role is built.
+- **Not one single cold agent run once as the evaluator:** each cold start finds a few new things, so it finds too little per run and can cause many heavy, costly loops.
+- **When the goal is reached:** when every check passes. Other findings become notes. The operator did not object to this, but see the open point on the evaluator.
+- **Limits:** a goal project has a budget. Its measure is open, since the orch may make many tasks and a "round" was not defined.
+- **At a limit:** running tasks land first, and no new one starts.
+- **Safety:** agents and what they build may run with the user's own rights for now. Tenter, which is being rewritten in its own repository, comes in later.
+- **The end:** it waits for the operator's approval. Whether that goes through a pull request is set per project.
+- **The game** for the demo is chosen later. It is a demo once everything is ready.
+
+## Open
+
+- **Changing a check after approval.** A goal can turn out not to be reachable within reason. The operator sees two ways: allow small deviations, "as good as", or send a knock-off, which leaves everything standing still if they sleep.
+- **How the evaluation is built**, so that it finds much at once and does not loop.
+- **What the budget counts.**
+- **The order:** a hand-driven trial before the parts are built, or the parts first and the demo game as the first real use.
 
 ## Findings that change the design in `project-goal`
 
@@ -29,6 +32,5 @@ It finds that lym has the middle of goal-driven work, and lacks a goal with chec
   `[beam drained]` is the better start of an evaluation, but it ignores open notes.
 - Built (`fcbd9f267`): a note a run's agent files with no project now goes into the run's project,
   so it no longer takes the prime's level from the root.
+- A `motif` run can already interview the operator in the agent's pane, with `motif.discussion.interactive`; it is off by default.
 - The full version is about four to six tasks, not one.
-
-The report's section on the smallest first version describes a trial that needs almost no code.
