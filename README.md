@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-26 12:02 UTC; every age below is as of then.
+Rendered 2026-12-26 12:05 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,13 +43,13 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 2h<br>1h | dobby, orch, stencil |
+| T12 | **Evaluate a goal project when its work runs dry, until its goal is reached**<br>• An ordinary task with a fixed brief tries the result, files marked notes, and code settles whether the goal is reached, stuck or out of budget | [`goal-evaluation`](design-goal-evaluation.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | dobby, orch, stencil |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light | T12<br>T2 |  |  | 30m<br>17m | dobby |
+| T6 | **Turn auto off for a goal beam when its goal is reached** | [`goal-project-sta-followup-808d44`](design-goal-project-sta-followup-808d44.md) | darn · light | T12<br>T2 |  |  | 32m<br>20m | dobby |
 
 ## [P3 Neve and Septim run full auto whenever the operator is away, day or night](project-unattended-nights.md) (4)
 
