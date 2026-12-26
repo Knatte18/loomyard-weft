@@ -1,6 +1,6 @@
 # Let the interactive Discussion interview the operator for a goal project
 
-`goal-interview` · Task · feature, loom, stencil · running · Record-Write
+`goal-interview` · Task · feature, loom, stencil · running · Drift-Baseline
 
 Decided by the operator on 2026-12-26.
 The project's body holds the whole design this is a part of.
