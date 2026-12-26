@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T14:50:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:03:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-window-levels
+
+- 12-26 15:03 board-write by ly:orch: created T2 farm-window-levels (task), because The operator approved it on 2026-12-26: levels in the farm window, showing the share right now
 
 ## F2 sandbox-repos-merge
 
