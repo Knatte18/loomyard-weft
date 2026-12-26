@@ -627,9 +627,9 @@
       "isolated": false,
       "brief": "For a goal project the interview asks what the operator pictures, writes checks and a budget, and the operator approves the record",
       "body": "Decided by the operator on 2026-12-26.\nThe project's body holds the whole design this is a part of.\n\nA goal project starts with a `motif` run that uses the interactive Discussion lym has, `motif.discussion.interactive`.\nAfter it, the operator leaves and the rest runs by itself, so it must bring out as much as possible of what they want.\n\n## Additions, for a goal project's interview only\n\n- It reads the whole dossier the project points to before its first question, and builds on it in place of a study of its own.\n- It asks what the operator pictures: look, feel, examples they like, and what would disappoint them.\n- Its record holds the checks, each a must or a should, and the budget, in the form `project-goal-and-budget` defines.\n- The operator approves the record, not the review.\n  The review still runs before that, and what it finds unclear goes to the operator in the same pane.\n- On the approval, the goal, the checks, the budget and the approval itself are written to the project.\n\nThe entry then becomes a Sketch, and `raddle` splits it into the first round of tasks, as today.\nEvery other `motif` run works as today.\n",
-      "status": "draft",
       "created": "2026-12-26T09:14:13Z",
       "revised": "2026-12-26T09:14:13Z",
+      "released": "2026-12-26T09:14:28Z",
       "profile": "light",
       "project": "goal-driven-projects"
     },
