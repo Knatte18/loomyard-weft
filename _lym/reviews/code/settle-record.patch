@@ -1,0 +1,696 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 925a852d1..64737b63d 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -46,7 +46,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/sheddriver/drive.go":            1017,
+ 	"internal/shuttleengine/run.go":           1704,
+ 	"internal/shuttleengine/send.go":          1025,
+-	"internal/shuttleengine/wait.go":          1933,
++	"internal/shuttleengine/wait.go":          1914,
+ }
+ 
+ // fileLengthMinFiles is the vacuous-scan floor for the production Go files the guard counts.
+diff --git a/internal/shuttleengine/claudeengine/start_test.go b/internal/shuttleengine/claudeengine/start_test.go
+index 756b8385c..9b3b370c1 100644
+--- a/internal/shuttleengine/claudeengine/start_test.go
++++ b/internal/shuttleengine/claudeengine/start_test.go
+@@ -5,6 +5,8 @@ package claudeengine
+ import (
+ 	"os"
+ 	"path/filepath"
++	"slices"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -29,19 +31,72 @@ func (cannedLaunchEngine) Prepare(string, shuttleengine.Spec, shuttleengine.Conf
+ 	return shuttleengine.Launch{Cmd: "claude", SessionID: "start-test", PromptLine: "Read the prompt."}, nil
+ }
+ 
+-func TestStart_LoneEOLMarkBoxTakesStartupSends(t *testing.T) {
++// gatedPane is a Claude pane that shows its startup gates in turn and then the idle capture.
++// Each gate opens with the caret on its refusing option, and Enter there quits Claude, which sets refused.
++type gatedPane struct {
++	clock *virtualClock
++	// gates holds the captures of the gates not yet accepted, the one on screen first.
++	gates []string
++	idle  string
++	// lostMoves is how many caret moves the pane still loses.
++	lostMoves int
++
++	caretOnAccept bool
++	refused       bool
++	// keys and keyTimes hold each key pressed while a gate was on screen, and when.
++	keys     []string
++	keyTimes []time.Time
++}
++
++// caretToAccept redraws a gate capture with its caret on the accepting option in place of the refusing one.
++var caretToAccept = strings.NewReplacer("❯ No, exit", "  No, exit", "  Yes, I", "❯ Yes, I")
++
++func (p *gatedPane) capture(string) (string, error) {
++	switch {
++	case len(p.gates) == 0:
++		return p.idle, nil
++	case p.caretOnAccept:
++		return caretToAccept.Replace(p.gates[0]), nil
++	default:
++		return p.gates[0], nil
++	}
++}
++
++func (p *gatedPane) sendKey(_, key string) error {
++	if len(p.gates) == 0 {
++		return nil
++	}
++	p.keys = append(p.keys, key)
++	p.keyTimes = append(p.keyTimes, p.clock.Now())
++	switch {
++	case key == "Enter" && p.caretOnAccept:
++		p.gates, p.caretOnAccept = p.gates[1:], false
++	case key == "Enter":
++		p.refused = true
++	case p.lostMoves > 0:
++		p.lostMoves--
++	default:
++		p.caretOnAccept = !p.caretOnAccept
++	}
++	return nil
++}
++
++func TestStart_GatesWithALostMoveThenALoneEOLMarkBoxTakeStartupKeys(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	capture, err := os.ReadFile(filepath.Join("testdata", "pane-idle-eol-mark.txt"))
++	idle, err := os.ReadFile(filepath.Join("testdata", "pane-idle-eol-mark.txt"))
+ 	if err != nil {
+ 		t.Fatalf("read fixture: %v", err)
+ 	}
+ 	worktree := t.TempDir()
++	clock := &virtualClock{now: time.Date(2026, 10, 7, 12, 0, 0, 0, time.UTC)}
++	pane := &gatedPane{clock: clock, gates: []string{realTrustGateCapture, realBypassGateCapture}, idle: string(idle), lostMoves: 1}
+ 	reed := &shuttlefake.Reed{
+-		CapturePaneFn: func(string) (string, error) { return string(capture), nil },
+-		// The capture has no escape sequences, so the styled capture is the same text.
+-		CapturePaneStyledFn: func(string) (string, error) { return string(capture), nil },
++		CapturePaneFn: pane.capture,
++		// The captures have no escape sequences, so the styled capture is the same text.
++		CapturePaneStyledFn: pane.capture,
++		SendKeyFn:           pane.sendKey,
+ 	}
+ 	reed.AddStrandFn = func(spec reedengine.AddSpec) (reedengine.Strand, error) {
+ 		strand := reedengine.Strand{GUID: "start-test-guid", Name: spec.Role, SessionID: spec.SessionID}
+@@ -50,9 +105,9 @@ func TestStart_LoneEOLMarkBoxTakesStartupSends(t *testing.T) {
+ 	}
+ 
+ 	claude := New()
+-	cfg := shuttleengine.Config{PollIntervalMS: 1000, LivenessEveryNPolls: 1, RunTimeoutMin: 60, StartupTimeoutS: 30, BackgroundShellWaitMin: 10}
++	cfg := shuttleengine.Config{PollIntervalMS: 1000, LivenessEveryNPolls: 10, RunTimeoutMin: 60, StartupTimeoutS: 30, BackgroundShellWaitMin: 10}
+ 	runner := shuttleengine.NewRunner(reed, shuttlefake.EngineSet(cannedLaunchEngine{claude}), worktree, worktree, cfg)
+-	runner.SetClock(&virtualClock{now: time.Date(2026, 10, 7, 12, 0, 0, 0, time.UTC)})
++	runner.SetClock(clock)
+ 
+ 	spec := shuttleengine.Spec{
+ 		Prompt:      "start",
+@@ -62,10 +117,21 @@ func TestStart_LoneEOLMarkBoxTakesStartupSends(t *testing.T) {
+ 		Skills:      []string{"scribe:prose"},
+ 	}
+ 	run, err := runner.StartGated(spec, nil)
++	if pane.refused {
++		t.Errorf("Enter was pressed with the caret on the refusing option; keys: %v", pane.keys)
++	}
+ 	if err != nil || run == nil {
+ 		t.Fatalf("StartGated = (%v, %v); want a run and a nil error", run, err)
+ 	}
+ 
++	if want := []string{"Down", "Down", "Enter", "Down", "Enter"}; !slices.Equal(pane.keys, want) {
++		t.Fatalf("keys pressed at the gates = %v; want %v", pane.keys, want)
++	}
++	// The dismissal gap is 10 s here; the second gate's Enter follows its move at the next poll.
++	if waited := pane.keyTimes[4].Sub(pane.keyTimes[2]); waited != 2*time.Second {
++		t.Errorf("the second gate was accepted %s after the first; want 2s", waited)
++	}
++
+ 	pasted := make(map[string]bool)
+ 	for _, call := range reed.PasteSubmitCalls {
+ 		pasted[call.Text] = true
+diff --git a/internal/shuttleengine/claudeengine/startup.go b/internal/shuttleengine/claudeengine/startup.go
+index fb0f97187..9ebdaf0f1 100644
+--- a/internal/shuttleengine/claudeengine/startup.go
++++ b/internal/shuttleengine/claudeengine/startup.go
+@@ -246,16 +246,11 @@ func locateGateLines(capture string) (caretLine, acceptLine int) {
+ 	return caretLine, acceptLine
+ }
+ 
+-// gateSelectSettleMS is the pause after each caret-moving key press.
+-// It stops a burst of arrow keys from being coalesced into one escape-sequence read and silently dropped.
+-const gateSelectSettleMS = 150
+-
+-// TrustDismissSequence returns the key choreography that accepts the one-time claude gate shown in capture:
+-// Down or Up presses that move the caret onto the accepting option, then Enter.
++// TrustDismissSequence returns the next key that accepts the one-time claude gate shown in capture:
++// Enter when the caret stands on the accepting option, and otherwise the Down or Up that moves it there.
+ //
+-// The presses start from where the caret is in capture:
+-// the provider chooses which option the caret starts on, and that option can be the refusing one.
+-// A bare Enter would then confirm the refusing option, and claude would quit.
++// A move never comes with an Enter, since claude can lose the move:
++// the Enter would then confirm the refusing option, and claude would quit.
+ //
+ // It returns no inputs when capture has no caret line or no accepting option line,
+ // or when the two are not adjacent, since a blind Enter presses whatever is selected.
+@@ -264,19 +259,13 @@ func (c *Claude) TrustDismissSequence(capture string) []shuttleengine.PaneInput
+ 	if caretLine == -1 || !acceptLineIsGateOption(caretLine, acceptLine) {
+ 		return nil
+ 	}
+-
+-	steps := acceptLine - caretLine
+-	key := "Down"
+-	if steps < 0 {
++	key := "Enter"
++	if acceptLine > caretLine {
++		key = "Down"
++	} else if acceptLine < caretLine {
+ 		key = "Up"
+-		steps = -steps
+-	}
+-
+-	inputs := make([]shuttleengine.PaneInput, 0, steps+1)
+-	for i := 0; i < steps; i++ {
+-		inputs = append(inputs, shuttleengine.PaneInput{Key: key, SettleMS: gateSelectSettleMS})
+ 	}
+-	return append(inputs, shuttleengine.PaneInput{Key: "Enter"})
++	return []shuttleengine.PaneInput{{Key: key}}
+ }
+ 
+ // ComposeSend returns the choreography that submits text as claude's next turn: the text step and the Enter.
+diff --git a/internal/shuttleengine/claudeengine/startup_test.go b/internal/shuttleengine/claudeengine/startup_test.go
+index 5b4f7bf4e..c8ae5d2ef 100644
+--- a/internal/shuttleengine/claudeengine/startup_test.go
++++ b/internal/shuttleengine/claudeengine/startup_test.go
+@@ -268,21 +268,15 @@ func TestTrustDismissSequence(t *testing.T) {
+ 		{
+ 			// A bare Enter here confirms "No, exit" and claude quits.
+ 			// An agent spawned in a not-yet-trusted directory therefore dies at startup.
+-			name:    "real gate with the caret on the refusing option moves down first",
++			name:    "real gate with the caret on the refusing option only moves down",
+ 			capture: realTrustGateCapture,
+-			want: []shuttleengine.PaneInput{
+-				{Key: "Down", SettleMS: gateSelectSettleMS},
+-				{Key: "Enter"},
+-			},
++			want:    []shuttleengine.PaneInput{{Key: "Down"}},
+ 		},
+ 		{
+ 			// The same mechanism dismisses the second gate.
+ 			name:    "bypass-permissions gate walks the caret onto Yes, I accept",
+ 			capture: realBypassGateCapture,
+-			want: []shuttleengine.PaneInput{
+-				{Key: "Down", SettleMS: gateSelectSettleMS},
+-				{Key: "Enter"},
+-			},
++			want:    []shuttleengine.PaneInput{{Key: "Down"}},
+ 		},
+ 		{
+ 			name:    "caret already on the accepting option confirms without moving",
+@@ -292,20 +286,14 @@ func TestTrustDismissSequence(t *testing.T) {
+ 		{
+ 			name:    "accepting option above the caret moves up",
+ 			capture: "   Yes, I trust this folder\n ❯ No, exit",
+-			want: []shuttleengine.PaneInput{
+-				{Key: "Up", SettleMS: gateSelectSettleMS},
+-				{Key: "Enter"},
+-			},
++			want:    []shuttleengine.PaneInput{{Key: "Up"}},
+ 		},
+ 		{
+ 			// Scrollback carrying an older gate must not decide the answer:
+ 			// only the gate drawn at the bottom of the pane is on screen.
+ 			name:    "only the last caret and last accepting option count",
+ 			capture: "   Yes, I trust this folder\n ❯ No, exit\n" + realTrustGateCapture,
+-			want: []shuttleengine.PaneInput{
+-				{Key: "Down", SettleMS: gateSelectSettleMS},
+-				{Key: "Enter"},
+-			},
++			want:    []shuttleengine.PaneInput{{Key: "Down"}},
+ 		},
+ 		{
+ 			// TestStartup_Classification treats the older "Yes, proceed" trust-gate wording as a recognized gate.
+@@ -313,10 +301,7 @@ func TestTrustDismissSequence(t *testing.T) {
+ 			// A gate it cannot act on presses nothing and dies at the startup deadline.
+ 			name:    "older Yes, proceed trust-gate wording is dismissable",
+ 			capture: "Do you trust the files in this folder?\n ❯ 2. No, exit\n   1. Yes, proceed\n Enter to confirm · Esc to cancel",
+-			want: []shuttleengine.PaneInput{
+-				{Key: "Down", SettleMS: gateSelectSettleMS},
+-				{Key: "Enter"},
+-			},
++			want:    []shuttleengine.PaneInput{{Key: "Down"}},
+ 		},
+ 		{
+ 			name:    "no accepting option in the capture presses nothing at all",
+diff --git a/internal/shuttleengine/codexengine/pane.go b/internal/shuttleengine/codexengine/pane.go
+index a38ebbaf5..66dfb927d 100644
+--- a/internal/shuttleengine/codexengine/pane.go
++++ b/internal/shuttleengine/codexengine/pane.go
+@@ -57,10 +57,6 @@ const interruptSettle = 2 * time.Second
+ // Codex reads a fast burst of characters as a paste and drops an Enter inside it.
+ const composeSubmitSettleMS = 1000
+ 
+-// optionMoveSettleMS is the pause after each caret-moving key,
+-// so a burst of arrow keys is not read as one escape sequence and dropped.
+-const optionMoveSettleMS = 150
+-
+ // paneMinRows is the fewest rows that draw the composer with the status line under it.
+ const paneMinRows = 3
+ 
+@@ -145,23 +141,22 @@ func (c *Codex) Startup(capture string) shuttleengine.StartupState {
+ 	return shuttleengine.StartupPending
+ }
+ 
+-// TrustDismissSequence returns the keys that accept the folder-trust prompt capture shows:
+-// Up or Down until the caret sits on "Trust and continue", then Enter.
++// TrustDismissSequence returns the next key that accepts the folder-trust prompt capture shows:
++// Enter when the caret sits on "Trust and continue", and otherwise the Up or Down that moves it there.
++// A move never comes with an Enter, since a lost move would leave the Enter to confirm "Quit".
+ // It returns no keys when capture shows no caret, no accepting option, or an option that is not next to the caret.
+ func (c *Codex) TrustDismissSequence(capture string) []shuttleengine.PaneInput {
+ 	caretLine, acceptLine := locateTrustLines(capture)
+ 	if !trustOptionAdjacent(caretLine, acceptLine) {
+ 		return nil
+ 	}
+-	steps, key := acceptLine-caretLine, "Down"
+-	if steps < 0 {
+-		steps, key = -steps, "Up"
+-	}
+-	inputs := make([]shuttleengine.PaneInput, 0, steps+1)
+-	for range steps {
+-		inputs = append(inputs, shuttleengine.PaneInput{Key: key, SettleMS: optionMoveSettleMS})
++	key := "Enter"
++	if acceptLine > caretLine {
++		key = "Down"
++	} else if acceptLine < caretLine {
++		key = "Up"
+ 	}
+-	return append(inputs, shuttleengine.PaneInput{Key: "Enter"})
++	return []shuttleengine.PaneInput{{Key: key}}
+ }
+ 
+ // InterruptSequence returns one Escape, which interrupts Codex's turn.
+diff --git a/internal/shuttleengine/codexengine/pane_test.go b/internal/shuttleengine/codexengine/pane_test.go
+index eee3b91ac..99ad8b85c 100644
+--- a/internal/shuttleengine/codexengine/pane_test.go
++++ b/internal/shuttleengine/codexengine/pane_test.go
+@@ -117,7 +117,7 @@ func TestTrustDismissSequence(t *testing.T) {
+ 		want    []shuttleengine.PaneInput
+ 	}{
+ 		{"CaretOnAccept", trustCapture, []shuttleengine.PaneInput{{Key: "Enter"}}},
+-		{"CaretOnQuit", caretOnQuit, []shuttleengine.PaneInput{{Key: "Up", SettleMS: optionMoveSettleMS}, {Key: "Enter"}}},
++		{"CaretOnQuit", caretOnQuit, []shuttleengine.PaneInput{{Key: "Up"}}},
+ 		{"NoAcceptOption", strings.Replace(trustCapture, "Trust and continue", "Continue", 1), nil},
+ 		{"NoCaret", strings.ReplaceAll(trustCapture, "›", " "), nil},
+ 		{"QuotedOptionFarFromCaret", "  1. Trust and continue, it said\n\n\n\n› Ask Codex to do anything", nil},
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 923d49a69..dd10de510 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -293,6 +293,8 @@
+ //
+ // Start, StartGated, Run and RunGated issue a handle only once the provider is ready,
+ // with any one-time startup gate dismissed.
++// A gate is confirmed only from a fresh capture that shows the caret on its accepting option;
++// until then each probe only moves the caret.
+ // No caller outside this package probes readiness or plays gate keys.
+ // A not-ready provider is torn down and reported as ErrNotStarted from StartGated.
+ // A provider on its first-run setup or login screen is torn down at once and never launched again;
+@@ -301,7 +303,7 @@
+ // A start that died with its strand removed is launched again in a fresh run directory.
+ // This repeats up to shuttle.start_retries times.
+ // A timed-out start and any failure before the strand registered are never launched again.
+-// Runner.AcceptStartupGate dismisses the gate of a strand already live, such as one added by hand.
++// Runner.AcceptStartupGate plays one step of dismissing the gate of a strand already live, such as one added by hand.
+ // `TestProviderSeamImportRule` pins that no production file outside this package calls it.
+ // A production caller is a new decision.
+ //
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index 765ed1142..9f8c65b91 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -176,10 +176,12 @@ type Engine interface {
+ 	Startup(capture string) StartupState
+ 	// InterruptSequence returns the key choreography that interrupts an in-progress turn (e.g. Escape).
+ 	InterruptSequence() []PaneInput
+-	// TrustDismissSequence returns the key choreography that accepts the trust gate rendered in capture.
++	// TrustDismissSequence returns the next step of accepting the trust gate rendered in capture.
+ 	// It takes the capture because a provider's gate is a selection list:
+ 	// its caret does not necessarily start on the accepting option.
+-	// Confirming whatever is selected turns a dismissal into a refusal that quits the provider outright.
++	// While the caret stands elsewhere, the step only moves it.
++	// The Enter that confirms is returned alone, for a capture that shows the caret on the accepting option:
++	// a pane can lose a move, and an Enter sent with it would confirm the refusal and quit the provider outright.
+ 	// An implementation that cannot locate the accepting option in capture returns no inputs at all.
+ 	// It never sends a blind confirmation; the startup window then expires as the died outcome.
+ 	TrustDismissSequence(capture string) []PaneInput
+diff --git a/internal/shuttleengine/fakes_test.go b/internal/shuttleengine/fakes_test.go
+index 4f33ede37..0a119762b 100644
+--- a/internal/shuttleengine/fakes_test.go
++++ b/internal/shuttleengine/fakes_test.go
+@@ -3093,19 +3093,14 @@ func (r *pasteLineReed) PasteSubmit(guid, text string, submit bool) error {
+ }
+ 
+ // keyTimesReed records the clock time of every SendKey call.
+-// It fails the calls whose key is failKey, after recording them.
+ type keyTimesReed struct {
+ 	*fakeReed
+-	clock   Clock
+-	failKey string
+-	times   []time.Time
++	clock Clock
++	times []time.Time
+ }
+ 
+ func (r *keyTimesReed) SendKey(guid, key string) error {
+ 	r.times = append(r.times, r.clock.Now())
+-	if key == r.failKey {
+-		return errors.New("tmux: send-keys failed")
+-	}
+ 	return r.fakeReed.SendKey(guid, key)
+ }
+ 
+diff --git a/internal/shuttleengine/paneinputs.go b/internal/shuttleengine/paneinputs.go
+index 89a2bd3bb..c6ea88667 100644
+--- a/internal/shuttleengine/paneinputs.go
++++ b/internal/shuttleengine/paneinputs.go
+@@ -1,14 +1,23 @@
+-// paneinputs.go holds the runner entry points that play keys into a live strand's pane outside a verified send:
+-// Inject, which plays a caller's inputs, and AcceptStartupGate, which plays an engine's gate-accept sequence.
++// paneinputs.go plays keys into a live strand's pane outside a verified send.
++// The keys are a caller's own inputs, or one step of accepting a provider's startup gate.
+ 
+ package shuttleengine
+ 
+ import (
+ 	"fmt"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
++// gateConfirmKey is the key that confirms the option a startup gate's caret stands on.
++const gateConfirmKey = "Enter"
++
++// confirmsGate reports whether inputs hold the key that confirms a startup gate.
++func confirmsGate(inputs []PaneInput) bool {
++	return slices.ContainsFunc(inputs, func(in PaneInput) bool { return in.Key == gateConfirmKey })
++}
++
+ // Inject plays inputs into the live pane of the run identified by guid.
+ // It delivers keys whatever state the provider is in, including while it is busy, with no ready-pane check.
+ // The guarded way to send the interrupt key is "lym creel interrupt".
+@@ -36,10 +45,11 @@ func (r *Runner) Inject(guid string, inputs []PaneInput) error {
+ 	return playInputs(r.reed, guid, inputs)
+ }
+ 
+-// AcceptStartupGate accepts the startup gate shown in the pane of the live strand guid identifies, through its engine.
+-// It sends the engine's gate-accept sequence only when the engine reads the pane, as it is at the call, as a gate.
++// AcceptStartupGate plays one step of accepting the startup gate in the pane of the live strand guid identifies.
++// It sends keys only when the strand's engine reads the pane, as it is at the call, as a gate.
++// A gate whose caret stands off the accepting option gets the caret's move alone, and a later call confirms it.
+ // A ready or pending pane sends nothing, and neither does a gate whose accepting option the engine cannot locate.
+-// It reports whether it sent any input.
++// It reports whether it confirmed the gate, so a caller calls again on false while the gate stands.
+ // The engine is the one the run's record names, or for a strand with no run record the live strand's provider.
+ // Accepting a gate is the engine's own choreography, so the call grants no permission the strand did not already ask for.
+ func (r *Runner) AcceptStartupGate(guid string) (bool, error) {
+@@ -59,12 +69,46 @@ func (r *Runner) AcceptStartupGate(guid string) (bool, error) {
+ 	}
+ 	inputs := engine.TrustDismissSequence(capture)
+ 	sent, err := playInputsSent(r.reed, guid, inputs)
++	confirmed := confirmsGate(inputs[:sent])
++	if err != nil || !confirmed {
++		return confirmed, err
++	}
++	logger.Info("shuttle: accepted startup gate", "strandGUID", guid, "inputs", sent)
++	return true, nil
++}
++
++// dismissStartupGate plays one step of dismissing the startup gate that capture, a fresh reading of the pane, shows:
++// a move of the caret, or the confirmation once the caret stands on the accepting option.
++//
++// Two confirmations with no move between them are at least a dismissal gap apart on the run's clock,
++// so a capture taken before the provider redraws never confirms the next gate.
++// A move ends the gap: a caret off the accepting option is never the gate just confirmed.
++// A failed send is logged and leaves the gate for a later capture.
++func (run *Run) dismissStartupGate(capture string) {
++	inputs := run.engine.TrustDismissSequence(capture)
++	now := run.clock.Now()
++	if confirmsGate(inputs) && run.dismissed && now.Sub(run.dismissedAt) < dismissalGap(run.runner.cfg) {
++		logger.Debug("shuttle: startup gate dismissal held for the dismissal gap", "strandGUID", run.state.StrandGUID)
++		return
++	}
++	sent, err := playInputsSent(run.runner.reed, run.state.StrandGUID, inputs)
++	if confirmsGate(inputs[:sent]) {
++		run.dismissed, run.dismissedAt = true, now
++	} else if sent > 0 {
++		run.dismissed = false
++	}
+ 	if err != nil {
+-		return sent > 0, err
++		run.failures.Fail("startup dismiss", "shuttle: dismiss trust prompt (non-fatal)", "strandGUID", run.state.StrandGUID, "error", err)
++		return
+ 	}
+ 	if sent == 0 {
+-		return false, nil
++		return
++	}
++	run.failures.Recover("startup dismiss", "shuttle: trust prompt dismissal sends again", "strandGUID", run.state.StrandGUID)
++	// Logged at Info, not Debug: a dismissal is a lifecycle event, not a routine polling probe.
++	if run.dismissed {
++		logger.Info("shuttle: dismissed startup gate", "strandGUID", run.state.StrandGUID, "inputs", sent)
++	} else {
++		logger.Info("shuttle: moved the startup gate's caret toward its accepting option", "strandGUID", run.state.StrandGUID, "inputs", sent)
+ 	}
+-	logger.Info("shuttle: accepted startup gate", "strandGUID", guid, "inputs", sent)
+-	return true, nil
+ }
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index effe8155c..4002ceb69 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -367,7 +367,7 @@ type Run struct {
+ 	startupEventsOffset int64
+ 	// startupHookReason is why the latest startup probe held a ready pane back for want of a session-start line, empty when it held nothing back.
+ 	startupHookReason string
+-	// dismissed reports that this run sent a key to dismiss the startup gate; dismissedAt is when, on the run's clock.
++	// dismissed reports a confirmed startup gate with no caret move since; dismissedAt is when, on the run's clock.
+ 	dismissed   bool
+ 	dismissedAt time.Time
+ 
+diff --git a/internal/shuttleengine/startup_test.go b/internal/shuttleengine/startup_test.go
+index bad785e59..2ec42101f 100644
+--- a/internal/shuttleengine/startup_test.go
++++ b/internal/shuttleengine/startup_test.go
+@@ -537,10 +537,11 @@ func TestStartupCaptureExcerpt(t *testing.T) {
+ 
+ // TestStartup_GateNeverClearsUntilWindowExpires covers a startup gate that never clears:
+ // the startup window expires with a not-ready teardown.
+-// Each row pins the virtual times of the gate's dismissals, at most one play per dismissal gap.
++// Each row pins the virtual times of the gate's keys:
++// sent confirmations come at most once per dismissal gap, and a failed send leaves the next probe free.
+ // It owns the process-global logger capture, so its rows do not run in parallel.
+ //
+-//testtiming:keep pins a gate that never clears: its dismissals' virtual times, at most one play per dismissal gap, until the window expires
++//testtiming:keep pins a gate that never clears: its key times, confirmations one dismissal gap apart, until the window expires
+ func TestStartup_GateNeverClearsUntilWindowExpires(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	startupGateConfig := Config{StartupTimeoutS: 30, RunTimeoutMin: 5, PollIntervalMS: 1000, LivenessEveryNPolls: 10}
+@@ -557,22 +558,13 @@ func TestStartup_GateNeverClearsUntilWindowExpires(t *testing.T) {
+ 	for i := range everyProbe {
+ 		everyProbe[i] = time.Duration(i) * time.Second
+ 	}
+-	twice := func(offsets []time.Duration) []time.Duration {
+-		var doubled []time.Duration
+-		for _, offset := range offsets {
+-			doubled = append(doubled, offset, offset)
+-		}
+-		return doubled
+-	}
+ 	tests := []struct {
+ 		name     string
+ 		cfg      Config
+ 		captures []string
+ 		engine   func() Engine
+ 		// sendKeyErr fails every key of the fake reed.
+-		sendKeyErr error
+-		// failKey fails the calls of that one key.
+-		failKey         string
++		sendKeyErr      error
+ 		wantKeyOffsets  []time.Duration
+ 		wantDismissLogs int
+ 	}{
+@@ -600,16 +592,6 @@ func TestStartup_GateNeverClearsUntilWindowExpires(t *testing.T) {
+ 			sendKeyErr:     errors.New("tmux: send-keys failed"),
+ 			wantKeyOffsets: everyProbe,
+ 		},
+-		{
+-			name:     "a play that sends its first key and fails a later one starts the gap",
+-			cfg:      startupGateConfig,
+-			captures: distinctCaptures(),
+-			engine: func() Engine {
+-				return &fakeEngine{StartupScript: []StartupState{StartupTrustPrompt}, TrustDismissInputs: []PaneInput{{Key: "Enter"}, {Key: "Down"}}}
+-			},
+-			failKey:        "Down",
+-			wantKeyOffsets: twice(perGap),
+-		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -620,7 +602,7 @@ func TestStartup_GateNeverClearsUntilWindowExpires(t *testing.T) {
+ 				SendKeyErr:      tt.sendKeyErr,
+ 			}
+ 			fc := newFakeClock(time.Now())
+-			reed := &keyTimesReed{fakeReed: inner, clock: fc, failKey: tt.failKey}
++			reed := &keyTimesReed{fakeReed: inner, clock: fc}
+ 			fx := newFixture(t, reed, tt.engine(), withConfig(tt.cfg), withClock(fc))
+ 			runner, anchorPath := fx.Runner, fx.Anchor
+ 			start := fc.Now()
+@@ -2509,6 +2491,7 @@ func TestStart_PromptSendWaitsOutAPauseLongerThanTheRunTimeout(t *testing.T) {
+ 
+ // TestRunner_AcceptStartupGate covers the seam that accepts a provider's startup gate on a live strand:
+ // a gate capture plays the engine's accept sequence with that same capture.
++// A sequence that only moves the caret is played and reported as not accepted.
+ // A ready, pending or unlocatable-gate capture sends nothing.
+ // A strand with no run record is accepted through its live provider's engine.
+ // A damaged run record, a dead strand and a failing capture each return an error with nothing sent.
+@@ -2520,19 +2503,22 @@ func TestRunner_AcceptStartupGate(t *testing.T) {
+ 		name          string
+ 		startup       StartupState
+ 		undismissable bool
++		// moves makes the engine answer the gate with a caret move alone.
++		moves bool
+ 		// recordless leaves the strand with no run record and names a second engine as its provider.
+-		recordless bool
+-		damaged    bool
+-		dead       bool
+-		captureErr error
+-		wantSent   bool
+-		wantErr    bool
++		recordless   bool
++		damaged      bool
++		dead         bool
++		captureErr   error
++		wantAccepted bool
++		wantErr      bool
+ 	}{
+-		{name: "a trust gate is accepted", startup: StartupTrustPrompt, wantSent: true},
++		{name: "a trust gate is accepted", startup: StartupTrustPrompt, wantAccepted: true},
++		{name: "a gate whose caret is off the accepting option gets the move and is not accepted", startup: StartupTrustPrompt, moves: true},
+ 		{name: "a ready pane sends nothing", startup: StartupReady},
+ 		{name: "a pending pane sends nothing", startup: StartupPending},
+ 		{name: "a gate with no locatable accepting option sends nothing", startup: StartupTrustPrompt, undismissable: true},
+-		{name: "a strand with no run record is accepted through its provider's engine", startup: StartupTrustPrompt, recordless: true, wantSent: true},
++		{name: "a strand with no run record is accepted through its provider's engine", startup: StartupTrustPrompt, recordless: true, wantAccepted: true},
+ 		{name: "a run record that cannot be read is an error", startup: StartupTrustPrompt, damaged: true, wantErr: true},
+ 		{name: "a dead strand is an error", startup: StartupTrustPrompt, dead: true, wantErr: true},
+ 		{name: "a failing capture is an error", startup: StartupTrustPrompt, captureErr: errors.New("pane gone"), wantErr: true},
+@@ -2547,6 +2533,9 @@ func TestRunner_AcceptStartupGate(t *testing.T) {
+ 			if tt.undismissable {
+ 				first.TrustDismissInputs = []PaneInput{}
+ 			}
++			if tt.moves {
++				first.TrustDismissInputs = []PaneInput{{Key: "Down"}}
++			}
+ 			handler := first
+ 			opts := []fixtureOpt{withStrand("strand-1")}
+ 			if tt.recordless {
+@@ -2561,19 +2550,23 @@ func TestRunner_AcceptStartupGate(t *testing.T) {
+ 				}
+ 			}
+ 
+-			sent, err := fx.Runner.AcceptStartupGate("strand-1")
++			accepted, err := fx.Runner.AcceptStartupGate("strand-1")
+ 			if (err != nil) != tt.wantErr {
+ 				t.Fatalf("AcceptStartupGate error = %v; want error %v", err, tt.wantErr)
+ 			}
+-			if sent != tt.wantSent {
+-				t.Errorf("AcceptStartupGate sent = %v; want %v", sent, tt.wantSent)
++			if accepted != tt.wantAccepted {
++				t.Errorf("AcceptStartupGate accepted = %v; want %v", accepted, tt.wantAccepted)
+ 			}
+ 			var wantKeys []struct{ GUID, Key string }
+ 			var wantCaptures []string
+-			if tt.wantSent {
++			if tt.wantAccepted {
+ 				wantKeys = append(wantKeys, struct{ GUID, Key string }{"strand-1", "Enter"})
+ 				wantCaptures = []string{gateCapture}
+ 			}
++			if tt.moves {
++				wantKeys = append(wantKeys, struct{ GUID, Key string }{"strand-1", "Down"})
++				wantCaptures = []string{gateCapture}
++			}
+ 			if !reflect.DeepEqual(reed.SendKeyCalls, wantKeys) {
+ 				t.Errorf("SendKey calls = %+v; want %+v", reed.SendKeyCalls, wantKeys)
+ 			}
+diff --git a/internal/shuttleengine/template.yaml b/internal/shuttleengine/template.yaml
+index 62c47144d..cdeaf8744 100644
+--- a/internal/shuttleengine/template.yaml
++++ b/internal/shuttleengine/template.yaml
+@@ -1,6 +1,6 @@
+ run_dir: ${env:LYM_SHUTTLE_RUN_DIR:-}  # per-run directory root, resolved by shuttle's own runDirRoot (rundir.go); empty resolves to <anchor>/.lym/shuttle, and a RELATIVE value resolves against that same <anchor> — the ANCHOR path, never the worktree root, which are different directories in a subpath-anchored worktree (.lym is the anchor-side sibling of _lym, and it is where reed keeps the reed.json this sweep reads); must stay worktree-LOCAL — the orphan sweep checks run dirs against this worktree's reed.json only, so a root shared across worktrees would sweep the other worktrees' kept run dirs as orphans
+ poll_interval_ms: 1000  # milliseconds between polls of a run's completion state; a value below 1000 is floored to 1000 with one warning (an unfloored 0 would silently busy-spin the wait loop)
+-liveness_every_n_polls: 10  # how often (in polls) to check pane liveness alongside the completion file; the same multiple of shuttle.poll_interval_ms also spaces startup-gate dismissals and caps the startup probe's backoff
++liveness_every_n_polls: 10  # how often (in polls) to check pane liveness alongside the completion file; the same multiple of shuttle.poll_interval_ms also spaces two startup-gate confirmations with no caret move between them and caps the startup probe's backoff
+ run_timeout_min: 30  # minutes before an in-progress run is classified as timed out; 0 is NOT "unlimited" — it times out immediately
+ startup_timeout_s: 90  # seconds allowed for the claude process to start and reach a live pane; 0 is NOT "unlimited" or "disabled" — it fast-fails startup as died immediately AND zeroes the orphan-sweep age guard (minAge = 2x this value)
+ start_retries: 1  # extra launches of a start whose provider died before it took its first input and whose strand the teardown removed, each in a fresh run directory; a timed-out start and one whose strand could not be removed are never retried; 0 turns the retry off, negative is a config error
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index f80214de9..3f00143a4 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -95,7 +95,7 @@ func pollInterval(cfg Config) time.Duration {
+ 	return interval
+ }
+ 
+-// dismissalGap returns the spacing of startup-gate dismissals, which is also the startup probe's backoff ceiling:
++// dismissalGap returns the spacing of two gate confirmations with no caret move between, also the probe backoff ceiling:
+ // the poll interval of cfg times cfg.LivenessEveryNPolls, with a non-positive multiple counted as 1.
+ func dismissalGap(cfg Config) time.Duration {
+ 	livenessEvery := cfg.LivenessEveryNPolls
+@@ -1265,10 +1265,7 @@ func allOutputFilesExist(files []string) bool {
+ // The stop removed the strand, so its going is the stop, not reed's bookkeeping.
+ // The run is recorded as stopped.
+ //
+-// A startup gate is dismissed at most once per dismissal gap on the run's clock,
+-// so a capture taken before the provider redraws after a dismissal never sends a second key into the next gate.
+-// Any play that sent at least one input starts the gap, whether it failed partway or not.
+-// An empty sequence, or a first input that failed, does not start it.
++// A startup gate gets at most one step of its dismissal per call, read from that call's own capture.
+ // The startup deadline and the tick cap still end a gate that never clears.
+ //
+ // A session gone behind a live pane, during startup or after it,
+@@ -1374,23 +1371,7 @@ func (run *Run) checkLivenessTick(started *bool, startupDeadline time.Time, even
+ 		run.startupSetupShown = true
+ 		return run.classifyDeadlineExpiry(OutcomeDied), nil
+ 	case StartupTrustPrompt:
+-		now := run.clock.Now()
+-		if run.dismissed && now.Sub(run.dismissedAt) < dismissalGap(run.runner.cfg) {
+-			logger.Debug("shuttle: startup gate dismissal held for the dismissal gap", "strandGUID", run.state.StrandGUID)
+-			break
+-		}
+-		inputs := run.engine.TrustDismissSequence(capture)
+-		sent, err := playInputsSent(run.runner.reed, run.state.StrandGUID, inputs)
+-		if sent > 0 {
+-			run.dismissed, run.dismissedAt = true, now
+-		}
+-		if err != nil {
+-			run.failures.Fail("startup dismiss", "shuttle: dismiss trust prompt (non-fatal)", "strandGUID", run.state.StrandGUID, "error", err)
+-		} else if len(inputs) > 0 {
+-			run.failures.Recover("startup dismiss", "shuttle: trust prompt dismissal sends again", "strandGUID", run.state.StrandGUID)
+-			// Logged at Info, not Debug: a dismissal is a lifecycle event, not a routine polling probe.
+-			logger.Info("shuttle: dismissed startup gate", "strandGUID", run.state.StrandGUID, "inputs", len(inputs))
+-		}
++		run.dismissStartupGate(capture)
+ 	}
+ 	// A pending pane and an uncleared trust prompt share the one deadline of the whole startup window.
+ 	return run.classifyStartupWindow(startupDeadline), nil
