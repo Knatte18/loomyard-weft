@@ -1,6 +1,6 @@
 # Let a tier name its own scoper and build
 
-`tier-names-its-language` · Task · feature, gate, config · landing · Finalize
+`tier-names-its-language` · Task · feature, gate, config · done
 
 Read `docs/research/hub-several-languages.md` first: its design A, and tasks 2 and 4 of its list, are this task.
 The operator chose that design on 2026-12-26.
