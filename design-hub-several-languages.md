@@ -23,5 +23,6 @@ The operator has such a hub on OSL46. Never read its code or data; ask them how 
 
 ## Any combination (operator, 2026-12-26)
 
-Every language lym supports, Go, C#, Python, TypeScript and Rust, works together with any other in one hub, more than two included, and any of them may be the one `gate.scoper` names.
+The rule holds for every language lym supports and every one it is extended with later, together with any other in one hub, more than two included, and any of them may be the one `gate.scoper` names.
+The code reads the languages from the language table and keeps no list of its own.
 The hub on OSL46 holds C# and Python, but nothing is built for that pair alone.
