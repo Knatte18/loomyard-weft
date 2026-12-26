@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T09:14:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T09:14:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 gate-go-module-no-package
+
+- 12-26 09:14 board-write by ly:orch: removed B1 gate-go-module-no-package, because Done by 04f1541fb on main: a tier with targets runs nothing in a repository that holds no code of its language; not deployed yet
+- 12-26 09:13 board-write by ly:orch: changed B1 gate-go-module-no-package: body, brief, because The operator said on 2026-12-26 that a repository with no code should have no gate
+- 12-26 09:12 board-write by ly:orch: created B1 gate-go-module-no-package (note), because Reported by ten:orch on the word of the operator, 2026-12-26; a new goal project may start from such a repository
 
 ## F3 goal-driven-research-decisions
 
@@ -56,11 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 19:28 board-write by ly:orch: changed P2 goal-driven-projects: body, because The study has landed; board tidy 20261225T192651Z
 - 12-25 18:52 settle by ly:AUTONOMY: offered the draft offer of goal-driven-projects in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 18:40 board-write by ly:orch: created P2 goal-driven-projects (project), because the operator ordered a project for goal-driven work on 2026-12-25
-
-## B1 gate-go-module-no-package
-
-- 12-26 09:13 board-write by ly:orch: changed B1 gate-go-module-no-package: body, brief, because The operator said on 2026-12-26 that a repository with no code should have no gate
-- 12-26 09:12 board-write by ly:orch: created B1 gate-go-module-no-package (note), because Reported by ten:orch on the word of the operator, 2026-12-26; a new goal project may start from such a repository
 
 ## T7 dotnet-all-targets-one-project
 
