@@ -1,0 +1,16 @@
+{
+  "slug": "describe-reads-earlier-text",
+  "handle": "T4",
+  "title": "Let Describe read the earlier description it replaces",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6556d529224201201949f52862854b6bda4c0175",
+  "landing_time": "2026-12-26T13:28:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
