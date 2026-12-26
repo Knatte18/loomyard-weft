@@ -1,0 +1,16 @@
+{
+  "slug": "quarry-move-scratch-destination",
+  "handle": "T6",
+  "title": "quarry move refuses a destination under .scratch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "aa7c14377fcf6ad29a54a385c90785697eb1ba6a",
+  "landing_time": "2026-12-26T13:46:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
