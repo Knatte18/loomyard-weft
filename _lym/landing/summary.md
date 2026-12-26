@@ -1,40 +1,39 @@
-# Mark goal projects on the board and show their goal and progress
+# Mark goal projects and show their goal and progress
 
-A project driven by a goal read as any other beam, and its goal stood only inside the body.
-Every place that shows a project now tells a goal project apart and says where its goal stands.
+A project driven by a goal looked like any other beam, and its goal was buried in the body.
+The README, the project's file, `board.html`, `lym board list --text` and the hub view now mark such a project
+with `GOAL:` and where the goal stands:
 
-- **The mark.** The heading or line ends in `GOAL:` and one of: `not approved yet`, `working towards it`, `reached`,
-  or `stopped by` and what stopped it: a used-up limit, two evaluations in a row without progress, or a park.
-  It shows in `README.md`, the project's file, `lym board list --text` and `find --text`, the hub view and `board.html`.
-  The JSON of `lym board list` carries it as `goal_mark`.
-- **The goal.** Its text stands right under the project's heading, labelled `Goal`, everywhere but in the one-line list.
-  The project's file no longer repeats the `## Goal` section further down.
-- **The progress.** The front page counts the must checks and should checks that have passed on one line.
-  The project's file and the hub view add each check with its latest answer, and the hours, runs and evaluations used.
-  Before the first evaluation they say that no check has been tried yet.
-- **An unreadable form.** The project shows the mark `its form cannot be read` with the parser's message,
-  keeps its body whole, and the board still renders.
+- not approved yet;
+- working towards it;
+- reached;
+- stopped, by a used-up limit of its own, a stall, the budget of an approved goal above it, a park,
+  or the project being done.
+  When a task under the project has a run status, a mark that names any of these causes but a done project
+  adds that the tasks already started can still land.
 
-## Design decisions
+All views but the list also show the goal's text under the project's heading, with the count of must and should checks passed.
+The project's file and the hub view add each check with its latest answer and the hours, runs and evaluations used of the budget.
+Before the first evaluation they say that no check has been tried yet.
+In the hub view, a folded project shows the mark alone, and a done one has it after its title.
 
-- All of it is computed at render time in `internal/boardengine/goalview.go`, from the stored goal, evaluations and budget.
-  No field is added to `board.json`.
-  The rendered `board-data.js` gains a `goal` value on each project.
-- A project counts as a goal project when its body holds the heading `## Goal` or its goal is approved.
-  A project that uses that heading for free text, with no checks, therefore shows as one whose form cannot be read.
-- A park counts as something that stops the work, and a done project whose goal was not reached reads as stopped.
-- On the front page the goal's own headings shift below the project's, and a code block left open is closed,
-  so a goal's text cannot disturb the rest of the page.
-- In the hub view a folded project keeps the mark alone, and a done project carries it after its title.
-- `board.html` shows the mark, the goal and the count of checks passed, not each check.
+## Design
 
-No new top-level test is added: the existing tests of the goal form, the standing, the list verbs and the board panel
-now also check what is shown.
+- A project is a goal project when its body holds a `## Goal` heading or its goal is approved.
+  Projects without a goal show no mark and no goal.
+- Nothing new is stored.
+  `list` gains a `goal_mark` field, and each project in the board view gains a `goal` object.
+- A goal form that cannot be read shows the mark and the fault, leaves the body whole, and does not stop the rendering.
+- The project's file leaves the `## Goal` section out of the body when it shows the goal above.
+- The render-time line of every markdown board file now also covers the hours used:
+  "every age and any hours used on this page are as of then".
 
-## Not run
+## To check by hand
 
-The changed packages pass `go vet`, but their tests were not run before this description was written.
-The look of the hub view and of `board.html` was not checked in a browser.
+- No page was opened in a browser, so the look of the goal in `board.html` and the hub view is unchecked.
+- No test asserts the mark of a goal stopped by a park, by a done project or by the budget of a goal above it,
+  or the ending that says started tasks can still land (`goalStateText` in `internal/boardengine/goalview.go`).
+  Check in particular that a used-up budget above a goal project shows as `stopped by the budget of <slug>`.
 
 ## Merge danger
 
