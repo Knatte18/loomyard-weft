@@ -20,6 +20,18 @@ Operator decision (2026-12-26): it must hold for any combination of languages, m
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F5 (class decision, severity MEDIUM, open in rounds 1)
+  - gate-key-covering-lowest-tier-skipped (class design, severity MEDIUM, open in rounds 1)
+  - own-preset-changes-shared-gate-settings (class design, severity MEDIUM, open in rounds 1)
+  - preset-lifts-python-guard-unreported (class consistency, severity MEDIUM, open in rounds 1)
+  - preset-takes-over-billed-or-manual-tier (class design, severity MEDIUM, open in rounds 1)
+  - testless-files-leave-language-unjudged (class design, severity MEDIUM, open in rounds 1)
+  - unjudged-outranks-green-and-no-test (class decision, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
