@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T17:27:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T17:29:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-scope-per-language
+
+- 12-26 17:29 settle by arbiter: circling continue: Code-Bouncer round 1, because F5: the entry lets a source file of another hub language be skipped only before landing, and says landing still runs every tier whole, so landing keeps its behaviour from before this change: take the finding's second choice
+- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
+- 12-26 14:39 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
+- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
+- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
+- 12-26 14:38 board-write by ly:orch: created T6 gate-scope-per-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## hub-languages-around-gate
 
@@ -156,14 +165,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
 - 12-26 14:38 board-write by ly:orch: changed T9 farm-run-tier-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
 - 12-26 14:38 board-write by ly:orch: created T9 farm-run-tier-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
-
-## gate-scope-per-language
-
-- 12-26 16:18 run-start by ly:DOBBY: started the run's first pass
-- 12-26 14:39 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: any language lym is ever extended with, not a fixed list
-- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: released, status draft → none, because operator 2026-12-26: go on with several languages in one hub, the rest left to the orch
-- 12-26 14:38 board-write by ly:orch: changed T6 gate-scope-per-language: body, because operator 2026-12-26: lym must handle any mix of languages, Go included
-- 12-26 14:38 board-write by ly:orch: created T6 gate-scope-per-language (task), because operator 2026-12-26: yes to the design and to skipping, and the rest left to the orch
 
 ## T2 goal-setup-step-first
 
@@ -916,10 +917,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-explicit-start
 
 - 12-25 17:32 landing by ly:DOBBY: farm-explicit-start: landed as b1dd2acffeda
-- 12-25 17:28 settle by ly:RELAY: dropped the run-watch item of farm-explicit-start, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-25 17:28 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-25 17:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-25 17:27 settle by arbiter: circling accept: Code-Bouncer round 1, because F8 ruled: the reading of WSL published source is the check the entry asks for. The arbiter read it again (microsoft/WSL at 0629695b): wsl.exe --list --running only enumerates the registered distributions and marks those already in the service running-instances table; it creates no instance and no VM. The code stays as it is. No fixer work is left, F1 is closed and the live gate is not red.
 
 ## Events with no entry
 
