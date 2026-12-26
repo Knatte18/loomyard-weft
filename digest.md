@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:15:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:15:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dev-build-spares-other-hubs
+
+- 12-26 18:15 run-start by ly:DOBBY: started the run's first pass
+- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
+- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
+- 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
 
 ## T6 trust-screen-enter-unchecked
 
@@ -93,12 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 15:16 run-start by ly:DOBBY: started the run's first pass
 - 12-26 15:16 board-write by ly:orch: changed T1 snake-goal-trial: released, status draft → none, because Approved by the operator on 2026-12-26
 - 12-26 15:16 board-write by ly:orch: created T1 snake-goal-trial (task), because The operator said yes on 2026-12-26 to run Snake in lyt with a dev build
-
-## T7 dev-build-spares-other-hubs
-
-- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, because Operator 2026-12-26: it must be fixed
-- 12-26 17:56 board-write by ly:orch: changed T7 dev-build-spares-other-hubs: released, status draft → none, because Operator 2026-12-26: it must be fixed
-- 12-26 17:56 board-write by ly:orch: created T7 dev-build-spares-other-hubs (task), because Operator 2026-12-26: a trial build must not rewrite such settings, it must be fixed
 
 ## dev-build-leaves-launchers
 
