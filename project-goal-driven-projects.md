@@ -9,17 +9,34 @@ One goal from the operator, worked by the beam orch until an independent agent f
 
 ## Aim
 
-The operator gives one goal, and a project works towards it by itself until an independent agent finds that it is reached.
+The operator gives one goal, and a project works towards it by itself until its checks pass.
+The study behind the design is `docs/research/goal-driven-research.md`; where it differs from this text, this text holds.
 
-## Plan
+## The design, decided by the operator on 2026-12-25 and 2026-12-26
 
-- `docs/research/goal-driven-research.md` holds the study of what such work takes, what lym has and what is missing.
-  `goal-driven-research-decisions` lists the decisions it asks for.
-- `project-goal` holds the design so far: what the operator has decided and what is proposed.
-- `auto-button-inherit` lets auto be on for one beam alone, or follow its parent.
+1. **Groundwork.** A `groundwork` task, from any project or the root, studies the idea and whether it is feasible.
+   Its report becomes a `dossier` note. The operator does not wait for it.
+2. **The operator judges the dossier.** On a yes, the goal project is made.
+3. **The interview.** A `motif` run interviews the operator, mostly from the dossier.
+   Its record holds the goal, the checks, each a must or a should, and a budget of hours, runs and evaluations.
+   The operator approves it, and then leaves.
+4. **The start.** The project gets its own beam, dobby and orch, with auto on for that beam alone.
+   The approved goal is the operator's yes for each `feature` task the goal needs.
+5. **The work.** `raddle` makes the first round of tasks. The beam's orch drives the whole, and makes as many tasks as it wants.
+   A bug found on the way is filed in the project, never in the root.
+6. **The evaluation.** When the work runs dry, an independent evaluation tries the result and files marked notes.
+   It is an ordinary task first, before any new role is built.
+7. **The end.** The goal is reached when its checks pass; other findings stay notes.
+   At a limit, or after two evaluations with no progress, running tasks land and no new one starts.
+   The work then waits for the operator's approval, with a pull request or not as set per project.
 
-The operator plans the rest with the orch.
-More entries are expected.
+Agents and what they build run with the user's own rights for now.
+Tenter, which is being rewritten in its own repository, comes in later.
+
+## After the parts
+
+The operator chooses a game, and it is the first real use: a demo of a project that runs from a goal.
+Each time the operator has to step in is a fault to fix.
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
