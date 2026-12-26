@@ -1,0 +1,400 @@
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index d45aa46d6..ada19afaf 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -30,6 +30,7 @@ A newly started [dev-mode](#dev-mode) server takes a free one.
+ A new server draws a new token and keeps each handed hub that still resolves.
+ When its binary is replaced, the server replaces itself with the new one and keeps its port and token,
+ so open pages go on refreshing.
++The port stays bound throughout, so no other process can take it.
+ It exits after 30 minutes with no request that carries the token, and on SIGINT or SIGTERM.
+ The re-exec, the idle exit and the stop all wait until no [action](#actions) is in flight.
+ An open page refreshes its panels, which keeps the server running;
+diff --git a/internal/hubview/actions.go b/internal/hubview/actions.go
+index f868ec79e..9d8b93b4a 100644
+--- a/internal/hubview/actions.go
++++ b/internal/hubview/actions.go
+@@ -64,6 +64,7 @@ var sessionEnvNames = []string{
+ 	gateslot.PrebuiltLymEnv,
+ 	gaterun.EnclosingGateEnv,
+ 	ReexecEnv,
++	ListenerEnv,
+ }
+ 
+ // findingSeverities are the severities a finding of an answer takes, gravest first.
+diff --git a/internal/hubview/doc.go b/internal/hubview/doc.go
+index f2b01f40c..a1e8d3d47 100644
+--- a/internal/hubview/doc.go
++++ b/internal/hubview/doc.go
+@@ -79,6 +79,8 @@
+ // It keeps the port when it is free, and draws a new token.
+ // It exits once no authorized request has come within its idle bound.
+ // When its binary is replaced it replaces itself, and the new process keeps the port and token.
++// The listening socket stays open across the exec, so no other process can take the port in between.
++// The new process inherits it as a descriptor that an environment variable names.
+ //
+ // In dev mode the server reads its templates, static files and layouts from a directory on each request,
+ // and an open page reloads when a file there changes.
+diff --git a/internal/hubview/handover.go b/internal/hubview/handover.go
+new file mode 100644
+index 000000000..9d8284ca0
+--- /dev/null
++++ b/internal/hubview/handover.go
+@@ -0,0 +1,34 @@
++// handover.go takes over the listening socket a replaced server left open for its new process.
++
++package hubview
++
++import (
++	"fmt"
++	"net"
++	"os"
++	"strconv"
++)
++
++// ListenerEnv is the environment variable that names the descriptor of a listening socket.
++// A server leaves that socket open for the process it replaces itself with.
++const ListenerEnv = "LYM_VIEW_LISTENER"
++
++// InheritListener returns a listener on the listening TCP socket whose descriptor number is descriptor.
++// It closes that descriptor, and no child process inherits the returned listener.
++func InheritListener(descriptor string) (net.Listener, error) {
++	number, err := strconv.ParseUint(descriptor, 10, 31)
++	if err != nil {
++		return nil, fmt.Errorf("read the inherited listener's descriptor: %w", err)
++	}
++	file := os.NewFile(uintptr(number), "hub view listener")
++	defer file.Close()
++	listener, err := net.FileListener(file)
++	if err != nil {
++		return nil, fmt.Errorf("listen on the inherited descriptor %d: %w", number, err)
++	}
++	if _, isTCP := listener.Addr().(*net.TCPAddr); !isTCP {
++		_ = listener.Close()
++		return nil, fmt.Errorf("the inherited descriptor %d listens on %s, which is no TCP address", number, listener.Addr())
++	}
++	return listener, nil
++}
+diff --git a/internal/hubview/handover_unix.go b/internal/hubview/handover_unix.go
+new file mode 100644
+index 000000000..88fadf2f7
+--- /dev/null
++++ b/internal/hubview/handover_unix.go
+@@ -0,0 +1,30 @@
++//go:build !windows
++
++// handover_unix.go keeps a listening socket open across an exec on Unix.
++
++package hubview
++
++import (
++	"fmt"
++	"net"
++	"syscall"
++)
++
++// keepAcrossExec returns a second descriptor of listener's socket, which stays open across an exec,
++// and the call that closes it.
++// The listener must implement syscall.Conn.
++func keepAcrossExec(listener net.Listener) (descriptor int, closeDescriptor func(), err error) {
++	raw, err := listener.(syscall.Conn).SyscallConn()
++	if err != nil {
++		return 0, nil, fmt.Errorf("reach the listener's descriptor: %w", err)
++	}
++	var dupErr error
++	// Dup leaves close-on-exec unset on the new descriptor, unlike the listener's own File method.
++	if err := raw.Control(func(fd uintptr) { descriptor, dupErr = syscall.Dup(int(fd)) }); err != nil {
++		return 0, nil, fmt.Errorf("reach the listener's descriptor: %w", err)
++	}
++	if dupErr != nil {
++		return 0, nil, fmt.Errorf("duplicate the listener's descriptor: %w", dupErr)
++	}
++	return descriptor, func() { _ = syscall.Close(descriptor) }, nil
++}
+diff --git a/internal/hubview/handover_windows.go b/internal/hubview/handover_windows.go
+new file mode 100644
+index 000000000..f48442d4f
+--- /dev/null
++++ b/internal/hubview/handover_windows.go
+@@ -0,0 +1,15 @@
++//go:build windows
++
++// handover_windows.go hands no listening socket on, since Windows replaces no process in place.
++
++package hubview
++
++import (
++	"errors"
++	"net"
++)
++
++// keepAcrossExec returns errors.ErrUnsupported on Windows.
++func keepAcrossExec(net.Listener) (descriptor int, closeDescriptor func(), err error) {
++	return 0, nil, errors.ErrUnsupported
++}
+diff --git a/internal/hubview/run.go b/internal/hubview/run.go
+index 7fa3a67bd..9a55b843d 100644
+--- a/internal/hubview/run.go
++++ b/internal/hubview/run.go
+@@ -80,9 +80,14 @@ type Options struct {
+ 	// Setenv sets a variable of the environment the replacement starts with;
+ 	// nil is os.Setenv.
+ 	Setenv func(key, value string) error
+-	// Listen opens the server's listener, whose address is a *net.TCPAddr;
++	// Listen opens the server's listener, which implements syscall.Conn and whose address is a *net.TCPAddr;
+ 	// nil is net.Listen.
+ 	Listen func(network, address string) (net.Listener, error)
++	// Inherited is the listener a replaced server left open.
++	// When it is on the previous server's port for this mode, the server serves on it instead of opening one.
++	// The server closes a listener on any other port.
++	// nil is none.
++	Inherited net.Listener
+ 	// Log receives the server's log lines.
+ 	Log io.Writer
+ 	// Now is the clock the idle exit and the request stamp read.
+@@ -176,6 +181,7 @@ func Run(ctx context.Context, opts Options) error {
+ 	}()
+ 
+ 	var execErr error
++	closeKept := func() {}
+ 	opts.beforeExec = func() {
+ 		if err := opts.Setenv(ReexecEnv, "1"); err != nil {
+ 			fmt.Fprintf(opts.Log, "lym view serve could not set %s: %v\n", ReexecEnv, err)
+@@ -183,7 +189,17 @@ func Run(ctx context.Context, opts Options) error {
+ 		if err := record.write(); err != nil {
+ 			fmt.Fprintf(opts.Log, "lym view serve: %v\n", err)
+ 		}
+-		// Both close errors are moot: the replacement drops every descriptor,
++		// A child started from here on would inherit the kept descriptor, so it is opened as late as possible.
++		if descriptor, closeDescriptor, err := keepAcrossExec(listener); err != nil {
++			fmt.Fprintf(opts.Log, "lym view serve could not keep its port open: %v\n", err)
++		} else if err := opts.Setenv(ListenerEnv, strconv.Itoa(descriptor)); err != nil {
++			fmt.Fprintf(opts.Log, "lym view serve could not set %s: %v\n", ListenerEnv, err)
++			// A replacement that does not know of the socket could not open its port again while it is held.
++			closeDescriptor()
++		} else {
++			closeKept = closeDescriptor
++		}
++		// Both close errors are moot: the replacement drops both descriptors,
+ 		// and a failed one ends the server.
+ 		_ = listener.Close()
+ 		_ = httpServer.Close()
+@@ -192,6 +208,7 @@ func Run(ctx context.Context, opts Options) error {
+ 		}
+ 	}
+ 	opts.execFailed = func(err error) {
++		closeKept()
+ 		execErr = fmt.Errorf("replace the hub view server with its new binary: %w", err)
+ 		fmt.Fprintf(opts.Log, "lym view serve: %v\n", execErr)
+ 	}
+@@ -248,7 +265,9 @@ func startingState(opts Options, previous State) (State, error) {
+ 	return starting, nil
+ }
+ 
+-// listenForMode listens on the port of the starting server's mode and records it in starting.
++// listenForMode returns the listener of the starting server's mode and records its port in starting.
++// It is the inherited listener when that one is on the previous server's port for this mode;
++// an inherited listener on another port is closed.
+ // A dev-mode server and a server without dev mode never bind each other's port.
+ // A dev-mode server takes its previous port again only when it replaces itself.
+ func listenForMode(opts Options, previous State, starting *State) (net.Listener, error) {
+@@ -259,9 +278,19 @@ func listenForMode(opts Options, previous State, starting *State) (net.Listener,
+ 			wanted = previous.DevPort
+ 		}
+ 	}
+-	listener, err := listenLoopback(opts.Listen, wanted, excluded)
+-	if err != nil {
+-		return nil, err
++	listener := opts.Inherited
++	if listener != nil {
++		if port := listener.Addr().(*net.TCPAddr).Port; port != wanted {
++			fmt.Fprintf(opts.Log, "lym view serve closes the inherited socket on port %d, which is not its previous port\n", port)
++			_ = listener.Close()
++			listener = nil
++		}
++	}
++	if listener == nil {
++		var err error
++		if listener, err = listenLoopback(opts.Listen, wanted, excluded); err != nil {
++			return nil, err
++		}
+ 	}
+ 	port := listener.Addr().(*net.TCPAddr).Port
+ 	if opts.DevDir == "" {
+diff --git a/internal/hubview/run_test.go b/internal/hubview/run_test.go
+index a747f9b61..4ebbf2c6a 100644
+--- a/internal/hubview/run_test.go
++++ b/internal/hubview/run_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"maps"
+ 	"net"
+ 	"net/http"
+ 	"net/url"
+@@ -414,38 +415,64 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("FailedReexecEndsTheServerAndAKeptIdentityServesAgain", func(t *testing.T) {
++	t.Run("AReexecHandsOnThePortAndIdentityAndAFailedOneEndsTheServer", func(t *testing.T) {
+ 		t.Parallel()
+ 		clock := newFakeClock()
+ 		opts := runOptions(t, clock)
++		// Windows hands no socket on, so the test itself keeps the port bound between the two servers.
++		if runtime.GOOS == "windows" {
++			opts.Listen = newHeldPorts(t).Listen
++		}
+ 		paths := opts.Paths
+-		opts.Listen = newHeldPorts(t).Listen
+-		var environment []string
++		environment := map[string]string{}
+ 		opts.Setenv = func(key, value string) error {
+-			environment = append(environment, key+"="+value)
++			environment[key] = value
+ 			return nil
+ 		}
+-		errExec := errors.New("exec refused")
++		var st hubview.State
++		var inherited net.Listener
+ 		liveAtExec := true
+ 		opts.Replaced = func() bool { return true }
+-		opts.CheckBinary = func(beforeExec func(), failed func(error)) {
++		// It stands for an exec that succeeds: the next server takes over what this one left open.
++		opts.CheckBinary = func(beforeExec func(), _ func(error)) {
++			if inherited != nil {
++				return
++			}
+ 			beforeExec()
+ 			liveAtExec, _ = hubview.Live(paths)
+-			failed(errExec)
++			// Windows replaces no process, so it hands no socket on.
++			if runtime.GOOS == "windows" {
++				return
++			}
++			if taken, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(st.Port))); err == nil {
++				_ = taken.Close()
++				t.Errorf("the port %d was free at the exec; want it held", st.Port)
++			}
++			var err error
++			if inherited, err = hubview.InheritListener(environment[hubview.ListenerEnv]); err != nil {
++				t.Errorf("InheritListener: %v", err)
++			}
+ 		}
+ 
+ 		wait := startRun(t, opts)
+ 		timer := clock.next(t)
+-		st := readState(t, paths)
++		st = readState(t, paths)
+ 		clock.wake(timer, time.Second)
+-		if err := wait(); !errors.Is(err, errExec) {
+-			t.Errorf("Run = %v; want the exec's error", err)
++		if err := wait(); err != nil {
++			t.Errorf("Run = %v; want nil", err)
+ 		}
+ 		if live, err := hubview.Live(paths); liveAtExec || live || err != nil {
+ 			t.Errorf("Live at the exec and after Run = %v, %v, %v; want the lock free at both", liveAtExec, live, err)
+ 		}
+-		if want := []string{"LYM_VIEW_REEXEC=1"}; !slices.Equal(environment, want) {
+-			t.Errorf("Setenv calls = %v; want %v", environment, want)
++		if got := environment["LYM_VIEW_REEXEC"]; got != "1" {
++			t.Errorf("LYM_VIEW_REEXEC = %q; want 1", got)
++		}
++		wantNames := []string{"LYM_VIEW_LISTENER", "LYM_VIEW_REEXEC"}
++		if runtime.GOOS == "windows" {
++			wantNames = []string{"LYM_VIEW_REEXEC"}
++		}
++		if got := slices.Sorted(maps.Keys(environment)); !slices.Equal(got, wantNames) {
++			t.Errorf("variables set at the exec = %v; want %v", got, wantNames)
+ 		}
+ 		if got := readState(t, paths); got.Token != st.Token || got.Port != st.Port {
+ 			t.Errorf("state after the exec = %+v; want the token and port of %+v", got, st)
+@@ -461,8 +488,16 @@ func TestRun(t *testing.T) {
+ 			t.Fatalf("write the state: %v", err)
+ 		}
+ 
++		// The first server may have left a timer on its clock.
++		clock = newFakeClock()
+ 		again := runOptionsOver(t, clock, paths)
+-		again.KeepIdentity, again.Listen = true, opts.Listen
++		again.KeepIdentity, again.Inherited, again.Listen = true, inherited, opts.Listen
++		errExec := errors.New("exec refused")
++		again.Replaced = func() bool { return true }
++		again.CheckBinary = func(beforeExec func(), failed func(error)) {
++			beforeExec()
++			failed(errExec)
++		}
+ 		again.ListHubs = func([]string) []hubview.Hub {
+ 			return []hubview.Hub{{Shortname: "aa", Path: "/hubs/aa", ReadRuns: func() ([]hubview.HubRun, error) {
+ 				return []hubview.HubRun{{Slug: "alpha", State: runfsm.Halted, Row: "Plan", Halt: &hubview.Halt{
+@@ -470,8 +505,8 @@ func TestRun(t *testing.T) {
+ 				}}}, nil
+ 			}}}
+ 		}
+-		startRun(t, again)
+-		clock.next(t)
++		wait = startRun(t, again)
++		timer = clock.next(t)
+ 		got := readState(t, paths)
+ 		if got.Token != st.Token || got.Port != st.Port {
+ 			t.Errorf("state of the next server = %+v; want the token and port of %+v", got, st)
+@@ -483,6 +518,14 @@ func TestRun(t *testing.T) {
+ 		if status != http.StatusOK || !strings.Contains(panel, `<span class="cause">the run is landing</span>`) {
+ 			t.Errorf("inbox of the next server = %d, %s; want 200 with the kept refusal", status, panel)
+ 		}
++
++		clock.wake(timer, time.Second)
++		if err := wait(); !errors.Is(err, errExec) {
++			t.Errorf("Run after a failed exec = %v; want the exec's error", err)
++		}
++		if live, err := hubview.Live(paths); live || err != nil {
++			t.Errorf("Live after a failed exec = %v, %v; want false, nil", live, err)
++		}
+ 	})
+ 
+ 	t.Run("AStopWithNothingInFlightReturnsWithoutAClockWake", func(t *testing.T) {
+diff --git a/internal/viewcli/cli.go b/internal/viewcli/cli.go
+index d966ae5c3..d80f52b04 100644
+--- a/internal/viewcli/cli.go
++++ b/internal/viewcli/cli.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"net"
+ 	"os"
+ 	"os/signal"
+ 	"path/filepath"
+@@ -164,13 +165,21 @@ func runningRefusal(paths hubview.StatePaths) error {
+ 
+ // serveOptions returns the options of a hub view server over the per-user state directory stateDir.
+ // The server is in dev mode on devDir when it is set.
+-// A process that a server replaced itself with keeps that server's token,
+-// and the variable that says so is unset, so that no child of this process inherits it.
++// A process that a server replaced itself with keeps that server's token and listening socket,
++// and the variables that say so are unset, so that no child of this process inherits them.
+ // A cost read of the server's hubs stands across the panels and the refreshes that ask for it.
+ func serveOptions(stateDir, devDir string, idleBound, lockWait, actionWait time.Duration) hubview.Options {
+ 	keepIdentity := os.Getenv(hubview.ReexecEnv) != ""
++	var inherited net.Listener
++	if descriptor := os.Getenv(hubview.ListenerEnv); descriptor != "" {
++		var err error
++		if inherited, err = hubview.InheritListener(descriptor); err != nil {
++			logger.Warn("view serve: could not take over the listening socket; the server opens its port again", "err", err)
++		}
++	}
+ 	// Unsetenv fails on no platform for a well-formed name.
+ 	_ = os.Unsetenv(hubview.ReexecEnv)
++	_ = os.Unsetenv(hubview.ListenerEnv)
+ 	watcher := selfexec.New()
+ 	costs := newCostCache()
+ 	return hubview.Options{
+@@ -179,6 +188,7 @@ func serveOptions(stateDir, devDir string, idleBound, lockWait, actionWait time.
+ 		IdleBound:     idleBound,
+ 		ShutdownBound: shutdownBound,
+ 		KeepIdentity:  keepIdentity,
++		Inherited:     inherited,
+ 		DevDir:        devDir,
+ 		CheckHub:      checkHandedHub,
+ 		ListHubs:      func(handed []string) []hubview.Hub { return listHubs(stateDir, handed, costs) },
