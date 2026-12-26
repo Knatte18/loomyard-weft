@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T08:43:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T08:45:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F3 goal-driven-research-decisions
 
+- 12-26 08:45 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, because the operator decided in chat on 2026-12-26 that the judge files notes, not tasks
 - 12-26 08:43 board-write by ly:orch: changed F3 goal-driven-research-decisions: body, brief, because the operator answered the study questions in chat on 2026-12-26
 
 ## T1 batch-gate-lock-file-halt
