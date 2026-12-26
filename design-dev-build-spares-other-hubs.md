@@ -1,6 +1,6 @@
 # Refuse a dev build that would rewrite a hub it was not meant for
 
-`dev-build-spares-other-hubs` · Task · bug, config, dobby · running · PR-Review
+`dev-build-spares-other-hubs` · Task · bug, config, dobby · landing · Finalize
 
 ## Seen
 
