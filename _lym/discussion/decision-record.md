@@ -27,3 +27,9 @@ Operator decision (2026-12-26): it must hold for any combination of languages, m
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-abc0de -->
+- Ruled by arbiter on 2026-12-26, on finding F5, at round 1 at Code-Bouncer of run gate-scope-per-language: Keep landing as it was before this change, the finding's second choice: on a gate key of scope all, gate.tiers.<tier>.diff_only, gate.risk.low_paths and --tier0-base narrow only tiers of the row gate.scoper names, and every tier of another row runs whole; there a changed source file of another hub language that the row cannot place makes the narrowed tiers run whole instead of being skipped, while a file the row can place, such as one under a Go package directory, still narrows as before, and inert files and input_paths keep their current handling. Apply it in narrowDiffOnlyTiers, narrowOwnDiffOnlyTiers, narrowTiersByDir and tier0BaseScope in internal/gatecli/scope.go without changing the computed, --base and --card forms, name no language in the choosing code, correct the comments there, docs/languages.md and the diff_only and low_paths texts of internal/gateslot/template.yaml to match, and add a flow case to internal/gatecli/scopes_integration_test.go in a hub of two languages that fails when a diff_only tier skips the other language's source or a tier of the other language narrows at landing.
+<!-- /lym:ruling arbiter-r1-abc0de -->
