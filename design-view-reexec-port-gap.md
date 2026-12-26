@@ -1,6 +1,6 @@
 # Keep the view server port open while it replaces itself
 
-`view-reexec-port-gap` · Task · bug, reconcile · starting · Open-Window
+`view-reexec-port-gap` · Task · bug, reconcile · starting · Seed-IDE
 
 ## What was seen
 
