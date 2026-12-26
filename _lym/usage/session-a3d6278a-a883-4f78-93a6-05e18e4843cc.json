@@ -1,0 +1,74 @@
+{
+  "session_id": "a3d6278a-a883-4f78-93a6-05e18e4843cc",
+  "row": "Code-Burler-Fix",
+  "role": "code-burler-fix",
+  "model": "claude-sonnet-5-6",
+  "engine": "claude",
+  "input_tokens": 106,
+  "cache_write_tokens": 323727,
+  "cache_read_tokens": 9211712,
+  "output_tokens": 100106,
+  "cost_usd": 2.682321625,
+  "started": "2026-12-26T18:07:37Z",
+  "ended": "2026-12-26T18:22:21Z",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 13395,
+      "cache_read_tokens": 12895,
+      "output_tokens": 1732,
+      "cost_usd": 0.002669925
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 100,
+      "cache_write_tokens": 310332,
+      "cache_read_tokens": 9198817,
+      "output_tokens": 98374,
+      "cost_usd": 2.6796517
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a05adbb005ebc4211.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 6,
+      "cache_write_tokens": 8492,
+      "cache_read_tokens": 509492,
+      "output_tokens": 7654,
+      "cost_usd": 0.1487312
+    },
+    {
+      "id": "agent-aabe1c87f6fcab959.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 6,
+      "cache_write_tokens": 10230,
+      "cache_read_tokens": 509510,
+      "output_tokens": 7873,
+      "cost_usd": 0.15526800000000002
+    },
+    {
+      "id": "agent-ac3a8794ccc665282.jsonl",
+      "role": "code-burler-fix-subagent",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 13395,
+      "cache_read_tokens": 12895,
+      "output_tokens": 1732,
+      "cost_usd": 0.002669925
+    },
+    {
+      "id": "agent-ada68f24255aa658b.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 10,
+      "cache_write_tokens": 24706,
+      "cache_read_tokens": 1055864,
+      "output_tokens": 6616,
+      "cost_usd": 0.23353140000000003
+    }
+  ]
+}
