@@ -1,0 +1,455 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 599d58ebd..888af3183 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -38,7 +38,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/landingshed/finalize.go":        1323,
+ 	"internal/loomcli/checklist.go":           1030,
+ 	"internal/loomcli/decision.go":            1892,
+-	"internal/loomcli/landingdeps.go":         1042,
++	"internal/loomcli/landingdeps.go":         1022,
+ 	"internal/loomcli/wiring.go":              1407,
+ 	"internal/orchcli/start.go":               1005,
+ 	"internal/orchengine/watcher.go":          1116,
+diff --git a/docs/overview.md b/docs/overview.md
+index 4e10bbbec..587b88d8a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2292,6 +2292,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A run whose landing an action holds is not waited for: it waits for that action before its own lock-free merge.
+   It then waits in the parent lock's queue,
+   and the lock's holder gates and lands up to `landing.batch_max` queued runs together.
++  What that gate changes in tracked files, such as a package manager's lock file, is discarded.
+   A run that joins the queue early in the holder's gate stops that gate,
+   and the holder gates again with the run in its batch.
+   That holds for the holder's first gate after each take of its batch, within `landing.batch_restart_min` of its start.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index c1dea437b..65695bf82 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -325,7 +325,7 @@ and leaves the rest of the report as it was.
+ - [csharp-run-trial](csharp-run-trial.md) — five real C# tasks on the sandbox hub `cs` from start to landing: time, cost and gate calls per run, and the faults they showed.
+   Outcome: every report over landed runs now reads the runs of a hub anchored in a subdirectory; the failing gate call over two .NET test projects is still open.
+ - [csharp-farm-trial](csharp-farm-trial.md) — the gates of four C# runs that add or change NuGet packages, and five direct gate calls, on Septim's farm: every kind of package tried works there, and the five faults they showed.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; fault 1 is fixed: a landing batch's gate now has its changes to tracked files discarded after each run; faults 2 to 5 are not yet acted on.
+ - [typescript-hub-trial](typescript-hub-trial.md) — a darn task on a new TypeScript hub: what its gate, test reach, landing and farm did, and one note per gap.
+   Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on, since a new hub's clone now marks every config reinterpretation without applying it; the `hub-language-setup-by-hand` finding was acted on, since `lym config preset typescript` writes the guide's scoper, build step, tier, inert paths, refused raw runs and lens set into the hub's config; the `trial-writer-cannot-wire-hub` finding was acted on, since filing a task whose body asks its run to clone a hub, write hub-wide config or file tasks on another hub now warns that those steps are taken before the run; the `ts-farm-node-toolchain` finding was acted on (`ts-farm-node-toolchain`), since the hub was paired and its vitest tier passed on the farm with fnm's Node, with no change to lym; the `ts-language-skills-missing` finding was acted on, since the scribe plugin now ships TypeScript comment, testing and build skills and `lym config preset typescript` names them in `language.skills`; the other findings wait on their own notes.
+ 
+diff --git a/docs/research/csharp-farm-trial.md b/docs/research/csharp-farm-trial.md
+index 74ab828cf..6e217c570 100644
+--- a/docs/research/csharp-farm-trial.md
++++ b/docs/research/csharp-farm-trial.md
+@@ -6,7 +6,8 @@ commit: 120dc8ecb
+ by: csharp-farm-trial, darn writer on claude-opus-5-6
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; fault 1 is fixed: a landing batch's gate now has its changes to tracked files discarded after each run;
++  faults 2 to 5 are not yet acted on.
+ ```
+ 
+ Yes, the gates of real C# runs work on the farm, also when the run adds or changes NuGet packages.
+diff --git a/internal/battencli/rig_test.go b/internal/battencli/rig_test.go
+index ecb88a2c7..851001ae4 100644
+--- a/internal/battencli/rig_test.go
++++ b/internal/battencli/rig_test.go
+@@ -309,6 +309,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.Detach.WriteMarker":          "loom-only seam, batten lands no branch",
+ 	"Landing.Detach.RemoveMarker":         "loom-only seam, batten lands no branch",
+ 	"Landing.Detach.Checkout":             "loom-only seam, batten lands no branch",
++	"Landing.Detach.Discard":              "loom-only seam, batten lands no branch",
+ 	"Landing.Detach.Restore":              "loom-only seam, batten lands no branch",
+ 	"Landing.PullRequest.Mode":            "loom-only seam, batten lands no branch",
+ 	"Landing.PullRequest.Origin":          "loom-only seam, batten lands no branch",
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 8bcdc2350..67a66ae0a 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -645,9 +645,34 @@ func TestCheckoutAndDetach_SwitchAndRestoreTheCodeSide(t *testing.T) {
+ 	}
+ 	requireMarker(t, pair, false)
+ 
++	work, stray := filepath.Join(code, "work.txt"), filepath.Join(code, "stray.txt")
++	discard := func() ([]string, error) { return traced(t, "DiscardDetachedChanges", f.DiscardDetachedChanges) }
++	requireWork := func(want string) {
++		t.Helper()
++		if got, err := os.ReadFile(work); err != nil || string(got) != want {
++			t.Errorf("work.txt = %q, %v; want %q", got, err, want)
++		}
++	}
++	writeFile(t, work, "uncommitted\n")
++	if paths, err := discard(); err == nil {
++		t.Errorf("DiscardDetachedChanges() on the branch = %v, nil; want a refusal", paths)
++	}
++	requireWork("uncommitted\n")
++	mustGit(code, "checkout", "--", "work.txt")
++
+ 	if err := detach("HEAD"); err != nil {
+ 		t.Fatalf("CheckoutDetached(HEAD) error = %v", err)
+ 	}
++	writeFile(t, work, "rewritten\n")
++	writeFile(t, stray, "stray\n")
++	if paths, err := discard(); err != nil || !slices.Equal(paths, []string{"work.txt"}) {
++		t.Errorf("DiscardDetachedChanges() = %v, %v; want work.txt alone", paths, err)
++	}
++	requireWork("work\n")
++	requireStands(t, stray, true)
++	if err := os.Remove(stray); err != nil {
++		t.Fatalf("remove stray.txt: %v", err)
++	}
+ 	markDetach(t, pair, "gone-branch")
+ 	_, err = restore()
+ 	if marker := fabricengine.DetachMarkerPath(pair); err == nil || !strings.Contains(err.Error(), marker) || !strings.Contains(err.Error(), "lym loom resume") {
+diff --git a/internal/fabricengine/detach.go b/internal/fabricengine/detach.go
+index daa2ba202..eddfc22f5 100644
+--- a/internal/fabricengine/detach.go
++++ b/internal/fabricengine/detach.go
+@@ -1,5 +1,5 @@
+ // detach.go holds the detached checkout of a task pair's code worktree:
+-// the marker that says the detach is lym's own, the two checkouts, and the state read and restore.
++// the marker that says the detach is lym's own, the two checkouts, the discard, and the state read and restore.
+ 
+ package fabricengine
+ 
+@@ -95,6 +95,47 @@ func (f *Fabric) CheckoutBranch(branch string) error {
+ 	return checkoutClean(f.code, f.warpPath, branch, "--")
+ }
+ 
++// DiscardDetachedChanges puts each changed tracked file of the pair's code worktree back to the commit HEAD holds.
++// The worktree must have a detached HEAD, and every change to its tracked files since the detach is lost.
++// Untracked files stay.
++// It returns the paths it put back, relative to the worktree and slash-separated.
++func (f *Fabric) DiscardDetachedChanges() ([]string, error) {
++	hubPath := filepath.Dir(f.warpPath)
++	branch, detached, err := newSnapshotReader(hubPath, nil).headRef(f.warpPath)
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: read the head of %s: %w", f.warpPath, err)
++	}
++	if !detached {
++		return nil, fmt.Errorf("fabricengine: %s is on the branch %s, so its uncommitted changes are kept", f.warpPath, branch)
++	}
++	entries, err := f.code.Status(gitrepo.StatusQuery{Untracked: gitrepo.UntrackedNone})
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: check for uncommitted changes in %s: %w", f.warpPath, err)
++	}
++	if len(entries) == 0 {
++		return nil, nil
++	}
++	commit, err := f.code.CurrentSHA()
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: read the head of %s: %w", f.warpPath, err)
++	}
++	req := pathRequest{
++		what:      "discard the changes to tracked files of a detached worktree",
++		container: hubPath,
++		target:    f.warpPath,
++		ownership: ownedWarpCheckout(f.warpPath),
++		dirtiness: dirtinessNA("a detach starts from a clean worktree, so the changes since it are no work of the task branch"),
++	}
++	if err := resetHardTo(NewMutations(hubPath), req, f.code, commit); err != nil {
++		return nil, fmt.Errorf("fabricengine: discard the changes to tracked files in %s: %w", f.warpPath, err)
++	}
++	paths := make([]string, len(entries))
++	for i, entry := range entries {
++		paths[i] = entry.Path
++	}
++	return paths, nil
++}
++
+ // allDirtyPaths returns the uncommitted and untracked paths of the checkout at dir, relative to it and slash-separated.
+ func allDirtyPaths(repo *gitrepo.Repo, dir string) ([]string, error) {
+ 	entries, err := repo.Status(gitrepo.StatusQuery{})
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 58175c8c7..c4a2f25c7 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -556,6 +556,9 @@ type DetachDeps struct {
+ 	RemoveMarker func() error
+ 	// Checkout checks commit out with a detached HEAD.
+ 	Checkout func(commit string) error
++	// Discard puts each changed tracked file of the detached worktree back to the commit checked out.
++	// It returns the paths it put back.
++	Discard func() ([]string, error)
+ 	// Restore checks the task branch out again, leaving the branch where it points.
+ 	Restore func() error
+ }
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 69f772a6a..559ffe446 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -76,6 +76,7 @@
+ // While a batch is not full, `landing.batch_restart_min` sets how long its gate restarts to take a joining run.
+ // A batch builds one chain of landing commits, gates it,
+ // and moves the parent over the passing runs with one fast-forward.
++// What that gate changes in tracked files, such as a lock file a package restore rewrites, is discarded.
+ // While another live run holds the parent lock, Finalize also gates the task worktree with no lock held.
+ // A run whose task head and parent head still match that pass gates nothing under the lock,
+ // unless it leads a batch of runs waiting in the queue.
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 6e938219e..9ab8feb56 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -604,6 +604,8 @@ func (fz *Finalize) failAsCulprit(ctx context.Context, base string, result verif
+ // When probe holds a run of failed tests alone, that run's result and reason stand for the gate's,
+ // and the whole gate does not run, if its failure report names a probed test again,
+ // or if it passes and probe covers the gate it stands in for.
++// The worktree is clean before the first run, so what a run changes in tracked files is discarded after it.
++// A verify call that finds the tree dirty is made again when that discard leaves the tree clean.
+ // It puts the worktree back on the task branch on every way out.
+ // A run that joins while a watched gate is young stops it, and it then returns no verdict.
+ // It writes the detach marker and leaves it standing.
+@@ -665,6 +667,21 @@ func (fz *Finalize) gateChainCommit(ctx context.Context, commit string, probe te
+ 	if fz.gate.verify != nil {
+ 		gate.verify = fz.gate.verify
+ 	}
++	verify := gate.verify
++	gate.verify = func(ctx context.Context, p verifytree.Paths, site verifytree.Site, command string) (verifytree.Result, error) {
++		for {
++			result, err := verify(ctx, p, site, command)
++			if err := errors.Join(err, fz.discardGateChanges(commit)); err != nil || result.Status != verifytree.StatusDirty {
++				return result, err
++			}
++			// A pause can stop the command inside one verify call, which then finds the stopped command's own changes.
++			// A change the discard cannot put back keeps the dirty result.
++			left, err := fz.gate.dirtyPaths(finalizeName, "after the batch gate's changes were discarded")
++			if err != nil || len(left) > 0 {
++				return result, err
++			}
++		}
++	}
+ 	if probe.call != "" {
+ 		probed, repeated, err := gate.repeatsFailure(ctx, finalizeName, probe)
+ 		if err != nil {
+@@ -701,6 +718,18 @@ func (fz *Finalize) gateChainCommit(ctx context.Context, commit string, probe te
+ 	return result, reason, firstRun, nil
+ }
+ 
++// discardGateChanges puts back the tracked files that a gate run over commit changed in the detached task worktree.
++func (fz *Finalize) discardGateChanges(commit string) error {
++	discarded, err := fz.deps.Detach.Discard()
++	if err != nil {
++		return fmt.Errorf("landingshed: %s: discard what the batch gate changed in tracked files: %w", finalizeName, err)
++	}
++	if len(discarded) > 0 {
++		logger.Info("landingshed: discarded what the batch gate changed in tracked files", "producer", finalizeName, "commit", commit, "paths", listShown(discarded))
++	}
++	return nil
++}
++
+ // removeDetachMarker removes the detach marker once the task worktree is back on a branch.
+ // A worktree still detached keeps it, so the resume that follows can restore it.
+ // A failure is logged.
+diff --git a/internal/landingshed/finalize_batch_test.go b/internal/landingshed/finalize_batch_test.go
+index 30ee25324..35a462d70 100644
+--- a/internal/landingshed/finalize_batch_test.go
++++ b/internal/landingshed/finalize_batch_test.go
+@@ -210,6 +210,16 @@ func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 			wantMarked: []bool{false, false, false, false},
+ 			wantHalt:   HaltRunnerCrash,
+ 		},
++		{
++			// A pause stopped the command after it rewrote a tracked file, so the call finds the tree dirty.
++			// The call is made again once the file is put back.
++			name:       "DirtyResultOverTheGatesOwnChangesIsGatedAgain",
++			results:    []verifytree.Result{{Status: verifytree.StatusDirty, Dirty: []string{"packages.lock.json"}}, failing, failing, passing, crashed},
++			logs:       []string{"", bothTiers, failureReport(tier0Lines...), "", ""},
++			wantCalls:  []string{whole, whole, rerun, probe, whole},
++			wantMarked: []bool{false, false, false, false, false},
++			wantHalt:   HaltRunnerCrash,
++		},
+ 		{
+ 			// A gate the farm refused blames no run: the same chain is gated again under the mark until a call judges code.
+ 			name:       "ChainIsGatedAgainUntilACallJudgesCode",
+@@ -244,7 +254,13 @@ func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 			var marked []bool
+ 			var waits []time.Duration
+ 			notices := 0
++			// Each verify rewrites a tracked file, as a package restore does with its lock file.
++			rewritten := false
+ 			verify := func(_ context.Context, _ verifytree.Paths, _ verifytree.Site, command string) (verifytree.Result, error) {
++				if rewritten {
++					t.Errorf("verify call %d ran over the file an earlier call rewrote; want it put back", len(calls))
++				}
++				rewritten = true
+ 				call := min(len(calls), len(tt.results)-1)
+ 				calls = append(calls, command)
+ 				mark, found, err := queue.ReadGateMark()
+@@ -282,6 +298,7 @@ func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 					Detach: DetachDeps{
+ 						WriteMarker: func() error { return nil },
+ 						Checkout:    func(string) error { return nil },
++						Discard:     func() ([]string, error) { rewritten = false; return []string{"packages.lock.json"}, nil },
+ 						Restore:     func() error { return nil },
+ 					},
+ 				},
+diff --git a/internal/landingshed/finalize_queue_rules_test.go b/internal/landingshed/finalize_queue_rules_test.go
+index 81ccd8a47..5527e9dac 100644
+--- a/internal/landingshed/finalize_queue_rules_test.go
++++ b/internal/landingshed/finalize_queue_rules_test.go
+@@ -197,6 +197,7 @@ func TestGateChainCommit_ARestoreThatFailsHaltsNamingItsPathsAndKeepsTheMarker(t
+ 			Detach: DetachDeps{
+ 				WriteMarker: func() error { markers++; return nil },
+ 				Checkout:    func(string) error { return nil },
++				Discard:     func() ([]string, error) { return nil, nil },
+ 				Restore: func() error {
+ 					restoreAttempts++
+ 					return context.DeadlineExceeded
+diff --git a/internal/loomcli/finalize_queue_batch_test.go b/internal/loomcli/finalize_queue_batch_test.go
+index b48ac7b2a..5d04fe63d 100644
+--- a/internal/loomcli/finalize_queue_batch_test.go
++++ b/internal/loomcli/finalize_queue_batch_test.go
+@@ -57,6 +57,7 @@ func holdLeaderUnderLock(t *testing.T, deps *landingshed.Deps, branch, slug stri
+ // aBatchLandsItsRuns covers how a leader gates and lands its batch over real git.
+ // The leader records and keeps its own chain commit in its call, and a member does the same in its own.
+ // The leader's branch holds every parent commit, so its task head stays.
++// The gate rewrites a tracked file, as a package restore does with its lock file, and the leader's worktree ends clean.
+ // A queued run an action holds stays out of the batch.
+ // A hold on the leader's own landing sends it to its wait before the parent moves.
+ func (q *queueHub) aBatchLandsItsRuns(t *testing.T) {
+@@ -65,7 +66,7 @@ func (q *queueHub) aBatchLandsItsRuns(t *testing.T) {
+ 		q.join("two", true)
+ 		q.join("three", true)
+ 		q.join("waiting", true)
+-		gate, record := q.headGate("")
++		gate, record := q.headGate("echo rewritten >> one.txt")
+ 		deps := q.leader("one", 5, gate)
+ 		holdQueuedRun(&deps, q.h.PairCodeWorktree("waiting"))
+ 		waits := holdLeaderUnderLock(t, &deps, q.branch, "one")
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 8adb6744b..826b0b4b4 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -246,6 +246,13 @@ func landingDeps(
+ 				}
+ 				return f.CheckoutDetached(commit)
+ 			},
++			Discard: func() ([]string, error) {
++				f, err := fabricengine.Open(l)
++				if err != nil {
++					return nil, err
++				}
++				return f.DiscardDetachedChanges()
++			},
+ 			Restore: func() error {
+ 				f, err := fabricengine.Open(l)
+ 				if err != nil {
+@@ -877,33 +884,6 @@ func commitRunStatus(l *lymcwd.Location, slug string) (sha string, committed boo
+ 	return fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), l, paths, loomcore.RunCommitSubject(loomcore.RunCommitStatus, slug), fabricengine.EnvSyncOptions())
+ }
+ 
+-// errNoParentPair is the failure of a landing step for a run whose hub records no parent pair.
+-var errNoParentPair = errors.New("loomcli: the hub records no parent pair for this run; way forward: re-create the parent pair, then run `lym loom resume`")
+-
+-// landingParentTarget returns the pusher target of the parent branch that the run of l lands on.
+-func landingParentTarget(l *lymcwd.Location) (runpusher.Target, error) {
+-	prime, err := primeOfHub(l)
+-	if err != nil {
+-		return runpusher.Target{}, err
+-	}
+-	parent, err := parentPairLocation(l)
+-	if err != nil {
+-		return runpusher.Target{}, err
+-	}
+-	if parent == nil {
+-		return runpusher.Target{}, errNoParentPair
+-	}
+-	return runpusher.ParentTarget(prime, parent)
+-}
+-
+-// parentLedgerKey returns the push ledger key under which the landings of the parent target are recorded.
+-func parentLedgerKey(parent runpusher.Target) pushledger.Key {
+-	if parent.Kind == runpusher.KindLanding {
+-		return pushledger.LandingKey
+-	}
+-	return pushledger.RecordsKey(fabricengine.RecordsWorktree(parent.Location))
+-}
+-
+ // landLocally returns the seam that records the landing of the run slug, whose task pair is l, on its parent branch.
+ // The seam commits the run's status records and records the landing at tip, with the records commit it holds back.
+ // It then asks for the parent branch and the pair to be pushed at once.
+diff --git a/internal/loomcli/landingparentpush.go b/internal/loomcli/landingparentpush.go
+index 9c5918502..59da24ac0 100644
+--- a/internal/loomcli/landingparentpush.go
++++ b/internal/loomcli/landingparentpush.go
+@@ -1,10 +1,12 @@
+ // landingparentpush.go reads the tips and the push state of the parent branch a run lands on:
+ // whether its landing tips are still owed to origin, whether a refused push stands, and that refusal's way forward.
+-// It also builds the landing's readers of the paths that commits of the task pair hold.
++// It also resolves that parent's push target and ledger key.
++// The landing's readers of the paths that commits of the task pair hold are built here too.
+ 
+ package loomcli
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -121,3 +123,30 @@ func parentFailedPushWayForward(parent runpusher.Target, owed bool) (string, err
+ 	}
+ 	return fabricengine.FailedPushWayForward(record), nil
+ }
++
++// errNoParentPair is the failure of a landing step for a run whose hub records no parent pair.
++var errNoParentPair = errors.New("loomcli: the hub records no parent pair for this run; way forward: re-create the parent pair, then run `lym loom resume`")
++
++// landingParentTarget returns the pusher target of the parent branch that the run of l lands on.
++func landingParentTarget(l *lymcwd.Location) (runpusher.Target, error) {
++	prime, err := primeOfHub(l)
++	if err != nil {
++		return runpusher.Target{}, err
++	}
++	parent, err := parentPairLocation(l)
++	if err != nil {
++		return runpusher.Target{}, err
++	}
++	if parent == nil {
++		return runpusher.Target{}, errNoParentPair
++	}
++	return runpusher.ParentTarget(prime, parent)
++}
++
++// parentLedgerKey returns the push ledger key under which the landings of the parent target are recorded.
++func parentLedgerKey(parent runpusher.Target) pushledger.Key {
++	if parent.Kind == runpusher.KindLanding {
++		return pushledger.LandingKey
++	}
++	return pushledger.RecordsKey(fabricengine.RecordsWorktree(parent.Location))
++}
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index c5a9a504f..72f3fe7b5 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -52,6 +52,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.Detach.WriteMarker":          "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Detach.RemoveMarker":         "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Detach.Checkout":             "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Detach.Discard":              "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Detach.Restore":              "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.PullRequest.Mode":            "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.PullRequest.Origin":          "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index ac7b38c00..c471fe6dc 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -285,6 +285,7 @@ func LandingDeps(t testing.TB, dir string) landingshed.Deps {
+ 			WriteMarker:  func() error { return nil },
+ 			RemoveMarker: func() error { return nil },
+ 			Checkout:     func(string) error { return nil },
++			Discard:      func() ([]string, error) { return nil, nil },
+ 			Restore:      func() error { return nil },
+ 		},
+ 		Backstop: landingqueue.BackstopSeams{
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index 2e7339ffc..cb26735a5 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -73,6 +73,7 @@ A run at Finalize writes an entry in its parent branch's landing queue and waits
+   An entry with no outcome gets `failed` before its run's own fixer or fix review runs.
+   The batch is a chain of landing commits that fabric writes with no worktree.
+ - **Gate.** A batch that passes is gated once, in the leader's task worktree detached at the chain commit.
++  What a gate run changes in tracked files is discarded right after it, since the worktree is clean before the first run.
+   The worktree is restored on every way out.
+ - **Late arrival.** A leader marks in the queue the first gate it runs after each take of its batch,
+   a batch of itself alone included.
