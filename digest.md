@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:12:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:31:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 changed-symbols-6b5229-decisions
@@ -215,7 +215,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 18:02 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-25 17:51 board-write by ly:orch: changed P3 unattended-nights: body, because operator 2026-12-25: put the rest on the board, tidy it, make the larger things projects and remove finished projects
 - 12-25 16:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-25 11:26 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## T2 wake-notice-flood
 
@@ -600,7 +599,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:34 settle by ly:RELAY: started an answerer for question #11601 from ly:farm-pair-watch-limit-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-25 11:31 run-start by ly:DOBBY: started the run's first pass
 - 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: released, status draft → none, because The operator said yes to both changes on 2026-12-25
-- 12-25 11:31 board-write by ly:orch: changed T2 farm-pair-watch-limit-decisions: body, brief, handle F1 → T2, kind note → task, labels, profile none → light, status none → draft, title, touches, because The operator said yes on 2026-12-25 to both changes and to keeping two run slots on Septim
 
 ## U1 septim-memory-test
 
@@ -609,28 +607,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T1 hubview-port-test-flake
 
 - 12-25 11:37 board-write by operator: removed T1 hubview-port-test-flake
-- 12-25 11:26 run-start by ly:DOBBY: started the run's first pass
-- 12-25 11:26 board-write by ly:orch: changed T1 hubview-port-test-flake: released, status draft → none, because Draft offer for unattended-nights: the body holds no operator hold, nothing overlaps internal/hubview, and the pair measurement has landed
-- 12-25 11:14 board-write by ly:triage: changed T1 hubview-port-test-flake: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note B1: a bug note becomes a darn task of profile light under the by-type rule, a group of one
-- 12-25 11:14 board-write by ly:orch: created B1 hubview-port-test-flake (note), because Seen in the 32-thread measurement on Septim
-
-## farm-pair-watch-limit
-
-- 12-25 11:14 run-start by ly:DOBBY: started the run's first pass
-- 12-25 11:14 board-write by ly:orch: changed T3 farm-pair-watch-limit: released, status draft → none, because A pair of gates must pass at 32 threads before two run slots on Septim can be trusted
-- 12-25 11:14 board-write by ly:orch: created T3 farm-pair-watch-limit (task); merged F1 farm-new-cpu-ga-cab072-decisions into farm-pair-watch-limit; merged F2 farm-32-threads-632a75-decisions into farm-pair-watch-limit, because Both notes ask about the pair, the slot count and internal/gatecli; one research task answers them after the watch limit was raised
-
-## farm-32-threads-gate-times
-
-- 12-25 11:14 landing by ly:DOBBY: farm-32-threads-gate-times: landed as e3c39d5057cc
-- 12-25 11:13 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## T1 farm-new-cpu-gate-times
-
-- 12-25 11:14 board-write by operator: removed T1 farm-new-cpu-gate-times
 
 ## Events with no entry
 
+- 12-26 11:31 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-26 11:12 board-write by operator: removed T17 bridge-first-send-flake; removed F1 changed-symbols-6b5229-decisions; removed T6 drop-changed-symbol-list
 - 12-26 11:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 10:58 board-write by operator: changed T17 bridge-first-send-flake: depends_on; changed T1 bisect-test-fixer-fake: depends_on; removed T14 flaky-tests-weekly-2026w52
@@ -737,10 +717,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-25 11:44 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-25 11:40 settle by ly:RELAY: dropped ly:farm-pair-watch-limit-decisions:darn's reply #11611, because its forward has no entry in the relay record
 - 12-25 11:39 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-25 11:26 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 11:26 board-write by operator: changed F1 farm-pair-watch-limit-decisions: depends_on; removed T2 farm-32-threads-gate-times; removed T3 farm-pair-watch-limit
-- 12-25 11:15 settle by ly:triage: the triage agent settled its line: tasks made: `hubview-port-test-flake` (`hubview-port-test-flake`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 is a lone bug note, so it became the draft darn task hubview-port-test-flake (T1), profile light, touches internal/hubview. It stays a draft with no depends_on set, because it stays in the project unattended-nights, which is not a done project, a beam or the bundled-fixes project, so the draft offer releases it with its project.
-- 12-25 11:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-25 11:14 settle by ly:AUTONOMY: started the triage agent ly:triage over hubview-port-test-flake, because the note-to-task row gives the module the line's notes
-- 12-25 11:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
