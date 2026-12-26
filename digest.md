@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:28:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:28:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## trust-screen-enter-unchecked
@@ -889,6 +889,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 18:28 board-write by operator: changed T6 trust-screen-enter-unchecked: depends_on; removed T13 ask-state-outlives-dialog
 - 12-26 18:17 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 18:15 board-write by operator: changed T7 dev-build-spares-other-hubs: depends_on; removed T4 usage-drop-within-window; removed T5 dev-build-leaves-launchers
 - 12-26 18:15 settle by ly:triage: the triage agent settled its line: tasks made: `trust-screen-enter-unchecked` (`trust-screen-enter-unchecked`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `trust-screen-enter-unchecked`, because Made the bug note trust-screen-enter-unchecked a darn task of profile light and released it, waiting on ask-state-outlives-dialog, whose touched path internal/shuttleengine overlaps it.
