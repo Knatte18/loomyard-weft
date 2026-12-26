@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto whenever the operator is away, day or night
 
-Rendered 2026-12-26 15:41 UTC; every age below is as of then.
+Rendered 2026-12-26 15:44 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`unattended-nights`](design-unattended-nights.md) · Age 9d · Lane `fast` · Owner `neve`
@@ -34,22 +34,22 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Choose in the farm window how hard the farm is held back, and see the CPU share live**<br>• Levels per machine, picked by a key in the farm window, which shows the share of CPUs read back from the machine<br>• `beam: land_notice on` | [`farm-window-levels`](design-farm-window-levels.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 38m<br>38m | farm, cli, docs |
+| T2 | **Choose in the farm window how hard the farm is held back, and see the CPU share live**<br>• Levels per machine, picked by a key in the farm window, which shows the share of CPUs read back from the machine<br>• `beam: land_notice on` | [`farm-window-levels`](design-farm-window-levels.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 40m<br>40m | farm, cli, docs |
 
 ## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | T1 |  |  | 21h<br>25m | dobby, farm |
+| T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver | T1 |  |  | 21h<br>27m | dobby, farm |
 
 ## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, the Process Lasso rule removed, and checks of what never ran on Windows | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 21h<br>56m | farm |
+| U4 |  | **On Septim: take the new farm script and gaming mode into use**<br>• A deploy, one run of the new Windows script, the list of games, the Process Lasso rule removed, and checks of what never ran on Windows | [`septim-gaming-mode-setup`](design-septim-gaming-mode-setup.md) |  | 21h<br>58m | farm |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 2h<br>17m | farm, gate |
+| R1 |  | **Measure farm gates on disk against RAM**<br>• Time and room for whole gates with the farm on disk | [`farm-disk-measure`](design-farm-disk-measure.md) |  | 3h<br>20m | farm, gate |
