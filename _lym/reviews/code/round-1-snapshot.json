@@ -7,5 +7,6 @@
       "title": "No test seam: the defect and its fix are both in the test helper waitForFixtureProcessesToExit",
       "digest": "ab0f64e6c60af3a6bc460cf9540c6bd4e86446324d2a5d60c473db52101ba378"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
