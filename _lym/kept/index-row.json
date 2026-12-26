@@ -1,0 +1,16 @@
+{
+  "slug": "flaky-tests-weekly-2026w52",
+  "handle": "T14",
+  "title": "Fix the causes of the tests that failed and then passed at landing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d961a20dcfcb98f1a6f06029b9929a803bdb993a",
+  "landing_time": "2026-12-26T10:57:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
