@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 15:04 UTC; every age below is as of then.
+Rendered 2026-12-26 15:13 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -29,4 +29,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | `parked` **Merge the sandbox repositories into one with every language, sbone apart**<br>• **Parked**: not now (operator, 2026-12-25)<br>• One shared sandbox hub for all languages; the one-repository sandbox stays its own | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | P4 |  | 19h<br>14m | testkit |
+| F2 |  | `parked` **Merge the sandbox repositories into one with every language, sbone apart**<br>• **Parked**: not now (operator, 2026-12-25)<br>• One shared sandbox hub for all languages; the one-repository sandbox stays its own | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | P4 |  | 19h<br>23m | testkit |
