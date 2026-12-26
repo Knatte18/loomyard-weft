@@ -1,6 +1,6 @@
 # Fix the causes of the tests that failed and then passed at landing
 
-`flaky-tests-weekly-2026w52` · Task · enhancement, testkit, gate · starting · Seed-IDE
+`flaky-tests-weekly-2026w52` · Task · enhancement, testkit, gate · starting · Open-IDE
 
 A landing gate runs a failure once more on the same head. When that passes, the landing commit lists the test under `## Flaky test failures`, and nothing else reads those lists.
 
