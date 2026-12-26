@@ -1,0 +1,806 @@
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index 866063e91..0a6355e61 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -198,7 +198,7 @@ and its filter is part of the page's URL.
+ | `run-rows` | 6×3 | the selected run's actions, its row strip, and one line per row it reached on a time axis from its start to now; the rows it has not reached. A tile smaller than 8×4 drops the time axis, folds all but the last four rows and folds the actions into a menu |
+ | `run-halts` | 4×2 | the selected run's halts, newest first, with class, settler and how each ended |
+ | `run-records` | 3×2 | the selected run's tracked records by kind, each opening as rendered markdown, and those a row of its recipe has yet to write, greyed with that row. A tile narrower than four columns shows one line per kind |
+-| `board` | 6×4 | the page hub's actions in one table, then its open projects in README order, each under the project it stands in and the root's own entries last; a heading with the handle and title, the count of open members, the design file link, a beam mark, lane, age, owner and park, and the brief under it; one table per occupied section with that section's columns. A tile narrower than the grid or lower than six rows leaves out labels, recipe, owner, account, age and briefs; it also writes the board, see [Board writes](#board-writes) |
++| `board` | 6×4 | the page hub's actions in one table, then its open projects in README order, each under the project it stands in and the root's own entries last; a heading with the handle and title, the count of open members, the design file link, a beam mark, a goal mark, lane, age, owner and park, and the goal with its progress and the brief under it; one table per occupied section with that section's columns. A tile narrower than the grid or lower than six rows leaves out labels, recipe, owner, account, age and briefs; it also writes the board, see [Board writes](#board-writes) |
+ | `cost-daily` | 4×2 | one stacked bar per UTC day of the window, a model to each segment, a day with no session left empty; each bar's tooltip gives the date, the total and the split, and links to the page with the day selected; today's bar is faded and outlined; chips pick the window; the subtitle gives the sum and says costs are API list prices; the legend names the models, the sessions of unknown cost and the sessions with no day. A tile narrower than eight columns or lower than three rows leaves out the totals over the bars and the legend |
+ | `cost-live` | 3×2 | one line per run in flight, longest bar first, with its known cost so far and a dot while a session of the run lives; below them the window's sessions of unknown cost by engine and model, with their count and reason, each opening its sessions by run, row, role and day. A tile narrower than four columns or lower than three rows shows those sessions as their count alone |
+ | `cost-landed` | 5×2 | the window's landed runs, newest first: run, recipe and profile, landing time, cost, active hours, changed lines and dollars per 100 changed lines; a head sorts the table, a picker keeps one recipe, and the selected day keeps the runs landed on it, with a link that clears it; the subtitle gives the count and the sum of the known costs; a run costing more than 1.5 times the window's median per 100 lines is bold orange. A cost with a session of unknown cost shows its known sum with a `+`, and one with no known session a dash. A tile narrower than seven columns or lower than three rows leaves out recipe and lines and the picker |
+@@ -311,7 +311,11 @@ or its recipe rows do not read.
+ The panel reads the hub's board as a write would see it, and shows why when it does not read.
+ An open project's heading has the handle and title, the count of its open members, the link to its design file,
+ a beam mark, its lane, age, owner and park, and its brief under it.
+-Under it stands one table for each section that holds an entry, with the columns of that section:
++A goal project's heading also has a mark that says where its goal stands.
++Under the heading stand the goal, the count of the checks passed, each check with its latest answer
++and what is used of the budget, or what is wrong with a goal form that cannot be read.
++A folded project keeps the mark alone, and a done one has it after its title.
++Below that stands one table for each section that holds an entry, with the columns of that section:
+ 
+ | Section | Columns |
+ |---|---|
+diff --git a/docs/overview.md b/docs/overview.md
+index d3ef5a754..b836eabc6 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -699,6 +699,10 @@ User-facing modules each get one `lym <module>` namespace:
+   Its `end_pull_request` says whether the project's beam lands through a pull request the operator approves.
+   The operator approves the goal with `lym board approve-goal`, or in the pane of the project's goal interview,
+   and from then on alone changes any of these.
++  The README, the project's file, `lym board list --text` and the hub view mark such a project with `GOAL:`
++  and where the goal stands: not approved yet, working towards it, reached, or stopped and by what.
++  All but the list also show the goal itself and how many of its checks have passed,
++  and the project's file and the hub view each check's latest answer and what is used of the budget.
+   The board counts each run started under an approved goal, and refuses a start once a limit is reached.
+   `lym board accept-check` records a should accepted as good enough, with the independent agent that agreed.
+   An evaluation, a task lym files under an approved goal, answers each check with `lym board answer-goal`,
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index ce8a409b0..42ffe4162 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -979,7 +979,7 @@ A task's "owner_machine" is its effective owner, its beam's or root's; only a be
+ With --text, print a "prime owner: <machine>" line ("none" when none is recorded),
+ then the compact one-line-per-task listing (handle, kind, priority, age, time since last revision, slug, title, labels,
+ "project <slug>" for an entry under a project, the account, "after <names>" of unmet dependencies (ten:T3 is another hub's),
+-"q<n>" for a released task's place in its release queue, [status], "script <name>" for an action) instead of JSON; errors stay JSON.
++"q<n>" for a released task's place in its release queue, "GOAL: <state>" for a goal project, [status], "script <name>" for an action) instead of JSON; errors stay JSON.
+ A released task's "queue" is its 1-based place in its parent's release queue; "lym board queue" moves it.
+ An entry's "pending" lists its dependencies not yet met, a note's included, and its "project" is the slug of its project, absent when it has none.
+ Its "parked" is the reason of the park it stands under, its own or its project's, and "parked_by" the entry carrying that park; a --text row ends with either.
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 0000cdff2..abf3afa3f 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -48,6 +48,7 @@
+ // `accept-check` records a should accepted as good enough, from the operator or an orch strand alone.
+ // `answer-goal` records an evaluation's answer to each check, from the run of that evaluation alone.
+ // `goal` also prints what the answers settle and the notes that can wait.
++// `list` carries where a goal project's goal stands as `goal_mark`, and `--text` shows it.
+ // `upsert` takes `goal_need` on a note, `needed` or `can_wait`, and `list --text` shows it.
+ //
+ // A payload's `run_settings` is checked before the store is written.
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index d7d2c0695..62c955516 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -34,7 +34,8 @@ const choresHeading = "chores:"
+ // A released task then shows "q" and its place in its release queue.
+ // An entry that has a cell in accounts, by slug, then shows it in an account column after the labels.
+ // A nil accounts map holds no cell.
+-// A line shows "[<status>]" after its columns when the entry's status is set.
++// A goal project's line shows its goal mark after its columns.
++// A line then shows "[<status>]" when the entry's status is set.
+ // An entry under its own park then ends with "parked:" and the park's reason.
+ // An entry under its project's park ends with "parked by" and the project's slug instead.
+ // An action's line ends with "script" and the name of its script.
+@@ -100,6 +101,9 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		if queueWidth > 0 {
+ 			line += columnGap + pad(queueText(t), queueWidth)
+ 		}
++		if t.GoalMark != "" {
++			line += columnGap + t.GoalMark
++		}
+ 		if t.Status != nil && *t.Status != "" {
+ 			line += columnGap + "[" + *t.Status + "]"
+ 		}
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index ee02d91b1..9a1f5cd68 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -658,13 +658,17 @@ func stepProjectRelease(t *testing.T, f *cliFixture) {
+ 	}
+ }
+ 
+-// stepProjectGoal pins that a goal is approved, read back with its accepted should, and withdrawn through the verbs.
++// stepProjectGoal pins that a goal is approved, read back with its accepted should, and withdrawn through the verbs,
++// and that the text listing marks it as not approved yet before the approval.
+ func stepProjectGoal(t *testing.T, f *cliFixture) {
+ 	mustUpsert(t, `{"slug":"game","title":"Game","kind":"project","labels":["bug"],"budget":{"hours":24,"runs":30,"evaluations":5},`+
+ 		`"body":"## Goal\n\nWin.\n\n## Checks\n\n- M1 must\n  - run: make\n  - expect: exit code 0\n- S1 should\n  - do: play\n  - see: a score\n"}`)
+ 	if got := runJSON(t, 0, "goal", "game"); got["approved"] != nil {
+ 		t.Errorf("goal before the approval: approved = %v; want null", got["approved"])
+ 	}
++	if _, stdout := runCLI(t, "list", "--text"); !strings.Contains(stdout, "GOAL: not approved yet") {
++		t.Errorf("list --text before the approval = %q; want the goal marked as not approved yet", stdout)
++	}
+ 
+ 	runJSON(t, 0, "approve-goal", "game")
+ 	runJSON(t, 0, "accept-check", `{"slug":"game","check":"S1","reason":"close","agreed_by":"judge"}`)
+diff --git a/internal/boardengine/board.html b/internal/boardengine/board.html
+index 67d355c1d..98eff259d 100644
+--- a/internal/boardengine/board.html
++++ b/internal/boardengine/board.html
+@@ -379,12 +379,20 @@ input[type="search"] {
+     var project = node.project;
+     var block = h('section', { class: 'project' });
+     block.style.marginLeft = (depth * 1.25) + 'rem';
+-    var headingNodes = [project.handle + ' ' + project.title];
++    var goal = project.goal;
++    var headingNodes = [project.handle + ' ' + project.title + (goal ? ' · ' + goal.mark : '')];
+     if (project.design_file) {
+       headingNodes.push(' ');
+       headingNodes.push(h('a', { href: fileHref(project.design_file), text: 'design' }));
+     }
+     block.appendChild(h('h2', {}, headingNodes));
++    if (goal) {
++      block.appendChild(h('strong', { text: 'Goal' }));
++      var goalText = h('div', { class: 'body' });
++      goalText.innerHTML = markdownToHtml(goal.text);
++      block.appendChild(goalText);
++      block.appendChild(h('div', { class: 'project-brief', text: goal.fault || goal.progress }));
++    }
+     if (project.brief) {
+       block.appendChild(h('div', { class: 'project-brief muted', text: project.brief }));
+     }
+diff --git a/internal/boardengine/brieftask.go b/internal/boardengine/brieftask.go
+index f02a919ab..7818b8fde 100644
+--- a/internal/boardengine/brieftask.go
++++ b/internal/boardengine/brieftask.go
+@@ -32,6 +32,8 @@ type BriefTask struct {
+ 	Lane string `json:"lane,omitempty"`
+ 	// Driven is RootDrivenText or SelfDrivenText for a beam project, and empty for every other entry.
+ 	Driven string `json:"driven,omitempty"`
++	// GoalMark says in plain words where a goal project's goal stands, and is empty for every other entry.
++	GoalMark string `json:"goal_mark,omitempty"`
+ 	// Queue is a released task's 1-based place in its parent's release queue, the order its parent starts tasks in;
+ 	// zero, stored as no key, for every other entry.
+ 	Queue int `json:"queue,omitempty"`
+@@ -146,6 +148,9 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 		brief.TriageSkip, brief.Driven, brief.Recur, brief.Script = t.TriageSkip, DrivenText(t), t.Recur, t.Script
+ 		brief.Holds, brief.GoalNeed = t.Holds, t.GoalNeed
+ 		brief.RecurText, brief.Chore = recurrenceOf(t, parks, goals, now).Text, t.Chore
++		if goal := goalViewOf(t, parks, goals, now); goal != nil {
++			brief.GoalMark = goal.Mark
++		}
+ 		result = append(result, brief)
+ 	}
+ 	return result
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 612b1fbdb..36e12765f 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -268,6 +268,12 @@
+ // board.html shows the same account in each entry's head, from the view projection's account.
+ // An open plain project has no row, so its facts line names its own account.
+ // A project's facts line also names its lane when it has one.
++// The heading of a goal project ends in its GoalView's mark, which says where the goal stands.
++// Such a project's body holds the heading `## Goal`, or its goal is approved.
++// The goal's text stands right under the heading with the count of the checks passed.
++// The project's own file adds each check with its latest answer and what is used of the budget.
++// It leaves the goal's section out of the body below.
++// A goal form that cannot be read shows what is wrong with it instead, and the body stays whole.
+ // An open entry under a park, as Parks answers it, shows the park in its entry cell, and a project in its facts line:
+ // its own park as Parked with the reason, and its project's park as Parked by with a link to that project's board file.
+ // Its entry cell also leads the title with a `parked` code span, after the `draft` one of a parked draft.
+@@ -314,7 +320,7 @@
+ // An entry in it also carries its priority, profile, dependencies, front flag and parent beam.
+ // It also carries the park it stands under and whose park it is.
+ // An entry in the Running section also carries where its run stands.
+-// A project also carries its owner, creation time, beam flag, lane and the park it stands under.
++// A project also carries its owner, creation time, beam flag, lane, the park it stands under and its GoalView.
+ // Each entry in it carries a revision, the SHA-256 of its stored encoding, the same one Board.View gives.
+ //
+ // ComputeLayers names each task's section, and the same name is the layer field of `lym board list`:
+diff --git a/internal/boardengine/goal_test.go b/internal/boardengine/goal_test.go
+index c90e20789..0096b8834 100644
+--- a/internal/boardengine/goal_test.go
++++ b/internal/boardengine/goal_test.go
+@@ -1,5 +1,5 @@
+-// goal_test.go covers a project's goal: the form its body states it in, who may change it once it is approved,
+-// and the starts counted on its budget.
++// goal_test.go covers a project's goal: the form its body states it in and who may change it once it is approved.
++// It also covers the starts counted on its budget and how the board files show it.
+ 
+ package boardengine_test
+ 
+@@ -70,6 +70,23 @@ func TestParseGoal(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			got, err := boardengine.ParseGoal(tt.body)
++
++			project := boardengine.Task{Handle: "P1", Slug: "game", Title: "Game", Kind: boardengine.KindProject, Body: tt.body}
++			files, renderErr := boardengine.Render([]boardengine.Task{project}, "", nil, viewOutputs, renderTime)
++			if renderErr != nil {
++				t.Fatalf("Render() error = %v; want nil", renderErr)
++			}
++			mark, shown := " · GOAL: not approved yet\n", tt.want.Text
++			if tt.refusal != "" {
++				mark, shown = " · GOAL: its form cannot be read\n", tt.refusal
++			}
++			for name, heading := range map[string]string{"README.md": "## [P1 Game](project-game.md) (0)", "project-game.md": "# P1 Game"} {
++				if content := files[name]; !strings.Contains(content, heading+mark+"\n**Goal**") || !strings.Contains(content, shown) ||
++					(tt.refusal == "" && strings.Count(content, shown) != 1) {
++					t.Errorf("%s = %q; want the heading %q and under it %q, a goal that reads shown once", name, content, heading+mark, shown)
++				}
++			}
++
+ 			if tt.refusal != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.refusal) {
+ 					t.Errorf("ParseGoal() error = %v; want one naming %q", err, tt.refusal)
+diff --git a/internal/boardengine/goalevaluation_test.go b/internal/boardengine/goalevaluation_test.go
+index 2c156a743..4b6bf0288 100644
+--- a/internal/boardengine/goalevaluation_test.go
++++ b/internal/boardengine/goalevaluation_test.go
+@@ -1,5 +1,5 @@
+ // goalevaluation_test.go covers when an evaluation of an approved goal is filed and who answers its checks.
+-// It also covers what the answers settle.
++// It also covers what the answers settle and how the board files show it.
+ 
+ package boardengine_test
+ 
+@@ -92,6 +92,37 @@ func TestStandingOf(t *testing.T) {
+ 			if limits := boardengine.UsedUpLimits(project, approved); (len(limits) == 1) != tt.stalled {
+ 				t.Errorf("UsedUpLimits() = %v; want one limit exactly when the work has stalled", limits)
+ 			}
++
++			mark, late := "GOAL: working towards it", "GOAL: stopped by the limit on hours, 200 of 100"
++			switch {
++			case tt.reached:
++				mark, late = "GOAL: reached", "GOAL: reached"
++			case tt.stalled:
++				mark = "GOAL: stopped by 2 evaluations in a row without progress"
++				late += " and 2 evaluations in a row without progress"
++			}
++			project.Handle, project.Title = "P1", "Game"
++			for at, want := range map[time.Time]string{approved.Add(9 * time.Hour): mark, approved.Add(200 * time.Hour): late} {
++				files, err := boardengine.Render([]boardengine.Task{project}, "", nil, viewOutputs, at)
++				if err != nil {
++					t.Fatalf("Render() error = %v; want nil", err)
++				}
++				page := files["project-game.md"]
++				if !strings.Contains(files["README.md"], " · "+want+"\n") || !strings.HasPrefix(page, "# P1 Game · "+want+"\n") {
++					t.Errorf("README.md = %q, project-game.md = %q; want the mark %q in both headings", files["README.md"], page, want)
++				}
++				if untried := strings.Contains(page, "No check has been tried yet"); untried != (len(tt.rounds) == 0) {
++					t.Errorf("project-game.md = %q; want it to say that no check has been tried exactly before the first evaluation", page)
++				}
++				used := "Used of the budget: 9 of 100 hours, 0 of 100 runs and 0 of 100 evaluations."
++				if at.Equal(approved.Add(9*time.Hour)) && !strings.Contains(page, used) {
++					t.Errorf("project-game.md = %q; want %q", page, used)
++				}
++				if progress := "1 of 1 must checks and 0 of 1 should checks have passed"; tt.name == "AShouldFailed" &&
++					(!strings.Contains(files["README.md"], progress) || !strings.Contains(page, "- S1, a should: failed · ")) {
++					t.Errorf("README.md = %q, project-game.md = %q; want %q and the failed check", files["README.md"], page, progress)
++				}
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/boardengine/goalinterview.go b/internal/boardengine/goalinterview.go
+index 7b117b9b7..f4d0c1ed3 100644
+--- a/internal/boardengine/goalinterview.go
++++ b/internal/boardengine/goalinterview.go
+@@ -113,30 +113,36 @@ func withGoalOf(body, record string, goal Goal) (string, error) {
+ 
+ // setBodySection returns body with the lines section under heading, in place of what stood there.
+ // A body without the heading gets it at its end.
+-// A line inside a fenced code block is never read as a heading.
+ func setBodySection(body, heading string, section []string) string {
+ 	written := heading + "\n\n" + strings.Trim(strings.Join(section, "\n"), "\n") + "\n"
+-	start, end, offset := -1, len(body), 0
+-	openFence := ""
++	start, end := sectionSpan(body, heading)
++	if start < 0 {
++		return strings.TrimLeft(strings.TrimRight(body, "\n")+"\n\n"+written, "\n")
++	}
++	if end < len(body) {
++		written += "\n"
++	}
++	return body[:start] + written + body[end:]
++}
++
++// sectionSpan returns where the first section under heading starts and ends in body, its heading line included.
++// The section ends at the next heading of its level or above.
++// Start is below zero when body does not hold the heading.
++// A line inside a fenced code block is never read as a heading.
++func sectionSpan(body, heading string) (start, end int) {
++	start, offset, openFence := -1, 0, ""
+ 	for line := range strings.Lines(body) {
+ 		text := strings.TrimRight(line, " \t\r\n")
+ 		outside := openFence == ""
+ 		openFence = openFenceAfter(openFence, text)
+ 		unfenced := outside && openFence == ""
+ 		if start >= 0 && unfenced && (strings.HasPrefix(text, "# ") || strings.HasPrefix(text, "## ")) {
+-			end = offset
+-			break
++			return start, offset
+ 		}
+ 		if start < 0 && unfenced && text == heading {
+ 			start = offset
+ 		}
+ 		offset += len(line)
+ 	}
+-	if start < 0 {
+-		return strings.TrimLeft(strings.TrimRight(body, "\n")+"\n\n"+written, "\n")
+-	}
+-	if end < len(body) {
+-		written += "\n"
+-	}
+-	return body[:start] + written + body[end:]
++	return start, len(body)
+ }
+diff --git a/internal/boardengine/goalview.go b/internal/boardengine/goalview.go
+new file mode 100644
+index 000000000..c1e783e26
+--- /dev/null
++++ b/internal/boardengine/goalview.go
+@@ -0,0 +1,228 @@
++// goalview.go gives what the operator sees of a goal project: its mark, goal and checks, and the budget used.
++// It also renders that as the lines of a board file.
++
++package boardengine
++
++import (
++	"fmt"
++	"strings"
++	"time"
++)
++
++// goalMarkLabel opens the mark of a goal project.
++const goalMarkLabel = "GOAL: "
++
++// goalLabel stands over the goal's text in a board file.
++const goalLabel = "**Goal**"
++
++// GoalView is what a goal project shows the operator of its goal, in plain words.
++// With a Fault set, only Mark and Fault hold text.
++type GoalView struct {
++	// Mark tells the project from others and says where its goal stands.
++	Mark string `json:"mark"`
++	// Text is the markdown of the goal.
++	Text string `json:"text"`
++	// Fault says what is wrong with a goal form that cannot be read, empty for one that reads.
++	Fault string `json:"fault"`
++	// Progress is one line with the number of must checks and should checks that have passed.
++	Progress string `json:"progress"`
++	// Checks holds one line per check with its latest answer, those that failed after passing first.
++	Checks []string `json:"checks"`
++	// Used is one line with what is used of each limit of the budget.
++	Used string `json:"used"`
++}
++
++// goalViewOf returns what project shows of its goal at now, nil for an entry that is no goal project.
++// A project is one when its body holds the goal's heading or its goal is approved.
++func goalViewOf(project Task, parks Parks, goals Goals, now time.Time) *GoalView {
++	if project.Kind != KindProject {
++		return nil
++	}
++	if start, _ := sectionSpan(project.Body, GoalHeading); start < 0 && project.GoalApproved.IsZero() {
++		return nil
++	}
++	goal, err := ParseGoal(project.Body)
++	var standing GoalStanding
++	if err == nil {
++		standing, err = StandingOf(project)
++	}
++	if err != nil {
++		return &GoalView{Mark: goalMarkLabel + "its form cannot be read", Fault: err.Error(), Checks: []string{}}
++	}
++	view := &GoalView{
++		Mark: goalMarkLabel + goalStateText(project, standing, parks, goals, now), Text: goal.Text,
++		Progress: goalProgressText(project, standing), Used: goalUsedText(project, now),
++	}
++	for _, answered := range standing.Checks {
++		check, _ := goal.Check(answered.Check)
++		view.Checks = append(view.Checks, goalCheckText(check, answered))
++	}
++	return view
++}
++
++// goalStateText says where the goal of project stands at now, and by what the work towards it is stopped if it is.
++// A limit of an approved goal above the project stops it too.
++// A stopped goal also says when tasks already started under the project can still land.
++func goalStateText(project Task, standing GoalStanding, parks Parks, goals Goals, now time.Time) string {
++	switch {
++	case project.GoalApproved.IsZero():
++		return "not approved yet"
++	case standing.Reached:
++		return "reached"
++	case isDone(project):
++		return "stopped, since the project is done"
++	}
++	var stops []string
++	for _, limit := range UsedUpLimits(project, now) {
++		if limit.Name == stalledLimitName {
++			stops = append(stops, fmt.Sprintf("%d evaluations in a row without progress", limit.Used))
++		} else {
++			stops = append(stops, fmt.Sprintf("the limit on %s, %d of %d", limit.Name, limit.Used, limit.Limit))
++		}
++	}
++	for _, above := range goals.approvedAbove(project.Slug) {
++		if len(UsedUpLimits(above, now)) > 0 {
++			stops = append(stops, "the budget of "+above.Slug)
++		}
++	}
++	switch _, parkedBy := parks.Of(project.Slug); parkedBy {
++	case "":
++	case project.Slug:
++		stops = append(stops, "its park")
++	default:
++		stops = append(stops, "the park of "+parkedBy)
++	}
++	if len(stops) == 0 {
++		return "working towards it"
++	}
++	text := "stopped by " + strings.Join(stops, " and ")
++	if goals.hasStartedTask(project.Slug) {
++		text += ", and the tasks already started can still land"
++	}
++	return text
++}
++
++// hasStartedTask reports whether a task under the project slug, whose goal is approved, has a run status.
++func (g Goals) hasStartedTask(project string) bool {
++	for slug, entry := range g.bySlug {
++		if entry.Kind == KindTask && IsRunStatus(entry.Status) && g.under(slug, project) {
++			return true
++		}
++	}
++	return false
++}
++
++// goalProgressText returns the line that counts the checks of project's goal that have passed.
++func goalProgressText(project Task, standing GoalStanding) string {
++	var musts, mustsPassed, shoulds, shouldsPassed, accepted int
++	for _, check := range standing.Checks {
++		passed := 0
++		if check.Answer == AnswerPassed {
++			passed = 1
++		}
++		if check.Must {
++			musts++
++			mustsPassed += passed
++			continue
++		}
++		shoulds++
++		shouldsPassed += passed
++		if check.Accepted && passed == 0 {
++			accepted++
++		}
++	}
++	if _, evaluated := project.LatestEvaluation(); !evaluated {
++		return fmt.Sprintf("No check has been tried yet: 0 of %d must checks and 0 of %d should checks have passed.", musts, shoulds)
++	}
++	text := fmt.Sprintf("%d of %d must checks and %d of %d should checks have passed", mustsPassed, musts, shouldsPassed, shoulds)
++	if accepted > 0 {
++		text += fmt.Sprintf(", with %d not passed but accepted as good enough", accepted)
++	}
++	return text + "."
++}
++
++// goalCheckText returns the line of check, which stands as answered says.
++func goalCheckText(check Check, answered CheckStanding) string {
++	strength, answer := "should", answered.Answer
++	if check.Must {
++		strength = "must"
++	}
++	if answer == "" {
++		answer = "not answered yet"
++	}
++	if answered.Regressed {
++		answer += ", and passed before"
++	}
++	if answered.Accepted && answered.Answer != AnswerPassed {
++		answer += ", accepted as good enough"
++	}
++	return fmt.Sprintf("%s, a %s: %s · %s%s", check.ID, strength, answer, check.Run, check.Do)
++}
++
++// goalUsedText returns the line that says what project has used of its budget at now, nothing before the approval.
++func goalUsedText(project Task, now time.Time) string {
++	if project.Budget == nil {
++		return "No budget is set."
++	}
++	use, budget := GoalUse{}, *project.Budget
++	if !project.GoalApproved.IsZero() {
++		use = GoalUseAt(project, now)
++	}
++	return fmt.Sprintf("Used of the budget: %d of %d hours, %d of %d runs and %d of %d evaluations.",
++		use.Hours, budget.Hours, use.Runs, budget.Runs, use.Evaluations, budget.Evaluations)
++}
++
++// headingEnd returns the end of the project's heading in a board file, empty for a project with no goal.
++func (g *GoalView) headingEnd() string {
++	if g == nil {
++		return ""
++	}
++	return " · " + g.Mark
++}
++
++// sectionLines returns the lines that stand under the project's heading of the given level, none for no goal.
++// They hold the goal and the count of the checks passed.
++func (g *GoalView) sectionLines(level int) []string {
++	switch {
++	case g == nil:
++		return nil
++	case g.Fault != "":
++		return []string{goalLabel + ": " + cellText(g.Fault), ""}
++	}
++	lines := append([]string{goalLabel, ""}, closedFence(shiftedBodyLines(g.Text, level+1))...)
++	return append(lines, "", g.Progress, "")
++}
++
++// pageLines returns the lines that stand under the heading of the project's own file, none for no goal.
++// They hold the section's lines, each check and what is used of the budget.
++func (g *GoalView) pageLines() []string {
++	lines := g.sectionLines(1)
++	if g == nil || g.Fault != "" {
++		return lines
++	}
++	for _, check := range g.Checks {
++		lines = append(lines, "- "+check)
++	}
++	return append(lines, "", g.Used, "")
++}
++
++// besides returns body without the goal's section when the view shows the goal's text, and body as it is otherwise.
++func (g *GoalView) besides(body string) string {
++	if g == nil || g.Fault != "" {
++		return body
++	}
++	start, end := sectionSpan(body, GoalHeading)
++	return body[:start] + body[end:]
++}
++
++// closedFence returns lines with a fenced code block that is left open closed at the end.
++func closedFence(lines []string) []string {
++	openFence := ""
++	for _, line := range lines {
++		openFence = openFenceAfter(openFence, line)
++	}
++	if openFence != "" {
++		lines = append(lines, openFence)
++	}
++	return lines
++}
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index a44fd081a..1169ca5e4 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -484,23 +484,26 @@ func projectFile(project Task) string {
+ 
+ // renderedLine returns the line every board file states its render time on.
+ func (b boardView) renderedLine() string {
+-	return "Rendered " + b.now.UTC().Format(renderedTimeLayout) + "; every age below is as of then."
++	return "Rendered " + b.now.UTC().Format(renderedTimeLayout) + "; every age and any hours used on this page are as of then."
+ }
+ 
+ // fileHeader returns the opening of project's board file.
+-// It holds the heading, the render time and a link up to the file above.
+-// The facts line, the mode line, the brief and the body follow.
++// It holds the heading, a goal project's goal and progress, the render time and a link up to the file above.
++// The facts line, the mode line, the brief and the rest of the body follow.
+ func (b boardView) fileHeader(project Task) []string {
+-	title := "# " + cellText(project.Handle+" "+project.Title) + beamSuffix(project)
+-	lines := []string{title, "", b.renderedLine(), "Under: " + b.upLink(project) + ".", "", b.projectFacts(project), ""}
++	goal := goalViewOf(project, b.parks, b.goals, b.now)
++	title := "# " + cellText(project.Handle+" "+project.Title) + beamSuffix(project) + goal.headingEnd()
++	lines := append([]string{title, ""}, goal.pageLines()...)
++	lines = append(lines, b.renderedLine(), "Under: "+b.upLink(project)+".", "", b.projectFacts(project), "")
+ 	lines = append(lines, b.modeLines(project, true)...)
+ 	if project.Brief != "" {
+ 		lines = append(lines, project.Brief, "")
+ 	}
+-	if strings.TrimSpace(project.Body) == "" {
++	body := goal.besides(project.Body)
++	if strings.TrimSpace(body) == "" {
+ 		return lines
+ 	}
+-	return append(append(lines, projectBodyLines(project.Body)...), "")
++	return append(append(lines, shiftedBodyLines(body, bodyTopHeadingLevel)...), "")
+ }
+ 
+ // projectFacts returns the line naming project's slug, its age as of the render time and its effective owner.
+@@ -560,8 +563,9 @@ func (b boardView) renderProjectFile(project Task) string {
+ // projectSection renders project as one section at the heading level given.
+ // Its heading links the project's handle and title to its file and counts its open members.
+ func (b boardView) projectSection(project Task, level int) []string {
+-	heading := countedHeading(level, projectLink(project), b.openMembers(project)) + beamSuffix(project)
+-	return append([]string{heading, ""}, b.projectSectionContent(project, level)...)
++	goal := goalViewOf(project, b.parks, b.goals, b.now)
++	heading := countedHeading(level, projectLink(project), b.openMembers(project)) + beamSuffix(project) + goal.headingEnd()
++	return slices.Concat([]string{heading, ""}, goal.sectionLines(level), b.projectSectionContent(project, level))
+ }
+ 
+ // openMembers counts the entries directly under project that are not done.
+@@ -577,7 +581,7 @@ func (b boardView) openMembers(project Task) int {
+ 	return members
+ }
+ 
+-// projectSectionContent returns what a section of project at heading level level holds under its heading:
++// projectSectionContent returns what a section of project at heading level level holds under its heading and goal:
+ // its facts line, its mode line for the root or a beam, its brief when it has one, and its body.
+ func (b boardView) projectSectionContent(project Task, level int) []string {
+ 	lines := []string{b.projectFacts(project), ""}
+diff --git a/internal/boardengine/renderbody.go b/internal/boardengine/renderbody.go
+index 2906ad6d7..2d164dca6 100644
+--- a/internal/boardengine/renderbody.go
++++ b/internal/boardengine/renderbody.go
+@@ -9,18 +9,18 @@ import "strings"
+ // It sits one below the file's own heading.
+ const bodyTopHeadingLevel = 2
+ 
+-// projectBodyLines returns a project's body as lines of its board file, with trailing newlines dropped.
+-// Its ATX headings shift down together until the shallowest sits at `bodyTopHeadingLevel`.
+-// The shift stops at `maxHeadingLevel`, so the body never adds a heading beside the file's own.
++// shiftedBodyLines returns body, or a part of one, as lines of a board file, with trailing newlines dropped.
++// Its ATX headings shift down together until the shallowest sits at the level top.
++// The shift stops at `maxHeadingLevel`.
+ // A body whose headings already sit that deep keeps them.
+ // A line inside a fenced code block is never read as a heading.
+-func projectBodyLines(body string) []string {
++func shiftedBodyLines(body string, top int) []string {
+ 	lines := strings.Split(strings.TrimRight(body, "\r\n"), "\n")
+ 	shallowest := maxHeadingLevel
+ 	forEachBodyHeading(lines, func(_, level int, _ string) {
+ 		shallowest = min(shallowest, level)
+ 	})
+-	shift := max(0, bodyTopHeadingLevel-shallowest)
++	shift := max(0, top-shallowest)
+ 	if shift == 0 {
+ 		return lines
+ 	}
+diff --git a/internal/boardengine/view.go b/internal/boardengine/view.go
+index c5d79b67d..ac891f2c1 100644
+--- a/internal/boardengine/view.go
++++ b/internal/boardengine/view.go
+@@ -67,6 +67,8 @@ type ViewProject struct {
+ 	Lane string `json:"lane"`
+ 	// Parked is the project's own park reason or that of a project above it, empty when none holds it.
+ 	Parked string `json:"parked"`
++	// Goal is what a goal project shows of its goal, nil for every other project.
++	Goal *GoalView `json:"goal"`
+ }
+ 
+ // ViewEntry is one task or note of a BoardView.
+@@ -226,6 +228,7 @@ func (b boardView) viewProjects() []ViewProject {
+ 			Beam:       project.Beam,
+ 			Lane:       project.Lane,
+ 			Parked:     parked,
++			Goal:       goalViewOf(project, b.parks, b.goals, b.now),
+ 		})
+ 	}
+ 	var walk func(parent Task)
+diff --git a/internal/hubview/board_test.go b/internal/hubview/board_test.go
+index 5dfd9351d..227d48049 100644
+--- a/internal/hubview/board_test.go
++++ b/internal/hubview/board_test.go
+@@ -20,7 +20,7 @@ import (
+ )
+ 
+ // boardTestHub returns a hub over a real board in a temp hub directory.
+-// The board holds an open project with a nested one, a held project and a done one.
++// The board holds an open project with a nested one that has an approved goal, a held project and a done one.
+ // It also holds a running task and a task with a design file and a decision record.
+ // The rest are a draft, a parked task, a done task, a note, a released action that a task waits on and a done action,
+ // and a recurring note stored under another type label than chore.
+@@ -30,7 +30,9 @@ func boardTestHub(t *testing.T) Hub {
+ 	boardDir := fabriclayout.BoardDir(hubPath)
+ 	boardkit.WriteBoard(t, boardDir,
+ 		`{"id":1,"handle":"P1","slug":"alpha","title":"Alpha","kind":"project","labels":["enhancement"],"beam":true,"brief":"Alpha brief."}`,
+-		`{"id":2,"handle":"P2","slug":"beta","title":"Beta","kind":"project","labels":["bug"],"project":"alpha"}`,
++		`{"id":2,"handle":"P2","slug":"beta","title":"Beta","kind":"project","labels":["bug"],"project":"alpha",`+
++			`"body":"## Goal\n\nWin **big**.\n\n## Checks\n\n- M1 must\n  - run: make\n  - expect: exit code 0\n",`+
++			`"budget":{"hours":900,"runs":9,"evaluations":3},"goal_approved":"2029-12-30T12:00:00Z"}`,
+ 		`{"id":3,"handle":"P3","slug":"gamma","title":"Gamma","kind":"project","labels":["bug"],"status":"done"}`,
+ 		`{"id":4,"handle":"P4","slug":"hold","title":"Hold","kind":"project","labels":["bug"],"parked":"waits on review"}`,
+ 		`{"id":5,"handle":"T1","slug":"wip","title":"Running thing","kind":"task","labels":["bug"],"project":"alpha","profile":"fast","status":"running · loom"}`,
+@@ -116,7 +118,12 @@ func TestBoardPanel(t *testing.T) {
+ 		}
+ 		wantLacks(t, page, "P3</a> Gamma")
+ 		wantHolds(t, page, "<td>gamma</td>", "parked: waits on review", "Alpha brief.", `<span class="tag">beam</span>`,
+-			`<td>done<div class="muted">commit 1a2b3c4d5e · settled 2029-12-30 10:20 UTC</div></td>`)
++			`<td>done<div class="muted">commit 1a2b3c4d5e · settled 2029-12-30 10:20 UTC</div></td>`,
++			`<span class="tag goal">GOAL: working towards it</span>`, "Win <strong>big</strong>.", "No check has been tried yet",
++			"<li>M1, a must: not answered yet · make</li>", "of 900 hours, 0 of 9 runs and 0 of 3 evaluations.")
++		if got := strings.Count(page, "GOAL: "); got != 1 {
++			t.Errorf("Render() holds %d goal marks; want the one of the project with a goal", got)
++		}
+ 	})
+ 
+ 	t.Run("EachSectionHasItsOwnColumns", func(t *testing.T) {
+diff --git a/internal/hubview/boardpanel.go b/internal/hubview/boardpanel.go
+index 7aeeba9e2..de11a191a 100644
+--- a/internal/hubview/boardpanel.go
++++ b/internal/hubview/boardpanel.go
+@@ -79,7 +79,10 @@ type boardProject struct {
+ 	Age       string
+ 	Owner     string
+ 	// Parked is the park reason, empty for a project that is not parked.
+-	Parked   string
++	Parked string
++	// Goal is nil for a project that is no goal project, and GoalText its goal's text, rendered.
++	Goal     *boardengine.GoalView
++	GoalText template.HTML
+ 	Brief    string
+ 	Sections []boardSection
+ }
+@@ -320,7 +323,14 @@ func (c boardContext) projects() ([]boardProject, error) {
+ 		heading := boardProject{
+ 			Fold:   linkPanel(request, boardPanelName, map[string]string{boardFoldParam: toggled(request.Query.Get(boardFoldParam), project.Slug)}),
+ 			Folded: slices.Contains(folded, project.Slug), Handle: project.Handle, Title: project.Title, Beam: project.Beam,
+-			Lane: project.Lane, Parked: project.Parked,
++			Lane: project.Lane, Parked: project.Parked, Goal: project.Goal,
++		}
++		if project.Goal != nil {
++			text, err := renderMarkdown([]byte(project.Goal.Text))
++			if err != nil {
++				return nil, err
++			}
++			heading.GoalText = text
+ 		}
+ 		if project.DesignFile != "" {
+ 			heading.DesignURL = boardFileURL(request.Hub.Shortname, project.DesignFile)
+@@ -354,9 +364,14 @@ func (c boardContext) projects() ([]boardProject, error) {
+ }
+ 
+ // doneProjectEntry returns a done project as the entry of the Done section it is listed in.
++// The title of a goal project ends in its mark.
+ func doneProjectEntry(project boardengine.ViewProject) boardengine.ViewEntry {
++	title := project.Title
++	if project.Goal != nil {
++		title += " · " + project.Goal.Mark
++	}
+ 	return boardengine.ViewEntry{
+-		Handle: project.Handle, Slug: project.Slug, Title: project.Title, Kind: boardengine.KindProject,
++		Handle: project.Handle, Slug: project.Slug, Title: title, Kind: boardengine.KindProject,
+ 		Areas: project.Labels, Section: doneSection, Brief: project.Brief, Owner: project.Owner,
+ 		Created: project.Created, DesignFile: project.DesignFile,
+ 	}
+diff --git a/internal/hubview/static/view.css b/internal/hubview/static/view.css
+index d2510ece2..888e15b1b 100644
+--- a/internal/hubview/static/view.css
++++ b/internal/hubview/static/view.css
+@@ -402,6 +402,18 @@ article p,
+   font-size: 11px;
+ }
+ 
++.tag.goal {
++  border-color: #58a6ff;
++  color: #58a6ff;
++}
++
++.goal-text {
++  max-width: 960px;
++  margin: 4px 0 8px;
++  padding-left: 8px;
++  border-left: 2px solid #58a6ff;
++}
++
+ .board {
+   width: 100%;
+   margin: 4px 0 8px;
+diff --git a/internal/hubview/templates/board.html b/internal/hubview/templates/board.html
+index 4e1ac7f83..7355f2617 100644
+--- a/internal/hubview/templates/board.html
++++ b/internal/hubview/templates/board.html
+@@ -152,11 +152,24 @@
+ <h3>{{template "toggle" .Fold}}{{if .Folded}}▸{{else}}▾{{end}} {{.Handle}}</a> {{.Title}}
+ <span class="count">{{.Open}} open</span>
+ {{- if .Beam}} <span class="tag">beam</span>{{end}}
++{{- with .Goal}} <span class="tag goal">{{.Mark}}</span>{{end}}
+ {{- with .Lane}} <span class="tag">{{.}}</span>{{end}}
+ {{- with .DesignURL}} <a href="{{.}}" target="_blank" rel="noopener">design</a>{{end}}
+ {{- with .Owner}} <span class="muted">{{.}}</span>{{end}}
+ {{- with .Age}} <span class="muted">{{.}}</span>{{end}}
+ {{- with .Parked}} <span class="muted">parked: {{.}}</span>{{end}}</h3>
++{{- if and .Goal (not .Folded)}}
++<div class="goal-text"><b>Goal</b>
++{{- with .Goal.Fault}}
++<p class="cause">{{.}}</p>
++{{- else}}
++{{.GoalText}}
++<p>{{.Goal.Progress}}</p>
++<ul>{{range .Goal.Checks}}<li>{{.}}</li>{{end}}</ul>
++<p>{{.Goal.Used}}</p>
++{{- end}}
++</div>
++{{- end}}
+ {{- with .Brief}}
+ <p class="muted">{{.}}</p>
+ {{- end}}
