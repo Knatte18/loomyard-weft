@@ -579,7 +579,7 @@
       "isolated": false,
       "brief": "Render measurement, .NET and test rules only for a run they can apply to",
       "body": "Grounds: `docs/research/cherny-workflow-study.md`, item 5, its first part only. The operator left the choice to the orch on 2026-12-26.\n\nThe writer prompt of a run that only writes a report held about 550 words on test measurements and .NET test projects and about 380 on how to write tests, none of which could apply.\n\n## The change\n\n- Render a passage only where the run can meet its case, judged from what is known when the prompt is rendered: the profile, the entry's labels and the hub's language rows.\n- Candidates are the measurement rules, the .NET lines on a hub with no .NET row, and the test rules in a run that only writes a report.\n- When it cannot be known at render time that a passage is irrelevant, it stays. An entry that asks for gate measurements still gets the measurement rules, whatever its profile.\n- Drop or weaken no rule, and reword none beyond what the split needs.\n\nThe change description gives the prompt's word count before and after for a study, an ordinary Go change and a bug.\n\nThe bench of a shorter prompt is not part of this.\n",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-26T10:16:51Z",
       "revised": "2026-12-26T10:16:51Z",
       "released": "2026-12-26T10:17:34Z",
