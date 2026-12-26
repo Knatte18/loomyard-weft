@@ -1,0 +1,714 @@
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 30651108a..88be92c6b 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -9,6 +9,7 @@
+      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
+      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
+      or blank on a hub that declares no test tier, where item 3 says no run exists,
++     sets names_empty_invocations on a hub whose gate report may name a project that ran no test,
+      then fills the result whole into darn-template-write's make_change marker. -->
+ 
+ 1. When the task starts from a reported test failure, run that test once on your base yourself,
+@@ -48,10 +49,12 @@
+    with no `--gate`, which holds no test back.
+    A `tier3` test is not yours to run unasked here either: first ask your parent for the operator's leave, as item 1 does,
+    and without leave make the change without the run.
++{{- if .names_empty_invocations}}
+    When that report says a project ran no test, the property that makes it run is the one its project file's `IsTestProject` condition names.
+    When the tier's command holds `{args}`, run the same gate call once more with `-p:<property>=true` among the args after `--`,
+    and never the raw command the report's line suggests.
+    When that run still runs no test, or the tier's command holds no `{args}`, name the tests to your parent.
++{{- end}}
+ {{- else}}
+    This hub declares no test tier, so no `lym gate test` call runs a test, and the verify gate of your commits runs none either:
+    neither exception has a run, and no test you write or change runs before it lands.
+diff --git a/contracts/stencils/darn/darn-fragment-make-change.md b/contracts/stencils/darn/darn-fragment-make-change.md
+index db3f68cb5..293071467 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change.md
++++ b/contracts/stencils/darn/darn-fragment-make-change.md
+@@ -6,6 +6,7 @@
+      internal/darnengine's makeChangeList reads it for the writer's engine,
+      joins darn-fragment-measurements and darn-fragment-docs-and-commits after it,
+      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
++     sets names_empty_invocations on a hub whose gate report may name a project that ran no test,
+      then fills the result whole into darn-template-write's make_change marker. -->
+ 
+ 1. Edit the repository to make the change.
+@@ -17,7 +18,10 @@
+    Keep here too the measurement calls of an entry whose deliverable is gate measurements, under item 3's rule for them.
+ 3. Test with `lym gate test` after the last edit of each commit: it computes its scope from your changes.
+    Commit a step once that run passes, so each commit leaves the tree green.
+-   Never run a raw test command or a module-wide run, bar the way forward a gate line names for a project that skipped its own tests,
++   Never run a raw test command or a module-wide run
++{{- if .names_empty_invocations}}, bar the way forward a gate line names for a project that skipped its own tests,
+    and check that such a run's summary line reports the tests.
+    When the hub refuses that command, name the skipped tests to your parent, or with no parent in the change description.
++{{- else}}.
++{{- end}}
+    {{template "loom-fragment-external-tools"}}
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index 505766434..5640f0bc3 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -5,10 +5,12 @@
+      It then hands the result to shuttle as the writer's whole prompt.
+      Every marker below is a top-level {{.X}} substitution, and the file has no {{if}}/{{range}} conditionals.
+      Every marker must be non-empty except pattern_directive, project_directive, friction_directive, parent_directive, report_directive,
+-     sealed_expectation and bug_entry.
++     sealed_expectation, bug_entry and test_rules.
+      sealed_expectation holds darn-fragment-sealed-expectation, led by a blank line, for a run that sealed a drift expectation;
+-     bug_entry holds darn-fragment-bug-entry, led by a blank line, for an entry labelled `bug`.
+-     Both end the line of the paragraph before them, so an empty value leaves the prompt's bytes unchanged.
++     bug_entry holds darn-fragment-bug-entry, led by a blank line, for an entry labelled `bug`;
++     test_rules holds loom-fragment-test-economy and loom-fragment-loosened-check, each led by a blank line,
++     for a run that may change more than its report.
++     All three end the line of the paragraph before them, so an empty value leaves the prompt's bytes unchanged.
+      project_directive is rendered by internal/loomengine.ProjectRecordDirective for a run under a beam.
+      It shares the pattern directive's line, so an empty value leaves the prompt's bytes unchanged.
+      decision_record_path names the decision record the writer reads as its scope.
+@@ -108,11 +110,7 @@ Once the entry exists, the omission is no deviation from the amended board entry
+ Once a Code-Review round has run, your parent's ruling records the drop, and the omission stays named in the design decisions.
+ With no parent to ask, stop and report the step,
+ unless a parent's ruling in the record's `## Rulings` section says the scope is closed and files the drop: then leave the step out and name it.
+-The route admits a drop of an own-entry step only: no other step is left out through it.{{.sealed_expectation}}{{.bug_entry}}
+-
+-{{template "loom-fragment-test-economy"}}
+-
+-{{template "loom-fragment-loosened-check"}}
++The route admits a drop of an own-entry step only: no other step is left out through it.{{.sealed_expectation}}{{.bug_entry}}{{.test_rules}}
+ 
+ {{template "loom-fragment-tooling-names"}}
+ 
+diff --git a/contracts/stencils/loom/loom-fragment-loosened-check.md b/contracts/stencils/loom/loom-fragment-loosened-check.md
+index b1c892512..ca12ebcbb 100644
+--- a/contracts/stencils/loom/loom-fragment-loosened-check.md
++++ b/contracts/stencils/loom/loom-fragment-loosened-check.md
+@@ -1,5 +1,6 @@
+ <!-- This is the Loosened-Check commit trailer rule every session that commits code follows.
+-     Every brief of a session that commits code includes this fragment by name, with no pipeline.
++     Every brief of a session that commits code includes this fragment by name, with no pipeline,
++     bar the darn writer's, which Go gives it for a run that may change more than its report.
+      It declares no marker and no engine block. -->
+ 
+ ## Loosened checks
+diff --git a/contracts/stencils/loom/loom-fragment-test-economy.md b/contracts/stencils/loom/loom-fragment-test-economy.md
+index 3dfa19d5d..55d390c61 100644
+--- a/contracts/stencils/loom/loom-fragment-test-economy.md
++++ b/contracts/stencils/loom/loom-fragment-test-economy.md
+@@ -4,6 +4,7 @@
+      It is the rule's one statement in the shipped stencils, and it holds for every repository.
+      It ships for a brief to include by name, with no pipeline,
+      and for a review rubric to point at; neither restates it.
++     Go gives the darn writer's prompt this fragment for a run that may change more than its report.
+      It declares no marker and no engine block. -->
+ 
+ ## Test economy
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 85030ffc0..ce56286b7 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -270,8 +270,9 @@ var LoomFragmentArbiterFix []byte
+ //go:embed loom/loom-fragment-arbiter-no-fix.md
+ var LoomFragmentArbiterNoFix []byte
+ 
+-// LoomFragmentLoosenedCheck is the Loosened-Check commit trailer rule,
+-// for every brief of a session that commits code.
++// LoomFragmentLoosenedCheck is the Loosened-Check commit trailer rule.
++// It is for every brief of a session that commits code.
++// The darn writer's brief is the exception: it carries the rule only for a run that may change more than its report.
+ //
+ //go:embed loom/loom-fragment-loosened-check.md
+ var LoomFragmentLoosenedCheck []byte
+@@ -288,7 +289,7 @@ var LoomFragmentToolingNames []byte
+ var LoomFragmentNoRecordLater []byte
+ 
+ // LoomFragmentTestEconomy is the rule on which tests a change adds, keeps or merges, and what a review raises about them.
+-// A brief includes it by name, and a review rubric points at it, so neither restates it.
++// A brief includes it, and a review rubric points at it, so neither restates it.
+ //
+ //go:embed loom/loom-fragment-test-economy.md
+ var LoomFragmentTestEconomy []byte
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 1638edb35..088363ba7 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -637,7 +637,7 @@ and leaves the rest of the report as it was.
+ - [harness-gap-survey](harness-gap-survey.md) — what OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban offer that lym lacks in ten areas, the gaps worth closing ranked with a size in code, those not worth it, and Rust as the first language to add.
+   Outcome: open; a Rust row that runs on this machine landed (`lang-rust-row`), and gap 5 was acted on by `lym machine setup`, which reports what a machine lacks and installs it after the operator's yes at a terminal; Rust plans now cite code by glyph through quarry v0.8.0's rust alphabet, and a Rust `--card` scope follows them, narrowed to the crates a change reaches; the other ranked gaps and the Rust farm are still open.
+ - [cherny-workflow-study](cherny-workflow-study.md) — how Claude Code's creator Boris Cherny works with it today, set against lym's code: five habits worth taking over with gain, cost and place, what lym does already, and what was turned down.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; the darn writer's prompt leaves out the .NET and test rules where they cannot apply (item 5, first part); the measurement rule stays, because labels cannot rule it out; the bench of a shorter prompt is still open.
+ - [energy-analyzer-study](energy-analyzer-study.md) — what lym and scribe could take from energy-state-analyzer, a code quality tool for coding agents: six ideas ranked with gain, cost and place, its use in C# runs, and what was turned down.
+   Outcome: open; nothing has yet acted on the study.
+ 
+diff --git a/docs/research/cherny-workflow-study.md b/docs/research/cherny-workflow-study.md
+index dad966fbd..64533a9ec 100644
+--- a/docs/research/cherny-workflow-study.md
++++ b/docs/research/cherny-workflow-study.md
+@@ -6,7 +6,9 @@ commit: 3410eeaf0
+ by: cherny-workflow-study, darn writer on claude-opus-5-6
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; the darn writer's prompt leaves out the .NET and test rules where they cannot apply (item 5, first part);
++  the measurement rule stays, because labels cannot rule it out;
++  the bench of a shorter prompt is still open.
+ ```
+ 
+ Boris Cherny, who created Claude Code, described in December 2026 how he works with it now.
+diff --git a/internal/darnengine/doc.go b/internal/darnengine/doc.go
+index cd1aade45..4b942f1ae 100644
+--- a/internal/darnengine/doc.go
++++ b/internal/darnengine/doc.go
+@@ -36,5 +36,12 @@
+ // With either key set, the writer runs each trial program as the task's body says: by whom and from where.
+ // The body lifts only the standing rules it names.
+ //
++// The writer's prompt leaves out a passage only when its case is ruled out.
++// The run's config, its entry's labels and the hub's test tiers decide that.
++//
++//   - The rules on tests are left out of a dossier run,
++//     and of a run with `darn.report_dir` set whose entry has `research` as its only type label.
++//   - The lines on a project that ran no test are left out where no tier's counter names such a project.
++//
+ // The package is told every path it reads and imports no resolver.
+ package darnengine
+diff --git a/internal/darnengine/passages.go b/internal/darnengine/passages.go
+new file mode 100644
+index 000000000..727deaf4e
+--- /dev/null
++++ b/internal/darnengine/passages.go
+@@ -0,0 +1,30 @@
++// passages.go decides which passages of the writer's prompt a run cannot need, from its entry's labels and its config.
++// A passage is left out only when these rule its case out.
++
++package darnengine
++
++import (
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++)
++
++// onlyWritesReport reports whether the run of an entry with labels changes nothing but its report, so it touches no test.
++// It holds for a dossier run, and for a run that commits a report when research is its entry's only type label.
++func onlyWritesReport(labels []string, vocabulary boardengine.Vocabulary, cfg Config) bool {
++	if cfg.Dossier {
++		return true
++	}
++	return cfg.ReportDir != "" && slices.Equal(typeLabels(labels, vocabulary), []string{boardengine.LabelResearch})
++}
++
++// typeLabels returns the labels that vocabulary configures as types, in order.
++func typeLabels(labels []string, vocabulary boardengine.Vocabulary) []string {
++	var types []string
++	for _, label := range labels {
++		if vocabulary.IsType(label) {
++			types = append(types, label)
++		}
++	}
++	return types
++}
+diff --git a/internal/darnengine/spec.go b/internal/darnengine/spec.go
+index 7f8d49787..b63611328 100644
+--- a/internal/darnengine/spec.go
++++ b/internal/darnengine/spec.go
+@@ -50,16 +50,19 @@ const (
+ 	studyStencil   = "darn-fragment-study"
+ )
+ 
+-// sealedExpectationStencil and bugEntryStencil are the passages the writer's prompt carries only where they apply:
+-// the rules on a sealed drift expectation, and the red-first rules of an entry labelled bug.
++// The passages after the writer's steps that its prompt carries only where they apply:
++// the rules on a sealed drift expectation, the red-first rules of an entry labelled bug,
++// and the two rules on tests, for a run that may change one.
+ const (
+ 	sealedExpectationStencil = "darn-fragment-sealed-expectation"
+ 	bugEntryStencil          = "darn-fragment-bug-entry"
++	testEconomyStencil       = "loom-fragment-test-economy"
++	loosenedCheckStencil     = "loom-fragment-loosened-check"
+ )
+ 
+ // ConditionalPassageStencils returns the names of the stencils the writer's prompt reads only where they apply.
+ func ConditionalPassageStencils() []string {
+-	return []string{sealedExpectationStencil, bugEntryStencil}
++	return []string{sealedExpectationStencil, bugEntryStencil, testEconomyStencil, loosenedCheckStencil}
+ }
+ 
+ // reportIndexName is the file name of the index in the report directory.
+@@ -124,6 +127,14 @@ type DarnInputs struct {
+ 	// Empty means the hub declares no test tier.
+ 	// That list then tells the writer no test run exists and has it name each unconfirmed value in the change description.
+ 	MeasureCall string
++	// NamesEmptyInvocations reports that a passing gate run may name a project that ran no test,
++	// so the Step 4 list says how to run that project's tests.
++	NamesEmptyInvocations bool
++	// EntryLabels are the labels of the task's board entry.
++	// Empty means they are not known, and the prompt then leaves out no passage on their account.
++	EntryLabels []string
++	// Vocabulary is the hub's label vocabulary, which tells the type labels among EntryLabels.
++	Vocabulary boardengine.Vocabulary
+ 	// ExpectationSealed reports that the run sealed a drift expectation before the writer starts,
+ 	// so the prompt carries the passage on it.
+ 	ExpectationSealed bool
+@@ -147,7 +158,8 @@ type DarnInputs struct {
+ // With in.GateFixed, the writer and its subagents act only on what the verify gate's fixer leaves.
+ // Otherwise the prompt's Step 4 has the writer run the gate after each commit, and its subagents run none.
+ // Either way the writer asks its parent before the measurement calls of an entry whose deliverable is gate measurements.
+-// With it off and cfg.ReportDir set, that passage has the writer commit the report under that directory instead.
++// It leaves the rules on tests out of a run that changes nothing but its report.
++// With cfg.Dossier off and cfg.ReportDir set, that passage has the writer commit the report under that directory instead.
+ // When the directory's index defines a report preamble, the report opens with it, with an open status.
+ // A friction directive that fails to render is logged and left empty, because the note is optional bookkeeping.
+ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Table, error) {
+@@ -192,7 +204,7 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 		frictionDirective = ""
+ 	}
+ 	engine := shuttleengine.NewModelChoice(resolved).Engine
+-	makeChange, err := makeChangeList(in.StencilsDir, engine, in.GateFixed, in.SubagentModel, in.MeasureCall)
++	makeChange, err := makeChangeList(in, engine)
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("darn: DarnTable: Step 4 list: %w", err)
+ 	}
+@@ -208,6 +220,15 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("darn: DarnTable: bug entry passage: %w", err)
+ 	}
++	mayChangeTests := !onlyWritesReport(in.EntryLabels, in.Vocabulary, cfg)
++	testEconomy, err := conditionalPassage(in.StencilsDir, testEconomyStencil, mayChangeTests)
++	if err != nil {
++		return seatengine.Table{}, fmt.Errorf("darn: DarnTable: test economy passage: %w", err)
++	}
++	loosenedCheck, err := conditionalPassage(in.StencilsDir, loosenedCheckStencil, mayChangeTests)
++	if err != nil {
++		return seatengine.Table{}, fmt.Errorf("darn: DarnTable: loosened check passage: %w", err)
++	}
+ 
+ 	return seatengine.Table{
+ 		RolePrefix: darnRole,
+@@ -229,10 +250,11 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 			"report_directive":           reportDirective,
+ 			"sealed_expectation":         sealedExpectation,
+ 			"bug_entry":                  bugEntry,
++			"test_rules":                 testEconomy + loosenedCheck,
+ 			"pattern_directive":          patternDirective,
+ 			friction.MarkerName:          frictionDirective,
+ 		},
+-		Optional: []string{"pattern_directive", "project_directive", "report_directive", "sealed_expectation", "bug_entry", friction.MarkerName},
++		Optional: []string{"pattern_directive", "project_directive", "report_directive", "sealed_expectation", "bug_entry", "test_rules", friction.MarkerName},
+ 		Seats: []seatengine.Seat{{
+ 			Stencil:     darnStencilName,
+ 			ModelChoice: shuttleengine.NewModelChoice(resolved),
+@@ -243,31 +265,43 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 	}, nil
+ }
+ 
+-// makeChangeList returns the writer prompt's Step 4 list from stencilsDir,
++// makeChangeList returns the writer prompt's Step 4 list from in.StencilsDir,
+ // worded for engine, the engine the writer launches on.
+-// The list names subagentModel only in the Claude wording, and measureCall only when gateFixed is set.
+-// It opens with the test items for a writer whose verify gate has a cold fixer when gateFixed is set,
++// The list names in.SubagentModel only in the Claude wording, and in.MeasureCall only when in.GateFixed is set.
++// It opens with the test items for a writer whose verify gate has a cold fixer when in.GateFixed is set,
+ // and with those for a writer that runs the gate itself otherwise.
+-func makeChangeList(stencilsDir, engine string, gateFixed bool, subagentModel, measureCall string) (string, error) {
+-	head := makeChangeStencil
+-	if gateFixed {
+-		head = makeChangeGatedStencil
++func makeChangeList(in DarnInputs, engine string) (string, error) {
++	names := []string{makeChangeStencil, measurementsStencil, docsAndCommitsStencil}
++	if in.GateFixed {
++		names[0] = makeChangeGatedStencil
+ 	}
+ 	var parts []string
+-	for _, name := range []string{head, measurementsStencil, docsAndCommitsStencil} {
+-		content, err := stencilstore.ReadForEngine(stencilsDir, engine, name)
++	for _, name := range names {
++		content, err := stencilstore.ReadForEngine(in.StencilsDir, engine, name)
+ 		if err != nil {
+ 			return "", err
+ 		}
+ 		parts = append(parts, strings.Trim(stencil.StripLeadingComment(string(content)), "\n"))
+ 	}
+-	filled, err := stencil.Fill([]byte(strings.Join(parts, "\n")), map[string]string{"subagent_model": subagentModel, "measure_call": measureCall})
++	filled, err := stencil.Fill([]byte(strings.Join(parts, "\n")), map[string]string{
++		"subagent_model":          in.SubagentModel,
++		"measure_call":            in.MeasureCall,
++		"names_empty_invocations": conditionValue(in.NamesEmptyInvocations),
++	})
+ 	if err != nil {
+-		return "", fmt.Errorf("fill stencils %s, %s and %s: %w", head, measurementsStencil, docsAndCommitsStencil, err)
++		return "", fmt.Errorf("fill stencils %s: %w", strings.Join(names, ", "), err)
+ 	}
+ 	return strings.TrimSpace(string(filled)), nil
+ }
+ 
++// conditionValue returns the value a stencil's {{if}} reads as on: a non-empty text when on is set, and "" otherwise.
++func conditionValue(on bool) string {
++	if on {
++		return "true"
++	}
++	return ""
++}
++
+ // reportPassage returns the passage that says where the writer's report goes and how to run the study, worded for engine.
+ // The passage leads with a blank line, so it follows the Step 4 list on that list's line.
+ // With cfg.Dossier on, the report goes to in.DossierPath.
+diff --git a/internal/darnengine/spec_test.go b/internal/darnengine/spec_test.go
+index 3c873a9c9..b4bbc87fa 100644
+--- a/internal/darnengine/spec_test.go
++++ b/internal/darnengine/spec_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+@@ -98,8 +99,30 @@ const (
+ const (
+ 	sealedExpectationHeading = "## The sealed expectation"
+ 	bugEntryHeading          = "## A bug entry"
++	testEconomyHeading       = "\n## Test economy\n"
++	loosenedCheckHeading     = "\n## Loosened checks\n"
+ )
+ 
++// The texts on a project that ran no test, in the list of a writer that runs the gate and of one whose gate has a fixer.
++const (
++	ungatedSkippedProject = "bar the way forward a gate line names for a project that skipped its own tests"
++	gatedSkippedProject   = "`IsTestProject` condition"
++)
++
++// measureSubagentLine is the ungated list's pointer at the rule for measurement calls.
++const measureSubagentLine = "Keep here too the measurement calls"
++
++// labelled returns a configure function that gives the inputs labels and the shipped vocabulary's types.
++func labelled(labels ...string) func(in *DarnInputs) {
++	return func(in *DarnInputs) {
++		in.EntryLabels = labels
++		in.Vocabulary = boardengine.Vocabulary{
++			Types:  []string{"bug", "enhancement", "feature", "research"},
++			Labels: []string{"gate", "loom"},
++		}
++	}
++}
++
+ // The values the report passage fills for a darn.report_dir of reportDir,
+ // and the heading of the step the passage follows.
+ const (
+@@ -150,12 +173,67 @@ func TestDarnSpec(t *testing.T) {
+ 			name:      "first spawn renders the prior-work token as none",
+ 			configure: func(in *DarnInputs) {},
+ 			wantInPrompt: func(in DarnInputs) []string {
+-				return []string{"fix-the-thing", in.DescriptionPath, filepath.ToSlash(in.SpecsDir), in.DecisionRecordPath, in.StopMarkerPath, in.ConditionStopMarkerPath, `model: "haiku"`, ungatedTestStep, ungatedSubagentGate, measureNoSubagent, measureNoParentWayForward}
++				return []string{"fix-the-thing", in.DescriptionPath, filepath.ToSlash(in.SpecsDir), in.DecisionRecordPath, in.StopMarkerPath, in.ConditionStopMarkerPath, `model: "haiku"`, ungatedTestStep, ungatedSubagentGate, measureSubagentLine, measureNoSubagent, measureNoParentWayForward, testEconomyHeading, loosenedCheckHeading, "or a module-wide run.\n"}
+ 			},
+-			wantNotInPrompt: []string{gatedNoGateStep, reportPath, dossierPath, studyRule, measureCall, sealedExpectationHeading, bugEntryHeading},
++			wantNotInPrompt: []string{gatedNoGateStep, reportPath, dossierPath, studyRule, measureCall, sealedExpectationHeading, bugEntryHeading, ungatedSkippedProject},
+ 			wantNone:        1,
+ 			wantNoParent:    true,
+ 		},
++		{
++			name:      "an entry whose types all name a change keeps the measurement rule and the test rules",
++			configure: labelled("bug", "enhancement", "loom"),
++			wantInPrompt: func(in DarnInputs) []string {
++				return []string{measureSubagentLine, measureNoSubagent, testEconomyHeading, loosenedCheckHeading}
++			},
++			wantNone:     1,
++			wantNoParent: true,
++		},
++		{
++			name:      "a research entry in a run that writes no report keeps the measurement rule and the test rules",
++			configure: labelled("research", "loom"),
++			wantInPrompt: func(in DarnInputs) []string {
++				return []string{measureNoSubagent, testEconomyHeading, loosenedCheckHeading}
++			},
++			wantNone:     1,
++			wantNoParent: true,
++		},
++		{
++			name:            "a study that commits a report leaves out the test rules and keeps the measurement rule",
++			configure:       labelled("research", "loom"),
++			reportDir:       reportDir,
++			wantInPrompt:    func(in DarnInputs) []string { return []string{measureNoSubagent} },
++			wantAfterStep4:  []string{reportPath, "through it.\n\n## Names of the tooling"},
++			wantNotInPrompt: []string{testEconomyHeading, loosenedCheckHeading},
++			wantNone:        1,
++			wantNoParent:    true,
++		},
++		{
++			name:      "an entry that asks for a change beside its report keeps the test rules",
++			configure: labelled("research", "enhancement"),
++			reportDir: reportDir,
++			wantInPrompt: func(in DarnInputs) []string {
++				return []string{measureNoSubagent, testEconomyHeading, loosenedCheckHeading}
++			},
++			wantNone:     1,
++			wantNoParent: true,
++		},
++		{
++			name:         "a gate that names a project that ran no test has an ungated writer told of the way forward",
++			configure:    func(in *DarnInputs) { in.NamesEmptyInvocations = true },
++			wantInPrompt: func(in DarnInputs) []string { return []string{ungatedSkippedProject} },
++			wantNone:     1,
++			wantNoParent: true,
++		},
++		{
++			name: "a gate that names a project that ran no test has a gated writer told how to run it",
++			configure: func(in *DarnInputs) {
++				in.GateFixed = true
++				in.NamesEmptyInvocations = true
++			},
++			wantInPrompt: func(in DarnInputs) []string { return []string{gatedSkippedProject} },
++			wantNone:     1,
++			wantNoParent: true,
++		},
+ 		{
+ 			name: "a sealed drift expectation and a bug entry each bring their passage",
+ 			configure: func(in *DarnInputs) {
+@@ -178,13 +256,13 @@ func TestDarnSpec(t *testing.T) {
+ 			wantNoParent:   true,
+ 		},
+ 		{
+-			name:            "a dossier run has the writer write its report to the dossier's file, whatever the report directory",
+-			configure:       func(in *DarnInputs) {},
++			name:            "a dossier run has the writer write its report to the dossier's file, whatever the report directory or the entry's type",
++			configure:       labelled("feature"),
+ 			reportDir:       reportDir,
+ 			dossier:         true,
+-			wantInPrompt:    func(in DarnInputs) []string { return nil },
++			wantInPrompt:    func(in DarnInputs) []string { return []string{measureNoSubagent} },
+ 			wantAfterStep4:  []string{dossierPath, studyRule},
+-			wantNotInPrompt: []string{reportPath, "`fix-the-thing-decisions`"},
++			wantNotInPrompt: []string{reportPath, "`fix-the-thing-decisions`", testEconomyHeading, loosenedCheckHeading},
+ 			wantNone:        1,
+ 			wantNoParent:    true,
+ 		},
+@@ -222,7 +300,7 @@ func TestDarnSpec(t *testing.T) {
+ 			wantInPrompt: func(in DarnInputs) []string {
+ 				return []string{`model: "haiku"`, gatedNoGateStep, "run that one test class once through `" + measureCall + "`", measureNoSubagent, measureNoParentWayForward}
+ 			},
+-			wantNotInPrompt: []string{ungatedTestStep, ungatedSubagentGate, "--gate darn-write", noTierStep},
++			wantNotInPrompt: []string{ungatedTestStep, ungatedSubagentGate, "--gate darn-write", noTierStep, gatedSkippedProject},
+ 			wantNone:        1,
+ 			wantNoParent:    true,
+ 		},
+diff --git a/internal/gatecli/counterkinds.go b/internal/gatecli/counterkinds.go
+index 6195d2631..b3e664c76 100644
+--- a/internal/gatecli/counterkinds.go
++++ b/internal/gatecli/counterkinds.go
+@@ -45,9 +45,6 @@ type counterKind struct {
+ 	readInvocation func(c counter, path string, exit int) int
+ 	// runMessages returns the lines that name tier and tell why its run failed, as its results files give them.
+ 	runMessages func(c counter, tier string) []string
+-	// namesEmptyInvocation makes a passing invocation whose output reported no test print a line naming it.
+-	// The kind's test run exits 0 over a project that skips its tests, so the gate's pass would cover none of them.
+-	namesEmptyInvocation bool
+ 	// selectTests returns the words that, added to a run's own {args}, limit the test run to the tests in names.
+ 	// A name holds a test's whole path, so a subtest is selected without its siblings.
+ 	selectTests func(names []string) []string
+@@ -91,8 +88,7 @@ var counterKinds = map[langtable.CounterKind]counterKind{
+ 			}
+ 			return lines
+ 		},
+-		namesEmptyInvocation: true,
+-		passingOutputWords:   `--logger "console;verbosity=detailed"`,
++		passingOutputWords: `--logger "console;verbosity=detailed"`,
+ 	},
+ 	langtable.CounterPytest:  junitCounterKind(pytestRunner, func(file string) []string { return []string{pytestJUnitArg + file} }, pytestOwnedResultsWord, nil),
+ 	langtable.CounterVitest:  junitCounterKind(vitestRunner, vitestResultsWords, vitestOwnedResultsWord, []string{vitestPassWithNoTests}),
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 62780b626..1979640be 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -905,7 +905,7 @@ func runCommandStep(ctx context.Context, run tierRun, step commandStep, inv invo
+ // The hand run is offered only while the hub's `gate.refuse_raw` does not list `dotnet test`.
+ // A run whose args carry a test filter gets a line about the filter instead.
+ func noTestNotice(run tierRun, inv invocation, dir string, discovered int) string {
+-	if !counterKindOf(run.tier).namesEmptyInvocation || discovered > 0 {
++	if !run.tier.NamesEmptyInvocation() || discovered > 0 {
+ 		return ""
+ 	}
+ 	project := dir
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index f1a039242..119d46f46 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -109,6 +109,12 @@ func (t Tier) CounterKind() (langtable.CounterKind, bool) {
+ 	return langtable.CounterKindNamed(t.Counter)
+ }
+ 
++// NamesEmptyInvocation reports whether a passing run of the tier prints a line naming a project that ran no test.
++func (t Tier) NamesEmptyInvocation() bool {
++	kind, declared := t.CounterKind()
++	return declared && kind.Declaration().NamesEmptyInvocation
++}
++
+ // ResultsFormat returns the results format the tier sets.
+ // A value that names no format reads as none;
+ // a tier a gate config loads holds no such value.
+@@ -632,6 +638,16 @@ func (c Config) MeasureCall(key string) (string, error) {
+ 	return strings.Join(append(words, "--", "<args>"), " "), nil
+ }
+ 
++// NamesEmptyInvocations reports whether some declared tier's passing run prints a line naming a project with no test run.
++func (c Config) NamesEmptyInvocations() bool {
++	for _, tier := range c.Tiers {
++		if tier.NamesEmptyInvocation() {
++			return true
++		}
++	}
++	return false
++}
++
+ // tiersRunBy returns numbers sorted ascending and without repeats, minus each tier a higher listed tier covers.
+ // A covered tier runs inside the tier that covers it, never on its own.
+ func (c Config) tiersRunBy(numbers []int) []int {
+diff --git a/internal/langtable/counters.go b/internal/langtable/counters.go
+index 3af205f35..9708bda6c 100644
+--- a/internal/langtable/counters.go
++++ b/internal/langtable/counters.go
+@@ -45,6 +45,7 @@ var resultsFormatNames = []string{"", "trx", "junit"}
+ 
+ // Counter is what lym declares about one counter kind:
+ // the results its tier sets, whether the tier may keep a test cache, and the facts that keep a tier run off the farm.
++// It also says whether a passing run names a project that ran no test.
+ type Counter struct {
+ 	// Results is the results format the kind reads.
+ 	Results ResultsFormat
+@@ -61,12 +62,15 @@ type Counter struct {
+ 	// OneInvocationPerResultsFile says the kind's results file holds one invocation,
+ 	// and the farm sends back one file per run, so a farm run of more than one invocation stays on the calling machine.
+ 	OneInvocationPerResultsFile bool
++	// NamesEmptyInvocation makes a passing invocation whose output reported no test print a line naming it.
++	// The kind's test run exits 0 over a project that skips its tests, so the gate's pass would cover none of them.
++	NamesEmptyInvocation bool
+ }
+ 
+ // counterDeclarations are the counter kinds' declarations, indexed by kind.
+ var counterDeclarations = []Counter{
+ 	CounterGoJSON:  {Results: ResultsNone, TestCache: true},
+-	CounterVSTest:  {Results: ResultsTRX, ResultsOptional: true, CountsPerInvocation: true, ResultsFileStaysLocal: true},
++	CounterVSTest:  {Results: ResultsTRX, ResultsOptional: true, CountsPerInvocation: true, ResultsFileStaysLocal: true, NamesEmptyInvocation: true},
+ 	CounterPytest:  {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+ 	CounterVitest:  {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+ 	CounterNextest: {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+diff --git a/internal/langtable/doc.go b/internal/langtable/doc.go
+index 160b6270c..274ed8965 100644
+--- a/internal/langtable/doc.go
++++ b/internal/langtable/doc.go
+@@ -12,6 +12,7 @@
+ // The package declares each concern's closed set of kinds.
+ // Among them are the counter kinds a gate tier names, whatever row the hub names.
+ // Beside each it declares the results format the kind's tier sets and the facts for tier validation and farm placement.
++// It declares there too whether a passing run names a project that ran no test.
+ // The code behind each kind is outside this package.
+ // This package is the table file's sole parser.
+ // A hub neither overrides a row nor adds one: it names a row through gate.scoper.
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index e504521fd..41a75dc97 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -12,6 +12,7 @@ import (
+ 	"slices"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/darnengine"
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+@@ -365,15 +366,17 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 		if err != nil {
+ 			return seatengine.Table{}, err
+ 		}
+-		// Only a writer whose gate has a cold fixer names the measuring call, so only its table needs one.
++		// Only a writer whose gate has a cold fixer names the measuring call, so only its table needs a gate config.
++		// An absent config rules nothing out, so the prompt then keeps the lines on a project that ran no test.
++		gateCfg, err := gateslot.LoadConfig(dirs)
++		gateCfgAbsent := errors.Is(err, gateslot.ErrConfigAbsent)
++		if err != nil && (gateFixed || !gateCfgAbsent) {
++			return seatengine.Table{}, err
++		}
+ 		// The call follows the hub's gate config, so the prompt names only a form that config can run.
+ 		// On a hub that declares no tier, it names none.
+ 		var measureCall string
+ 		if gateFixed {
+-			gateCfg, err := gateslot.LoadConfig(dirs)
+-			if err != nil {
+-				return seatengine.Table{}, err
+-			}
+ 			measureCall, err = gateCfg.MeasureCall(darnWriteGateKey)
+ 			if err != nil {
+ 				return seatengine.Table{}, err
+@@ -383,6 +386,10 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 		if err != nil {
+ 			return seatengine.Table{}, entryLabelsError{fmt.Errorf("the darn writer's prompt needs the entry's labels: %w; way forward: check that `lym board get <slug>` reads the run's entry, then re-step", err)}
+ 		}
++		boardCfg, err := boardengine.HubConfig(location.HubPath)
++		if err != nil {
++			return seatengine.Table{}, err
++		}
+ 		sealed, err := expectationSealed(location)
+ 		if err != nil {
+ 			return seatengine.Table{}, err
+@@ -405,7 +412,10 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 			MeasureCall:        measureCall,
+ 			ExpectationSealed:  sealed,
+ 			BugEntry:           !cfg.Dossier && slices.Contains(labels, gateslot.BugLabel),
++			EntryLabels:        labels,
++			Vocabulary:         boardCfg.Vocabulary(),
+ 
++			NamesEmptyInvocations:   gateCfgAbsent || gateCfg.NamesEmptyInvocations(),
+ 			ConditionStopMarkerPath: shedrun.ConditionStopMarker(location, c.runID),
+ 		}, cfg, registry)
+ 		if err != nil {
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 72ce33fe4..4268593a0 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -401,12 +401,14 @@ func TestWire_RecipeSeams(t *testing.T) {
+ 				name:          "a darn-write tier that takes targets names the target, and a pair run with a fixer drops its own gate runs",
+ 				gateConfig:    gateConfigWithTwoTiers(),
+ 				wantInStep:    []string{"`lym gate test --gate darn-write <its package or test project> -- <args>`", gatedNoGateStep},
+-				wantNotInStep: []string{ungatedTestStep},
++				wantNotInStep: []string{ungatedTestStep, "IsTestProject"},
+ 			},
+ 			{
+-				name:       "a darn-write tier that takes no targets names none",
+-				gateConfig: strings.Replace(gateConfigWithTwoTiers(), `  tier0: {command: "go test -json {targets} {args}"`, `  tier0: {command: "dotnet test All.sln {args}"`, 1),
+-				wantInStep: []string{"`lym gate test --gate darn-write -- <args>`"},
++				name: "a darn-write tier that takes no targets names none, and a vstest tier brings the lines on a project that ran no test",
++				gateConfig: strings.Replace(gateConfigWithTwoTiers(),
++					`  tier0: {command: "go test -json {targets} {args}", all_targets: ./..., timeout_min: 60, counter: go-json}`,
++					`  tier0: {command: "dotnet test All.sln {args}", all_targets: ./..., timeout_min: 60, counter: vstest}`, 1),
++				wantInStep: []string{"`lym gate test --gate darn-write -- <args>`", "IsTestProject"},
+ 			},
+ 			{
+ 				name:       "a darn-write key that lists an undeclared tier fails the table",
+diff --git a/internal/shuttleparity/seats.go b/internal/shuttleparity/seats.go
+index bce864ec1..b3ce11ce7 100644
+--- a/internal/shuttleparity/seats.go
++++ b/internal/shuttleparity/seats.go
+@@ -218,6 +218,7 @@ func buildDarn(env SeatEnv) ([]seatengine.Table, error) {
+ 		LanguageSkills:          skills,
+ 		SubagentModel:           standInModel,
+ 		MeasureCall:             measureCallStandIn,
++		NamesEmptyInvocations:   true,
+ 	}, cfg, env.Registry)
+ 	return []seatengine.Table{table}, err
+ }
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index 07223e091..051930cd1 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -30,7 +30,7 @@ and a tier's counting code behind the kind the tier names.
+   A new kind is a new name in `internal/langtable` and a new entry in that registry.
+ - A counter kind is named by a hub's tier, not by a row.
+   Its declaration states the results format its tier sets, whether it may keep a test cache,
+-  and the facts farm placement reads, so tier validation and placement read the declaration and never a kind's name.
++  whether a passing run names a project that ran no test, and the facts farm placement reads, so tier validation and placement read the declaration and never a kind's name.
+ - An import-reading scope kind is a language's import reader in the kind's own package, such as `internal/pythonimpact`.
+   It runs over `internal/importimpact`, the closure every such kind shares.
+ - A farm kind's code spans both ends of a farm run, so it has one registry in each farm package that holds code for it.
