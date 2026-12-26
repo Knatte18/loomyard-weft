@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-26T09:48:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 farm-cpu-baseline-noise
+## farm-cpu-baseline-noise
 
+- 12-26 09:48 run-start by ly:DOBBY: started the run's first pass
 - 12-26 09:48 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: released, status draft → none, because offer 11738 of project unattended-nights: body read, no operator hold, no wait on the farm or a disabled tool; no overlap with a running or released task
 - 12-25 20:58 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, brief, title, because The bench of 2026-12-25 shows the cause and that a limit in Linux removes it
 - 12-25 20:10 board-write by ly:orch: changed T8 farm-cpu-baseline-noise: body, because A timing test failed under the same CPU limit, and two more stops came
