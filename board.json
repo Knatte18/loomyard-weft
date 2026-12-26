@@ -650,7 +650,7 @@
       "isolated": false,
       "brief": "Decide the right side of each mismatch pattern-shorten left, and check two shortened rules",
       "body": "`pattern-shorten` (`e779db993`) left each mismatch where it was not plain which side is right. The list stands in that commit's message, under \"It is not plain which side is right in these\" and in the paragraph on two other texts after it.\n\n## The change\n\n1. For each, read the code, its history and the rule's reason, and decide the right side.\n   - The code has a deliberate reason: the text follows it, stating the exception with its bound.\n   - The code breaks the rule by accident: fix it here when small, else file a note of type `bug`.\n   - Never widen a rule or an allowlist only to make a mismatch go away.\n2. `pattern/PATTERN-daemon-wakeups.md` now states exceptions to the backoff rule that the old text gave only as intervals in a list. Decide for each whether it is an exception, from the code.\n3. `pattern/PATTERN-peer-join.md`, on linking through a relay and over SSH: compare with the version before `e779db993` and with the code, and restore any rule on who a machine admits that was lost. This matters most, since it guards who may join.\n4. Keep every file within the size cap.\n\nThe change description gives each mismatch, the side chosen and why.\n",
-      "status": "running · Drift-Expect",
+      "status": "running · Darn-Write",
       "created": "2026-12-26T10:31:48Z",
       "revised": "2026-12-26T10:31:48Z",
       "released": "2026-12-26T10:32:03Z",
