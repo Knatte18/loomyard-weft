@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T13:32:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T13:32:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 run-one-named-tier3-test
 
+- 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: released, status draft → none, because Triage 11844: waits are set, no operator hold
 - 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: depends_on, because All change internal/gatecli
 - 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: profile none → solid, recipe none → darn, because A gate rule and a config key
 - 12-26 13:32 board-write by ly:orch: changed T8 run-one-named-tier3-test: handle E5 → T8, kind note → task, status none → draft, because Triage 11844: a group of one
