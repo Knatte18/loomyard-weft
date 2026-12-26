@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T11:53:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T11:54:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-kill-wait-flake
@@ -599,7 +599,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-25 15:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-25 11:54 settle by ly:RELAY: relayed the answerer's answer to question #11617 to ly:farm-pair-watch-limit-decisions:describe, because the answerer answered within the run's records
-- 12-25 11:54 settle by ly:RELAY: started an answerer for question #11617 from ly:farm-pair-watch-limit-decisions:describe, because an answerer reads the run's records before its question reaches the orch
 
 ## Events with no entry
 
