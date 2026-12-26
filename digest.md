@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T18:03:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T18:03:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
 
+- 12-26 18:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 18:03 settle by ly:orch: hold: The writer only waits for the Snake goal project in lyt; the orch waits in its place and lifts this hold when lyt:orch reports the project over, because The operator asked that no agent sits waiting on the trial; its state is committed as 3ab8f37f3
 - 12-26 18:03 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-26 18:02 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
