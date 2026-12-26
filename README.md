@@ -87,7 +87,7 @@ The operator clicks through it once; the orch turns the list into a few tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Click through the hub view and say what is wrong or missing**<br>• The orch opens it and writes the tasks from what the operator says | [`hub-view-walkthrough`](design-hub-view-walkthrough.md) |  | 19h<br>19h | report |
 
-## [P0 Root: entries under no project](project-root.md) (16)
+## [P0 Root: entries under no project](project-root.md) (17)
 
 Owner `neve`
 
@@ -115,7 +115,7 @@ Owner `neve`
 | B6 |  | **Tackler cannot judge a stop at a detached chain commit**<br>• The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached | [`tackler-detached-chain-head`](design-tackler-detached-chain-head.md) |  | 0m<br>0m | landing, shed |
 | B7 |  | **Verify-budget halt reason cuts off the finding and carries a stranded second way forward**<br>• A verify-budget halt reason cuts off the finding and carries two ways forward | [`budget-halt-reason-truncated`](design-budget-halt-reason-truncated.md) |  | 0m<br>0m | gate, darn |
 
-### Enhancements (5)
+### Enhancements (6)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -124,6 +124,7 @@ Owner `neve`
 | E3 |  | **Check the docs against the code**<br>• Correct what docs say wrongly about code that changed since the last check | [`docs-check-monthly`](design-docs-check-monthly.md) |  | 3h<br>3h | docs |
 | E4 |  | **Settle the oldest studies that still stand open**<br>• Set the status of at most ten open reports, and gather the choices that are left in one note | [`open-studies-monthly`](design-open-studies-monthly.md) |  | 3h<br>3h | docs |
 | E5 |  | **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) |  | 0m<br>0m | gate |
+| E6 |  | **A task session cannot add or remove a throwaway worktree in the sandbox hub**<br>• A task session cannot add or remove a throwaway worktree in a sandbox hub, and entries do not learn of the limit | [`sandbox-worktree-from-task`](design-sandbox-worktree-from-task.md) |  | 0m<br>0m | fabric, board |
 
 ### Features (2)
 

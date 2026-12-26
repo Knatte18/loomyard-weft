@@ -595,6 +595,27 @@
       "body": "Imported from [issue #562](https://github.com/Knatte18/loomyard/issues/562).\n\nThe reason of a Darn-Write halt on budget findings is hard to act on, in two ways.\nBoth showed in halts of two separate runs.\n\n1. The budget finding in the reason's opening is cut off with `...`, in the middle of the figures or of a word:\n\n   \u003e CPU seconds 25.1, 1.6 past the 23.5 a baseline of 15.0 allows, the CPU allowance holding 1s of slack for.... No rerun or fixer mends it, so the run stops here\n\n   \u003e processes 432, 9.6 past the 422.4 a baseline of 352 allows, git calls 432, 9.6 past the 422.4 a baselin.... No rerun or fixer mends it\n\n   The same reason then says \"each package's budget finding line in the output names what rose\".\n\n2. The reason ends with a second way-forward clause, stranded on its own line behind a leading semicolon after the gate output's own way forward:\n\n   \u003e ...or, for a cost or a test count the change must raise, state why with lym gate baseline raise \u0026lt;package\u0026gt; --reason \u0026lt;why\u0026gt;\n   \u003e ; way forward: run \"lym loom resume\" in the task worktree, which re-spawns Darn-Write with a fresh verify budget\n\nA reader gets truncated figures and several way-forward clauses, and has to work out which one to follow.\n\nWhat to do: keep each budget finding whole in the reason, or cut it at a clause boundary and name the log that holds the rest;\ngive the reason one way forward.\n\nProvenance: run-note-default-project/loom-halt.md, weave-batch-gate-parent-merge/loom-halt.md\n",
       "created": "2026-12-26T13:27:18Z",
       "revised": "2026-12-26T13:27:18Z"
+    },
+    {
+      "id": 3419,
+      "handle": "E6",
+      "slug": "sandbox-worktree-from-task",
+      "title": "A task session cannot add or remove a throwaway worktree in the sandbox hub",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "fabric",
+        "board"
+      ],
+      "issues": [
+        563
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A task session cannot add or remove a throwaway worktree in a sandbox hub, and entries do not learn of the limit",
+      "body": "Imported from [issue #563](https://github.com/Knatte18/loomyard/issues/563).\n\nA run whose task was a trial in the sandbox hub needed a throwaway worktree there.\n`lym fabric add` refuses a task session in the sandbox hub, and so does `lym fabric remove`.\nThe note says:\n\n\u003e The trial waited for the orch to make the worktree.\n\nThe task's board entry expected the writer to make the worktree itself, so the refusal was found only at run time and the run stalled on its parent.\n\nWhat to do: either let a task session add and remove a throwaway worktree in a sandbox hub,\nor state the limit where a board entry is written, so that an entry does not ask a run for it.\n\nProvenance: csharp-farm-trial/Darn-Write.md\n",
+      "created": "2026-12-26T13:27:22Z",
+      "revised": "2026-12-26T13:27:22Z"
     }
   ],
   "prime_owner": "neve",
