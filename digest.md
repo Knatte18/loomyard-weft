@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T10:54:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T10:54:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 describe-reads-earlier-text
+
+- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: chain after wake-notice-flood, which shares the goal-evaluation wait and internal/landingshed
+- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: the waits the triage line names for note describe-reads-earlier-text
+- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: handle E5 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note describe-reads-earlier-text: an enhancement note becomes a light darn task (lym board entry-types)
+- 12-26 10:53 board-write by ly:orch: created E5 describe-reads-earlier-text (note), because two runs asked the same question on 2026-12-26: pattern-shorten and flaky-tests-weekly-2026w52
 
 ## T18 view-reexec-port-gap
 
@@ -9,12 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-26 10:34 run-start by ly:DOBBY: started the run's first pass
 - 12-26 10:34 board-write by ly:triage: changed T18 view-reexec-port-gap: released, status draft → none, because triage: release of the darn task made from note view-reexec-port-gap, no feature label and no operator hold
 - 12-26 10:33 board-write by ly:triage: changed T18 view-reexec-port-gap: handle B3 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note view-reexec-port-gap: a bug note alone in its packages becomes a darn task of profile light
-
-## T4 describe-reads-earlier-text
-
-- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: depends_on, because triage: the waits the triage line names for note describe-reads-earlier-text
-- 12-26 10:54 board-write by ly:triage: changed T4 describe-reads-earlier-text: handle E5 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note describe-reads-earlier-text: an enhancement note becomes a light darn task (lym board entry-types)
-- 12-26 10:53 board-write by ly:orch: created E5 describe-reads-earlier-text (note), because two runs asked the same question on 2026-12-26: pattern-shorten and flaky-tests-weekly-2026w52
 
 ## flaky-tests-weekly-2026w52
 
