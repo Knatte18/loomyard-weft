@@ -2,7 +2,7 @@
 
 `risk-peer-key-files` · Task · enhancement, farm · draft
 
-Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md)
+Depends on: [`accepted-risks-on-page`](design-accepted-risks-on-page.md), [`farm-run-tier-language`](design-farm-run-tier-language.md), [`risk-secret-content`](design-risk-secret-content.md)
 
 The operator refused this risk on 2026-12-26: it is to be closed, not accepted.
 

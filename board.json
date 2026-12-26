@@ -673,7 +673,9 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "accepted-risks-on-page"
+        "accepted-risks-on-page",
+        "farm-run-tier-language",
+        "risk-secret-content"
       ],
       "touches": [
         "lymnet/peerengine",
@@ -686,7 +688,7 @@
       "body": "The operator refused this risk on 2026-12-26: it is to be closed, not accepted.\n\n## Seen\n\nIn a WSL distribution with no Tailscale of its own, every connection through the Windows port proxy comes from the host's address,\nso lym cannot tell who connects.\nAn unknown caller gets no link, but one that completes a proof leaves one key file per name it gives, past the peer cap.\nNothing bounds the number of files (The WSL bound in `pattern/PATTERN-peer-join.md`).\n\n## Idea\n\n- Keep no key file for a caller the peer record does not hold, or bound their number and drop the oldest unlearned one first.\n  A known peer's key file is never dropped.\n- A test makes more unknown callers than the bound and sees that a known peer still links.\n\nWhat the answering greeting tells an unknown caller is part of the same item in `docs/security.md`:\nsay in the change description whether it can be cut without breaking a join.\n\n`docs/security.md` lists this risk under Open risks: rewrite its item to what is left once this lands, and the rule in the pattern file with it.\n",
       "status": "draft",
       "created": "2026-12-26T16:31:58Z",
-      "revised": "2026-12-26T16:33:40Z",
+      "revised": "2026-12-26T16:33:44Z",
       "profile": "solid"
     }
   ],
