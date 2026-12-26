@@ -56,7 +56,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Tackler cannot judge a stop at a detached chain commit**<br>• The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached | [`tackler-detached-chain-head`](design-tackler-detached-chain-head.md) | darn · light |  | 1 |  | 5m<br>0m | landing, shed |
+| T5 | **Tackler cannot judge a stop at a detached chain commit**<br>• The Finalize halt from files a batch gate rewrote is fixed by 54a7eba4d; the tackler still refuses a stop whose HEAD is detached | [`tackler-detached-chain-head`](design-tackler-detached-chain-head.md) | darn · light |  | 1 |  | 5m<br>1m | landing, shed |
 | T6 | **quarry move refuses a destination under .scratch**<br>• lym quarry move refuses a destination under the .scratch link, so a dropped span goes through a throwaway file in a package | [`quarry-move-scratch-destination`](design-quarry-move-scratch-destination.md) | darn · light |  | 2 |  | 5m<br>0m | quarry |
 
 ### Layer A (1)
@@ -71,12 +71,17 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Gate calls: announce the fixer commit, report send figures, and treat a vet crash as no verdict**<br>• The cold fixer of gate test commits on the caller branch, which neither the spawn prompt nor the gate help says | [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md) | darn · solid | T1<br>T2 |  |  | 5m<br>0m | gate, farm, stencil |
 
-### Draft (2)
+### Layer C (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T8 | **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) | darn · solid | T1<br>T2<br>T4 |  |  | 5m<br>0m | gate |
+
+### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | `draft` **Break runs on purpose in lyt and see what recovers by itself**<br>• Eight faults, one run each: farm gone, sessions and daemons ended, a conflicting parent and a flaky test | [`run-fault-trial`](design-run-fault-trial.md) | darn · driver |  |  |  | 19h<br>1h | dobby, farm |
-| T8 | `draft` **Gate refuses a run session's tier 3 call that names one test**<br>• Let a run session make a tier 3 call whose filter names exactly one fully qualified test | [`run-one-named-tier3-test`](design-run-one-named-tier3-test.md) | darn · solid | T1<br>T2<br>T4 |  |  | 5m<br>0m | gate |
 
 ### Operator steps (1)
 

@@ -1,6 +1,6 @@
 # Gate refuses a run session's tier 3 call that names one test
 
-`run-one-named-tier3-test` · Task · enhancement, gate · draft
+`run-one-named-tier3-test` · Task · enhancement, gate
 
 Depends on: [`farm-disk-storage`](design-farm-disk-storage.md), [`farm-no-verdict-wait`](design-farm-no-verdict-wait.md), [`gate-fixer-commit-unannounced`](design-gate-fixer-commit-unannounced.md)
 
