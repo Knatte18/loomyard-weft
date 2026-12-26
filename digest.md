@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T16:47:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T16:47:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## snake-goal-trial
 
+- 12-26 16:47 settle by ly:RELAY: handed question #11956 on to ly:orch, because the answerer escalated: The message is a status report that ends by waiting for a reply when the goal is reached, a limit stops the project, or it stands still. The records give that reply to the orch: the decision record's "Who runs it" says "While the trial waits, for the operator or for the project, the writer asks the orch to say when to go on, and does not poll." It depends on the live state of the lyt project, which is outside this run's records (a view across runs), and an answer now would not reach the asker at that later time. So the orch needs to tell ly:snake-goal-trial:darn when to go on. The reported fault (a PermissionRequest ask signal that nothing releases when the call ends) is for information; the record says each fault goes on this hub's board as a note in the project goal-driven-projects, and darn says it is listed.
 - 12-26 16:47 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-26 16:47 settle by ly:RELAY: batched the held-turn notice #11958 of ly:snake-goal-trial:darn, because an answerer works on its question #11956
