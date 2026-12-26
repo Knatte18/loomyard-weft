@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-26T15:24:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-26T15:24:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 step-snake-goal-trial-q-f218c3f3
@@ -855,6 +855,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-26 15:24 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-26 15:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-snake-goal-trial-q-f218c3f3`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note is of type user, which is never a task, and its step is the operator's to take, so I set a triage_skip on it and made no task.
 - 12-26 15:23 settle by ly:AUTONOMY: started the triage agent ly:triage over step-snake-goal-trial-q-f218c3f3, because the note-to-task row gives the module the line's notes
 - 12-26 15:22 board-write by operator: changed T5 tier-names-its-language: depends_on; removed T8 run-one-named-tier3-test
