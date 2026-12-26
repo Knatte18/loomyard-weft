@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-26 15:49 UTC; every age below is as of then.
+Rendered 2026-12-26 15:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Operator step for snake-goal-trial, asked in question #11871** | [`step-snake-goal-trial-q-f218c3f3`](design-step-snake-goal-trial-q-f218c3f3.md) |  | 25m<br>25m |  |
+| U1 |  | **Operator step for snake-goal-trial, asked in question #11871** | [`step-snake-goal-trial-q-f218c3f3`](design-step-snake-goal-trial-q-f218c3f3.md) |  | 26m<br>26m |  |
 | U5 |  | **Accept or refuse each open risk in the threat model**<br>• docs/security.md lists fifteen open risks; each needs your yes or no | [`accept-open-security-risks`](design-accept-open-security-risks.md) |  | 5h<br>5h | docs |
 
 ## Enhancements (4)
@@ -30,4 +30,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | `parked` **Merge the sandbox repositories into one with every language, sbone apart**<br>• **Parked**: not now (operator, 2026-12-25)<br>• One shared sandbox hub for all languages; the one-repository sandbox stays its own | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | P4 |  | 19h<br>59m | testkit |
+| F2 |  | `parked` **Merge the sandbox repositories into one with every language, sbone apart**<br>• **Parked**: not now (operator, 2026-12-25)<br>• One shared sandbox hub for all languages; the one-repository sandbox stays its own | [`sandbox-repos-merge`](design-sandbox-repos-merge.md) | P4 |  | 19h<br>1h | testkit |
